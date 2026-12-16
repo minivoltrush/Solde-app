@@ -155,8 +155,6 @@ public class MainActivity extends Activity {
     return ((java.security.KeyStore.SecretKeyEntry) ks.getEntry(alias, null)).getSecretKey();
   }
 
-  /* ---------- Miroir PC (développement, Miroir.java) ----------
-     Le serveur ne tourne que l'app au premier plan et déverrouillée (onResume, unlock, onPause) ; réglage et clé du miroir gardés ici, jamais dans S. */
   /* ---------- Authenticité ----------
      Empreinte SHA-256 du certificat de la clé de l'auteur. La CI refuse de publier un APK signé par une autre clé
      (.github/workflows/apk.yml lit cette ligne), le README la publie, l'app la compare à la sienne (pont signer). */
@@ -176,11 +174,16 @@ public class MainActivity extends Activity {
     for (byte x : d) { if (b.length() > 0) b.append(':'); b.append(String.format("%02X", x & 0xff)); }
     return b.toString();
   }
+  /* ---------- Miroir PC (développement, Miroir.java) ----------
+     Le serveur ne tourne que l'app au premier plan et déverrouillée (onResume, unlock, onPause), et seulement pendant un appairage
+     ou une fois un PC appairé (sauf lien en pause) : avant tout appairage, rien n'écoute. Pause et clé du miroir gardées ici, jamais dans S. */
   private static final String MIR_ALIAS = "solde_mirror_key";
   private Miroir miroir;
   private boolean devant;
   private android.content.SharedPreferences mirPrefs() { return getSharedPreferences("miroir_local", MODE_PRIVATE); }
-  private boolean mirOn() { return mirPrefs().getBoolean("on", false); }
+  /* lien en pause : réglage « pause » ; avant la 4.2.14, l'option « on » coupée après un appairage vaut une pause */
+  private boolean mirPaused() { android.content.SharedPreferences p = mirPrefs(); return p.contains("pause") ? p.getBoolean("pause", false) : p.contains("on") && !p.getBoolean("on", false) && p.contains("k"); }
+  private boolean mirOn() { return mir().apparie() && !mirPaused(); }
   private synchronized Miroir mir() {
     if (miroir != null) return miroir;
     byte[] k = null;
@@ -198,10 +201,12 @@ public class MainActivity extends Activity {
       }
       /* le PC a envoyé ses données : l'app les propose (reglages/miroir.js, mirIn), rien n'est remplacé sans accord */
       public void recu() { runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.soldeMirrorIn && window.soldeMirrorIn()", null); }); }
+      /* un PC vient d'être appairé : l'app lui envoie ses données (reglages/miroir.js, soldeMirrorPaired) */
+      public void appaire() { runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.soldeMirrorPaired && window.soldeMirrorPaired()", null); }); }
     }, k);
     return miroir;
   }
-  private void mirSync() { if (mirOn() && devant && !locked && !authing) mir().demarrer(); else if (miroir != null) miroir.arreter(); }
+  private void mirSync() { if ((mirOn() || mir().ouvert()) && devant && !locked && !authing) mir().demarrer(); else if (miroir != null) miroir.arreter(); }
 
   class Bridge {
     @JavascriptInterface public void zbOpen() { runOnUiThread(() -> startActivity(new Intent(MainActivity.this, ZebraActivity.class))); }
@@ -425,12 +430,17 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> web.evaluateJavascript(js, null));
       }).start();
     }
-    /* Miroir PC (Miroir.java, reglages/miroir.js) : réglage propre au téléphone ; l'app envoie ses données à chaque écriture (keep) */
-    @JavascriptInterface public String mirrorState() { return mir().etat(mirOn()); }
-    @JavascriptInterface public String mirrorSet(boolean on) { mirPrefs().edit().putBoolean("on", on).commit(); if (!on) mir().finAppairage(); runOnUiThread(MainActivity.this::mirSync); return mir().etat(on); }
+    /* Miroir PC (Miroir.java, reglages/miroir.js) : réglage propre au téléphone ; l'app envoie ses données à chaque écriture (keep).
+       mirrorState relance mirSync : un appairage expiré sans PC arrête le serveur ; mirrorSet met le lien en pause ou le reprend. */
+    @JavascriptInterface public String mirrorState() { runOnUiThread(MainActivity.this::mirSync); return mir().etat(mirOn()); }
+    @JavascriptInterface public String mirrorSet(boolean on) { mirPrefs().edit().putBoolean("pause", !on).commit(); runOnUiThread(MainActivity.this::mirSync); return mir().etat(mirOn()); }
     @JavascriptInterface public void mirrorPut(String json) { if (mirOn()) mir().donnees(json); }
-    @JavascriptInterface public String mirrorPair(boolean open) { if (open && mirOn()) mir().appairer(); else mir().finAppairage(); return mir().etat(mirOn()); }
-    @JavascriptInterface public String mirrorForget() { mir().oublier(); return mir().etat(mirOn()); }
+    @JavascriptInterface public String mirrorPair(boolean open) {
+      if (open) { mir().appairer(); mirPrefs().edit().putBoolean("pause", false).commit(); } else mir().finAppairage();
+      runOnUiThread(() -> { mirSync(); if (web != null) web.postDelayed(MainActivity.this::mirSync, Miroir.APPAIRAGE + 1000); });
+      return mir().etat(mirOn());
+    }
+    @JavascriptInterface public String mirrorForget() { mir().oublier(); runOnUiThread(MainActivity.this::mirSync); return mir().etat(mirOn()); }
     /* données envoyées par le PC (Envoyer au téléphone), une seule fois : {t, at, pc, s}, ou "" */
     @JavascriptInterface public String mirrorTake() { return mir().prendre(); }
     /** {sha, ok} : l'empreinte de la clé qui a signé cette copie, et si c'est celle de l'auteur (SIGNER). */

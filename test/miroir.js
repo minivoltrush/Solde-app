@@ -81,29 +81,32 @@ async function joignable() { for (let k = 0; k < 50; k++) { const r = await req(
 
     /* appairage fermé, puis code faux, puis 5 essais */
     ok((await pair('123456')).code === 409, 'appairage fermé : 409');
-    let s = await etat('pair'); ok(/^\d{6}$/.test(s.code) && s.left > 0 && !s.paired, 'code à 6 chiffres, délai, pas encore appairé');
+    let s = await etat('pair'); ok(/^\d{6}$/.test(s.code) && s.left > 0 && !s.paired && await tel('ouvert') === 'true', 'code à 6 chiffres, délai, pas encore appairé');
     const faux = s.code === '000000' ? '111111' : '000000';
     let r = await pair(faux); ok(r.code === 403 && r.e === 'code', 'code faux : 403 code');
     r = await pair(s.code, true); ok(r.code === 403, 'HMAC abîmé : 403');
     for (let k = 0; k < 3; k++) await pair(faux);
     r = await pair(s.code); ok(r.code === 409, 'après 5 essais : appairage fermé (' + r.code + ')');
-    ok((await etat('state')).code === '', 'code effacé après 5 essais');
+    ok((await etat('state')).code === '' && await tel('ouvert') === 'false', 'code effacé après 5 essais');
 
     /* appairage réussi : même clé des deux côtés, jamais transmise ; code à usage unique */
     s = await etat('pair');
     r = await pair(s.code); ok(r.code === 200 && r.preuve, 'appairage : 200 et preuve du téléphone');
     const k1 = r.key; ok(await tel('key') === k1.toString('hex'), 'même clé des deux côtés');
     ok((await pair(s.code)).code === 409, 'code à usage unique');
-    s = await etat('state'); ok(s.paired && s.n === 1 && s.code === '', 'état : appairé, 1 appairage');
+    s = await etat('state'); ok(s.paired && s.n === 1 && s.code === '' && await tel('ouvert') === 'false', 'état : appairé, 1 appairage, appairage fermé');
+    ok(await tel('appaires') === '1' && s.seen === 0 && !s.wait, 'appairé : l\'app prévenue, le PC pas encore passé');
 
     /* données : attendues avant le premier envoi de l'app, puis tout de suite */
     ok((await donnees(k1, '', 0)).code === 204, 'pas encore de données : 204');
     const S1 = { app: 'solde', v: 2, banks: [{ name: 'Banque é', balance: 123456 }], note: '€ ✈️ ' + 'x'.repeat(300000) };
     const t0 = Date.now(), att = donnees(k1, '', 1);
-    await sleep(300); await envoyer(S1);
+    await sleep(300); s = await etat('state');
+    ok(s.wait && Math.abs(s.seen - Date.now()) < 1000, 'relève en attente : lien ouvert, PC vu à l\'instant');
+    await envoyer(S1);
     r = await att; ok(r.code === 200 && r.json === JSON.stringify(S1) && Date.now() - t0 < ATTENTE, 'attente réveillée par l\'envoi de l\'app, données intactes (300 Ko, accents)');
     const v1 = r.v;
-    s = await etat('state'); ok(s.last > 0 && s.pc === '127.0.0.1', 'état : dernier envoi et adresse du PC');
+    s = await etat('state'); ok(s.last > 0 && s.pc === '127.0.0.1' && !s.wait && s.seen >= s.last - 5, 'état : dernier envoi, adresse du PC, plus de relève ouverte');
     ok((await donnees(k1, v1, 0)).code === 204, 'rien de neuf : 204 tout de suite (w = 0)');
     let t1 = Date.now(); r = await donnees(k1, v1, 1); ok(r.code === 204 && Date.now() - t1 >= ATTENTE - 100, 'rien de neuf : 204 au bout de l\'attente');
     await envoyer(S1); ok((await donnees(k1, v1, 0)).code === 204, 'mêmes données : pas de nouvelle version');
@@ -115,6 +118,8 @@ async function joignable() { for (let k = 0; k < 50; k++) { const r = await req(
     ok((await donnees(crypto.randomBytes(32), '', 0)).code === 403, 'autre clé : 403');
     ok((await donnees(k1, '', 0, { m: '00'.repeat(32) })).code === 403, 'signature fausse : 403');
     ok((await req('GET', '/solde/donnees?v=&n=x&w=0&m=zz')).code === 403, 'requête incomplète : 403');
+    s = await etat('state'); ok(s.no > 0 && s.no >= s.seen, 'PC à la mauvaise clé : refus noté');
+    await sleep(5); await donnees(k1, '', 0); s = await etat('state'); ok(s.seen > s.no, 'le bon PC repasse : vu après le refus');
 
     /* le PC envoie ses données : gardées en attente, l'app prévenue, rendues une seule fois */
     const P1 = JSON.stringify({ app: 'solde', v: 2, banks: [{ name: 'Banque du PC é', balance: 98765 }], note: '€ ✈️ ' + 'y'.repeat(400000) });
@@ -155,6 +160,8 @@ async function joignable() { for (let k = 0; k < 50; k++) { const r = await req(
     ok(await recu() === null, 'oublié : l\'envoi en attente est effacé');
     ok((await req('POST', '/solde/envoi', corpsEnvoi(k2, '{"a":5}'))).code === 403, 'oublié : envoi refusé');
     ok(await tel('key') === 'null' && !(await etat('state')).paired, 'oublié : plus de clé');
+    s = await etat('pair'); ok(s.seen === 0 && s.no > 0, 'oublié : passages effacés, l\'ancien PC noté refusé');
+    await tel('unpair');
 
     /* délai d'appairage */
     s = await etat('pair'); await sleep(APPAIRAGE + 300);

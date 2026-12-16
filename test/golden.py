@@ -36,6 +36,9 @@ MOCK = r"""(() => {
     return [404, {}]; };
   const reply = (id, u) => { const [c, b] = answer(u); st(() => window.__httpDone(id, c, typeof b === 'string' ? b : JSON.stringify(b)), 1); };
   const AI = '{"content":[{"type":"text","text":"Réponse fictive du golden."}],"stop_reason":"end_turn"}';
+  /* Miroir : un PC appairé et relié, vu à l'instant, dernier envoi 12 min plus tôt (heures lues sur l'horloge fixe) */
+  const M = { on: true, paired: true, run: true, code: '', left: 0, n: 1, last: 0, pc: '192.168.42.37', in: false, seen: 0, wait: true, no: 0 };
+  const mir = () => { if (M.paired) Object.assign(M, { last: Date.now() - 720000, seen: Date.now() - 1000 }); return JSON.stringify(M); };
   window.AndroidBridge = {
     setPlan: (p, on, h, m, w) => O.plans.push({ plan: JSON.parse(p), on, h, m, w }), setWidgets: j => O.widgets.push(JSON.parse(j)), setAlerts: j => O.alerts.push(JSON.parse(j)),
     notifAllowed: () => true, askNotif: () => {}, test: (t, b) => O.notifs.push([t, b]), test2: (t, b, x, bt) => O.notifs.push([t, b, x, bt]),
@@ -44,6 +47,9 @@ MOCK = r"""(() => {
     setLock: () => {}, lockAvailable: () => true, logo: () => {}, zbOpen: () => {}, zbRefresh: () => {},
     aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, AI), 1),
     setReply: j => { O.reply = JSON.parse(j); }, replyPull: () => '[]', setQuick: j => { O.quick = JSON.parse(j); }, canAddTile: () => true, addTile: () => O.notifs.push(['addTile']),
+    mirrorState: mir, mirrorPut: () => {}, mirrorTake: () => '', mirrorSet: on => { M.on = on; M.wait = on; return mir(); },
+    mirrorPair: o => { Object.assign(M, o ? { code: '482913', left: 120 } : { code: '', left: 0 }); return mir(); },
+    mirrorForget: () => { Object.assign(M, { paired: false, on: false, wait: false, seen: 0, last: 0 }); return mir(); },
     get: (u, id) => reply(id, u), post: (u, b, id) => reply(id, u) };
 })();"""
 
@@ -111,7 +117,8 @@ SCENES = [
   ('epargne', [A('tab', 'savings')]), ('epargne-tout', [A('tab', 'savings'), A('svPeriod', 'all')]), ('epargne-2025', [A('tab', 'savings'), A('svYear', '2025')]),
   ('bourse', [A('tab', 'invest')]), ('bourse-stats', [A('tab', 'invest'), A('openStats')]),
   ('reglages', [A('tab', 'settings')]),
-] + [('reglages-' + s, SET(s)) for s in ['banks', 'monthly', 'prog', 'pay', 'daily', 'calc', 'notif', 'trips', 'collect', 'ai', 'options', 'display', 'data', 'help', 'hist', 'log', 'rules']] + [
+] + [('reglages-' + s, SET(s)) for s in ['banks', 'monthly', 'prog', 'pay', 'daily', 'calc', 'notif', 'trips', 'collect', 'ai', 'options', 'display', 'data', 'pc', 'help', 'hist', 'log', 'rules']] + [
+  ('reglages-pc-appairage', SET('pc') + [A('mirPair', '1')]), ('reglages-pc-oublie', SET('pc') + [A('mirForget')]),
   ('reglages-notif-low', SET('notif') + [A('kindOpt', 'low')]), ('reglages-notif-saisie', SET('notif') + [A('replyTog')]), ('reglages-notif-tuile', SET('notif') + [A('addTile')]), ('feuille-hist-banque', SET('hist') + [A('histBank', 'LCL')]), ('feuille-hist-banque-tout', SET('hist') + [A('histBank', 'BoursoBank'), A('hbRange', 'all')]), ('feuille-banque-historique', SET('banks') + [A('editBank', 'b1'), A('histBank', 'LCL')]), ('reglages-hist-stats', SET('hist') + [A('histView', 'stats')]),
   ('feuille-rav', [A('ravOpen')]), ('feuille-rav-masque', [A('hide'), A('ravOpen')]), ('feuille-rav-riche', [('etat', RICHE), A('ravOpen')]),
   ('feuille-rav-saisi-auj', [('etat', SAISI_AUJ), A('ravOpen')]), ('reglages-trips-frise', [('etat', FRISE)] + SET('trips')),
@@ -146,7 +153,7 @@ SCENES = [
 CH = lambda k, v='', val='', chk=None: ('chs', k, v, val, chk)
 CHANGES = [
   ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
-  ('compare', SET('hist') + [CH('compare', chk=False)]), ('dort', [A('tab', 'savings'), CH('dort', chk=False)]), ('aside', [CH('aside', chk=False)]), ('prog', [CH('prog', chk=False)]),
+  ('compare', SET('hist') + [CH('compare', chk=False)]), ('dort', [A('tab', 'savings'), CH('dort', chk=False)]), ('aside', [CH('aside', chk=False)]), ('prog', [CH('prog', chk=False)]), ('mirror', SET('pc') + [CH('mirror', chk=False)]),
   ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
   ('live', [CH('live', chk=True)]), ('passbook', [CH('passbook', chk=False)]), ('rulesOn', [CH('rulesOn', chk=False)]), ('surplus', [CH('surplus', chk=False)]),
   ('inspect', [CH('inspect', chk=False)]), ('aiOn', [CH('aiOn', chk=False)]), ('aiF', [CH('aiF:daily', chk=False)]), ('oled', [CH('oled', chk=True)]),

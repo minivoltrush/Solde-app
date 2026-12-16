@@ -82,7 +82,7 @@ def visite(pg, url, etat, verifie):
 
 BRIDGE_LOG = BRIDGE.replace("window.AndroidBridge = new Proxy(base, { get: (t, k) => k in t ? t[k] : () => '' });",
   "window.__calls = []; window.AndroidBridge = new Proxy(base, { get: (t, k) => (...a) => { window.__calls.push(k); return k in t ? t[k](...a) : ''; } });")
-INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'replyPull', 'saveFile', 'shareFile', 'sharePdf'}
+INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'mirrorPair', 'mirrorForget', 'replyPull', 'saveFile', 'shareFile', 'sharePdf'}
 
 
 def mode_test(b, err):
@@ -112,6 +112,7 @@ def mode_test(b, err):
     act('tab', 'settings')
     for sub in pg.evaluate("() => [...new Set([...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v))]"):
         act('tab', 'settings'); act('sub', sub); vu('réglages › ' + sub)
+    act('tab', 'settings'); act('sub', 'pc'); vu('réglages › pc'); act('mirPair', '1'); act('mirForget')  # le Miroir reste celui des vraies données
     act('tab', 'settings'); act('sub', 'data')
     if 'Quitter le mode test' not in texte() or pg.locator('#app [data-a=export]').count(): err.append('mode test : Sauvegarde et export encore ouverts')
     act('tab', 'settings'); act('sub', 'options'); pg.locator('#app input[type=checkbox][data-ch]').first.click(); pg.wait_for_timeout(200)

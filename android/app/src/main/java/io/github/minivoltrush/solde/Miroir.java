@@ -32,6 +32,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 /* Miroir PC (développement) : tant que Solde est ouverte et déverrouillée (MainActivity), le PC connecté au partage de connexion
    du téléphone (Wi-Fi ou câble USB : le téléphone est sa passerelle) reçoit les données, au format de la sauvegarde.
+   Depuis la 4.2.14, le PC appairé garde toujours une relève en attente (ou la retente, de plus en plus espacée) : chaque requête
+   authentifiée est notée (vu, attente), et les deux côtés savent s'ils sont reliés.
    En retour, le PC peut envoyer ses données (Envoyer au téléphone) : gardées en mémoire, jamais appliquées ici ; l'app les
    propose (reglages/miroir.js) et ne remplace les siennes qu'une fois acceptées.
    Java pur, sans classe Android : test/miroir.js le lance sur la JVM et joue le PC. Le client PC (Solde-desktop, electron/miroir.js)
@@ -50,13 +52,17 @@ final class Miroir {
   static int PORT = 48765;
   static long ATTENTE = 25000, APPAIRAGE = 120000; /* modifiables par les tests */
   static int ENVOI_MAX = 8 << 20;
-  interface Hote { void cle(byte[] k); /* garder la clé (null : oubliée) */ default void recu() { } /* le PC a envoyé ses données */ }
+  interface Hote {
+    void cle(byte[] k); /* garder la clé (null : oubliée) */
+    default void recu() { } /* le PC a envoyé ses données */
+    default void appaire() { } /* un PC vient d'être appairé */
+  }
 
   private final Hote hote;
   private byte[] cle;
   private String json, ver = "", code, pc = "";
-  private long quand, codeFin, livre;
-  private int essais, clients, tours, appairages;
+  private long quand, codeFin, livre, vu, refus; /* vu : dernière requête authentifiée du PC ; refus : dernière requête d'un PC à la mauvaise clé */
+  private int essais, clients, tours, appairages, attente; /* attente : relèves du PC en cours (le lien est ouvert) */
   private boolean marche, recoit;
   private String recu, recuDe = ""; private long recuT, recuQuand; /* données envoyées par le PC, en attente de l'accord */
   private final java.util.ArrayDeque<String> vus = new java.util.ArrayDeque<>(); /* nombres déjà reçus : un envoi ne se rejoue pas */
@@ -69,20 +75,22 @@ final class Miroir {
   synchronized void donnees(String j) { if (j == null || j.equals(json)) return; json = j; quand = System.currentTimeMillis(); ver = hex(alea(8)); notifyAll(); }
   synchronized void appairer() { code = String.format("%06d", ALEA.nextInt(1000000)); codeFin = System.currentTimeMillis() + APPAIRAGE; essais = 0; }
   synchronized void finAppairage() { code = null; }
-  synchronized void oublier() { cle = null; recu = null; hote.cle(null); notifyAll(); }
+  synchronized void oublier() { cle = null; recu = null; vu = refus = 0; hote.cle(null); notifyAll(); }
   /* les données envoyées par le PC, une seule fois : {t (heure sur le PC), at (reçues), pc, s (les données)} ; "" s'il n'y a rien */
   synchronized String prendre() {
     if (recu == null) return "";
     String r = "{\"t\":" + recuT + ",\"at\":" + recuQuand + ",\"pc\":\"" + recuDe + "\",\"s\":" + recu + "}";
     recu = null; return r;
   }
-  /* état pour l'écran du téléphone : on (réglage), run, paired, code et secondes restantes, n (appairages réussis), last et pc (dernier envoi),
-     in (des données du PC attendent) */
+  synchronized boolean apparie() { return cle != null; }
+  synchronized boolean ouvert() { if (code != null && System.currentTimeMillis() > codeFin) code = null; return code != null; } /* appairage en cours */
+  /* état pour l'écran du téléphone : on (lien actif), run, paired, code et secondes restantes, n (appairages réussis), last (dernier envoi),
+     pc (adresse du PC), in (des données du PC attendent), seen (dernière requête du PC), wait (une relève est ouverte), no (PC refusé) */
   synchronized String etat(boolean on) {
-    if (code != null && System.currentTimeMillis() > codeFin) code = null;
-    long reste = code == null ? 0 : Math.max(0, (codeFin - System.currentTimeMillis() + 999) / 1000);
+    long reste = !ouvert() ? 0 : Math.max(0, (codeFin - System.currentTimeMillis() + 999) / 1000);
     return "{\"on\":" + on + ",\"run\":" + marche + ",\"paired\":" + (cle != null) + ",\"code\":\"" + (code == null ? "" : code) + "\",\"left\":" + reste
-      + ",\"n\":" + appairages + ",\"last\":" + livre + ",\"pc\":\"" + pc + "\",\"in\":" + (recu != null) + "}";
+      + ",\"n\":" + appairages + ",\"last\":" + livre + ",\"pc\":\"" + pc + "\",\"in\":" + (recu != null)
+      + ",\"seen\":" + vu + ",\"wait\":" + (attente > 0) + ",\"no\":" + refus + "}";
   }
 
   /* ---------- serveur : démarré et arrêté par MainActivity (premier plan, déverrouillée) ---------- */
@@ -153,8 +161,9 @@ final class Miroir {
     String mpk = Base64.getEncoder().encodeToString(moi.getPublic().getEncoded());
     byte[] nouvelle = hmac(ka.generateSecret(), "solde-miroir-cle|" + pk + "|" + mpk);
     String preuve = hex(hmac(k.getBytes(UTF_8), "solde-appairer-tel|" + pk + "|" + mpk));
-    synchronized (this) { cle = nouvelle; appairages++; hote.cle(nouvelle); notifyAll(); }
+    synchronized (this) { cle = nouvelle; appairages++; vu = refus = 0; hote.cle(nouvelle); notifyAll(); }
     repondre(c, 200, "{\"v\":1,\"pk\":\"" + mpk + "\",\"h\":\"" + preuve + "\"}");
+    hote.appaire();
   }
 
   private void envoi(Socket c, InetAddress a, Map<String, String> q) throws Exception {
@@ -165,10 +174,13 @@ final class Miroir {
       && MessageDigest.isEqual(unhex(m), hmac(hmac(k, "mac"), "donnees|" + v + "|" + n + "|" + w));
     if (ok) synchronized (this) {
       long fin = System.currentTimeMillis() + ("1".equals(w) ? ATTENTE : 0);
-      while (marche && cle == k && (json == null || ver.equals(v))) { long r = fin - System.currentTimeMillis(); if (r <= 0) break; wait(r); }
+      vu = System.currentTimeMillis(); pc = a.getHostAddress(); attente++;
+      try { while (marche && cle == k && (json == null || ver.equals(v))) { long r = fin - System.currentTimeMillis(); if (r <= 0) break; wait(r); } }
+      finally { attente--; if (cle == k) vu = System.currentTimeMillis(); }
       ok = cle == k;
       if (ok && json != null && !ver.equals(v)) { j = json; jv = ver; t = quand; }
     }
+    else synchronized (this) { refus = System.currentTimeMillis(); }
     if (!ok) { repondre(c, 403, "{\"e\":\"appairage\"}"); return; }
     if (j == null) { repondre(c, 204, null); return; }
     byte[] iv = alea(12);
@@ -177,7 +189,7 @@ final class Miroir {
     ci.updateAAD(("donnees|" + jv + "|" + n + "|" + t).getBytes(UTF_8));
     String d = Base64.getEncoder().encodeToString(ci.doFinal(j.getBytes(UTF_8)));
     repondre(c, 200, "{\"v\":\"" + jv + "\",\"t\":" + t + ",\"iv\":\"" + hex(iv) + "\",\"d\":\"" + d + "\"}");
-    synchronized (this) { livre = System.currentTimeMillis(); pc = a.getHostAddress(); }
+    synchronized (this) { livre = vu = System.currentTimeMillis(); }
   }
 
   /* données du PC : vérifiées par le chiffrement authentifié, gardées en mémoire, l'app prévenue ; jamais appliquées ici */
@@ -196,11 +208,11 @@ final class Miroir {
         j = new String(ci.doFinal(Base64.getDecoder().decode(d)), UTF_8);
         synchronized (this) {
           if (cle != k || vus.contains(n)) j = null;
-          else { vus.addLast(n); while (vus.size() > 64) vus.removeFirst(); recu = j; recuT = t; recuQuand = System.currentTimeMillis(); recuDe = a.getHostAddress(); }
+          else { vus.addLast(n); while (vus.size() > 64) vus.removeFirst(); recu = j; recuT = t; recuQuand = vu = System.currentTimeMillis(); recuDe = pc = a.getHostAddress(); }
         }
       } catch (Exception e) { j = null; }
     }
-    if (j == null) { repondre(c, 403, "{\"e\":\"appairage\"}"); return; }
+    if (j == null) { synchronized (this) { refus = System.currentTimeMillis(); } repondre(c, 403, "{\"e\":\"appairage\"}"); return; }
     repondre(c, 200, "{\"ok\":1}");
     hote.recu();
   }

@@ -107,7 +107,7 @@ const inflNow = () => S.settings.infl != null ? S.settings.infl : S.settings.inf
 const inflSrc = () => S.settings.infl != null ? 'saisie par vous' : S.settings.inflAuto ? 'Insee, ' + MOIS_L[S.settings.inflAuto.m] + ' ' + S.settings.inflAuto.y : 'Insee, octobre 2026';
 /* Socle · icônes des réglages (Tabler Icons, licence MIT) et leurs couleurs. Données seulement. */
 /* Icônes des réglages (Tabler Icons, licence MIT) */
-const ICONS = {"prog": "<path d=\"M12 3v10\" /><path d=\"M8 9l4 4l4 -4\" /><path d=\"M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-4\" />", "calc": "<path d=\"M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /><path d=\"M8 7h8v3h-8z\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />", "help": "<path d=\"M12 21a9 9 0 1 0 0 -18a9 9 0 0 0 0 18\" /><path d=\"M12 17v.01\" /><path d=\"M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4\" />", "ai": "<path d=\"M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z\" /><path d=\"M19 16v4\" /><path d=\"M17 18h4\" />", "options": "<path d=\"M8 9a3 3 0 1 0 0 -6a3 3 0 0 0 0 6\" /><path d=\"M11 6h9\" /><path d=\"M16 21a3 3 0 1 0 0 -6a3 3 0 0 0 0 6\" /><path d=\"M4 18h9\" />", "banks": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M3 21l18 0\" /> <path d=\"M3 10l18 0\" /> <path d=\"M5 6l7 -3l7 3\" /> <path d=\"M4 10l0 11\" /> <path d=\"M20 10l0 11\" /> <path d=\"M8 14l0 3\" /> <path d=\"M12 14l0 3\" /> <path d=\"M16 14l0 3\" />", "monthly": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\" /> <path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\" />", "pay": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8\" /> <path d=\"M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" />", "daily": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17h-11v-14h-2\" /> <path d=\"M6 5l14 1l-1 7h-13\" />", "notif": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\" /> <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\" />", "display": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6\" />", "data": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1\" /> <path d=\"M9 15l3 -3l3 3\" /> <path d=\"M12 12l0 9\" />", "hist": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M12 8l0 4l2 2\" /> <path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\" />", "trips": "<path d=\"M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7\" />", "collect": "<path d=\"M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z\" /><path d=\"M15 4h1a1 1 0 0 1 1 1v3.5\" /><path d=\"M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374\" />", "log": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M13 5h8\" /> <path d=\"M13 9h5\" /> <path d=\"M13 15h8\" /> <path d=\"M13 19h5\" /> <path d=\"M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /> <path d=\"M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />"}, ICOL = {"prog": "#12907A", "help": "#7B3FB8", "ai": "#C96442", "collect": "#C2428A", "trips": "#0E8A9A", "banks": "#2236D9", "monthly": "#2236D9", "pay": "#0F7A36", "daily": "#0F7A36", "calc": "#2236D9", "notif": "#C8261B", "options": "#101114", "display": "#575A63", "data": "#575A63", "hist": "#575A63", "log": "#575A63"};
+const ICONS = {"pc": "<path d=\"M3 19h18\" /><path d=\"M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z\" />", "prog": "<path d=\"M12 3v10\" /><path d=\"M8 9l4 4l4 -4\" /><path d=\"M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-4\" />", "calc": "<path d=\"M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /><path d=\"M8 7h8v3h-8z\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />", "help": "<path d=\"M12 21a9 9 0 1 0 0 -18a9 9 0 0 0 0 18\" /><path d=\"M12 17v.01\" /><path d=\"M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4\" />", "ai": "<path d=\"M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z\" /><path d=\"M19 16v4\" /><path d=\"M17 18h4\" />", "options": "<path d=\"M8 9a3 3 0 1 0 0 -6a3 3 0 0 0 0 6\" /><path d=\"M11 6h9\" /><path d=\"M16 21a3 3 0 1 0 0 -6a3 3 0 0 0 0 6\" /><path d=\"M4 18h9\" />", "banks": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M3 21l18 0\" /> <path d=\"M3 10l18 0\" /> <path d=\"M5 6l7 -3l7 3\" /> <path d=\"M4 10l0 11\" /> <path d=\"M20 10l0 11\" /> <path d=\"M8 14l0 3\" /> <path d=\"M12 14l0 3\" /> <path d=\"M16 14l0 3\" />", "monthly": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\" /> <path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\" />", "pay": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8\" /> <path d=\"M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" />", "daily": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17h-11v-14h-2\" /> <path d=\"M6 5l14 1l-1 7h-13\" />", "notif": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\" /> <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\" />", "display": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6\" />", "data": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1\" /> <path d=\"M9 15l3 -3l3 3\" /> <path d=\"M12 12l0 9\" />", "hist": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M12 8l0 4l2 2\" /> <path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\" />", "trips": "<path d=\"M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7\" />", "collect": "<path d=\"M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z\" /><path d=\"M15 4h1a1 1 0 0 1 1 1v3.5\" /><path d=\"M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374\" />", "log": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M13 5h8\" /> <path d=\"M13 9h5\" /> <path d=\"M13 15h8\" /> <path d=\"M13 19h5\" /> <path d=\"M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /> <path d=\"M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />"}, ICOL = {"pc": "#575A63", "prog": "#12907A", "help": "#7B3FB8", "ai": "#C96442", "collect": "#C2428A", "trips": "#0E8A9A", "banks": "#2236D9", "monthly": "#2236D9", "pay": "#0F7A36", "daily": "#0F7A36", "calc": "#2236D9", "notif": "#C8261B", "options": "#101114", "display": "#575A63", "data": "#575A63", "hist": "#575A63", "log": "#575A63"};
 /* Socle · rendu : render() redessine tout l'écran depuis S et ui, rangées défilantes, icônes des réglages.
    Dépend de : écrans de chaque domaine (home, savings, invest, settings, onboarding), sheetHTML, guides et visite.
    Règle : l'écran est une fonction de S et ui ; render() vide le mémo de l'historique avant de dessiner. */
@@ -4844,6 +4844,7 @@ Object.assign(CHG, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.14', '16 déc.', ['PC : un menu à part dans Réglages, avec l\'état du lien.', 'PC : relié, hors de portée ou à réappairer, comme sur le PC.', 'PC : actif dès le premier appairage ; rien n\'écoute avant.']],
   ['4.2.13', '16 déc.', ['Mode test : six mois de données fictives pour tout essayer, sans toucher aux vôtres.']],
   ['4.2.12', '16 déc.', ['Nouvelle app (dépôt Solde-app) : identifiant et clé de signature neufs ; vos données passent par une sauvegarde.', 'Authenticité : le Journal des versions dit si votre copie est l\'officielle.', 'Sécurité : une sauvegarde reçue ne peut plus exécuter de code ni envoyer vos données.', 'Fonctions optionnelles : modèles Simplifié, Standard ou Avancé, d\'un toucher.', 'Miroir vers le PC (dev) : la version PC lit vos données, et peut vous renvoyer les siennes, avec votre accord.', 'Correctif : Aide, les fiches Cash flow et Budget de la semaine s\'ouvrent.']],
   ['4.2.8', '15 déc.', ['Mettre de côté : ce qui peut partir sur un livret, sous le montant par jour.', 'Mettre de côté : courbe avant et après virement, ± 50 €, verdict.', 'Mettre de côté : profil prudent, équilibré ou ambitieux.', 'Mettre de côté : masqué ou impossible, une ligne dit pourquoi et le ramène.', 'Épargne programmée : chaque mois vers un livret ou la Bourse, réglée dans Réglages.', 'Épargne programmée : à valider d\'un toucher le jour venu (fait, demain, pas ce mois).', 'Épargne programmée : « après la paie », le lendemain de chaque paie.', 'Cash flow : épargne et investissement séparés, virements faits compris.', 'Bilan : les versements programmés comptent comme gardés.', 'Dépense exceptionnelle : possible le jour même, même après une mise à jour.', 'Mise à jour : « Un achat à part ? », hors quotidien.', 'Patrimoine : bilan PDF à partager, modèle Présentation ou Comptable.', 'Bilan PDF : parties, période et présentation au choix, aperçu des pages.', 'Correctif : une paie cochée en avance clôt le cycle et demande la prochaine.', 'Correctif : Réglages › Paies montre la même prochaine paie que l\'accueil.', 'Correctif : confirmer une paie lointaine ne cache plus celles d\'avant.', 'Correctif : les pages ne glissent plus à gauche et à droite.', 'Correctif : Bourse › En chiffres, volatilité annualisée selon le pas des cours.', '◇ Correctif : plus-value de Bourse, prix d\'achat de la collection compris.']],
@@ -5015,16 +5016,17 @@ function settings() {
     ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog'].map(featOn), S.settings.oled, S.settings.live, S.settings.passbook, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, S.settings.rulesOn, colOn()], n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
     ['display', 'Affichage', S.settings.hidden ? 'Montants masqués' : 'Montants visibles'],
     ['data', 'Sauvegarde et export', 'Exporter, importer, export pour une IA'],
+    ...(mirAvail() ? [['pc', 'PC', mirRowSub()]] : []),
     ['help', 'Aide et guides', 'Visite, guides d\'ouverture, fiches par placement et par fonction'],
     ['hist', 'Historique des soldes', (S.log || []).length ? ((() => { const n = S.log.filter(l => !l.rec).length; return n + ' mise' + (n > 1 ? 's' : '') + ' à jour'; })() + ' · dernière le ' + dm(S.log[S.log.length - 1].i)) : 'Aucune mise à jour pour l\'instant'],
     ['log', 'Journal des versions', 'Version ' + LOG[0][0] + ' · ' + LOG.length + ' mises à jour']];
   /* ordre : ce qu'on touche souvent d'abord, puis ce qu'on règle de temps en temps, l'app, enfin données et aide */
-  const GROUPS = [['Au fil des jours', ['banks', 'hist', 'trips']], ['Budget', ['monthly', 'prog', 'pay', 'daily', 'calc']], ['L\'app', ['notif', 'display', 'ai', 'options', 'collect']], ['Données et aide', ['data', 'help', 'log']]];
+  const GROUPS = [['Au fil des jours', ['banks', 'hist', 'trips']], ['Budget', ['monthly', 'prog', 'pay', 'daily', 'calc']], ['L\'app', ['notif', 'display', 'ai', 'options', 'collect']], ['Données et aide', ['data', 'pc', 'help', 'log']]];
   const setRow = ([k, l, sub]) => `<button class="row" style="min-height:58px;gap:12px" data-a="sub" data-v="${k}">${icon(k)}<span class="grow" style="font-size:15px;font-weight:650">${l}<span class="sub" style="font-weight:400">${esc(sub)}</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`;
   if (!ui.sub) { ui.pgFrom = ''; return `<main class="page"><h1>Réglages</h1>${GROUPS.map(([g, ks]) => { const R = ks.map(k => cats.find(c => c[0] === k)).filter(Boolean); return R.length ? `<section class="set-g"><h2>${g}</h2><div>${R.map(setRow).join('')}</div></section>` : ''; }).join('')}<div class="mut" style="font-size:12px">Solde, version ${LOG[0][0]}.</div></main>`; }
-  const title = ui.sub === 'rules' ? 'Mes règles' : cats.find(c => c[0] === ui.sub)[1];
+  const title = ui.sub === 'rules' ? 'Mes règles' : ui.sub === 'pc' ? 'PC' : cats.find(c => c[0] === ui.sub)[1];
   let body = '';
-  const page = { banks: pageBanks, monthly: pageMonthly, pay: pagePay, daily: pageDaily, notif: pageNotif, collect: pageCollect, trips: pageTrips, display: pageDisplay, hist: histPage, calc: pageCalc, ai: aiPage, help: helpPage, options: pageOptions, prog: pageProg, rules: rulesPage, log: pageLog, data: pageData }[ui.sub];
+  const page = { banks: pageBanks, monthly: pageMonthly, pay: pagePay, daily: pageDaily, notif: pageNotif, collect: pageCollect, trips: pageTrips, display: pageDisplay, hist: histPage, calc: pageCalc, ai: aiPage, help: helpPage, options: pageOptions, prog: pageProg, rules: rulesPage, log: pageLog, data: pageData, pc: pagePC }[ui.sub];
   if (page) body = page();
   const back = ui.sub === 'prog' && ui.pgFrom ? `<button class="link" data-a="progBack" style="align-self:flex-start">‹ ${PG_BACK[ui.pgFrom]}</button>` : '<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>';
   return `<main class="page">${back}<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">${icon(ui.sub).replace('class="ico"', 'class="ico big"')}<h1>${title}</h1></div>${ui.sub === 'hist' ? `<button class="row" data-a="view" data-v="cycles"><span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span></span><span class="mut">›</span></button>` : ''}${body}</main>`;
@@ -5073,7 +5075,7 @@ ${featModelsHTML()}
 <section><h2>Épargne</h2>${opt('aside', 'Mettre de côté', 'Sous le montant par jour de l\'accueil : ce qui peut partir sur un livret, une fois, sans que le compte descende trop bas d\'ici la paie suivante, la courbe avant et après, un profil prudent, équilibré ou ambitieux. Activé d\'office.', featOn('aside'))}${opt('prog', 'Épargne programmée', 'Un versement chaque mois vers un livret ou la Bourse, réglé dans Réglages (ou depuis Épargne et Bourse), compté dès aujourd\'hui et validé d\'un toucher le jour venu, rappelé dans la notification. Activé d\'office.', featOn('prog'))}${opt('dort', 'L\'argent qui dort', 'Ce que votre compte n\'utilise jamais, et où le placer : une carte dans l\'onglet Épargne, une ligne sur l\'accueil après la paie, une section du bilan. Activé d\'office.', featOn('dort'))}${opt('surplus', 'Épargner le surplus · BETA', 'Quand un cycle se termine au-dessus de la prévision, l\'app propose de virer la différence vers votre livret le mieux rémunéré qui n\'est pas plein.', S.settings.surplus)}</section>
 <section><h2>Outils</h2>${opt('inspect', 'Mode inspection', 'Pour comprendre un écart : écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement d\'un compte avec les opérations de la banque.', S.settings.inspect)}</section>
 <section><h2>Investissement</h2>${opt('rulesOn', 'Mes règles signées', 'Écrivez vos règles d\'investisseur et signez-les du doigt. Un ordre qui en enfreint une vous montre votre signature.', S.settings.rulesOn)}${S.settings.rulesOn ? '<button class="row" data-a="sub" data-v="rules" style="min-height:52px"><span class="grow">Mes règles<span class="sub">' + ((S.rules || []).length ? (S.rules || []).length + ' règle' + ((S.rules || []).length > 1 ? 's' : '') + (S.ruleSig ? ' · signées' : ' · non signées') : 'Aucune pour l\'instant') + '</span></span><span class="mut">›</span></button>' : ''}</section>
-<section><h2>Collections</h2>${opt('featCol', 'Collections Pokémon · ZebraDex', 'Valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.', colOn())}</section>${mirOption(opt)}`;
+<section><h2>Collections</h2>${opt('featCol', 'Collections Pokémon · ZebraDex', 'Valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.', colOn())}</section>`;
 }
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
@@ -5330,7 +5332,7 @@ window.addEventListener('focus', () => { if (ui.picking) setTimeout(() => { if (
 function pageData() {
   if (demo) return demoData();
   const sw = setSw;
-  return `${sw('Sauvegarde automatique chaque semaine', 'autoBackup', S.settings.autoBackup !== false, BR ? (S.settings.lastBackup ? 'Dernière le ' + new Date(S.settings.lastBackup).toLocaleDateString('fr-FR') + ', dans Téléchargements.' : 'Dans Téléchargements, à la prochaine ouverture.') : 'Dans l\'app Android.')}<div class="mut">Tout reste sur ce téléphone. Exportez de temps en temps, par exemple vers votre drive.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-a="export">Exporter</button><label class="btn" style="display:inline-flex;align-items:center">Importer<input class="vh" type="file" accept=".json,application/json" data-ch="file"></label></div><button class="row" data-a="rpOpen" data-v="data" style="margin-top:6px"><span class="grow">Bilan de patrimoine<span class="sub">PDF à envoyer : livrets, Bourse, courbes et chiffres clés, à composer avant de partager.</span></span><span class="mut">›</span></button><button class="row" data-a="exportAi"><span class="grow">Exporter pour une IA<span class="sub">Fichier Markdown (.md) : budget, épargne, lignes, cours du jour, ordres, frais. À joindre dans un chat.</span></span><span class="mut">›</span></button>${mirSection()}<button class="btn danger" data-a="reset" style="align-self:flex-start;margin-top:14px">${ui.resetArm ? 'Confirmer l\'effacement' : 'Tout effacer'}</button>`;
+  return `${sw('Sauvegarde automatique chaque semaine', 'autoBackup', S.settings.autoBackup !== false, BR ? (S.settings.lastBackup ? 'Dernière le ' + new Date(S.settings.lastBackup).toLocaleDateString('fr-FR') + ', dans Téléchargements.' : 'Dans Téléchargements, à la prochaine ouverture.') : 'Dans l\'app Android.')}<div class="mut">Tout reste sur ce téléphone. Exportez de temps en temps, par exemple vers votre drive.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-a="export">Exporter</button><label class="btn" style="display:inline-flex;align-items:center">Importer<input class="vh" type="file" accept=".json,application/json" data-ch="file"></label></div><button class="row" data-a="rpOpen" data-v="data" style="margin-top:6px"><span class="grow">Bilan de patrimoine<span class="sub">PDF à envoyer : livrets, Bourse, courbes et chiffres clés, à composer avant de partager.</span></span><span class="mut">›</span></button><button class="row" data-a="exportAi"><span class="grow">Exporter pour une IA<span class="sub">Fichier Markdown (.md) : budget, épargne, lignes, cours du jour, ordres, frais. À joindre dans un chat.</span></span><span class="mut">›</span></button><button class="btn danger" data-a="reset" style="align-self:flex-start;margin-top:14px">${ui.resetArm ? 'Confirmer l\'effacement' : 'Tout effacer'}</button>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
@@ -5347,8 +5349,9 @@ Object.assign(A, {
 Object.assign(CHG, {
   autoBackup: (el, k) => { const n = E.copy(S); n.settings.autoBackup = el.checked; if (el.checked) n.settings.lastBackup = 0; prev = S; S = n; save(); autoBackup(); ui.flash = el.checked ? 'Sauvegarde automatique activée' : 'Sauvegarde automatique coupée'; return render(); }
 });
-/* Réglages · Miroir vers le PC (développement) : tant que l'app est ouverte, la version PC connectée au partage de connexion
-   du téléphone (Wi-Fi ou câble USB) reçoit les données. Option dans Fonctions optionnelles, appairage dans Sauvegarde et export.
+/* Réglages · PC : le lien avec Solde sur ordinateur (Miroir.java). Menu à part, visible d'office (4.2.14) : on appaire un PC une fois,
+   le petit serveur du téléphone ne s'ouvre qu'à partir de là (avant, rien n'écoute) ; ensuite le PC garde le lien ouvert tant que
+   Solde est ouverte ici, et la page dit où il en est : Relié, Hors de portée, À réappairer, En pause.
    En retour, le PC peut envoyer ses données (Envoyer au téléphone) : mirIn les propose dans la feuille d'import (reglages/donnees.js).
    Dépend de : BR.mirrorState, mirrorSet, mirrorPut, mirrorPair, mirrorForget, mirrorTake (MainActivity, Miroir.java), mirLive et keep() (socle/etat.js).
    Règle : réglage propre au téléphone, gardé côté Android, jamais dans S ; ce qui vient du PC ne remplace rien sans un toucher. */
@@ -5356,13 +5359,15 @@ const mirAvail = () => !!(BR && BR.mirrorState) && !demo; /* mode test : le Miro
 function mirState() { try { return JSON.parse(BR.mirrorState()); } catch (e) { return { on: false }; } }
 /* au démarrage : le serveur peut tourner avant que l'app lui ait donné ses données */
 function mirInit() { if (!mirAvail()) return; const s = mirState(); mirLive = !!s.on; if (mirLive && S) try { BR.mirrorPut(JSON.stringify(S)); } catch (e) {} if (s.in) mirIn(true); }
+/* un PC vient d'être appairé (MainActivity, window.soldeMirrorPaired) : le lien s'ouvre, l'app lui donne ses données */
+window.soldeMirrorPaired = () => { if (!mirAvail()) return; mirInit(); ui.flash = 'PC appairé'; render(); };
 /* ce que ce téléphone a et que les données du PC n'ont pas : ses saisies et ses virements, effacés si on remplace */
 function mirLost(a, b) {
   if (!a) return { log: [], mv: [] };
   const k = e => e.i + ':' + (e.at || 0), hl = new Set((b.log || []).map(k)), hm = new Set((b.moves || []).map(m => m.id));
   return { log: (a.log || []).filter(e => !hl.has(k(e))), mv: (a.moves || []).filter(m => !hm.has(m.id)) };
 }
-/* données envoyées par le PC (Préférences › Miroir du téléphone › Envoyer au téléphone) : proposées, jamais appliquées d'office.
+/* données envoyées par le PC (Préférences › Téléphone › Envoyer au téléphone) : proposées, jamais appliquées d'office.
    Appelée par MainActivity (window.soldeMirrorIn) dès la réception, ou au démarrage si un envoi attend. */
 function mirIn(quiet) {
   if (!mirAvail() || !BR.mirrorTake) return;
@@ -5375,44 +5380,89 @@ function mirIn(quiet) {
 }
 window.soldeMirrorIn = () => mirIn(false);
 const mirClock = ms => { const d = new Date(ms); return d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0'); };
+const mirWhen = ms => { const d = new Date(ms).toDateString(), t = Date.now(); return d === new Date(t).toDateString() ? 'à ' + mirClock(ms) : d === new Date(t - 864e5).toDateString() ? 'hier à ' + mirClock(ms) : 'le ' + new Date(ms).toLocaleDateString('fr-FR'); };
 const mirLeft = s => Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s';
-/* ligne de Réglages › Fonctions optionnelles */
-function mirOption(opt) { return mirAvail() ? `<section><h2>Développement</h2>${opt('mirror', 'Miroir vers le PC · dev', 'Pour la version PC de Solde : tant que l\'app est ouverte, le PC connecté au partage de connexion du téléphone (Wi-Fi ou câble USB) reçoit vos données, chiffrées, et peut vous envoyer les siennes. Appairage dans Réglages › Sauvegarde et export.', mirState().on)}</section>` : ''; }
-/* section de Réglages › Sauvegarde et export, l'option active */
-function mirSection() {
-  if (!mirAvail()) return '';
-  const s = mirState(); if (!s.on) return '';
-  const today = s.last && new Date(s.last).toDateString() === new Date().toDateString();
-  const where = s.last ? `Dernier envoi ${today ? 'à ' + mirClock(s.last) : 'le ' + new Date(s.last).toLocaleDateString('fr-FR')}, vers ${esc(s.pc)}.` : s.paired ? 'PC appairé, rien envoyé pour l\'instant.' : 'Aucun PC appairé.';
-  if (s.code) mirWatch(s.n);
-  const act = s.code
-    ? `<div class="mir-code num" aria-label="Code d'appairage">${s.code.slice(0, 3)} ${s.code.slice(3)}</div><div class="mut">Sur le PC : Préférences › Miroir du téléphone, puis tapez ce code. Encore <span id="mir-left">${mirLeft(s.left)}</span>.</div><button class="btn" data-a="mirPair" data-v="0" style="align-self:flex-start">Annuler</button>`
-    : `<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-a="mirPair" data-v="1">${s.paired ? 'Appairer un autre PC' : 'Appairer un PC'}</button>${s.paired ? '<button class="btn" data-a="mirForget">Oublier ce PC</button>' : ''}</div>`;
-  return `<section style="display:flex;flex-direction:column;gap:10px;margin-top:6px"><h2>Miroir vers le PC</h2><div>${where}</div>${act}<div class="mut">Le PC se connecte au partage de connexion du téléphone, en Wi-Fi ou par câble USB. Le téléphone ne répond que quand Solde est ouverte ; chaque modification part aussitôt, chiffrée. Le PC peut aussi envoyer ses données : elles ne remplacent les vôtres que si vous acceptez.</div></section>`;
+
+/* l'état du lien. Le PC appairé garde une relève ouverte (wait) et la renouvelle au moins toutes les 25 s : vu depuis moins de 30 s, il est relié.
+   off : aucun PC ; pair : appairage en cours ; pause : lien coupé ici ; ok : relié ; redo : un PC à l'ancien appairage frappe ; far : hors de portée */
+const MIR_FRESH = 30000;
+function mirStatus(s) {
+  if (s.code) return 'pair';
+  if (!s.paired) return 'off';
+  if (!s.on) return 'pause';
+  if (s.wait || Date.now() - (s.seen || 0) < MIR_FRESH) return 'ok';
+  return s.no && s.no > (s.seen || 0) ? 'redo' : 'far';
 }
-/* appairage en cours : décompte chaque seconde, puis réussite ou fin du délai ; quitter la page arrête l'appairage */
-let mirTick = null;
-function mirWatch(n0) {
+const MIR_W = { off: 'Aucun PC appairé', pair: 'Appairage en cours', pause: 'En pause', ok: 'Relié', redo: 'À réappairer', far: 'Hors de portée' };
+/* sous-titre de la ligne de Réglages */
+function mirRowSub() {
+  const s = mirState(), st = mirStatus(s);
+  if (st === 'off') return 'Solde sur ordinateur : appairez un PC';
+  if (st === 'far') return 'Hors de portée · ' + (s.seen ? 'dernier contact ' + mirWhen(s.seen) : 'pas encore connecté');
+  return MIR_W[st];
+}
+/* le dessin : ce téléphone ⟷ le PC ; trait plein vert relié (deux points qui passent), pointillés sinon, rouge à réappairer */
+function mirPic(st) {
+  const col = { ok: '#0F7A36', redo: '#C8261B', pair: '#2236D9' }[st] || '#8A8D96', dash = st === 'ok' ? '' : ' stroke-dasharray="5 6"';
+  const mid = st === 'ok' ? '<circle class="mir-flow" cx="84" cy="48" r="3.5" fill="#0F7A36"/><circle class="mir-flow d2" cx="84" cy="48" r="3.5" fill="#0F7A36"/>'
+    : st === 'redo' ? '<path d="M147 41l14 14M161 41l-14 14" stroke="#C8261B" stroke-width="2.5" stroke-linecap="round"/>' : '';
+  return `<svg class="mir-pic" viewBox="0 0 320 104" role="img" aria-label="Ce téléphone et le PC : ${MIR_W[st].toLowerCase()}">
+<rect x="30" y="12" width="42" height="72" rx="8" fill="#fff" stroke="#101114" stroke-width="2"/><path d="M45 76h12" stroke="#101114" stroke-width="2" stroke-linecap="round"/>
+<line x1="80" y1="48" x2="226" y2="48" stroke="${col}" stroke-width="2.5" stroke-linecap="round"${dash}/>${mid}
+<rect x="238" y="20" width="62" height="44" rx="4" fill="#fff" stroke="#101114" stroke-width="2"/><path d="M228 70h82l-6 8h-70z" fill="#fff" stroke="#101114" stroke-width="2" stroke-linejoin="round"/>
+<text x="51" y="100" text-anchor="middle">Ce téléphone</text><text x="269" y="100" text-anchor="middle">PC</text></svg>`;
+}
+/* sous-page Réglages › PC */
+function pagePC() {
+  if (demo) return '<div class="mut">Le mode test ne touche pas au lien avec le PC : il reste celui de vos vraies données, et le PC ne voit rien des données fictives. Quittez le mode test pour appairer un PC ou voir l\'état du lien.</div><button class="btn" data-a="demoQuit" style="align-self:flex-start">Quitter le mode test</button>';
+  if (!mirAvail()) return '<div class="mut">Dans l\'app Android : la version PC de Solde se relie au téléphone par son partage de connexion.</div>';
+  const s = mirState(), st = mirStatus(s);
+  mirWatch(s);
+  const say = {
+    off: 'Pour Solde sur ordinateur : le PC connecté au partage de connexion du téléphone, en Wi-Fi ou par câble USB, affiche vos données en direct et peut vous envoyer les siennes. Rien n\'écoute sur le réseau avant l\'appairage.',
+    pair: 'Sur le PC : Préférences › Téléphone (ou « Téléphone » en haut de la fenêtre), puis tapez ce code.',
+    pause: 'Le téléphone ne répond plus au PC. L\'appairage est gardé : rallumez le lien quand vous voulez.',
+    ok: 'Chaque modification part aussitôt vers le PC, chiffrée.' + (s.last ? ' Dernier envoi ' + mirWhen(s.last) + '.' : ''),
+    redo: 'Un PC essaie de se connecter avec un ancien appairage. Appairez-le de nouveau.',
+    far: (s.seen ? 'Dernier contact ' + mirWhen(s.seen) + '.' : 'Le PC ne s\'est pas encore connecté.') + ' Il doit être relié au partage de connexion du téléphone, Solde ouverte des deux côtés ; il réessaie de lui-même.'
+  }[st];
+  const code = st === 'pair' ? `<div class="mir-code num" aria-label="Code d'appairage">${s.code.slice(0, 3)} ${s.code.slice(3)}</div><div class="mut">Encore <span id="mir-left">${mirLeft(s.left)}</span>.</div>` : '';
+  const btn = st === 'pair' ? '<button class="btn" data-a="mirPair" data-v="0">Annuler</button>'
+    : !s.paired ? '<button class="btn pri" data-a="mirPair" data-v="1">Appairer un PC</button>'
+    : `<button class="btn${st === 'redo' ? ' pri' : ''}" data-a="mirPair" data-v="1">Appairer un autre PC</button><button class="btn" data-a="mirForget">Oublier ce PC</button>`;
+  return `<section class="mir-card">${mirPic(st)}<div class="mir-st st-${st}"><span class="mir-dot" aria-hidden="true"></span>${MIR_W[st]}</div><div class="mut">${say}</div>${code}<div class="mir-btns">${btn}</div></section>
+${s.in ? '<button class="row" data-a="mirTake"><span class="grow" style="font-weight:650">Données reçues du PC<span class="sub" style="font-weight:400">À regarder avant de remplacer les vôtres.</span></span><span class="mut">›</span></button>' : ''}
+${s.paired && st !== 'pair' ? setSw('Lien actif', 'mirror', s.on, 'Coupé, le téléphone ne répond plus au PC ; l\'appairage est gardé.') : ''}
+<div class="mut">Le téléphone ne répond que quand Solde est ouverte et déverrouillée. Données chiffrées, réseau local seulement. Le PC peut aussi vous envoyer ses données : elles ne remplacent les vôtres que si vous acceptez.</div>`;
+}
+/* la page ouverte : l'état relu chaque seconde, redessiné quand il change ; le décompte de l'appairage à jour.
+   Quitter la page arrête un appairage en cours. */
+let mirTick = null, mirKey = '';
+const mirSig = s => mirStatus(s) + '|' + !!s.paired + '|' + !!s.in;
+function mirWatch(s0) {
+  mirKey = mirSig(s0);
   if (mirTick) return;
   mirTick = setInterval(() => {
-    const s = mirState(), here = ui.tab === 'settings' && ui.sub === 'data';
-    if (s.code && here) { const el = document.getElementById('mir-left'); if (el) el.textContent = mirLeft(s.left); return; }
-    clearInterval(mirTick); mirTick = null;
-    if (s.code) { try { BR.mirrorPair(false); } catch (e) {} return; }
-    ui.flash = s.n > n0 ? 'PC appairé' : 'Code expiré, recommencez'; render();
+    const s = mirState(), here = ui.tab === 'settings' && ui.sub === 'pc';
+    if (!here) { clearInterval(mirTick); mirTick = null; if (s.code) try { BR.mirrorPair(false); } catch (e) {} return; }
+    const k = mirSig(s);
+    if (k !== mirKey) { if (mirKey.startsWith('pair|false') && k.startsWith('off|')) ui.flash = 'Code expiré, recommencez'; return render(); }
+    const el = document.getElementById('mir-left'); if (el) el.textContent = mirLeft(s.left);
   }, 1000);
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  mirPair: v => { if (v !== '1') { clearInterval(mirTick); mirTick = null; } try { BR.mirrorPair(v === '1'); } catch (e) {} },
-  mirForget: () => { try { BR.mirrorForget(); } catch (e) {} ui.flash = 'PC oublié'; }
+  mirPair: v => { if (mirAvail()) try { BR.mirrorPair(v === '1'); } catch (e) {} },
+  mirForget: () => { if (!mirAvail()) return; try { BR.mirrorForget(); } catch (e) {} mirLive = false; ui.flash = 'PC oublié'; },
+  mirTake: () => { mirIn(true); }
 });
-/* changements de cet écran (data-ch) */
+/* changements de cet écran (data-ch) : le lien en pause ou repris */
 Object.assign(CHG, {
   mirror: el => {
+    if (!mirAvail()) return false;
     let s = { on: false }; try { s = JSON.parse(BR.mirrorSet(el.checked)); } catch (e) {}
     mirLive = !!s.on; if (mirLive && S) try { BR.mirrorPut(JSON.stringify(S)); } catch (e) {}
-    ui.flash = mirLive ? 'Miroir vers le PC activé' : 'Miroir vers le PC coupé'; return render();
+    ui.flash = mirLive ? 'Lien avec le PC repris' : 'Lien avec le PC en pause'; return render();
   }
 });
 /* Aide · visite guidée de l'accueil au premier lancement (TOUR, coach).
@@ -5613,7 +5663,8 @@ const HELP_FEATS = [
   { k: 'opt', t: 'Fonctions optionnelles', p: ['En tête, trois modèles d\'un seul geste : Simplifié (l\'essentiel, analyses et conseils coupés), Standard (les réglages d\'origine), Avancé (tout, fantôme, cône, inspection et règles signées compris). Ils ne touchent ni l\'apparence ni les collections ; ensuite chaque fonction se règle à la main.', 'Activées d\'office : « D\'où vient ce chiffre ? », l\'analyse des abonnements, la frise du prévisionnel, le bilan du cycle, la comparaison des cycles, l\'argent qui dort, l\'épargne programmée, Mettre de côté et le budget de chaque semaine sur la courbe. Si l\'une vous encombre, coupez-la.', 'À activer selon vos envies : mode OLED, Chiffre vivant, fantôme, cône d\'incertitude et séparation des semaines sur la courbe de l\'accueil, Livret à tampons, Épargner le surplus, mode inspection, Mes règles signées, Collections.', 'Coupée, une fonction disparaît entièrement de l\'app ; vos données restent.'], go: [['Fonctions optionnelles', 'sub:options']] },
   { k: 'ai', t: 'Intelligence artificielle', p: ['Avec votre clé API Claude, chiffrée et gardée sur ce téléphone : dépenses du quotidien par Claude Haiku, évolution expliquée et avis sur la répartition par Claude Sonnet.', 'Chaque fonction s\'active à part ; tout se coupe d\'un geste.'], go: [['Intelligence artificielle', 'sub:ai']] },
   { k: 'rapport', t: 'Bilan de patrimoine (PDF)', p: ['Un document à envoyer, à vos parents par exemple : Patrimoine › « Bilan PDF », ou Réglages › Sauvegarde et export. Deux modèles, mêmes chiffres. « Présentation » : la synthèse (total, répartition, évolution, chiffres clés, échéances et repères), puis une partie par bloc avec ses courbes. « Comptable » : un état du patrimoine dense, en tableaux seuls, au centime et sans couleur (récapitulatif par actifs disponibles et investis, comptes, livrets, comptes-titres, positions, mouvements, évolution fin de mois, échéances, notes).', 'Son total est celui de l\'écran Patrimoine, avec les mêmes réglages. « Essentiel » garde l\'essentiel ; « Complet » ajoute le détail ; touchez une partie pour composer le vôtre. Période de 6 mois, 1 an ou tout l\'historique, montants arrondis, noir et blanc pour l\'impression, sous-titre au choix.', 'Les variations partent du jour où tous les blocs ont une valeur : un bloc ajouté récemment ne passe pas pour un gain. Dans l\'évolution fin de mois du modèle Comptable, la variation est celle du total, apports compris. Le rendement annuel (TRI) n\'apparaît qu\'après un an de versements. La volatilité et la pire baisse se calculent sur la performance hors versements, comme dans Bourse › En chiffres.', 'Le PDF est fabriqué sur le téléphone : rien n\'est envoyé ailleurs avant que vous le partagiez.'], go: [['Ouvrir le bilan', 'rapport:']] },
-  { k: 'data', t: 'Sauvegarde et export', p: ['Tout reste sur le téléphone. Sauvegarde automatique chaque semaine dans Téléchargements, import d\'une sauvegarde, et export Markdown à envoyer à une IA.', 'Miroir vers le PC (développement, à activer dans Fonctions optionnelles) : tant que l\'app est ouverte, la version PC connectée au partage de connexion du téléphone, en Wi-Fi ou par câble USB, reçoit vos données. On appaire le PC une fois, avec un code à 6 chiffres affiché dans Sauvegarde et export ; ensuite chaque modification part aussitôt, chiffrée.', 'En retour, le PC peut vous envoyer ses données (Envoyer au téléphone, sur le PC). Une feuille dit quand elles sont arrivées et ce que ce téléphone perdrait : les saisies et les virements qu\'il a et que l\'envoi n\'a pas. Rien n\'est remplacé sans votre accord, et une copie de vos données part d\'abord dans Téléchargements. Pour ne rien perdre : sur le PC, reprenez d\'abord les données du téléphone, modifiez-les, puis envoyez-les.'], go: [['Sauvegarde et export', 'sub:data']] }
+  { k: 'data', t: 'Sauvegarde et export', p: ['Tout reste sur le téléphone. Sauvegarde automatique chaque semaine dans Téléchargements, import d\'une sauvegarde, et export Markdown à envoyer à une IA.'], go: [['Sauvegarde et export', 'sub:data']] },
+  { k: 'pc', t: 'Solde sur PC', p: ['Réglages › PC : la version PC de Solde affiche vos données en direct, quand le PC est connecté au partage de connexion du téléphone, en Wi-Fi ou par câble USB. Données chiffrées, réseau local seulement.', 'On appaire le PC une fois : « Appairer un PC », puis le code à 6 chiffres tapé sur le PC. Avant, le téléphone n\'ouvre rien sur le réseau ; ensuite il répond au PC tant que Solde est ouverte et déverrouillée.', 'Le PC garde le lien ouvert et réessaie de lui-même, de plus en plus espacé. Les deux côtés disent où ils en sont : Relié (chaque modification part aussitôt), Hors de portée (avec l\'heure du dernier contact), À réappairer (le PC a un ancien appairage). « Lien actif » coupé, le téléphone ne répond plus au PC et garde l\'appairage.', 'En retour, le PC peut vous envoyer ses données (Envoyer au téléphone, sur le PC). Une feuille dit quand elles sont arrivées et ce que ce téléphone perdrait : les saisies et les virements qu\'il a et que l\'envoi n\'a pas. Rien n\'est remplacé sans votre accord, et une copie de vos données part d\'abord dans Téléchargements. Pour ne rien perdre : sur le PC, reprenez d\'abord les données du téléphone, modifiez-les, puis envoyez-les.'], go: [['PC', 'sub:pc']] }
 ];
 /* IA · appel à Claude via la clé de l'utilisateur (gardée par Android), marque IA, erreurs.
    Dépend de : BR.aiAsk (Java : MainActivity ajoute la clé, jamais renvoyée au WebView).
