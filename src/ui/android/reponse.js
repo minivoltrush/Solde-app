@@ -8,7 +8,7 @@ const quickBanks = () => ({ banks: S.banks.filter(b => !isWallet(b)).map(b => ({
 const replyBanks = () => S.notif.reply === false ? [] : S.banks.filter(b => !isWallet(b)).map(b => ({ id: b.id, n: b.name }));
 /* au lancement et au retour dans l'app : enregistre les soldes tapés depuis la dernière ouverture */
 function replyPull() {
-  if (!BR || !BR.replyPull || !S) return false;
+  if (!BR || !BR.replyPull || !S || demo) return false; /* mode test : les saisies tapées attendent les vraies données */
   let R; try { R = JSON.parse(BR.replyPull() || '[]'); } catch (e) { return false; }
   if (!R.length) return false;
   const day = t => { const d = new Date(t); return E.monthDay(d.getFullYear(), d.getMonth(), d.getDate()); };

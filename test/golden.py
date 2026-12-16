@@ -101,6 +101,8 @@ SCENES = [
   ('accueil-de-cote', [('etat', RICHE), A('asideProf', 'ambi'), A('asideStep', '5000')]), ('accueil-de-cote-prudent', [A('asideProf', 'prudent'), A('asideStep', '-5000')]), ('accueil-de-cote-rien', [('etat', MATELAS), A('asideProf', 'prudent')]), ('accueil-de-cote-masque', [('c', '[data-a="asideNo"]')]), ('accueil-de-cote-ramene', [('c', '[data-a="asideNo"]'), ('c', '[data-a="asideShow"]')]),
   ('reglages-prog-a-valider', [('etat', A_VALIDER), A('progOpen', 'savings')]), ('reglages-prog-fait', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progOk"]')]), ('reglages-prog-saute', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progSkip"]')]), ('reglages-prog-vide', [('etat', SANS_PROG), A('progOpen', '')]),
   ('feuille-prog-nouveau', [A('progNew')]), ('feuille-prog-modifier', [A('progEdit', 'mv')]),
+  ('mode-test-accueil', [A('demoStart'), ('recharge',)]), ('mode-test-historique', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'hist')]),
+  ('mode-test-sauvegarde', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'data')]), ('mode-test-aide', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'help')]),
   ('accueil-tour', [A('replayTour')]), ('accueil-tour-3', [A('replayTour'), A('tourNext'), A('tourNext')]), ('accueil-guide', [A('showGuide')]),
   ('vue-patrimoine', [A('view', 'patri')]), ('vue-patrimoine-1a', [A('view', 'patri'), A('patriR', '1y')]), ('vue-ticket', [A('view', 'recap')]), ('vue-cycles', [A('view', 'cycles')]), ('vue-comparer', [A('view', 'cmp')]), ('vue-abos', [A('aboGo')]), ('vue-flux', [A('fluxGo')]), ('vue-flux-mois', [A('fluxGo'), A('fxMode', 'month')]), ('vue-flux-cycle', [A('fluxGo'), A('fxMode', 'cycle')]), ('vue-flux-choix', [A('fluxGo'), A('fxMode', 'cycle'), A('fxPick', 'fixe')]), ('vue-flux-libre', [A('fluxGo'), A('fxPick', 'free')]), ('vue-flux-regle', [A('fluxGo'), A('fxPick', 'r:m6')]), ('vue-abos-sans', [A('aboGo'), A('aboTog', 'm8'), A('aboTog', 'm7')]), ('feuille-abo', [A('aboGo'), A('aboOpen', 'm8')]), ('vue-abos-ecartees', [A('aboGo'), A('aboOutGo')]), ('feuille-abo-riche', [('etat', RICHE), A('aboGo'), A('aboOpen', 'm8')]), ('vue-bilan', [A('bilanOpen', '20784')]), ('vue-bilan-riche', [('etat', RICHE), A('bilanOpen', '20784')]), ('vue-dort', [('etat', RICHE), A('dortOpen')]), ('vue-dort-vide', [A('dortOpen')]), ('epargne-dort', [('etat', RICHE), A('tab', 'savings')]),
   ('vue-collection', [A('openCollect')]), ('vue-voyage', [A('openTrip', 't1')]),
@@ -221,6 +223,7 @@ def run(out):
                 if s[2] is None: el.evaluate("e => { e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); }")
                 else: el.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }", s[2])
             elif k == 'fichier': pg.set_input_files(s[1], s[2])
+            elif k == 'recharge': pg.wait_for_timeout(250); pg.wait_for_load_state('load'); pg.wait_for_timeout(400)  # la page s'est rechargée (mode test)
             elif k == 'etat':  # remplace l'état chargé par une variante (s[1] modifie une copie de l'état fixe), puis recharge
                 st = json.loads(STATE); s[1](st)
                 pg.evaluate("s => localStorage.setItem('solde.v2', s)", json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(250)

@@ -24,7 +24,7 @@ function fullPlan() {
   return plan;
 }
 function syncNotif() {
-  if (!BR || !S) return;
+  if (!BR || !S || demo) return; /* mode test : les notifications restent celles des vraies données */
   try {
     if (BR.setAlerts) BR.setAlerts(JSON.stringify(S.invest.holdings.filter(h => h.above || h.below).map(h => ({ sym: h.sym, name: h.name || h.sym, above: h.above || 0, below: h.below || 0 }))));
     const n = S.notif, plan = fullPlan();

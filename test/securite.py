@@ -7,6 +7,9 @@
    de l'état du golden (comptes, échéances, voyages, livrets, lignes, notes…) reçoit du HTML actif. Aucun écran ni
    aucune feuille ouverte ne doit l'exécuter ni l'insérer tel quel : c'est ce que ferait un fichier de sauvegarde reçu
    d'un inconnu, ou un envoi du PC.
+3. Mode test (socle/mode-test.js), dans web/index.html : les vraies données ne sont ni lues ni écrites pendant le test, rien ne
+   part vers Android (notifications, widgets, saisie depuis la notification, sauvegardes, Miroir, verrou), chaque écran
+   s'ouvre sous la CSP, et « Tout effacer » ramène aux vraies données au lieu de les effacer.
 Lancer après python3 build.py.
 """
 import json, os, sys
@@ -77,6 +80,53 @@ def visite(pg, url, etat, verifie):
     return n
 
 
+BRIDGE_LOG = BRIDGE.replace("window.AndroidBridge = new Proxy(base, { get: (t, k) => k in t ? t[k] : () => '' });",
+  "window.__calls = []; window.AndroidBridge = new Proxy(base, { get: (t, k) => (...a) => { window.__calls.push(k); return k in t ? t[k](...a) : ''; } });")
+INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'replyPull', 'saveFile', 'shareFile', 'sharePdf'}
+
+
+def mode_test(b, err):
+    """Le mode test : données fictives à part, rien vers Android, retour intact aux vraies données. Rend le nombre d'écrans vus."""
+    url = 'file://' + os.path.join(ROOT, 'web', 'index.html')
+    pg = b.new_page(viewport={'width': 412, 'height': 900})
+    pg.add_init_script(BRIDGE_LOG)
+    pg.on('pageerror', lambda e: err.append('page (mode test), ' + OU[0] + ' : ' + str(e)))
+    pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(ETAT))
+    pg.goto(url); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
+    vrai = pg.evaluate("() => localStorage.getItem('solde.v2')")
+    def act(a, v=''):
+        pg.evaluate("""([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v;
+          (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }""", [a, v])
+        pg.wait_for_timeout(120)
+    act('demoStart'); pg.wait_for_load_state('load'); pg.wait_for_timeout(1800)  # la page se recharge ; widgets envoyés après 1,5 s
+    texte = lambda: pg.evaluate("() => document.getElementById('app').textContent")
+    if not pg.locator('.demo-band').count() or 'Concert' not in texte(): err.append('mode test : pas de bandeau ou pas de données fictives')
+    n = 0
+    def vu(nom):
+        nonlocal n; n += 1; OU[0] = 'mode test › ' + nom
+        v = pg.evaluate('() => window.__csp.splice(0)')
+        if v: err.append('CSP, mode test › ' + nom + ' : ' + '; '.join(sorted(set(v))))
+        if len(texte()) < 200: err.append('mode test › ' + nom + ' : écran vide')
+    for t in ['home', 'savings', 'invest', 'settings']: act('tab', t); vu(t)
+    for v in VUES: act('tab', 'home'); act('view', v); vu('vue ' + v)
+    act('tab', 'settings')
+    for sub in pg.evaluate("() => [...new Set([...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v))]"):
+        act('tab', 'settings'); act('sub', sub); vu('réglages › ' + sub)
+    act('tab', 'settings'); act('sub', 'data')
+    if 'Quitter le mode test' not in texte() or pg.locator('#app [data-a=export]').count(): err.append('mode test : Sauvegarde et export encore ouverts')
+    act('tab', 'settings'); act('sub', 'options'); pg.locator('#app input[type=checkbox][data-ch]').first.click(); pg.wait_for_timeout(200)
+    pg.evaluate("() => window.soldeAction('update')"); pg.wait_for_timeout(150)
+    if 'Mode test' not in texte(): err.append('mode test : une action de notification n\'est pas arrêtée')
+    sortis = sorted(set(pg.evaluate('() => window.__calls')) & INTERDITS)
+    if sortis: err.append('mode test : envoyé vers Android : ' + ', '.join(sortis))
+    if pg.evaluate("() => localStorage.getItem('solde.v2')") != vrai: err.append('mode test : les vraies données ont été modifiées')
+    if not pg.evaluate("() => !!localStorage.getItem('solde.demo')"): err.append('mode test : données fictives non gardées')
+    act('reset'); act('reset'); pg.wait_for_load_state('load'); pg.wait_for_timeout(500)  # « Tout effacer » : quitte le test
+    if pg.locator('.demo-band').count() or pg.evaluate("() => localStorage.getItem('solde.demoOn') || !localStorage.getItem('solde.v2')"): err.append('mode test : « Tout effacer » n\'a pas ramené aux vraies données')
+    pg.close()
+    return n
+
+
 def main():
     err = []
     with sync_playwright() as p:
@@ -103,10 +153,13 @@ def main():
               txt: (document.getElementById('app') || {}).textContent.includes('onerror=') })""")
             if r['x'] or r['img']: err.append('injection exécutée ou insérée : ' + nom + ' ' + json.dumps(r))
         n2 = visite(pg, 'file://' + os.path.join(ROOT, 'dist', 'solde.html'), etat, inj)
-        pg.close(); b.close()
+        pg.close()
+        # 3. le mode test garde les vraies données à l'écart
+        n3 = mode_test(b, err)
+        b.close()
     err = list(dict.fromkeys(err))
     for e in err: print('ÉCHEC', e)
-    print(f'{n1} écrans sous CSP, {n2} écrans avec {nt} textes piégés')
+    print(f'{n1} écrans sous CSP, {n2} écrans avec {nt} textes piégés, {n3} écrans en mode test')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

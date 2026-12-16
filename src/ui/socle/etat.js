@@ -1,7 +1,8 @@
 /* Socle · état de l'app : S (données), ui (état d'interface), chargement, sauvegarde (save), validation (commit), journal d'audit des soldes.
    Dépend de : E (calc/engine.js), makeHistory (calc/history.js). Fragment de l'IIFE assemblée par build.py.
    Règle : toute modification passe par save() ou commit() ; save() met aussi à jour l'historique du montant par jour, la semaine figée, les fins de cycle, les comptes, les paliers, les projets, puis Android.
-   S s'écrit par keep() : dans le WebView (localStorage) et, Miroir vers le PC actif, au serveur du téléphone (BR.mirrorPut, reglages/miroir.js). */
+   S s'écrit par keep() : dans le WebView (localStorage) et, Miroir vers le PC actif, au serveur du téléphone (BR.mirrorPut, reglages/miroir.js).
+   Mode test (socle/mode-test.js) : S vient de E.demo et s'écrit sous DEMO_KEY, jamais sous KEY ni vers le PC. */
 const E = window.Engine, KEY = 'solde.v2', BR = window.AndroidBridge || null;
 const PV = window.Previsionnel; /* calc/previsionnel.js : à recevoir, à débiter */
 /* Fonction optionnelle activée d'office (Réglages › Fonctions optionnelles) : coupée seulement par S.settings[k] === false.
@@ -22,7 +23,7 @@ function audLoad() { try { return JSON.parse(localStorage.getItem(AUD_KEY) || '[
 function audSnap() { const o = {}; (S && S.banks || []).forEach(b => { o[b.id] = b.balance; }); return o; }
 function audTrack() {
   if (!S) return; const cur = audSnap(), src = auditSrc || ACT_LAB[ui.lastAct] || 'Modification'; auditSrc = '';
-  if (auditBal) { const ch = (S.banks || []).filter(b => auditBal[b.id] !== undefined && auditBal[b.id] !== b.balance).map(b => ({ n: b.name, a: auditBal[b.id], z: b.balance })); if (ch.length) try { localStorage.setItem(AUD_KEY, JSON.stringify(audLoad().concat([{ t: Date.now(), s: src, c: ch }]).slice(-300))); } catch (e) {} }
+  if (auditBal && !demo) { const ch = (S.banks || []).filter(b => auditBal[b.id] !== undefined && auditBal[b.id] !== b.balance).map(b => ({ n: b.name, a: auditBal[b.id], z: b.balance })); if (ch.length) try { localStorage.setItem(AUD_KEY, JSON.stringify(audLoad().concat([{ t: Date.now(), s: src, c: ch }]).slice(-300))); } catch (e) {} }
   auditBal = cur;
 }
 const ui = { sub: '', coach: null, detail: null, tab: 'home', sheet: null, form: {}, range: 'cycle', hover: null, flash: '', error: '', resetArm: false,
@@ -31,8 +32,12 @@ const ui = { sub: '', coach: null, detail: null, tab: 'home', sheet: null, form:
 
 /* Miroir vers le PC (reglages/miroir.js) : actif, chaque écriture part aussi au serveur du téléphone */
 let mirLive = false;
-function load() { try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); } } catch (e) { storageOk = false; } }
-function keep() { const t = JSON.stringify(S); if (mirLive) try { BR.mirrorPut(t); } catch (e) {} localStorage.setItem(KEY, t); }
+/* Mode test : drapeau et données fictives à part (socle/mode-test.js) ; fixé au chargement, changé seulement en rechargeant la page */
+const DEMO_ON = 'solde.demoOn', DEMO_KEY = 'solde.demo';
+let demo = false;
+function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.normPay(JSON.parse(t)); } catch (e) {} if (!st || !(st.anchor >= T() - 7)) { st = E.demo(T()); try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} } S = st; }
+function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); } } catch (e) { storageOk = false; } }
+function keep() { const t = JSON.stringify(S); if (demo) { localStorage.setItem(DEMO_KEY, t); return; } if (mirLive) try { BR.mirrorPut(t); } catch (e) {} localStorage.setItem(KEY, t); }
 function dailyHistTrack() { if (!S || !S.daily) return; const H = S.dailyHist || (S.dailyHist = []), a = S.daily.on ? S.daily.amount : 0, t = T(), last = H[H.length - 1]; if (last && last.a === a) return; if (last && last.i === t) last.a = a; else H.push({ i: t, a }); }
 function save() {
   HX.clear();

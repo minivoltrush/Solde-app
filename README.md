@@ -38,6 +38,7 @@ Une app d'information avant tout : tout reste sur le téléphone, sans compte ni
 - **Bourse** : PEA, compte-titres, PER et assurance vie ; ETF et actions avec cours Yahoo Finance, ordres d'achat et de vente, PRU, plus-values latentes, rendement annualisé, frais (TER, courtage), alertes de cours et courbe « valeur contre versé ».
 - **Patrimoine** : comptes, livrets et Bourse empilés dans le temps, lecture au doigt, une catégorie isolée d'un toucher.
 - **IA facultative** (Claude, avec votre propre clé, chiffrée sur le téléphone) pour ajuster la dépense quotidienne.
+- **Mode test** : six mois de données fictives pour tout essayer avant de saisir les siennes (premier lancement, ou Réglages › Aide). Vos données n'y sont jamais mêlées.
 
 ## Installer, et vérifier que c'est la bonne
 

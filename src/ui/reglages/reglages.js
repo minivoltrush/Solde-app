@@ -101,7 +101,7 @@ Object.assign(CHG, {
   flux: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'flux') ui.view = null; save(); return render(); },
   oled: (el, k) => { S.settings.oled = el.checked; save(); return render(); },
   featCol: (el, k) => { const n = E.copy(S); n.settings.featCol = el.checked; return commit(n, el.checked ? 'Collections activées' : 'Collections masquées'); },
-  lock: (el, k) => { const n = E.copy(S); n.settings.lock = el.checked; if (BR && BR.setLock) BR.setLock(el.checked); return commit(n, el.checked ? 'Verrou activé' : 'Verrou désactivé'); },
+  lock: (el, k) => { const n = E.copy(S); n.settings.lock = el.checked; if (BR && BR.setLock && !demo) BR.setLock(el.checked); return commit(n, el.checked ? 'Verrou activé' : 'Verrou désactivé'); },
   logos: (el, k) => { const n = E.copy(S); n.settings.logos = el.checked; return commit(n, el.checked ? 'Logos activés' : 'Pastilles de couleur'); },
   realOn: (el, k) => { const n = E.copy(S); n.settings.real = el.checked; return commit(n, el.checked ? 'Rendement réel affiché dans Épargne' : 'Rendement réel masqué'); },
   infl: (el, k) => { const n = E.copy(S); if (!String(el.value).trim()) { delete n.settings.infl; return commit(n, 'Inflation automatique'); } const v = dec(el.value); if (v > -20 && v < 50) { n.settings.infl = v; return commit(n, 'Inflation : ' + num(v, 1) + ' %'); } return false; /* valeur refusée : on redessine seulement */ },

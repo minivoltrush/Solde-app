@@ -11,7 +11,7 @@ function segsFix() {
 function render() {
   HX.clear();
   if (S && !auditBal) auditBal = audSnap();
-  document.documentElement.classList.toggle('oled', !!(S && S.settings && S.settings.oled));
+  document.documentElement.classList.toggle('oled', !!(S && S.settings && S.settings.oled)); document.documentElement.classList.toggle('demo', demo);
   { const L = (() => { try { return liveState(); } catch (e) { return null; } })(), R = document.documentElement.style; ui.live = L; if (L) { R.setProperty('--cyc', L.col); R.setProperty('--cyc2', L.col2); } else { R.removeProperty('--cyc'); R.removeProperty('--cyc2'); } }
   const app = $('#app'), f = document.activeElement, fid = f && f.id, pos = f && f.selectionStart;
   const sh = document.querySelector('.sheet'), top = sh ? sh.scrollTop : 0;
@@ -22,7 +22,7 @@ function render() {
       (ui.flash && !ui.sheet ? `<div class="flash glass" role="status"><span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">${ui.flash.startsWith('AI:') ? aiIco(18).replace('currentColor', '#C96442') + esc(ui.flash.slice(3)) : esc(ui.flash)}</span>${prev ? '<button class="btn pri" data-a="undo">Annuler</button>' : ''}<button class="btn" data-a="noflash" aria-label="Fermer">×</button></div>` : '') +
       `<nav class="tabs" aria-label="Navigation"><div class="bar glass"><div class="pill" style="transform:translateX(${k * 100}%)"></div>${tabs.map(([id, l]) => `<button class="tab" data-a="tab" data-v="${id}" aria-current="${ui.tab === id ? 'page' : 'false'}">${l}</button>`).join('')}</div>${ui.tab === 'home' && !ui.view ? '<button class="fab glass" data-a="newExtra" aria-label="Ajouter une opération exceptionnelle">+</button>' : ui.tab === 'invest' ? '<button class="fab glass" data-a="newHolding" aria-label="Ajouter une ligne">+</button>' : ui.tab === 'savings' ? '<button class="fab glass" data-a="newSaving" aria-label="Ajouter un livret">+</button>' : ''}</nav>` + sheetHTML();
   }
-  if (S) { app.insertAdjacentHTML('beforeend', wizHTML() + pwHTML() + avHTML() + bgHTML() + pickerHTML()); ui.wizSeen = !!(ui.wiz || ui.pw || ui.av || ui.bg); if (ui.picker) pickFilter(); }
+  if (S) { app.insertAdjacentHTML('beforeend', (demo ? demoBand() : '') + wizHTML() + pwHTML() + avHTML() + bgHTML() + pickerHTML()); ui.wizSeen = !!(ui.wiz || ui.pw || ui.av || ui.bg); if (ui.picker) pickFilter(); }
   const s2 = document.querySelector('.sheet'); if (s2 && top) s2.scrollTop = top;
   coach(); guideShow();
   const auto = !ui.guide && document.querySelector('.sheet.enter [data-auto]'); if (auto) setTimeout(() => auto.focus(), 60); /* pas de clavier pendant un guide */

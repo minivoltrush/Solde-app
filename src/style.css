@@ -94,6 +94,12 @@ nav.tabs>*{pointer-events:auto}
 nav.tabs{bottom:calc(14px + var(--bot,0px) + env(safe-area-inset-bottom))}
 .flash{bottom:calc(80px + var(--bot,0px) + env(safe-area-inset-bottom))}
 .sheet{max-height:calc(100dvh - var(--top,0px) - 12px);padding-bottom:calc(18px + var(--bot,0px) + env(safe-area-inset-bottom))}
+/* Mode test (socle/mode-test.js) : bandeau fixe en haut, sous les feuilles ; la page descend d'autant */
+.demo-band{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:7;box-sizing:border-box;display:flex;align-items:center;gap:2px;height:calc(44px + var(--top,0px));padding:var(--top,0px) 6px 0 16px;background:#2236D9;color:#fff;font-size:12.5px}
+.demo-band b{font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.demo-band button{min-height:44px;border:0;background:transparent;color:#fff;padding:0 10px;font:inherit;font-size:13px;font-weight:650}
+.demo-band button.q{min-height:30px;border-radius:999px;background:rgba(255,255,255,.18);padding:0 14px;margin-left:2px}
+html.demo .page{padding-top:calc(60px + var(--top,0px))}
 #coach .tip{margin-top:var(--top,0px)}
 /* Clavier ouvert : le panneau remonte au-dessus, la barre d'onglets s'efface */
 .sheet{bottom:var(--kb,0px);max-height:calc(100dvh - var(--top,0px) - var(--kb,0px) - 12px)}

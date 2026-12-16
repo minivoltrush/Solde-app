@@ -1,0 +1,630 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#575A63" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M12 8l0 4l2 2">
+</path>
+<path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5">
+</path>
+</svg>
+</span>
+<h1>Historique des soldes</h1>
+</div>
+<button class="row" data-a="view" data-v="cycles">
+<span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span>
+</span>
+<span class="mut">›</span>
+</button>
+<div class="segs-wrap more-l">
+<div class="segs segs-x" id="h-segs">
+<button class="seg" data-a="histRange" data-v="3d" aria-pressed="false">3 jours</button>
+<button class="seg" data-a="histRange" data-v="w" aria-pressed="false">Cette semaine</button>
+<button class="seg" data-a="histRange" data-v="14d" aria-pressed="false">2 semaines</button>
+<button class="seg" data-a="histRange" data-v="1m" aria-pressed="false">1 mois</button>
+<button class="seg on" data-a="histRange" data-v="3m" aria-pressed="true">3 mois</button>
+<button class="seg" data-a="histRange" data-v="all" aria-pressed="false">Tout</button>
+</div>
+<span class="segs-more" aria-hidden="true">›</span>
+</div>
+<section>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<h2 style="margin:0">Réel et attendu</h2>
+<label class="u-sw">
+<input type="checkbox" role="switch" data-ch="histPct" aria-label="Courbe en pourcentage de l'attendu">
+<i aria-hidden="true">
+</i>
+<span class="sel">€</span>
+<span>%</span>
+</label>
+<span class="mut" style="font-size:12px">33 mises à jour</span>
+</div>
+<div class="scrub" data-sc="hist" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:6px">
+<svg viewBox="0 0 340 160" preserveAspectRatio="none" style="width:100%;height:160px;display:block;overflow:visible" role="img" aria-label="Solde réel et solde attendu">
+<line x1="0" x2="340" y1="112.6" y2="112.6" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="43.4" y2="43.4" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<path d="M0.0 106.3L11.3 112.5L22.7 113.6L34.0 119.3L45.3 120.0L56.7 124.0L68.0 131.6L79.3 132.7L90.7 133.0L102.0 10.9L113.3 22.7L124.7 29.1L136.0 33.9L147.3 97.4L158.7 112.9L170.0 131.6L181.3 148.0L192.7 154.0L204.0 13.4L215.3 40.4L226.7 109.8L238.0 122.1L249.3 139.4L260.7 145.4L272.0 146.0L283.3 148.4L294.7 8.5L306.0 25.3L317.3 82.0L328.7 92.4L340.0 95.0V160H0Z" fill="#0F7A36" fill-opacity=".09">
+</path>
+<path d="M0.0 106.3L11.3 112.5L22.7 113.6L34.0 119.3L45.3 120.0L56.7 124.0L68.0 131.6L79.3 132.7L90.7 133.0L102.0 10.9L113.3 22.7L124.7 29.1L136.0 33.9L147.3 97.4L158.7 112.9L170.0 131.6L181.3 148.0L192.7 154.0L204.0 13.4L215.3 40.4L226.7 109.8L238.0 122.1L249.3 139.4L260.7 145.4L272.0 146.0L283.3 148.4L294.7 8.5L306.0 25.3L317.3 82.0L328.7 92.4L340.0 95.0" fill="none" stroke="#0F7A36" stroke-width="2" vector-effect="non-scaling-stroke">
+</path>
+<path d="M0.0 105.4L11.3 112.2L22.7 113.7L34.0 116.0L45.3 122.1L56.7 124.3L68.0 129.1L79.3 132.9L90.7 133.8L102.0 11.9L113.3 23.7L124.7 30.0L136.0 32.3L147.3 98.6L158.7 111.3L170.0 122.1L181.3 149.1L192.7 151.0L204.0 15.7L215.3 39.1L226.7 110.2L238.0 121.5L249.3 137.6L260.7 144.7L272.0 147.3L283.3 149.7L294.7 8.0L306.0 28.6L317.3 80.6L328.7 93.3L340.0 97.1" fill="none" stroke="#575A63" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke">
+</path>
+</svg>
+<span aria-hidden="true" style="position:absolute;right:0;top:98px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">1 000 €</span>
+<span aria-hidden="true" style="position:absolute;right:0;top:28px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">2 000 €</span>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #0F7A36;display:none;pointer-events:none;transform:translate(-50%,-50%)">
+</i>
+<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
+</div>
+</div>
+<div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px">
+<span>8&nbsp;sept.</span>
+<span>15&nbsp;oct.</span>
+<span>7&nbsp;déc.</span>
+</div>
+<div class="sub" style="margin-top:4px">Courbe : votre solde réel. Trait gris : le solde attendu d'après la saisie précédente, les opérations passées et le quotidien. Touchez un point pour ouvrir la mise à jour.</div>
+</section>
+<button class="row" data-a="view" data-v="cmp" style="min-height:56px;gap:12px">
+<span class="hd-ico" aria-hidden="true">≋</span>
+<span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, jour après jour</span>
+</span>
+<span class="mut">›</span>
+</button>
+<section>
+<h2>Bilan</h2>
+<div class="hs-grid">
+<div class="hs">
+<div class="mut" style="font-size:12px">Écart moyen</div>
+<div class="num " style="font-size:26px;margin-top:2px">22,84&nbsp;€</div>
+<div class="sub">par jour, bien calé</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">À 10 € près</div>
+<div class="num " style="font-size:26px;margin-top:2px">26 %</div>
+<div class="sub">des jours de saisie</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Précision</div>
+<div class="num down" style="font-size:26px;margin-top:2px">En baisse</div>
+<div class="sub">5 derniers jours contre 5 précédents</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Rythme</div>
+<div class="num " style="font-size:26px;margin-top:2px">2,3 / sem.</div>
+<div class="sub">série de 4 semaines · pause max 11 j</div>
+</div>
+</div>
+<button class="row" data-a="histPick" data-v="50" style="min-height:48px">
+<span class="grow">Plus gros dépassement<span class="sub">le 15&nbsp;oct. à 22 h 11 · Garage : plaquettes de frein</span>
+</span>
+<strong class="down">−136,20&nbsp;€</strong>
+</button>
+<button class="row" data-a="histFilter" data-v="todo" style="min-height:52px">
+<span class="grow">1 écart inhabituel<span class="sub">Bien plus grands que vos écarts habituels. Rien à justifier : jetez un œil, ou touchez « C'était normal ».</span>
+</span>
+<span class="mut">›</span>
+</button>
+</section>
+<section>
+<h2>Par banque</h2>
+<button class="row" data-a="histBank" data-v="Crédit Mutuel" style="min-height:58px;gap:10px" aria-label="Crédit Mutuel : historique détaillé">
+<span class="grow">Crédit Mutuel<span class="sub">−132,61&nbsp;€ sur 3 mois</span>
+</span>
+<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
+<path d="M0.0 19.0L3.8 19.1L7.5 19.8L11.3 19.8L15.0 20.7L18.8 20.7L22.5 21.2L26.3 22.2L30.0 22.2L33.8 22.3L37.5 3.0L41.3 4.8L45.0 5.9L48.8 8.8L52.5 18.5L56.3 20.7L60.0 23.4L63.8 25.7L67.5 26.3L71.3 4.3L75.0 7.7L78.8 20.5L82.5 20.5L86.3 22.3L90.0 25.8L93.8 26.7L97.5 26.7L101.3 27.0L105.0 5.1L108.8 7.5L112.5 18.4L116.3 20.0L120.0 20.4" fill="none" stroke="#C8261B" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<circle cx="120" cy="20.4" r="2.6" fill="#C8261B">
+</circle>
+</svg>
+<strong style="min-width:84px;text-align:right">612,49&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row" data-a="histBank" data-v="BoursoBank" style="min-height:58px;gap:10px" aria-label="BoursoBank : historique détaillé">
+<span class="grow">BoursoBank<span class="sub">+281,52&nbsp;€ sur 3 mois</span>
+</span>
+<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
+<path d="M0.0 20.1L3.8 20.1L7.5 21.9L11.3 22.9L15.0 22.9L18.8 23.5L22.5 24.2L26.3 25.3L30.0 25.9L33.8 25.9L37.5 27.0L41.3 27.0L45.0 27.0L48.8 14.9L52.5 15.9L56.3 17.1L60.0 18.2L63.8 19.6L67.5 21.7L71.3 22.0L75.0 26.4L78.8 14.8L82.5 15.4L86.3 16.4L90.0 11.5L93.8 12.2L97.5 12.2L101.3 12.9L105.0 13.1L108.8 14.1L112.5 3.0L116.3 3.0L120.0 3.0" fill="none" stroke="#0F7A36" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<circle cx="120" cy="3.0" r="2.6" fill="#0F7A36">
+</circle>
+</svg>
+<strong style="min-width:84px;text-align:right">641,01&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+<section>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0">Journal</h2>
+<button class="link" data-a="histCsv" style="font-size:13px">Exporter (CSV)</button>
+</div>
+<div class="hf-row">
+<button class="hf on" data-a="histFilter" data-v="all">Toutes</button>
+<button class="hf" data-a="histFilter" data-v="todo">Inhabituels · 1</button>
+<button class="hf" data-a="histFilter" data-v="big">Écarts de plus de 20 €</button>
+<button class="hf" data-a="histFilter" data-v="late">Opérations décalées</button>
+<button class="hf" data-a="histFilter" data-v="note">Notes et exceptions</button>
+</div>
+<div class="sub" style="margin:2px 0 4px">À droite, l'écart depuis la saisie précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins ; en gris quand il fait moins de 10 € (dans le prévu). Touchez une saisie pour le détail, puis le crayon pour la modifier.</div>
+<div class="hl" id="hl-66">
+<button class="row" data-a="histSel" data-v="66" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>7</strong>
+<span>déc.</span>
+</span>
+<span class="grow">1 253,50&nbsp;€<span class="sub">20 h 40 · attendu 1 223,26&nbsp;€</span>
+</span>
+<span class="badge up" style="">+30,24&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-65">
+<button class="row" data-a="histSel" data-v="65" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>6</strong>
+<span>déc.</span>
+</span>
+<span class="grow">1 291,50&nbsp;€<span class="sub">11 h 09 · attendu 1 278,39&nbsp;€</span>
+</span>
+<span class="badge up" style="">+13,11&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-64">
+<button class="row" data-a="histSel" data-v="64" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>5</strong>
+<span>déc.</span>
+</span>
+<span class="grow">1 441,50&nbsp;€<span class="sub">14 h 57 · attendu 1 461,95&nbsp;€ · Courses de la semaine</span>
+</span>
+<span class="badge down" style="">−20,45&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-63">
+<button class="row" data-a="histSel" data-v="63" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>2</strong>
+<span>déc.</span>
+</span>
+<span class="grow">2 261,09&nbsp;€<span class="sub">22 h 55 · attendu 2 213,71&nbsp;€</span>
+</span>
+<span class="badge up" style="">+47,38&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-62">
+<button class="row" data-a="histSel" data-v="62" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>28</strong>
+<span>nov.</span>
+</span>
+<span class="grow">2 504,07&nbsp;€<span class="sub">20 h 24 · attendu 2 510,76&nbsp;€</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">−6,69&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-61">
+<button class="row" data-a="histSel" data-v="61" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>25</strong>
+<span>nov.</span>
+</span>
+<span class="grow">483,43&nbsp;€<span class="sub">21 h 26 · attendu 463,52&nbsp;€</span>
+</span>
+<span class="badge up" style="">+19,91&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-60">
+<button class="row" data-a="histSel" data-v="60" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>22</strong>
+<span>nov.</span>
+</span>
+<span class="grow">517,39&nbsp;€<span class="sub">21 h 32 · attendu 499,35&nbsp;€</span>
+</span>
+<span class="badge up" style="">+18,04&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-59">
+<button class="row" data-a="histSel" data-v="59" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>21</strong>
+<span>nov.</span>
+</span>
+<span class="grow">526,16&nbsp;€<span class="sub">14 h 41 · attendu 535,94&nbsp;€</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">−9,78&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-58">
+<button class="row" data-a="histSel" data-v="58" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>17</strong>
+<span>nov.</span>
+</span>
+<span class="grow">612,33&nbsp;€<span class="sub">19 h 49 · attendu 638,69&nbsp;€</span>
+</span>
+<span class="badge down" style="">−26,36&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-57">
+<button class="row" data-a="histSel" data-v="57" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>6</strong>
+<span>nov.</span>
+</span>
+<span class="grow">862,48&nbsp;€<span class="sub">21 h 54 · attendu 871,32&nbsp;€</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">−8,84&nbsp;€</span>
+</button>
+</div>
+<div class="dj">
+<span id="hl-55">
+</span>
+<span id="hl-56">
+</span>
+<button class="row" data-a="hDayT" data-v="20762" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>5</strong>
+<span>nov.</span>
+</span>
+<span class="grow">1 039,66&nbsp;€<span class="sub">2 saisies · 2 042,92&nbsp;€ → 1 039,66&nbsp;€</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">+4,47&nbsp;€</span>
+</button>
+<div class="dj-frise" role="img" aria-label="2 saisies entre 8 h et 22 h">
+<i class="dj-seg" style="left:0%;width:2.6190476190476226%;--c:#9A9CA3">
+</i>
+<i class="dj-seg" style="left:2.6190476190476226%;width:94.76190476190476%;--c:#9A9CA3">
+</i>
+<i class="dj-dot" style="left:2.6190476190476226%">
+</i>
+<i class="dj-dot" style="left:97.38095238095238%">
+</i>
+<span class="dj-h" style="left:0">8 h</span>
+<span class="dj-h" style="right:0">22 h</span>
+</div>
+<div class="dj-sum">
+<span>Quotidien <strong>49,06&nbsp;€</strong> sur 53,53&nbsp;€ prévus</span>
+<span>Opérations <strong>−954,20&nbsp;€</strong>
+</span>
+</div>
+</div>
+<div class="hl" id="hl-54">
+<button class="row" data-a="histSel" data-v="54" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>2</strong>
+<span>nov.</span>
+</span>
+<span class="grow">2 042,92&nbsp;€<span class="sub">22 h 43 · attendu 2 061,99&nbsp;€</span>
+</span>
+<span class="badge down" style="">−19,07&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-53">
+<button class="row" data-a="histSel" data-v="53" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>28</strong>
+<span>oct.</span>
+</span>
+<span class="grow">2 433,42&nbsp;€<span class="sub">21 h 54 · attendu 2 399,42&nbsp;€</span>
+</span>
+<span class="badge up" style="">+34,00&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-52">
+<button class="row" data-a="histSel" data-v="52" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>24</strong>
+<span>oct.</span>
+</span>
+<span class="grow">401,88&nbsp;€<span class="sub">13 h 46 · attendu 445,21&nbsp;€</span>
+</span>
+<span class="badge down" style="">−43,33&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-51">
+<button class="row" data-a="histSel" data-v="51" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>21</strong>
+<span>oct.</span>
+</span>
+<span class="grow">489,05&nbsp;€<span class="sub">21 h 40 · attendu 472,25&nbsp;€</span>
+</span>
+<span class="badge up" style="">+16,80&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-50">
+<button class="row" data-a="histSel" data-v="50" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>15</strong>
+<span>oct.</span>
+</span>
+<span class="grow">725,81&nbsp;€<span class="sub">22 h 11 · attendu 862,01&nbsp;€ · Garage : plaquettes de frein</span>
+</span>
+<span class="badge down" style="">−136,20&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-49">
+<button class="row" data-a="histSel" data-v="49" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>11</strong>
+<span>oct.</span>
+</span>
+<span class="grow">995,40&nbsp;€<span class="sub">10 h 17 · attendu 1 017,98&nbsp;€</span>
+</span>
+<span class="badge down" style="">−22,58&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-48">
+<button class="row" data-a="histSel" data-v="48" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>6</strong>
+<span>oct.</span>
+</span>
+<span class="grow">1 218,88&nbsp;€<span class="sub">19 h 34 · attendu 1 202,22&nbsp;€</span>
+</span>
+<span class="badge up" style="">+16,66&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-47">
+<button class="row" data-a="histSel" data-v="47" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>4</strong>
+<span>oct.</span>
+</span>
+<span class="grow">2 136,47&nbsp;€<span class="sub">18 h 50 · attendu 2 159,35&nbsp;€</span>
+</span>
+<span class="badge down" style="">−22,88&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-46">
+<button class="row" data-a="histSel" data-v="46" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>2</strong>
+<span>oct.</span>
+</span>
+<span class="grow">2 205,48&nbsp;€<span class="sub">22 h 09 · attendu 2 193,50&nbsp;€</span>
+</span>
+<span class="badge up" style="">+11,98&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-45">
+<button class="row" data-a="histSel" data-v="45" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>1</strong>
+<span>oct.</span>
+</span>
+<span class="grow">2 298,97&nbsp;€<span class="sub">21 h 10 · attendu 2 284,27&nbsp;€</span>
+</span>
+<span class="badge up" style="">+14,70&nbsp;€</span>
+</button>
+</div>
+<button class="row hl-trip" data-a="openTrip" data-v="t1" style="min-height:44px">
+<span class="grow">✈️ Week-end en Bretagne<span class="sub">du 25&nbsp;sept. au 27&nbsp;sept. · quotidien remplacé par 100,00&nbsp;€/jour</span>
+</span>
+<span class="mut">›</span>
+</button>
+<div class="hl" id="hl-44">
+<button class="row" data-a="histSel" data-v="44" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>28</strong>
+<span>sept.</span>
+</span>
+<span class="grow">2 469,00&nbsp;€<span class="sub">20 h 20 · attendu 2 453,88&nbsp;€</span>
+</span>
+<span class="badge up" style="">+15,12&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-43">
+<button class="row" data-a="histSel" data-v="43" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>23</strong>
+<span>sept.</span>
+</span>
+<span class="grow">704,97&nbsp;€<span class="sub">21 h 08 · attendu 693,73&nbsp;€</span>
+</span>
+<span class="badge up" style="">+11,24&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-42">
+<button class="row" data-a="histSel" data-v="42" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>22</strong>
+<span>sept.</span>
+</span>
+<span class="grow">710,05&nbsp;€<span class="sub">20 h 51 · attendu 707,06&nbsp;€</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">+2,99&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-41">
+<button class="row" data-a="histSel" data-v="41" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>21</strong>
+<span>sept.</span>
+</span>
+<span class="grow">724,77&nbsp;€<span class="sub">19 h 21 · attendu 761,45&nbsp;€</span>
+</span>
+<span class="badge down" style="">−36,68&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-40">
+<button class="row" data-a="histSel" data-v="40" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>17</strong>
+<span>sept.</span>
+</span>
+<span class="grow">834,76&nbsp;€<span class="sub">20 h 49 · attendu 831,02&nbsp;€</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">+3,74&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-39">
+<button class="row" data-a="histSel" data-v="39" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>14</strong>
+<span>sept.</span>
+</span>
+<span class="grow">893,21&nbsp;€<span class="sub">19 h 46 · attendu 863,26&nbsp;€</span>
+</span>
+<span class="badge up" style="">+29,95&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-38">
+<button class="row" data-a="histSel" data-v="38" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>12</strong>
+<span>sept.</span>
+</span>
+<span class="grow">903,64&nbsp;€<span class="sub">12 h 26 · attendu 950,75&nbsp;€</span>
+</span>
+<span class="hl-ask">inhabituel</span>
+<span class="badge down" style="">−47,11&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-37">
+<button class="row" data-a="histSel" data-v="37" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>11</strong>
+<span>sept.</span>
+</span>
+<span class="grow">985,81&nbsp;€<span class="sub">22 h 13 · attendu 984,59&nbsp;€</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">+1,22&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-36">
+<button class="row" data-a="histSel" data-v="36" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>10</strong>
+<span>sept.</span>
+</span>
+<span class="grow">1 001,75&nbsp;€<span class="sub">20 h 59 · attendu 1 005,53&nbsp;€</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">−3,78&nbsp;€</span>
+</button>
+</div>
+<div class="dj">
+<span id="hl-34">
+</span>
+<span id="hl-35">
+</span>
+<button class="row" data-a="hDayT" data-v="20704" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>8</strong>
+<span>sept.</span>
+</span>
+<span class="grow">1 091,03&nbsp;€<span class="sub">2 saisies · 1 366,02&nbsp;€ → 1 091,03&nbsp;€</span>
+</span>
+<span class="badge down" style="">−12,78&nbsp;€</span>
+</button>
+<div class="dj-frise" role="img" aria-label="2 saisies entre 8 h et 22 h">
+<i class="dj-seg" style="left:0%;width:1.3095238095238113%;--c:#C8261B">
+</i>
+<i class="dj-seg" style="left:1.3095238095238113%;width:94.52380952380953%;--c:#9A9CA3">
+</i>
+<i class="dj-dot" style="left:1.3095238095238113%">
+</i>
+<i class="dj-dot" style="left:95.83333333333334%">
+</i>
+<span class="dj-h" style="left:0">8 h</span>
+<span class="dj-h" style="right:0">22 h</span>
+</div>
+<div class="dj-sum">
+<span>Quotidien <strong>73,50&nbsp;€</strong> sur 60,72&nbsp;€ prévus</span>
+<span>Opérations <strong>−201,49&nbsp;€</strong>
+</span>
+</div>
+</div>
+</section>
+<section>
+<button class="row" data-a="histView" data-v="stats" style="min-height:60px;gap:12px">
+<span class="hd-ico" aria-hidden="true">▦</span>
+<span class="grow">Statistiques détaillées<span class="sub">Dépense réelle, semaines, mois, régularité, semaine type, banques, ponctualité</span>
+</span>
+<span class="mut">›</span>
+</button>
+</section>
+<section>
+<h2>Méthode</h2>
+<div class="sub" style="font-size:13px;line-height:1.45">Entre deux saisies : écart = variation réelle − opérations passées − quotidien attendu. Négatif, c'est un dépassement ; positif, une marge. Sans saisie pendant plusieurs jours, le quotidien attendu s'additionne jour par jour. Le quotidien (18,00&nbsp;€ / jour) est réparti sur les heures actives ; la nuit ne coûte rien. Une opération pas encore passée compte quand elle passe.</div>
+<div class="row" style="min-height:52px;gap:8px">
+<span class="grow">Heures actives</span>
+<select class="in" style="max-width:86px" data-ch="hAct0">
+<option value="0">0 h</option>
+<option value="1">1 h</option>
+<option value="2">2 h</option>
+<option value="3">3 h</option>
+<option value="4">4 h</option>
+<option value="5">5 h</option>
+<option value="6">6 h</option>
+<option value="7">7 h</option>
+<option value="8" selected="">8 h</option>
+<option value="9">9 h</option>
+<option value="10">10 h</option>
+<option value="11">11 h</option>
+<option value="12">12 h</option>
+<option value="13">13 h</option>
+<option value="14">14 h</option>
+<option value="15">15 h</option>
+<option value="16">16 h</option>
+<option value="17">17 h</option>
+<option value="18">18 h</option>
+<option value="19">19 h</option>
+<option value="20">20 h</option>
+<option value="21">21 h</option>
+<option value="22">22 h</option>
+<option value="23">23 h</option>
+</select>
+<span class="mut">à</span>
+<select class="in" style="max-width:86px" data-ch="hAct1">
+<option value="0">0 h</option>
+<option value="1">1 h</option>
+<option value="2">2 h</option>
+<option value="3">3 h</option>
+<option value="4">4 h</option>
+<option value="5">5 h</option>
+<option value="6">6 h</option>
+<option value="7">7 h</option>
+<option value="8">8 h</option>
+<option value="9">9 h</option>
+<option value="10">10 h</option>
+<option value="11">11 h</option>
+<option value="12">12 h</option>
+<option value="13">13 h</option>
+<option value="14">14 h</option>
+<option value="15">15 h</option>
+<option value="16">16 h</option>
+<option value="17">17 h</option>
+<option value="18">18 h</option>
+<option value="19">19 h</option>
+<option value="20">20 h</option>
+<option value="21">21 h</option>
+<option value="22" selected="">22 h</option>
+<option value="23">23 h</option>
+</select>
+</div>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+<div class="demo-band" role="status">
+<span class="grow">
+<b>Mode test</b> · données fictives</span>
+<button data-a="demoNew">Recommencer</button>
+<button class="q" data-a="demoQuit">Quitter</button>
+</div>
+</div>

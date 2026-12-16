@@ -3,9 +3,9 @@
    UI : fragments de l'interface, assemblés dans cet ordre en une seule IIFE (web/app.js) ; ils partagent la même portée.
    Règle d'ordre : le socle d'abord (état, formats…), chaque domaine ensuite, les événements puis le démarrage en dernier (il utilise tout le reste)."""
 import base64, os, shutil
-CALC = ['engine', 'epargne', 'bourse', 'abonnements', 'flux', 'programme', 'rapport', 'history', 'previsionnel', 'pdf']
+CALC = ['engine', 'epargne', 'bourse', 'abonnements', 'flux', 'programme', 'rapport', 'demo', 'history', 'previsionnel', 'pdf']
 UI = [  # (dossier de src/ui, fichiers dans l'ordre)
-  ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'graphe-doigt', 'banques', 'actions']),
+  ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'graphe-doigt', 'banques', 'actions', 'mode-test']),
   ('solde', ['accueil', 'operations', 'mise-a-jour', 'semaine', 'etsi', 'quotidien', 'cycles', 'bilan', 'cascade', 'abonnements', 'flux', 'de-cote', 'ticket']),
   ('historique', ['stats', 'detail', 'historique', 'banque', 'comparer', 'reconstitution', 'inspection']),
   ('previsionnel', ['recevoir', 'debiter', 'voyages', 'page']),

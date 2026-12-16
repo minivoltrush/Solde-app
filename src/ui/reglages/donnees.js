@@ -16,7 +16,7 @@ function importSheet() {
   return head('Données du PC') + `<div class="mut">Envoyées par le PC à ${mirClock(pc.at)}.</div>${sum}${warn}${S ? '<div class="mut">Vos données actuelles seront remplacées ; une copie est gardée dans Téléchargements.</div>' : ''}<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" data-a="close">Refuser</button><button class="btn pri" data-a="confirmImport">${S ? 'Remplacer' : 'Commencer'}</button></div>`;
 }
 function autoBackup() {
-  if (!S || !BR || S.settings.autoBackup === false) return;
+  if (!S || !BR || demo || S.settings.autoBackup === false) return;
   const last = S.settings.lastBackup || 0; if (Date.now() - last < 7 * 864e5) return;
   try { BR.saveFile('solde-sauvegarde-auto-' + E.iso(T()) + '.json', JSON.stringify(S, null, 1)); S.settings.lastBackup = Date.now(); try { keep(); } catch (e) {} } catch (e) {}
 }
@@ -46,6 +46,7 @@ document.addEventListener('click', ev => { const el = ev.target; if (el && el.ty
 window.addEventListener('focus', () => { if (ui.picking) setTimeout(() => { if (ui.picking && Date.now() - ui.picking > 1500) { ui.picking = 0; } }, 3000); });
 /* sous-page Réglages › Sauvegarde et export */
 function pageData() {
+  if (demo) return demoData();
   const sw = setSw;
   return `${sw('Sauvegarde automatique chaque semaine', 'autoBackup', S.settings.autoBackup !== false, BR ? (S.settings.lastBackup ? 'Dernière le ' + new Date(S.settings.lastBackup).toLocaleDateString('fr-FR') + ', dans Téléchargements.' : 'Dans Téléchargements, à la prochaine ouverture.') : 'Dans l\'app Android.')}<div class="mut">Tout reste sur ce téléphone. Exportez de temps en temps, par exemple vers votre drive.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-a="export">Exporter</button><label class="btn" style="display:inline-flex;align-items:center">Importer<input class="vh" type="file" accept=".json,application/json" data-ch="file"></label></div><button class="row" data-a="rpOpen" data-v="data" style="margin-top:6px"><span class="grow">Bilan de patrimoine<span class="sub">PDF à envoyer : livrets, Bourse, courbes et chiffres clés, à composer avant de partager.</span></span><span class="mut">›</span></button><button class="row" data-a="exportAi"><span class="grow">Exporter pour une IA<span class="sub">Fichier Markdown (.md) : budget, épargne, lignes, cours du jour, ordres, frais. À joindre dans un chat.</span></span><span class="mut">›</span></button>${mirSection()}<button class="btn danger" data-a="reset" style="align-self:flex-start;margin-top:14px">${ui.resetArm ? 'Confirmer l\'effacement' : 'Tout effacer'}</button>`;
 }
@@ -58,7 +59,7 @@ Object.assign(A, {
     if (S) commit(n, pc ? 'Données du PC en place' : 'Données importées'); else { S = n; save(); ui.sheet = null; render(); } return true;
   },
   export: () => { exportData(); return true; },
-  reset: () => { if (!ui.resetArm) { ui.resetArm = true; return; } try { localStorage.removeItem(KEY); } catch (e) {} S = null; prev = null; ui.resetArm = false; ui.tab = 'home'; ui.ob.step = 0; syncNotifOff(); }
+  reset: () => { if (demo) return A.demoQuit(); if (!ui.resetArm) { ui.resetArm = true; return; } try { localStorage.removeItem(KEY); } catch (e) {} S = null; prev = null; ui.resetArm = false; ui.tab = 'home'; ui.ob.step = 0; syncNotifOff(); }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {

@@ -3,7 +3,7 @@
    En retour, le PC peut envoyer ses données (Envoyer au téléphone) : mirIn les propose dans la feuille d'import (reglages/donnees.js).
    Dépend de : BR.mirrorState, mirrorSet, mirrorPut, mirrorPair, mirrorForget, mirrorTake (MainActivity, Miroir.java), mirLive et keep() (socle/etat.js).
    Règle : réglage propre au téléphone, gardé côté Android, jamais dans S ; ce qui vient du PC ne remplace rien sans un toucher. */
-const mirAvail = () => !!(BR && BR.mirrorState);
+const mirAvail = () => !!(BR && BR.mirrorState) && !demo; /* mode test : le Miroir reste celui des vraies données */
 function mirState() { try { return JSON.parse(BR.mirrorState()); } catch (e) { return { on: false }; } }
 /* au démarrage : le serveur peut tourner avant que l'app lui ait donné ses données */
 function mirInit() { if (!mirAvail()) return; const s = mirState(); mirLive = !!s.on; if (mirLive && S) try { BR.mirrorPut(JSON.stringify(S)); } catch (e) {} if (s.in) mirIn(true); }
