@@ -1,0 +1,3924 @@
+{
+ "plan": [
+  {
+   "d": "2026-12-08",
+   "t": "Demain : 206,17 € par jour jusqu'au 22 déc.",
+   "b": "Reste à vivre 1 855,53 €, soldes saisis il y a 4 j. Budget de la semaine : au plus 30,00 € disponibles (dépenses comptées jusqu'au 5 déc.), 15,00 € de plus demain matin.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-09",
+   "t": "Demain : Épargne LEP −50,00 €",
+   "b": "Reste à vivre 1 840,53 €, soldes saisis il y a 5 j.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-10",
+   "t": "Virement à faire : Épargne LEP 50,00 €",
+   "b": "Validez-le dans Solde une fois fait. Demain : Stockage en ligne −1,99 €. Reste à vivre 1 825,53 €, soldes saisis il y a 6 j. Rappel : votre investissement du mois.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-11",
+   "t": "Demain : Cadeau −120,00 €",
+   "b": "Reste à vivre 1 810,53 €, soldes saisis il y a 7 j. Soldes saisis il y a 7 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-12",
+   "t": "Demain : 359,11 € par jour jusqu'au 22 déc.",
+   "b": "Reste à vivre 1 795,53 €, soldes saisis il y a 8 j. Soldes saisis il y a 8 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-13",
+   "t": "Votre ticket de la semaine est prêt",
+   "b": "2 prélèvements passés cette semaine, reste à vivre 1 780,53 €. Demain : 445,13 € par jour jusqu'au 22 déc. Reste à vivre 1 780,53 €, soldes saisis il y a 9 j. Soldes saisis il y a 9 jours : pensez à les mettre à jour. Budget de la semaine prochaine à fixer.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ],
+   "x": "recap",
+   "bt": "week"
+  },
+  {
+   "d": "2026-12-14",
+   "t": "Demain : Assurance auto −90,00 €",
+   "b": "Reste à vivre 1 766,53 €, soldes saisis il y a 10 j. Soldes saisis il y a 10 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-15",
+   "t": "Demain : Musique en ligne −10,99 €",
+   "b": "Reste à vivre 1 752,53 €, soldes saisis il y a 11 j. Soldes saisis il y a 11 jours : pensez à les mettre à jour. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-16",
+   "t": "Demain : 1 738,53 € par jour jusqu'au 22 déc.",
+   "b": "Reste à vivre 1 738,53 €, soldes saisis il y a 12 j. Soldes saisis il y a 12 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-17",
+   "t": "Demain : Hôtel −150,00 €, Lisbonne : reste du budget −250,00 €",
+   "b": "Reste à vivre 1 724,53 €, soldes saisis il y a 13 j. Soldes saisis il y a 13 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-18",
+   "t": "Demain : Box internet −24,99 €",
+   "b": "Reste à vivre 1 724,53 €, soldes saisis il y a 14 j. Soldes saisis il y a 14 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 0
+    }
+   ]
+  },
+  {
+   "d": "2026-12-19",
+   "t": "Demain : Virement vers LEP −100,00 €",
+   "b": "Reste à vivre 1 724,53 €, soldes saisis il y a 15 j. Soldes saisis il y a 15 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-20",
+   "t": "Votre ticket de la semaine est prêt",
+   "b": "5 prélèvements passés cette semaine, reste à vivre 1 724,53 €. Demain : 1 724,53 € par jour jusqu'au 22 déc. Reste à vivre 1 724,53 €, soldes saisis il y a 16 j. Soldes saisis il y a 16 jours : pensez à les mettre à jour. Budget de la semaine prochaine à fixer.",
+   "w": "Touchez pour voir",
+   "p": "paie le 22 déc.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ],
+   "x": "recap",
+   "bt": "week"
+  },
+  {
+   "d": "2026-12-21",
+   "t": "Paie demain : fin de cycle",
+   "b": "Fin de cycle estimée à 1 774,53 €, 0,00 € par rapport à la prévision. Demain : Salaire +1 520,00 €. Reste à vivre 2 669,97 €, soldes saisis il y a 17 j. Soldes saisis il y a 17 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "t": "Demain : Assurance auto −48,30 €",
+   "b": "Reste à vivre 2 655,97 €, soldes saisis il y a 18 j. Soldes saisis il y a 18 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "t": "Demain : 77,71 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 641,97 €, soldes saisis il y a 19 j. Soldes saisis il y a 19 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-24",
+   "t": "Demain : 79,64 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 627,97 €, soldes saisis il y a 20 j. Soldes saisis il y a 20 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-25",
+   "t": "Demain : 81,69 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 613,97 €, soldes saisis il y a 21 j. Soldes saisis il y a 21 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-26",
+   "t": "Demain : 83,87 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 599,97 €, soldes saisis il y a 22 j. Soldes saisis il y a 22 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-27",
+   "t": "Votre ticket de la semaine est prêt",
+   "b": "1 prélèvement passé cette semaine, reste à vivre 2 585,97 €. Demain : 86,20 € par jour jusqu'au 27 janv. Reste à vivre 2 585,97 €, soldes saisis il y a 23 j. Soldes saisis il y a 23 jours : pensez à les mettre à jour. Budget de la semaine prochaine à fixer.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ],
+   "x": "recap",
+   "bt": "week"
+  },
+  {
+   "d": "2026-12-28",
+   "t": "Demain : 88,69 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 571,97 €, soldes saisis il y a 24 j. Soldes saisis il y a 24 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-29",
+   "t": "Demain : Forfait mobile −12,99 €",
+   "b": "Reste à vivre 2 557,97 €, soldes saisis il y a 25 j. Soldes saisis il y a 25 jours : pensez à les mettre à jour. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-30",
+   "t": "Demain : 94,22 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 543,97 €, soldes saisis il y a 26 j. Soldes saisis il y a 26 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2026-12-31",
+   "t": "Demain : Électricité −146,00 €",
+   "b": "Reste à vivre 2 529,97 €, soldes saisis il y a 27 j. Soldes saisis il y a 27 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-01",
+   "t": "Demain : 100,64 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 515,97 €, soldes saisis il y a 28 j. Soldes saisis il y a 28 jours : pensez à les mettre à jour. Prime : prévu d'ici la fin de l'année, toujours rien.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-02",
+   "t": "Demain : Mutuelle −21,40 €",
+   "b": "Reste à vivre 2 501,97 €, soldes saisis il y a 29 j. Soldes saisis il y a 29 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-03",
+   "t": "Votre ticket de la semaine est prêt",
+   "b": "3 prélèvements passés cette semaine, reste à vivre 2 487,97 €. Demain : Remboursement Léa +480,00 €, Assurance habitation −9,60 €. Reste à vivre 2 487,97 €, soldes saisis il y a 30 j. Soldes saisis il y a 30 jours : pensez à les mettre à jour. Budget de la semaine prochaine à fixer.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ],
+   "x": "recap",
+   "bt": "week"
+  },
+  {
+   "d": "2027-01-04",
+   "t": "Demain : Remboursement Hugo +480,00 €, Aide au logement +190,00 €, Loyer −1 350,00 €",
+   "b": "Reste à vivre 2 473,97 €, soldes saisis il y a 31 j. Soldes saisis il y a 31 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-05",
+   "t": "Demain : 117,14 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 459,97 €, soldes saisis il y a 32 j. Soldes saisis il y a 32 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-06",
+   "t": "Demain : 122,30 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 445,97 €, soldes saisis il y a 33 j. Soldes saisis il y a 33 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-07",
+   "t": "Demain : 128,00 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 431,97 €, soldes saisis il y a 34 j. Soldes saisis il y a 34 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-08",
+   "t": "Demain : 134,33 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 417,97 €, soldes saisis il y a 35 j. Soldes saisis il y a 35 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-09",
+   "t": "Demain : Épargne LEP −50,00 €",
+   "b": "Reste à vivre 2 403,97 €, soldes saisis il y a 36 j. Soldes saisis il y a 36 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-10",
+   "t": "Votre ticket de la semaine est prêt",
+   "b": "3 prélèvements passés cette semaine, reste à vivre 2 389,97 €. Virement à faire : Épargne LEP 50,00 €. Validez-le dans Solde une fois fait. Demain : Stockage en ligne −1,99 €. Reste à vivre 2 389,97 €, soldes saisis il y a 37 j. Soldes saisis il y a 37 jours : pensez à les mettre à jour. Rappel : votre investissement du mois. Budget de la semaine prochaine à fixer.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ],
+   "x": "recap",
+   "bt": "week"
+  },
+  {
+   "d": "2027-01-11",
+   "t": "Demain : 158,40 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 375,97 €, soldes saisis il y a 38 j. Soldes saisis il y a 38 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-12",
+   "t": "Demain : 168,71 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 361,97 €, soldes saisis il y a 39 j. Soldes saisis il y a 39 jours : pensez à les mettre à jour. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-13",
+   "t": "Demain : 180,61 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 347,97 €, soldes saisis il y a 40 j. Soldes saisis il y a 40 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-14",
+   "t": "Demain : 194,50 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 333,97 €, soldes saisis il y a 41 j. Soldes saisis il y a 41 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-15",
+   "t": "Demain : Musique en ligne −10,99 €",
+   "b": "Reste à vivre 2 319,97 €, soldes saisis il y a 42 j. Soldes saisis il y a 42 jours : pensez à les mettre à jour. Prime : prévu d'ici la fin de l'année, toujours rien.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-16",
+   "t": "Demain : 230,60 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 305,97 €, soldes saisis il y a 43 j. Soldes saisis il y a 43 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-17",
+   "t": "Votre ticket de la semaine est prêt",
+   "b": "2 prélèvements passés cette semaine, reste à vivre 2 291,97 €. Demain : 254,66 € par jour jusqu'au 27 janv. Reste à vivre 2 291,97 €, soldes saisis il y a 44 j. Soldes saisis il y a 44 jours : pensez à les mettre à jour. Budget de la semaine prochaine à fixer.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ],
+   "x": "recap",
+   "bt": "week"
+  },
+  {
+   "d": "2027-01-18",
+   "t": "Demain : Box internet −24,99 €",
+   "b": "Reste à vivre 2 277,97 €, soldes saisis il y a 45 j. Soldes saisis il y a 45 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-19",
+   "t": "Demain : 323,42 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 263,97 €, soldes saisis il y a 46 j. Soldes saisis il y a 46 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-20",
+   "t": "Demain : 375,00 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 249,97 €, soldes saisis il y a 47 j. Soldes saisis il y a 47 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-21",
+   "t": "Demain : 447,19 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 235,97 €, soldes saisis il y a 48 j. Soldes saisis il y a 48 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-22",
+   "t": "Demain : Assurance auto −48,30 €",
+   "b": "Reste à vivre 2 221,97 €, soldes saisis il y a 49 j. Soldes saisis il y a 49 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-23",
+   "t": "Demain : 735,99 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 207,97 €, soldes saisis il y a 50 j. Soldes saisis il y a 50 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-24",
+   "t": "Votre ticket de la semaine est prêt",
+   "b": "2 prélèvements passés cette semaine, reste à vivre 2 193,97 €. Demain : 1 096,99 € par jour jusqu'au 27 janv. Reste à vivre 2 193,97 €, soldes saisis il y a 51 j. Soldes saisis il y a 51 jours : pensez à les mettre à jour. Budget de la semaine prochaine à fixer.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ],
+   "x": "recap",
+   "bt": "week"
+  },
+  {
+   "d": "2027-01-25",
+   "t": "Demain : 2 179,97 € par jour jusqu'au 27 janv.",
+   "b": "Reste à vivre 2 179,97 €, soldes saisis il y a 52 j. Soldes saisis il y a 52 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 janv.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-26",
+   "t": "Paie demain : fin de cycle",
+   "b": "Fin de cycle estimée à 2 215,97 €. Demain : Salaire +1 520,00 €. Reste à vivre 3 159,71 €, soldes saisis il y a 53 j. Soldes saisis il y a 53 jours : pensez à les mettre à jour. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-27",
+   "t": "Demain : 104,86 € par jour jusqu'au 27 févr.",
+   "b": "Reste à vivre 3 145,71 €, soldes saisis il y a 54 j. Soldes saisis il y a 54 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-28",
+   "t": "Demain : 107,99 € par jour jusqu'au 27 févr.",
+   "b": "Reste à vivre 3 131,71 €, soldes saisis il y a 55 j. Soldes saisis il y a 55 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-29",
+   "t": "Demain : Forfait mobile −12,99 €",
+   "b": "Reste à vivre 3 117,71 €, soldes saisis il y a 56 j. Soldes saisis il y a 56 jours : pensez à les mettre à jour. Prime : prévu d'ici la fin de l'année, toujours rien.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-30",
+   "t": "Demain : 114,95 € par jour jusqu'au 27 févr.",
+   "b": "Reste à vivre 3 103,71 €, soldes saisis il y a 57 j. Soldes saisis il y a 57 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-01-31",
+   "t": "Votre ticket de la semaine est prêt",
+   "b": "1 prélèvement passé cette semaine, reste à vivre 3 089,71 €. Demain : Électricité −146,00 €. Reste à vivre 3 089,71 €, soldes saisis il y a 58 j. Soldes saisis il y a 58 jours : pensez à les mettre à jour. Budget de la semaine prochaine à fixer.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ],
+   "x": "recap",
+   "bt": "week"
+  },
+  {
+   "d": "2027-02-01",
+   "t": "Demain : 123,03 € par jour jusqu'au 27 févr.",
+   "b": "Reste à vivre 3 075,71 €, soldes saisis il y a 59 j. Soldes saisis il y a 59 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-02-02",
+   "t": "Demain : Mutuelle −21,40 €",
+   "b": "Reste à vivre 3 061,71 €, soldes saisis il y a 60 j. Soldes saisis il y a 60 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-02-03",
+   "t": "Demain : Remboursement Léa +480,00 €, Assurance habitation −9,60 €",
+   "b": "Reste à vivre 3 047,71 €, soldes saisis il y a 61 j. Soldes saisis il y a 61 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-02-04",
+   "t": "Demain : Remboursement Hugo +480,00 €, Aide au logement +190,00 €, Loyer −1 350,00 €",
+   "b": "Reste à vivre 3 033,71 €, soldes saisis il y a 62 j. Soldes saisis il y a 62 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  },
+  {
+   "d": "2027-02-05",
+   "t": "Demain : 143,80 € par jour jusqu'au 27 févr.",
+   "b": "Reste à vivre 3 019,71 €, soldes saisis il y a 63 j. Soldes saisis il y a 63 jours : pensez à les mettre à jour.",
+   "w": "Touchez pour voir",
+   "p": "paie le 27 févr.",
+   "n": [
+    {
+     "l": "Remboursement Hugo",
+     "a": "••••",
+     "d": "5 déc.",
+     "c": 1,
+     "p": 1
+    },
+    {
+     "l": "Épargne LEP",
+     "a": "••••",
+     "d": "10 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Stockage en ligne",
+     "a": "••••",
+     "d": "11 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Cadeau",
+     "a": "••••",
+     "d": "12 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Assurance auto",
+     "a": "••••",
+     "d": "15 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Musique en ligne",
+     "a": "••••",
+     "d": "16 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Hôtel",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    },
+    {
+     "l": "Lisbonne : reste du budget",
+     "a": "••••",
+     "d": "18 déc.",
+     "c": -1,
+     "p": 1
+    }
+   ]
+  }
+ ],
+ "on": true,
+ "h": 20,
+ "m": 0,
+ "w": false
+}

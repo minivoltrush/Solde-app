@@ -1,0 +1,220 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#0E8A9A" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7">
+</path>
+</svg>
+</span>
+<h1>Prévisionnel</h1>
+</div>
+<div class="fz-h">Ce qui compte, et quand</div>
+<div class="fz">
+<svg height="614" viewBox="0 0 46 614" aria-hidden="true">
+<line class="rl" x1="36" y1="39" x2="36" y2="527">
+</line>
+<line class="rl dot" x1="36" y1="527" x2="36" y2="585">
+</line>
+<path class="ar" d="M29 281C16 281 16 39 23 39">
+</path>
+<path class="ah" d="M28 39l-6 -3.6v7.2z">
+</path>
+<path class="ar" d="M29 433C10 433 10 328 23 328">
+</path>
+<path class="ah" d="M28 328l-6 -3.6v7.2z">
+</path>
+<path class="ar" d="M29 527C4 527 4 480 23 480">
+</path>
+<path class="ah" d="M28 480l-6 -3.6v7.2z">
+</path>
+<circle class="n-now" cx="36" cy="39" r="6">
+</circle>
+<circle class="n-pd" cx="36" cy="107" r="4">
+</circle>
+<circle class="n-pd" cx="36" cy="165" r="4">
+</circle>
+<circle class="n-rv late" cx="36" cy="223" r="5">
+</circle>
+<circle class="n-trip" cx="36" cy="281" r="5">
+</circle>
+<rect class="n-pay" x="29" y="326.75" width="14" height="2.5" rx="1.25">
+</rect>
+<circle class="n-rv" cx="36" cy="375" r="5">
+</circle>
+<circle class="n-trip" cx="36" cy="433" r="5">
+</circle>
+<rect class="n-pay" x="29" y="478.75" width="14" height="2.5" rx="1.25">
+</rect>
+<circle class="n-trip" cx="36" cy="527" r="5">
+</circle>
+<circle class="n-rv" cx="36" cy="585" r="5">
+</circle>
+</svg>
+<button class="fz-r fz-now" data-a="ravOpen" aria-label="Reste à vivre : voir le calcul" style="height:78px">
+<span class="fz-t">Aujourd'hui · reste à vivre</span>
+<div class="l">
+<span class="num">1 870,53&nbsp;€</span>
+<span class="fz-how">Le calcul<i aria-hidden="true">›</i>
+</span>
+</div>
+<div class="s">
+<span>voyages déjà déduits : 250,00&nbsp;€</span>
+</div>
+</button>
+<button class="fz-r fz-pd" data-a="openPend" data-v="p3" style="height:58px">
+<div class="l">
+<span>Chèque piscine</span>
+<span>−25,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>payée le 4&nbsp;déc.</span>
+<b class="pd">rappel, non déduit</b>
+</div>
+</button>
+<button class="fz-r fz-pd" data-a="openPend" data-v="p1" style="height:58px">
+<div class="l">
+<span>Restaurant</span>
+<span>−38,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>payée le 6&nbsp;déc.</span>
+<b class="pd">rappel, non déduit</b>
+</div>
+</button>
+<button class="fz-r" data-a="openRecv" data-v="r1" style="height:58px">
+<div class="l">
+<span>Remboursement mutuelle</span>
+<span class="g">≈ 45,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>
+<em>En retard</em> · d'ici fin nov.</span>
+<b class="g">ajouté à son arrivée</b>
+</div>
+</button>
+<button class="fz-r" data-a="openTrip" data-v="t1" style="height:58px">
+<div class="l">
+<span>✈️ Lisbonne</span>
+<span>−250,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>18 → 21&nbsp;déc.</span>
+<b>déduit dès aujourd'hui</b>
+</div>
+</button>
+<div class="fz-r fz-pay" style="height:36px">
+<span>Paie · 22&nbsp;déc.</span>
+</div>
+<button class="fz-r" data-a="openRecv" data-v="r2" style="height:58px">
+<div class="l">
+<span>Prime</span>
+<span class="g">300,00&nbsp;€ à 500,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>d'ici fin 2026</span>
+<b class="g">ajouté à son arrivée</b>
+</div>
+</button>
+<button class="fz-r" data-a="openTrip" data-v="t2" style="height:58px">
+<div class="l">
+<span>✈️ Rome</span>
+<span>−350,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>8 → 11&nbsp;janv.</span>
+<b>déduit à la paie</b>
+</div>
+</button>
+<div class="fz-r fz-pay" style="height:36px">
+<span>Paie · 27&nbsp;janv.</span>
+</div>
+<button class="fz-r" data-a="openTrip" data-v="t3" style="height:58px">
+<div class="l">
+<span>✈️ Week-end à Annecy</span>
+<span>−180,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>12 → 14&nbsp;févr.</span>
+<b>déduit à la paie</b>
+</div>
+</button>
+<button class="fz-r" data-a="openRecv" data-v="r4" style="height:58px">
+<div class="l">
+<span>Dépôt de garantie</span>
+<span class="g">800,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>sans échéance</span>
+<b class="g">ajouté à son arrivée</b>
+</div>
+</button>
+</div>
+<div class="fz-k">
+<span>
+<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
+<path d="M16 12C5 12 5 4 12 4" fill="none" stroke="#2236D9" stroke-width="1.5">
+</path>
+<path d="M18 4l-6 -3.2v6.4z" fill="#2236D9">
+</path>
+</svg>
+<span>
+<b>Sortie prévue</b> déduite tout de suite</span>
+</span>
+<span>
+<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
+<circle cx="11" cy="7" r="5" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-dasharray="2.2 1.8">
+</circle>
+</svg>
+<span>
+<b>Rentrée attendue</b> ajoutée seulement à son arrivée</span>
+</span>
+<span>
+<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
+<circle cx="11" cy="7" r="4" fill="#B9BBC2">
+</circle>
+</svg>
+<span>
+<b>Déjà payé</b> pas encore débité : rappel</span>
+</span>
+</div>
+<section>
+<div class="fz-h">Ajouter</div>
+<div class="pv-add">
+<button class="btn" data-a="newRecv">+ À recevoir</button>
+<button class="btn" data-a="newPend">+ Déjà payé</button>
+<button class="btn" data-a="newTrip">+ Voyage</button>
+</div>
+</section>
+<section>
+<div class="fz-h">Terminé</div>
+<details class="pv-got">
+<summary>Reçues (1)</summary>
+<button class="row rv-row" data-a="openRecv" data-v="r3">
+<span class="grow">Caution<span class="sub">Reçue le 5&nbsp;déc.</span>
+</span>
+<span class="rv-amt">+600,00&nbsp;€</span>
+</button>
+</details>
+<details class="pv-got">
+<summary>Débitées (1)</summary>
+<button class="row rv-row" data-a="openPend" data-v="p2">
+<span class="grow">Billet de train<span class="sub">Débitée le 3&nbsp;déc.</span>
+</span>
+<span class="rv-amt">−64,00&nbsp;€</span>
+</button>
+</details>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

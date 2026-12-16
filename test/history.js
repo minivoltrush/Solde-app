@@ -1,0 +1,151 @@
+/* Tests de src/history.js : historique des soldes, semaine et budget de la semaine.
+   Heure de Paris imposée : les heures actives et le passage à l'heure d'hiver se calculent en heure locale. */
+module.exports = function (E, eq) {
+  const TZ = process.env.TZ; process.env.TZ = 'Europe/Paris';
+  const makeHistory = require('../src/calc/history.js');
+  const ts = (d, h, m) => new Date(d + 'T' + String(h).padStart(2, '0') + ':' + String(m || 0).padStart(2, '0') + ':00').getTime();
+  const mk = (d, h, after, x) => Object.assign({ i: E.toDay(d), at: ts(d, h), after, banks: [{ name: 'B', before: after, after }], done: [] }, x || {});
+  /* état minimal : 14 € par jour sur 8 h–22 h, soit 1 € par heure active */
+  const base = log => { const S = E.blank(E.toDay('2026-11-01')); S.daily = { on: true, amount: 1400 }; S.settings.hAct = [8, 22]; S.log = log; return S; };
+  let S = null, today = E.toDay('2026-12-05'), nowTs = ts('2026-12-05', 13);
+  const H = makeHistory(E, () => S, () => today, { now: () => nowTs });
+  const run = (st, f) => { S = st; H.clear(); return f(); };
+  const last = st => run(st, () => H.hChain()).slice(-1)[0];
+
+  /* une journée entière : 14 € attendus, 14 € dépensés */
+  let c = last(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 22, 98600)]));
+  eq('h: quotidien attendu', c.daily, -1400); eq('h: écart nul', c.tot, 0); eq('h: heures actives', c.H, 14);
+  /* la nuit ne coûte rien */
+  c = last(base([mk('2026-11-30', 22, 100000), mk('2026-12-01', 8, 99500)]));
+  eq('h: nuit sans quotidien', c.daily, 0); eq('h: dépense de nuit = écart', c.tot, -500); eq('h: mot dépassement', run(base([]), () => H.ecartWord(-1001)), 'dépassement');
+  eq('h: 10 € près', run(base([]), () => H.ecartWord(-1000)), 'dans le prévu');
+  /* opération passée comptée comme attendue */
+  c = last(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 22, 48600, { pass: [{ l: 'Loyer', a: -50000, k: '' }] })]));
+  eq('h: opération passée', c.ops, -50000); eq('h: écart après loyer', c.tot, 0);
+  /* saisie en erreur : ignorée, ses opérations passent à la suivante */
+  const CH = run(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 12, 1, { err: true, pass: [{ l: 'Loyer', a: -50000, k: '' }] }), mk('2026-11-30', 22, 48600)]), () => H.hChain());
+  eq('h: erreur marquée', CH[1].err, true); eq('h: opérations reportées', CH[2].ops, -50000); eq('h: écart sans l\'erreur', CH[2].tot, 0);
+  /* salaire arrivé sans être coché : reconnu à 4 jours près du jour de paie */
+  const P = log => { const s = base(log); s.pay = { day: 1, salary: 150000, list: [] }; return s; };
+  c = last(P([mk('2026-11-30', 22, 100000), mk('2026-12-02', 8, 248600)]));
+  eq('h: salaire reconnu', c.pass.some(o => o.l === 'Salaire (reconnu)'), true); eq('h: écart après salaire', c.tot, 0);
+  c = last(P([mk('2026-12-14', 22, 100000), mk('2026-12-16', 8, 248600)]));
+  eq('h: pas de salaire le 15', c.pass.some(o => o.auto), false); eq('h: hausse laissée en écart', c.tot, 150000);
+  eq('h: paie à 4 jours près', run(P([]), () => H.hPayIn(E.toDay('2026-12-04'), E.toDay('2026-12-05'))), 150000);
+  eq('h: paie trop loin', run(P([]), () => H.hPayIn(E.toDay('2026-12-06'), E.toDay('2026-12-07'))), 0);
+  /* voyage : son budget par jour remplace le quotidien */
+  const V = base([mk('2026-12-01', 8, 100000), mk('2026-12-01', 22, 95000)]); V.trips = [{ id: 't', name: 'Lyon', start: E.toDay('2026-12-01'), end: E.toDay('2026-12-02'), budget: 10000 }];
+  c = last(V); eq('h: quotidien du voyage', c.daily, -5000); eq('h: voyage dans le prévu', c.tot, 0);
+  /* passage à l'heure d'hiver (25/10) : toujours 14 heures actives par jour */
+  eq('h: heure d\'hiver', run(base([]), () => H.hActHours(ts('2026-10-24', 8), ts('2026-10-26', 8))), 28);
+  /* montant fixé pour une semaine : il remplace le quotidien ces jours-là */
+  const W = base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 22, 98000)]); W.weekDly = { [E.weekMon(E.toDay('2026-11-30'))]: { m: 'perso', a: 2000 } };
+  eq('h: semaine fixée', last(W).tot, 0);
+
+  /* la semaine du 30/11 : 6 jours à 14 €, la dépense varie */
+  const week = [mk('2026-11-29', 22, 100000), mk('2026-11-30', 22, 98000), mk('2026-12-01', 22, 97000), mk('2026-12-02', 22, 95600), mk('2026-12-03', 22, 92600), mk('2026-12-04', 22, 91200), mk('2026-12-05', 13, 90500)];
+  const mon = E.toDay('2026-11-30'), Sw = base(week);
+  const ws = run(Sw, () => H.weekStat(mon));
+  eq('s: dépensé', ws.spent, 9500); eq('s: prévu à ce jour (75 h)', ws.prev, 7500); eq('s: écart', ws.ord, -2000);
+  eq('s: budget de la semaine', run(Sw, () => H.weekBudget(mon)), 9800);
+  /* budget de la semaine : 6 crédits de 14 € (samedi ouvert à 13 h), 95 € dépensés */
+  let pk = run(Sw, () => H.pocket(mon));
+  eq('b: disponible', pk.now, 6 * 1400 - 9500); eq('b: crédit de demain', pk.next && pk.next.cr, 1400); eq('b: positif dimanche', E.iso(pk.zero), '2026-12-06');
+  eq('b: au mieux dimanche soir', pk.end, 7 * 1400 - 9500);
+  nowTs = ts('2026-12-05', 7); pk = run(base(week.slice(0, 6)), () => H.pocket(mon)); nowTs = ts('2026-12-05', 13);
+  eq('b: avant 8 h, pas encore crédité', pk.now, 5 * 1400 - 8800);
+  /* report : la semaine d'avant, suivie depuis le 29/11 au soir seulement */
+  eq('b: semaine d\'avant sans intervalle, rien reporté', run(Object.assign(base(week), { daily: { on: true, amount: 1400, carry: true } }), () => H.pocket(mon)).carry, 0);
+  const Sc = base([mk('2026-11-28', 22, 101000)].concat(week)); Sc.daily.carry = true; pk = run(Sc, () => H.pocket(mon));
+  eq('b: report de la semaine d\'avant', pk.carry, 2 * 1400 - 1000); eq('b: rien avant la première saisie', run(Sc, () => H.pkCred(E.toDay('2026-11-27'))), 0);
+  eq('b: série (vendredi seul)', run(Sw, () => H.pkStreak()), 1);
+  const Ss = base([mk('2026-12-02', 22, 100000), mk('2026-12-03', 22, 99000), mk('2026-12-04', 22, 98000), mk('2026-12-05', 13, 97500)]);
+  eq('b: série de 2 jours', run(Ss, () => H.pkStreak()), 2);
+
+  /* mémoire : même résultat tant que rien ne change, recalcul après une saisie */
+  S = base(week.slice()); H.clear(); const a1 = H.hChain(), a2 = H.hChain(); eq('m: mémorisé', a1 === a2, true);
+  S.log.push(mk('2026-12-05', 20, 90000)); eq('m: recalcul après saisie', H.hChain() !== a1 && H.hChain().length === a1.length + 1, true);
+  H.clear(); eq('m: vidé', H.hChain() !== a1, true);
+
+
+  /* statistiques tirées de l'historique */
+  eq('t: virement interne', JSON.stringify(run(base([]), () => H.hTransfers({ banks: [{ name: 'A', before: 100000, after: 90000 }, { name: 'B', before: 0, after: 10000 }] }))), JSON.stringify([{ from: 'A', to: 'B', v: 10000 }]));
+  eq('t: trop petit pour un virement', run(base([]), () => H.hTransfers({ banks: [{ name: 'A', before: 100000, after: 98500 }, { name: 'B', before: 0, after: 1500 }] })).length, 0);
+  eq('t: montants trop différents', run(base([]), () => H.hTransfers({ banks: [{ name: 'A', before: 100000, after: 90000 }, { name: 'B', before: 0, after: 9700 }] })).length, 0);
+  const Sod = base(week.concat(mk('2026-12-05', 20, 84000)));
+  eq('o: imprévu inhabituel', [...run(Sod, () => H.hOdd(H.hChain()))].join(','), '7');
+  Sod.log[7].note = 'cadeau'; eq('o: une note retire la marque', run(Sod, () => H.hOdd(H.hChain())).size, 0);
+  const Spu = base([{ i: today, after: 1, done: [], late: ['Loyer 500.00'], early: [] }, { i: today, after: 1, done: [], late: [], early: ['Loyer 500.00'] }]);
+  eq('p: reportée puis passée le même jour : à l\'heure', run(Spu, () => H.hPunct()).length, 0);
+  Spu.log[1].early = []; eq('p: reportée', JSON.stringify(run(Spu, () => H.hPunct()).map(x => [x.l, x.late])), '[["Loyer",1]]');
+  const r = run(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 22, 98000)]), () => H.hRate(H.hChain().filter(c => c.tot != null), E.toDay('2026-11-30'), E.toDay('2026-11-30')));
+  eq('r: dépense réelle par jour', JSON.stringify(r), JSON.stringify({ v: 2000, H: 14 }));
+  eq('r: moins d\'une journée active : rien', run(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 12, 99000)]), () => H.hRate(H.hChain().filter(c => c.tot != null), E.toDay('2026-11-30'), E.toDay('2026-11-30'))), null);
+  eq('r: rythme réel (95 € sur 75 h actives)', run(Sw, () => H.realPace()).v, 1773);
+  eq('r: rythme réel, trop peu de saisies', run(base(week.slice(0, 3)), () => H.realPace()), null);
+  eq('q: estimation simple (105 € sur 89 h actives)', run(Sc, () => H.dailyEstimate()).v, 1650);
+  eq('q: estimation simple, moins de 7 jours', run(Sw, () => H.dailyEstimate()), null);
+  const ds = run(Sw, () => H.dailyStats());
+  eq('q: stats IA (5 jours complets)', JSON.stringify([ds.n, ds.med, ds.prop, ds.lo, ds.hi]), JSON.stringify([5, 1400, 1750, 1300, 1850]));
+  eq('q: stats IA, moins de 5 jours', run(base(week.slice(0, 5)), () => H.dailyStats()), null);
+
+
+  /* invariants : écart = variation réelle − opérations passées − quotidien attendu, saisie par saisie (état du golden) */
+  const G = require('./golden/etat.json'), CG = run(G, () => H.hChain()).filter(c => c.tot != null && !c.rec && !c.gap);
+  eq('i: écart = réel − opérations − quotidien (' + CG.length + ' saisies)', CG.every(c => c.tot === c.real - c.ops - c.daily), true);
+  /* les parts d'une journée font la journée : la dépense répartie jour par jour redonne celle des intervalles */
+  const WD = run(Sw, () => H.weekDays(E.toDay('2026-11-29'), 8)), tot = WD.reduce((t, d) => t + d.spent, 0), CI = run(Sw, () => H.hChain()).filter(c => c.tot != null);
+  eq('i: parts des jours = dépense des intervalles', Math.round(tot), Math.round(CI.reduce((t, c) => t + H.hSpend(c), 0)));
+  /* changement d'heure (heure d'été, 29/03/2026) : une journée active reste de 14 h */
+  eq('i: heure d\'été', run(base([]), () => H.hActHours(ts('2026-03-28', 8), ts('2026-03-30', 8))), 28);
+  /* minuit : une saisie à 23 h 59 et une à 0 h 01 n'ont aucune heure active entre elles */
+  eq('i: minuit sans heure active', run(base([]), () => H.hActHours(ts('2026-12-01', 23, 59), ts('2026-12-02', 0, 1))), 0);
+  /* première utilisation : sans saisie, ni semaine ni budget */
+  eq('i: sans saisie, budget nul', run(base([]), () => H.pocket(mon)).now, 0); eq('i: sans saisie, semaine vide', run(base([]), () => H.weekStat(mon)).n, 0);
+
+
+  /* dépense réelle par jour : une seule règle (hRate) ; l'estimation simple la lit sur les 21 derniers jours, pas au-delà */
+  { const L = [], d0 = E.toDay('2026-11-02'); let b = 200000; for (let k = 0; k <= 11; k++) { const day = E.iso(d0 + 3 * k); L.push(mk(day, 21, b)); b -= k < 4 ? 9000 : 4500; }
+    const Sl = base(L), est = run(Sl, () => H.dailyEstimate()), ref = run(Sl, () => H.hRate(H.hChain().filter(c => c.tot != null && c.H > 0 && c.l.i >= today - 21), today - 21, today));
+    eq('q: estimation = hRate sur 21 jours', est.v, Math.max(0, Math.min(30000, Math.round(ref.v / 50) * 50)));
+    eq('q: seule la part de l\'intervalle dans la fenêtre compte (1 700 avant)', est.v, 1550); }
+
+
+
+
+  /* rentrée probable (le solde monte de plus de 5 € par journée active sans opération) : pas une dépense négative */
+  { const Sr = base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 22, 98600), mk('2026-12-01', 22, 130000)]), C = run(Sr, () => H.hChain().filter(c => c.tot != null));
+    eq('r: rentrée probable repérée', run(Sr, () => C.map(c => H.hRise(c)).join()), 'false,true');
+    eq('r: écartée de la dépense réelle', run(Sr, () => H.hRate(C, E.toDay('2026-11-30'), E.toDay('2026-12-01'))).v, 1400);
+    eq('r: semaine type sans la rentrée', JSON.stringify(run(Sr, () => H.hWeekType(H.hChain())).map(v => v == null ? null : Math.round(v))), JSON.stringify([1400, null, null, null, null, null, null]));
+    eq('r: une petite hausse reste une dépense (−2 €)', run(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 22, 100200)]), () => H.hRise(H.hChain()[1])), false); }
+  /* bilan d'un cycle : écart cumulé, dépense réelle par jour, semaines, plus gros dépassement */
+  { const L = [mk('2026-11-23', 22, 100000)]; let v = 100000; [0, -2500, 0, 200, 0, 0, 300, -300, 0, 0].forEach((e, k) => { v += e - 1400; L.push(mk(E.iso(E.toDay('2026-11-23') + k + 1), 22, v)); });
+    const st = run(base(L), () => H.hCycleStats(E.toDay('2026-11-24'), E.toDay('2026-12-03')));
+    eq('b: saisies du cycle', st.n, 10); eq('b: écart cumulé', st.ecart, -2300); eq('b: prévu par jour', st.plan, 1400);
+    eq('b: dépense réelle par jour', st.spend, 1630); eq('b: plus gros dépassement', st.big.ord + ' ' + E.iso(st.big.i), '-2500 2026-11-25');
+    eq('b: pire semaine', st.worst ? E.iso(st.worst.a) : null, '2026-11-23'); eq('b: pas de meilleure semaine', st.best, null); }
+  /* l'argent qui dort : plancher des derniers cycles, plus gros imprévu, amplitude ; rien avec un seul cycle */
+  { const L = [mk('2026-09-26', 22, 50000)]; let v = 50000;
+    for (let i = E.toDay('2026-09-27'); i <= E.toDay('2026-12-04'); i++) { if (E.parts(i).d === 27) v = { '2026-09-27': 200000, '2026-10-27': 210000 }[E.iso(i)] || 220000; else v -= 1400 + (E.iso(i) === '2026-10-10' ? 23000 : 0); L.push(mk(E.iso(i), 22, v)); }
+    const St = base(L); St.anchor = E.toDay('2026-12-04'); const sl = run(St, () => H.hSleep(3));
+    eq('d: deux cycles terminés', sl.cycles.length, 2); eq('d: plancher et son jour', sl.floor + ' ' + E.iso(sl.floorI), '136400 2026-10-26');
+    eq('d: plus gros imprévu et son cycle', sl.shock + ' ' + E.iso(sl.shockStart), '23000 2026-09-27'); eq('d: ce qui sert, en moyenne', sl.swing, 52800);
+    const S1 = base(L.slice(0, 20)); S1.anchor = E.toDay('2026-10-14'); eq('d: un seul cycle, rien', run(S1, () => H.hSleep(3)), null); }
+  /* cône d'incertitude : dérive et dispersion par journée active ; rien avant 6 saisies comparables */
+  { const L = [mk('2026-11-20', 8, 100000)]; let v = 100000; [-300, 200, -500, 100, -200, 0, -100, 300].forEach((e, k) => { v += e - 1400; L.push(mk(E.iso(E.toDay('2026-11-20') + k + 1), 8, v)); });
+    const sp = run(base(L), () => H.hSpread());
+    eq('c: dérive (−500 € sur 8 jours)', sp.mu, -62.5); eq('c: saisies', sp.n, 8); eq('c: écart type', Math.round(sp.sd), 250);
+    eq('c: bande nulle au départ', JSON.stringify(H.hCone(sp, 50000, 0)), JSON.stringify({ lo: 50000, hi: 50000 }));
+    const c4 = H.hCone(sp, 50000, 4); eq('c: bande à 4 jours (dérive −250 €, ±1,28 écart type × √4)', JSON.stringify(c4), JSON.stringify({ lo: 49110, hi: 50390 }));
+    eq('c: bande symétrique autour de la dérive', c4.hi + c4.lo, Math.round(2 * (50000 + sp.mu * 4)));
+    eq('c: trop peu de saisies', run(base(L.slice(0, 5)), () => H.hSpread()), null); }
+  /* fantôme : écart cumulé depuis la paie ; une saisie à cheval compte au prorata, une rentrée probable est écartée */
+  { const G = log => run(base(log), () => H.hGhost(E.toDay('2026-12-01')));
+    eq('g: avant la paie ignoré', G([mk('2026-11-29', 8, 100000), mk('2026-11-29', 22, 90000)]).length, 0);
+    eq('g: cumul', JSON.stringify(G([mk('2026-12-01', 8, 100000), mk('2026-12-01', 22, 97600), mk('2026-12-02', 22, 97000)])), JSON.stringify([{ i: E.toDay('2026-12-01'), v: -1000 }, { i: E.toDay('2026-12-02'), v: -200 }]));
+    eq('g: à cheval, au prorata', G([mk('2026-11-30', 8, 100000), mk('2026-12-01', 22, 95200)])[0].v, -1000);
+    eq('g: rentrée probable écartée', G([mk('2026-12-01', 8, 100000), mk('2026-12-01', 22, 140000), mk('2026-12-02', 22, 138000)]).map(g => g.v).join(), '-600'); }
+
+  if (TZ === undefined) delete process.env.TZ; else process.env.TZ = TZ;
+};

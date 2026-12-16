@@ -1,0 +1,255 @@
+<div id="app">
+<main class="page">
+<h1>Investissement</h1>
+<div class="bleed blue" style="padding:18px">
+<div class="mut">Valeur du portefeuille</div>
+<div class="num" style="font-size:64px;margin:4px 0 8px">0,00&nbsp;€</div>
+<div class="mut" style="margin-top:12px;font-size:12px">Cours non chargés.</div>
+</div>
+<button class="dt-card pg-card off" data-a="progOpen" data-v="invest">
+<span class="grow">
+<span class="dt-k">Investir chaque mois</span>
+<span class="sub">Un versement vers votre compte de Bourse, chaque mois, validé d'un toucher le jour venu.</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<section>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0">Évolution</h2>
+<div class="segs" style="border:0">
+<button class="seg" data-a="pfRange" data-v="1mo" style="padding:0 8px">1M</button>
+<button class="seg on" data-a="pfRange" data-v="6mo" style="padding:0 8px">6M</button>
+<button class="seg" data-a="pfRange" data-v="ytd" style="padding:0 8px">YTD</button>
+<button class="seg" data-a="pfRange" data-v="1y" style="padding:0 8px">1A</button>
+<button class="seg" data-a="pfRange" data-v="5y" style="padding:0 8px">5A</button>
+</div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+<button class="btn" data-a="pfEnv" data-v="" style="min-height:30px;font-size:12px;padding:0 10px;background:#101114;border-color:#101114;color:#fff">Tout</button>
+<button class="btn" data-a="pfEnv" data-v="PEA" style="min-height:30px;font-size:12px;padding:0 10px;">PEA</button>
+<button class="btn" data-a="pfEnv" data-v="Compte-titres" style="min-height:30px;font-size:12px;padding:0 10px;">Compte-titres</button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">
+<label class="u-sw">
+<input type="checkbox" role="switch" data-ch="pfPct" aria-label="Courbes de la Bourse en pourcentage">
+<i aria-hidden="true">
+</i>
+<span class="sel">€</span>
+<span>%</span>
+</label>
+<span>
+<strong class="up">+619,47&nbsp;€ · +18,80 %</strong>
+<span class="mut" style="font-size:12px"> vs versé</span>
+</span>
+</div>
+<div class="scrub" data-sc="pf" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:6px">
+<svg viewBox="0 0 340 150" preserveAspectRatio="none" style="width:100%;height:150px;display:block;overflow:visible" role="img" aria-label="Évolution du portefeuille">
+<line x1="0" x2="340" y1="121.4" y2="121.4" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="66.1" y2="66.1" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="10.9" y2="10.9" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<path d="M0.0 35.8L2.6 35.6L5.2 35.2L7.8 34.8L10.4 34.2L13.0 31.8L15.6 30.9L18.2 29.9L20.8 28.8L23.4 27.7L26.0 24.2L28.5 23.0L31.1 21.8L33.7 20.8L36.3 19.7L38.9 16.9L41.5 16.1L44.1 15.5L46.7 14.9L49.3 14.5L51.9 13.8L54.5 13.8L57.1 13.9L59.7 14.2L62.3 14.5L64.9 16.2L67.5 17.0L70.1 17.8L72.7 18.6L75.3 19.6L77.9 22.4L80.5 23.4L83.1 24.4L85.6 25.3L88.2 26.2L90.8 28.5L93.4 29.1L96.0 29.5L98.6 29.9L101.2 30.3L103.8 30.4L106.4 30.2L109.0 29.9L111.6 29.5L114.2 28.9L116.8 26.7L119.4 25.8L122.0 24.8L124.6 23.8L127.2 22.6L129.8 19.2L132.4 18.0L135.0 16.8L137.6 15.7L140.2 14.5L142.7 11.6L145.3 10.8L147.9 10.1L150.5 9.4L153.1 8.9L155.7 8.0L158.3 8.0L160.9 8.1L163.5 8.3L166.1 8.6L168.7 10.1L171.3 10.9L173.9 11.6L176.5 12.5L179.1 13.4L181.7 16.3L184.3 17.3L186.9 18.2L189.5 19.2L192.1 20.1L194.7 22.5L197.3 23.2L199.8 23.7L202.4 24.2L205.0 24.6L207.6 24.9L210.2 24.8L212.8 24.6L215.4 89.6L218.0 89.2L220.6 87.4L223.2 86.7L225.8 85.8L228.4 84.9L231.0 84.0L233.6 80.9L236.2 79.9L238.8 78.9L241.4 77.9L244.0 76.9L246.6 74.2L249.2 73.5L251.8 72.8L254.4 72.2L256.9 71.7L259.5 70.8L262.1 70.7L264.7 70.7L267.3 70.8L269.9 71.0L272.5 72.2L275.1 72.8L277.7 73.4L280.3 74.1L282.9 74.9L285.5 77.4L288.1 78.3L290.7 79.2L293.3 80.0L295.9 80.8L298.5 83.0L301.1 83.6L303.7 84.2L306.3 84.6L308.9 85.0L311.5 85.5L314.0 85.4L316.6 85.3L319.2 85.0L321.8 84.6L324.4 83.0L327.0 82.3L329.6 81.4L332.2 80.6L334.8 79.7L337.4 76.6L340.0 75.6V150H0Z" fill="#0F7A36" fill-opacity=".09">
+</path>
+<path d="M0.0 35.8L2.6 35.6L5.2 35.2L7.8 34.8L10.4 34.2L13.0 31.8L15.6 30.9L18.2 29.9L20.8 28.8L23.4 27.7L26.0 24.2L28.5 23.0L31.1 21.8L33.7 20.8L36.3 19.7L38.9 16.9L41.5 16.1L44.1 15.5L46.7 14.9L49.3 14.5L51.9 13.8L54.5 13.8L57.1 13.9L59.7 14.2L62.3 14.5L64.9 16.2L67.5 17.0L70.1 17.8L72.7 18.6L75.3 19.6L77.9 22.4L80.5 23.4L83.1 24.4L85.6 25.3L88.2 26.2L90.8 28.5L93.4 29.1L96.0 29.5L98.6 29.9L101.2 30.3L103.8 30.4L106.4 30.2L109.0 29.9L111.6 29.5L114.2 28.9L116.8 26.7L119.4 25.8L122.0 24.8L124.6 23.8L127.2 22.6L129.8 19.2L132.4 18.0L135.0 16.8L137.6 15.7L140.2 14.5L142.7 11.6L145.3 10.8L147.9 10.1L150.5 9.4L153.1 8.9L155.7 8.0L158.3 8.0L160.9 8.1L163.5 8.3L166.1 8.6L168.7 10.1L171.3 10.9L173.9 11.6L176.5 12.5L179.1 13.4L181.7 16.3L184.3 17.3L186.9 18.2L189.5 19.2L192.1 20.1L194.7 22.5L197.3 23.2L199.8 23.7L202.4 24.2L205.0 24.6L207.6 24.9L210.2 24.8L212.8 24.6L215.4 89.6L218.0 89.2L220.6 87.4L223.2 86.7L225.8 85.8L228.4 84.9L231.0 84.0L233.6 80.9L236.2 79.9L238.8 78.9L241.4 77.9L244.0 76.9L246.6 74.2L249.2 73.5L251.8 72.8L254.4 72.2L256.9 71.7L259.5 70.8L262.1 70.7L264.7 70.7L267.3 70.8L269.9 71.0L272.5 72.2L275.1 72.8L277.7 73.4L280.3 74.1L282.9 74.9L285.5 77.4L288.1 78.3L290.7 79.2L293.3 80.0L295.9 80.8L298.5 83.0L301.1 83.6L303.7 84.2L306.3 84.6L308.9 85.0L311.5 85.5L314.0 85.4L316.6 85.3L319.2 85.0L321.8 84.6L324.4 83.0L327.0 82.3L329.6 81.4L332.2 80.6L334.8 79.7L337.4 76.6L340.0 75.6" fill="none" stroke="#0F7A36" stroke-width="2" vector-effect="non-scaling-stroke">
+</path>
+<path d="M0.0 77.9L2.6 77.9L5.2 77.9L7.8 77.9L10.4 77.9L13.0 77.9L15.6 77.9L18.2 77.9L20.8 77.9L23.4 77.9L26.0 77.9L28.5 77.9L31.1 77.9L33.7 77.9L36.3 77.9L38.9 77.9L41.5 77.9L44.1 77.9L46.7 77.9L49.3 77.9L51.9 77.9L54.5 77.9L57.1 77.9L59.7 77.9L62.3 77.9L64.9 77.9L67.5 77.9L70.1 77.9L72.7 77.9L75.3 77.9L77.9 77.9L80.5 77.9L83.1 77.9L85.6 77.9L88.2 77.9L90.8 77.9L93.4 77.9L96.0 77.9L98.6 77.9L101.2 77.9L103.8 77.9L106.4 77.9L109.0 77.9L111.6 77.9L114.2 77.9L116.8 77.9L119.4 77.9L122.0 77.9L124.6 77.9L127.2 77.9L129.8 77.9L132.4 77.9L135.0 77.9L137.6 77.9L140.2 77.9L142.7 77.9L145.3 77.9L147.9 77.9L150.5 77.9L153.1 77.9L155.7 77.9L158.3 77.9L160.9 77.9L163.5 77.9L166.1 77.9L168.7 77.9L171.3 77.9L173.9 77.9L176.5 77.9L179.1 77.9L181.7 77.9L184.3 77.9L186.9 77.9L189.5 77.9L192.1 77.9L194.7 77.9L197.3 77.9L199.8 77.9L202.4 77.9L205.0 77.9L207.6 77.9L210.2 77.9L212.8 77.9L215.4 144.0L218.0 144.0L220.6 144.0L223.2 144.0L225.8 144.0L228.4 144.0L231.0 144.0L233.6 144.0L236.2 144.0L238.8 144.0L241.4 144.0L244.0 144.0L246.6 144.0L249.2 144.0L251.8 144.0L254.4 144.0L256.9 144.0L259.5 144.0L262.1 144.0L264.7 144.0L267.3 144.0L269.9 144.0L272.5 144.0L275.1 144.0L277.7 144.0L280.3 144.0L282.9 144.0L285.5 144.0L288.1 144.0L290.7 144.0L293.3 144.0L295.9 144.0L298.5 144.0L301.1 144.0L303.7 144.0L306.3 144.0L308.9 144.0L311.5 144.0L314.0 144.0L316.6 144.0L319.2 144.0L321.8 144.0L324.4 144.0L327.0 144.0L329.6 144.0L332.2 144.0L334.8 144.0L337.4 144.0L340.0 144.0" fill="none" stroke="#575A63" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke">
+</path>
+</svg>
+<span aria-hidden="true" style="position:absolute;right:0;top:106px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">3 500 €</span>
+<span aria-hidden="true" style="position:absolute;right:0;top:51px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">4 000 €</span>
+<span aria-hidden="true" style="position:absolute;right:0;top:-4px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">4 500 €</span>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #0F7A36;display:none;pointer-events:none;transform:translate(-50%,-50%)">
+</i>
+<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
+</div>
+</div>
+<div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px">
+<span>8&nbsp;juin</span>
+<span>7&nbsp;sept.</span>
+<span>8&nbsp;déc.</span>
+</div>
+<div class="mut" style="font-size:12px;margin-top:4px">Trait plein : la valeur · pointillés : le versé.</div>
+<div class="mut" style="font-size:12px">Quantités détenues à chaque date, d'après vos ordres.</div>
+</section>
+<section style="gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0">Lignes</h2>
+<button class="btn" data-a="refresh">Actualiser</button>
+</div>
+<button data-a="bgOpenNew" class="wz-entry" style="margin:8px 0">
+<span class="wz-ico" aria-hidden="true">+</span>
+<span class="grow" style="text-align:left">Ajouter un compte avec le guide<span class="sub">PEA, compte-titres, PER, assurance vie</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<div>
+<button data-a="openAcct" data-v="amxeqkxc00" style="display:flex;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid #E0A100;font:inherit;color:inherit;align-items:center;gap:10px;margin-top:4px;padding:6px 0">
+<span class="grow">
+<strong>PEA</strong>
+<span class="mut"> · BoursoBank</span>
+<span class="sub">compléter le compte ›</span>
+</span>
+<span style="text-align:right">
+<strong>0,00&nbsp;€</strong>
+</span>
+</button>
+<button class="row" data-a="openDetail" data-v="0">
+<span class="grow">MSCI World<span class="sub">
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#E0A100;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">PEA</span>CW8.PA · 3 × –</span>
+</span>
+<span style="text-align:right;min-width:92px">
+<span class="sub">pas de cours</span>
+</span>
+</button>
+<button class="row" data-a="openDetail" data-v="1">
+<span class="grow">PEA Emergent ESG Transition<span class="sub">
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#E0A100;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">PEA</span>PAEEM.PA · 40 × –</span>
+</span>
+<span style="text-align:right;min-width:92px">
+<span class="sub">pas de cours</span>
+</span>
+</button>
+<button data-a="openAcct" data-v="amxeqkxc01" style="display:flex;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid #0E8A9A;font:inherit;color:inherit;align-items:center;gap:10px;margin-top:16px;padding:6px 0">
+<span class="grow">
+<strong>Compte-titres</strong>
+<span class="mut"> · BoursoBank</span>
+<span class="sub">IFU fourni</span>
+</span>
+<span style="text-align:right">
+<strong>0,00&nbsp;€</strong>
+</span>
+</button>
+<button class="row" data-a="openDetail" data-v="2">
+<span class="grow">Apple Inc.<span class="sub">
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#0E8A9A;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">CTO</span>AAPL · 5 × –</span>
+</span>
+<span style="text-align:right;min-width:92px">
+<span class="sub">pas de cours</span>
+</span>
+</button>
+</div>
+</section>
+<div class="ai-card" style="margin-top:4px">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<span class="ai-tag">
+<svg class="ai-mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+<path fill="currentColor" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z">
+</path>
+<path fill="currentColor" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55">
+</path>
+</svg>Claude Sonnet</span>
+<span class="grow">
+</span>
+<button class="link" data-a="aiBRefresh" style="font-size:13px">Actualiser</button>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<span class="ai-segs">
+<button class="ai-seg on" data-a="aiBSet" data-k="mode" data-v="news">Évolution</button>
+<button class="ai-seg" data-a="aiBSet" data-k="mode" data-v="mix">Répartition</button>
+</span>
+<span class="ai-segs">
+<button class="ai-seg" data-a="aiBSet" data-k="per" data-v="day">Jour</button>
+<button class="ai-seg on" data-a="aiBSet" data-k="per" data-v="week">Semaine</button>
+</span>
+</div>
+<div class="mut">Pas encore de commentaire.</div>
+</div>
+<section>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0">Ordres</h2>
+<button class="btn pri" data-a="newOrder" data-v="">Passer un ordre</button>
+</div>
+<button class="row" data-a="editOrder" data-v="0" data-k="o3" style="min-height:46px">
+<span class="d">1er&nbsp;oct.</span>
+<span class="grow">
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#E0A100;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">PEA</span>MSCI World<span class="sub">Vente 1 × 600,00 € · frais 1,20 €</span>
+</span>
+<span class="up">+598,80 €</span>
+</button>
+<button class="row" data-a="editOrder" data-v="0" data-k="o2" style="min-height:46px">
+<span class="d">12&nbsp;mai</span>
+<span class="grow">
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#E0A100;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">PEA</span>MSCI World<span class="sub">Achat 2 × 540,00 € · frais 1,90 €</span>
+</span>
+<span class="down">−1081,90 €</span>
+</button>
+<button class="row" data-a="editOrder" data-v="2" data-k="o5" style="min-height:46px">
+<span class="d">20&nbsp;avr.</span>
+<span class="grow">
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#0E8A9A;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">CTO</span>Apple Inc.<span class="sub">Achat 5 × 190,00 € · frais 1,00 €</span>
+</span>
+<span class="down">−951,00 €</span>
+</button>
+<button class="row" data-a="editOrder" data-v="1" data-k="o4" style="min-height:46px">
+<span class="d">10&nbsp;févr.</span>
+<span class="grow">
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#E0A100;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">PEA</span>PEA Emergent ESG Transition<span class="sub">Achat 40 × 24,10 € · frais 2,00 €</span>
+</span>
+<span class="down">−966,00 €</span>
+</button>
+<button class="link" data-a="allOrders" style="align-self:flex-start;margin-top:6px">Voir les 5 ordres</button>
+</section>
+<section>
+<button class="row" data-a="openStats" style="min-height:56px">
+<span class="grow">
+<strong style="font-size:18px">En chiffres</strong>
+<span class="sub">frais 6,10&nbsp;€ par an · réalisé +87,95&nbsp;€ · investi 3 361,60&nbsp;€</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+<div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information. Le portefeuille n'entre pas dans le reste à vivre.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(200%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="page">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+<button class="fab glass" data-a="newHolding" aria-label="Ajouter une ligne">+</button>
+</nav>
+</div>
+<div id="gcoach">
+<div class="hole" style="left:-6px;top:69px;width:402px;height:152.796875px">
+</div>
+<div class="tip glass" role="dialog" aria-live="polite" style="top:233.796875px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span class="mut" style="font-size:12px">Bourse · 1 sur 9</span>
+<span class="g-dots">
+<i class="on">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+</span>
+</div>
+<div style="font-size:17px;font-weight:700;margin:4px 0">Votre portefeuille</div>
+<div style="font-size:14px;line-height:1.45">La valeur de tous vos comptes, la plus-value depuis l'achat et la variation du jour. Cours différés d'environ 15 minutes.</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+<button class="link" data-a="guideEnd">Quitter</button>
+<span style="display:flex;gap:8px">
+<button class="btn pri" data-a="guideNext">Suivant</button>
+</span>
+</div>
+</div>
+</div>

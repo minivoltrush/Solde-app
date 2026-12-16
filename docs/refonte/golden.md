@@ -1,0 +1,32 @@
+# Le golden (étape 3)
+
+`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (281 fichiers) » ou les différences. Environ 3 min 30.
+Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement voulu, expliqué dans le commit).
+`--only=<motif>` : quelques scènes seulement, dans un dossier temporaire (mise au point).
+
+## Ce qui est figé
+
+- **État** : `test/golden/etat.json`, construit par `test/golden/etat.js` avec le moteur à partir de `test/fixture.json` : deux banques, cinq saisies dont deux le même jour, une opération reportée (Hugo), une note, une dépense exceptionnelle, semaines fixée et « maximum », un voyage avec une dépense, trois sommes à recevoir (environ, fourchette, reçue), deux à débiter, quatre livrets (A, LEP, PEL, livret bancaire à taux saisis), trois lignes de Bourse dont une en dollars, des ordres, deux virements (immédiat, programmé), un projet, une collection, règles signées, inspection et carnet activés.
+- **État riche** (`RICHE` dans `golden.py`, étape `('etat', RICHE)`) : quatre cycles de saisies sans hasard, pour les vues qui ont besoin d'historique (l'argent qui dort, un bilan de cycle rempli, la carte d'Épargne).
+- **Autres variantes** (même étape `'etat'`) : `FRISE` (prévisionnel chargé : voyages mis de côté à deux paies à venir, somme sans échéance, deux dépenses à débiter) et `SAISI_AUJ` (soldes saisis le jour même : la cascade part du solde saisi, le partage commence demain).
+- **Date et heure** : mardi 8 décembre 2026, 14 h 30, heure de Paris. `Math.random` tiré d'une suite fixe ; minuteries accélérées 20 fois (ordre gardé).
+- **Réseau** : cours Yahoo, change, recherche, inflation et réponse de Claude fictifs et constants ; GitHub répond 404.
+- **Sorties** (281 fichiers) :
+  - HTML normalisé (une balise par ligne) de 4 onglets, 10 vues de l'accueil (dont « Mettre de côté » : ambitieux au-delà de la marge, prudent, rien en prudent, masqué, ramené), 17 sous-pages de Réglages et leurs variantes, 51 feuilles, 6 guides, la visite, le premier lancement et l'import ;
+  - vers Android : le plan des notifications (`android-plan.json`, et masqué), le résumé des widgets (`soldeSnap`), les alertes de cours, le nombre d'appels et les adresses demandées ;
+  - l'export Markdown pour une IA ;
+  - le bilan de patrimoine (`vue-rapport*`, `change-rp*`) : la vue et l'aperçu SVG de chaque page, en « Essentiel », « Complet » et « Sur mesure », modèles Présentation et Comptable ; le fichier PDF lui-même (en-tête, xref, polices, signets) est vérifié par `test/rapport.js` ;
+  - l'état `S` et le journal d'audit après 11 parcours : mise à jour de soldes avec une opération décochée, ajout et modification d'une opération, ajout d'une échéance, voyage, dépense de voyage, somme reçue, semaine fixée, ordre de Bourse, dépense à débiter, virement ;
+  - une scène par cas du gestionnaire `change` (59) : écran et état `S` après le changement (`change-*.html`) ;
+  - les erreurs JavaScript de la page (`erreurs.txt`, vide aujourd'hui).
+
+## Ce qui n'est pas couvert, et pourquoi
+
+- **Java** (notifications, widgets, clé IA, verrou, ZebraDex, partage du bilan PDF) : pas d'émulateur Android ici. Preuve : compilation de l'APK par la CI et relecture du diff Java.
+- **Gestes au doigt** (courbes lues au doigt, frise zoomable glissée, signature) : seuls leurs états de départ sont figés ; le golden touche des boutons, il ne glisse pas.
+- **Cas `change` non joués** : `file`, `rbfile` et `rb*` (fichiers, reconstitution désactivée), `avOpen` et `pwReinvest` (aucune assurance vie ni parts sociales dans l'état).
+- **Réponses réelles** de Yahoo, de Claude et des sources ouvertes : remplacées par des réponses fixes ; les cas d'erreur réseau ne sont pas joués.
+- **Appels à l'IA réussis** (quotidien par Haiku, commentaires Sonnet) : seule la réponse fictive minimale passe ; le contenu des prompts n'est pas figé.
+- **Reconstitution CSV** (désactivée), **reprise de livret par relevés**, **parts sociales et assurance vie** (aucune donnée de ce type dans l'état), **collections ZebraDex** (lecture de page) : non joués.
+- **Heure et jour variables** : une seule date. Les cas limites de date (minuit, changement d'heure, fin de mois, 29 février) relèvent des tests Node (étape 5).
+- **CSS** : le golden fige le HTML, pas le rendu des styles.

@@ -1,0 +1,4 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+  <!-- raccourci « Fixer la semaine » : sept barres, une par jour, dessin générique -->
+  <path android:fillColor="#FF2236D9" android:pathData="M3,10h2v10H3zM6,8h2v12H6zM9,12h2v8H9zM12,6h2v14h-2zM15,11h2v9h-2zM18,9h2v11h-2zM21,13h1v7h-1z"/>
+</vector>

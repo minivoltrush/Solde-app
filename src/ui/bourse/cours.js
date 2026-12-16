@@ -1,0 +1,40 @@
+/* Bourse · cours et change : cours Yahoo (prix, veille, série), taux de change, recherche d'un titre, actualisation.
+   Dépend de : get (socle/reseau.js), ecbRate. Java : WidgetKit.quote applique la même règle de la veille pour les widgets.
+   Règle : la veille est la clôture précédente donnée par Yahoo pour la séance ; à défaut, la dernière clôture d'un jour antérieur à la dernière cotation. */
+async function quote(sym) {
+  const u = q => get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + q);
+  const [j, j1] = await Promise.all([u('?range=1mo&interval=1d').then(JSON.parse), u('?range=1d&interval=1d').then(JSON.parse, () => null)]);
+  return Object.assign(E.yahooQuote(j, j1, sym), { t: Date.now() }); /* règle de la veille : calc/engine.js */
+}
+/* Conversion en euros : taux Yahoo (USDEUR=X…), pence anglais divisés par 100 */
+function fx(cur) { if (!cur || cur === 'EUR') return 1; const F = S.invest.fx || {}; if (cur === 'GBp' || cur === 'GBX') return F.GBP ? F.GBP.r / 100 : null; return F[cur] ? F[cur].r : null; }
+async function loadFx(force) {
+  const F = S.invest.fx = S.invest.fx || {}, need = [...new Set(Object.values(S.invest.cache).map(q => q.cur === 'GBp' || q.cur === 'GBX' ? 'GBP' : q.cur).filter(c => c && c !== 'EUR'))];
+  for (const c of need) { if (!force && F[c] && Date.now() - F[c].t < 6 * 3600000) continue; const b = await ecbRate(c); if (b) { F[c] = { r: b.r, t: Date.now(), src: 'BCE' }; continue; } try { const q = await quote(c + 'EUR=X'); if (q.price > 0) F[c] = { r: q.price, t: Date.now(), src: 'Yahoo' }; } catch (e) {} }
+}
+async function refresh(force) {
+  if (!S || ui.invBusy || !S.invest.holdings.length) return;
+  const C = S.invest.cache; S.invest.holdings.filter(isUnlisted).forEach(h => { C[h.sym] = manualQuote(h); });
+  const stale = S.invest.holdings.filter(h => !isUnlisted(h) && (force || !C[h.sym] || Date.now() - C[h.sym].t > 15 * 60000));
+  if (!stale.length) { const had = Object.keys(S.invest.fx || {}).length; await loadFx(force); if (Object.keys(S.invest.fx || {}).length !== had) ui.pfs = {}; await ensureOrderFx(); render(); return; }
+  ui.invBusy = true; ui.invError = ''; render();
+  const fails = [];
+  for (const h of stale) { try { const q = await quote(h.sym); C[h.sym] = q; if (!h.name) h.name = q.name; } catch (e) { fails.push(h.sym); } }
+  const had = Object.keys(S.invest.fx || {}).length; await loadFx(force); if (Object.keys(S.invest.fx || {}).length !== had) ui.pfs = {}; await ensureOrderFx();
+  ui.invBusy = false;
+  if (fails.length) ui.invError = BR ? 'Cours indisponibles pour ' + fails.join(', ') + '. Vérifiez la connexion ou le symbole.' : 'Les cours se chargent dans l\'app Android ; ce navigateur bloque la source.';
+  try { keep(); } catch (e) {}
+  checkCaps(); syncWidgets();
+  render();
+}
+async function search() {
+  const q = ui.search.q.trim(); if (q.length < 2) return;
+  ui.search.busy = true; ui.search.error = ''; render();
+  try {
+    let j = { quotes: [] }; try { j = JSON.parse(await get('https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(q) + '&quotesCount=8&newsCount=0')); } catch (e) { if (!/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(q.toUpperCase())) throw e; }
+    ui.search.results = (j.quotes || []).filter(x => x.symbol && /ETF|EQUITY|MUTUALFUND|INDEX/.test(x.quoteType || '')).map(x => ({ sym: x.symbol, name: x.longname || x.shortname || x.symbol, ex: x.exchDisp || '', type: x.quoteType === 'ETF' ? 'ETF' : x.quoteType === 'EQUITY' ? 'Action' : x.quoteType }));
+    if (/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(q.toUpperCase())) { const F = await figiIsin(q.toUpperCase()); ui.search.results = F.concat(ui.search.results.filter(r => !F.some(f => f.sym === r.sym))); }
+    if (!ui.search.results.length) ui.search.error = 'Aucun résultat.';
+  } catch (e) { ui.search.error = BR ? 'Recherche impossible : vérifiez la connexion.' : 'La recherche fonctionne dans l\'app Android. Ici, saisissez le symbole (ex. CW8.PA).'; }
+  ui.search.busy = false; render();
+}

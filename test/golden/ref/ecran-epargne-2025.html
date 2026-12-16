@@ -1,0 +1,124 @@
+<div id="app">
+<main class="page">
+<h1>Épargne</h1>
+<div class="segs" style="margin-bottom:2px">
+<button class="seg on" data-a="svPeriod" data-v="year" aria-pressed="true">Une année</button>
+<button class="seg" data-a="svPeriod" data-v="all" aria-pressed="false">Tout</button>
+</div>
+<div class="hf-row" style="margin:6px 0 2px">
+<button class="hf" data-a="svYear" data-v="2024">2024</button>
+<button class="hf on" data-a="svYear" data-v="2025">2025</button>
+<button class="hf" data-a="svYear" data-v="2026">2026</button>
+</div>
+<div class="bleed blue" style="padding:18px">
+<div class="mut">Votre épargne au 31 décembre 2025</div>
+<div class="num" style="font-size:64px;margin:4px 0 8px">10 040,00&nbsp;€</div>
+<span class="badge up">+209,83 € d'intérêts en 2025</span>
+<div class="mut" style="margin-top:10px;font-size:12px">Versés le 31 décembre 2025.</div>
+</div>
+<div>
+<button class="row" data-a="openSaving" data-v="0" style="flex-wrap:wrap;padding:10px 0;gap:12px">
+<span class="grow">Livret A<span class="sub">LCL · 1,70 %</span>
+</span>
+<span style="text-align:right">
+<strong>8 500,00&nbsp;€</strong>
+<span class="sub up">+177,71&nbsp;€ en 2025</span>
+</span>
+<span style="flex-basis:100%;display:flex;align-items:center;gap:8px;margin-top:6px">
+<span style="flex:1;height:6px;border-radius:3px;background:#E3E4E8;overflow:hidden">
+<span style="display:block;height:6px;width:37.0%;background:#2236D9">
+</span>
+</span>
+<span class="sub" style="white-space:nowrap">14 450,00&nbsp;€ avant le plafond</span>
+</span>
+</button>
+<button class="row" data-a="openSaving" data-v="1" style="flex-wrap:wrap;padding:10px 0;gap:12px">
+<span class="grow">LEP<span class="sub">BoursoBank · 2,70 %</span>
+</span>
+<span style="text-align:right">
+<strong>0,00&nbsp;€</strong>
+<span class="sub up">+0,00&nbsp;€ en 2025</span>
+</span>
+<span style="flex-basis:100%;display:flex;align-items:center;gap:8px;margin-top:6px">
+<span style="flex:1;height:6px;border-radius:3px;background:#E3E4E8;overflow:hidden">
+<span style="display:block;height:6px;width:0.0%;background:#2236D9">
+</span>
+</span>
+<span class="sub" style="white-space:nowrap">10 000,00&nbsp;€ avant le plafond</span>
+</span>
+</button>
+<button class="row" data-a="openSaving" data-v="2" style="flex-wrap:wrap;padding:10px 0;gap:12px">
+<span class="grow">PEL<span class="sub">LCL · 2,25 %</span>
+</span>
+<span style="text-align:right">
+<strong>1 540,00&nbsp;€</strong>
+<span class="sub up">+32,12&nbsp;€ en 2025</span>
+</span>
+<span style="flex-basis:100%;display:flex;align-items:center;gap:8px;margin-top:6px">
+<span style="flex:1;height:6px;border-radius:3px;background:#E3E4E8;overflow:hidden">
+<span style="display:block;height:6px;width:2.5%;background:#2236D9">
+</span>
+</span>
+<span class="sub" style="white-space:nowrap">59 660,00&nbsp;€ avant le plafond</span>
+</span>
+</button>
+<button class="row" data-a="openSaving" data-v="3" style="flex-wrap:wrap;padding:10px 0;gap:12px">
+<span class="grow">Livret boosté<span class="sub">BoursoBank · 0,00 %</span>
+</span>
+<span style="text-align:right">
+<strong>0,00&nbsp;€</strong>
+<span class="sub up">+0,00&nbsp;€ en 2025</span>
+</span>
+</button>
+</div>
+<section>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0">Mouvements</h2>
+<button class="link" data-a="moveNew" data-v="" style="font-size:13px">Nouveau virement</button>
+</div>
+<div class="row" style="min-height:50px;gap:10px">
+<span class="d" style="min-width:52px">10&nbsp;janv.</span>
+<span class="grow">Compte courant → LEP · BoursoBank<span class="sub">Épargne LEP · mensuel</span>
+</span>
+<strong class="">50,00&nbsp;€</strong>
+</div>
+<button class="row" data-a="moveEdit" data-v="v2" style="min-height:50px;gap:10px">
+<span class="d" style="min-width:52px">20&nbsp;déc.</span>
+<span class="grow">BoursoBank → LEP · BoursoBank<span class="sub">Virement vers LEP · programmé</span>
+</span>
+<strong class="">100,00&nbsp;€</strong>
+</button>
+<div class="row" style="min-height:50px;gap:10px">
+<span class="d" style="min-width:52px">10&nbsp;déc.</span>
+<span class="grow">Compte courant → LEP · BoursoBank<span class="sub">Épargne LEP · mensuel</span>
+</span>
+<strong class="">50,00&nbsp;€</strong>
+</div>
+<button class="row" data-a="moveEdit" data-v="v1" style="min-height:50px;gap:10px">
+<span class="d" style="min-width:52px">2&nbsp;déc.</span>
+<span class="grow">LCL → Livret A · LCL<span class="sub">Virement vers Livret A · fait</span>
+</span>
+<strong class="">200,00&nbsp;€</strong>
+</button>
+<div class="row" style="min-height:50px;gap:10px">
+<span class="d" style="min-width:52px">10&nbsp;nov.</span>
+<span class="grow">Compte courant → LEP · BoursoBank<span class="sub">Épargne LEP · mensuel</span>
+</span>
+<strong class="">50,00&nbsp;€</strong>
+</div>
+<button class="link" data-a="mvAll" style="align-self:flex-start">Voir les 9</button>
+</section>
+<div class="mut" style="font-size:12px">Touchez un livret pour ses opérations, ses taux et le détail des intérêts. Barème officiel à jour au 1er août 2026. L'épargne n'entre pas dans le reste à vivre.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(100%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="page">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+<button class="fab glass" data-a="newSaving" aria-label="Ajouter un livret">+</button>
+</nav>
+</div>

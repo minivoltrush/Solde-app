@@ -1,0 +1,123 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#C96442" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z">
+</path>
+<path d="M19 16v4">
+</path>
+<path d="M17 18h4">
+</path>
+</svg>
+</span>
+<h1>Intelligence artificielle</h1>
+</div>
+<div class="ai-local">
+<div style="display:flex;align-items:center;gap:10px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 11h14v10H5z">
+</path>
+<path d="M8 11V7a4 4 0 0 1 8 0v4">
+</path>
+</svg>
+<strong style="font-size:17px">Votre clé reste sur ce téléphone.</strong>
+</div>
+<ul>
+<li>Chiffrée par le coffre-fort d'Android, avec une clé qui ne peut pas en sortir.</li>
+<li>Jamais dans les sauvegardes, l'export pour une IA ni le code de l'app.</li>
+<li>Envoyée uniquement à Anthropic (api.anthropic.com), directement depuis le téléphone. Solde n'a aucun serveur.</li>
+</ul>
+</div>
+<div class="row" style="min-height:58px;gap:10px">
+<span class="grow">Clé API Claude<span class="sub">Enregistrée sur ce téléphone · …abcd</span>
+</span>
+</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<button class="link" data-a="aiTest">Tester la clé</button>
+<button class="link" data-a="aiReplace">Remplacer</button>
+<button class="link" data-a="aiClear" style="color:#C8261B">Supprimer la clé</button>
+</div>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Utiliser l'IA<span class="sub">Désactivée, aucune donnée n'est envoyée et l'app revient aux calculs simples. La clé reste enregistrée.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="aiOn" checked="">
+</label>
+<section>
+<h2>Ce que fait l'IA</h2>
+<div class="mut" style="font-size:12.5px">Chaque fonction s'active à part. Désactivée, elle n'envoie rien et disparaît de l'app.</div>
+<label class="row" style="min-height:70px;gap:12px">
+<span class="ai-dot">
+<svg class="ai-mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+<path fill="#fff" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z">
+</path>
+<path fill="#fff" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55">
+</path>
+</svg>
+</span>
+<span class="grow">Dépenses du quotidien<span class="sub">Claude Haiku · lit les dates et montants de vos mises à jour de soldes, écarte les dépenses exceptionnelles et estime votre dépense par jour. Ni noms de banques ni libellés.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="aiF:daily" checked="">
+</label>
+<label class="row" style="min-height:70px;gap:12px">
+<span class="ai-dot">
+<svg class="ai-mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+<path fill="#fff" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z">
+</path>
+<path fill="#fff" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55">
+</path>
+</svg>
+</span>
+<span class="grow">Bourse · Évolution expliquée<span class="sub">Claude Sonnet · sous vos lignes, explique l'évolution du jour ou de la semaine à partir des cours et des titres Yahoo Finance.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="aiF:news" checked="">
+</label>
+<label class="row" style="min-height:70px;gap:12px">
+<span class="ai-dot">
+<svg class="ai-mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+<path fill="#fff" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z">
+</path>
+<path fill="#fff" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55">
+</path>
+</svg>
+</span>
+<span class="grow">Bourse · Avis sur la répartition<span class="sub">Claude Sonnet · sous vos lignes, donne son avis sur la concentration, les zones, les enveloppes et les frais.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="aiF:mix" checked="">
+</label>
+<label class="row" style="min-height:70px;gap:12px">
+<span class="ai-dot">
+<svg class="ai-mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+<path fill="#fff" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z">
+</path>
+<path fill="#fff" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55">
+</path>
+</svg>
+</span>
+<span class="grow">Abonnements · Avis<span class="sub">Claude Sonnet · dans Vos abonnements, à la demande : repère doublons, prix élevés et hausses. Lit libellés, montants et fréquences de vos abonnements.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="aiF:abos" checked="">
+</label>
+<div class="mut" style="font-size:12.5px">Coût : moins d'un centime pour les dépenses du quotidien ; quelques centimes par commentaire Bourse, au plus un toutes les 4 heures pour l'évolution et une fois par semaine pour la répartition, sauf si vous actualisez.</div>
+</section>
+<section>
+<h2>En test</h2>
+<div class="row" aria-disabled="true" style="min-height:64px;gap:10px;opacity:.45">
+<span class="grow">Reconstituer mon historique <span class="hl-ex" style="margin-left:4px">désactivé</span>
+<span class="sub">Ne fonctionne pas encore comme voulu : mis de côté pour l'instant.</span>
+</span>
+</div>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

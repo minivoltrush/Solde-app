@@ -1,0 +1,351 @@
+/* Solde : moteur du reste à vivre (opérations, paies, projection, saisie de soldes, plan des notifications, semaine, cycle). Pur.
+   Montants en centimes, dates en jours depuis 1970 (UTC). L'épargne et la Bourse sont dans epargne.js et bourse.js, réunies dans E. */
+(function (root) {
+'use strict';
+const DAY = 864e5;
+const toDay = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / DAY); };
+const iso = n => new Date(n * DAY).toISOString().slice(0, 10);
+const parts = n => { const d = new Date(n * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: (d.getUTCDay() + 6) % 7 }; };
+const monthDay = (y, m, d) => Math.round(Date.UTC(y, m, Math.min(d, new Date(Date.UTC(y, m + 1, 0)).getUTCDate())) / DAY);
+const cents = v => Math.round(v * 100);
+const sum = a => a.reduce((t, v) => t + v, 0);
+const copy = o => JSON.parse(JSON.stringify(o));
+const mkey = i => { const p = parts(i); return p.y * 12 + p.m; };
+
+function blank(today) {
+  return { app: 'solde', v: 2, anchor: today, banks: [], monthly: [], extras: [], over: {}, history: [],
+    pay: { day: 27, salary: 0, list: [] }, daily: { on: true, amount: 1300 },
+    notif: { on: false, hour: 20, minute: 0, weekly: false, low: 10000, kinds: { rav: true, soon: true, low: true, cycle: true } },
+    invest: { holdings: [], cache: {}, remindDay: 0 }, savings: [], saving: 0, cycles: {}, settings: { hidden: false } };
+}
+/* comptes comptés dans le total : tous, sauf une carte prépayée marquée hors budget (simple rappel de son solde) */
+const counted = b => !(b.kind === 'wallet' && b.out);
+const total = st => sum(st.banks.filter(counted).map(b => b.balance));
+/* montant du quotidien d'un jour : celui de la semaine s'il a été posé (semaine personnalisée ou calculée), sinon le montant habituel */
+const weekMon = i => i - (i + 3) % 7;
+const tripAt = (st, i) => i == null ? null : (st.trips || []).find(t => i >= t.start && i <= t.end) || null;
+const dailyOf = (st, i) => { if (!st.daily.on) return 0; if (tripAt(st, i)) return 0; const w = i != null && st.weekDly && st.weekDly[weekMon(i)]; return w && w.a != null ? w.a : st.daily.amount; };
+
+/* Paies : dates connues, puis le jour habituel chaque mois (supposé) */
+function normPay(st) { if (st.pay.dates) { st.pay.list = st.pay.dates.map(i => ({ i, amount: st.pay.salary })); delete st.pay.dates; } return st; }
+/* Jours ouvrés : ni samedi, ni dimanche, ni jour férié français */
+const HOL = {};
+function holidays(y) {
+  if (HOL[y]) return HOL[y];
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  const easter = monthDay(y, mo - 1, da);
+  return HOL[y] = new Set([[0, 1], [4, 1], [4, 8], [6, 14], [7, 15], [10, 1], [10, 11], [11, 25]].map(([mm, dd]) => monthDay(y, mm, dd)).concat([easter + 1, easter + 39, easter + 50]));
+}
+function workday(i) { const w = (i + 4) % 7; return w !== 0 && w !== 6 && !holidays(parts(i).y).has(i); }
+function toWorkday(i, dir) { while (!workday(i)) i += dir; return i; }
+const wdOn = st => !!(st.settings && st.settings.workdays);
+/* Paie des agents de l'État (S.pay.status = 'etat') : le calendrier de la DGFiP suit une règle stable, vérifiée sur 2026 et 2027 :
+   le 3e jour ouvré avant la fin du mois (lundi à vendredi, hors jours fériés), et en décembre le 22, ou le jour ouvré d'avant.
+   Dates prévisionnelles, comme celles publiées chaque automne ; une paie confirmée dans S.pay.list l'emporte toujours. */
+function payEtat(y, m) {
+  if (m === 11) return toWorkday(monthDay(y, 11, 22), -1);
+  let i = monthDay(y, m + 1, 1) - 1, n = 0;
+  for (;; i--) if (workday(i) && ++n === 3) return i;
+}
+/* jour de paie supposé du mois m (0-11) de l'année y : calendrier de l'État, sinon le jour habituel (ramené au jour ouvré d'avant si l'option est cochée) */
+const payOn = (st, y, m) => st.pay.status === 'etat' ? payEtat(y, m) : (i => wdOn(st) ? toWorkday(i, -1) : i)(monthDay(y, m, st.pay.day));
+/* Les paies : celles de la liste (confirmées : reçues, « Prochaine paie » saisie à la mise à jour, paies confirmées dans Réglages) font le
+   calendrier jusqu'à la dernière ; après elle, une paie supposée par mois (payOn), à plus de 12 jours de la dernière confirmée : paie avancée
+   au 24 (pas de seconde paie le 27), paie du 2 janvier reçue le 30 décembre, paie de novembre arrivée le 3 décembre (celle du 27 décembre
+   reste due). Au moins une paie supposée après la dernière confirmée, même lointaine (summary veut la paie et la suivante). */
+const nearPay = (L, j) => L.some(i => Math.abs(i - j) <= 12);
+function paydays(st, until) {
+  normPay(st);
+  const list = st.pay.list.slice().sort((a, b) => a.i - b.i).map(p => ({ i: p.i, amount: p.amount, assumed: false }));
+  const last = list.length ? list[list.length - 1].i : -Infinity, amt = list.length ? list[list.length - 1].amount : st.pay.salary;
+  for (let k = list.length ? mkey(last) : mkey(st.anchor); ; k++) {
+    const i = monthDay(Math.floor(k / 12), k % 12, st.pay.day);
+    if (i > until + 70 && i > last + 40) break;
+    const j = payOn(st, Math.floor(k / 12), k % 12);
+    if (j > last + 12) list.push({ i: j, amount: amt, assumed: true, wd: st.pay.status !== 'etat' && j !== i });
+  }
+  return list;
+}
+
+/* Montant d'une échéance régulière dans le temps : journal daté r.amts = [{ i, a }] (a à partir du jour nominal i), le premier sans limite.
+   Un loyer ou un abonnement qui change garde son ancien montant pour les échéances d'avant : l'historique, les virements vers l'épargne et
+   les bilans ne sont pas réécrits. Les règles d'avant ce journal n'ont qu'un r.change (ancien montant et jour du changement) : relu ici. */
+function amtLog(r) {
+  if (r.amts && r.amts.length) return r.amts;
+  return r.change && r.change.from !== r.amount ? [{ i: 0, a: r.change.from }, { i: r.change.i, a: r.amount }] : [{ i: 0, a: r.amount }];
+}
+function amtAt(r, i) { let a = r.amount; amtLog(r).forEach(e => { if (e.i <= i) a = e.a; }); return a; }
+/* Nouveau montant a à partir du jour nominal from : les entrées d'après sont remplacées, deux montants égaux de suite fusionnés. Modifie r. */
+function amtSet(r, from, a) {
+  const L = amtLog(r).filter(e => e.i < from).concat({ i: from, a }).filter((e, k, X) => !k || e.a !== X[k - 1].a);
+  L[0] = { i: 0, a: L[0].a }; r.amts = L; r.amount = L[L.length - 1].a; delete r.change; return r;
+}
+/* Périodes d'une échéance régulière : r.per = [{ from, to, day, every, mk }] (jours nominaux ; to null : en cours). Arrêter, reprendre,
+   changer de jour ou de fréquence ajoutent une borne datée : les échéances d'avant gardent leur date, et l'épargne versée reste versée.
+   Sans r.per (règles d'avant) : une période ouverte depuis r.from, ou aucune si la règle était coupée (r.on false : jamais comptée).
+   r.on, r.day, r.every et r.mk restent ceux de la dernière période (affichage, totaux). */
+function segs(r) { return r.per || (r.on === false ? [] : [Object.assign({ from: r.from || 0, to: null, day: r.day, every: r.every || 1, mk: r.mk || 0 }, r.ap ? { ap: 1 } : {})]); }
+const ruleActive = r => { const G = segs(r); return !!G.length && G[G.length - 1].to == null; };
+const mStart = i => { const p = parts(i); return monthDay(p.y, p.m, 1); };
+/* arrêt : dernière échéance gardée au jour nominal to (une période vide disparaît) */
+function ruleStop(r, to) { const G = segs(r).map(g => Object.assign({}, g)), g = G[G.length - 1]; if (g && g.to == null) { if (to >= g.from) g.to = to; else G.pop(); } r.per = G; r.on = false; return r; }
+/* reprise : nouvelle période à partir du jour nominal from, au jour et à la fréquence actuels */
+function ruleResume(r, from) { const G = segs(r).map(g => Object.assign({}, g)); if (G.length && G[G.length - 1].to == null) return r; G.push(Object.assign({ from, to: null, day: r.day, every: r.every || 1, mk: r.mk || 0 }, r.ap ? { ap: 1 } : {})); r.per = G; r.on = true; return r; }
+/* nouveau jour ou nouvelle fréquence à partir de l'échéance from : l'ancienne période s'arrête à la fin du mois d'avant (jamais deux échéances le même mois) */
+function ruleShape(r, from, sh) {
+  const G = segs(r).map(g => Object.assign({}, g)), g = G[G.length - 1], end = mStart(from) - 1;
+  if (g && g.to == null) { if (end >= g.from) g.to = end; else G.pop(); }
+  G.push(Object.assign({ from, to: null, day: sh.day, every: sh.every || 1, mk: sh.mk || 0 }, sh.ap ? { ap: 1 } : {})); r.per = G; r.on = true; Object.assign(r, { day: sh.day, every: sh.every || 1, mk: sh.mk || 0 }); if (sh.ap) r.ap = 1; else delete r.ap; return r;
+}
+/* Versement « après la paie » (forme ap, épargne programmée) : le lendemain de la paie de chaque mois, à sa vraie date (calendrier de l'État,
+   jour ouvré, paie de la liste à 12 jours près), et non un jour fixe : une paie qui va du 22 au 29 mettrait sinon deux versements dans un cycle. */
+function payOfMonth(st, k) { const j = payOn(st, Math.floor(k / 12), k % 12); let b = null; ((st.pay || {}).list || []).forEach(p => { if (Math.abs(p.i - j) <= 12 && (b == null || Math.abs(p.i - j) < Math.abs(b - j))) b = p.i; }); return b == null ? j : b; }
+/* jour nominal d'une forme au mois k : son jour du mois, ou le lendemain de la paie de ce mois (ap ; st nécessaire) */
+const shapeDay = (st, sh, k) => sh.ap && st ? payOfMonth(st, k) + 1 : monthDay(Math.floor(k / 12), k % 12, sh.day);
+/* échéances nominales d'une forme {day, every, mk, ap} après le jour a (exclu), n au plus ; st pour une forme « après la paie » */
+function shapeNext(sh, a, n, st) { const out = []; for (let k = mkey(a) - (sh.ap ? 1 : 0); out.length < n && k < mkey(a) + 40; k++) { if ((sh.every || 1) > 1 && (((k - (sh.mk || 0)) % sh.every) + sh.every) % sh.every) continue; const i = shapeDay(st, sh, k); if (i > a) out.push(i); } return out; }
+/* Opérations prévues dans ]from, to] */
+/* Voyage : budget réservé ; ses dépenses sont des opérations exceptionnelles rattachées, le reste du budget est retenu jusqu'à la fin */
+function tripRest(st, tr) { return tr.budget + st.extras.filter(e => e.trip === tr.id).reduce((t, e) => t + e.amount, 0); }
+function ops(st, from, to, keepDone) {
+  const out = [], add = (id, e) => {
+    const o = st.over[id] || {};
+    if (o.cancel && !(keepDone && o.done)) return;
+    const x = Object.assign({ id, origin: e.nominal || e.i }, e, o.i !== undefined ? { i: o.i } : null, o.amount !== undefined ? { amount: o.amount } : null, o.late !== undefined ? { late: o.late } : null);
+    if (x.i > from && x.i <= to) out.push(x);
+  };
+  for (let k = mkey(from) - 1; k <= mkey(to); k++) st.monthly.forEach(r => segs(r).forEach(g => { if (g.every > 1 && (((k - (g.mk || 0)) % g.every) + g.every) % g.every) return; const i0 = shapeDay(st, g, k), i = wdOn(st) ? toWorkday(i0, 1) : i0; if (i0 >= (g.from || 0) && (g.to == null || i0 <= g.to)) add(r.id + '@' + k, { i, nominal: i0, wd: i !== i0, amount: amtAt(r, i0), label: r.label, kind: 'mensuel', rule: r.id, dest: r.dest || '' }); }));
+  st.extras.forEach(e => add(e.id, { i: e.i, amount: e.amount, label: e.label, kind: 'exceptionnel', dest: e.dest || '', trip: e.trip || '' }));
+  (st.trips || []).forEach(tr => { const rest = tripRest(st, tr), i = Math.max(tr.start, st.anchor + 1); if (rest > 0 && tr.end >= i) add('trip@' + tr.id, { i, amount: -rest, label: tr.name + ' : reste du budget', kind: 'voyage', trip: tr.id }); });
+  /* Mouvements programmés entre comptes : côté compte courant, ils entrent dans la projection comme une opération (jamais demandée à la mise à jour) */
+  (st.moves || []).forEach(m => { if (!m.prog) return; const f = /^cc:/.test(m.from), t2 = /^cc:/.test(m.to); if (f === t2) return; add('mv@' + m.id, { i: m.i, amount: f ? -m.amount : m.amount, label: m.lab || 'Virement', kind: 'move', move: m.id }); });
+  paydays(st, to).forEach(p => { if (p.amount) add('pay@' + p.i, { wd: p.wd, i: p.i, amount: p.amount, label: 'Salaire' + (p.assumed ? ' (date supposée)' : ''), kind: 'paie' }); });
+  return out.sort((a, b) => a.i - b.i || b.amount - a.amount);
+}
+
+/* Solde estimé jour par jour depuis la dernière mise à jour */
+function project(st, until) {
+  const v = {}, byDay = {};
+  ops(st, st.anchor, until).forEach(e => (byDay[e.i] = byDay[e.i] || []).push(e));
+  let x = total(st); v[st.anchor] = x;
+  for (let i = st.anchor + 1; i <= until; i++) { (byDay[i] || []).forEach(e => { x += e.amount; }); x -= dailyOf(st, i); v[i] = x; }
+  return { v, byDay };
+}
+
+/* Reste à vivre au jour « today » (aujourd'hui compris, jour de paie exclu) */
+function summary(st, today) {
+  const t = Math.max(today, st.anchor), pays = paydays(st, t + 40).filter(p => p.i > t);
+  const pay = pays[0], next = pays[1], P = project(st, next.i);
+  const first = t === st.anchor ? t + 1 : t, base = P.v[first - 1];
+  const raw = base + sum(ops(st, first - 1, pay.i - 1).map(e => e.amount)), saving = st.saving || 0, rav = raw - saving;
+  const days = pay.i - first, tripD = days > 0 ? [...Array(days)].filter((_, k) => tripAt(st, first + k)).length : 0, perDay = days > 0 ? Math.round(rav / Math.max(1, days - tripD)) : null;
+  const weekDays = Math.min(7 - parts(first).wd, days);
+  let low = null; for (let i = first - 1; i < pay.i; i++) if (!low || P.v[i] < low.v) low = { i, v: P.v[i] };
+  let neg = null; for (let i = t; i <= next.i; i++) if (P.v[i] < 0) { neg = i; break; }
+  return { today: t, age: t - st.anchor, now: base, raw, saving, rav, days, tripD, perDay, week: perDay === null ? null : perDay * weekDays, weekDays, pay, next, low, eve: { i: pay.i - 1, v: P.v[pay.i - 1] }, neg, P };
+}
+
+/* Le reste à vivre pas à pas (« D'où vient ce chiffre ? ») : le solde saisi, le quotidien estimé et les opérations attendues depuis la saisie
+   (jusqu'à la veille du premier jour compté) donnent le solde estimé ; puis chaque opération jusqu'à la veille de la paie, la mise de côté,
+   le reste à vivre et les jours qui le partagent (un jour de voyage n'en prend pas). Deux égalités tenues au centime (testées) :
+   saisi + Σ avant − quotidien = estimé ; estimé + Σ opérations − mise de côté = reste à vivre. */
+function ravSteps(st, today) {
+  const s = summary(st, today), first = s.today === st.anchor ? s.today + 1 : s.today;
+  let dly = 0; for (let i = st.anchor + 1; i <= first - 1; i++) dly += dailyOf(st, i);
+  const days = []; for (let i = first; i < s.pay.i; i++) days.push({ i, trip: !!tripAt(st, i) });
+  return { saisi: total(st), anchor: st.anchor, before: ops(st, st.anchor, first - 1), dly, base: s.now, first, ops: ops(st, first - 1, s.pay.i - 1), saving: s.saving, rav: s.rav, pay: s.pay, days, perDay: s.perDay };
+}
+/* Jour où le budget d'un voyage est mis de côté : dès aujourd'hui s'il commence avant la prochaine paie (ou a commencé), sinon à la paie
+   du cycle où il commence. Même règle que ops et summary : l'opération du voyage tombe à son départ, comptée dans le cycle qui le contient. */
+function tripReserve(st, tr, today) {
+  const t = Math.max(today, st.anchor), next = paydays(st, t + 40).find(p => p.i > t);
+  return tr.start < next.i ? today : lastPay(st, tr.start);
+}
+/* Écart relatif de v à sa référence b, en % : (v − b) / |b| × 100 ; 0 sans référence (b nul). Même unité pour v et b.
+   Sert aux courbes en % (historique : réel contre attendu ; Bourse : valeur contre versé ou début de période) : une grosse variation
+   attendue (paie, versement) bouge v et b ensemble et ne l'écrase plus. */
+const relPct = (v, b) => b ? (v - b) / Math.abs(b) * 100 : 0;
+/* « Maximum » de la semaine qui commence le lundi mon : le par jour du reste à vivre au jour t, sans le montant fixé pour cette semaine
+   (centimes par jour, null la veille de la paie). Au-delà, le cycle finit dans le rouge. */
+function weekMax(st, t, mon) { const n = copy(st); if (n.weekDly) delete n.weekDly[mon]; return summary(n, t).perDay; }
+/* Avancée du cycle de paie le jour t, de 0 (jour de paie) à 1 (veille de la suivante) : depuis la dernière paie passée,
+   sinon (aucune paie connue avant t) sur un mois moyen de 30,4 jours. Sert au « chiffre vivant » de l'accueil et aux widgets. */
+function cycleProg(st, t, s) {
+  s = s || summary(st, t); const last = paydays(st, t).filter(p => p.i <= t).pop();
+  return last && s.pay.i > last.i ? Math.min(1, (t - last.i) / (s.pay.i - last.i)) : Math.max(0, Math.min(1, 1 - (s.pay.i - t) / 30.4));
+}
+/* Dernière paie au jour t (jour inclus) : la plus récente de la liste des paies et des jours de paie supposés de ce mois-ci et du précédent (payOn).
+   Comme dans paydays, une paie de la liste remplace le jour supposé à 12 jours près (paie avancée au 22 : pas de seconde paie le 27).
+   Sert au fantôme de l'accueil, au bilan d'un cycle, à l'argent qui dort et au voyage mis de côté (tripReserve). */
+function lastPay(st, t) {
+  normPay(st); const L = st.pay.list.map(p => p.i), k = mkey(t), own = m => (j => nearPay(L, j) ? [] : [j])(payOn(st, Math.floor(m / 12), m % 12));
+  return Math.max(...[...own(k), ...own(k - 1), ...L].filter(i => i <= t));
+}
+/* Comparaison de cycles : le solde jour par jour des n derniers cycles de paie (le cycle en cours d'abord), alignés sur le jour du cycle
+   (d = 0 le jour de paie). Réel : la dernière saisie de chaque jour (st.log), reportée les jours sans saisie, à partir de la première saisie
+   du cycle (avant, rien : le solde d'avant la paie fausserait le départ). Cycle en cours : après la dernière saisie, le solde prévu (est).
+   Un cycle sans saisie est rendu sans points. Rend [{ start, end, pts: [{ d, i, v, est }] }]. */
+function cycleCurves(st, t, n) {
+  const L = (st.log || []).filter(l => !l.err && l.after != null), real = {}; L.forEach(l => { real[l.i] = l.after; });
+  const out = [], s = summary(st, t); let start = lastPay(st, t), end = s.pay.i - 1;
+  const P = project(st, end).v;
+  for (let k = 0; k < n && start > 0; k++) {
+    const pts = []; let cur = null;
+    for (let i = start; i <= end; i++) {
+      if (real[i] != null && i <= st.anchor) cur = real[i];
+      if (k === 0 && i > st.anchor) { if (cur != null && P[i] != null) pts.push({ d: i - start, i, v: P[i], est: true }); }
+      else if (cur != null && i <= t) pts.push({ d: i - start, i, v: cur, est: false });
+    }
+    out.push({ start, end, pts });
+    end = start - 1; start = lastPay(st, start - 1);
+  }
+  return out;
+}
+/* Bilan d'un cycle (start = jour de paie, end = veille de la suivante) : solde d'avant la paie (dernière saisie avant start), solde de fin
+   (dernière saisie du cycle, et son jour), virements nets vers l'épargne ou les placements dans le cycle, paie du cycle.
+   Gardé = fin − avant + virés : la part de la paie (et des autres rentrées) qui n'a pas été dépensée ; rate = gardé / paie.
+   null pour ce qui manque (pas de saisie avant la paie, aucune dans le cycle). Centimes. */
+function cycleBook(st, start, end) {
+  const L = (st.log || []).filter(l => !l.err && l.after != null), pre = L.filter(l => l.i < start).pop(), inC = L.filter(l => l.i >= start && l.i <= end), fin = inC[inC.length - 1];
+  const cc = a => /^cc:/.test(a || ''), moved = (st.moves || []).filter(m => !m.prog && m.i >= start && m.i <= end).reduce((s, m) => s + (cc(m.from) && !cc(m.to) ? m.amount : !cc(m.from) && cc(m.to) ? -m.amount : 0), 0)
+    /* versements programmés vers l'épargne ou la Bourse, passés avant la dernière saisie du cycle : gardés, pas dépensés */
+    + (fin ? ops(st, start - 1, Math.min(end, fin.i), true).filter(o => o.kind === 'mensuel' && o.dest && o.amount < 0).reduce((s, o) => s - o.amount, 0) : 0);
+  const p = (st.pay.list || []).find(x => Math.abs(x.i - start) <= 3), pay = p ? p.amount : st.pay.salary || null, kept = pre && fin ? fin.after - pre.after + moved : null;
+  return { before: pre ? pre.after : null, end: fin ? fin.after : null, endI: fin ? fin.i : null, moved, pay, kept, rate: kept != null && pay ? kept / pay : null, n: inC.length };
+}
+/* L'argent qui dort. Ce qu'on peut réveiller : le plus bas du compte (le plus petit du plancher des derniers cycles et du point bas
+   prévu d'ici la paie), moins le matelas, arrondi aux 50 € inférieurs, sans dépasser la place libre du livret visé (room) ; rien sous 100 €. */
+function wakeAmount(floor, low, mat, room) {
+  let v = Math.floor((Math.min(floor, low) - mat) / 5000) * 5000;
+  if (room != null && room !== Infinity) v = Math.min(v, Math.floor(room / 5000) * 5000);
+  return v >= 10000 ? v : 0;
+}
+/* matelas conseillé : le plus gros imprévu, arrondi aux 50 € supérieurs, 100 € au moins */
+const matelas = shock => Math.max(10000, Math.ceil((shock || 0) / 5000) * 5000);
+/* dépense réelle par mois, tout compris (opérations, quotidien, exceptionnel) : sur les n derniers cycles terminés, la paie moins ce qui
+   a été gardé (cycleBook) ; null avec moins de 2 cycles mesurables. */
+function monthlySpend(st, t, n) {
+  const B = cycleCurves(st, t, (n || 3) + 1).slice(1).map(k => cycleBook(st, k.start, k.end)).filter(b => b.kept != null && b.pay);
+  return B.length < 2 ? null : Math.round(B.reduce((s, b) => s + Math.max(0, b.pay - b.kept), 0) / B.length);
+}
+/* Saisie depuis la notification (ReplyReceiver.java) : les soldes tapés arrivent en [{ id, a (centimes), t (ms) }].
+   Ceux tapés à moins de 15 min d'intervalle, le même jour, forment une seule saisie ; pour un compte, la dernière valeur l'emporte.
+   dayOf(t) donne le jour local (l'interface le fournit). Rend [{ i, at, bal: { id: centimes } }], dans l'ordre. */
+function replyGroups(R, dayOf) {
+  const out = [];
+  (R || []).slice().sort((x, y) => x.t - y.t).forEach(r => { const g = out[out.length - 1], i = dayOf(r.t); if (g && r.t - g.at <= 15 * 60e3 && g.i === i) { g.bal[r.id] = r.a; g.at = r.t; } else out.push({ i, at: r.t, bal: { [r.id]: r.a } }); });
+  return out;
+}
+/* Enregistre une saisie de la notification avec les choix par défaut de la feuille de mise à jour : opérations attendues avant ce jour passées,
+   celles du jour pas encore ; après une paie passée, la suivante au jour et au montant habituels. null si elle est plus ancienne que la dernière
+   saisie ou ne porte sur aucun compte connu. */
+function fromReply(st, g) {
+  const last = (st.log || []).filter(l => l.after != null).pop();
+  if (g.i < st.anchor || (last && last.at && g.at <= last.at)) return null;
+  const bal = {}; Object.keys(g.bal).forEach(id => { if (st.banks.some(b => b.id === id)) bal[id] = g.bal[id]; });
+  if (!Object.keys(bal).length) return null;
+  const list = due(st, g.i), late = list.filter(e => e.i === g.i).map(e => e.id), pay = list.find(e => e.i < g.i && e.kind === 'paie'), nx = pay ? paydays(st, g.i + 70).find(p => p.i > g.i) : null;
+  return update(st, g.i, bal, late, [], nx ? { i: nx.i, amount: nx.amount } : null, g.at);
+}
+/* À la mise à jour : opérations attendues depuis la dernière fois */
+function due(st, today) { return ops(st, st.anchor, today + 5); }
+/* passedIds : opérations futures déjà débitées ; lateIds : attendues pas encore passées ; nextPay : {i, amount} */
+function update(st, today, balances, lateIds, passedIds, nextPay, at) {
+  const n = normPay(copy(st));
+  /* Journal : soldes avant et après, écart avec l'estimation, opérations validées ou reportées */
+  const est = summary(st, today).now, list = ops(st, st.anchor, today + 5), lab = id => { const x = list.find(o => o.id === id); return x ? x.label + ' ' + (x.amount / 100).toFixed(2) : id; };
+  const entry = { i: today, at: at || 0, est, dly: st.daily && st.daily.on ? st.daily.amount : 0, banks: n.banks.filter(counted).map(b => balances[b.id] !== undefined ? { name: b.name, before: b.balance, after: balances[b.id] } : { name: b.name, before: b.balance, after: b.balance, same: 1 }),
+    done: list.filter(o => o.i <= today && !(lateIds || []).includes(o.id)).map(o => o.label), late: (lateIds || []).map(lab), early: (passedIds || []).map(lab) };
+  (passedIds || []).forEach(id => { n.over[id] = Object.assign({}, n.over[id], { cancel: true, done: true }); });
+  if (nextPay && nextPay.i > today) { n.pay.list = n.pay.list.filter(p => p.i !== nextPay.i && Math.abs(p.i - nextPay.i) > 12 || p.i <= today).concat(nextPay).sort((a, b) => a.i - b.i); n.pay.salary = nextPay.amount; }
+  n.banks.forEach(b => { if (balances[b.id] !== undefined) b.balance = balances[b.id]; });
+  /* pas encore passée : comptée au plus tôt demain ; late garde le jour où elle était attendue (affichage seul, jamais dans le calcul) */
+  lateIds.forEach(id => { const o = n.over[id] || {}, x = list.find(q => q.id === id); n.over[id] = Object.assign({}, o, { i: today + 1, late: o.late !== undefined ? o.late : x ? x.i : today }); });
+  list.forEach(o => { if (n.over[o.id] && n.over[o.id].late !== undefined && !(lateIds || []).includes(o.id) && (o.i <= today || (passedIds || []).includes(o.id))) delete n.over[o.id].late; });
+  n.anchor = today;
+  /* Décalage de date : l'estimation s'arrête à la veille (ou au jour même pour une 2e mise à jour du jour) ; une opération passée sans y être comptée,
+     ou comptée sans être passée, n'est pas une dépense. adj corrige l'estimation de ces seuls décalages. */
+  { const first = today === st.anchor ? today + 1 : today; let adj = 0;
+    list.forEach(o => { const inc = o.i <= first - 1, passed = (o.i <= today && !(lateIds || []).includes(o.id)) || (passedIds || []).includes(o.id); adj += (passed ? o.amount : 0) - (inc ? o.amount : 0); });
+    entry.adj = adj;
+    /* opérations passées depuis la saisie précédente, avec montant : base du calcul de saisie à saisie */
+    entry.pass = list.filter(o => o.amount && ((o.i <= today && !(lateIds || []).includes(o.id)) || (passedIds || []).includes(o.id))).map(o => Object.assign({ l: o.label, a: o.amount, k: o.kind || '' }, o.trip ? { t: o.trip } : {})); }
+  /* paie arrivée dans cette saisie : le jour de la saisie devient sa vraie date, si la précédente date de la veille au plus (paie supposée),
+     ou si elle est cochée « déjà passée » avant sa date (supposée ou confirmée) : elle clôt le cycle, la paie suivante est celle d'après */
+  { const early = list.find(o => o.kind === 'paie' && o.amount && o.i > today && (passedIds || []).includes(o.id)),
+      pd = early || list.find(o => o.kind === 'paie' && o.amount && !n.pay.list.some(p => p.i === o.i) && entry.pass.some(x => x.k === 'paie' && x.a === o.amount));
+    if (pd && (early || today - st.anchor <= 1)) n.pay.list = n.pay.list.filter(p => p.i !== pd.i && Math.abs(p.i - today) > 12).concat({ i: today, amount: pd.amount }).sort((a, b) => a.i - b.i); }
+  entry.after = n.banks.filter(counted).reduce((t, b) => t + (balances[b.id] !== undefined ? balances[b.id] : b.balance), 0);
+  n.log = (n.log || []).concat(entry).slice(-200);
+  n.history = n.history.filter(h => h.i !== today).concat({ i: today, v: total(n) }).sort((a, b) => a.i - b.i).slice(-120);
+  return n;
+}
+
+/* Fin de cycle : solde estimé la veille de la paie « payI », et prévision notée au début */
+function cycleEnd(st, payI) {
+  const k = payI - 1; let v = null;
+  if (k >= st.anchor) v = project(st, k).v[k];
+  else for (const h of st.history) if (h.i <= k) v = h.v;
+  const f = st.cycles && st.cycles[payI];
+  return v === null ? null : { v, forecast: f === undefined ? null : f, diff: f === undefined ? null : v - f };
+}
+
+/* Textes des notifications et du widget, préparés pour les 60 prochains jours.
+   Contenus (S.notif.kinds) : rav (reste à vivre), soon (opérations du lendemain), low (point bas), cycle (bilan à la paie), stale (soldes anciens),
+   recap (ticket du dimanche) ici ; pk (budget de la semaine), wk (semaine à fixer) et recv (relance à recevoir) sont ajoutés par l'interface (fullPlan).
+   Le soir (heure de notification après 15 h), on parle du lendemain. */
+const KINDS = { rav: true, pk: true, soon: true, low: true, cycle: true, stale: true, recap: true, wk: true, recv: true, prog: true };
+function plan(st, today, money, dm) {
+  const out = [], n = st.notif || {}, k = Object.assign({}, KINDS, n.kinds), evening = (n.hour === undefined ? 20 : n.hour) >= 15;
+  const sg = c => (c > 0 ? '+' : '') + money(c);
+  for (let d = today; d < today + 60; d++) {
+    const ref = evening ? d + 1 : d, s = summary(st, ref), lines = [];
+    let t = '';
+    const w = s.perDay === null ? 'Paie demain' : money(s.perDay) + ' / jour';
+    /* widget « prochaines opérations » (Widget.java) : à pointer (p = 1) une opération passée depuis la dernière mise à jour, ou décochée
+       (alors montrée à sa date attendue) ; c'est la seule règle du retard côté widget */
+    const next = ops(st, st.anchor, d + 62).slice(0, 8).map(x => ({ l: x.label.replace(' (date supposée)', ''), a: sg(x.amount), d: dm(x.late != null ? x.late : x.i), c: x.amount > 0 ? 1 : -1, p: x.i < d || x.late != null ? 1 : 0 }));
+    const tom = ops(st, Math.max(d, st.anchor), d + 1).filter(x => x.i === d + 1);
+    if (k.cycle && paydays(st, ref).some(p => p.i === ref && ref > st.anchor)) {
+      const c = cycleEnd(st, ref);
+      if (c) { t = (ref === d ? 'Paie aujourd\'hui' : 'Paie demain') + ' : fin de cycle'; lines.push('Fin de cycle estimée à ' + money(c.v) + (c.diff !== null ? ', ' + sg(c.diff) + ' par rapport à la prévision.' : '.')); }
+    }
+    /* versement programmé du jour (épargne, Bourse) : à faire, puis à valider dans l'app (programme.js) ; une fois validé, plus rien */
+    if (k.prog && (st.settings || {}).prog !== false && d > st.anchor) { const pv = ops(st, d - 1, d).filter(x => x.kind === 'mensuel' && x.dest && x.amount < 0 && ((st.over || {})[x.id] || {}).ok == null);
+      if (pv.length) { const txt = pv.map(x => x.label + ' ' + money(-x.amount)).join(', '); if (!t) t = 'Virement à faire : ' + txt; else lines.push('Virement à faire aujourd\'hui : ' + txt + '.'); lines.push('Validez-le dans Solde une fois fait.'); } }
+    if (k.soon && tom.length) { const txt = tom.map(x => x.label.replace(' (date supposée)', '') + ' ' + sg(x.amount)).join(', '); if (!t) t = 'Demain : ' + txt; else lines.push('Demain : ' + txt + '.'); }
+    if (k.rav) { if (!t) t = (s.perDay === null ? 'Paie demain' : (evening ? 'Demain : ' : '') + money(s.perDay) + ' par jour jusqu\'au ' + dm(s.pay.i)); lines.push('Reste à vivre ' + money(s.rav) + (s.age > 0 ? ', soldes saisis il y a ' + s.age + ' j.' : '.')); }
+    if (k.low) {
+      if (s.neg !== null && s.neg < s.pay.i) { if (!t) t = 'Attention : sous zéro le ' + dm(s.neg); else lines.push('Attention : sous zéro le ' + dm(s.neg) + '.'); }
+      else if (s.low.v < (n.low || 0)) { if (!t) t = 'Point bas ' + money(s.low.v) + ' le ' + dm(s.low.i); else lines.push('Point bas ' + money(s.low.v) + ' le ' + dm(s.low.i) + '.'); }
+    }
+    if (k.stale && s.age >= (n.staleDays || 7)) { const txt = 'Soldes saisis il y a ' + s.age + ' jours : pensez à les mettre à jour.'; if (!t) t = 'Mettez vos soldes à jour'; lines.push(txt); }
+    if (k.recap && (d + 4) % 7 === 0) {
+      const wk = ops(st, d - 7, d, true).filter(x => x.kind !== 'exceptionnel' && x.amount < 0).length;
+      lines.unshift((wk ? wk + ' prélèvement' + (wk > 1 ? 's' : '') + ' passé' + (wk > 1 ? 's' : '') + ' cette semaine' : 'Aucun prélèvement cette semaine') + ', reste à vivre ' + money(s.rav) + '.' + (t ? ' ' + t + (/\.$/.test(t) ? '' : '.') : ''));
+      t = 'Votre ticket de la semaine est prêt';
+    }
+    out.push({ d: iso(d), t, b: lines.join(' '), w, p: s.pay.i ? 'paie le ' + dm(s.pay.i) : '', n: next });
+  }
+  return out;
+}
+
+/* Import de l'ancien fichier de données */
+function fromLegacy(data, today) {
+  const st = blank(today), h = data.historique_quotidien, last = h[h.length - 1];
+  st.anchor = toDay(last.date);
+  st.banks = [{ id: 'b1', name: 'LCL', balance: cents(last.lcl) }, { id: 'b2', name: 'BoursoBank', balance: cents(last.bourso) }];
+  st.monthly = data.echeancier_mensuel.map((r, n) => ({ id: 'm' + n, day: r.jour, amount: cents(r.montant), label: r.libelle.split(' (')[0], on: !r.incertain }));
+  st.extras = (data.ponctuels_prevus || []).map((p, n) => ({ id: 'x' + n, i: toDay(p.date), amount: cents(p.montant), label: p.libelle.split(' (')[0] }));
+  const sal = (data.operations || []).filter(o => o.detail === 'salaire');
+  st.pay.salary = sal.length ? cents(sal[sal.length - 1].montant) : 0;
+  st.pay.list = data.paies.map(toDay).filter(i => i > st.anchor).map(i => ({ i, amount: st.pay.salary }));
+  const ref = data.regles && data.regles.depense_jour_reference; if (ref) st.daily.amount = cents(ref);
+  st.history = h.slice(-60).map(x => ({ i: toDay(x.date), v: cents(x.total !== undefined ? x.total : x.lcl + x.bourso) }));
+  return st;
+}
+
+const api = { payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, tripReserve, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+/* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js) et les abonnements (calc/abonnements.js) complètent E : sous Node ici, dans la page par leur propre <script> */
+if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./programme.js')(api), require('./rapport.js')); else root.Engine = api;
+})(this);

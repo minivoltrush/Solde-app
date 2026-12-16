@@ -1,0 +1,16 @@
+dist/
+shots/
+node_modules/
+android/.gradle/
+android/app/build/
+android/build/
+android/app/src/main/assets/
+__pycache__/
+
+# Clés de signature : jamais dans le dépôt (secrets de la CI)
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env

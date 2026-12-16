@@ -1,0 +1,231 @@
+/* Solde : historique des soldes, sans interface (soldes saisie par saisie, semaine, budget de la semaine, statistiques).
+   makeHistory(E, getS, getT, opt) : chaque fonction exportée relit l'état (getS) avant de calculer ;
+   hChain est mémorisé jusqu'au prochain clear() (appelé à chaque affichage et à chaque sauvegarde). */
+(function (root) {
+'use strict';
+function makeHistory(E, getS, getT, opt) {
+  opt = opt || {}; let S = null;
+  const T = () => getT(), now = () => (opt.now ? opt.now() : Date.now()), rbIsMonthly = o => (opt.rbIsMonthly ? opt.rbIsMonthly(o) : false);
+  let memo = null;
+  const memoKey = () => [S, S.log, (S.log || []).length, T(), String(S.settings && S.settings.hAct), (S.recv || []).length, (S.moves || []).length, (S.extras || []).length, S.daily && S.daily.amount, S.daily && S.daily.on, (S.dailyHist || []).length];
+  function hChain() { const k = memoKey(); if (memo && memo.k.length === k.length && memo.k.every((x, z) => x === k[z])) return memo.v; const v = hChainRaw(); memo = { k, v }; return v; }
+/* ---------- Historique des soldes : méthode de saisie à saisie ----------
+   Chaque mise à jour est un relevé daté. Entre deux relevés A et B :
+   variation réelle = solde B − solde A ; prévu = opérations passées entre A et B (validées ou cochées en avance)
+   + quotidien au prorata des heures actives ; imprévu = réel − prévu. Une opération « pas encore passée » compte dans l'intervalle où elle passe.
+   Une dépense exceptionnelle saisie reste visible mais n'entre pas dans l'apprentissage du quotidien. Une erreur de saisie est ignorée. */
+function hOp(s) { const m = String(s).match(/\s(-?\d+(?:\.\d+)?)$/); return { l: m ? String(s).slice(0, m.index) : String(s), a: m ? Math.round(parseFloat(m[1]) * 100) : 0 }; }
+const hActW = () => { const a = S.settings.hAct || [8, 22]; return [a[0], Math.max(a[0] + 1, a[1])]; };
+const hActLen = () => { const [a, b] = hActW(); return b - a; };
+const hTs = l => l.at > 1e11 ? l.at : new Date(E.iso(l.i) + 'T12:00:00').getTime();
+/* heures actives entre deux instants, réparties par jour */
+function hActSplit(t0, t1) {
+  const out = []; if (!(t1 > t0)) return out; const [a, b] = hActW(), cur = new Date(t0); cur.setHours(0, 0, 0, 0);
+  while (cur.getTime() < t1) { const s = new Date(cur), e = new Date(cur); s.setHours(a, 0, 0, 0); e.setHours(b, 0, 0, 0); const x = Math.max(t0, s.getTime()), y = Math.min(t1, e.getTime()); if (y > x) out.push({ d: (cur.getDay() + 6) % 7, h: (y - x) / 36e5, i: E.toDay(cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0')) }); cur.setDate(cur.getDate() + 1); }
+  return out;
+}
+const hActHours = (t0, t1) => hActSplit(t0, t1).reduce((t, x) => t + x.h, 0);
+const hPlanned = o => o.k !== 'voyage' && !o.t && !/ : reste du budget$/.test(o.l) && !(S.extras || []).some(e => e.trip && e.label === o.l && e.amount === o.a);
+/* voyage : son budget par jour remplace le quotidien pendant le séjour */
+const tripDly = i => { const tr = E.tripAt(S, i); return tr ? Math.round(tr.budget / (tr.end - tr.start + 1)) : null; };
+/* opérations passées lors d'une mise à jour : enregistrées depuis la 3.19, reconstituées pour les plus anciennes */
+const hPassC = new WeakMap();
+function hPass(l, k) {
+  if (l.pass) return l.pass; if (hPassC.has(l)) return hPassC.get(l);
+  const L = S.log || [], prevI = k ? L[k - 1].i : l.i - 35, cand = E.ops(S, Math.min(prevI, l.i - 1) - 3, l.i + 6, true);
+  const find = lab => cand.filter(x => x.label === lab && x.amount).sort((a, b) => Math.abs(a.i - l.i) - Math.abs(b.i - l.i))[0];
+  const out = (l.done || []).map(lab => { const o = find(lab); return o ? { l: lab, a: o.amount, k: o.kind || '' } : null; }).filter(Boolean).concat((l.early || []).map(s => { const o = hOp(s); return { l: o.l, a: o.a, k: '' }; }));
+  hPassC.set(l, out); return out;
+}
+/* montant du quotidien d'un jour passé : semaine posée, sinon historique daté des montants (depuis la 3.28), sinon celui de la saisie (avant) */
+function dlyDay(i, l) {
+  const tv = tripDly(i); if (tv != null) return tv;
+  if (S.daily && S.daily.on === false && !(S.dailyHist || []).length) return l && l.dly != null ? l.dly : 0;
+  const w = S.weekDly && S.weekDly[E.weekMon(i)]; if (w && w.a != null) return w.a;
+  const H = S.dailyHist || []; if (H.length && i >= H[0].i) { let a = H[0].a; H.forEach(h => { if (h.i <= i) a = h.a; }); return a; }
+  if (l && l.dly != null) return l.dly; const L = (S.log || []).find(x => x.i >= i && x.dly != null); return L ? L.dly : (S.daily.on ? S.daily.amount : 0);
+}
+/* paie attendue entre deux saisies (jour de paie du mois, à 4 jours près, ou date enregistrée) : son montant, sinon 0 */
+function hPayIn(a, b) {
+  const P = S.pay || {}, amt = (P.list && P.list.length ? P.list[P.list.length - 1].amount : 0) || P.salary || 0; if (!amt || !P.day) return 0;
+  if ((P.list || []).some(p => p.i > a - 1 && p.i <= b + 1)) return (P.list.find(p => p.i > a - 1 && p.i <= b + 1) || {}).amount || amt;
+  const p0 = E.parts(a - 4), p1 = E.parts(b + 4); for (let y = p0.y, m = p0.m; y < p1.y || (y === p1.y && m <= p1.m); m === 11 ? (y++, m = 0) : m++) { const d0 = E.monthDay(y, m, P.day), dw = E.toWorkday ? E.toWorkday(d0, -1) : d0; if ((d0 > a - 4 && d0 <= b + 1) || (dw > a - 4 && dw <= b + 1)) return amt; }
+  return 0;
+}
+function hChainRaw() {
+  const L = S.log || [], out = [], len = hActLen(); let prev = null, carry = [];
+  const MV = (S.moves || []).filter(m => !m.prog && m.t).map(m => ({ t: m.t, a: (/^cc:/.test(m.to) ? m.amount : 0) - (/^cc:/.test(m.from) ? m.amount : 0), l: m.lab || 'Virement', k: 'move' })).filter(x => x.a);
+  const RV = (S.recv || []).filter(r => r.got && r.got.t).map(r => ({ t: r.got.t, a: r.got.a, l: r.name + ' (reçu)' }));
+  L.forEach((l, k) => {
+    if (l.after == null) return; const pass = carry.concat(hPass(l, k));
+    if (l.err) { carry = pass; out.push({ l, k, err: true }); return; }
+    if (!prev) { out.push({ l, k, first: true }); prev = { l, k }; carry = []; return; }
+    const t0 = hTs(prev.l), t1 = hTs(l), mv = MV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'move' })); pass.push(...mv, ...RV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'recv' })));
+    let ops = pass.filter(hPlanned).reduce((t, o) => t + o.a, 0); const SP = hActSplit(hTs(prev.l), hTs(l)), H = SP.reduce((t, x) => t + x.h, 0), dd = SP.map(x => dlyDay(x.i, l)), dly = dd.length && dd.every(v => v === dd[0]) ? dd[0] : (l.dly != null ? l.dly : S.daily.amount), dlyVar = dd.some(v => v !== dd[0]), daily = -Math.round(SP.reduce((t, x, z) => t + dd[z] * x.h, 0) / len), real = l.after - prev.l.after; let tot = real - ops - daily;
+    /* soldes reconstitués : les sorties sont des dépenses, sauf les opérations mensuelles déclarées ; les rentrées n'en sont pas */
+    if (l.rec) { const P = (l.ops || []).filter(o => o.mv || o.a > 0 || rbIsMonthly(Object.assign({ d: l.i }, o))).map(o => ({ l: o.l, a: o.a, k: 'op' })), po = P.reduce((t, o) => t + o.a, 0); out.push({ l, k, prev, real, ops: po, daily: real - po, tot: 0, exc: 0, ord: 0, H, dly, pass: P, rec: true }); prev = { l, k }; carry = []; return; }
+    /* trou entre la fin des relevés et la première saisie : rien à comparer */
+    if (prev.l.rec && hTs(l) - hTs(prev.l) > 2.5 * 864e5) { out.push({ l, k, prev, real, gap: Math.round((hTs(l) - hTs(prev.l)) / 864e5), H, dly }); prev = { l, k }; carry = []; return; }
+    /* salaire arrivé sans être coché : reconnu comme attendu (même en saisie manuelle) */
+    if (tot > 0 && !pass.some(o => o.k === 'paie' || /^Salaire/.test(o.l))) { const sal = hPayIn(prev.l.i, l.i); if (sal && tot >= sal * .6) { pass.push({ l: 'Salaire (reconnu)', a: sal, k: 'paie', auto: 1 }); ops += sal; tot -= sal; } }
+    const exc = l.exc ? l.exc : l.ex ? Math.max(0, -tot) : 0;
+    out.push({ l, k, prev, real, ops, daily, tot, exc, ord: tot + exc, H, dly, dlyVar, pass: pass.filter(hPlanned) }); prev = { l, k }; carry = [];
+  });
+  return out;
+}
+/* Dépense réelle hors opérations prévues et hors exceptionnel, sur l'intervalle (positive) */
+const hSpend = c => -c.daily - c.ord;
+/* ---------- La semaine (lundi → dimanche) : dépensé, prévu et écart, au prorata des heures actives de chaque intervalle entre saisies ---------- */
+const dayTs = d => new Date(E.iso(d) + 'T00:00:00').getTime();
+const ecartWord = v => Math.abs(v) <= 1000 ? 'dans le prévu' : v < 0 ? 'dépassement' : 'marge';
+function weekStat(a, CH) {
+  const w0 = dayTs(a), w1 = dayTs(a + 7); let spent = 0, prev = 0, ord = 0, n = 0, last = null, Hw = 0;
+  (CH || hChain()).forEach(c => { if (c.tot == null || !c.prev || !(c.H > 0)) return; const t0 = hTs(c.prev.l), t1 = hTs(c.l); if (t1 <= w0 || t0 >= w1) return; const o = hActHours(Math.max(t0, w0), Math.min(t1, w1)), f = Math.min(1, o / c.H); if (!(f > 0)) return; Hw += o; const sp = hSpend(c) * f, pv = hActSplit(Math.max(t0, w0), Math.min(t1, w1)).reduce((t, x) => t + dlyDay(x.i, c.l) * x.h, 0) / hActLen(); spent += sp; prev += pv; ord += pv - sp; n++; last = Math.max(last || 0, Math.min(t1, w1)); });
+  return { a, n, spent: Math.round(spent), prev: Math.round(prev), ord: Math.round(ord), last, Hw };
+}
+const weekMon = t => t - (t + 3) % 7;
+const weekBudget = a => { let t = 0; for (let i = a; i < a + 7; i++) { const tv = tripDly(i); t += tv != null ? tv : i <= T() ? dlyDay(i) : E.dailyOf(S, i); } return t; };
+const weekSet = a => (S.weekDly || {})[a] || null;
+/* dépense du quotidien de chaque jour d'une semaine : chaque intervalle entre saisies réparti sur ses heures actives */
+function weekDays(a, len, CH) {
+  const L = len || 7, out = Array.from({ length: L }, (_, k) => ({ i: a + k, spent: 0, cov: 0 })), w0 = dayTs(a), w1 = dayTs(a + L);
+  (CH || hChain()).forEach(c => { if (c.tot == null || !c.prev || !(c.H > 0)) return; const t0 = hTs(c.prev.l), t1 = hTs(c.l); if (t1 <= w0 || t0 >= w1) return; const sp = hSpend(c); hActSplit(Math.max(t0, w0), Math.min(t1, w1)).forEach(x => { const d = out[x.i - a]; if (d) { d.spent += sp * x.h / c.H; d.cov += x.h; } }); });
+  return out;
+}
+/* ---------- Poche de la semaine : chaque matin (début des heures actives) le quotidien du jour y tombe, les dépenses réelles en sortent.
+   Son contenu = ce qu'on peut dépenser maintenant en restant dans le prévu. Report d'une semaine à l'autre en option (S.daily.carry).
+   Purement informatif : le reste à vivre n'en dépend pas. ---------- */
+const pkCred = i => { const f = (S.log || []).find(l => !l.err && l.after != null); if (!f || i < f.i) return 0; const tv = tripDly(i); return tv != null ? tv : i <= T() ? dlyDay(i) : E.dailyOf(S, i); };
+const pkOpen = i => i < T() || (i === T() && new Date(now()).getHours() >= hActW()[0]);
+function pocket(a, CH, depth) {
+  CH = CH || hChain(); depth = depth || 0;
+  const carry = S.daily.carry && depth < 8 && weekStat(a - 7, CH).n ? pocket(a - 7, CH, depth + 1).end : 0;
+  let lv = carry; const days = weekDays(a, 7, CH).map(d => { const cr = pkCred(d.i), top = lv + cr; lv = top - d.spent; return { i: d.i, cr, sp: d.spent, top, lv, open: pkOpen(d.i) }; });
+  const now = Math.round(days.filter(d => d.open).reduce((t, d) => t + d.cr - d.sp, carry)), nx = days.find(d => !d.open);
+  let zero = null, acc = now; if (now < 0) for (const d of days) if (!d.open) { acc += d.cr; if (acc >= 0) { zero = d.i; break; } }
+  return { a, carry: Math.round(carry), now, end: Math.round(lv), days, next: nx ? { i: nx.i, cr: nx.cr } : null, zero };
+}
+/* série : jours pleins d'affilée, jusqu'à hier, sans dépasser le montant du jour */
+function pkStreak() {
+  const t = T(), f = (S.log || []).find(l => !l.err && l.after != null), lastDay = (S.log || []).reduce((m, l) => Math.max(m, l.i), -1); if (!f) return 0;
+  const D = weekDays(t - 28, 28); let n = 0; for (let k = D.length - 1; k >= 0; k--) { const d = D[k]; if (d.i >= t || d.i > lastDay) continue; if (d.i < f.i || !(d.cov > 0)) break; if (d.spent <= pkCred(d.i) + 50) n++; else break; } return n;
+}
+/* Bilan d'un cycle (start = jour de paie, end = veille de la suivante), tiré des saisies :
+   ecart : écart cumulé sur le cycle (hGhost, rentrées probables écartées) et sa suite G ; spend : dépense réelle du quotidien par journée active
+   (hRate) ; plan : montant prévu par jour, en moyenne ; weeks : les semaines assez couvertes (3 journées actives au moins), worst et best
+   (dépassement, marge de plus de 10 €) ; big : le plus gros dépassement d'une saisie ; late : les opérations passées plus tard que prévu ; n : saisies. */
+function hCycleStats(start, end, CH) {
+  CH = CH || hChain(); const w0 = dayTs(start), w1 = dayTs(end + 1), len = hActLen();
+  const I = CH.filter(c => c.tot != null && c.prev && c.H > 0 && !c.rec && hTs(c.l) > w0 && hTs(c.prev.l) < w1), In = I.filter(c => c.l.i >= start && c.l.i <= end);
+  const G = hGhost(start, CH).filter(g => g.i <= end), r = hRate(I, start, end);
+  let plan = 0, nd = 0; for (let i = start; i <= Math.min(end, T()); i++) { plan += dlyDay(i); nd++; }
+  const W = []; for (let m = weekMon(start); m <= end; m += 7) { const w = weekStat(m, CH); if (w.n && w.Hw >= len * 3) W.push({ a: m, spent: w.spent, prev: w.prev, ord: w.ord }); }
+  const worst = W.filter(w => w.ord < -1000).sort((a, b) => a.ord - b.ord)[0] || null, best = W.filter(w => w.ord > 1000).sort((a, b) => b.ord - a.ord)[0] || null;
+  const big = In.filter(c => c.ord < -1000 && !hRise(c)).sort((a, b) => a.ord - b.ord)[0] || null;
+  return { n: In.length, ecart: G.length ? G[G.length - 1].v : null, G, spend: r ? Math.round(r.v) : null, plan: nd ? Math.round(plan / nd) : null, weeks: W, worst, best,
+    big: big ? { k: big.k, i: big.l.i, ord: big.ord, note: big.l.note || '' } : null, late: [...new Set(In.flatMap(c => c.l.late || []))].length };
+}
+/* L'argent qui dort, côté historique : sur les n derniers cycles terminés (3 saisies au moins chacun), le plus bas du compte et son jour,
+   puis le plancher (le plus bas de tous) ; sur les 6 derniers, le plus gros imprévu : le creux le plus profond de l'écart cumulé
+   depuis la paie (hGhost). pts : le solde jour par jour de chaque cycle, pour la coupe du compte. null avec moins de 2 cycles. */
+function hSleep(n) {
+  const t = T(), L = (S.log || []).filter(l => !l.err && l.after != null), nb = k => L.filter(l => l.i >= k.start && l.i <= k.end).length;
+  const K = E.cycleCurves(S, t, 8).slice(1).filter(k => nb(k) >= 3 && k.pts.some(p => !p.est));
+  const C = K.slice(0, n || 3).map(k => { const R = k.pts.filter(p => !p.est), m = R.reduce((a, p) => p.v < a.v ? p : a), M = R.reduce((a, p) => Math.max(a, p.v), -Infinity); return { start: k.start, end: k.end, min: m.v, minI: m.i, max: M, pts: R }; });
+  if (C.length < 2) return null;
+  const fl = C.reduce((a, c) => c.min < a.min ? c : a);
+  const sh = K.slice(0, 6).map(k => ({ start: k.start, v: -Math.min(0, ...hGhost(k.start).filter(g => g.i <= k.end).map(g => g.v)) })).reduce((a, x) => x.v > a.v ? x : a, { start: null, v: 0 });
+  return { cycles: C, floor: fl.min, floorI: fl.minI, shock: Math.round(sh.v), shockStart: sh.start, swing: Math.round(C.reduce((a, c) => a + c.max - c.min, 0) / C.length) };
+}
+/* Cône d'incertitude (option de l'accueil) : la dispersion de vos écarts, par journée active, sur les 90 derniers jours.
+   Chaque saisie apporte son écart ordinaire (hors dépense exceptionnelle) sur sa durée D en journées actives ; rentrées probables écartées.
+   mu = écart moyen par jour (dérive), sd = écart type par jour, estimé comme si une période de D jours avait une variance D·sd².
+   null s'il y a moins de 6 saisies comparables ou moins de 7 journées actives. Centimes. */
+function hSpread(CH, days) {
+  const t = T(), len = hActLen(), I = (CH || hChain()).filter(c => c.tot != null && c.prev && c.H > 0 && !c.rec && !hRise(c) && c.l.i > t - (days || 90));
+  const D = I.map(c => c.H / len), SD = D.reduce((a, b) => a + b, 0); if (I.length < 6 || SD < 7) return null;
+  const mu = I.reduce((a, c) => a + c.ord, 0) / SD, v = I.reduce((a, c, k) => a + Math.pow(c.ord - mu * D[k], 2), 0) / SD;
+  return { mu, sd: Math.sqrt(v), n: I.length };
+}
+/* bande à d jours de la dernière saisie, autour d'un solde prévu v : 9 fois sur 10 entre lo et hi (loi normale, 1,2816 écart type de part et d'autre) */
+const hCone = (sp, v, d) => { const m = v + sp.mu * d, w = 1.2816 * sp.sd * Math.sqrt(Math.max(0, d)); return { lo: Math.round(m - w), hi: Math.round(m + w) }; };
+/* Fantôme (option de l'accueil) : écart cumulé des saisies depuis le jour c0 (la dernière paie), soit l'avance (positive) ou le retard sur
+   « vous, si chaque jour avait coûté exactement le montant prévu ». Une saisie à cheval sur c0 compte au prorata de ses heures actives après c0 ;
+   les rentrées probables (hRise) sont écartées. Rend [{ i : jour de la saisie, v : cumul en centimes }], dans l'ordre. */
+function hGhost(c0, CH) {
+  const w0 = dayTs(c0), out = []; let v = 0;
+  (CH || hChain()).forEach(c => { if (c.tot == null || !c.prev || !(c.H > 0) || c.rec || hRise(c)) return; const t0 = hTs(c.prev.l), t1 = hTs(c.l); if (t1 <= w0) return; const f = t0 >= w0 ? 1 : hActHours(w0, t1) / c.H; if (!(f > 0)) return; v += c.tot * f; out.push({ i: c.l.i, v: Math.round(v) }); });
+  return out;
+}
+/* ---------- Statistiques tirées de l'historique (lues par l'historique, l'accueil, les réglages du quotidien et l'IA) ---------- */
+/* virements internes probables dans une saisie : un compte baisse, un autre monte d'autant (à 2 % près), plus de 20 € */
+function hTransfers(l) {
+  const D = (l.banks || []).map(b => ({ n: b.name, d: b.after - b.before })), out = [], used = {};
+  D.forEach((a, x) => { if (a.d >= -2000 || used[x]) return; D.forEach((b, y) => { if (used[x] || used[y] || x === y || b.d <= 2000) return; if (Math.abs(a.d + b.d) <= Math.max(100, Math.abs(a.d) * .02)) { used[x] = used[y] = 1; out.push({ from: a.n, to: b.n, v: Math.min(-a.d, b.d) }); } }); });
+  return out;
+}
+/* Imprévu inhabituel : grand pour vous, pas pour une règle fixe. On ramène chaque imprévu à une journée active et on le compare
+   à votre écart habituel (médiane des 90 derniers jours) ; il faut au moins 30 € et 3 fois l'habituel. Rien n'est à justifier :
+   « C'était normal » retire simplement la marque. */
+function hOdd(V) {
+  const len = hActLen(), t = T(), I = V.filter(c => c.tot != null && c.H > 0), per = c => Math.abs(c.ord) / Math.max(.5, c.H / len);
+  const ref = I.filter(c => c.l.i >= t - 90).map(per).sort((a, b) => a - b), med = ref.length ? ref[Math.floor(ref.length / 2)] : 0;
+  const lim = ref.length >= 5 ? Math.max(1500, med * 3) : 4000;
+  return new Set(I.filter(c => !c.l.ok && !c.l.note && !c.exc && Math.abs(c.ord) > 3000 && per(c) > lim).map(c => c.k));
+}
+/* Ponctualité : une opération reportée puis passée le même jour compte comme à l'heure */
+function hPunct() {
+  const P = {}, add = (k, f) => { (P[k] = P[k] || { late: 0, early: 0, ok: 0 })[f]++; }, byDay = {};
+  (S.log || []).forEach(l => { if (l.err) return; const d = byDay[l.i] = byDay[l.i] || { done: [], late: [], early: [] }; (l.done || []).forEach(s => d.done.push(String(s))); (l.late || []).forEach(s => d.late.push(hOp(s).l)); (l.early || []).forEach(s => d.early.push(hOp(s).l)); });
+  Object.values(byDay).forEach(d => { d.late.forEach(x => { if (d.early.includes(x)) { d.early.splice(d.early.indexOf(x), 1); add(x, 'ok'); } else add(x, 'late'); }); d.early.forEach(x => add(x, 'early')); d.done.forEach(x => add(x.replace(' (date supposée)', ''), 'ok')); });
+  return Object.entries(P).map(([l, x]) => Object.assign({ l: l.replace(' (date supposée)', ''), m: (S.monthly || []).find(r => r.label === l) }, x)).filter(x => x.late + x.early > 0 && !/^Salaire/.test(x.l)).sort((a, b) => (b.late + b.early) - (a.late + a.early));
+}
+/* Dépense réelle par jour (hors opérations prévues et exceptionnels) entre deux jours, d'après les intervalles de saisie */
+/* Rentrée probable : le solde a monté de plus de 5 € par journée active sans opération prévue (remboursement, caution…).
+   Ce n'est pas une dépense négative : l'intervalle est écarté de la dépense réelle (hRate, semaine type, et les jours de dailyStats). */
+const RISE = -500, hRise = c => c.H > 0 && hSpend(c) / c.H * hActLen() < RISE;
+function hRate(L, from, to) { const len = hActLen(); let sp = 0, H = 0; L.filter(c => !hRise(c)).forEach(c => { const per = hSpend(c) / c.H; hActSplit(hTs(c.prev.l), hTs(c.l)).forEach(x => { if (x.i >= from && x.i <= to) { sp += per * x.h; H += x.h; } }); }); return H >= len ? { v: sp / H * len, H } : null; }
+/* À votre rythme réel : ce qu'il resterait à la paie en dépensant comme ces 30 derniers jours */
+function realPace() {
+  if (!S || !S.daily.on) return null; const t = T(), I = hChain().filter(c => c.tot != null && c.H > 0 && c.l.i >= t - 40); if (I.length < 3) return null;
+  const r = hRate(I, t - 29, t); if (!r || r.H < hActLen() * 2) return null; const s = E.summary(S, t); if (!(s.days > 0)) return null;
+  const v = Math.max(0, Math.round(r.v)), dly = S.daily.amount, eve = s.eve.v, proj = Math.round(eve - (v - dly) * s.days), sug = Math.round(v / 50) * 50;
+  /* solde la veille de la paie : prévu (quotidien prévu) contre au rythme réel */
+  return { v, dly, proj, rav: eve, pay: s.pay.i, days: s.days, sug, d: proj - eve, H: r.H };
+}
+/* Semaine type : dépense réelle moyenne de chaque jour de la semaine (lundi = 0), en centimes par journée active, rentrées probables écartées ;
+   null pour un jour qui n'a pas une journée active couverte. V : intervalles de hChain. */
+function hWeekType(V) {
+  const len = hActLen(), ws = [0, 0, 0, 0, 0, 0, 0], wh = [0, 0, 0, 0, 0, 0, 0];
+  V.filter(c => c.tot != null && c.H > 0 && !hRise(c)).forEach(c => { const per = hSpend(c) / c.H; hActSplit(hTs(c.prev.l), hTs(c.l)).forEach(x => { ws[x.d] += per * x.h; wh[x.d] += x.h; }); });
+  return ws.map((v, k) => wh[k] >= len ? v / wh[k] * len : null);
+}
+/* Dépense réelle par jour : une seule règle, hRate (chaque intervalle entre saisies réparti heure par heure sur ses heures actives).
+   dailyEstimate la lit sur 21 jours, realPace et les statistiques sur 30 ; dailyStats la lit jour par jour (weekDays, même répartition).
+   Dépense du quotidien estimée d'après les mises à jour de soldes, calcul simple sans IA : centimes par jour, arrondis à 50 c ;
+   il faut au moins deux intervalles couvrant 7 jours et 5 journées actives. */
+function dailyEstimate() {
+  const t = T(), C = hChain().filter(c => c.tot != null && c.l.i >= t - 21); if (C.length < 2) return null;
+  const days = C[C.length - 1].l.i - C[0].prev.l.i; if (days < 7) return null;
+  const r = hRate(C.filter(c => c.H > 0), t - 21, t); if (!r || r.H < hActLen() * 5) return null;
+  const v = Math.max(0, Math.min(30000, Math.round(r.v / 50) * 50));
+  return { v, days, n: C.length + 1 };
+}
+/* Statistiques du quotidien pour l'IA : dépense hors opérations prévues des 28 derniers jours (aujourd'hui exclu), ramenée à une journée active ;
+   écartés : jours couverts à moins de la moitié, jours où le solde a monté de plus de 5 € sans opération (rentrée probable). Médiane, moyenne réduite, 7 derniers jours, fourchette. */
+function dailyStats() {
+  const len = hActLen(), all = weekDays(T() - 28, 28).filter(d => d.cov > 0), ok = [], ex = [];
+  all.forEach(d => { if (d.cov < len / 2) return; const v = d.spent * len / d.cov; if (v < RISE) ex.push(E.iso(d.i)); else ok.push({ i: d.i, v: Math.max(0, v) }); });
+  if (ok.length < 5) return null;
+  const V = ok.map(d => d.v).sort((x, y) => x - y), med = V.length % 2 ? V[(V.length - 1) / 2] : (V[V.length / 2 - 1] + V[V.length / 2]) / 2, cut = Math.floor(V.length / 10), Tm = V.slice(cut, V.length - cut), trim = Tm.reduce((t, v) => t + v, 0) / Tm.length;
+  const R7 = ok.slice(-7), rec = R7.reduce((t, d) => t + d.v, 0) / R7.length, r50 = v => Math.round(v / 50) * 50, prop = r50(0.6 * trim + 0.4 * rec);
+  const lo = Math.max(0, r50(Math.min(med, trim, rec)) - 100), hi = r50(Math.max(med, trim, rec)) + 100;
+  return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
+}
+  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pkCred, pkOpen, pocket, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
+  const out = { clear: () => { memo = null; } };
+  Object.keys(api).forEach(n => { out[n] = function () { S = getS(); return api[n].apply(null, arguments); }; });
+  return out;
+}
+if (typeof module !== 'undefined') module.exports = makeHistory; else root.makeHistory = makeHistory;
+})(this);

@@ -1,0 +1,39 @@
+import os, json
+from playwright.sync_api import sync_playwright
+url='file://'+os.path.abspath('dist/solde.html'); errs=[]; os.makedirs('shots',exist_ok=True)
+CHART={"chart":{"result":[{"meta":{"regularMarketPrice":612.4,"currency":"EUR","longName":"Amundi MSCI World UCITS ETF","chartPreviousClose":590,"fiftyTwoWeekHigh":620,"fiftyTwoWeekLow":480,"fullExchangeName":"Paris","instrumentType":"ETF"},"timestamp":[1,2,3,4,5,6,7],"indicators":{"quote":[{"close":[595,600,598,605,608,610,612.4]}]}}]}}
+SEARCH={"quotes":[{"symbol":"CW8.PA","longname":"Amundi MSCI World UCITS ETF","exchDisp":"Paris","quoteType":"ETF"}]}
+MOCK="""window.__plans=[];window.AndroidBridge={setPlan:(p,on,h,m,w)=>window.__plans.push({n:JSON.parse(p).length,on}),notifAllowed:()=>true,askNotif:()=>{},test:()=>{},saveFile:()=>'Téléchargements',
+get:(u,id)=>setTimeout(()=>window.__httpDone(id,200,JSON.stringify(u.includes('/search')?%s:%s)),30)};""" % (json.dumps(SEARCH),json.dumps(CHART))
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    for mode in ['web','android']:
+        ctx=b.new_context(viewport={'width':375,'height':812},device_scale_factor=2,has_touch=True)
+        if mode=='android': ctx.add_init_script(MOCK)
+        pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append(mode+': '+str(e)))
+        pg.goto(url)
+        if mode=='web':
+            pg.screenshot(path='shots/0-depart.png',full_page=True)
+            pg.set_input_files('input[type=file]','test/fixture_full.json' if os.path.exists('test/fixture_full.json') else 'test/fixture.json'); pg.click('.sheet >> text=Commencer'); pg.wait_for_timeout(300)
+            t=pg.inner_text('body').replace(' ',' '); print('import: rav', '1 143,08' in t, '| 45,72', '45,72' in t, '| point bas 818,08', '818,08' in t)
+            pg.screenshot(path='shots/1-solde.png',full_page=True)
+            pg.click('.fab'); pg.wait_for_timeout(400); pg.screenshot(path='shots/e.png'); pg.fill('#f-amount','200'); pg.click('.seg.g'); pg.fill('#f-label','Remboursement ami'); pg.fill('#f-date','2026-12-02'); pg.click('text=Enregistrer'); pg.wait_for_timeout(200)
+            print('rentrée ajoutée, rav 1 343,08:', '1 343,08' in pg.inner_text('body').replace(' ',' '))
+            pg.click('text=Mettre à jour'); pg.wait_for_timeout(400); pg.fill('#u-b1','1600'); pg.click('[data-v=u-b2]'); print('delta:', pg.inner_text('#d-b1'), '| négatif:', pg.input_value('#u-b2')); pg.fill('#u-b2',''); pg.screenshot(path='shots/f.png'); pg.click('.sheet [data-a=saveUpdate]'); pg.wait_for_timeout(200)
+            if pg.locator('.upd-chk').count(): print('vérification du solde :', pg.inner_text('.upd-chk strong')); pg.click('[data-a=updOk]'); pg.wait_for_timeout(200)  # garde-fou de la 4.1.22
+            print('maj : solde', '1 600,51' in pg.inner_text('body').replace(' ',' '))
+            pg.click('.tab >> text=Réglages'); pg.wait_for_timeout(150); pg.click('text=Paies'); pg.click('text=supposée'); pg.wait_for_timeout(300); pg.fill('#p-amt','1500'); pg.click('.sheet >> text=Enregistrer'); pg.wait_for_timeout(200); print('paie modifiée:', '1 500,00' in pg.inner_text('body').replace('\u202f',' '))
+            pg.click('.tab >> text=Bourse'); pg.wait_for_timeout(150)
+        else:
+            pg.screenshot(path='shots/a.png'); pg.click('text=Commencer'); pg.fill('#obb0','1000.5'); pg.screenshot(path='shots/b.png'); pg.click('text=Continuer'); pg.fill('#ob-pay','2026-12-22'); pg.fill('#ob-sal','1520,00'); pg.click('text=Continuer'); pg.screenshot(path='shots/c.png'); pg.click('text=Terminer'); pg.wait_for_timeout(300); pg.screenshot(path='shots/g.png'); print('visite:', pg.inner_text('#coach .tip')[:40].replace('\n',' ')); [pg.click('#coach >> text=Suivant') or pg.wait_for_timeout(120) for _ in range(7)]; pg.screenshot(path='shots/h.png'); pg.click('#coach >> text=Ajouter mon loyer'); pg.wait_for_timeout(300); print('loyer prérempli:', pg.input_value('#f-label'), pg.input_value('#f-day')); pg.screenshot(path='shots/i.png'); pg.fill('#f-amount','1500'); pg.click('.sheet >> text=Enregistrer'); pg.wait_for_timeout(200); pg.screenshot(path='shots/j.png'); pg.click('text=‹ Réglages'); pg.screenshot(path='shots/k.png'); pg.click('.tab >> text=Solde'); pg.wait_for_timeout(100); pg.screenshot(path='shots/d.png',full_page=True); print('point->virgule:', '1 000,50' in pg.inner_text('body').replace('\u202f',' '))
+            t=pg.inner_text('body').replace(' ',' '); print('départ manuel: 1 000 € ->', 'Reste à vivre' in t)
+            pg.click('.tab >> text=Réglages'); pg.click('text=Notifications'); pg.check('[data-ch=notifOn]'); pg.wait_for_timeout(200)
+            print('plan envoyé au téléphone:', pg.evaluate('window.__plans.slice(-1)[0]'))
+            pg.click('.tab >> text=Bourse'); pg.click('.fab'); pg.wait_for_timeout(300); pg.fill('#q','msci world'); pg.click('text=Chercher'); pg.wait_for_timeout(300)
+            pg.click('text=CW8.PA'); pg.fill('#h-qty','3'); pg.fill('#h-pru','500'); pg.click('text=Enregistrer'); pg.wait_for_timeout(600)
+            t=pg.inner_text('body').replace(' ',' '); print('portefeuille 1 837,20 €:', '1 837,20' in t, '| +22,5 %:', '22,5 %' in t)
+            pg.click('button.row[data-a=openDetail]:has-text("MSCI World")'); pg.wait_for_timeout(400); print('fiche:', '52 semaines' in pg.inner_text('.sheet'), '| période', '+2,92 %' in pg.inner_text('.sheet')); pg.screenshot(path='shots/l.png')
+        print(mode,'scroll', pg.evaluate('document.documentElement.scrollWidth'))
+        ctx.close()
+    b.close()
+print('ERREURS:', errs or 'aucune')

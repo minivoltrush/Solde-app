@@ -1,0 +1,306 @@
+"""Golden : fige ce que l'app affiche et ce qu'elle envoie à Android, sur un état fixe, à une date et une heure fixes.
+   python3 build.py && python3 test/golden.py           réécrit les références (test/golden/ref/)
+   python3 build.py && python3 test/golden.py --check   compare aux références : « GOLDEN : identique » ou la liste des écarts (code 1)
+   Boîte noire : rien n'est lu dans le code de l'app. Les actions sont déclenchées comme un toucher (bouton data-a), les sorties lues
+   par le faux AndroidBridge (setPlan, setWidgets, setAlerts, shareFile, saveFile), window.soldeSnap() et localStorage.
+   Déterminisme : heure figée (8 déc. 2026, 14 h 30, Paris), Math.random tiré d'une suite fixe, minuteries accélérées 20 fois
+   (l'ordre des minuteries est gardé), cours Yahoo et réponses réseau fictifs et constants."""
+import difflib, json, os, re, shutil, sys, tempfile
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REF = os.path.join(ROOT, 'test', 'golden', 'ref')
+STATE = open(os.path.join(ROOT, 'test', 'golden', 'etat.json'), encoding='utf-8').read()
+NOW = datetime(2026, 12, 8, 14, 30, tzinfo=ZoneInfo('Europe/Paris'))
+
+MOCK = r"""(() => {
+  let seed = 42; Math.random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const st = window.setTimeout; window.setTimeout = (f, d, ...a) => st(f, (d || 0) / 20, ...a);
+  const si = window.setInterval; window.setInterval = (f, d, ...a) => si(f, Math.max(1, (d || 0) / 20), ...a);
+  const O = window.__out = { plans: [], widgets: [], alerts: [], files: [], notifs: [], urls: [] };
+  const PX = { 'CW8.PA': [612.4, 'EUR', 'Amundi MSCI World UCITS ETF'], 'PAEEM.PA': [25.31, 'EUR', 'Amundi PEA Emergent ESG Transition'], 'AAPL': [231.5, 'USD', 'Apple Inc.'], 'USDEUR=X': [0.92, 'EUR', 'USD/EUR'] };
+  /* jour des cours fictifs : lu à chaque requête, une fois l'horloge fixe installée (lu au chargement, il prenait la date réelle) */
+  const today0 = () => Math.floor(Date.now() / 864e5);
+  const chart = u => { const today = today0(), s = decodeURIComponent((u.match(/chart\/([^?]+)/) || [])[1] || ''), r = (u.match(/range=([^&]+)/) || [])[1] || '1mo', wk = /interval=1wk/.test(u), p = PX[s] || [50, 'EUR', s];
+    const n = { '1d': 1, '5d': 5, '1mo': 31, '3mo': 92, '6mo': 183, 'ytd': 341, '1y': 366, '2y': 731, '5y': 1827, 'max': 1827 }[r] || 31, t = [], c = [];
+    for (let i = today - n; i <= today; i += wk ? 7 : 1) { if ((i + 4) % 7 === 0 || (i + 4) % 7 === 6) continue; t.push(i * 86400 + 57600); c.push(+(p[0] * (1 + 0.02 * Math.sin((i - today) / 9)) * (1 - (today - i) * 0.0002)).toFixed(2)); }
+    c[c.length - 1] = p[0];
+    return { chart: { result: [{ meta: { regularMarketPrice: p[0], regularMarketTime: today * 86400 + 57600, gmtoffset: 3600, previousClose: +(p[0] * 0.99).toFixed(2), chartPreviousClose: c[0], fiftyTwoWeekHigh: Math.max(...c), fiftyTwoWeekLow: Math.min(...c), currency: p[1], longName: p[2], instrumentType: 'ETF', fullExchangeName: 'Paris' }, timestamp: t, indicators: { quote: [{ close: c }] } }] } }; };
+  const answer = u => { O.urls.push(u.replace(/[?&].*$/, ''));
+    if (/\/chart\//.test(u)) return [200, chart(u)];
+    if (/\/search\?/.test(u)) return [200, { quotes: [{ symbol: 'CW8.PA', longname: 'Amundi MSCI World UCITS ETF', exchDisp: 'Paris', quoteType: 'ETF' }] }];
+    if (/frankfurter/.test(u)) return [200, { date: '2026-12-07', rates: { EUR: 0.92 } }];
+    if (/insee/.test(u)) return [200, '<x TIME_PERIOD="2026-10" OBS_VALUE="1.1"/>'];
+    return [404, {}]; };
+  const reply = (id, u) => { const [c, b] = answer(u); st(() => window.__httpDone(id, c, typeof b === 'string' ? b : JSON.stringify(b)), 1); };
+  const AI = '{"content":[{"type":"text","text":"Réponse fictive du golden."}],"stop_reason":"end_turn"}';
+  window.AndroidBridge = {
+    setPlan: (p, on, h, m, w) => O.plans.push({ plan: JSON.parse(p), on, h, m, w }), setWidgets: j => O.widgets.push(JSON.parse(j)), setAlerts: j => O.alerts.push(JSON.parse(j)),
+    notifAllowed: () => true, askNotif: () => {}, test: (t, b) => O.notifs.push([t, b]), test2: (t, b, x, bt) => O.notifs.push([t, b, x, bt]),
+    saveFile: (n, t) => { O.files.push([n, t]); return 'Téléchargements'; }, shareFile: (n, t, m) => O.files.push([n, t, m]),
+    signer: () => JSON.stringify({ sha: '61:EB:BE:23:87:FE:B4:22:5D:F2:07:2F:2D:E4:99:E4:62:B2:4B:C4:D5:9D:5C:2A:0D:85:A3:EA:8D:F8:8C:9A', ok: true }),
+    setLock: () => {}, lockAvailable: () => true, logo: () => {}, zbOpen: () => {}, zbRefresh: () => {},
+    aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, AI), 1),
+    setReply: j => { O.reply = JSON.parse(j); }, replyPull: () => '[]', setQuick: j => { O.quick = JSON.parse(j); }, canAddTile: () => true, addTile: () => O.notifs.push(['addTile']),
+    get: (u, id) => reply(id, u), post: (u, b, id) => reply(id, u) };
+})();"""
+
+# Une scène part de l'état fixe rechargé, déroule ses gestes, puis fige l'écran (et, si demandé, l'état S et l'audit).
+# Gestes : ('a', action, v, {data-*}) bouton data-a touché ; ('c', sélecteur) premier élément touché ; ('f', sélecteur, valeur) saisie ;
+#          ('ch', sélecteur, valeur|None) changement (case, liste, radio) ; ('fichier', sélecteur, chemin)
+A = lambda a, v='', **k: ('a', a, v, k)
+SET = lambda sub: [A('tab', 'settings'), A('sub', sub)]
+# État riche, sans hasard : quatre cycles de saisies (27 août → 7 déc. 2026), paie le 27, loyer le 5, un imprévu le 12 octobre,
+# un virement « réveillé » vers le LEP. Pour les vues qui ont besoin d'historique : l'argent qui dort, le bilan d'un cycle rempli.
+def RICHE(st):
+    from datetime import date, timedelta
+    D = lambda d: (d - date(1970, 1, 1)).days
+    L, lcl, bo, d, k = [], 90000, 35000, date(2026, 8, 25), 0
+    while d < date(2026, 12, 8):
+        pl = lcl
+        if d.day == 27: lcl += 152000
+        if d.day == 5: lcl -= 50000
+        lcl -= 900 + (k * 389) % 1700 + (21000 if d == date(2026, 10, 12) else 0)
+        if k % 4 != 3 or d.day in (26, 27):
+            at = int(datetime(d.year, d.month, d.day, 21, 0, tzinfo=ZoneInfo('Europe/Paris')).timestamp() * 1000)
+            L.append({'i': D(d), 'at': at, 'est': lcl + bo, 'after': lcl + bo, 'dly': 1500, 'banks': [{'name': 'LCL', 'before': pl, 'after': lcl}, {'name': 'BoursoBank', 'before': bo, 'after': bo, 'same': 1}], 'done': [], 'late': [], 'early': []})
+        d += timedelta(days=1); k += 1
+    st['log'], st['anchor'] = L, L[-1]['i']; st['banks'][0]['balance'], st['banks'][1]['balance'] = lcl, bo
+    st['history'] = [{'i': x['i'], 'v': x['after']} for x in L][-120:]
+    st['moves'] = [{'id': 'w1', 'from': 'cc:b1', 'to': 's:l2', 'amount': 30000, 'i': D(date(2026, 9, 29)), 'lab': "L'argent qui dort", 't': 0, 'wake': True, 'wr': 2.5}]
+    st['pay']['list'] = [{'i': D(date(2026, m, 27)), 'amount': 152000} for m in (8, 9, 10, 11)] + [x for x in st['pay']['list'] if x['i'] > D(date(2026, 11, 27))]
+    st['cycles'] = {str(D(date(2026, 11, 27))): 230000}
+# Prévisionnel chargé, pour la frise : deux voyages dans des cycles à venir (mis de côté à la paie du 22 déc. et du 27 janv.),
+# une somme à recevoir sans échéance, deux dépenses à débiter (réunies sur la ligne d'aujourd'hui).
+def FRISE(st):
+    from datetime import date
+    D = lambda d: (d - date(1970, 1, 1)).days
+    st['trips'] += [{'id': 't2', 'name': 'Rome', 'start': D(date(2027, 1, 8)), 'end': D(date(2027, 1, 11)), 'budget': 35000},
+                    {'id': 't3', 'name': 'Week-end à Annecy', 'start': D(date(2027, 2, 12)), 'end': D(date(2027, 2, 14)), 'budget': 18000}]
+    st['recv'].append({'id': 'r4', 'name': 'Dépôt de garantie', 'mode': 'sure', 'a': 80000, 'due': 'none', 'dueI': None, 'bank': '', 'got': None})
+    st['pend'].append({'id': 'p3', 'name': 'Chèque piscine', 'a': 2500, 'i': D(date(2026, 12, 4)), 'bank': '', 'done': None})
+# Soldes saisis le jour même (8 déc.) : la cascade part du solde saisi, le partage par jour commence demain.
+def MATELAS(st):  # matelas choisi très haut : rien sans risque en Prudent, la carte reste et propose un autre profil
+    st['settings']['mat'] = 180000
+def A_VALIDER(st):  # le versement vers le LEP tombe le 6, après la dernière saisie (le 5) : à valider
+    for m in st['monthly']:
+        if m['id'] == 'mv': m['day'] = 6
+
+def SANS_PROG(st):  # aucun versement programmé : l'invitation et le conseil
+    st['monthly'] = [m for m in st['monthly'] if not m.get('dest')]
+
+def SAISI_AUJ(st):
+    from datetime import date
+    st['anchor'] = (date(2026, 12, 8) - date(1970, 1, 1)).days
+
+SCENES = [
+  ('accueil', []), ('accueil-masque', [A('hide')]), ('accueil-calendrier', [A('calMode', '1')]), ('accueil-deux-paies', [A('range', 'deux')]),
+  ('accueil-a-valider', [('etat', A_VALIDER)]),
+  ('accueil-de-cote', [('etat', RICHE), A('asideProf', 'ambi'), A('asideStep', '5000')]), ('accueil-de-cote-prudent', [A('asideProf', 'prudent'), A('asideStep', '-5000')]), ('accueil-de-cote-rien', [('etat', MATELAS), A('asideProf', 'prudent')]), ('accueil-de-cote-masque', [('c', '[data-a="asideNo"]')]), ('accueil-de-cote-ramene', [('c', '[data-a="asideNo"]'), ('c', '[data-a="asideShow"]')]),
+  ('reglages-prog-a-valider', [('etat', A_VALIDER), A('progOpen', 'savings')]), ('reglages-prog-fait', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progOk"]')]), ('reglages-prog-saute', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progSkip"]')]), ('reglages-prog-vide', [('etat', SANS_PROG), A('progOpen', '')]),
+  ('feuille-prog-nouveau', [A('progNew')]), ('feuille-prog-modifier', [A('progEdit', 'mv')]),
+  ('accueil-tour', [A('replayTour')]), ('accueil-tour-3', [A('replayTour'), A('tourNext'), A('tourNext')]), ('accueil-guide', [A('showGuide')]),
+  ('vue-patrimoine', [A('view', 'patri')]), ('vue-patrimoine-1a', [A('view', 'patri'), A('patriR', '1y')]), ('vue-ticket', [A('view', 'recap')]), ('vue-cycles', [A('view', 'cycles')]), ('vue-comparer', [A('view', 'cmp')]), ('vue-abos', [A('aboGo')]), ('vue-flux', [A('fluxGo')]), ('vue-flux-mois', [A('fluxGo'), A('fxMode', 'month')]), ('vue-flux-cycle', [A('fluxGo'), A('fxMode', 'cycle')]), ('vue-flux-choix', [A('fluxGo'), A('fxMode', 'cycle'), A('fxPick', 'fixe')]), ('vue-flux-libre', [A('fluxGo'), A('fxPick', 'free')]), ('vue-flux-regle', [A('fluxGo'), A('fxPick', 'r:m6')]), ('vue-abos-sans', [A('aboGo'), A('aboTog', 'm8'), A('aboTog', 'm7')]), ('feuille-abo', [A('aboGo'), A('aboOpen', 'm8')]), ('vue-abos-ecartees', [A('aboGo'), A('aboOutGo')]), ('feuille-abo-riche', [('etat', RICHE), A('aboGo'), A('aboOpen', 'm8')]), ('vue-bilan', [A('bilanOpen', '20784')]), ('vue-bilan-riche', [('etat', RICHE), A('bilanOpen', '20784')]), ('vue-dort', [('etat', RICHE), A('dortOpen')]), ('vue-dort-vide', [A('dortOpen')]), ('epargne-dort', [('etat', RICHE), A('tab', 'savings')]),
+  ('vue-collection', [A('openCollect')]), ('vue-voyage', [A('openTrip', 't1')]),
+  ('vue-rapport', [A('rpOpen')]), ('vue-rapport-complet', [A('rpOpen'), A('rpPreset', 'complet')]), ('vue-rapport-perso', [A('rpOpen'), A('rpSec', 'notes'), A('rpRange', '6mo')]),
+  ('vue-rapport-compta', [A('rpOpen'), A('rpStyle', 'compta')]), ('vue-rapport-compta-complet', [A('rpOpen'), A('rpStyle', 'compta'), A('rpPreset', 'complet'), A('rpRange', '6mo')]),
+  ('epargne', [A('tab', 'savings')]), ('epargne-tout', [A('tab', 'savings'), A('svPeriod', 'all')]), ('epargne-2025', [A('tab', 'savings'), A('svYear', '2025')]),
+  ('bourse', [A('tab', 'invest')]), ('bourse-stats', [A('tab', 'invest'), A('openStats')]),
+  ('reglages', [A('tab', 'settings')]),
+] + [('reglages-' + s, SET(s)) for s in ['banks', 'monthly', 'prog', 'pay', 'daily', 'calc', 'notif', 'trips', 'collect', 'ai', 'options', 'display', 'data', 'help', 'hist', 'log', 'rules']] + [
+  ('reglages-notif-low', SET('notif') + [A('kindOpt', 'low')]), ('reglages-notif-saisie', SET('notif') + [A('replyTog')]), ('reglages-notif-tuile', SET('notif') + [A('addTile')]), ('feuille-hist-banque', SET('hist') + [A('histBank', 'LCL')]), ('feuille-hist-banque-tout', SET('hist') + [A('histBank', 'BoursoBank'), A('hbRange', 'all')]), ('feuille-banque-historique', SET('banks') + [A('editBank', 'b1'), A('histBank', 'LCL')]), ('reglages-hist-stats', SET('hist') + [A('histView', 'stats')]),
+  ('feuille-rav', [A('ravOpen')]), ('feuille-rav-masque', [A('hide'), A('ravOpen')]), ('feuille-rav-riche', [('etat', RICHE), A('ravOpen')]),
+  ('feuille-rav-saisi-auj', [('etat', SAISI_AUJ), A('ravOpen')]), ('reglages-trips-frise', [('etat', FRISE)] + SET('trips')),
+  ('reglages-hist-tout', SET('hist') + [A('histRange', 'all')]), ('reglages-hist-jour', SET('hist') + [A('hDayT', '20790')]),
+  ('reglages-hist-jour-zoom', SET('hist') + [A('hDayT', '20790'), A('histSel', '3')]),
+  ('reglages-help-guides', SET('help') + [A('helpOpen', 'guides')]),
+  ('feuille-op-nouvelle', [A('newExtra')]), ('feuille-op-x9', [A('editOp', 'x9')]), ('feuille-regle-nouvelle', [A('newRule')]), ('feuille-regle-mq', SET('monthly') + [A('editRule', 'mq')]),
+  ('feuille-maj', [A('openUpdate')]), ('feuille-maj-a-part', [A('openUpdate'), A('updSep')]), ('feuille-maj-verif', [A('openUpdate'), ('f', '#u-b1', '192'), A('saveUpdate')]),
+  ('feuille-regle-arreter', SET('monthly') + [A('editRule', 'mv'), A('formSet', 'stop', k='act')]), ('feuille-regle-rendue', SET('monthly') + [A('editRule', 'm6'), A('ruleRefund')]), ('feuille-regle-supprimer', SET('monthly') + [A('editRule', 'mv'), A('formSet', 'del', k='act')]), ('feuille-porte-monnaie', SET('banks') + [A('addWallet')]), ('feuille-banque', SET('banks') + [A('editBank', 'b1')]), ('feuille-paie', SET('pay') + [('c', '[data-a=editPay]')]),
+  ('feuille-paie-passee', SET('pay') + [A('addPastPay')]), ('reglages-pay-etat', SET('pay') + [A('payStatus', 'etat')]),
+  ('feuille-semaine', [('c', '[data-a=weekOpen]')]), ('feuille-semaine-prec', [('c', '[data-a=weekOpen]'), A('weekNav', '-1')]),
+  ('feuille-recv-nouvelle', [A('newRecv')]), ('feuille-recv-r1', [A('openRecv', 'r1')]), ('feuille-recv-r2', [A('openRecv', 'r2')]), ('feuille-recv-r3', [A('openRecv', 'r3')]),
+  ('feuille-pend-nouvelle', [A('newPend')]), ('feuille-pend-p1', [A('openPend', 'p1')]),
+  ('feuille-voyage-nouveau', [A('newTrip')]), ('feuille-voyage-t1', [A('editTrip', 't1')]), ('feuille-voyage-op', [A('newTripOp', 't1')]), ('feuille-voyage-op-x10', [A('editTripOp', 'x10')]),
+  ('feuille-etsi', [A('wifOpen')]), ('feuille-projet-nouveau', [A('tab', 'savings'), A('projNew')]), ('feuille-projet-0', [A('tab', 'savings'), A('projEdit', '0')]),
+  ('feuille-virement', [A('moveNew')]), ('feuille-virement-v1', [A('moveEdit', 'v1')]),
+  ('feuille-hist-modifier', SET('hist') + [A('histEdit', '3')]), ('feuille-coherence', SET('hist') + [A('chkOpen')]), ('feuille-audit', SET('hist') + [A('audOpen')]),
+  ('feuille-rapprochement', SET('hist') + [A('rcOpen', '3|LCL')]), ('feuille-patrimoine', [A('view', 'patri'), A('patriOpen')]),
+  ('feuille-livret-0', [A('tab', 'savings'), A('openSaving', '0')]), ('feuille-livret-2', [A('tab', 'savings'), A('openSaving', '2')]), ('feuille-livret-3', [A('tab', 'savings'), A('openSaving', '3')]),
+  ('feuille-livret-nouveau', [A('tab', 'savings'), A('newSaving')]), ('feuille-livret-op', [A('tab', 'savings'), A('openSaving', '0'), A('newSop')]),
+  ('feuille-livret-depart', [A('tab', 'savings'), A('openSaving', '0'), A('editStart')]), ('feuille-livret-taux', [A('tab', 'savings'), A('openSaving', '3'), A('newRate')]),
+  ('feuille-livret-modifier', [A('tab', 'savings'), A('openSaving', '1'), A('editSaving')]),
+  ('feuille-ligne-nouvelle', [A('tab', 'invest'), A('newHolding')]), ('feuille-ligne-detail', [A('tab', 'invest'), A('openDetail', '0')]),
+  ('feuille-ligne-modifier', [A('tab', 'invest'), A('editHolding', '0')]), ('feuille-ordre', [A('tab', 'invest'), A('newOrder', '0')]),
+  ('feuille-ordre-o2', [A('tab', 'invest'), A('editOrder', '0', k='o2')]), ('feuille-compte', [A('tab', 'invest'), ('c', '[data-a=openAcct]')]),
+  ('guide-bourse', [A('tab', 'invest'), A('bgOpenNew')]),
+] + [('guide-' + g, [A('guideStart', g)]) for g in ['update', 'hist', 'savings', 'invest', 'patri']] + [
+  ('guide-update-2', [A('guideStart', 'update'), A('guideNext')]),
+]
+# Parcours : l'état S (et le journal d'audit) est figé à la fin, en plus de l'écran.
+# Gestionnaire « change » (data-ch) : un cas par scène, sur un champ créé pour l'occasion (CH : clé, data-v, valeur ou case cochée)
+CH = lambda k, v='', val='', chk=None: ('chs', k, v, val, chk)
+CHANGES = [
+  ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
+  ('compare', SET('hist') + [CH('compare', chk=False)]), ('dort', [A('tab', 'savings'), CH('dort', chk=False)]), ('aside', [CH('aside', chk=False)]), ('prog', [CH('prog', chk=False)]),
+  ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
+  ('live', [CH('live', chk=True)]), ('passbook', [CH('passbook', chk=False)]), ('rulesOn', [CH('rulesOn', chk=False)]), ('surplus', [CH('surplus', chk=False)]),
+  ('inspect', [CH('inspect', chk=False)]), ('aiOn', [CH('aiOn', chk=False)]), ('aiF', [CH('aiF:daily', chk=False)]), ('oled', [CH('oled', chk=True)]),
+  ('featCol', [CH('featCol', chk=False)]), ('colOn', [CH('colOn', chk=False)]), ('patriCpt', [CH('patriCpt', chk=False)]), ('patriBorders', [CH('patriBorders', chk=True)]),
+  ('capsOn', [CH('capsOn', chk=True)]), ('wHide', [CH('wHide', chk=True)]), ('recapSpend', [CH('recapSpend', chk=True)]), ('lock', [CH('lock', chk=True)]),
+  ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
+  ('ruleOn', [CH('ruleOn', 'm0', chk=False)]), ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
+  ('dailyAuto', [CH('dailyAuto', chk=True)]), ('dailyOn', [CH('dailyOn', chk=False)]), ('dailyAmt', [CH('dailyAmt', val='15,50')]), ('saving', [CH('saving', val='20')]),
+  ('remindDay', [CH('remindDay', val='5')]), ('autoBackup', [CH('autoBackup', chk=False)]), ('hidden', [CH('hidden', chk=True)]), ('notifOn', [CH('notifOn', chk=False)]),
+  ('notifTime', [CH('notifTime', val='08:30')]), ('notifTime-vide', [CH('notifTime', val='')]), ('notifLow', [CH('notifLow', val='100')]),
+  ('histNote', [CH('histNote:3', val='Cadeau')]), ('histExc', [CH('histExc:3', val='12')]), ('histErr', [CH('histErr:3', chk=True)]),
+  ('histPct', SET('hist') + [CH('histPct', chk=True)]), ('walletIn', SET('banks') + [A('addWallet'), CH('walletIn', chk=False)]), ('pfPct', [A('tab', 'invest'), CH('pfPct', chk=True)]),
+  ('pfPct-compte', [A('tab', 'invest'), CH('pfPct', chk=True), ('c', '[data-a=openAcct]')]), ('pfPct-fiche', [A('tab', 'invest'), CH('pfPct', chk=True), A('openDetail', '0')]), ('hAct0', [CH('hAct0', val='9')]), ('hAct1', [CH('hAct1', val='7')]), ('inconnu', [CH('zzz', val='1')]),
+  ('acctCash', [A('tab', 'invest'), ('c', '[data-a=openAcct]'), ('ch', '[data-ch^=acctCash]', '123,45')]),
+  ('alert', [A('tab', 'invest'), A('openDetail', '0'), CH('alert', 'above', val='700')]),
+  ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
+  ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
+  ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
+  ('virement-champ', [A('moveNew'), ('chs-in', 'lab', 'Essai')]),
+  ('obDaily', [CH('obDaily', chk=False)]), ('obNotif', [CH('obNotif', chk=False)]),
+  ('bgOpen', [A('tab', 'invest'), A('bgOpenNew'), CH('bgOpen', val='2025-01-01')]), ('bgRetire', [A('tab', 'invest'), A('bgOpenNew'), CH('bgRetire', val='a2040')]),
+  ('bgAbroad', [A('tab', 'invest'), A('bgOpenNew'), CH('bgAbroad', chk=True)]), ('bgAttach', [A('tab', 'invest'), A('bgOpenNew'), CH('bgAttach', chk=True)]),
+  ('rpSub', [A('rpOpen'), CH('rpSub', val='Pour Papa et Maman')]), ('rpRound', [A('rpOpen'), CH('rpRound', chk=True)]), ('rpMono', [A('rpOpen'), CH('rpMono', chk=True)]),
+]
+JOURNEYS = [
+  ('parcours-maj', [A('openUpdate'), ('f', '#u-b1', '1850,40'), ('f', '#u-b2', '348,90'), ('ch', '[data-ch=late]', None), A('saveUpdate')]),
+  ('parcours-maj-a-part', [A('openUpdate'), A('updSep'), ('f', '#sep-amt', '25'), ('f', '.upd-sep-l', 'Cartes'), ('f', '#u-b1', '1825,40'), A('saveUpdate'), A('updOk')]),
+  ('parcours-op-ajout', [A('newExtra'), ('f', '#f-amount', '45'), ('f', '#f-label', 'Pharmacie'), ('f', '#f-date', '2026-12-10'), A('saveOp')]),
+  ('parcours-op-modif', [A('editOp', 'x9'), ('f', '#f-amount', '150'), A('saveOp')]),
+  ('parcours-regle-montant', SET('monthly') + [A('editRule', 'mq'), ('f', '#f-amount', '12,49'), ('c', '.sheet .seg[data-k=effN]:nth-child(2)'), A('saveOp'), A('editRule', 'mq')]),
+  ('parcours-regle-arret', SET('monthly') + [A('editRule', 'mv'), A('formSet', 'stop', k='act'), A('formSet', '1', k='stopN'), A('ruleStopGo')]),
+  ('parcours-abo-remettre', [A('aboGo'), A('aboSet', 'm6:1'), A('aboOpen', 'm9'), A('aboSet', 'm9:0')]),
+  ('parcours-regle-rendue', SET('monthly') + [A('editRule', 'm6'), A('ruleRefund'), ('f', '#rp-i', '2026-12-20'), A('ruleRefundGo'), A('tab', 'home')]),
+  ('parcours-regle-ajout', [A('newRule'), ('f', '#f-amount', '12,99'), ('f', '#f-label', 'Musique'), ('f', '#f-day', '16'), A('saveOp')]),
+  ('parcours-voyage', [A('newTrip'), ('f', '#t-name', 'Rome'), ('f', '#t-start', '2027-01-08'), ('f', '#t-end', '2027-01-11'), ('f', '#t-budget', '350'), A('saveTrip')]),
+  ('parcours-voyage-op', [A('newTripOp', 't1'), ('f', '#f-amount', '80'), ('f', '#f-label', 'Musée'), A('saveTripOp')]),
+  ('parcours-recu', [A('openRecv', 'r1'), A('formSet', '1', k='gotOpen'), ('f', '#r-ga', '45'), ('f', '#r-gd', '2026-12-08'), A('recvGot')]),
+  ('parcours-semaine', [('c', '[data-a=weekOpen]'), ('ch', 'input[name=wkm][value=perso]', None), A('wkStep', '50'), A('weekSave')]),
+  ('parcours-ordre', [A('tab', 'invest'), A('newOrder', '1'), ('f', '#o-qty', '10'), ('f', '#o-price', '25,10'), ('f', '#o-fees', '1'), A('saveOrder')]),
+  ('parcours-pend', [A('newPend'), ('f', '#p-name', 'Courses'), ('f', '#p-a', '62,30'), A('savePend')]),
+  ('parcours-virement', [A('moveNew'), ('f', '#mv-amt', '100'), A('moveSave')]),
+  ('parcours-porte-monnaie', SET('banks') + [A('addWallet'), ('f', '#b-name', 'Agape'), ('f', '#b-bal', '12'), A('saveBank'), ('c', '[data-a=editBank]:has-text("Agape")'),
+                              ('c', '[data-a=moveNew][data-dir=to]'), ('f', '#mv-amt', '30'), A('moveSave'), A('tab', 'home'), A('openUpdate'),
+                              ('c', '.wl-chip'), ('f', '#u-b1', '1890'), ('f', '[id^=u-b17]', '27,50'), A('saveUpdate'), A('updOk')]),
+]
+
+def run(out):
+    os.makedirs(out, exist_ok=True); errs = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR', timezone_id='Europe/Paris', has_touch=True)
+        ctx.add_init_script(MOCK)
+        pg = ctx.new_page(); pg.clock.set_fixed_time(NOW)
+        pg.on('pageerror', lambda e: errs.append(cur[0] + ' : ' + str(e).split('\n')[0]))
+        cur = ['chargement']
+        URL = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
+
+        def load(state=STATE):
+            for essai in range(3):  # l'état doit être en place au chargement ; sinon on recharge
+                pg.goto('about:blank'); pg.goto(URL)
+                pg.evaluate("s => { localStorage.clear(); if (s) localStorage.setItem('solde.v2', s); }", state)
+                pg.goto(URL); pg.wait_for_load_state('load'); pg.wait_for_timeout(250)
+                if (state is None) == (pg.locator('nav.tabs').count() == 0): return
+            raise RuntimeError('état non chargé')
+
+        def step(s):
+            k = s[0]
+            if k == 'a':
+                pg.evaluate("([a, v, k]) => { const x = document.createElement('button'); x.dataset.a = a; x.dataset.v = v; Object.entries(k).forEach(([n, w]) => { x.dataset[n] = w; }); document.body.appendChild(x); x.click(); x.remove(); }", [s[1], s[2], s[3]])
+            elif k == 'c': pg.locator(s[1]).first.click()
+            elif k == 'f': pg.locator(s[1]).first.fill(s[2])
+            elif k == 'ch':
+                el = pg.locator(s[1]).first
+                if s[2] is None: el.evaluate("e => { e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); }")
+                else: el.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }", s[2])
+            elif k == 'fichier': pg.set_input_files(s[1], s[2])
+            elif k == 'etat':  # remplace l'état chargé par une variante (s[1] modifie une copie de l'état fixe), puis recharge
+                st = json.loads(STATE); s[1](st)
+                pg.evaluate("s => localStorage.setItem('solde.v2', s)", json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(250)
+            elif k in ('chs', 'chs-in'):  # champ éphémère : data-ch (ou data-in=form pour un virement), valeur ou case, puis « change »
+                pg.evaluate("""([k, ch, v, val, chk]) => { const x = document.createElement('input'); if (k === 'chs-in') { x.dataset.in = 'form'; x.dataset.v = ch; x.value = v; }
+                  else { x.dataset.ch = ch; if (v) x.dataset.v = v; if (chk === null) x.value = val; else { x.type = 'checkbox'; x.checked = chk; } }
+                  document.body.appendChild(x); x.dispatchEvent(new Event('change', { bubbles: true })); x.remove(); }""", [k] + list(s[1:]) + ([None] * (5 - len(s))))
+            pg.wait_for_timeout(150 if (k == 'a' and s[1] in ('tab', 'openDetail')) or k in ('chs', 'chs-in') else 60)  # actualisation des cours, commentaire IA : finis avant le geste suivant  # l'actualisation des cours (onglet Bourse) doit finir avant le geste suivant
+
+        def html():
+            h = pg.evaluate("() => { const c = document.body.cloneNode(true); c.querySelectorAll('script').forEach(x => x.remove()); return c.innerHTML; }")
+            return re.sub(r'>\s*<', '>\n<', h).strip() + '\n'
+
+        def write(name, text):
+            open(os.path.join(out, name), 'w', encoding='utf-8').write(text)
+
+        def outputs(): return pg.evaluate("window.__out")
+        def state(): return pg.evaluate("[localStorage.getItem('solde.v2'), localStorage.getItem('solde.audit')]")
+
+        # ce qui part vers Android au lancement
+        load(); cur[0] = 'lancement'; pg.wait_for_timeout(200)
+        O = outputs(); last = O['plans'][-1] if O['plans'] else None
+        write('android-plan.json', json.dumps(last, ensure_ascii=False, indent=1) + '\n')
+        write('android-widgets.json', json.dumps(pg.evaluate("JSON.parse(window.soldeSnap())"), ensure_ascii=False, indent=1) + '\n')
+        write('android-alertes.json', json.dumps(O['alerts'][-1:] , ensure_ascii=False, indent=1) + '\n')
+        write('android-appels.json', json.dumps({'plans': len(O['plans']), 'widgets': len(O['widgets']), 'notifs': O['notifs'], 'reply': O.get('reply'), 'quick': O.get('quick'), 'urls': sorted(set(O['urls']))}, ensure_ascii=False, indent=1) + '\n')
+        write('etat-lancement.json', json.dumps(json.loads(state()[0]), ensure_ascii=False, indent=1) + '\n')
+        step(A('hide')); pg.wait_for_timeout(100)
+        write('android-plan-masque.json', json.dumps(outputs()['plans'][-1], ensure_ascii=False, indent=1) + '\n')
+        # export Markdown pour une IA
+        load(); cur[0] = 'export IA'; step(A('exportAi')); pg.wait_for_timeout(400)
+        F = [f for f in outputs()['files'] if f[0].endswith('.md')]
+        write('export-ia.md', F[-1][1] if F else '(aucun export)\n')
+        # écrans, sous-pages et feuilles
+        for name, steps in SCENES:
+            if ONLY and not re.search(ONLY, name): continue
+            load(); cur[0] = name
+            try:
+                for s in steps: step(s)
+                pg.wait_for_timeout(120); write('ecran-' + name + '.html', html())
+            except Exception as e: write('ecran-' + name + '.html', 'ERREUR DU GOLDEN : ' + str(e).split('\n')[0] + '\n')
+        # parcours : écran et état après
+        for name, steps in JOURNEYS:
+            if ONLY and not re.search(ONLY, name): continue
+            load(); cur[0] = name
+            try:
+                for s in steps: step(s)
+                pg.wait_for_timeout(150); st, au = state()
+                write(name + '.html', html()); write(name + '-etat.json', json.dumps(json.loads(st), ensure_ascii=False, indent=1) + '\n')
+                write(name + '-audit.json', json.dumps(json.loads(au or '[]'), ensure_ascii=False, indent=1) + '\n')
+            except Exception as e: write(name + '.html', 'ERREUR DU GOLDEN : ' + str(e).split('\n')[0] + '\n')
+        # gestionnaire « change » : écran et état après chaque cas
+        for name, steps in CHANGES:
+            if ONLY and not re.search(ONLY, 'change-' + name): continue
+            load(); cur[0] = 'change-' + name
+            try:
+                for s in steps: step(s)
+                pg.wait_for_timeout(120); st, au = state()
+                write('change-' + name + '.html', html() + '\n<!-- ÉTAT -->\n' + json.dumps(json.loads(st), ensure_ascii=False, indent=1) + '\n')
+            except Exception as e: write('change-' + name + '.html', 'ERREUR DU GOLDEN : ' + str(e).split('\n')[0] + '\n')
+        # premier lancement : visite d'accueil, puis import d'un fichier
+        load(None); cur[0] = 'premier lancement'; write('ecran-premier-lancement.html', html())
+        step(A('start')); write('ecran-premier-lancement-2.html', html())
+        load(None); step(('fichier', 'input[type=file]', os.path.join(ROOT, 'test', 'fixture.json'))); pg.wait_for_timeout(200); write('ecran-import.html', html())
+        b.close()
+    write('erreurs.txt', '\n'.join(errs) + ('\n' if errs else ''))
+
+ONLY = next((a[7:] for a in sys.argv if a.startswith('--only=')), None)
+if __name__ == '__main__':
+    if ONLY:  # mise au point : quelques scènes, dans un dossier temporaire
+        tmp = tempfile.mkdtemp(); run(tmp); print('GOLDEN (--only) : ' + tmp); sys.exit(0)
+    if '--check' not in sys.argv:
+        if os.path.exists(REF): shutil.rmtree(REF)
+        run(REF); print('GOLDEN : références écrites dans test/golden/ref/ (%d fichiers)' % len(os.listdir(REF))); sys.exit(0)
+    tmp = tempfile.mkdtemp(); run(tmp)
+    a, b = set(os.listdir(REF)), set(os.listdir(tmp)); bad = sorted(a ^ b)
+    for f in sorted(a & b):
+        x, y = open(os.path.join(REF, f), encoding='utf-8').read(), open(os.path.join(tmp, f), encoding='utf-8').read()
+        if x != y:
+            bad.append(f); d = list(difflib.unified_diff(x.splitlines(), y.splitlines(), 'ref/' + f, 'nouveau/' + f, n=1, lineterm=''))
+            print('\n'.join(d[:40]) + ('\n  … (%d lignes de diff)' % len(d) if len(d) > 40 else ''))
+    if bad: print('GOLDEN : %d fichier(s) différent(s) : %s' % (len(bad), ', '.join(bad))); print('  (sortie complète : %s)' % tmp); sys.exit(1)
+    shutil.rmtree(tmp); print('GOLDEN : identique (%d fichiers)' % len(a))

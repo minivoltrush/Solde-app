@@ -1,0 +1,115 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#2236D9" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z">
+</path>
+<path d="M8 7h8v3h-8z">
+</path>
+<path d="M8 14h.01">
+</path>
+<path d="M12 14h.01">
+</path>
+<path d="M16 14h.01">
+</path>
+<path d="M8 17h.01">
+</path>
+<path d="M12 17h.01">
+</path>
+<path d="M16 17h.01">
+</path>
+</svg>
+</span>
+<h1>Calculs et budgets</h1>
+</div>
+<div class="mut">Comment l'app compte votre quotidien et ce qu'elle affiche de la semaine. Le reste à vivre n'en dépend pas, sauf les heures actives qui répartissent le quotidien dans l'historique.</div>
+<section>
+<h2>Ligne de la semaine, à l'accueil</h2>
+<div class="segs">
+<button class="seg on" data-a="wkLineSet" data-v="budget" aria-pressed="true">Budget disponible</button>
+<button class="seg" data-a="wkLineSet" data-v="ecart" aria-pressed="false">Écart au prévu</button>
+</div>
+<div class="sub" style="margin-top:6px">Ce que vous pouvez dépenser maintenant : le montant du jour s'ajoute chaque matin, vos dépenses s'en retirent.</div>
+</section>
+<section>
+<h2>Budget de la semaine</h2>
+<label class="row">
+<span class="grow">Garder le reste pour la semaine suivante<span class="sub">Ce qui reste du budget dimanche soir, ou ce qui manque, passe à la semaine suivante. Sinon, le budget repart de zéro chaque lundi.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="pkCarry">
+</label>
+</section>
+<section>
+<h2>Heures actives</h2>
+<div class="row" style="min-height:52px;gap:8px">
+<span class="grow">De<span class="sub">Le quotidien est réparti sur ces heures ; le budget de la semaine se remplit à la première.</span>
+</span>
+<select class="in" style="max-width:86px" data-ch="hAct0">
+<option value="0">0 h</option>
+<option value="1">1 h</option>
+<option value="2">2 h</option>
+<option value="3">3 h</option>
+<option value="4">4 h</option>
+<option value="5">5 h</option>
+<option value="6">6 h</option>
+<option value="7">7 h</option>
+<option value="8" selected="">8 h</option>
+<option value="9">9 h</option>
+<option value="10">10 h</option>
+<option value="11">11 h</option>
+<option value="12">12 h</option>
+<option value="13">13 h</option>
+<option value="14">14 h</option>
+<option value="15">15 h</option>
+<option value="16">16 h</option>
+<option value="17">17 h</option>
+<option value="18">18 h</option>
+<option value="19">19 h</option>
+<option value="20">20 h</option>
+<option value="21">21 h</option>
+<option value="22">22 h</option>
+<option value="23">23 h</option>
+</select>
+<span class="mut">à</span>
+<select class="in" style="max-width:86px" data-ch="hAct1">
+<option value="0">0 h</option>
+<option value="1">1 h</option>
+<option value="2">2 h</option>
+<option value="3">3 h</option>
+<option value="4">4 h</option>
+<option value="5">5 h</option>
+<option value="6">6 h</option>
+<option value="7">7 h</option>
+<option value="8">8 h</option>
+<option value="9">9 h</option>
+<option value="10">10 h</option>
+<option value="11">11 h</option>
+<option value="12">12 h</option>
+<option value="13">13 h</option>
+<option value="14">14 h</option>
+<option value="15">15 h</option>
+<option value="16">16 h</option>
+<option value="17">17 h</option>
+<option value="18">18 h</option>
+<option value="19">19 h</option>
+<option value="20">20 h</option>
+<option value="21">21 h</option>
+<option value="22" selected="">22 h</option>
+<option value="23">23 h</option>
+</select>
+</div>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

@@ -1,0 +1,95 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#0F7A36" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3">
+</path>
+<path d="M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8">
+</path>
+<path d="M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0">
+</path>
+</svg>
+</span>
+<h1>Paies</h1>
+</div>
+<section>
+<h2>Votre paie</h2>
+<div class="segs">
+<button class="seg on" data-a="payStatus" data-v="" aria-pressed="true">Jour fixe</button>
+<button class="seg" data-a="payStatus" data-v="etat" aria-pressed="false">Agent de l'État</button>
+</div>
+</section>
+<div class="mut">Chaque paie a sa date et son montant. Au-delà, l'app suppose le 27 du mois avec le dernier montant.</div>
+<div>
+<button class="row" data-a="editPay" data-v="20809">
+<span class="grow">22&nbsp;déc. 2026<span class="sub">confirmée</span>
+</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="20845">
+<span class="grow">27&nbsp;janv. 2027<span class="sub">confirmée</span>
+</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="20876">
+<span class="grow">27&nbsp;févr. 2027<span class="sub">supposée, touchez pour confirmer</span>
+</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="20904">
+<span class="grow">27&nbsp;mars 2027<span class="sub">supposée, touchez pour confirmer</span>
+</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+</div>
+<h2 style="margin-top:8px">Paies reçues</h2>
+<div class="mut">Les vraies dates d'arrivée du salaire, pour l'historique. Retenue seule si vous mettez à jour vos soldes le jour où il arrive et la veille, ou si vous la cochez « déjà passée » en avance.</div>
+<div>
+</div>
+<button class="btn" data-a="addPastPay" style="align-self:flex-start">Ajouter une paie reçue</button>
+<label class="lab" for="payday">Jour habituel<input id="payday" class="in" inputmode="numeric" value="27" data-ch="payDay">
+</label>
+<h2 style="margin-top:16px">Mise de côté</h2>
+<div class="mut">Montant à garder à la fin de chaque cycle. Il est retiré du reste à vivre affiché.</div>
+<div class="amount slim">
+<input id="saving" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="50,00" data-ch="saving" aria-label="Mise de côté">
+<span class="num" style="font-size:24px">€</span>
+</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+<div class="scrim enter" data-a="close">
+</div>
+<div class="sheet enter" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:18px">Paie</strong>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<div class="mut">Paie confirmée.</div>
+<div class="amount plus">
+<span class="num" style="font-size:36px">+</span>
+<input id="p-amt" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="1520,00" data-in="form" data-v="amount" data-auto="" aria-label="Montant">
+<span class="num" style="font-size:24px">€</span>
+</div>
+<label class="lab" for="p-date">Date<input id="p-date" class="in" type="date" value="2026-12-22" data-in="form" data-v="date">
+</label>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<button class="btn danger" data-a="delPay">Retirer</button>
+<button class="btn pri" data-a="savePay">Enregistrer</button>
+</div>
+</div>
+</div>

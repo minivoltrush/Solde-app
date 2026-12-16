@@ -1,0 +1,69 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#C2428A" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z">
+</path>
+<path d="M15 4h1a1 1 0 0 1 1 1v3.5">
+</path>
+<path d="M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374">
+</path>
+</svg>
+</span>
+<h1>Collections · BETA</h1>
+</div>
+<div>
+<div class="mut">Valeur de la collection</div>
+<div class="num" style="font-size:52px">1 250,00&nbsp;€</div>
+<div class="mut" style="font-size:13px">mise à jour le 1er&nbsp;déc. · manuel</div>
+</div>
+<button class="btn pri" data-a="openCollect" style="align-self:flex-start">Voir la collection</button>
+<h2 style="margin-top:6px">ZebraDex <span class="beta">BETA</span>
+</h2>
+<div class="mut">La page ZebraDex s'ouvre dans l'app : connectez-vous vous-même (Solde ne voit pas le mot de passe), ouvrez la page de votre collection, puis touchez « Importer ». Solde lit l'aperçu (valeur, cartes, scellés, séries), puis la page « Mes cartes » pour le détail de chaque carte.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn pri" data-a="zbOpen">Connecter ZebraDex</button>
+</div>
+<div class="mut" style="font-size:12px">Lecture de la page à la demande, ou au plus une fois par jour à l'ouverture de Solde. Si ZebraDex change sa page, l'import peut cesser de marcher : la saisie manuelle reste possible.</div>
+<h2 style="margin-top:6px">À la main</h2>
+<div style="display:flex;gap:8px;align-items:center">
+<div class="amount slim">
+<input id="colv" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="colv" aria-label="Valeur de la collection">
+<span class="num" style="font-size:24px">€</span>
+</div>
+<button class="btn" data-a="colManual">Enregistrer</button>
+</div>
+<label class="row">
+<span class="grow">Compter dans le patrimoine</span>
+<input class="sw" type="checkbox" role="switch" data-ch="colOn" checked="">
+</label>
+<div class="mut" style="margin-top:4px">Classer la collection dans</div>
+<div class="segs">
+<button class="seg on" data-a="colCat" data-v="" aria-pressed="true">À part</button>
+<button class="seg" data-a="colCat" data-v="savings" aria-pressed="false">Épargne</button>
+<button class="seg" data-a="colCat" data-v="invest" aria-pressed="false">Bourse</button>
+</div>
+<div class="mut" style="font-size:12px">Épargne ou Bourse : elle s'ajoute au total de l'onglet et se range dans ce bloc du patrimoine.</div>
+<h2 style="margin-top:6px">Historique</h2>
+<div class="row" style="min-height:36px">
+<span class="grow">1er&nbsp;déc. 2026</span>
+<strong>1 250,00&nbsp;€</strong>
+</div>
+<div class="row" style="min-height:36px">
+<span class="grow">1er&nbsp;oct. 2026</span>
+<strong>1 100,00&nbsp;€</strong>
+</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

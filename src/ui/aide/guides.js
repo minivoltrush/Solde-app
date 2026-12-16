@@ -1,0 +1,55 @@
+/* Aide · guides pas à pas des écrans les plus riches (GUIDES). Données et gestes de chaque étape.
+   Dépend de : ui, les écrans guidés. */
+/* ---------- Guides interactifs : visites pas à pas des écrans les plus riches ----------
+   Chaque étape vise un élément de l'écran (sélecteur ou fonction) ; une étape dont l'élément n'existe pas est sautée. */
+const gq = s => typeof s === 'function' ? s() : document.querySelector(s);
+const gH2 = (txt, root) => { const h = [...(root || document).querySelectorAll('h2')].find(x => x.textContent.trim().startsWith(txt)); return h ? (h.closest('section') || h) : null; };
+const GUIDES = {
+  update: { t: 'Mettre à jour ses soldes', d: 'Le geste qui garde tout juste', go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); }, end: () => { if (ui.sheet === 'update') ui.sheet = null; },
+    steps: [
+      { s: 'button[data-a=openUpdate]', t: 'Mettre à jour', x: 'Quand vous consultez vos banques, recopiez ici leurs soldes. Tout le reste se recalcule à partir de ces vrais chiffres.' },
+      { s: () => { const i = document.querySelector('.sheet input[data-in=bal]'); return i ? i.closest('div[style*="padding:8px 0 4px"]') || i : null; }, t: 'Un solde par banque', x: 'Le solde affiché par votre banque, maintenant. L\'écart avec l\'estimation de l\'app s\'affiche à côté.', prep: () => { A.openUpdate(); } },
+      { s: () => { const b = [...document.querySelectorAll('.sheet strong')].find(x => /passées \?/.test(x.textContent)); return b; }, t: 'Opérations passées ?', x: 'Décochez ce qui n\'apparaît pas encore sur votre compte : l\'opération sera comptée quand elle passera, sans faux écart.' },
+      { s: () => [...document.querySelectorAll('.sheet strong')].find(x => /en avance/.test(x.textContent)), t: 'Passées en avance', x: 'Cochez une opération déjà débitée avant sa date, pour ne pas la compter deux fois.' },
+      { s: '.sheet [data-a=saveUpdate]', t: 'Enregistrer', x: 'Chaque mise à jour devient un point de l\'historique des soldes. Deux ou trois par semaine suffisent pour que l\'app apprenne votre vraie dépense.' }] },
+  hist: { t: 'Historique des soldes', d: 'Réel contre attendu, écarts, statistiques', go: () => { ui.tab = 'settings'; ui.sub = 'hist'; ui.view = null; ui.hview = ''; ui.hf = 'all'; ui.hfb = ''; ui.hsel = null; window.scrollTo(0, 0); }, end: () => { ui.hview = ''; },
+    steps: [
+      { s: () => gH2('Réel et attendu'), prep: () => { ui.hview = ''; }, t: 'L\'idée générale', x: 'Chaque mise à jour est un relevé. Entre deux relevés, l\'app compare ce qui s\'est passé à ce qui était attendu. La courbe montre votre solde réel, le trait gris ce qui était attendu. Glissez le doigt pour lire, touchez un point pour l\'ouvrir.' },
+      { s: '.hl button.row', t: 'Le journal', x: 'Une ligne par saisie. Le montant à droite est l\'écart depuis la saisie précédente : gris sous 10 € (dans le prévu), rouge pour un dépassement, vert pour une marge.', prep: () => { ui.hsel = null; } },
+      { s: '.hl-calc-box', t: 'Le calcul', x: 'Variation réelle, moins les opérations passées (loyer, abonnements…), moins le quotidien attendu, réparti sur vos heures actives : la nuit ne coûte rien. Ce qui reste, c\'est l\'écart : un dépassement s\'il est négatif, une marge s\'il est positif.', prep: () => { const c = hChain().filter(x => x.tot != null).pop(); ui.hsel = c ? c.k : null; } },
+      { s: '.hl.open .ed-btn', t: 'Le crayon', x: 'Une note, une dépense exceptionnelle (visible, mais hors calcul de votre quotidien) ou une erreur de saisie : tout se règle ici, rarement.' },
+      { s: () => gH2('Bilan'), t: 'Bilan', x: 'L\'écart moyen par jour de saisie, la part des jours à 10 € près, la précision dans le temps et votre rythme de mises à jour.', prep: () => { ui.hsel = null; ui.hview = ''; } },
+      { s: '[data-a=histView][data-v=stats]', t: 'Statistiques détaillées', x: 'Les statistiques plus fines sont rangées ici : dépense réelle, semaines, mois, régularité, banques, ponctualité.', prep: () => { ui.hview = ''; } },
+      { s: () => gH2('Statistiques'), prep: () => { ui.hview = 'stats'; }, t: 'Statistiques', x: 'Votre vraie dépense par jour sur 30 jours, sa tendance, sa régularité, l\'historique semaine par semaine et le bilan par mois.' },
+      { s: '#h-pace', t: 'À votre rythme réel', x: 'Ce qu\'il vous resterait la veille de la paie en continuant comme ces 30 derniers jours. Un bouton aligne la dépense prévue sur la réalité.' },
+      { s: () => gH2('Régularité'), t: 'Régularité', x: 'Un carré par jour sur 12 semaines : vert dans le prévu (à 10 € près), rouge un dépassement, bleu une marge. Touchez un carré pour ouvrir le jour.' },
+      { s: () => gH2('Ponctualité'), t: 'Ponctualité', x: 'Les prélèvements qui passent souvent plus tard ou plus tôt que prévu, avec une proposition de nouvelle date.' },
+      { s: () => gH2('Méthode'), prep: () => { ui.hview = ''; }, t: 'La méthode', x: 'La formule en une phrase, et vos heures actives : réglez-les si vos journées commencent ou finissent autrement.' }] },
+  savings: { t: 'Épargne', d: 'Livrets, intérêts, rendement réel', go: () => { ui.tab = 'savings'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); }, end: () => { if (ui.sheet === 'sdetail') ui.sheet = null; },
+    steps: [
+      { s: '.bleed.blue', t: 'Votre épargne', x: 'Le total de vos livrets, les intérêts de l\'année et ce qui est déjà acquis. L\'épargne n\'entre jamais dans le reste à vivre.' },
+      { s: () => gH2('Tous les livrets'), t: 'L\'année en courbe', x: 'Le solde cumulé de vos livrets et, dessous, les intérêts qui s\'accumulent quinzaine par quinzaine. Glissez le doigt pour lire une date.' },
+      { s: () => gH2('Rendement réel'), t: 'Rendement réel', x: 'Vos taux face à l\'inflation (chiffre officiel mis à jour chaque semaine) : ce que votre épargne gagne vraiment en pouvoir d\'achat.' },
+      { s: () => gH2('Mouvements') || document.querySelector('main [data-a=moveNew]'), t: 'Virements', x: 'Vos virements entre comptes courants, livrets et comptes de Bourse : immédiats ou programmés, jamais comptés comme une dépense. L\'app prévient si un livret est plein ou si un retrait pose problème.' },
+      { s: 'button.row[data-a=openSaving]', t: 'Un livret', x: 'Chaque ligne : solde, taux, plafond et intérêts de l\'année. Touchez-la pour le détail.' },
+      { s: () => gH2('Taux', document.querySelector('.sheet')), t: 'Le détail', x: 'Les changements de taux, les opérations et le calcul des intérêts par quinzaine, tel que la banque le fait.', prep: () => { if ((S.savings || []).length) A.openSaving(0); } }] },
+  invest: { t: 'Bourse', d: 'Comptes, lignes, ordres, analyses', go: () => { ui.tab = 'invest'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); },
+    steps: [
+      { s: '.bleed.blue', t: 'Votre portefeuille', x: 'La valeur de tous vos comptes, la plus-value depuis l\'achat et la variation du jour. Cours différés d\'environ 15 minutes.' },
+      { s: () => gH2('Évolution'), t: 'Évolution', x: 'La valeur dans le temps, d\'après vos ordres datés, face à ce que vous avez versé. Choisissez la période et filtrez par compte.' },
+      { s: 'button[data-a=openAcct]', t: 'Un compte', x: 'Chaque enveloppe (PEA, compte-titres, PER…) avec sa banque, ses règles (horloge des 5 ans, versements, espèces) et sa plus-value. Touchez-la pour sa fiche.' },
+      { s: 'button.row[data-a=openDetail]', t: 'Une ligne', x: 'Un titre : quantité, cours, plus-value et variation du jour. Touchez-le pour ses ordres, sa courbe et ses alertes.' },
+      { s: '.wz-entry[data-a=bgOpenNew]', t: 'Ouvrir un compte', x: 'Le guide pas à pas : choisir le courtier, puis tout renseigner d\'un coup.' },
+      { s: '.ai-card', t: 'Claude', x: 'Si l\'IA est active : l\'évolution de vos lignes expliquée, ou un avis sur votre répartition.' },
+      { s: () => gH2('Répartition'), t: 'Répartition', x: 'Le poids de chaque ligne dans le portefeuille.' },
+      { s: () => gH2('Ordres'), t: 'Ordres', x: 'Chaque achat ou vente avec ses frais : c\'est la base du prix de revient, de la plus-value et des versements par compte.' },
+      { s: '[data-a=openStats]', t: 'En chiffres', x: 'La page d\'analyse : performance réelle (TRI), frais annuels, exposition, fiscalité et projection.' }] },
+  patri: { t: 'Patrimoine', d: 'Tout ce que vous possédez', go: () => { ui.tab = 'home'; ui.view = 'patri'; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); },
+    steps: [
+      { s: 'main .num', t: 'Votre patrimoine', x: 'Comptes, livrets, Bourse et collection additionnés, avec la variation sur la période et sur 30 jours.' },
+      { s: 'main .scrub', t: 'La courbe', x: 'Chaque couleur est un type de placement. Glissez le doigt pour lire la composition à une date ; touchez une couleur, ou une ligne de la répartition, pour l\'isoler.' },
+      { s: () => gH2('Répartition'), t: 'Répartition', x: 'Le détail par compte, livret et enveloppe, avec les plus-values latentes.' },
+      { s: () => gH2('Disponibilité'), t: 'Disponibilité', x: 'Ce qui est mobilisable tout de suite contre ce qui est investi, et les plus-values comprises dans le total.' },
+      { s: '[data-a=patriOpen]', t: 'Vos couleurs', x: 'Couleurs, repères et inclusion des comptes courants : la présentation se règle ici.' }] }
+};
+(window.visualViewport || window).addEventListener('resize', () => { if (ui.guide) guideShow(); });

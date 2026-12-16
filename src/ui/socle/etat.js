@@ -1,0 +1,49 @@
+/* Socle · état de l'app : S (données), ui (état d'interface), chargement, sauvegarde (save), validation (commit), journal d'audit des soldes.
+   Dépend de : E (calc/engine.js), makeHistory (calc/history.js). Fragment de l'IIFE assemblée par build.py.
+   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour l'historique du montant par jour, la semaine figée, les fins de cycle, les comptes, les paliers, les projets, puis Android.
+   S s'écrit par keep() : dans le WebView (localStorage) et, Miroir vers le PC actif, au serveur du téléphone (BR.mirrorPut, reglages/miroir.js). */
+const E = window.Engine, KEY = 'solde.v2', BR = window.AndroidBridge || null;
+const PV = window.Previsionnel; /* calc/previsionnel.js : à recevoir, à débiter */
+/* Fonction optionnelle activée d'office (Réglages › Fonctions optionnelles) : coupée seulement par S.settings[k] === false.
+   Clés : cascade (« D'où vient ce chiffre ? »), abos (analyse des abonnements), frise (prévisionnel), bilan (bilan d'un cycle), compare (comparer les cycles), dort (l'argent qui dort). */
+const featOn = k => !S || !S.settings || S.settings[k] !== false;
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let S = null, prev = null, storageOk = true, shownSheet = null;
+/* historique des soldes : src/history.js */
+const HX = makeHistory(E, () => S, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
+const { hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pocket, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep } = HX;
+/* Journal des modifications de soldes bancaires : gardé à part (survit à « Annuler », hors sauvegarde) */
+let auditBal = null, auditSrc = '';
+const AUD_KEY = 'solde.audit', ACT_LAB = { undo: 'Annulation', saveUpdate: 'Mise à jour des soldes', moveSave: 'Virement', moveDel: 'Virement supprimé', confirmImport: 'Import', histMove: 'Virement (historique)', saveBank: 'Banque modifiée', delBank: 'Banque supprimée' };
+function audLoad() { try { return JSON.parse(localStorage.getItem(AUD_KEY) || '[]'); } catch (e) { return []; } }
+function audSnap() { const o = {}; (S && S.banks || []).forEach(b => { o[b.id] = b.balance; }); return o; }
+function audTrack() {
+  if (!S) return; const cur = audSnap(), src = auditSrc || ACT_LAB[ui.lastAct] || 'Modification'; auditSrc = '';
+  if (auditBal) { const ch = (S.banks || []).filter(b => auditBal[b.id] !== undefined && auditBal[b.id] !== b.balance).map(b => ({ n: b.name, a: auditBal[b.id], z: b.balance })); if (ch.length) try { localStorage.setItem(AUD_KEY, JSON.stringify(audLoad().concat([{ t: Date.now(), s: src, c: ch }]).slice(-300))); } catch (e) {} }
+  auditBal = cur;
+}
+const ui = { sub: '', coach: null, detail: null, tab: 'home', sheet: null, form: {}, range: 'cycle', hover: null, flash: '', error: '', resetArm: false,
+  ob: { step: 0, notif: true, banks: [{ name: 'Banque principale', balance: '' }], pay: '', payDay: '27', salary: '', daily: true, dailyAmount: '13,00' },
+  search: { q: '', results: [], busy: false, error: '' }, invBusy: false, invError: '' };
+
+/* Miroir vers le PC (reglages/miroir.js) : actif, chaque écriture part aussi au serveur du téléphone */
+let mirLive = false;
+function load() { try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); } } catch (e) { storageOk = false; } }
+function keep() { const t = JSON.stringify(S); if (mirLive) try { BR.mirrorPut(t); } catch (e) {} localStorage.setItem(KEY, t); }
+function dailyHistTrack() { if (!S || !S.daily) return; const H = S.dailyHist || (S.dailyHist = []), a = S.daily.on ? S.daily.amount : 0, t = T(), last = H[H.length - 1]; if (last && last.a === a) return; if (last && last.i === t) last.a = a; else H.push({ i: t, a }); }
+function save() {
+  HX.clear();
+  try { audTrack(); } catch (e) {}
+  try { dailyHistTrack(); weekAutoFreeze(); } catch (e) {}
+  noteCycle(); try { syncAccounts(S); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {}
+  try { keep(); storageOk = true; } catch (e) { storageOk = false; }
+  syncNotif();
+}
+function noteCycle() {
+  if (!S) return; S.cycles = S.cycles || {};
+  const s = E.summary(S, T()); if (S.cycles[s.pay.i] === undefined) S.cycles[s.pay.i] = s.eve.v;
+}
+function commit(next, msg) { prev = S; S = next; auditSrc = auditSrc || msg || ''; save(); ui.flash = msg || ''; ui.sheet = null; render(); }

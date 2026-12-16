@@ -1,0 +1,109 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#0F7A36" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3">
+</path>
+<path d="M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8">
+</path>
+<path d="M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0">
+</path>
+</svg>
+</span>
+<h1>Paies</h1>
+</div>
+<section>
+<h2>Votre paie</h2>
+<div class="segs">
+<button class="seg" data-a="payStatus" data-v="" aria-pressed="false">Jour fixe</button>
+<button class="seg on" data-a="payStatus" data-v="etat" aria-pressed="true">Agent de l'État</button>
+</div>
+</section>
+<div class="mut">La paie des agents de l'État suit un calendrier publié chaque année : le 3<sup>e</sup> jour ouvré avant la fin du mois, et le 22 décembre (ou le jour ouvré d'avant). Solde l'applique de lui-même, mois après mois : il ne reste que les montants à vérifier.</div>
+<div class="sub" style="font-size:12.5px">Fonction publique territoriale ou hospitalière : la date dépend de votre employeur, gardez « Jour fixe ».</div>
+<h2 style="margin-top:4px">Les 12 prochaines paies</h2>
+<div class="sub" style="font-size:12.5px;margin-top:-14px">Dates prévisionnelles du calendrier de l'État. Touchez une paie pour en changer le montant : prime, rappel, indemnité.</div>
+<div>
+<button class="row" data-a="editPay" data-v="20809">
+<span class="grow">Mardi 22&nbsp;déc. 2026<span class="sub">montant confirmé</span>
+</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="20845">
+<span class="grow">Mercredi 27&nbsp;janv. 2027<span class="sub">montant confirmé</span>
+</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="20873">
+<span class="grow">Mercredi 24&nbsp;févr. 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="20903">
+<span class="grow">Vendredi 26&nbsp;mars 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="20936">
+<span class="grow">Mercredi 28&nbsp;avr. 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="20965">
+<span class="grow">Jeudi 27&nbsp;mai 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="20997">
+<span class="grow">Lundi 28&nbsp;juin 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="21027">
+<span class="grow">Mercredi 28&nbsp;juil. 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="21057">
+<span class="grow">Vendredi 27&nbsp;août 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="21089">
+<span class="grow">Mardi 28&nbsp;sept. 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="21118">
+<span class="grow">Mercredi 27&nbsp;oct. 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editPay" data-v="21148">
+<span class="grow">Vendredi 26&nbsp;nov. 2027</span>
+<span class="up">1 520,00&nbsp;€</span>
+</button>
+</div>
+<h2 style="margin-top:8px">Paies reçues</h2>
+<div class="mut">Les vraies dates d'arrivée du salaire, pour l'historique. Retenue seule si vous mettez à jour vos soldes le jour où il arrive et la veille, ou si vous la cochez « déjà passée » en avance.</div>
+<div>
+</div>
+<button class="btn" data-a="addPastPay" style="align-self:flex-start">Ajouter une paie reçue</button>
+<h2 style="margin-top:16px">Mise de côté</h2>
+<div class="mut">Montant à garder à la fin de chaque cycle. Il est retiré du reste à vivre affiché.</div>
+<div class="amount slim">
+<input id="saving" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="50,00" data-ch="saving" aria-label="Mise de côté">
+<span class="num" style="font-size:24px">€</span>
+</div>
+</main>
+<div class="flash glass" role="status">
+<span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">Paie : calendrier des agents de l'État</span>
+<button class="btn pri" data-a="undo">Annuler</button>
+<button class="btn" data-a="noflash" aria-label="Fermer">×</button>
+</div>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

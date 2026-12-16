@@ -1,0 +1,93 @@
+name: APK
+# Compile l'APK à chaque push sur main (release « latest ») ou prerelease (release de test).
+# Sécurité :
+# - la clé de signature n'est jamais dans le dépôt : secrets SOLDE_KEYSTORE (fichier .p12 en base64) et SOLDE_KS_PASS ;
+#   sans eux (copie du dépôt), l'APK sort non signé et rien n'est publié ;
+# - l'empreinte du certificat de l'APK est comparée à SIGNER (MainActivity.java), celle que l'app affiche :
+#   une autre clé arrête la publication ;
+# - actions épinglées par commit (une étiquette peut être déplacée, un commit non) ; jeton en lecture seule
+#   sauf pour publier ; aucun déclenchement par une pull request venue d'ailleurs.
+on:
+  push:
+    branches: [main, prerelease]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@da187c8e6ffbd3802e00f2477aa5a822b25f2dda # v4.4.4
+        with: { gradle-version: '8.10.2' }
+      - name: Copier l'app web dans le projet Android
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp web/* android/app/src/main/assets/
+      - name: Poser la clé de signature
+        env:
+          KS_B64: ${{ secrets.SOLDE_KEYSTORE }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::warning::Pas de clé de signature (secrets SOLDE_KEYSTORE et SOLDE_KS_PASS) : APK non signé, rien n'est publié."
+            exit 0
+          fi
+          umask 077
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/solde.p12"
+          echo "SOLDE_KS=$RUNNER_TEMP/solde.p12" >> "$GITHUB_ENV"
+      - name: Compiler
+        working-directory: android
+        env:
+          SOLDE_KS_PASS: ${{ secrets.SOLDE_KS_PASS }}
+        run: gradle assembleRelease --no-daemon
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/solde.p12"
+      - name: Vérifier la signature
+        if: env.SOLDE_KS != ''
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK" | tee certs.txt
+          GOT=$(grep -m1 'certificate SHA-256 digest' certs.txt | awk '{print $NF}' | tr a-f A-F | sed 's/../&:/g; s/:$//')
+          WANT=$(grep -o 'SIGNER = "[^"]*"' android/app/src/main/java/io/github/minivoltrush/solde/MainActivity.java | cut -d'"' -f2)
+          if [ -z "$GOT" ] || [ "$GOT" != "$WANT" ]; then echo "::error::Empreinte du certificat inattendue : $GOT (attendue : $WANT)"; exit 1; fi
+          echo "CERT=$GOT" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: solde-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 7
+      - name: Publier en release
+        if: env.SOLDE_KS != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Solde.apk
+          if [ "$REF" = main ]; then TAG=latest; PRE=; else TAG="test-${REF//\//-}"; PRE=--prerelease; fi
+          python3 - <<'PY'
+          import ast, re, os, hashlib
+          src = open('src/ui/reglages/journal-des-versions.js', encoding='utf-8').read()
+          line = re.search(r"const LOG = \[\n\s*(\[.*\]\]),\n", src).group(1)
+          v, d, items = ast.literal_eval(line)
+          apk = hashlib.sha256(open('Solde.apk', 'rb').read()).hexdigest()
+          notes = 'Nouveautés de la ' + v + ' (' + d + ') :\n\n' + '\n'.join('- ' + x for x in items) + '\n'
+          notes += ('\n---\n\nAuthenticité : Solde.apk, SHA-256 `' + apk + '`.\n\nSigné par la clé de l\'auteur ; empreinte SHA-256 du certificat :\n`'
+                    + os.environ['CERT'] + '`\n\nLa même empreinte s\'affiche dans l\'app (Réglages › Journal des versions) et dans le README. '
+                    'Une autre empreinte : la copie ne vient pas de ce dépôt, ne l\'installez pas.\n')
+          open('notes.md', 'w', encoding='utf-8').write(notes)
+          PY
+          cat notes.md
+          gh release delete "$TAG" --repo "$REPO" --yes --cleanup-tag || true
+          gh release create "$TAG" Solde.apk --repo "$REPO" $PRE --target "$SHA" --title "Solde $(grep -o "versionName '[^']*'" android/app/build.gradle | cut -d"'" -f2)${PRE:+ (test $REF)}" --notes-file notes.md

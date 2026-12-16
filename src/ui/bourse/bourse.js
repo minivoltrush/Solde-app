@@ -1,0 +1,100 @@
+/* Bourse · écran principal : portefeuille par compte, courbe du portefeuille reconstituée jour par jour.
+   Dépend de : cours (bourse/cours.js), lignes et comptes, E.position (calc/engine.js). */
+function sparkline(series, up) {
+  if (!series || series.length < 2) return '';
+  const mn = Math.min(...series), mx = Math.max(...series), w = 72, h = 26;
+  const d = series.map((v, k) => (k ? 'L' : 'M') + (k / (series.length - 1) * w).toFixed(1) + ' ' + (h - 2 - (v - mn) / ((mx - mn) || 1) * (h - 4)).toFixed(1)).join('');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="${up ? '#0F7A36' : '#C8261B'}" stroke-width="1.6"/></svg>`;
+}
+function invest() {
+  if (ui.view === 'stats') return statsView();
+  const H = S.invest.holdings, C = S.invest.cache;
+  const CI = colOn() && S.collect && S.collect.on !== false && S.collect.cat === 'invest' && S.collect.v ? S.collect : null;
+  /* la collection classée en Bourse : valeur retenue (colVal, comme le patrimoine) ; sa plus-value seulement si son prix d'achat est connu */
+  const CG = CI ? colGain(CI) : null, CV = CI ? colVal(CI) / 100 : 0;
+  let value = CV, cost = 0, dayCh = 0, other = 0, oldest = null;
+  const rows = H.map((h, k) => {
+    if (h.avId) return null;
+    const q = C[h.sym];
+    if (!q) return { h, k, q: null };
+    if (!oldest || q.t < oldest) oldest = q.t;
+    const v = q.price * h.qty, g = h.pru ? (q.price - h.pru) * h.qty : null, dc = (q.price - q.prev) * h.qty;
+    const L = lineEur(h, q), fk = fx(q.cur), ve = L ? L.ve : null;
+    if (L) { value += ve; if (L.ce != null) cost += L.ce; dayCh += dc * fk; } else other++;
+    return { h, k, q, v, ve, ce: L ? L.ce : null, ge: L ? L.ge : null, g, dc, pct: q.prev ? (q.price / q.prev - 1) * 100 : 0, gp: L ? L.gp : null };
+  }).filter(Boolean);
+  const cashT = cashAll(); value += cashT; if (cost) cost += cashT + (CG ? CG.cost / 100 : 0);
+  const gain = value - cost - (cost && CI && !CG ? CV : 0);
+  const live = rows.filter(r => E.position(r.h, T()).qty > 0), sold = rows.filter(r => !(E.position(r.h, T()).qty > 0));
+  const ago = oldest ? Math.max(0, Math.round((Date.now() - oldest) / 60000)) : null;
+  const lineRow = r => `<button class="row" data-a="openDetail" data-v="${r.k}"><span class="grow">${esc(shortName(r.h))}<span class="sub">${envTag(envOf(r.h))}${isUnlisted(r.h) ? 'non coté' : esc(r.h.sym)} · ${num(r.h.qty, r.h.qty % 1 ? 3 : 0)} × ${r.q ? num(r.q.price) + ' ' + esc(r.q.cur) : '–'}</span></span>${r.q ? sparkline(r.q.series, r.q.price >= r.q.series[0]) : ''}<span style="text-align:right;min-width:92px">${r.q ? `<strong>${S.settings.hidden ? '••••' : num(r.v) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur)}</strong>${r.q.cur !== 'EUR' && r.ve != null ? `<span class="sub">≈ ${money(Math.round(r.ve * 100))}</span>` : ''}<span class="sub ${tone(r.pct)}">${r.pct >= 0 ? '+' : '−'}${num(Math.abs(r.pct))} % jour</span>${r.ge != null ? `<span class="sub ${tone(r.ge)}">${r.ge >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : num(Math.abs(r.ge))} € · ${num(Math.abs(r.gp), 1)} %</span>` : ''}` : '<span class="sub">pas de cours</span>'}</span></button>`;
+  return `<main class="page"><h1>Investissement</h1>
+<div class="bleed blue" style="padding:18px"><div class="mut">Valeur du portefeuille</div><div class="num" style="font-size:64px;margin:4px 0 8px">${money(Math.round(value * 100))}</div>
+${cost ? `<span class="badge ${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(gain * 100)))} · ${num(gain / (cost - cashT) * 100, 1)} %</span> ` : ''}${H.length && value ? `<span class="badge ${dayCh >= 0 ? 'up' : 'down'}">Jour ${dayCh >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dayCh * 100)))}</span>` : ''}
+<div class="mut" style="margin-top:12px;font-size:12px">${ui.invBusy ? 'Mise à jour des cours…' : ago === null ? 'Cours non chargés.' : 'Cours d\'il y a ' + (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h') + ', différés.'}${other ? ' Taux de change indisponible pour certaines lignes : non comptées.' : rows.some(r => r.q && r.q.cur !== 'EUR') ? ' Lignes hors euro converties au taux du jour.' : ''}</div></div>
+${ui.invError ? `<div class="warn">${esc(ui.invError)}</div>` : ''}
+${featOn('prog') ? progCard('inv') : (() => { const v = E.ops(S, S.anchor, T() + 62).filter(e => e.dest === 'bourse'); return v.length ? `<section><h2>Versements prévus</h2>${v.map(e => `<div class="row" style="min-height:36px"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}</span><span class="pos">${money(-e.amount)}</span></div>`).join('')}<div class="mut" style="font-size:12px">Depuis vos opérations dirigées vers la Bourse. Indicatif.</div></section>` : ''; })()}
+<section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Évolution</h2><div class="segs" style="border:0">${[['1mo', '1M'], ['6mo', '6M'], ['ytd', 'YTD'], ['1y', '1A'], ['5y', '5A']].map(([k, l]) => `<button class="seg${(ui.pfRange || '6mo') === k ? ' on' : ''}" data-a="pfRange" data-v="${k}" style="padding:0 8px">${l}</button>`).join('')}</div></div>${pfChart()}<div class="mut" style="font-size:12px">${S.invest.holdings.some(h => h.orders && h.orders.length) ? 'Quantités détenues à chaque date, d\'après vos ordres.' : 'Avec vos quantités actuelles : ajoutez vos ordres datés pour une courbe exacte.'}</div></section>
+<section style="gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Lignes</h2><button class="btn" data-a="refresh">Actualiser</button></div><button data-a="bgOpenNew" class="wz-entry" style="margin:8px 0"><span class="wz-ico" aria-hidden="true">+</span><span class="grow" style="text-align:left">Ajouter un compte avec le guide<span class="sub">PEA, compte-titres, PER, assurance vie</span></span><span class="mut" aria-hidden="true">›</span></button>
+<div>${live.length ? (() => { const acc = r => envOf(r.h) + '|' + (r.h.bank || ''), keys = [...new Set(live.map(acc))], sorted = live.slice().sort((a, b) => ENVS.indexOf(envOf(a.h)) - ENVS.indexOf(envOf(b.h)) || String(a.h.bank || '').localeCompare(b.h.bank || '')); const metaOn = true; return sorted.map((r, n, arr) => { if ((keys.length < 2 && !metaOn) || (n && acc(arr[n - 1]) === acc(r))) return lineRow(r); const e = envOf(r.h), cs = cashOfEnv(e, r.h.bank), grp = arr.filter(x => acc(x) === acc(r)), v = grp.reduce((t, x) => t + (x.ve || 0), 0) + cs, c0 = grp.reduce((t, x) => t + (x.ce || 0), 0), c = c0 ? c0 + cs : 0, g = c ? v - c : null; return `<button ${r.h.acc ? `data-a="openAcct" data-v="${esc(r.h.acc)}"` : 'disabled'} style="display:flex;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid ${ENVCOL[e] || '#9A9CA3'};font:inherit;color:inherit;align-items:center;gap:10px;margin-top:${n ? 16 : 4}px;padding:6px 0">${bankBadge(r.h.bank, 26)}<span class="grow"><strong>${esc(envName(e))}</strong>${r.h.bank ? `<span class="mut"> · ${esc(r.h.bank)}</span>` : ''}${envSub(e, r.h.bank) ? `<span class="sub">${esc(envSub(e, r.h.bank))}${cs ? ' · <span class="cash">' + money(Math.round(cs * 100)) + ' d\'espèces</span>' : ''}</span>` : cs ? `<span class="sub"><span class="cash">${money(Math.round(cs * 100))} d'espèces</span></span>` : BG[e] ? '<span class="sub">compléter le compte ›</span>' : ''}</span><span style="text-align:right"><strong>${money(Math.round(v * 100))}</strong>${c ? `<span class="sub ${tone(v - c)}">${v - c >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round((v - c) * 100)))} · ${num((v - c) / (c - cs) * 100, 1)} %</span>` : ''}</span></button>` + lineRow(r); }).join(''); })() : '<div class="mut">Ajoutez un ETF ou une action avec +. Cherchez par nom, symbole ou ISIN.</div>'}${(S.invest.accounts || []).filter(a => a.env !== 'Assurance vie' && !live.some(r => r.h.acc === a.id)).map(a => { const e = a.env, b = a.bank || ''; return `<button data-a="openAcct" data-v="${esc(a.id)}" style="display:flex;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid ${ENVCOL[e] || '#9A9CA3'};font:inherit;color:inherit;align-items:center;gap:10px;margin-top:16px;padding:6px 0">${bankBadge(b, 26)}<span class="grow"><strong>${esc(envName(e))}</strong>${b ? `<span class="mut"> · ${esc(b)}</span>` : ''}${envSub(e, b) ? `<span class="sub">${esc(envSub(e, b))}</span>` : ''}</span></button><button class="row" data-a="envAdd" data-v="${esc(e)}" data-k="${esc(b)}" style="min-height:44px"><span class="grow mut">Aucune ligne pour l'instant</span><span class="link">Ajouter</span></button>`; }).join('')}${CI ? colHead(CI, true) : ''}${sold.length ? `<button class="link" data-a="toggleSold" style="margin-top:14px;align-self:flex-start">${ui.showSold ? 'Masquer' : 'Voir'} les titres soldés (${sold.length})</button>${ui.showSold ? sold.map(r => { const p = E.position(r.h, T()), re = p.realE != null ? p.realE : p.real; return `<button class="row" data-a="openDetail" data-v="${r.k}" style="opacity:.75"><span class="grow">${esc(r.h.name || r.h.sym)}<span class="sub">${envTag(envOf(r.h))}${isUnlisted(r.h) ? 'non coté' : esc(r.h.sym)} · soldé le ${dm((r.h.orders || []).reduce((m, o) => Math.max(m, o.i), 0))}</span></span><span style="text-align:right"><span class="sub">réalisé</span><strong class="${tone(re)}">${re >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(re * 100)))}</strong></span></button>`; }).join('') : ''}` : ''}</div></section>
+${aiBourseCard()}
+${(() => { const PAL = ['#2236D9', '#0F7A36', '#E0A100', '#C8261B', '#7B3FB8', '#0E8A9A', '#575A63']; const vs = rows.filter(r => r.ve != null && r.ve > 0).sort((a, b) => b.ve - a.ve); if (vs.length < 2 || !value) return ''; return `<section><h2>Répartition</h2><div style="display:flex;height:14px;border-radius:7px;overflow:hidden">${vs.map((r, n) => `<span style="width:${(r.ve / value * 100).toFixed(2)}%;background:${PAL[n % 7]}"></span>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px">${vs.map((r, n) => `<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${PAL[n % 7]};margin-right:5px"></span>${esc(shortName(r.h))} ${num(r.ve / value * 100, 0)} %</span>`).join('')}</div></section>`; })()}
+${(() => { const all = []; H.forEach((h, k) => { if (!h.avId) (h.orders || []).forEach(o => all.push({ o, h, k })); }); all.sort((a, b) => b.o.i - a.o.i); const shown = ui.allOrders ? all : all.slice(0, 4); return H.length ? `<section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Ordres</h2><button class="btn pri" data-a="newOrder" data-v="">Passer un ordre</button></div>${all.length ? orderRows(shown) + (all.length > 4 ? `<button class="link" data-a="allOrders" style="align-self:flex-start;margin-top:6px">${ui.allOrders ? 'Réduire' : 'Voir les ' + all.length + ' ordres'}</button>` : '') : '<div class="mut">Ajoutez vos achats et ventes datés : la courbe et les plus-values deviennent exactes. Prix inconnu ? Laissez-le vide, l\'app prend le cours de clôture du jour.</div>'}</section>` : ''; })()}
+${investStats()}
+<div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information. Le portefeuille n'entre pas dans le reste à vivre.</div></main>`;
+}
+function pfChart() {
+  const rg = ui.pfRange || '6mo', d = (ui.pfs || {})[rg]; if (!d) { setTimeout(() => loadPf(rg), 0); return '<div class="mut" style="height:150px">Chargement…</div>'; }
+  if (d.busy) return '<div class="mut" style="height:150px">Chargement…</div>';
+  const warn = d.failed && d.failed.length ? `<div class="warn" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Courbe incomplète : ${esc(d.failed.join(', '))} n'a pas chargé.</span><button class="btn" data-a="pfRetry">Réessayer</button></div>` : '';
+  if (!d.pts || d.pts.length < 2) return `<div class="mut" style="height:40px">${BR ? 'Pas assez de données.' : 'La courbe se charge dans l\'app Android.'}</div>`;
+  const envs = [...new Set(d.pts.flatMap(p => Object.keys(p[3] || {})))].filter(e => e && d.pts.some(p => (p[3] || {})[e] > 0)), fe = envs.includes(ui.pfEnv) ? ui.pfEnv : '';
+  const dated = S.invest.holdings.some(h => h.orders && h.orders.length);
+  let P = d.pts.map(p => ({ t: E.toDay(p[0]), v: fe ? (p[3] || {})[fe] || 0 : p[1], b: dated ? (fe ? ((p[4] || {})[fe] || 0) : p[2]) : null }));
+  const k0 = P.findIndex(p => p.v > 0); if (k0 > 0) P = P.slice(k0); if (P.length < 2) return warn + '<div class="mut">Pas encore de valeur sur cette période.</div>';
+  const last = P[P.length - 1], base = dated ? last.b : P[0].v, ch = base ? (last.v / base - 1) * 100 : 0, chP = P[0].v ? (last.v / P[0].v - 1) * 100 : 0, up = last.v >= (dated ? last.b : P[0].v);
+  const chips = envs.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[''].concat(envs).map(e => `<button class="btn" data-a="pfEnv" data-v="${esc(e)}" style="min-height:30px;font-size:12px;padding:0 10px;${fe === e ? `background:${e ? ENVCOL[e] : '#101114'};border-color:${e ? ENVCOL[e] : '#101114'};color:#fff` : ''}">${e ? esc(envName(e)) : 'Tout'}</button>`).join('')}</div>` : '';
+  const pct = !!S.settings.pfPct;
+  return warn + chips + `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">${unitPill('pfPct', pct, 'Courbes de la Bourse en pourcentage')}${dated ? `<span><strong class="${tone(ch)}">${last.v - last.b >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round((last.v - last.b) * 100)))} · ${ch >= 0 ? '+' : '−'}${num(Math.abs(ch))} %</strong><span class="mut" style="font-size:12px"> vs versé</span></span>` : `<span><strong class="${tone(chP)}">${chP >= 0 ? '+' : '−'}${num(Math.abs(chP))} %</strong><span class="mut" style="font-size:12px"> sur la période</span></span>`}</div>` + scrubChart('pf', P, { H: 150, up: pct ? undefined : up, label: pct ? 'Gain en pourcentage' : 'Évolution du portefeuille', rel: pct }) + `<div class="mut" style="font-size:12px;margin-top:4px">${pct ? (dated ? 'Courbe : la plus-value en % de ce que vous avez versé à chaque date ; ligne 0 % : le versé. Un versement ne la fait plus sauter.' : 'Courbe : la variation en % depuis le début de la période.') : dated ? 'Trait plein : la valeur · pointillés : le versé.' : ''}</div>`;
+}
+async function loadPf(range) {
+  ui.pfs = ui.pfs || {}; if (ui.pfs[range]) return;
+  ui.pfs[range] = { range, busy: true }; const iv = range === '1mo' || range === '3mo' || range === '6mo' || range === 'ytd' ? '1d' : range === '5y' ? '1wk' : '1wk';
+  const series = [], failed = [];
+  for (const h of S.invest.holdings) {
+    if (isUnlisted(h) || h.avId) continue;
+    let ok = false;
+    for (let tr = 0; tr < 2 && !ok; tr++) {
+      try {
+        const j = JSON.parse(await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(h.sym) + '?range=' + range + '&interval=' + iv));
+        const r = j.chart.result[0], fk = fx(r.meta.currency || 'EUR'); if (fk == null) { failed.push(h.sym + ' (change)'); ok = true; break; }
+        const c = r.indicators.quote[0].close, map = {}; (r.timestamp || []).forEach((t, n) => { if (c[n] != null) map[new Date(t * 1000).toISOString().slice(0, 10)] = c[n]; });
+        const ks = Object.keys(map).sort(); if (ks.length) series.push({ h, fk, env: envOf(h), map, first: map[ks[0]] }); ok = true;
+      } catch (e) { if (tr) failed.push(h.sym); }
+    }
+  }
+  const days = [...new Set(series.flatMap(x => Object.keys(x.map)))].sort(), last = series.map(x => x.first), out = [];
+  const man = S.invest.holdings.filter(h => isUnlisted(h) && !h.avId && fx(h.unlisted.cur || 'EUR') != null), inc = series.map(x => x.h).concat(man);
+  const fkOf = h => { const q = S.invest.cache[h.sym]; return q ? fx(q.cur) : 1; };
+  days.forEach(day => {
+    const di = E.toDay(day), e = {}; let v = 0;
+    series.forEach((x, k) => { if (x.map[day] != null) last[k] = x.map[day]; const val = last[k] * E.position(x.h, di).qty * x.fk; v += val; e[x.env] = (e[x.env] || 0) + val; });
+    man.forEach(h => { const val = E.position(h, di).qty * h.unlisted.price * fx(h.unlisted.cur || 'EUR'), en = envOf(h); v += val; e[en] = (e[en] || 0) + val; });
+    const ie = {}, av = {}, ai = {}; inc.forEach(h => { const en = envOf(h), iv = E.position(h, di, fkOf(h)).investedE; ie[en] = (ie[en] || 0) + iv; if (h.acc) ai[h.acc] = (ai[h.acc] || 0) + iv; });
+    series.forEach((x, k) => { if (x.h.acc) av[x.h.acc] = (av[x.h.acc] || 0) + last[k] * E.position(x.h, di).qty * x.fk; }); man.forEach(h => { if (h.acc) av[h.acc] = (av[h.acc] || 0) + E.position(h, di).qty * h.unlisted.price * fx(h.unlisted.cur || 'EUR'); });
+    out.push([day, v, inc.reduce((t, h) => t + E.position(h, di, fkOf(h)).investedE, 0), e, ie, av, ai]);
+  });
+  ui.pfs[range] = { range, busy: false, pts: out, failed }; if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport') render();
+}
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  toggleSold: () => { ui.showSold = !ui.showSold; },
+  pfRange: v => { ui.pfRange = v; },
+  pfEnv: v => { ui.pfEnv = v; },
+  pfRetry: () => { ui.pfs = {}; },
+  refresh: () => { refresh(true); return true; }
+});
+/* changements de cet écran (data-ch) */
+Object.assign(CHG, {
+  pfPct: el => { S.settings.pfPct = el.checked; save(); return render(); }
+});

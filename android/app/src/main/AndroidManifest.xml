@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <application android:label="Solde" android:icon="@mipmap/ic_launcher" android:allowBackup="true" android:theme="@style/Solde">
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <activity android:name=".ZebraActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"/>
+    <receiver android:name=".NotifReceiver" android:exported="false"/>
+    <receiver android:name=".ReplyReceiver" android:exported="false"/>
+    <activity android:name=".QuickEntry" android:exported="false" android:theme="@style/QuickEntry" android:excludeFromRecents="true" android:taskAffinity="" android:launchMode="singleTask" android:noHistory="true" android:windowSoftInputMode="stateAlwaysVisible|adjustResize"/>
+    <service android:name=".QuickTile" android:exported="true" android:label="Solde" android:icon="@drawable/ic_notif" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+    </service>
+    <receiver android:name=".WidgetSmall" android:exported="false" android:label="Solde · par jour">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_info"/>
+    </receiver>
+    <receiver android:name=".Widget" android:exported="false" android:label="Solde · prochaines opérations">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+    </receiver>
+    <receiver android:name=".WRav" android:exported="false" android:label="Solde · reste à vivre">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_rav"/>
+    </receiver>
+    <receiver android:name=".WLine" android:exported="false" android:label="Solde · un titre">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_line"/>
+    </receiver>
+    <receiver android:name=".WAcct" android:exported="false" android:label="Solde · un compte">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_acct"/>
+    </receiver>
+    <receiver android:name=".WPatri" android:exported="false" android:label="Solde · patrimoine">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_patri"/>
+    </receiver>
+    <receiver android:name=".WQuick" android:exported="false" android:label="Solde · mettre à jour">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_quick"/>
+    </receiver>
+    <activity android:name=".WidgetConfig" android:exported="true" android:theme="@style/Solde">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
+    </activity>
+    <receiver android:name=".BootReceiver" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+    </receiver>
+  </application>
+</manifest>

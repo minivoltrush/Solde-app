@@ -1,0 +1,756 @@
+{
+ "app": "solde",
+ "v": 2,
+ "anchor": 20792,
+ "banks": [
+  {
+   "id": "b1",
+   "name": "LCL",
+   "balance": 192000
+  },
+  {
+   "id": "b2",
+   "name": "BoursoBank",
+   "balance": 35000
+  }
+ ],
+ "monthly": [
+  {
+   "id": "m0",
+   "day": 1,
+   "amount": -14600,
+   "label": "Électricité",
+   "on": true
+  },
+  {
+   "id": "m1",
+   "day": 3,
+   "amount": -2140,
+   "label": "Mutuelle",
+   "on": true
+  },
+  {
+   "id": "m2",
+   "day": 4,
+   "amount": -960,
+   "label": "Assurance habitation",
+   "on": true
+  },
+  {
+   "id": "m3",
+   "day": 4,
+   "amount": 48000,
+   "label": "Remboursement Léa",
+   "on": true
+  },
+  {
+   "id": "m4",
+   "day": 5,
+   "amount": 48000,
+   "label": "Remboursement Hugo",
+   "on": true
+  },
+  {
+   "id": "m5",
+   "day": 5,
+   "amount": 19000,
+   "label": "Aide au logement",
+   "on": true
+  },
+  {
+   "id": "m6",
+   "day": 5,
+   "amount": -135000,
+   "label": "Loyer",
+   "on": true
+  },
+  {
+   "id": "m7",
+   "day": 11,
+   "amount": -199,
+   "label": "Stockage en ligne",
+   "on": true
+  },
+  {
+   "id": "m8",
+   "day": 16,
+   "amount": -1099,
+   "label": "Musique en ligne",
+   "on": true
+  },
+  {
+   "id": "m9",
+   "day": 19,
+   "amount": -2499,
+   "label": "Box internet",
+   "on": true
+  },
+  {
+   "id": "m10",
+   "day": 19,
+   "amount": -190,
+   "label": "Assurance moyens de paiement",
+   "on": false
+  },
+  {
+   "id": "m11",
+   "day": 23,
+   "amount": -4830,
+   "label": "Assurance auto",
+   "on": true
+  },
+  {
+   "id": "m12",
+   "day": 30,
+   "amount": -1299,
+   "label": "Forfait mobile",
+   "on": true
+  },
+  {
+   "id": "mq",
+   "day": 15,
+   "amount": -9000,
+   "label": "Assurance auto",
+   "on": true,
+   "every": 3,
+   "mk": 24323,
+   "from": 20454
+  },
+  {
+   "id": "mv",
+   "day": 10,
+   "amount": -5000,
+   "label": "Épargne LEP",
+   "on": true,
+   "dest": "l2",
+   "destFrom": 20454,
+   "from": 20454
+  }
+ ],
+ "extras": [
+  {
+   "id": "x0",
+   "i": 20788,
+   "amount": -11000,
+   "label": "Entretien chaudière"
+  },
+  {
+   "id": "x9",
+   "i": 20799,
+   "amount": -12000,
+   "label": "Cadeau",
+   "dest": ""
+  },
+  {
+   "id": "x10",
+   "i": 20805,
+   "amount": -15000,
+   "label": "Hôtel",
+   "trip": "t1",
+   "dest": ""
+  }
+ ],
+ "over": {
+  "m4@24323": {
+   "i": 20793,
+   "late": 20792
+  }
+ },
+ "history": [
+  {
+   "i": 20782,
+   "v": 33060
+  },
+  {
+   "i": 20783,
+   "v": 178675
+  },
+  {
+   "i": 20786,
+   "v": 199000
+  },
+  {
+   "i": 20788,
+   "v": 177100
+  },
+  {
+   "i": 20790,
+   "v": 172800
+  },
+  {
+   "i": 20792,
+   "v": 227000
+  }
+ ],
+ "pay": {
+  "day": 27,
+  "salary": 152000,
+  "list": [
+   {
+    "i": 20809,
+    "amount": 152000
+   },
+   {
+    "i": 20845,
+    "amount": 152000
+   }
+  ]
+ },
+ "daily": {
+  "on": true,
+  "amount": 1400,
+  "auto": false,
+  "ai": false
+ },
+ "notif": {
+  "on": true,
+  "hour": 20,
+  "minute": 0,
+  "weekly": false,
+  "low": 30000,
+  "staleDays": 7,
+  "wkDay": 6,
+  "kinds": {
+   "rav": true,
+   "pk": true,
+   "soon": true,
+   "low": true,
+   "cycle": true,
+   "stale": true,
+   "recap": true,
+   "wk": true,
+   "recv": true,
+   "prog": true
+  }
+ },
+ "invest": {
+  "remindDay": 10,
+  "fx": {
+   "USD": {
+    "r": 0.92,
+    "t": 1796734800000,
+    "src": "BCE"
+   }
+  },
+  "holdings": [
+   {
+    "sym": "CW8.PA",
+    "name": "Amundi MSCI World UCITS ETF",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "above": 650,
+    "below": 0,
+    "qty": 3,
+    "pru": 0,
+    "ter": 0.38,
+    "orders": [
+     {
+      "id": "o1",
+      "i": 20122,
+      "side": "buy",
+      "qty": 2,
+      "price": 480,
+      "fees": 1.5
+     },
+     {
+      "id": "o2",
+      "i": 20585,
+      "side": "buy",
+      "qty": 2,
+      "price": 540,
+      "fees": 1.9
+     },
+     {
+      "id": "o3",
+      "i": 20727,
+      "side": "sell",
+      "qty": 1,
+      "price": 600,
+      "fees": 1.2
+     }
+    ]
+   },
+   {
+    "sym": "PAEEM.PA",
+    "name": "Amundi PEA Emergent ESG Transition",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "qty": 40,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o4",
+      "i": 20494,
+      "side": "buy",
+      "qty": 40,
+      "price": 24.1,
+      "fees": 2
+     }
+    ]
+   },
+   {
+    "sym": "AAPL",
+    "name": "Apple Inc.",
+    "env": "CTO",
+    "bank": "BoursoBank",
+    "qty": 5,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o5",
+      "i": 20563,
+      "side": "buy",
+      "qty": 5,
+      "price": 190,
+      "fees": 1,
+      "fx": 0.93
+     }
+    ]
+   }
+  ],
+  "cache": {},
+  "accounts": []
+ },
+ "savings": [
+  {
+   "id": "l1",
+   "type": "livretA",
+   "name": "Livret A",
+   "bank": "LCL",
+   "start": {
+    "i": 20089,
+    "v": 800000
+   },
+   "ops": [
+    {
+     "id": "s1",
+     "i": 20249,
+     "amount": 50000,
+     "label": "Versement"
+    },
+    {
+     "id": "s2",
+     "i": 20514,
+     "amount": -20000,
+     "label": "Retrait"
+    },
+    {
+     "id": "s3",
+     "i": 20697,
+     "bal": 845000,
+     "label": "Relevé"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "type": "lep",
+   "name": "LEP",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20454,
+    "v": 500000
+   },
+   "ops": [
+    {
+     "id": "s4",
+     "i": 20547,
+     "amount": 30000,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "type": "pel",
+   "name": "",
+   "bank": "LCL",
+   "open": 19797,
+   "start": {
+    "i": 19797,
+    "v": 100000
+   },
+   "ops": [
+    {
+     "id": "s5",
+     "i": 20162,
+     "amount": 54000
+    },
+    {
+     "id": "s6",
+     "i": 20527,
+     "amount": 30000
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "type": "livret",
+   "name": "Livret boosté",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20605,
+    "v": 300000
+   },
+   "ops": [],
+   "rates": [
+    {
+     "i": 20605,
+     "r": 3.5
+    },
+    {
+     "i": 20727,
+     "r": 2
+    }
+   ]
+  }
+ ],
+ "saving": 5000,
+ "cycles": {},
+ "settings": {
+  "hidden": false,
+  "tour": 1,
+  "guide": false,
+  "hAct": [
+   8,
+   22
+  ],
+  "inspect": true,
+  "rulesOn": true,
+  "passbook": true,
+  "surplus": true,
+  "featCol": true,
+  "live": false,
+  "workdays": false
+ },
+ "dailyHist": [
+  {
+   "i": 20777,
+   "a": 1300
+  },
+  {
+   "i": 20786,
+   "a": 1400
+  }
+ ],
+ "log": [
+  {
+   "i": 20786,
+   "at": 1795982400000,
+   "est": 175875,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 177690,
+     "after": 163000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 985,
+     "after": 36000
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 199000
+  },
+  {
+   "i": 20788,
+   "at": 1796151600000,
+   "est": 196301,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 163000,
+     "after": 141500
+    },
+    {
+     "name": "BoursoBank",
+     "before": 36000,
+     "after": 35600
+    }
+   ],
+   "done": [
+    "Forfait mobile",
+    "Entretien chaudière",
+    "Électricité"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -25600,
+   "pass": [
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    },
+    {
+     "l": "Entretien chaudière",
+     "a": -11000,
+     "k": "exceptionnel"
+    },
+    {
+     "l": "Électricité",
+     "a": -14600,
+     "k": "mensuel"
+    }
+   ],
+   "after": 177100
+  },
+  {
+   "i": 20790,
+   "at": 1796284800000,
+   "est": 175700,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 141500,
+     "after": 139000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35600,
+     "same": 1
+    }
+   ],
+   "done": [
+    "Mutuelle"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -2140,
+   "pass": [
+    {
+     "l": "Mutuelle",
+     "a": -2140,
+     "k": "mensuel"
+    }
+   ],
+   "after": 174600,
+   "note": "Courses de la semaine"
+  },
+  {
+   "i": 20790,
+   "at": 1796328000000,
+   "est": 174600,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 139000,
+     "after": 137200
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35600,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 172800
+  },
+  {
+   "i": 20792,
+   "at": 1796493600000,
+   "est": 218440,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 137200,
+     "after": 192000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35000
+    }
+   ],
+   "done": [
+    "Remboursement Léa",
+    "Assurance habitation",
+    "Aide au logement",
+    "Loyer"
+   ],
+   "late": [
+    "Remboursement Hugo 480.00"
+   ],
+   "early": [],
+   "adj": -116000,
+   "pass": [
+    {
+     "l": "Remboursement Léa",
+     "a": 48000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Assurance habitation",
+     "a": -960,
+     "k": "mensuel"
+    },
+    {
+     "l": "Aide au logement",
+     "a": 19000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Loyer",
+     "a": -135000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 227000,
+   "exc": 4000
+  }
+ ],
+ "weekDly": {
+  "20787": {
+   "m": "auto",
+   "a": 1650,
+   "at": 20787
+  },
+  "20794": {
+   "m": "perso",
+   "a": 1500,
+   "at": 20794
+  }
+ },
+ "trips": [
+  {
+   "id": "t1",
+   "name": "Lisbonne",
+   "start": 20805,
+   "end": 20808,
+   "budget": 40000
+  }
+ ],
+ "recv": [
+  {
+   "id": "r1",
+   "name": "Remboursement mutuelle",
+   "mode": "about",
+   "a": 4500,
+   "due": "month",
+   "dueI": 20787,
+   "bank": "b1",
+   "got": null
+  },
+  {
+   "id": "r2",
+   "name": "Prime",
+   "mode": "range",
+   "a": 0,
+   "lo": 30000,
+   "hi": 50000,
+   "due": "year",
+   "dueI": 20818,
+   "bank": "",
+   "got": null
+  },
+  {
+   "id": "r3",
+   "name": "Caution",
+   "mode": "sure",
+   "a": 60000,
+   "due": "none",
+   "dueI": null,
+   "bank": "b1",
+   "got": {
+    "t": 1796468400000,
+    "a": 60000,
+    "i": 20792
+   }
+  }
+ ],
+ "pend": [
+  {
+   "id": "p1",
+   "name": "Restaurant",
+   "a": 3800,
+   "i": 20793,
+   "bank": "b1",
+   "done": null
+  },
+  {
+   "id": "p2",
+   "name": "Billet de train",
+   "a": 6400,
+   "i": 20788,
+   "bank": "b2",
+   "done": {
+    "i": 20790
+   }
+  }
+ ],
+ "rules": [
+  {
+   "kind": "maxw",
+   "v": 50
+  },
+  {
+   "kind": "free",
+   "text": "Jamais d'achat sous le coup de l'émotion"
+  }
+ ],
+ "moves": [
+  {
+   "id": "v1",
+   "from": "cc:b1",
+   "to": "s:l1",
+   "amount": 20000,
+   "i": 20789,
+   "lab": "Virement vers Livret A",
+   "t": 1796202000000
+  },
+  {
+   "id": "v2",
+   "from": "cc:b2",
+   "to": "s:l2",
+   "amount": 10000,
+   "i": 20807,
+   "lab": "Virement vers LEP",
+   "prog": true
+  }
+ ],
+ "projects": [
+  {
+   "name": "Voiture",
+   "goal": 1200000,
+   "accts": [
+    "l1",
+    "l2"
+   ],
+   "date": 21183
+  }
+ ],
+ "collect": {
+  "v": 125000,
+  "t": 1796115600000,
+  "hist": [
+   {
+    "i": 20727,
+    "v": 110000
+   },
+   {
+    "i": 20788,
+    "v": 125000
+   }
+  ],
+  "ctx": "",
+  "on": true,
+  "src": "manuel",
+  "cat": ""
+ }
+}

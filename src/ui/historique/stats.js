@@ -1,0 +1,40 @@
+/* Historique · statistiques : par semaine, dépense réelle par jour, rythme réel, bilan par mois.
+   Dépend de : hChain, weekStat, hActSplit (calc/history.js), E.summary. */
+/* Historique : 8 dernières semaines */
+function weeksBlock(CH) {
+  const t = T(), mon = weekMon(t), W = []; for (let k = 7; k >= 0; k--) { const x = weekStat(mon - 7 * k, CH); if (x.n) W.push(x); }
+  if (W.length < 2) return ''; const done = W.filter(x => x.a < mon), inM = done.filter(x => x.ord > 1000).length, inD = done.filter(x => x.ord < -1000).length, cum = done.slice(-4).reduce((s2, x) => s2 + x.ord, 0);
+  const best = done.slice().sort((x, y) => y.ord - x.ord)[0], worst = done.slice().sort((x, y) => x.ord - y.ord)[0];
+  const I = CH.filter(c => c.tot != null && !c.l.rec), nP = I.filter(c => Math.abs(c.ord) <= 1000).length, nD = I.filter(c => c.ord < -1000).length, nM = I.length - nP - nD, pc = v => I.length ? Math.round(v / I.length * 100) : 0;
+  const card2 = (l, v, sub, cl) => `<div class="hs"><div class="mut" style="font-size:12px">${l}</div><div class="hs-v ${cl || ''}" style="font-size:22px">${v}</div><div class="sub">${sub}</div></div>`;
+  return `<div style="margin-top:14px"><div class="mut" style="font-size:12.5px;margin-bottom:6px">Par semaine</div>
+${done.length ? `<div class="hs-grid">${card2('Semaines en marge', inM + ' / ' + done.length, inD ? inD + ' en dépassement' : 'aucune en dépassement', inM >= inD ? 'up' : 'down')}${card2('Écart des 4 dernières', signed(cum), ecartWord(cum) + ' au total', Math.abs(cum) <= 1000 ? '' : tone(cum))}${best && best.ord > 1000 ? card2('Meilleure semaine', signed(best.ord), 'du ' + dm(best.a), 'up') : ''}${worst && worst.ord < -1000 ? card2('Semaine la plus chargée', signed(worst.ord), 'du ' + dm(worst.a), 'down') : ''}</div>` : ''}
+${I.length >= 3 ? `<div style="margin-top:10px"><div class="mut" style="font-size:12px;margin-bottom:4px">Vos saisies</div><div class="ep-bar" role="img" aria-label="${pc(nP)} % dans le prévu, ${pc(nD)} % en dépassement, ${pc(nM)} % en marge" style="display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px"><span style="flex:${nP || 0};background:rgba(15,122,54,.7)"></span><span style="flex:${nD || 0};background:rgba(200,38,27,.8)"></span><span style="flex:${nM || 0};background:rgba(34,54,217,.8)"></span></div><div class="sub" style="margin-top:4px">${pc(nP)} % dans le prévu · ${pc(nD)} % en dépassement · ${pc(nM)} % en marge</div></div>` : ''}
+<div class="hm-row hm-h" style="margin-top:8px"><span>Semaine</span><span>Dépensé</span><span>Écart</span><span>Prévu</span></div>${W.slice().reverse().map(x => `<div class="hm-row" role="button" tabindex="0" data-a="weekOpen" data-v="${x.a}" style="cursor:pointer"><span>du ${dm(x.a)}${x.a === mon ? '<small>en cours</small>' : weekSet(x.a) ? '<small>' + money(weekSet(x.a).a) + '/jour</small>' : ''}</span><span>${money(x.spent)}</span><span class="${Math.abs(x.ord) <= 1000 ? '' : tone(x.ord)}">${signed(x.ord)}<small>${ecartWord(x.ord)}</small></span><span>${money(x.prev)}</span></div>`).join('')}
+<div class="sub" style="margin-top:4px">Dépensé : votre quotidien réel, hors opérations prévues et dépenses exceptionnelles. Prévu : le quotidien attendu sur la partie de la semaine couverte par vos saisies.</div></div>`;
+}
+/* Statistiques avancées : dépense réelle par jour, sa tendance semaine par semaine, bilan par mois, projection à la paie */
+function hStatsAdv(V) {
+  const t = T(), len = hActLen(), I = V.filter(c => c.tot != null && c.H > 0); if (I.length < 2) return '';
+  const rate = hRate;
+  const dly = S.daily.on ? S.daily.amount : 0, r30 = rate(I, t - 29, t), r30p = rate(I, t - 59, t - 30);
+  /* rentrées probables des 30 derniers jours : écartées de la dépense réelle (hRise), on le dit */
+  const nRise = I.filter(c => c.l.i >= t - 29 && hRise(c)).length;
+  /* semaine par semaine (12 dernières) */
+  const mon = t - (t + 3) % 7, W = []; for (let w = 11; w >= 0; w--) { const a = mon - 7 * w, x = rate(I, a, a + 6); if (x) W.push({ t: a, v: x.v / 100, b: dly / 100 }); }
+  const vals = W.map(w => w.v), mean = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0, sd = vals.length > 1 ? Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / (vals.length - 1)) : null, cv = sd != null && mean ? sd / mean : null;
+  /* par mois */
+  const M = {}; I.forEach(c => { const p = E.parts(c.l.i), k = p.y * 12 + p.m, m = M[k] = M[k] || { y: p.y, m: p.m, ord: 0, exc: 0, n: 0 }; m.ord += c.ord; m.exc += c.exc || 0; if (!c.l.rec) m.n++; else m.nr = (m.nr || 0) + 1; });
+  const months = Object.keys(M).map(Number).sort((a, b) => b - a).slice(0, 6).map(k => { const m = M[k], a = E.monthDay(m.y, m.m, 1), b = E.monthDay(m.m === 11 ? m.y + 1 : m.y, (m.m + 1) % 12, 1) - 1; return Object.assign({ r: rate(I, a, b) }, m); });
+  /* projection à la paie au rythme réel */
+  const s = E.summary(S, t), proj = r30 && dly && s.days > 0 ? Math.round(s.rav - (r30.v - dly) * s.days) : null;
+  const card = (l, v, sub, cls) => `<div class="hs"><div class="mut" style="font-size:12px">${l}</div><div class="num ${cls || ''}" style="font-size:26px;margin-top:2px">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+  const tr = r30 && r30p ? r30.v - r30p.v : null;
+  return `<section><h2>Statistiques</h2>
+<div class="hs-grid">${card('Dépense réelle par jour', r30 ? fmt(Math.round(r30.v / 10) * 10) : '–', (r30 ? '30 derniers jours · prévu ' + fmt(dly) : 'pas assez de saisies sur 30 jours') + (nRise ? ' · ' + nRise + ' rentrée' + (nRise > 1 ? 's' : '') + ' non prévue' + (nRise > 1 ? 's' : '') + ' écartée' + (nRise > 1 ? 's' : '') : ''), r30 && dly ? (r30.v > dly + 100 ? 'down' : r30.v < dly - 100 ? 'up' : '') : '')}${card('Tendance', tr == null ? '–' : (tr > 0 ? '+' : '−') + fmt(Math.abs(Math.round(tr / 10) * 10)), tr == null ? 'il faut 2 mois de saisies' : 'par jour, contre les 30 jours d\'avant', tr == null ? '' : tr > 100 ? 'down' : tr < -100 ? 'up' : '')}${card('Régularité', cv == null ? '–' : cv < .2 ? 'Stable' : cv < .45 ? 'Variable' : 'Très variable', cv == null ? 'il faut 2 semaines' : 'd\'une semaine à l\'autre (écart type ' + fmt(Math.round(sd * 100)) + ')')}${card('Exceptionnels', fmt(I.filter(c => c.l.i >= t - 29).reduce((a, c) => a + (c.exc || 0), 0)), 'sur 30 jours, hors calcul')}</div>
+${(() => { const P = realPace(); if (!P) return ''; const ok = Math.abs(P.d) < 500; return `<div class="hs pace-card" id="h-pace" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"><div class="mut" style="font-size:12px">À votre rythme réel</div><div style="font-size:15px;line-height:1.4">En dépensant ${fmt(P.v)} par jour comme ces 30 derniers jours, il vous resterait <strong class="${ok ? '' : tone(P.d)}">${money(P.proj)}</strong> la veille de la paie du ${dm(P.pay)}${ok ? ' : vous êtes dans le rythme prévu.' : `, ${P.d < 0 ? 'soit ' + money(-P.d) + ' de moins' : 'soit ' + money(P.d) + ' de plus'} que les ${money(P.rav)} prévus.`}</div>${P.sug !== P.dly ? `<button class="btn" data-a="useDailyEst" data-v="${P.sug}" style="align-self:flex-start">Prévoir ${fmt(P.sug)} par jour</button>` : ''}</div>`; })()}
+${W.length > 1 ? `<div style="margin-top:14px"><div class="mut" style="font-size:12.5px">Dépense réelle par jour, semaine par semaine</div>${scrubChart('hweek', W, { H: 120, label: 'Dépense réelle par jour, par semaine', bl: 'prévu', up: false })}</div>` : ''}
+${months.length ? `<div style="margin-top:14px"><div class="mut" style="font-size:12.5px;margin-bottom:2px">Par mois</div><div class="hm-row hm-h"><span>Mois</span><span>Réel / jour</span><span>Écarts</span><span>Saisies</span></div>${months.map(m => `<div class="hm-row"><span>${MOIS_L ? MOIS_L[m.m] : MOIS[m.m]} ${String(m.y).slice(2)}</span><span>${m.r ? fmt(Math.round(m.r.v / 10) * 10) : '–'}</span><span class="${Math.abs(m.ord) <= 1000 ? '' : tone(m.ord)}">${signed(m.ord)}${m.exc ? `<small> +${fmt(m.exc)} exc.</small>` : ''}</span><span>${m.n || (m.nr ? 'relevés' : 0)}</span></div>`).join('')}</div>` : ''}
+${weeksBlock(hChain())}
+</section>`;
+}

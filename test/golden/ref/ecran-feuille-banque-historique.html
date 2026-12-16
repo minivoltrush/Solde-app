@@ -1,0 +1,172 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#2236D9" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M3 21l18 0">
+</path>
+<path d="M3 10l18 0">
+</path>
+<path d="M5 6l7 -3l7 3">
+</path>
+<path d="M4 10l0 11">
+</path>
+<path d="M20 10l0 11">
+</path>
+<path d="M8 14l0 3">
+</path>
+<path d="M12 14l0 3">
+</path>
+<path d="M16 14l0 3">
+</path>
+</svg>
+</span>
+<h1>Comptes</h1>
+</div>
+<button class="row" data-a="editBank" data-v="b1" style="gap:12px">
+<span class="grow">LCL</span>
+<span class="up">1 920,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editBank" data-v="b2" style="gap:12px">
+<span class="grow">BoursoBank</span>
+<span class="up">350,00&nbsp;€</span>
+</button>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" data-a="addBank">Ajouter une banque</button>
+<button class="btn" data-a="addWallet">Ajouter une carte prépayée</button>
+</div>
+<div class="mut" style="font-size:12px">26 banques proposées à la saisie ; tapez un autre nom pour en ajouter une.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+<div class="scrim enter" data-a="close">
+</div>
+<div class="sheet enter" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<button class="link" data-a="hbBack" style="align-self:flex-start;font-size:13px">‹ Fiche du compte</button>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px">
+<h2 style="margin:0;font-size:20px">LCL</h2>
+</div>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<div>
+<div class="num" style="font-size:40px;line-height:1.05">1 920,00&nbsp;€</div>
+<div class="mut" style="font-size:13px">saisi le 5&nbsp;déc. à 19 h 00</div>
+</div>
+<div class="segs">
+<button class="seg" data-a="hbRange" data-v="1m" aria-pressed="false">1 mois</button>
+<button class="seg on" data-a="hbRange" data-v="3m" aria-pressed="true">3 mois</button>
+<button class="seg" data-a="hbRange" data-v="1y" aria-pressed="false">1 an</button>
+<button class="seg" data-a="hbRange" data-v="all" aria-pressed="false">Tout</button>
+</div>
+<div class="scrub" data-sc="hbank" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:6px">
+<svg viewBox="0 0 340 150" preserveAspectRatio="none" style="width:100%;height:150px;display:block;overflow:visible" role="img" aria-label="Solde de LCL jour par jour">
+<line x1="0" x2="340" y1="137.1" y2="137.1" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="87.4" y2="87.4" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="37.8" y2="37.8" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<path d="M0.0 80.0L37.8 80.0L75.6 133.3L113.3 133.3L151.1 144.0L188.9 144.0L226.7 8.0L264.4 8.0L302.2 8.0L340.0 8.0V150H0Z" fill="#0F7A36" fill-opacity=".09">
+</path>
+<path d="M0.0 80.0L37.8 80.0L75.6 133.3L113.3 133.3L151.1 144.0L188.9 144.0L226.7 8.0L264.4 8.0L302.2 8.0L340.0 8.0" fill="none" stroke="#0F7A36" stroke-width="2" vector-effect="non-scaling-stroke">
+</path>
+</svg>
+<span aria-hidden="true" style="position:absolute;right:0;top:122px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">1 400 €</span>
+<span aria-hidden="true" style="position:absolute;right:0;top:72px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">1 600 €</span>
+<span aria-hidden="true" style="position:absolute;right:0;top:23px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">1 800 €</span>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #0F7A36;display:none;pointer-events:none;transform:translate(-50%,-50%)">
+</i>
+<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
+</div>
+</div>
+<div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px">
+<span>29&nbsp;nov.</span>
+<span>3&nbsp;déc.</span>
+<span>8&nbsp;déc.</span>
+</div>
+<div class="hs-grid">
+<div class="hs">
+<div class="mut" style="font-size:12px">Variation</div>
+<div class="num up" style="font-size:22px;margin-top:2px">+290,00&nbsp;€</div>
+<div class="sub">sur la période</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Mises à jour</div>
+<div class="num " style="font-size:22px;margin-top:2px">5</div>
+<div class="sub">une tous les 2,3 j</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Plus haut</div>
+<div class="num " style="font-size:22px;margin-top:2px">1 920,00&nbsp;€</div>
+<div class="sub">le 5&nbsp;déc.</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Plus bas</div>
+<div class="num " style="font-size:22px;margin-top:2px">1 372,00&nbsp;€</div>
+<div class="sub">le 3&nbsp;déc.</div>
+</div>
+</div>
+<div class="hb-t">Mises à jour · 5</div>
+<button class="row hb-r" data-a="hbPick" data-v="4" style="min-height:54px;gap:12px">
+<span class="hl-date">
+<strong>5</strong>
+<span>déc.</span>
+</span>
+<span class="grow">1 920,00&nbsp;€<span class="sub">19 h 00 · avant 1 372,00&nbsp;€</span>
+</span>
+<span class="badge up">+548,00&nbsp;€</span>
+</button>
+<button class="row hb-r" data-a="hbPick" data-v="3" style="min-height:54px;gap:12px">
+<span class="hl-date">
+<strong>3</strong>
+<span>déc.</span>
+</span>
+<span class="grow">1 372,00&nbsp;€<span class="sub">21 h 00 · avant 1 390,00&nbsp;€</span>
+</span>
+<span class="badge down">−18,00&nbsp;€</span>
+</button>
+<button class="row hb-r" data-a="hbPick" data-v="2" style="min-height:54px;gap:12px">
+<span class="hl-date">
+<strong>3</strong>
+<span>déc.</span>
+</span>
+<span class="grow">1 390,00&nbsp;€<span class="sub">9 h 00 · avant 1 415,00&nbsp;€ · Courses de la semaine</span>
+</span>
+<span class="badge down">−25,00&nbsp;€</span>
+</button>
+<button class="row hb-r" data-a="hbPick" data-v="1" style="min-height:54px;gap:12px">
+<span class="hl-date">
+<strong>1</strong>
+<span>déc.</span>
+</span>
+<span class="grow">1 415,00&nbsp;€<span class="sub">20 h 00 · avant 1 630,00&nbsp;€</span>
+</span>
+<span class="badge down">−215,00&nbsp;€</span>
+</button>
+<button class="row hb-r" data-a="hbPick" data-v="0" style="min-height:54px;gap:12px">
+<span class="hl-date">
+<strong>29</strong>
+<span>nov.</span>
+</span>
+<span class="grow">1 630,00&nbsp;€<span class="sub">21 h 00 · avant 1 776,90&nbsp;€</span>
+</span>
+<span class="badge down">−146,90&nbsp;€</span>
+</button>
+</div>
+</div>

@@ -1,0 +1,168 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#C8261B" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6">
+</path>
+<path d="M9 17v1a3 3 0 0 0 6 0v-1">
+</path>
+</svg>
+</span>
+<h1>Notifications</h1>
+</div>
+<section>
+<h2>Notification du jour</h2>
+<label class="row">
+<span class="grow">Recevoir la notification du jour<span class="sub">Une seule par jour, et aucune s'il n'y a rien à signaler.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="notifOn" checked="">
+</label>
+<label class="lab" for="nhour">Heure<input id="nhour" class="in" type="time" value="20:00" data-ch="notifTime">
+</label>
+<div class="segs">
+<button class="seg on" data-a="notifWeekly" data-v="false" aria-pressed="true">Chaque jour</button>
+<button class="seg" data-a="notifWeekly" data-v="true" aria-pressed="false">Le lundi seulement</button>
+</div>
+</section>
+<section>
+<h2>Ce qu'elle contient</h2>
+<div class="mut">Touchez une ligne pour l'activer ou la couper, la pastille pour ses options.</div>
+<div class="glass nc">
+<div class="nc-h">
+<strong>Solde</strong>
+<span>20:00</span>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="rav" aria-pressed="true">
+<span class="nc-w">Chaque jour</span>
+<span class="nc-x">187,05&nbsp;€ par jour jusqu'au 22&nbsp;déc.</span>
+</button>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="pk" aria-pressed="true">
+<span class="nc-w">Chaque jour</span>
+<span class="nc-x">Budget de la semaine : au plus 30,00&nbsp;€ disponibles (dépenses comptées jusqu'au 5&nbsp;déc.), 15,00&nbsp;€ de plus demain matin</span>
+</button>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="soon" aria-pressed="true">
+<span class="nc-w">La veille</span>
+<span class="nc-x">Demain : Épargne LEP −50,00&nbsp;€</span>
+</button>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="prog" aria-pressed="true">
+<span class="nc-w">Le jour venu</span>
+<span class="nc-x">Virement à faire : Épargne LEP 50,00&nbsp;€</span>
+</button>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="low" aria-pressed="true">
+<span class="nc-w">Si besoin</span>
+<span class="nc-x">Point bas 1 774,53&nbsp;€ le 20&nbsp;déc.</span>
+</button>
+<button class="nc-c" data-a="kindOpt" data-v="low" aria-expanded="false">sous 300,00&nbsp;€</button>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="stale" aria-pressed="true">
+<span class="nc-w">Si besoin</span>
+<span class="nc-x">Soldes saisis il y a 7 jours : à mettre à jour</span>
+</button>
+<button class="nc-c" data-a="kindOpt" data-v="stale" aria-expanded="false">après 7 j</button>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="cycle" aria-pressed="true">
+<span class="nc-w">Jour de paie</span>
+<span class="nc-x">Fin de cycle estimée à 1 774,53&nbsp;€</span>
+</button>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="recv" aria-pressed="true">
+<span class="nc-w">Si en retard</span>
+<span class="nc-x">Remboursement mutuelle : prévu d'ici fin novembre, toujours rien</span>
+</button>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="recap" aria-pressed="true">
+<span class="nc-w">Dimanche</span>
+<span class="nc-x">Votre ticket de la semaine est prêt</span>
+</button>
+<button class="nc-c" data-a="kindOpt" data-v="recap" aria-expanded="false">simple</button>
+</div>
+<div class="nc-l">
+<button class="nc-t" data-a="kindTog" data-v="wk" aria-pressed="true">
+<span class="nc-w">Dimanche</span>
+<span class="nc-x">Budget de la semaine prochaine : Fixer la semaine</span>
+</button>
+<button class="nc-c" data-a="kindOpt" data-v="wk" aria-expanded="false">dim.</button>
+</div>
+<button class="nc-a" data-a="replyTog" aria-pressed="true" aria-label="Saisir un solde depuis la notification : activé">
+<span>
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z">
+</path>
+</svg>LCL</span>
+<span>
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z">
+</path>
+</svg>BoursoBank</span>
+</button>
+</div>
+<div class="sub" style="font-size:12.5px;margin-top:8px">Touchez le nom d'un compte dans la notification et tapez son solde : il est saisi sans ouvrir l'app, à l'heure exacte.</div>
+<div class="sub" style="margin-top:8px;font-size:12.5px">Prochaine le 08/12 : Demain : 206,17&nbsp;€ par jour jusqu'au 22&nbsp;déc.</div>
+<button class="btn" data-a="testNotif" style="align-self:flex-start;margin-top:8px">Envoyer un essai</button>
+</section>
+<section>
+<h2>Saisie rapide</h2>
+<div class="sub" style="font-size:13px">Dans l'app de votre banque, tirez le volet et touchez la tuile Solde : une carte s'ouvre par-dessus, un champ par compte. Vous recopiez le chiffre que vous avez sous les yeux, c'est enregistré.</div>
+<button class="row" data-a="addTile" style="min-height:52px;gap:10px">
+<span class="grow">Ajouter la tuile Solde au volet<span class="sub">Android vous demande de confirmer</span>
+</span>
+<span class="mut">›</span>
+</button>
+<div class="row" style="min-height:52px">
+<span class="grow">Raccourcis de l'icône<span class="sub">Appui long sur l'icône de Solde : « Saisir LCL », « Saisir BoursoBank », « Fixer la semaine ». Glissez-en un pour l'épingler.</span>
+</span>
+</div>
+</section>
+<section>
+<h2>Autres notifications</h2>
+<label class="row">
+<span class="grow">Caps symboliques<span class="sub">Quand un compte, votre Bourse ou votre patrimoine passe 1 000 €, 5 000 €, 10 000 €…</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="capsOn" checked="">
+</label>
+<button class="row" data-a="capsReset" style="min-height:48px;padding-left:14px">
+<span class="grow">Repartir de mes montants actuels<span class="sub">Oublie les paliers déjà franchis.</span>
+</span>
+</button>
+<label class="lab" for="rday">Rappel d'investissement : jour du mois (vide : aucun)<input id="rday" class="in" inputmode="numeric" value="10" data-ch="remindDay">
+</label>
+<div class="mut">Les alertes de cours se règlent sur la fiche de chaque ligne, dans Investissement.</div>
+</section>
+<section>
+<h2>Écran verrouillé et widgets</h2>
+<div class="mut">Sur l'écran verrouillé, les montants restent masqués.</div>
+<label class="row">
+<span class="grow">Widgets discrets<span class="sub">Les widgets de l'écran d'accueil affichent •••• à la place des montants.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wHide">
+</label>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

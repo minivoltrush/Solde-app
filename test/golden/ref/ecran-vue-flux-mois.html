@@ -1,0 +1,221 @@
+<div id="app">
+<main class="page" style="gap:0">
+<button class="link" data-a="fluxBack" style="align-self:flex-start">‹ Chaque mois</button>
+<div class="bl-nav">
+<span>Cash flow</span>
+</div>
+<section class="bl-hero" style="padding-bottom:8px">
+<div class="segs fx-seg" role="tablist">
+<button class="seg" data-a="fxMode" data-v="type" aria-pressed="false">Mois type</button>
+<button class="seg" data-a="fxMode" data-v="cycle" aria-pressed="false">Ce cycle</button>
+<button class="seg on" data-a="fxMode" data-v="month" aria-pressed="true">Par mois</button>
+</div>
+<div class="ab-big">
+<span class="num bl-big">2 670&nbsp;€</span>
+<span>rentrent par mois</span>
+</div>
+<p class="bl-lede">Les échéances en prennent <b>60 %</b>, le quotidien <b>16 %</b>. <b>58&nbsp;€</b> partent vers l'épargne, 2 %. Il reste <b>490&nbsp;€</b>, 18 % de ce qui rentre.</p>
+<div class="bl-sub">Moyenne des 12 prochains mois</div>
+</section>
+<div class="fx-chart anim">
+<svg class="fx-svg" viewBox="0 0 354 439" role="img" aria-label="Cash flow : Salaire 1 520&nbsp;€, Rentrées régulières 1 150&nbsp;€ ; Échéances 1 605&nbsp;€, Abonnements 51&nbsp;€, Le quotidien 422&nbsp;€, Voyages 33&nbsp;€, Exceptionnel 10&nbsp;€, Épargne 58&nbsp;€, Reste 490&nbsp;€">
+<path class="fx-lk" d="M87.0 111.4C118.5 111.4 118.5 115.4 150.0 115.4L150.0 246.4C118.5 246.4 118.5 242.4 87.0 242.4Z" fill="#101114" fill-opacity="0.16" stroke="#FDFDFC" stroke-width=".5" data-a="fxPick" data-v="paie">
+</path>
+<path class="fx-lk" d="M87.0 250.4C118.5 250.4 118.5 246.4 150.0 246.4L150.0 345.4C118.5 345.4 118.5 349.4 87.0 349.4Z" fill="#575A63" fill-opacity="0.16" stroke="#FDFDFC" stroke-width=".5" data-a="fxPick" data-v="reg">
+</path>
+<path class="fx-lk" d="M159.0 115.4C193.5 115.4 193.5 30.0 228.0 30.0L228.0 168.3C193.5 168.3 193.5 253.7 159.0 253.7Z" fill="#575A63" fill-opacity="0.24" stroke="#FDFDFC" stroke-width=".5" data-a="fxPick" data-v="fixe">
+</path>
+<path class="fx-lk" d="M159.0 253.7C193.5 253.7 193.5 191.1 228.0 191.1L228.0 195.5C193.5 195.5 193.5 258.1 159.0 258.1Z" fill="#7B4FD6" fill-opacity="0.24" stroke="#FDFDFC" stroke-width=".5" data-a="fxPick" data-v="abo">
+</path>
+<path class="fx-lk" d="M159.0 258.1C193.5 258.1 193.5 218.3 228.0 218.3L228.0 254.6C193.5 254.6 193.5 294.4 159.0 294.4Z" fill="#2236D9" fill-opacity="0.24" stroke="#FDFDFC" stroke-width=".5" data-a="fxPick" data-v="vie">
+</path>
+<path class="fx-lk" d="M159.0 294.4C193.5 294.4 193.5 278.2 228.0 278.2L228.0 281.0C193.5 281.0 193.5 297.3 159.0 297.3Z" fill="#E0602B" fill-opacity="0.24" stroke="#FDFDFC" stroke-width=".5" data-a="fxPick" data-v="trip">
+</path>
+<path class="fx-lk" d="M159.0 297.3C193.5 297.3 193.5 321.2 228.0 321.2L228.0 322.0C193.5 322.0 193.5 298.2 159.0 298.2Z" fill="#E0A100" fill-opacity="0.24" stroke="#FDFDFC" stroke-width=".5" data-a="fxPick" data-v="exc">
+</path>
+<path class="fx-lk" d="M159.0 298.2C193.5 298.2 193.5 361.1 228.0 361.1L228.0 366.1C193.5 366.1 193.5 303.2 159.0 303.2Z" fill="#12907A" fill-opacity="0.24" stroke="#FDFDFC" stroke-width=".5" data-a="fxPick" data-v="sav">
+</path>
+<path class="fx-lk" d="M159.0 303.2C193.5 303.2 193.5 388.6 228.0 388.6L228.0 430.9C193.5 430.9 193.5 345.4 159.0 345.4Z" fill="#0F7A36" fill-opacity="0.24" stroke="#FDFDFC" stroke-width=".5" data-a="fxPick" data-v="rest">
+</path>
+<rect class="fx-n" x="80" y="111.4" width="7" height="130.9" rx="2" fill="#101114">
+</rect>
+<rect class="fx-n" x="80" y="250.4" width="7" height="99.1" rx="2" fill="#575A63">
+</rect>
+<rect class="fx-n" x="228" y="30.0" width="7" height="138.3" rx="2" fill="#575A63">
+</rect>
+<rect class="fx-n" x="228" y="191.1" width="7" height="4.4" rx="2" fill="#7B4FD6">
+</rect>
+<rect class="fx-n" x="228" y="218.3" width="7" height="36.3" rx="2" fill="#2236D9">
+</rect>
+<rect class="fx-n" x="228" y="278.2" width="7" height="2.9" rx="2" fill="#E0602B">
+</rect>
+<rect class="fx-n" x="228" y="320.6" width="7" height="2.0" rx="2" fill="#E0A100">
+</rect>
+<rect class="fx-n" x="228" y="361.1" width="7" height="5.0" rx="2" fill="#12907A">
+</rect>
+<rect class="fx-n" x="228" y="388.6" width="7" height="42.2" rx="2" fill="#0F7A36">
+</rect>
+<rect x="150" y="115.4" width="9" height="230.0" rx="2.5" fill="#101114">
+</rect>
+<text x="154.5" y="99.4" text-anchor="middle" class="fx-c">RENTRÉES</text>
+<text x="154.5" y="111.4" text-anchor="middle" class="fx-v">2 670&nbsp;€</text>
+<g class="fx-lb">
+<text x="74" y="174.9" text-anchor="end" class="fx-t">Salaire</text>
+<text x="74" y="187.9" text-anchor="end" class="fx-v">1 520&nbsp;€</text>
+</g>
+<rect class="fx-hit" x="0" y="111.4" width="91" height="130.9" data-a="fxPick" data-v="paie">
+</rect>
+<g class="fx-lb">
+<text x="74" y="297.9" text-anchor="end" class="fx-t">Régulières</text>
+<text x="74" y="310.9" text-anchor="end" class="fx-v">1 150&nbsp;€</text>
+</g>
+<rect class="fx-hit" x="0" y="250.4" width="91" height="99.1" data-a="fxPick" data-v="reg">
+</rect>
+<g class="fx-lb">
+<text x="241" y="97.1" text-anchor="start" class="fx-t">Échéances</text>
+<text x="241" y="110.1" text-anchor="start" class="fx-v">1 605&nbsp;€<tspan class="fx-p"> · 60 %</tspan>
+</text>
+</g>
+<rect class="fx-hit" x="224" y="30.0" width="130" height="138.3" data-a="fxPick" data-v="fixe">
+</rect>
+<g class="fx-lb">
+<text x="241" y="191.3" text-anchor="start" class="fx-t">Abonnements</text>
+<text x="241" y="204.3" text-anchor="start" class="fx-v">51&nbsp;€<tspan class="fx-p"> · 2 %</tspan>
+</text>
+</g>
+<rect class="fx-hit" x="224" y="176.3" width="130" height="34.0" data-a="fxPick" data-v="abo">
+</rect>
+<g class="fx-lb">
+<text x="241" y="234.4" text-anchor="start" class="fx-t">Le quotidien</text>
+<text x="241" y="247.4" text-anchor="start" class="fx-v">422&nbsp;€<tspan class="fx-p"> · 16 %</tspan>
+</text>
+</g>
+<rect class="fx-hit" x="224" y="218.3" width="130" height="36.3" data-a="fxPick" data-v="vie">
+</rect>
+<g class="fx-lb">
+<text x="241" y="277.6" text-anchor="start" class="fx-t">Voyages</text>
+<text x="241" y="290.6" text-anchor="start" class="fx-v">33&nbsp;€<tspan class="fx-p"> · 1 %</tspan>
+</text>
+</g>
+<rect class="fx-hit" x="224" y="262.6" width="130" height="34.0" data-a="fxPick" data-v="trip">
+</rect>
+<g class="fx-lb">
+<text x="241" y="319.6" text-anchor="start" class="fx-t">Exceptionnel</text>
+<text x="241" y="332.6" text-anchor="start" class="fx-v">10&nbsp;€<tspan class="fx-p"> · 0 %</tspan>
+</text>
+</g>
+<rect class="fx-hit" x="224" y="304.6" width="130" height="34.0" data-a="fxPick" data-v="exc">
+</rect>
+<g class="fx-lb">
+<text x="241" y="361.6" text-anchor="start" class="fx-t">Épargne</text>
+<text x="241" y="374.6" text-anchor="start" class="fx-v">58&nbsp;€<tspan class="fx-p"> · 2 %</tspan>
+</text>
+</g>
+<rect class="fx-hit" x="224" y="346.6" width="130" height="34.0" data-a="fxPick" data-v="sav">
+</rect>
+<g class="fx-lb">
+<text x="241" y="407.7" text-anchor="start" class="fx-t">Reste</text>
+<text x="241" y="420.7" text-anchor="start" class="fx-v">490&nbsp;€<tspan class="fx-p"> · 18 %</tspan>
+</text>
+</g>
+<rect class="fx-hit" x="224" y="388.6" width="130" height="42.2" data-a="fxPick" data-v="rest">
+</rect>
+<rect class="fx-hit" x="142" y="115.4" width="25" height="230" data-a="fxPick" data-v="">
+</rect>
+</svg>
+</div>
+<div class="bl-sub fx-hint">Touchez une couleur pour l'isoler.</div>
+<section class="bl-sec">
+<div class="bl-h">Où il va</div>
+<button class="fx-row" data-a="fxPick" data-v="fixe">
+<i class="fx-dot" style="background:#575A63">
+</i>
+<span class="grow">Échéances<span class="sub">Loyer, Électricité, Assurance auto…</span>
+</span>
+<span class="amt">1 605&nbsp;€<small>60 %</small>
+</span>
+</button>
+<button class="fx-row" data-a="fxPick" data-v="abo">
+<i class="fx-dot" style="background:#7B4FD6">
+</i>
+<span class="grow">Abonnements<span class="sub">Box internet, Forfait mobile, Musique en ligne…</span>
+</span>
+<span class="amt">51&nbsp;€<small>2 %</small>
+</span>
+</button>
+<button class="fx-row" data-a="fxPick" data-v="vie">
+<i class="fx-dot" style="background:#2236D9">
+</i>
+<span class="grow">Le quotidien<span class="sub">votre budget de chaque jour</span>
+</span>
+<span class="amt">422&nbsp;€<small>16 %</small>
+</span>
+</button>
+<button class="fx-row" data-a="fxPick" data-v="trip">
+<i class="fx-dot" style="background:#E0602B">
+</i>
+<span class="grow">Voyages<span class="sub">Hôtel</span>
+</span>
+<span class="amt">33&nbsp;€<small>1 %</small>
+</span>
+</button>
+<button class="fx-row" data-a="fxPick" data-v="exc">
+<i class="fx-dot" style="background:#E0A100">
+</i>
+<span class="grow">Exceptionnel<span class="sub">Cadeau</span>
+</span>
+<span class="amt">10&nbsp;€<small>0 %</small>
+</span>
+</button>
+<button class="fx-row" data-a="fxPick" data-v="sav">
+<i class="fx-dot" style="background:#12907A">
+</i>
+<span class="grow">Épargne<span class="sub">Épargne LEP, Virement vers LEP</span>
+</span>
+<span class="amt">58&nbsp;€<small>2 %</small>
+</span>
+</button>
+<button class="fx-row" data-a="fxPick" data-v="rest">
+<i class="fx-dot" style="background:#0F7A36">
+</i>
+<span class="grow">Reste<span class="sub">une fois tout payé</span>
+</span>
+<span class="amt">490&nbsp;€<small>18 %</small>
+</span>
+</button>
+</section>
+<section class="bl-sec">
+<div class="bl-h">D'où il vient</div>
+<button class="fx-row" data-a="fxPick" data-v="paie">
+<i class="fx-dot" style="background:#101114">
+</i>
+<span class="grow">Salaire<span class="sub">Salaire, Salaire</span>
+</span>
+<span class="amt">1 520&nbsp;€<small>57 %</small>
+</span>
+</button>
+<button class="fx-row" data-a="fxPick" data-v="reg">
+<i class="fx-dot" style="background:#575A63">
+</i>
+<span class="grow">Rentrées régulières<span class="sub">Remboursement Hugo, Remboursement Léa, Aide au logement</span>
+</span>
+<span class="amt">1 150&nbsp;€<small>43 %</small>
+</span>
+</button>
+</section>
+<div class="fx-act">
+<button class="btn pri" data-a="fluxShare">Partager l'image</button>
+</div>
+<div class="bl-sub" style="padding:10px 0 24px">Calculé avec les montants du reste à vivre : opérations de Chaque mois, opérations exceptionnelles, voyages, paies et votre budget de chaque jour. Les sommes à recevoir n'y sont qu'une fois arrivées.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+</nav>
+</div>

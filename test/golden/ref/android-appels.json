@@ -1,0 +1,33 @@
+{
+ "plans": 1,
+ "widgets": 1,
+ "notifs": [],
+ "reply": [
+  {
+   "id": "b1",
+   "n": "LCL"
+  },
+  {
+   "id": "b2",
+   "n": "BoursoBank"
+  }
+ ],
+ "quick": {
+  "banks": [
+   {
+    "id": "b1",
+    "n": "LCL",
+    "b": 192000
+   },
+   {
+    "id": "b2",
+    "n": "BoursoBank",
+    "b": 35000
+   }
+  ],
+  "hid": false
+ },
+ "urls": [
+  "https://api.github.com/repos/minivoltrush/Solde-app/releases/latest"
+ ]
+}

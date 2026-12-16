@@ -1,0 +1,79 @@
+<div id="app">
+<main class="page" style="gap:0">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<button class="link" data-a="view" data-v="">‹ Solde</button>
+<button class="btn" data-a="colSettings">Réglages</button>
+</div>
+<div style="margin-top:12px;border:1.5px solid #E3E4E8;border-left:4px solid #C2428A;border-radius:18px;padding:14px 16px">
+<div class="mut" style="font-size:13px">Collection · manuel</div>
+<div class="num" style="white-space:nowrap;margin-top:2px">
+<span style="font-size:64px">1 250</span>
+<span style="font-size:30px">,00&nbsp;€</span>
+</div>
+<div class="sub" style="margin-top:6px">Prix d'achat inconnu : importez la page Statistiques de ZebraDex pour la plus-value.</div>
+</div>
+<div class="segs" style="margin-top:16px">
+<button class="seg" data-a="colRange" data-v="1m" aria-pressed="false">1 mois</button>
+<button class="seg on" data-a="colRange" data-v="3m" aria-pressed="true">3 mois</button>
+<button class="seg" data-a="colRange" data-v="1y" aria-pressed="false">1 an</button>
+<button class="seg" data-a="colRange" data-v="all" aria-pressed="false">Tout</button>
+</div>
+<section style="margin-top:16px">
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<h2 style="margin:0">Vos dépenses</h2>
+</div>
+<div class="mut" style="padding:14px 0">La courbe apparaît après deux lectures du prix d'achat ZebraDex.</div>
+</section>
+<section style="margin-top:16px">
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<h2 style="margin:0">Valeur de la collection</h2>
+<span class="mut" style="font-size:13px">1 250,00&nbsp;€</span>
+</div>
+<div class="scrub" data-sc="colv" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:6px">
+<svg viewBox="0 0 340 150" preserveAspectRatio="none" style="width:100%;height:150px;display:block;overflow:visible" role="img" aria-label="Valeur">
+<line x1="0" x2="340" y1="144.0" y2="144.0" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="98.7" y2="98.7" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="53.3" y2="53.3" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="8.0" y2="8.0" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<path d="M0.0 144.0L170.0 8.0L340.0 8.0V150H0Z" fill="#0F7A36" fill-opacity=".09">
+</path>
+<path d="M0.0 144.0L170.0 8.0L340.0 8.0" fill="none" stroke="#0F7A36" stroke-width="2" vector-effect="non-scaling-stroke">
+</path>
+</svg>
+<span aria-hidden="true" style="position:absolute;right:0;top:129px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">1 100 €</span>
+<span aria-hidden="true" style="position:absolute;right:0;top:84px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">1 150 €</span>
+<span aria-hidden="true" style="position:absolute;right:0;top:38px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">1 200 €</span>
+<span aria-hidden="true" style="position:absolute;right:0;top:-7px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">1 250 €</span>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #0F7A36;display:none;pointer-events:none;transform:translate(-50%,-50%)">
+</i>
+<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
+</div>
+</div>
+<div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px">
+<span>1er&nbsp;oct.</span>
+<span>1er&nbsp;déc.</span>
+<span>8&nbsp;déc.</span>
+</div>
+</section>
+<div style="display:flex;gap:8px;margin-top:18px">
+<button class="btn pri" data-a="zbOpen" style="flex:1">Connecter ZebraDex</button>
+</div>
+<div class="mut" style="font-size:12px;margin-top:6px">Le détail des cartes et scellés reste dans ZebraDex ; Solde n'en garde que les montants utiles au patrimoine.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+</nav>
+</div>

@@ -1,0 +1,56 @@
+/* Historique · détail d'une saisie : calcul de l'écart, virements internes probables, ponctualité, note et dépense exceptionnelle.
+   Dépend de : hChain (calc/history.js), inspection.
+   Règle : écart = variation réelle − opérations passées − quotidien attendu. */
+function hSpark(P, col) {
+  if (P.length < 2) return '<span class="mut" style="font-size:12px">une seule lecture</span>';
+  const W = 120, H = 30, vs = P.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs) || 1, Y = v => H - 3 - (mx === mn ? .5 : (v - mn) / (mx - mn)) * (H - 6), X = k => k / (P.length - 1) * W;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" style="display:block"><path d="${P.map((p, k) => (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${W}" cy="${Y(vs[vs.length - 1]).toFixed(1)}" r="2.6" fill="${col}"/></svg>`;
+}
+const hHm = l => l.at > 1e11 ? new Date(l.at).getHours() + ' h ' + String(new Date(l.at).getMinutes()).padStart(2, '0') : '';
+const hHours = H => H >= hActLen() * 2 ? num(H / hActLen(), 1).replace(',0', '') + ' journées actives' : (() => { let h = Math.floor(H), m = Math.round((H - h) * 60); if (m === 60) { h++; m = 0; } return h + ' h ' + String(m).padStart(2, '0') + ' actives'; })();
+const PEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+function hDetail(c) {
+  const l = c.l, tr = hTransfers(l), edit = `<button class="ed-btn" data-a="histEdit" data-v="${c.k}" aria-label="Modifier : note, dépense exceptionnelle, erreur de saisie">${PEN}<span>Modifier</span></button>`;
+  const banks = (l.banks || []).length ? `<div>${l.banks.map(b => `<div class="row" style="min-height:32px;font-size:13.5px"><span class="grow" style="display:flex;align-items:center;gap:8px">${bankBadge(b.name, 20)}${esc(b.name)}</span>${b.same ? `<span class="mut">${money(b.after)} · non saisi</span>` : `<span class="mut">${money(b.before)} → </span><span class="${tone(b.after - b.before)}" style="margin-left:4px">${money(b.after)}</span>`}</div>`).join('')}</div>` : '';
+  const note = l.note ? `<div class="hl-note">« ${esc(l.note)} »</div>` : '';
+  if (l.rec) return `<div class="hl-detail"><div class="sub" style="font-size:13px">Reconstitué depuis vos relevés : solde en fin de journée, calculé à rebours depuis votre première saisie.</div>${(l.ops || []).map(o => `<div class="row" style="min-height:30px;font-size:13.5px"><span class="grow">${esc(o.l)}<span class="sub">${esc(o.b)}${o.mv ? ' · virement entre vos comptes' : rbIsMonthly(Object.assign({ d: l.i }, o)) ? ' · opération mensuelle' : ''}</span></span><span class="${tone(o.a)}">${signed(o.a)}</span></div>`).join('')}${note}${banks}</div>`;
+  if (c.gap) return `<div class="hl-detail"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="sub" style="font-size:13px">Après un trou de ${c.gap} jours entre la fin des relevés et cette saisie : rien n'est comparé (variation ${signed(c.real)}).</span>${edit}</div>${note}${banks}</div>`;
+  if (c.err || c.first) return `<div class="hl-detail"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="sub" style="font-size:13px">${c.first ? 'Première saisie : point de départ, rien à comparer.' : 'Erreur de saisie : ignorée dans les calculs ; ses opérations validées comptent à la saisie suivante.'}</span>${edit}</div>${note}${banks}</div>`;
+  const line = (lab, v, sub, strong) => `<div class="hl-calc${strong ? ' tot' : ''}"><span class="grow">${lab}${sub ? `<span class="sub">${sub}</span>` : ''}</span><span class="${strong ? tone(v) : ''}">${v ? signed(v) : '0,00 €'}</span></div>`;
+  const lateNow = (l.late || []).map(s => hOp(s).l), oddNow = hOdd(hChain().filter(z => !z.err)).has(c.k) || (c.l.ok && Math.abs(c.ord) > 3000);
+  return `<div class="hl-detail">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="mut" style="font-size:12.5px">Depuis la saisie du ${dm(c.prev.l.i)}${hHm(c.prev.l) ? ' à ' + hHm(c.prev.l) : ''}</span>${edit}</div>
+<div class="hl-calc-box">
+${line('Variation réelle', c.real, 'de ' + money(c.prev.l.after) + ' à ' + money(l.after))}
+${line('Attendu · opérations passées', c.ops, c.pass.length ? c.pass.map(o => esc(o.l) + ' ' + signed(o.a)).join(' · ') : 'aucune')}
+${line('Attendu · quotidien', c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : fmt(c.dly) + ' / jour'))}
+${line((Math.abs(c.ord) <= 1000 ? 'Écart' : c.ord < 0 ? 'Dépassement' : 'Marge') + ' = réel − attendu', c.tot, Math.abs(c.ord) <= 1000 ? 'dans le prévu, à moins de 10 € près' : c.ord < 0 ? 'vous avez dépensé plus que prévu' : 'vous avez dépensé moins que prévu, ou reçu un peu plus', true)}
+${c.exc ? line('dont dépense exceptionnelle', -c.exc, 'hors calcul de la dépense quotidienne') : ''}
+</div>
+${note}
+${oddNow ? (l.ok ? `<div class="sub" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Marqué comme normal.<button class="link" data-a="histOk" data-v="${c.k}" style="font-size:13px">Annuler</button></div>` : `<div class="odd-box"><span class="grow">Bien plus grand que vos écarts habituels. Rien à justifier.</span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-a="histOk" data-v="${c.k}" style="min-height:34px;font-size:13px">C'était normal</button>${c.ord < 0 ? `<button class="btn" data-a="histMove" data-v="${c.k}" style="min-height:34px;font-size:13px">C'était un virement</button>` : ''}</span></div>`) : ''}
+${lateNow.length ? `<div class="sub">Pas encore passées : ${esc(lateNow.join(', '))}. Elles compteront à la saisie où elles passent.</div>` : ''}
+${rvAsk(c)}${insOn() ? insBlock(c) : banks}${tr.map(t => `<div class="sub">Virement interne probable : ${money(t.v)} de ${esc(t.from)} vers ${esc(t.to)}, sans effet sur le calcul.</div>`).join('')}
+</div>`;
+}
+function histEditSheet() {
+  const f = ui.form, l = (S.log || [])[f.k]; if (!l) { ui.sheet = null; return ''; }
+  return head('Saisie du ' + dm(l.i) + (hHm(l) ? ' à ' + hHm(l) : '')) + `<div class="mut">Solde saisi : ${money(l.after)}</div>
+${field('Note', 'he-note', 'note', 'text', 'maxlength="80" placeholder="ex. carburant, cadeau, courses du mois"')}
+<div><div class="mut">Dont dépense exceptionnelle</div>${amountBox('he-exc', f.exc, 'data-in="form" data-v="exc" aria-label="Dépense exceptionnelle"', 'slim')}<div class="sub">Une dépense hors habitudes (cadeau, réparation…). Elle reste visible dans l'historique mais n'apprend rien à votre dépense quotidienne${aiF('daily') ? ', ni à Claude Haiku' : ''}.</div></div>
+<div><div class="mut" style="margin-bottom:6px">Cette saisie</div><div class="segs">${[['', 'Est correcte'], ['1', 'Était une erreur']].map(([v, t]) => `<button class="seg${(f.err ? '1' : '') === v ? ' on' : ''}" data-a="formSet" data-k="err" data-v="${v}" aria-pressed="${(f.err ? '1' : '') === v}">${t}</button>`).join('')}</div><div class="sub" style="margin-top:6px">Une erreur est ignorée dans les calculs ; ses opérations validées comptent à la saisie suivante.</div></div>
+<button class="btn pri end" data-a="histEditSave">Enregistrer</button>`;
+}
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  histMove: v => { const l = (S.log || [])[+v]; if (!l) return; const c = hChain().find(x => x.k === +v), drop = (l.banks || []).slice().sort((a, b) => (a.after - a.before) - (b.after - b.before))[0], bk = drop ? (S.banks || []).find(b => b.name === drop.name) : (S.banks || [])[0]; ui.form = Object.assign(nf(), { mode: 'hist', from: bk ? 'cc:' + bk.id : '', to: '', amount: c ? plain(Math.round(Math.abs(c.ord) / 100) * 100) : '', lab: '', hi: l.i, ht: hTs(l) - 1 }); ui.sheet = 'move'; },
+  histOk: v => { const l = (S.log || [])[+v]; if (!l) return; if (l.ok) delete l.ok; else l.ok = true; save(); },
+  histEdit: v => { const l = (S.log || [])[+v]; if (!l) return; ui.form = Object.assign(nf(), { k: +v, note: l.note || '', exc: l.exc ? plain(l.exc) : '', err: !!l.err }); ui.sheet = 'histedit'; },
+  histEditSave: () => { const f = ui.form, l = (S.log || [])[f.k]; if (!l) { ui.sheet = null; return; } const n = String(f.note || '').trim().slice(0, 80), x = Math.abs(parse(String(f.exc || '').trim() || '0') || 0); if (n) l.note = n; else delete l.note; if (x > 0) l.exc = x; else delete l.exc; delete l.ex; if (f.err) l.err = true; else delete l.err; save(); ui.sheet = null; ui.hsel = f.k; ui.flash = 'Saisie modifiée'; }
+});
+/* changements de cet écran (data-ch) */
+Object.assign(CHG, {
+  'histNote:': (el, k) => { const l = (S.log || [])[+k.slice(9)]; if (l) { const v = el.value.trim().slice(0, 80); if (v) l.note = v; else delete l.note; save(); } return render(); },
+  'histExc:': (el, k) => { const l = (S.log || [])[+k.slice(8)]; if (l) { const v = parse(el.value.trim() || '0') || 0; if (v > 0) l.exc = Math.abs(v); else delete l.exc; delete l.ex; save(); } return render(); },
+  'histErr:': (el, k) => { const l = (S.log || [])[+k.slice(8)]; if (l) { if (el.checked) l.err = true; else delete l.err; save(); } return render(); }
+});

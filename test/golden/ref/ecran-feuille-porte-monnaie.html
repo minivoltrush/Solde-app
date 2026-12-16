@@ -1,0 +1,83 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#2236D9" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M3 21l18 0">
+</path>
+<path d="M3 10l18 0">
+</path>
+<path d="M5 6l7 -3l7 3">
+</path>
+<path d="M4 10l0 11">
+</path>
+<path d="M20 10l0 11">
+</path>
+<path d="M8 14l0 3">
+</path>
+<path d="M12 14l0 3">
+</path>
+<path d="M16 14l0 3">
+</path>
+</svg>
+</span>
+<h1>Comptes</h1>
+</div>
+<button class="row" data-a="editBank" data-v="b1" style="gap:12px">
+<span class="grow">LCL</span>
+<span class="up">1 920,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editBank" data-v="b2" style="gap:12px">
+<span class="grow">BoursoBank</span>
+<span class="up">350,00&nbsp;€</span>
+</button>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" data-a="addBank">Ajouter une banque</button>
+<button class="btn" data-a="addWallet">Ajouter une carte prépayée</button>
+</div>
+<div class="mut" style="font-size:12px">26 banques proposées à la saisie ; tapez un autre nom pour en ajouter une.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+<div class="scrim enter" data-a="close">
+</div>
+<div class="sheet enter" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:18px">Nouvelle carte prépayée</strong>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<label class="lab" for="b-name">Nom<input id="b-name" class="in" type="text" value="" data-in="form" data-v="name" placeholder="Agape, carte resto…" data-auto="">
+</label>
+<label class="row">
+<span class="grow">Compter dans le budget<span class="sub">Son solde fait partie de votre argent disponible. Une recharge est un virement entre vos comptes ; ce que vous y consommez compte quand son solde baisse.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="walletIn" checked="">
+</label>
+<div class="mut">Solde actuel</div>
+<div style="display:flex;gap:8px;align-items:center">
+<div class="amount slim">
+<input id="b-bal" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="balance" aria-label="Solde actuel">
+<span class="num" style="font-size:24px">€</span>
+</div>
+<button class="btn" data-a="flip" data-v="b-bal" aria-label="Solde négatif">±</button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span>
+</span>
+<button class="btn pri" data-a="saveBank">Enregistrer</button>
+</div>
+</div>
+</div>
