@@ -140,7 +140,7 @@ SCENES = [
   ('feuille-recv-nouvelle', [A('newRecv')]), ('feuille-recv-r1', [A('openRecv', 'r1')]), ('feuille-recv-r2', [A('openRecv', 'r2')]), ('feuille-recv-r3', [A('openRecv', 'r3')]),
   ('feuille-pend-nouvelle', [A('newPend')]), ('feuille-pend-p1', [A('openPend', 'p1')]),
   ('feuille-voyage-nouveau', [A('newTrip')]), ('feuille-voyage-t1', [A('editTrip', 't1')]), ('feuille-voyage-op', [A('newTripOp', 't1')]), ('feuille-voyage-op-x10', [A('editTripOp', 'x10')]),
-  ('feuille-etsi', [A('wifOpen')]), ('feuille-projet-nouveau', [A('tab', 'savings'), A('projNew')]), ('feuille-projet-0', [A('tab', 'savings'), A('projEdit', '0')]),
+  ('feuille-etsi', [A('wifOpen')]), ('feuille-projet-nouveau', [A('tab', 'savings'), A('projNew')]), ('feuille-projet-0', [A('tab', 'savings'), A('projEdit', '0')]), ('epargne-projet-bourse', [A('tab', 'invest'), A('tab', 'savings'), A('projNew'), ('f', '#pj-name', 'De côté'), ('f', '#pj-goal', '5000'), A('projAcc', 'l4'), ('c', '[data-a=projAcc][data-v^="i:"]'), A('projSave')]),
   ('feuille-virement', [A('moveNew')]), ('feuille-virement-v1', [A('moveEdit', 'v1')]),
   ('feuille-hist-modifier', SET('hist') + [A('histEdit', '3')]), ('feuille-coherence', SET('hist') + [A('chkOpen')]), ('feuille-audit', SET('hist') + [A('audOpen')]),
   ('feuille-rapprochement', SET('hist') + [A('rcOpen', '3|LCL')]), ('feuille-patrimoine', [A('view', 'patri'), A('patriOpen')]),

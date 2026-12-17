@@ -206,19 +206,9 @@ function wrapSnap() {
   return { on: true, hid: !!S.settings.hidden, last, seen: S.invest.wrapSeen != null ? S.invest.wrapSeen : -1, lines: Object.values(L) };
 }
 
-/* Récap et investissement programmé côte à côte, d'un glissement : le récap d'abord tant qu'il est frais (du vendredi après la clôture au
-   lundi), l'investissement programmé ensuite. La carte montrée est gardée (ui.wrSw) et rétablie après chaque rendu (wrSwFix). */
-function wrapSwipe(a, b) {
-  if (!a || !b) return a + b;
-  const fresh = T() - wrapMonNow() <= 7, S2 = fresh ? [['wrap', a], ['prog', b]] : [['prog', b], ['wrap', a]], k = Math.max(0, S2.findIndex(x => x[0] === ui.wrSw));
-  return `<div class="wr-carb"><div class="wr-car" data-sw="${S2.map(x => x[0]).join(',')}" data-k="${k}">${S2.map(x => x[1]).join('')}</div><div class="wr-dots" aria-hidden="true">${S2.map((x, j) => `<i${j === k ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
-}
-function wrSwFix() { const el = document.querySelector('.wr-car'); if (el) el.scrollLeft = Number(el.dataset.k) * (el.clientWidth + 12); }
-document.addEventListener('scroll', e => {
-  const el = e.target; if (!el.classList || !el.classList.contains('wr-car')) return;
-  const k = Math.round(el.scrollLeft / (el.clientWidth + 12)), K = el.dataset.sw.split(','); if (!K[k]) return;
-  ui.wrSw = K[k]; el.dataset.k = k; el.nextElementSibling.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === k));
-}, { capture: true, passive: true });
+/* la place du haut de la page Bourse, partagée en carrousel (socle/carrousel.js) : le récap devant tant qu'il est frais (du vendredi après
+   la clôture au lundi), l'investissement programmé ensuite */
+function bourseTop() { const R = ['wrap', wrapCard()], P = ['prog', progCard('inv')]; return carousel('invest', T() - wrapMonNow() <= 7 ? [R, P] : [P, R]); }
 
 /* ---------- l'image à partager : 1080 × 1350, le chiffre, la courbe, les indices ; montants masqués d'office ---------- */
 async function wrapImage(w, amt) {

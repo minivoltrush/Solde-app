@@ -1,6 +1,6 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.2.19.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.2.20.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.
@@ -150,7 +150,7 @@ Inflation sur un an : 3,4 % (Insee, octobre 2026).
 
 ### Projets d'épargne
 
-| Projet | Objectif | Livrets | Atteint | Date cible | Estimation |
+| Projet | Objectif | Comptes | Atteint | Date cible | Estimation |
 | --- | --- | --- | --- | --- | --- |
 | Voiture | 12 000,00 € | Livret A + LEP | 14 500,00 € (100 %) | 2027-12-31 | atteint |
 

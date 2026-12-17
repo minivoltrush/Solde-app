@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.20', '17 déc.', ['Épargne : épargne programmée et argent qui dort dans une même carte, d\'un glissement.', 'Projets : un objectif peut compter des comptes de Bourse (PEA, compte-titres).', 'Projets : la baisse de la Bourse qu\'un projet atteint supporte.']],
   ['4.2.19', '17 déc.', ['Bourse : « Votre semaine en Bourse », le récap de la semaine en cartes.', 'Bourse : notification le vendredi vers 18 h 05, après la clôture de Paris.', 'Bourse : récap et investissement programmé dans une même carte, d\'un glissement.', 'IA : le pourquoi de la semaine et un chiffre marquant, recalculé par l\'app (option).', 'Correctif : rien ne sort du téléphone en mode test (image du cash flow, bilan PDF).']],
   ['4.2.18', '17 déc.', ['Bourse : cours relus à chaque ouverture, le plus récent toujours pris.', 'Bourse : clôtures gardées sur le téléphone, courbes affichées tout de suite.', 'Bourse : « Forcer la mise à jour des cours », en bas de la page.', 'Bourse : hors connexion, une ligne grise dit l\'heure des cours affichés.', 'Widgets : cours relus environ tous les quarts d\'heure en séance.']],
   ['4.2.17', '17 déc.', ['Mise à jour : « net » et « brut » à la place de « hors prévu » dans la ligne grise.']],
