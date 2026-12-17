@@ -614,6 +614,38 @@ const updKey = (f, bal) => JSON.stringify([bal, f.late, f.passed, sepAmt(f)]);
 const sepAmt = f => { const m = f.sep ? parse(String(f.sep.amount || '')) : NaN; return isFinite(m) && m > 0 ? Math.round(m) : 0; };
 /* le lien discret (« ◇ Un achat à part ? »), ou sa ligne une fois ouvert */
 const sepHTML = f => !f.sep ? '<button class="upd-sep" data-a="updSep">◇ Un achat à part ?</button>' : `<div class="upd-sep-on"><div class="upd-sep-h"><strong>◇ Achat à part du quotidien</strong><button class="link" data-a="updSep" data-v="off">Retirer</button></div><div class="mut">Déjà dans ces soldes. Compté comme une dépense exceptionnelle d'aujourd'hui : ni quotidien, ni écart, ni budget de la semaine.</div>${amountBox('sep-amt', f.sep.amount || '', 'data-in="sep" data-v="amount" aria-label="Montant de l\'achat à part"', 'slim')}<input class="in upd-sep-l" placeholder="Libellé (cartes, collection…)" value="${esc(f.sep.label || '')}" data-in="sep" data-v="label" aria-label="Libellé de l'achat à part"></div>`;
+/* soldes tapés (centimes, par compte) ; error si un montant est illisible ou si rien n'est saisi */
+function updBal(f) {
+  const bal = {};
+  for (const b of S.banks) { const raw = f.bal[b.id]; if (raw === undefined || raw === '') continue; const m = parse(raw); if (!isFinite(m)) return { error: 'Montant invalide pour ' + b.name + '.' }; bal[b.id] = m; }
+  return Object.keys(bal).length ? { bal } : { error: 'Saisissez au moins un solde.' };
+}
+/* l'état sur lequel la saisie s'enregistre, et ses opérations reportées ou passées en avance. Achat à part : une dépense exceptionnelle
+   d'aujourd'hui, passée dans cette saisie (après une saisie du jour, posée au lendemain puis cochée passée) */
+function updDraft(f) {
+  const sm = sepAmt(f), passed = Object.keys(f.passed).filter(k => f.passed[k]), late = Object.keys(f.late).filter(k => f.late[k]); let st = S;
+  if (sm) { const t = T(), id = 'x' + Date.now(); st = E.copy(S); st.extras = st.extras.concat({ id, i: t, amount: -sm, label: String(f.sep.label || '').trim() || 'Achat à part', dest: '' });
+    if (t <= S.anchor) { st.over = Object.assign({}, st.over, { [id]: { i: S.anchor + 1, late: t } }); passed.push(id); } }
+  return { st, sm, passed, late };
+}
+/* Inspection (option) : la saisie telle que l'historique la lira, avant de l'enregistrer : le même calcul (hChain), sur l'état qu'elle produirait.
+   Deux montants : la variation réelle des comptes, opérations prévues comprises, puis sans elles (variation − opérations passées). */
+let updPrevS = null;
+const HXU = makeHistory(E, () => updPrevS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
+function updInsHTML() {
+  const f = ui.form; if (!insOn() || !f || !f.bal) return '';
+  const B = updBal(f); if (B.error) return '';
+  const d = updDraft(f), t = T(), m = f.np ? parse(f.np.amount) : NaN, i = f.np && f.np.date ? E.toDay(f.np.date) : NaN;
+  const np = f.np && updPay(f, E.due(S, t), t) && m >= 0 && i > t ? { i, amount: m } : null;
+  updPrevS = E.update(d.st, t, B.bal, d.late, d.passed, np, Date.now());
+  const C = HXU.hChain(), c = C[C.length - 1]; updPrevS = null;
+  if (!c || c.first || c.err || c.gap || c.rec || !c.prev) return '';
+  const L = c.pass.map(o => esc(o.l) + ' ' + signed(o.a)), out = c.real - c.ops, v = x => x ? signed(x) : '0,00 €';
+  return `<div class="ins-h">Inspection · depuis la saisie du ${dm(c.prev.l.i)}${hHm(c.prev.l) ? ' à ' + hHm(c.prev.l) : ''}</div>
+<div class="upd-ins-r"><span class="grow">Opérations prévues comprises<span class="sub">la variation réelle de vos comptes</span></span><strong>${v(c.real)}</strong></div>
+<div class="upd-ins-r"><span class="grow">Sans les opérations prévues<span class="sub">${L.length ? 'hors ' + L.slice(0, 3).join(' · ') + (L.length > 3 ? ' · et ' + (L.length - 3) + (L.length > 4 ? ' autres' : ' autre') : '') : 'aucune opération prévue depuis'}</span></span><strong>${v(out)}</strong></div>`;
+}
+const updInsLive = () => { const el = document.getElementById('upd-ins'); if (el) el.innerHTML = updInsHTML(); };
 function updChkHTML(c) {
   return `<div class="upd-chk" role="alert"><strong>Ce solde est-il le bon ?</strong>${c.B.map(b => `<div>${esc(b.n)} : <b>${money(b.now)}</b>, avant ${money(b.was)}.</div>`).join('')}<div class="mut">L'app attendait environ ${money(c.exp)} en tout ; avec ${c.B.length > 1 ? 'ces soldes' : 'ce solde'}, ${money(c.typed)} : ${money(Math.abs(c.gap))} de ${c.gap < 0 ? 'moins' : 'plus'}. Une faute de frappe resterait dans l'historique.</div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="btn" data-a="updFix">Corriger</button><button class="btn pri" data-a="updOk">Oui, c'est bien ça</button></div></div>`;
@@ -633,6 +665,7 @@ function updateSheet() {
     (past.length ? `<strong style="font-size:15px;margin-top:6px">Ces opérations sont-elles passées ?</strong><div class="mut">Les dates bancaires varient : décochez ce qui n'apparaît pas encore sur vos comptes.</div>${past.map(opRow).join('')}` : '') +
     (soon.length ? `<strong style="font-size:15px;margin-top:6px">Passées en avance ?</strong><div class="mut">Cochez ce qui est déjà débité ou reçu, pour ne pas le compter deux fois.</div>${soon.map(opRow).join('')}` : '') +
     (pay ? `<strong style="font-size:15px;margin-top:6px">Prochaine paie</strong><div class="mut">Même montant par défaut. Corrigez si besoin.</div>${amountBox('np-amt', f.np.amount, 'data-in="np" data-v="amount" aria-label="Montant de la prochaine paie"', 'plus slim', '+')}<label class="lab" for="np-date">Date<input id="np-date" class="in" type="date" min="${E.iso(t + 1)}" value="${esc(f.np.date)}" data-in="np" data-v="date"></label>` : '') +
+    (insOn() ? `<div class="ins upd-ins" id="upd-ins">${updInsHTML()}</div>` : '') +
     (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') + (f.chk ? updChkHTML(f.chk) : `<div class="upd-end">${sepHTML(f)}<button class="btn pri end" data-a="saveUpdate">Enregistrer</button></div>`);
 }
 /* actions de cet écran (data-a) */
@@ -643,23 +676,18 @@ Object.assign(A, {
   updOk: () => { ui.form.okKey = ui.form.chkKey; ui.form.chk = null; return A.saveUpdate(); },
   updFix: () => { const c = ui.form.chk; ui.form.chk = null; const id = c && c.B[0] ? c.B[0].id : null; setTimeout(() => { const el = id && document.getElementById('u-' + id); if (el) { el.focus(); el.select(); } }, 30); },
   saveUpdate: () => {
-    const f = ui.form, bal = {};
-    for (const b of S.banks) { const raw = f.bal[b.id]; if (raw === undefined || raw === '') continue; const m = parse(raw); if (!isFinite(m)) { f.error = 'Montant invalide pour ' + b.name + '.'; return; } bal[b.id] = m; }
-    if (!Object.keys(bal).length) { f.error = 'Saisissez au moins un solde.'; return; }
+    const f = ui.form, B = updBal(f); if (B.error) { f.error = B.error; return; } const bal = B.bal;
     f.error = ''; const key = updKey(f, bal); if (f.okKey !== key) { const c = updCheck(f, bal); if (c) { f.chk = c; f.chkKey = key; return; } } f.chk = null;
     let np = null;
     if (f.np && updPay(f, E.due(S, T()), T())) { const m = parse(f.np.amount), i = f.np.date ? E.toDay(f.np.date) : NaN; if (!(m >= 0) || !(i > T())) { f.error = 'Vérifiez la prochaine paie.'; return; } np = { i, amount: m }; }
-    /* achat à part : une dépense exceptionnelle d'aujourd'hui, passée dans cette saisie (après une saisie du jour, posée au lendemain puis cochée passée) */
-    const sm = sepAmt(f), passed = Object.keys(f.passed).filter(k => f.passed[k]); let st = S;
-    if (sm) { const t = T(), id = 'x' + Date.now(); st = E.copy(S); st.extras = st.extras.concat({ id, i: t, amount: -sm, label: String(f.sep.label || '').trim() || 'Achat à part', dest: '' });
-      if (t <= S.anchor) { st.over = Object.assign({}, st.over, { [id]: { i: S.anchor + 1, late: t } }); passed.push(id); } }
-    commit(E.update(st, T(), bal, Object.keys(f.late).filter(k => f.late[k]), passed, np, Date.now()), sm ? 'Soldes mis à jour, ' + money(sm) + ' à part' : 'Soldes mis à jour'); dailyAfterUpdate('Soldes mis à jour'); return true;
+    const { st, sm, passed, late } = updDraft(f);
+    commit(E.update(st, T(), bal, late, passed, np, Date.now()), sm ? 'Soldes mis à jour, ' + money(sm) + ' à part' : 'Soldes mis à jour'); dailyAfterUpdate('Soldes mis à jour'); return true;
   }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
   late: (el, k) => { ui.form.late[el.dataset.v] = !el.checked; return render(); },
-  passed: (el, k) => { ui.form.passed[el.dataset.v] = el.checked; if (/^pay@/.test(el.dataset.v)) return render(); }
+  passed: (el, k) => { ui.form.passed[el.dataset.v] = el.checked; if (/^pay@/.test(el.dataset.v)) return render(); updInsLive(); }
 });
 /* Solde · la semaine : ligne de l'accueil, budget de la semaine (poche) et sa courbe, notification, fiche de la semaine (Par défaut / Fixé / Maximum).
    Dépend de : weekStat, pocket, weekBudget, pkStreak (calc/history.js), E.summary.
@@ -4844,6 +4872,7 @@ Object.assign(CHG, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.15', '17 déc.', ['Inspection : à la mise à jour, deux montants, avec et sans les opérations prévues.']],
   ['4.2.14', '16 déc.', ['PC : un menu à part dans Réglages, avec l\'état du lien.', 'PC : relié, hors de portée ou à réappairer, comme sur le PC.', 'PC : actif dès le premier appairage ; rien n\'écoute avant.']],
   ['4.2.13', '16 déc.', ['Mode test : six mois de données fictives pour tout essayer, sans toucher aux vôtres.']],
   ['4.2.12', '16 déc.', ['Nouvelle app (dépôt Solde-app) : identifiant et clé de signature neufs ; vos données passent par une sauvegarde.', 'Authenticité : le Journal des versions dit si votre copie est l\'officielle.', 'Sécurité : une sauvegarde reçue ne peut plus exécuter de code ni envoyer vos données.', 'Fonctions optionnelles : modèles Simplifié, Standard ou Avancé, d\'un toucher.', 'Miroir vers le PC (dev) : la version PC lit vos données, et peut vous renvoyer les siennes, avec votre accord.', 'Correctif : Aide, les fiches Cash flow et Budget de la semaine s\'ouvrent.']],
@@ -5655,7 +5684,7 @@ const HELP_FEATS = [
   { k: 'aside', t: 'Mettre de côté', p: ['Sous le montant par jour de l\'accueil : ce qui peut partir sur un livret aujourd\'hui, en une fois, versements programmés déjà comptés, choisi par ± 50 €, et la courbe jusqu\'au point bas, avant (trait plein) et après le virement (tirets).', 'Un virement est définitif : il abaisse toute la courbe, ce cycle et le suivant. Le calcul regarde donc jusqu\'à la veille de la paie suivante, dans un cas défavorable mais plausible (la bande « si ça dérape »), tiré de la dispersion de vos écarts.', 'Trois profils. Prudent : le matelas reste sur le compte, même si vous dépensez nettement plus que prévu (9 fois sur 10). Équilibré : la moitié du matelas, et une dérive raisonnable (3 fois sur 4). Ambitieux : jusqu\'à presque 0 € au point bas, seule votre dérive habituelle est gardée ; en cas d\'imprévu, l\'argent se rapatrie du livret.', 'Le matelas suit vos derniers cycles : votre plus gros imprévu des 6 derniers. Sans imprévu, il baisse ; et des dépenses régulières resserrent la bande. Bien gérer donne donc des suggestions plus grosses, même en Prudent.', 'Le verdict : « Dans la marge » tant que le montant tient le profil, « Juste » s\'il entame la marge, « Trop » si la courbe prévue passe sous zéro.', 'Précautions : rien si votre dernière saisie a plus de 3 jours ou s\'il y a moins de 3 saisies sur 90 jours. Avec moins de 6 saisies comparables, la bande est remplacée par une marge forfaitaire (la moitié du quotidien par jour, plus l\'excès de votre rythme réel) et le montant est divisé par deux.', 'Des montants ronds de 50 €, jamais plus que la place du livret. « Pas ce mois » la réduit à une ligne jusqu\'à la paie : touchez-la pour la ramener. Si la carte ne peut rien calculer (soldes anciens, trop peu de saisies, livrets pleins), la même ligne dit pourquoi. Un profil trop strict ne la cache pas : elle affiche 0 € et le profil qui propose quelque chose. Le virement compte ensuite dans l\'argent réveillé de « L\'argent qui dort ».'], go: [['Solde', 'tab:home']] },
   { k: 'dort', t: 'L\'argent qui dort', p: ['Dans l\'onglet Épargne, la carte « L\'argent qui dort » : ce que votre compte n\'utilise jamais, et où le placer. Il faut 2 cycles de paie avec 3 mises à jour chacun.', 'La coupe du compte montre vos 3 derniers cycles en trois couches : ce qui sert (monte à la paie, redescend jusqu\'au point bas), ce qui dort (jamais touché, au-delà du matelas) et le matelas (à garder pour les imprévus).', 'Le matelas conseillé couvre votre plus gros imprévu de ces derniers cycles (le plus grand dépassement cumulé depuis une paie), arrondi aux 50 € supérieurs, 100 € au moins. − et + fixent le vôtre ; « Revenir au conseil » le rend automatique.', 'À réveiller : le plus petit entre le plus bas de ces cycles et le point bas prévu d\'ici la paie, moins le matelas, arrondi aux 50 € inférieurs ; rien sous 100 €. Solde vise votre meilleur livret qui a encore de la place et prépare le virement d\'un toucher.', 'Le bon moment : les livrets comptent les intérêts par quinzaine. Un versement rapporte à partir du 16 (versé du 1er au 15) ou du 1er du mois suivant (versé du 16 à la fin) : virer le 15 plutôt que le 16, c\'est une quinzaine d\'intérêts de plus. Un retrait pèse sur toute sa quinzaine : le faire le 1er ou le 16 ne coûte rien de plus. Entre deux banques, comptez un jour ouvré.', 'La réserve de sécurité : combien de mois vous tiendriez sans rentrée, avec vos livrets disponibles (PEL, compte à terme, parts sociales et assurance vie à part), à votre rythme réel de dépenses tout compris (la paie moins ce que vous avez gardé, sur vos derniers cycles). Trois mois pour un revenu stable, six pour un revenu irrégulier.', 'Les jours qui suivent la paie, l\'accueil dit ce dont le cycle a besoin et ce qui peut rejoindre un livret ; « Plus tard » l\'écarte jusqu\'à la paie suivante. Le bilan de cycle rappelle le plus bas du cycle. « Grâce à Solde » additionne les virements préparés ici et, à peu près, ce qu\'ils ont rapporté depuis leur quinzaine de départ.'], go: [['Épargne', 'tab:savings']] },
   { k: 'proj', t: 'Projets d\'épargne', p: ['Dans l\'onglet Épargne : un objectif (ex. 5 000 €) suivi sur la somme d\'un ou plusieurs livrets.', 'Avec une date cible, l\'app calcule ce qu\'il faut verser chaque mois ; sans date, elle dit quand vos versements prévus l\'atteindront. Une notification quand c\'est atteint.'], go: [['Créer un projet', 'proj']] },
-  { k: 'inspect', t: 'Mode inspection', p: ['À activer dans Réglages › Fonctions optionnelles, pour comprendre un écart.', 'Dans chaque saisie de l\'historique : l\'écart par compte (solde précédent, virements connus, opérations passées et quotidien → attendu, puis saisi) et les soldes modifiés entre les deux saisies. Les opérations et le quotidien n\'ont pas de compte : ils sont comptés sur le compte saisi qui a le plus bougé, si bien que le total des écarts par compte est l\'écart de la saisie.', '« Rapprocher avec la banque » : tapez les montants que la banque affiche (les virements et opérations prévus s\'ajoutent d\'un toucher), l\'app dit ce qui reste inexpliqué.', 'Dans l\'historique : « Vérifier la cohérence » et le journal des modifications de soldes.'] },
+  { k: 'inspect', t: 'Mode inspection', p: ['À activer dans Réglages › Fonctions optionnelles, pour comprendre un écart.', 'Dans chaque saisie de l\'historique : l\'écart par compte (solde précédent, virements connus, opérations passées et quotidien → attendu, puis saisi) et les soldes modifiés entre les deux saisies. Les opérations et le quotidien n\'ont pas de compte : ils sont comptés sur le compte saisi qui a le plus bougé, si bien que le total des écarts par compte est l\'écart de la saisie.', '« Rapprocher avec la banque » : tapez les montants que la banque affiche (les virements et opérations prévus s\'ajoutent d\'un toucher), l\'app dit ce qui reste inexpliqué.', 'Dans l\'historique : « Vérifier la cohérence » et le journal des modifications de soldes.', 'À la mise à jour, avant d\'enregistrer : deux montants depuis la saisie précédente, calculés comme dans l\'historique. Opérations prévues comprises : la variation réelle de vos comptes. Sans les opérations prévues : la même, sans les opérations passées cochées (loyer, abonnements, virements…). Ils suivent les soldes tapés et les cases cochées.'] },
   { k: 'rebuild', t: 'Reconstituer l\'historique (désactivé)', p: ['Mis de côté pour l\'instant : ne fonctionne pas encore comme voulu. Les soldes déjà reconstitués se retirent depuis Réglages › Intelligence artificielle.', 'Réglages › Intelligence artificielle › En test : ajoutez vos soldes des 3 derniers mois à partir des relevés CSV de vos banques.', 'Claude Haiku lit l\'en-tête et quelques lignes de chaque fichier pour comprendre les colonnes et savoir s\'il liste des opérations ou des soldes du jour, après un avertissement sur les jetons ; sans clé, vous choisissez les colonnes à la main. Les soldes sont calculés sur le téléphone, à rebours depuis votre première mise à jour.', 'Vous cochez chaque compte une fois vérifié ; une sauvegarde complète est enregistrée avant d\'ajouter, et tout se retire en une fois.'] },
   { k: 'week', t: 'La semaine et son montant par jour', p: ['Touchez « Cette semaine » sur l\'accueil : la jauge (dépensé sur le budget, repère « à ce jour »), et la dépense de chaque jour, en pointillés pour les jours à venir.', 'Par jour pour cette semaine : Par défaut (le montant des Réglages), Fixé (votre engagement pour la semaine, à 50 centimes près avec − et +) ou Maximum (solde disponible divisé par les jours restants jusqu\'à la paie, figé au début de la semaine). Les semaines à venir se préparent avec ›.', 'En bougeant le montant, l\'app montre l\'écart qu\'aurait eu la semaine avant que vous validiez : rien ne change tant que vous n\'avez pas touché « Fixer ».', 'Chaque changement du montant habituel est daté : il ne s\'applique qu\'à partir de son jour, pas aux jours d\'avant.'] },
   { k: 'notif', t: 'Notifications et widgets', p: ['Saisir un solde sans ouvrir l\'app : la notification du jour porte un bouton par compte (LCL, BoursoBank…). Touchez-en un, tapez le solde affiché par votre banque (312,40) et validez : la notification confirme « Solde saisi ». C\'est une vraie mise à jour, à l\'heure exacte où vous l\'avez tapée, avec les choix par défaut de la feuille Mettre à jour : les opérations attendues avant ce jour sont passées, celles du jour pas encore. Le reste à vivre se recalcule à l\'ouverture suivante de Solde, qui l\'annonce ; « Annuler » la retire. Au plus 3 boutons tiennent dans une notification : au-delà, ou le jour où « Fixer la semaine » s\'y ajoute, c\'est le bouton Mettre à jour. Les cartes prépayées n\'ont pas de bouton. Pour couper : Réglages › Notifications, touchez les boutons sous l\'aperçu.', 'Un message à l\'heure choisie : reste à vivre, prélèvements du lendemain, point bas, soldes à mettre à jour, ticket de la semaine.', 'Widgets à poser sur l\'écran d\'accueil : reste à vivre, prochaines opérations, un titre, un compte, patrimoine, mise à jour rapide. Mode discret dans les notifications.', 'Notification « Budget de la semaine » (Réglages, Notifications) : en fin de semaine, le bouton « Fixer la semaine » ouvre la suivante.'], go: [['Notifications', 'sub:notif']] },
@@ -6098,10 +6127,11 @@ document.addEventListener('input', ev => {
     ui.form.bal[el.dataset.v] = el.value;
     const b = S.banks.find(x => x.id === el.dataset.v), m = parse(el.value), d = document.getElementById('d-' + b.id);
     if (d) { const okv = el.value !== '' && isFinite(m); d.textContent = okv ? '· ' + signed(m - b.balance) : ''; d.className = okv ? tone(m - b.balance) : ''; }
+    updInsLive();
   }
   else if (k === 'q') ui.search.q = el.value;
-  else if (k === 'np') ui.form.np[el.dataset.v] = el.value;
-  else if (k === 'sep') ui.form.sep[el.dataset.v] = el.value;
+  else if (k === 'np') { ui.form.np[el.dataset.v] = el.value; updInsLive(); }
+  else if (k === 'sep') { ui.form.sep[el.dataset.v] = el.value; updInsLive(); }
   else if (k === 'ob') ui.ob[el.dataset.v] = el.value;
   else if (k === 'obBank') ui.ob.banks[Number(el.dataset.k)][el.dataset.v] = el.value;
 });

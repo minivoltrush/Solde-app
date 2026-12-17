@@ -22,10 +22,11 @@ document.addEventListener('input', ev => {
     ui.form.bal[el.dataset.v] = el.value;
     const b = S.banks.find(x => x.id === el.dataset.v), m = parse(el.value), d = document.getElementById('d-' + b.id);
     if (d) { const okv = el.value !== '' && isFinite(m); d.textContent = okv ? '· ' + signed(m - b.balance) : ''; d.className = okv ? tone(m - b.balance) : ''; }
+    updInsLive();
   }
   else if (k === 'q') ui.search.q = el.value;
-  else if (k === 'np') ui.form.np[el.dataset.v] = el.value;
-  else if (k === 'sep') ui.form.sep[el.dataset.v] = el.value;
+  else if (k === 'np') { ui.form.np[el.dataset.v] = el.value; updInsLive(); }
+  else if (k === 'sep') { ui.form.sep[el.dataset.v] = el.value; updInsLive(); }
   else if (k === 'ob') ui.ob[el.dataset.v] = el.value;
   else if (k === 'obBank') ui.ob.banks[Number(el.dataset.k)][el.dataset.v] = el.value;
 });

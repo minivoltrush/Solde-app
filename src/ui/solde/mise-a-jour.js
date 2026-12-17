@@ -19,6 +19,38 @@ const updKey = (f, bal) => JSON.stringify([bal, f.late, f.passed, sepAmt(f)]);
 const sepAmt = f => { const m = f.sep ? parse(String(f.sep.amount || '')) : NaN; return isFinite(m) && m > 0 ? Math.round(m) : 0; };
 /* le lien discret (« ◇ Un achat à part ? »), ou sa ligne une fois ouvert */
 const sepHTML = f => !f.sep ? '<button class="upd-sep" data-a="updSep">◇ Un achat à part ?</button>' : `<div class="upd-sep-on"><div class="upd-sep-h"><strong>◇ Achat à part du quotidien</strong><button class="link" data-a="updSep" data-v="off">Retirer</button></div><div class="mut">Déjà dans ces soldes. Compté comme une dépense exceptionnelle d'aujourd'hui : ni quotidien, ni écart, ni budget de la semaine.</div>${amountBox('sep-amt', f.sep.amount || '', 'data-in="sep" data-v="amount" aria-label="Montant de l\'achat à part"', 'slim')}<input class="in upd-sep-l" placeholder="Libellé (cartes, collection…)" value="${esc(f.sep.label || '')}" data-in="sep" data-v="label" aria-label="Libellé de l'achat à part"></div>`;
+/* soldes tapés (centimes, par compte) ; error si un montant est illisible ou si rien n'est saisi */
+function updBal(f) {
+  const bal = {};
+  for (const b of S.banks) { const raw = f.bal[b.id]; if (raw === undefined || raw === '') continue; const m = parse(raw); if (!isFinite(m)) return { error: 'Montant invalide pour ' + b.name + '.' }; bal[b.id] = m; }
+  return Object.keys(bal).length ? { bal } : { error: 'Saisissez au moins un solde.' };
+}
+/* l'état sur lequel la saisie s'enregistre, et ses opérations reportées ou passées en avance. Achat à part : une dépense exceptionnelle
+   d'aujourd'hui, passée dans cette saisie (après une saisie du jour, posée au lendemain puis cochée passée) */
+function updDraft(f) {
+  const sm = sepAmt(f), passed = Object.keys(f.passed).filter(k => f.passed[k]), late = Object.keys(f.late).filter(k => f.late[k]); let st = S;
+  if (sm) { const t = T(), id = 'x' + Date.now(); st = E.copy(S); st.extras = st.extras.concat({ id, i: t, amount: -sm, label: String(f.sep.label || '').trim() || 'Achat à part', dest: '' });
+    if (t <= S.anchor) { st.over = Object.assign({}, st.over, { [id]: { i: S.anchor + 1, late: t } }); passed.push(id); } }
+  return { st, sm, passed, late };
+}
+/* Inspection (option) : la saisie telle que l'historique la lira, avant de l'enregistrer : le même calcul (hChain), sur l'état qu'elle produirait.
+   Deux montants : la variation réelle des comptes, opérations prévues comprises, puis sans elles (variation − opérations passées). */
+let updPrevS = null;
+const HXU = makeHistory(E, () => updPrevS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
+function updInsHTML() {
+  const f = ui.form; if (!insOn() || !f || !f.bal) return '';
+  const B = updBal(f); if (B.error) return '';
+  const d = updDraft(f), t = T(), m = f.np ? parse(f.np.amount) : NaN, i = f.np && f.np.date ? E.toDay(f.np.date) : NaN;
+  const np = f.np && updPay(f, E.due(S, t), t) && m >= 0 && i > t ? { i, amount: m } : null;
+  updPrevS = E.update(d.st, t, B.bal, d.late, d.passed, np, Date.now());
+  const C = HXU.hChain(), c = C[C.length - 1]; updPrevS = null;
+  if (!c || c.first || c.err || c.gap || c.rec || !c.prev) return '';
+  const L = c.pass.map(o => esc(o.l) + ' ' + signed(o.a)), out = c.real - c.ops, v = x => x ? signed(x) : '0,00 €';
+  return `<div class="ins-h">Inspection · depuis la saisie du ${dm(c.prev.l.i)}${hHm(c.prev.l) ? ' à ' + hHm(c.prev.l) : ''}</div>
+<div class="upd-ins-r"><span class="grow">Opérations prévues comprises<span class="sub">la variation réelle de vos comptes</span></span><strong>${v(c.real)}</strong></div>
+<div class="upd-ins-r"><span class="grow">Sans les opérations prévues<span class="sub">${L.length ? 'hors ' + L.slice(0, 3).join(' · ') + (L.length > 3 ? ' · et ' + (L.length - 3) + (L.length > 4 ? ' autres' : ' autre') : '') : 'aucune opération prévue depuis'}</span></span><strong>${v(out)}</strong></div>`;
+}
+const updInsLive = () => { const el = document.getElementById('upd-ins'); if (el) el.innerHTML = updInsHTML(); };
 function updChkHTML(c) {
   return `<div class="upd-chk" role="alert"><strong>Ce solde est-il le bon ?</strong>${c.B.map(b => `<div>${esc(b.n)} : <b>${money(b.now)}</b>, avant ${money(b.was)}.</div>`).join('')}<div class="mut">L'app attendait environ ${money(c.exp)} en tout ; avec ${c.B.length > 1 ? 'ces soldes' : 'ce solde'}, ${money(c.typed)} : ${money(Math.abs(c.gap))} de ${c.gap < 0 ? 'moins' : 'plus'}. Une faute de frappe resterait dans l'historique.</div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="btn" data-a="updFix">Corriger</button><button class="btn pri" data-a="updOk">Oui, c'est bien ça</button></div></div>`;
@@ -38,6 +70,7 @@ function updateSheet() {
     (past.length ? `<strong style="font-size:15px;margin-top:6px">Ces opérations sont-elles passées ?</strong><div class="mut">Les dates bancaires varient : décochez ce qui n'apparaît pas encore sur vos comptes.</div>${past.map(opRow).join('')}` : '') +
     (soon.length ? `<strong style="font-size:15px;margin-top:6px">Passées en avance ?</strong><div class="mut">Cochez ce qui est déjà débité ou reçu, pour ne pas le compter deux fois.</div>${soon.map(opRow).join('')}` : '') +
     (pay ? `<strong style="font-size:15px;margin-top:6px">Prochaine paie</strong><div class="mut">Même montant par défaut. Corrigez si besoin.</div>${amountBox('np-amt', f.np.amount, 'data-in="np" data-v="amount" aria-label="Montant de la prochaine paie"', 'plus slim', '+')}<label class="lab" for="np-date">Date<input id="np-date" class="in" type="date" min="${E.iso(t + 1)}" value="${esc(f.np.date)}" data-in="np" data-v="date"></label>` : '') +
+    (insOn() ? `<div class="ins upd-ins" id="upd-ins">${updInsHTML()}</div>` : '') +
     (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') + (f.chk ? updChkHTML(f.chk) : `<div class="upd-end">${sepHTML(f)}<button class="btn pri end" data-a="saveUpdate">Enregistrer</button></div>`);
 }
 /* actions de cet écran (data-a) */
@@ -48,21 +81,16 @@ Object.assign(A, {
   updOk: () => { ui.form.okKey = ui.form.chkKey; ui.form.chk = null; return A.saveUpdate(); },
   updFix: () => { const c = ui.form.chk; ui.form.chk = null; const id = c && c.B[0] ? c.B[0].id : null; setTimeout(() => { const el = id && document.getElementById('u-' + id); if (el) { el.focus(); el.select(); } }, 30); },
   saveUpdate: () => {
-    const f = ui.form, bal = {};
-    for (const b of S.banks) { const raw = f.bal[b.id]; if (raw === undefined || raw === '') continue; const m = parse(raw); if (!isFinite(m)) { f.error = 'Montant invalide pour ' + b.name + '.'; return; } bal[b.id] = m; }
-    if (!Object.keys(bal).length) { f.error = 'Saisissez au moins un solde.'; return; }
+    const f = ui.form, B = updBal(f); if (B.error) { f.error = B.error; return; } const bal = B.bal;
     f.error = ''; const key = updKey(f, bal); if (f.okKey !== key) { const c = updCheck(f, bal); if (c) { f.chk = c; f.chkKey = key; return; } } f.chk = null;
     let np = null;
     if (f.np && updPay(f, E.due(S, T()), T())) { const m = parse(f.np.amount), i = f.np.date ? E.toDay(f.np.date) : NaN; if (!(m >= 0) || !(i > T())) { f.error = 'Vérifiez la prochaine paie.'; return; } np = { i, amount: m }; }
-    /* achat à part : une dépense exceptionnelle d'aujourd'hui, passée dans cette saisie (après une saisie du jour, posée au lendemain puis cochée passée) */
-    const sm = sepAmt(f), passed = Object.keys(f.passed).filter(k => f.passed[k]); let st = S;
-    if (sm) { const t = T(), id = 'x' + Date.now(); st = E.copy(S); st.extras = st.extras.concat({ id, i: t, amount: -sm, label: String(f.sep.label || '').trim() || 'Achat à part', dest: '' });
-      if (t <= S.anchor) { st.over = Object.assign({}, st.over, { [id]: { i: S.anchor + 1, late: t } }); passed.push(id); } }
-    commit(E.update(st, T(), bal, Object.keys(f.late).filter(k => f.late[k]), passed, np, Date.now()), sm ? 'Soldes mis à jour, ' + money(sm) + ' à part' : 'Soldes mis à jour'); dailyAfterUpdate('Soldes mis à jour'); return true;
+    const { st, sm, passed, late } = updDraft(f);
+    commit(E.update(st, T(), bal, late, passed, np, Date.now()), sm ? 'Soldes mis à jour, ' + money(sm) + ' à part' : 'Soldes mis à jour'); dailyAfterUpdate('Soldes mis à jour'); return true;
   }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
   late: (el, k) => { ui.form.late[el.dataset.v] = !el.checked; return render(); },
-  passed: (el, k) => { ui.form.passed[el.dataset.v] = el.checked; if (/^pay@/.test(el.dataset.v)) return render(); }
+  passed: (el, k) => { ui.form.passed[el.dataset.v] = el.checked; if (/^pay@/.test(el.dataset.v)) return render(); updInsLive(); }
 });

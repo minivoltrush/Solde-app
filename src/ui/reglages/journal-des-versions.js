@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.15', '17 déc.', ['Inspection : à la mise à jour, deux montants, avec et sans les opérations prévues.']],
   ['4.2.14', '16 déc.', ['PC : un menu à part dans Réglages, avec l\'état du lien.', 'PC : relié, hors de portée ou à réappairer, comme sur le PC.', 'PC : actif dès le premier appairage ; rien n\'écoute avant.']],
   ['4.2.13', '16 déc.', ['Mode test : six mois de données fictives pour tout essayer, sans toucher aux vôtres.']],
   ['4.2.12', '16 déc.', ['Nouvelle app (dépôt Solde-app) : identifiant et clé de signature neufs ; vos données passent par une sauvegarde.', 'Authenticité : le Journal des versions dit si votre copie est l\'officielle.', 'Sécurité : une sauvegarde reçue ne peut plus exécuter de code ni envoyer vos données.', 'Fonctions optionnelles : modèles Simplifié, Standard ou Avancé, d\'un toucher.', 'Miroir vers le PC (dev) : la version PC lit vos données, et peut vous renvoyer les siennes, avec votre accord.', 'Correctif : Aide, les fiches Cash flow et Budget de la semaine s\'ouvrent.']],
