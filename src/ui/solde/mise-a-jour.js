@@ -33,7 +33,8 @@ function updDraft(f) {
     if (t <= S.anchor) { st.over = Object.assign({}, st.over, { [id]: { i: S.anchor + 1, late: t } }); passed.push(id); } }
   return { st, sm, passed, late };
 }
-/* Ligne grise d'un compte, une fois son solde tapé : la variation et, si des opérations prévues sont comptées, la variation hors prévu.
+/* Ligne grise d'un compte, une fois son solde tapé : la variation et, si des opérations prévues sont comptées, la variation nette
+   (sans elles) puis brute (tout ce qui a bougé).
    Même calcul que l'historique : E.update sur l'état que la saisie produirait, puis hChain d'une seconde instance (opérations passées,
    virements, rentrées, salaire reconnu). Les opérations n'ont pas de compte : elles sont retirées du compte saisi qui a le plus bougé,
    comme dans l'inspection ; la somme des lignes est la variation réelle moins les opérations passées. */
@@ -55,7 +56,7 @@ function updDiff(f) {
   if (tgt) out[tgt.id].hp = out[tgt.id].d - ops;
   return out;
 }
-const updDiffHTML = x => !x ? '' : '· ' + (x.hp != null ? `<span class="upd-hp">${signed(x.hp)} hors prévu</span> · ` : '') + `<span class="${tone(x.d)}">${signed(x.d)}</span>`;
+const updDiffHTML = x => !x ? '' : '· ' + (x.hp != null ? `<span class="upd-hp">${signed(x.hp)} net</span> · <span class="upd-hp ${tone(x.d)}">${signed(x.d)} brut</span>` : `<span class="${tone(x.d)}">${signed(x.d)}</span>`);
 const updLines = () => { if (ui.sheet !== 'update') return; const D = updDiff(ui.form); S.banks.forEach(b => { const el = document.getElementById('d-' + b.id); if (el) el.innerHTML = updDiffHTML(D[b.id]); }); };
 function updChkHTML(c) {
   return `<div class="upd-chk" role="alert"><strong>Ce solde est-il le bon ?</strong>${c.B.map(b => `<div>${esc(b.n)} : <b>${money(b.now)}</b>, avant ${money(b.was)}.</div>`).join('')}<div class="mut">L'app attendait environ ${money(c.exp)} en tout ; avec ${c.B.length > 1 ? 'ces soldes' : 'ce solde'}, ${money(c.typed)} : ${money(Math.abs(c.gap))} de ${c.gap < 0 ? 'moins' : 'plus'}. Une faute de frappe resterait dans l'historique.</div>

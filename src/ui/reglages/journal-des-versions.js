@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.17', '17 déc.', ['Mise à jour : « net » et « brut » à la place de « hors prévu » dans la ligne grise.']],
   ['4.2.16', '17 déc.', ['Mise à jour : la variation hors opérations prévues dans la ligne grise du compte, pour tous.']],
   ['4.2.15', '17 déc.', ['Inspection : à la mise à jour, deux montants, avec et sans les opérations prévues.']],
   ['4.2.14', '16 déc.', ['PC : un menu à part dans Réglages, avec l\'état du lien.', 'PC : relié, hors de portée ou à réappairer, comme sur le PC.', 'PC : actif dès le premier appairage ; rien n\'écoute avant.']],

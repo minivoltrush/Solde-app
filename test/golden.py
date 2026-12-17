@@ -127,7 +127,7 @@ SCENES = [
   ('reglages-help-guides', SET('help') + [A('helpOpen', 'guides')]),
   ('feuille-op-nouvelle', [A('newExtra')]), ('feuille-op-x9', [A('editOp', 'x9')]), ('feuille-regle-nouvelle', [A('newRule')]), ('feuille-regle-mq', SET('monthly') + [A('editRule', 'mq')]),
   ('feuille-maj', [A('openUpdate')]), ('feuille-maj-a-part', [A('openUpdate'), A('updSep')]), ('feuille-maj-verif', [A('openUpdate'), ('f', '#u-b1', '192'), A('saveUpdate')]),
-  ('feuille-maj-hors-prevu', [A('openUpdate'), ('f', '#u-b1', '1850,40')]), ('feuille-maj-hors-prevu-decoche', [A('openUpdate'), ('f', '#u-b1', '1850,40'), ('ch', '[data-ch=late]', None)]),
+  ('feuille-maj-net', [A('openUpdate'), ('f', '#u-b1', '1850,40')]), ('feuille-maj-net-decoche', [A('openUpdate'), ('f', '#u-b1', '1850,40'), ('ch', '[data-ch=late]', None)]),
   ('feuille-regle-arreter', SET('monthly') + [A('editRule', 'mv'), A('formSet', 'stop', k='act')]), ('feuille-regle-rendue', SET('monthly') + [A('editRule', 'm6'), A('ruleRefund')]), ('feuille-regle-supprimer', SET('monthly') + [A('editRule', 'mv'), A('formSet', 'del', k='act')]), ('feuille-porte-monnaie', SET('banks') + [A('addWallet')]), ('feuille-banque', SET('banks') + [A('editBank', 'b1')]), ('feuille-paie', SET('pay') + [('c', '[data-a=editPay]')]),
   ('feuille-paie-passee', SET('pay') + [A('addPastPay')]), ('reglages-pay-etat', SET('pay') + [A('payStatus', 'etat')]),
   ('feuille-semaine', [('c', '[data-a=weekOpen]')]), ('feuille-semaine-prec', [('c', '[data-a=weekOpen]'), A('weekNav', '-1')]),
