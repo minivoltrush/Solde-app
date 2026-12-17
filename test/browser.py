@@ -1,7 +1,8 @@
-import os, json
+import os, json, time
 from playwright.sync_api import sync_playwright
 url='file://'+os.path.abspath('dist/solde.html'); errs=[]; os.makedirs('shots',exist_ok=True)
-CHART={"chart":{"result":[{"meta":{"regularMarketPrice":612.4,"currency":"EUR","longName":"Amundi MSCI World UCITS ETF","chartPreviousClose":590,"fiftyTwoWeekHigh":620,"fiftyTwoWeekLow":480,"fullExchangeName":"Paris","instrumentType":"ETF"},"timestamp":[1,2,3,4,5,6,7],"indicators":{"quote":[{"close":[595,600,598,605,608,610,612.4]}]}}]}}
+# séries datées des 7 derniers jours : les clôtures gardées ne retiennent que les 5 dernières années
+CHART={"chart":{"result":[{"meta":{"regularMarketPrice":612.4,"currency":"EUR","longName":"Amundi MSCI World UCITS ETF","chartPreviousClose":590,"fiftyTwoWeekHigh":620,"fiftyTwoWeekLow":480,"fullExchangeName":"Paris","instrumentType":"ETF"},"timestamp":[(int(time.time()//86400)-6+k)*86400+43200 for k in range(7)],"indicators":{"quote":[{"close":[595,600,598,605,608,610,612.4]}]}}]}}
 SEARCH={"quotes":[{"symbol":"CW8.PA","longname":"Amundi MSCI World UCITS ETF","exchDisp":"Paris","quoteType":"ETF"}]}
 MOCK="""window.__plans=[];window.AndroidBridge={setPlan:(p,on,h,m,w)=>window.__plans.push({n:JSON.parse(p).length,on}),notifAllowed:()=>true,askNotif:()=>{},test:()=>{},saveFile:()=>'Téléchargements',
 get:(u,id)=>setTimeout(()=>window.__httpDone(id,200,JSON.stringify(u.includes('/search')?%s:%s)),30)};""" % (json.dumps(SEARCH),json.dumps(CHART))

@@ -50,7 +50,9 @@ function manualQuote(h) { const u = h.unlisted; return { price: u.price, prev: u
 function syncPos(h) { if (h.orders && h.orders.length) { const p = E.position(h); h.qty = p.qty; h.pru = p.qty ? Math.round(p.pru * 10000) / 10000 : 0; } return h; }
 const oid = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const dec = v => Number(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.'));
+/* clôture d'un jour (ou la dernière des 7 jours d'avant) : dans les clôtures gardées si elles couvrent ce jour, sinon chez Yahoo */
 async function closeOn(sym, i) {
+  const s = clOf(sym); if (s && s.d[0] <= i && s.d[s.d.length - 1] >= i) { let best = null; s.d.forEach((d, n) => { if (d <= i && d >= i - 7) best = { price: s.c[n], exact: d === i }; }); if (best) return best; }
   try {
     const j = JSON.parse(await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?period1=' + (i - 7) * 86400 + '&period2=' + (i + 1) * 86400 + '&interval=1d'));
     const r = j.chart.result[0], c = r.indicators.quote[0].close; let best = null;

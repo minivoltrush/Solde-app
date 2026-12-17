@@ -31,7 +31,7 @@ function invest() {
   return `<main class="page"><h1>Investissement</h1>
 <div class="bleed blue" style="padding:18px"><div class="mut">Valeur du portefeuille</div><div class="num" style="font-size:64px;margin:4px 0 8px">${money(Math.round(value * 100))}</div>
 ${cost ? `<span class="badge ${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(gain * 100)))} · ${num(gain / (cost - cashT) * 100, 1)} %</span> ` : ''}${H.length && value ? `<span class="badge ${dayCh >= 0 ? 'up' : 'down'}">Jour ${dayCh >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dayCh * 100)))}</span>` : ''}
-<div class="mut" style="margin-top:12px;font-size:12px">${ui.invBusy ? 'Mise à jour des cours…' : ago === null ? 'Cours non chargés.' : 'Cours d\'il y a ' + (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h') + ', différés.'}${other ? ' Taux de change indisponible pour certaines lignes : non comptées.' : rows.some(r => r.q && r.q.cur !== 'EUR') ? ' Lignes hors euro converties au taux du jour.' : ''}</div></div>
+<div class="mut" style="margin-top:12px;font-size:12px">${ui.invBusy ? 'Mise à jour des cours…' : ago === null ? 'Cours non chargés.' : ui.invOff ? 'Cours ' + qtWhen(oldest) + ', pas encore actualisés (pas de connexion ?).' : 'Cours d\'il y a ' + (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h') + ', différés.'}${other ? ' Taux de change indisponible pour certaines lignes : non comptées.' : rows.some(r => r.q && r.q.cur !== 'EUR') ? ' Lignes hors euro converties au taux du jour.' : ''}</div></div>
 ${ui.invError ? `<div class="warn">${esc(ui.invError)}</div>` : ''}
 ${featOn('prog') ? progCard('inv') : (() => { const v = E.ops(S, S.anchor, T() + 62).filter(e => e.dest === 'bourse'); return v.length ? `<section><h2>Versements prévus</h2>${v.map(e => `<div class="row" style="min-height:36px"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}</span><span class="pos">${money(-e.amount)}</span></div>`).join('')}<div class="mut" style="font-size:12px">Depuis vos opérations dirigées vers la Bourse. Indicatif.</div></section>` : ''; })()}
 <section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Évolution</h2><div class="segs" style="border:0">${[['1mo', '1M'], ['6mo', '6M'], ['ytd', 'YTD'], ['1y', '1A'], ['5y', '5A']].map(([k, l]) => `<button class="seg${(ui.pfRange || '6mo') === k ? ' on' : ''}" data-a="pfRange" data-v="${k}" style="padding:0 8px">${l}</button>`).join('')}</div></div>${pfChart()}<div class="mut" style="font-size:12px">${S.invest.holdings.some(h => h.orders && h.orders.length) ? 'Quantités détenues à chaque date, d\'après vos ordres.' : 'Avec vos quantités actuelles : ajoutez vos ordres datés pour une courbe exacte.'}</div></section>
@@ -41,13 +41,14 @@ ${aiBourseCard()}
 ${(() => { const PAL = ['#2236D9', '#0F7A36', '#E0A100', '#C8261B', '#7B3FB8', '#0E8A9A', '#575A63']; const vs = rows.filter(r => r.ve != null && r.ve > 0).sort((a, b) => b.ve - a.ve); if (vs.length < 2 || !value) return ''; return `<section><h2>Répartition</h2><div style="display:flex;height:14px;border-radius:7px;overflow:hidden">${vs.map((r, n) => `<span style="width:${(r.ve / value * 100).toFixed(2)}%;background:${PAL[n % 7]}"></span>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px">${vs.map((r, n) => `<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${PAL[n % 7]};margin-right:5px"></span>${esc(shortName(r.h))} ${num(r.ve / value * 100, 0)} %</span>`).join('')}</div></section>`; })()}
 ${(() => { const all = []; H.forEach((h, k) => { if (!h.avId) (h.orders || []).forEach(o => all.push({ o, h, k })); }); all.sort((a, b) => b.o.i - a.o.i); const shown = ui.allOrders ? all : all.slice(0, 4); return H.length ? `<section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Ordres</h2><button class="btn pri" data-a="newOrder" data-v="">Passer un ordre</button></div>${all.length ? orderRows(shown) + (all.length > 4 ? `<button class="link" data-a="allOrders" style="align-self:flex-start;margin-top:6px">${ui.allOrders ? 'Réduire' : 'Voir les ' + all.length + ' ordres'}</button>` : '') : '<div class="mut">Ajoutez vos achats et ventes datés : la courbe et les plus-values deviennent exactes. Prix inconnu ? Laissez-le vide, l\'app prend le cours de clôture du jour.</div>'}</section>` : ''; })()}
 ${investStats()}
-<div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information. Le portefeuille n'entre pas dans le reste à vivre.</div></main>`;
+<div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information. Le portefeuille n'entre pas dans le reste à vivre.</div>
+${H.some(h => !isUnlisted(h) && !h.avId) ? `<button class="link mut" data-a="clForce" style="align-self:flex-start;font-size:12px;min-height:44px;font-weight:500"${ui.invBusy ? ' disabled' : ''}>Forcer la mise à jour des cours</button>` : ''}</main>`;
 }
 function pfChart() {
-  const rg = ui.pfRange || '6mo', d = (ui.pfs || {})[rg]; if (!d) { setTimeout(() => loadPf(rg), 0); return '<div class="mut" style="height:150px">Chargement…</div>'; }
+  const rg = ui.pfRange || '6mo', d = loadPf(rg);
   if (d.busy) return '<div class="mut" style="height:150px">Chargement…</div>';
   const warn = d.failed && d.failed.length ? `<div class="warn" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Courbe incomplète : ${esc(d.failed.join(', '))} n'a pas chargé.</span><button class="btn" data-a="pfRetry">Réessayer</button></div>` : '';
-  if (!d.pts || d.pts.length < 2) return `<div class="mut" style="height:40px">${BR ? 'Pas assez de données.' : 'La courbe se charge dans l\'app Android.'}</div>`;
+  if (!d.pts || d.pts.length < 2) return warn + `<div class="mut" style="height:40px">${BR ? 'Pas assez de données.' : 'La courbe se charge dans l\'app Android.'}</div>`;
   const envs = [...new Set(d.pts.flatMap(p => Object.keys(p[3] || {})))].filter(e => e && d.pts.some(p => (p[3] || {})[e] > 0)), fe = envs.includes(ui.pfEnv) ? ui.pfEnv : '';
   const dated = S.invest.holdings.some(h => h.orders && h.orders.length);
   let P = d.pts.map(p => ({ t: E.toDay(p[0]), v: fe ? (p[3] || {})[fe] || 0 : p[1], b: dated ? (fe ? ((p[4] || {})[fe] || 0) : p[2]) : null }));
@@ -55,43 +56,44 @@ function pfChart() {
   const last = P[P.length - 1], base = dated ? last.b : P[0].v, ch = base ? (last.v / base - 1) * 100 : 0, chP = P[0].v ? (last.v / P[0].v - 1) * 100 : 0, up = last.v >= (dated ? last.b : P[0].v);
   const chips = envs.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[''].concat(envs).map(e => `<button class="btn" data-a="pfEnv" data-v="${esc(e)}" style="min-height:30px;font-size:12px;padding:0 10px;${fe === e ? `background:${e ? ENVCOL[e] : '#101114'};border-color:${e ? ENVCOL[e] : '#101114'};color:#fff` : ''}">${e ? esc(envName(e)) : 'Tout'}</button>`).join('')}</div>` : '';
   const pct = !!S.settings.pfPct;
-  return warn + chips + `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">${unitPill('pfPct', pct, 'Courbes de la Bourse en pourcentage')}${dated ? `<span><strong class="${tone(ch)}">${last.v - last.b >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round((last.v - last.b) * 100)))} · ${ch >= 0 ? '+' : '−'}${num(Math.abs(ch))} %</strong><span class="mut" style="font-size:12px"> vs versé</span></span>` : `<span><strong class="${tone(chP)}">${chP >= 0 ? '+' : '−'}${num(Math.abs(chP))} %</strong><span class="mut" style="font-size:12px"> sur la période</span></span>`}</div>` + scrubChart('pf', P, { H: 150, up: pct ? undefined : up, label: pct ? 'Gain en pourcentage' : 'Évolution du portefeuille', rel: pct }) + `<div class="mut" style="font-size:12px;margin-top:4px">${pct ? (dated ? 'Courbe : la plus-value en % de ce que vous avez versé à chaque date ; ligne 0 % : le versé. Un versement ne la fait plus sauter.' : 'Courbe : la variation en % depuis le début de la période.') : dated ? 'Trait plein : la valeur · pointillés : le versé.' : ''}</div>`;
+  return warn + chips + `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">${unitPill('pfPct', pct, 'Courbes de la Bourse en pourcentage')}${dated ? `<span><strong class="${tone(ch)}">${last.v - last.b >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round((last.v - last.b) * 100)))} · ${ch >= 0 ? '+' : '−'}${num(Math.abs(ch))} %</strong><span class="mut" style="font-size:12px"> vs versé</span></span>` : `<span><strong class="${tone(chP)}">${chP >= 0 ? '+' : '−'}${num(Math.abs(chP))} %</strong><span class="mut" style="font-size:12px"> sur la période</span></span>`}</div>` + scrubChart('pf', P, { H: 150, up: pct ? undefined : up, label: pct ? 'Gain en pourcentage' : 'Évolution du portefeuille', rel: pct }) + `${clNote()}<div class="mut" style="font-size:12px;margin-top:4px">${pct ? (dated ? 'Courbe : la plus-value en % de ce que vous avez versé à chaque date ; ligne 0 % : le versé. Un versement ne la fait plus sauter.' : 'Courbe : la variation en % depuis le début de la période.') : dated ? 'Trait plein : la valeur · pointillés : le versé.' : ''}</div>`;
 }
-async function loadPf(range) {
-  ui.pfs = ui.pfs || {}; if (ui.pfs[range]) return;
-  ui.pfs[range] = { range, busy: true }; const iv = range === '1mo' || range === '3mo' || range === '6mo' || range === 'ytd' ? '1d' : range === '5y' ? '1wk' : '1wk';
-  const series = [], failed = [];
+/* courbe du portefeuille sur une période, lue dans les clôtures gardées (bourse/clotures.js) : tout de suite, sans réseau ;
+   refaite quand elles se complètent (clSync vide ui.pfs). Sans série pour un titre, la synchronisation est lancée et la courbe attend. */
+function loadPf(range) {
+  ui.pfs = ui.pfs || {}; if (ui.pfs[range]) return ui.pfs[range];
+  const syms = clSyms(), miss = syms.filter(s => !clOf(s) && !(ui.clFail || []).includes(s));
+  if (miss.length) { clSync(false); return ui.pfs[range] = { range, busy: true }; }
+  if (!clRun && syms.some(s => clOf(s) && Date.now() - clOf(s).t > 3600000 && !(ui.clFail || []).includes(s))) setTimeout(() => clSync(false), 0);
+  const t = T(), from = pfFrom(range, t), series = [], failed = [];
   for (const h of S.invest.holdings) {
     if (isUnlisted(h) || h.avId) continue;
-    let ok = false;
-    for (let tr = 0; tr < 2 && !ok; tr++) {
-      try {
-        const j = JSON.parse(await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(h.sym) + '?range=' + range + '&interval=' + iv));
-        const r = j.chart.result[0], fk = fx(r.meta.currency || 'EUR'); if (fk == null) { failed.push(h.sym + ' (change)'); ok = true; break; }
-        const c = r.indicators.quote[0].close, map = {}; (r.timestamp || []).forEach((t, n) => { if (c[n] != null) map[new Date(t * 1000).toISOString().slice(0, 10)] = c[n]; });
-        const ks = Object.keys(map).sort(); if (ks.length) series.push({ h, fk, env: envOf(h), map, first: map[ks[0]] }); ok = true;
-      } catch (e) { if (tr) failed.push(h.sym); }
-    }
+    const s = clOf(h.sym); if (!s) { failed.push(h.sym); continue; }
+    const fk = fx(s.cur); if (fk == null) { failed.push(h.sym + ' (change)'); continue; }
+    /* avant sa première clôture de la période, un titre vaut sa dernière clôture d'avant (ou la première de la période) */
+    const k0 = s.d.findIndex(d => d >= from), k = k0 < 0 ? s.d.length : k0;
+    series.push({ h, fk, env: envOf(h), s, k, last: s.c[k ? k - 1 : 0] });
   }
-  const days = [...new Set(series.flatMap(x => Object.keys(x.map)))].sort(), last = series.map(x => x.first), out = [];
-  const man = S.invest.holdings.filter(h => isUnlisted(h) && !h.avId && fx(h.unlisted.cur || 'EUR') != null), inc = series.map(x => x.h).concat(man);
+  let days = [...new Set(series.flatMap(x => x.s.d.slice(x.k)))].sort((a, b) => a - b);
+  if (range === '5y') days = days.filter((d, k) => k === days.length - 1 || E.weekMon(days[k + 1]) !== E.weekMon(d));
+  const out = [], man = S.invest.holdings.filter(h => isUnlisted(h) && !h.avId && fx(h.unlisted.cur || 'EUR') != null), inc = series.map(x => x.h).concat(man);
   const fkOf = h => { const q = S.invest.cache[h.sym]; return q ? fx(q.cur) : 1; };
-  days.forEach(day => {
-    const di = E.toDay(day), e = {}; let v = 0;
-    series.forEach((x, k) => { if (x.map[day] != null) last[k] = x.map[day]; const val = last[k] * E.position(x.h, di).qty * x.fk; v += val; e[x.env] = (e[x.env] || 0) + val; });
+  days.forEach(di => {
+    const e = {}; let v = 0;
+    series.forEach(x => { while (x.k < x.s.d.length && x.s.d[x.k] <= di) { x.last = x.s.c[x.k]; x.k++; } const val = x.last * E.position(x.h, di).qty * x.fk; v += val; e[x.env] = (e[x.env] || 0) + val; });
     man.forEach(h => { const val = E.position(h, di).qty * h.unlisted.price * fx(h.unlisted.cur || 'EUR'), en = envOf(h); v += val; e[en] = (e[en] || 0) + val; });
     const ie = {}, av = {}, ai = {}; inc.forEach(h => { const en = envOf(h), iv = E.position(h, di, fkOf(h)).investedE; ie[en] = (ie[en] || 0) + iv; if (h.acc) ai[h.acc] = (ai[h.acc] || 0) + iv; });
-    series.forEach((x, k) => { if (x.h.acc) av[x.h.acc] = (av[x.h.acc] || 0) + last[k] * E.position(x.h, di).qty * x.fk; }); man.forEach(h => { if (h.acc) av[h.acc] = (av[h.acc] || 0) + E.position(h, di).qty * h.unlisted.price * fx(h.unlisted.cur || 'EUR'); });
-    out.push([day, v, inc.reduce((t, h) => t + E.position(h, di, fkOf(h)).investedE, 0), e, ie, av, ai]);
+    series.forEach(x => { if (x.h.acc) av[x.h.acc] = (av[x.h.acc] || 0) + x.last * E.position(x.h, di).qty * x.fk; }); man.forEach(h => { if (h.acc) av[h.acc] = (av[h.acc] || 0) + E.position(h, di).qty * h.unlisted.price * fx(h.unlisted.cur || 'EUR'); });
+    out.push([E.iso(di), v, inc.reduce((tt, h) => tt + E.position(h, di, fkOf(h)).investedE, 0), e, ie, av, ai]);
   });
-  ui.pfs[range] = { range, busy: false, pts: out, failed }; if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport') render();
+  return ui.pfs[range] = { range, busy: false, pts: out, failed };
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   toggleSold: () => { ui.showSold = !ui.showSold; },
   pfRange: v => { ui.pfRange = v; },
   pfEnv: v => { ui.pfEnv = v; },
-  pfRetry: () => { ui.pfs = {}; },
+  pfRetry: () => { ui.clFail = []; ui.pfs = {}; },
   refresh: () => { refresh(true); return true; }
 });
 /* changements de cet écran (data-ch) */

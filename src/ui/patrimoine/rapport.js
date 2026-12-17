@@ -19,7 +19,7 @@ const dLong = i => { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' 
 const dShort = i => { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' ' + MOIS_C[p.m] + ' ' + p.y; };
 /* les courbes qu'il faut à la Bourse pour le bilan : la période choisie, 1 an (risque), 1 mois (derniers jours) */
 const rpRanges = o => [...new Set([o.range, '1y', '1mo'])];
-function rpLoad(o) { if (!S.invest.holdings.length) return; rpRanges(o).forEach(r => { if (!(ui.pfs || {})[r]) loadPf(r); }); }
+function rpLoad(o) { if (!S.invest.holdings.length) return; rpRanges(o).forEach(r => loadPf(r)); }
 /* le document du modèle choisi : « Présentation » (rpBuild) ou « Comptable » (rpCompta, rapport-compta.js) */
 const rpDoc = o => o.style === 'compta' ? rpCompta(o) : rpBuild(o);
 const rpBusy = o => S.invest.holdings.length && rpRanges(o).some(r => !(ui.pfs || {})[r] || ui.pfs[r].busy);

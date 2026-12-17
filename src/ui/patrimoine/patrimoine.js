@@ -83,7 +83,7 @@ function patriChart(D, Z) {
 }
 function patri() {
   const D = patriData(), p = D.p, r = ui.patriR || '1y', livT = D.liv.reduce((t, x) => t + x.v, 0), tot = D.cpt + livT + D.pea.v + D.col, parts = fmt(tot).split(',');
-  if (S.invest.holdings.length && !(ui.pfs || {})[r]) setTimeout(() => loadPf(r), 0);
+  if (S.invest.holdings.length) loadPf(r);
   const Z = patriSeries(D, r), t0 = Z.cpt[0] + Z.liv.reduce((t, l) => t + l[0], 0) + Z.pea[0] + Z.col[0];
   const k30 = Z.days.findIndex(d => d >= T() - 30), t30 = k30 < 0 ? tot : Z.cpt[k30] + Z.liv.reduce((t, l) => t + l[k30], 0) + Z.pea[k30] + Z.col[k30];
   const pct = v => tot > 0 ? Math.round(v / tot * 100) : 0;

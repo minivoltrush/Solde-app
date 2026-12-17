@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.18', '17 déc.', ['Bourse : cours relus à chaque ouverture, le plus récent toujours pris.', 'Bourse : clôtures gardées sur le téléphone, courbes affichées tout de suite.', 'Bourse : « Forcer la mise à jour des cours », en bas de la page.', 'Bourse : hors connexion, une ligne grise dit l\'heure des cours affichés.', 'Widgets : cours relus environ tous les quarts d\'heure en séance.']],
   ['4.2.17', '17 déc.', ['Mise à jour : « net » et « brut » à la place de « hors prévu » dans la ligne grise.']],
   ['4.2.16', '17 déc.', ['Mise à jour : la variation hors opérations prévues dans la ligne grise du compte, pour tous.']],
   ['4.2.15', '17 déc.', ['Inspection : à la mise à jour, deux montants, avec et sans les opérations prévues.']],

@@ -10,7 +10,7 @@ UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('historique', ['stats', 'detail', 'historique', 'banque', 'comparer', 'reconstitution', 'inspection']),
   ('previsionnel', ['recevoir', 'debiter', 'voyages', 'page']),
   ('epargne', ['epargne', 'graphiques', 'livret', 'carnet', 'projets', 'reprise', 'parts-sociales', 'assurance-vie', 'rendement-reel', 'dort', 'programme']),
-  ('bourse', ['fiche', 'bourse', 'regles-signees', 'cours', 'lignes', 'chiffres', 'frais', 'comptes', 'guide-enveloppes', 'ordres']),
+  ('bourse', ['fiche', 'bourse', 'regles-signees', 'cours', 'clotures', 'lignes', 'chiffres', 'frais', 'comptes', 'guide-enveloppes', 'ordres']),
   ('patrimoine', ['paliers', 'virements', 'collections-marche', 'collections-zebradex', 'collections-ecran', 'patrimoine', 'rapport', 'rapport-compta', 'rapport-page']),
   ('reglages', ['journal-des-versions', 'mise-a-jour-app', 'reglages', 'notifications', 'premier-lancement', 'paies', 'comptes', 'donnees', 'miroir']),
   ('aide', ['visite', 'guides', 'guides-pas-a-pas', 'aide', 'fonctions']),

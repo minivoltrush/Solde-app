@@ -5,10 +5,9 @@ function acctSheet() {
   const a = (S.invest.accounts || []).find(x => x.id === ui.acc); if (!a) { ui.sheet = null; return ''; }
   const H = S.invest.holdings, R = H.map((h, k) => ({ h, k })).filter(x => x.h.acc === a.id), live = R.filter(x => E.position(x.h, T()).qty > 0);
   let v = 0, c = 0, ok = true; live.forEach(({ h }) => { const L = lineEur(h, S.invest.cache[h.sym]); if (!L) { ok = false; return; } v += L.ve; if (L.ce != null) c += L.ce; }); const cs = acctCash(a); v += cs; if (c) c += cs;
-  const col = ENVCOL[a.env] || '#9A9CA3', g = v - c, rg = ui.pfRange || '6mo', d = (ui.pfs || {})[rg];
+  const col = ENVCOL[a.env] || '#9A9CA3', g = v - c, rg = ui.pfRange || '6mo', d = loadPf(rg);
   let chart = '';
   if (d && d.pts && d.pts.length > 1) { let P = d.pts.map(q => ({ t: E.toDay(q[0]), v: (q[5] || {})[a.id] || 0, b: (q[6] || {})[a.id] })); const k0 = P.findIndex(q => q.v > 0); if (k0 >= 0) P = P.slice(k0); if (P.length > 1) chart = scrubChart('ac', P, { H: 140, label: S.settings.pfPct ? 'Gain du compte en pourcentage' : 'Évolution du compte', rel: !!S.settings.pfPct }); }
-  else if (!d) setTimeout(() => loadPf(rg), 0);
   const W = { env: a.env, open: a.open ? E.iso(a.open) : '', dep: a.dep ? plain(a.dep) : '', depY: a.depY ? plain(a.depY) : '', retire: a.retire ? String(a.retire) : '', abroad: a.abroad, step: 'done', net: netDep(a.id) };
   return head(esc(envName(a.env))) + `<div class="mut" style="display:flex;align-items:center;gap:8px;margin-top:-4px">${bankBadge(a.bank, 24)}${esc(a.bank || 'Banque non renseignée')}</div>
 <div style="height:4px;background:${col};border-radius:2px"></div>

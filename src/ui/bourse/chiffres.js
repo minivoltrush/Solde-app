@@ -57,7 +57,7 @@ function statsView() {
   const cur = {}; lines.filter(x => x.live).forEach(x => { const z = ZONE_DB[x.h.sym]; const n = z ? (z['États-Unis'] >= .5 ? 'Dollar (sous-jacent)' : 'Euro') : (S.invest.cache[x.h.sym] || {}).cur === 'USD' ? 'Dollar (sous-jacent)' : 'Euro'; cur[n] = (cur[n] || 0) + x.ve; });
   const top = lines.filter(x => x.live).sort((a, b) => b.ve - a.ve)[0];
   /* risque : rendement pondéré par le temps, sans l'effet des versements */
-  const d = (ui.pfs || {})['1y']; if (!d) setTimeout(() => loadPf('1y'), 0);
+  const d = loadPf('1y');
   let risk = '';
   const RK = d && d.pts ? E.pfRisk(d.pts, E.toDay) : null;
   if (RK) {

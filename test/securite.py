@@ -93,7 +93,7 @@ def mode_test(b, err):
     pg.on('pageerror', lambda e: err.append('page (mode test), ' + OU[0] + ' : ' + str(e)))
     pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(ETAT))
     pg.goto(url); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
-    vrai = pg.evaluate("() => localStorage.getItem('solde.v2')")
+    vrai = pg.evaluate("() => localStorage.getItem('solde.v2')"); cours = pg.evaluate("() => localStorage.getItem('solde.cours')")
     def act(a, v=''):
         pg.evaluate("""([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v;
           (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }""", [a, v])
@@ -121,6 +121,7 @@ def mode_test(b, err):
     sortis = sorted(set(pg.evaluate('() => window.__calls')) & INTERDITS)
     if sortis: err.append('mode test : envoyé vers Android : ' + ', '.join(sortis))
     if pg.evaluate("() => localStorage.getItem('solde.v2')") != vrai: err.append('mode test : les vraies données ont été modifiées')
+    if pg.evaluate("() => localStorage.getItem('solde.cours')") != cours: err.append('mode test : les clôtures gardées des vraies données ont été modifiées')
     if not pg.evaluate("() => !!localStorage.getItem('solde.demo')"): err.append('mode test : données fictives non gardées')
     act('reset'); act('reset'); pg.wait_for_load_state('load'); pg.wait_for_timeout(500)  # « Tout effacer » : quitte le test
     if pg.locator('.demo-band').count() or pg.evaluate("() => localStorage.getItem('solde.demoOn') || !localStorage.getItem('solde.v2')"): err.append('mode test : « Tout effacer » n\'a pas ramené aux vraies données')

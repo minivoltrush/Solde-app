@@ -3193,19 +3193,19 @@ Object.assign(A, {
   progUndo: v => { const n = E.copy(S); if (!E.progMark(n, T(), v, 'undo')) return; commit(n, 'Rétabli'); return true; }
 });
 /* Bourse · fiche d'une ligne : cours sur une période (Yahoo), statistiques, ordres, alertes.
-   Dépend de : get (socle/reseau.js), lineEur (bourse/lignes.js), graphe au doigt. */
-const RANGES = [['1mo', '1M', '1d'], ['6mo', '6M', '1d'], ['ytd', 'YTD', '1d'], ['1y', '1A', '1d'], ['5y', '5A', '1wk']];
-async function loadDetail() {
-  const d = ui.detail, h = S.invest.holdings[d.k], rg = RANGES.find(r => r[0] === d.range);
-  if (isUnlisted(h)) { d.data = null; d.error = ''; d.busy = false; render(); return; }
-  d.busy = true; d.error = ''; render();
-  try {
-    const j = JSON.parse(await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(h.sym) + '?range=' + rg[0] + '&interval=' + rg[2]));
-    const r = j.chart.result[0], q = r.indicators.quote[0], ts = r.timestamp || [];
-    const pts = ts.map((t, n) => [t, q.close[n]]).filter(p => p[1] != null);
-    d.data = { meta: r.meta, pts };
-  } catch (e) { d.error = BR ? 'Données indisponibles. Vérifiez la connexion.' : 'Les données se chargent dans l\'app Android.'; }
-  d.busy = false; render();
+   Dépend de : clôtures gardées (bourse/clotures.js), lineEur (bourse/lignes.js), graphe au doigt. */
+const RANGES = [['1mo', '1M'], ['6mo', '6M'], ['ytd', 'YTD'], ['1y', '1A'], ['5y', '5A']];
+/* la courbe de la fiche, lue dans les clôtures gardées (bourse/clotures.js) ; sans série, la synchronisation la télécharge */
+function detailFromStore() {
+  const d = ui.detail, h = d && S.invest.holdings[d.k]; if (!h) return;
+  if (isUnlisted(h)) { d.data = null; d.error = ''; d.busy = false; return; }
+  const s = clOf(h.sym), off = (ui.clFail || []).includes(h.sym);
+  d.data = s ? { meta: s.m, pts: clPts(s, d.range).map(p => [p[0] * 86400 + 43200, p[1]]) } : null;
+  d.busy = !s && !off; d.error = !s && off ? (BR ? 'Données indisponibles. Vérifiez la connexion.' : 'Les données se chargent dans l\'app Android.') : '';
+}
+function loadDetail() {
+  detailFromStore(); const d = ui.detail, h = S.invest.holdings[d.k];
+  if (h && !isUnlisted(h) && (!clOf(h.sym) || Date.now() - clOf(h.sym).t > CL_GAP)) clSync(false);
 }
 function detailSheet() {
   const d = ui.detail, h = S.invest.holdings[d.k], q = S.invest.cache[h.sym], m = d.data && d.data.meta, pts = d.data ? d.data.pts : [];
@@ -3222,7 +3222,7 @@ function detailSheet() {
   return head(esc(h.name || h.sym)) + `<div class="mut" style="display:flex;align-items:center;gap:8px">${bankBadge(h.bank, 22)}${envTag(envOf(h))}${h.bank ? esc(h.bank) + ' · ' : ''}${isUnlisted(h) ? 'non coté' : esc(h.sym)}${m ? ' · ' + esc(m.fullExchangeName || m.exchangeName || '') + ' · ' + esc(m.instrumentType === 'ETF' ? 'ETF' : m.instrumentType === 'EQUITY' ? 'Action' : m.instrumentType || '') : ''}</div>
 <div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><span class="num" style="font-size:44px;white-space:nowrap">${q ? num(q.price) + ' ' + esc(cur) : '–'}</span>${q && q.cur !== 'EUR' && fx(q.cur) ? `<span class="mut" style="white-space:nowrap">≈ ${num(q.price * fx(q.cur))} €</span>` : ''}${q && !q.manual ? `<span class="${tone(q.price - q.prev)}" style="white-space:nowrap">${q.price >= q.prev ? '+' : '−'}${num(Math.abs((q.price / q.prev - 1) * 100))} % aujourd'hui</span>` : ''}</div>
 ${isUnlisted(h) ? `<div class="mut">Valorisation saisie le ${dm(h.unlisted.i)} ${E.parts(h.unlisted.i).y}. Mettez-la à jour avec « Modifier » quand vous avez un nouveau prix.</div>` : `<div class="segs">${RANGES.map(([k, l]) => `<button class="seg${d.range === k ? ' on' : ''}" data-a="detailRange" data-v="${k}" aria-pressed="${d.range === k}">${l}</button>`).join('')}</div>`}
-${isUnlisted(h) ? '' : d.busy ? '<div class="mut" style="height:150px">Chargement…</div>' : d.error ? `<div class="warn">${esc(d.error)}</div>` : chart}
+${isUnlisted(h) ? '' : d.busy ? '<div class="mut" style="height:150px">Chargement…</div>' : d.error ? `<div class="warn">${esc(d.error)}</div>` : chart + ((ui.clFail || []).includes(h.sym) && pts.length && clStale() !== null ? `<div class="mut" style="font-size:12px">Courbe arrêtée au ${dm(Math.floor(pts[pts.length - 1][0] / 86400))}, pas encore actualisée (pas de connexion ?).</div>` : '')}
 <div>${terOf(h) != null && val ? stat('Frais de gestion', num(terOf(h), 2) + ' % · ' + fmt(Math.round((LE ? LE.ve : 0) * terOf(h))) + ' par an') : ''}${m ? stat('Plus haut sur 52 semaines', num(m.fiftyTwoWeekHigh) + ' ' + cur) + stat('Plus bas sur 52 semaines', num(m.fiftyTwoWeekLow) + ' ' + cur) + stat('Écart au plus haut', m.fiftyTwoWeekHigh ? num((q.price / m.fiftyTwoWeekHigh - 1) * 100, 1) + ' %' : '') : ''}
 ${stat('Quantité', num(h.qty, h.qty % 1 ? 3 : 0))}${stat('Valeur', val == null ? '' : q.cur === 'EUR' ? money(Math.round(val * 100)) : num(val) + ' ' + esc(cur) + (fx(q.cur) != null ? ' · ≈ ' + money(Math.round(val * fx(q.cur) * 100)) : ''))}${stat('Prix de revient unitaire', h.pru ? num(h.pru) + ' ' + pcur : 'non renseigné')}${LE && LE.ce != null && pcur !== '€' ? stat('Coût total en euros', money(Math.round(LE.ce * 100)) + (LE.fxKnown ? ((h.orders || []).every(o => o.fxSet) ? ' · montant du relevé' : ' · change du jour d\'achat') : ' · change du jour')) : ''}${LE && LE.gn != null ? `<div class="row" style="min-height:36px"><span class="grow mut">Plus-value en ${esc(cur)}</span><span class="${tone(LE.gn)}">${LE.gn >= 0 ? '+' : '−'}${num(Math.abs(LE.gn))} ${esc(cur)} · ${num(Math.abs(LE.gnp), 1)} %</span></div>` : ''}${gain == null ? '' : `<div class="row" style="min-height:36px"><span class="grow mut">Plus-value en euros${cur !== '€' ? '<span class="sub">change compris</span>' : ''}</span><span class="${tone(gain)}">${gain >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(gain * 100)))} · ${num(Math.abs(LE.gp), 1)} %</span></div>`}</div>
 ${(() => { const P = E.position(h), os = (h.orders || []).slice().sort((a, b) => b.i - a.i); return `${P.real ? `<div class="row" style="min-height:36px"><span class="grow mut">Plus-value réalisée</span><span class="${tone(P.real)}">${P.real >= 0 ? '+' : '−'}${num(Math.abs(P.real))} ${esc(pcur)}${pcur !== '€' && LE ? ' · ' + (LE.realE >= 0 ? '+' : '−') + fmt(Math.abs(Math.round(LE.realE * 100))) : ''}</span></div>` : ''}
@@ -3235,8 +3235,8 @@ ${os.length ? orderRows(os.map(o => ({ o, h, k: d.k }))) : `<div class="mut">Auc
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  openDetail: v => { ui.detail = { k: Number(v), range: '1mo', data: null, busy: false, error: '' }; ui.sheet = 'detail'; loadDetail(); return true; },
-  detailRange: v => { ui.detail.range = v; loadDetail(); return true; }
+  openDetail: v => { ui.detail = { k: Number(v), range: '1mo', data: null, busy: false, error: '' }; ui.sheet = 'detail'; loadDetail(); },
+  detailRange: v => { ui.detail.range = v; loadDetail(); }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
@@ -3275,7 +3275,7 @@ function invest() {
   return `<main class="page"><h1>Investissement</h1>
 <div class="bleed blue" style="padding:18px"><div class="mut">Valeur du portefeuille</div><div class="num" style="font-size:64px;margin:4px 0 8px">${money(Math.round(value * 100))}</div>
 ${cost ? `<span class="badge ${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(gain * 100)))} · ${num(gain / (cost - cashT) * 100, 1)} %</span> ` : ''}${H.length && value ? `<span class="badge ${dayCh >= 0 ? 'up' : 'down'}">Jour ${dayCh >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dayCh * 100)))}</span>` : ''}
-<div class="mut" style="margin-top:12px;font-size:12px">${ui.invBusy ? 'Mise à jour des cours…' : ago === null ? 'Cours non chargés.' : 'Cours d\'il y a ' + (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h') + ', différés.'}${other ? ' Taux de change indisponible pour certaines lignes : non comptées.' : rows.some(r => r.q && r.q.cur !== 'EUR') ? ' Lignes hors euro converties au taux du jour.' : ''}</div></div>
+<div class="mut" style="margin-top:12px;font-size:12px">${ui.invBusy ? 'Mise à jour des cours…' : ago === null ? 'Cours non chargés.' : ui.invOff ? 'Cours ' + qtWhen(oldest) + ', pas encore actualisés (pas de connexion ?).' : 'Cours d\'il y a ' + (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h') + ', différés.'}${other ? ' Taux de change indisponible pour certaines lignes : non comptées.' : rows.some(r => r.q && r.q.cur !== 'EUR') ? ' Lignes hors euro converties au taux du jour.' : ''}</div></div>
 ${ui.invError ? `<div class="warn">${esc(ui.invError)}</div>` : ''}
 ${featOn('prog') ? progCard('inv') : (() => { const v = E.ops(S, S.anchor, T() + 62).filter(e => e.dest === 'bourse'); return v.length ? `<section><h2>Versements prévus</h2>${v.map(e => `<div class="row" style="min-height:36px"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}</span><span class="pos">${money(-e.amount)}</span></div>`).join('')}<div class="mut" style="font-size:12px">Depuis vos opérations dirigées vers la Bourse. Indicatif.</div></section>` : ''; })()}
 <section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Évolution</h2><div class="segs" style="border:0">${[['1mo', '1M'], ['6mo', '6M'], ['ytd', 'YTD'], ['1y', '1A'], ['5y', '5A']].map(([k, l]) => `<button class="seg${(ui.pfRange || '6mo') === k ? ' on' : ''}" data-a="pfRange" data-v="${k}" style="padding:0 8px">${l}</button>`).join('')}</div></div>${pfChart()}<div class="mut" style="font-size:12px">${S.invest.holdings.some(h => h.orders && h.orders.length) ? 'Quantités détenues à chaque date, d\'après vos ordres.' : 'Avec vos quantités actuelles : ajoutez vos ordres datés pour une courbe exacte.'}</div></section>
@@ -3285,13 +3285,14 @@ ${aiBourseCard()}
 ${(() => { const PAL = ['#2236D9', '#0F7A36', '#E0A100', '#C8261B', '#7B3FB8', '#0E8A9A', '#575A63']; const vs = rows.filter(r => r.ve != null && r.ve > 0).sort((a, b) => b.ve - a.ve); if (vs.length < 2 || !value) return ''; return `<section><h2>Répartition</h2><div style="display:flex;height:14px;border-radius:7px;overflow:hidden">${vs.map((r, n) => `<span style="width:${(r.ve / value * 100).toFixed(2)}%;background:${PAL[n % 7]}"></span>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px">${vs.map((r, n) => `<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${PAL[n % 7]};margin-right:5px"></span>${esc(shortName(r.h))} ${num(r.ve / value * 100, 0)} %</span>`).join('')}</div></section>`; })()}
 ${(() => { const all = []; H.forEach((h, k) => { if (!h.avId) (h.orders || []).forEach(o => all.push({ o, h, k })); }); all.sort((a, b) => b.o.i - a.o.i); const shown = ui.allOrders ? all : all.slice(0, 4); return H.length ? `<section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Ordres</h2><button class="btn pri" data-a="newOrder" data-v="">Passer un ordre</button></div>${all.length ? orderRows(shown) + (all.length > 4 ? `<button class="link" data-a="allOrders" style="align-self:flex-start;margin-top:6px">${ui.allOrders ? 'Réduire' : 'Voir les ' + all.length + ' ordres'}</button>` : '') : '<div class="mut">Ajoutez vos achats et ventes datés : la courbe et les plus-values deviennent exactes. Prix inconnu ? Laissez-le vide, l\'app prend le cours de clôture du jour.</div>'}</section>` : ''; })()}
 ${investStats()}
-<div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information. Le portefeuille n'entre pas dans le reste à vivre.</div></main>`;
+<div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information. Le portefeuille n'entre pas dans le reste à vivre.</div>
+${H.some(h => !isUnlisted(h) && !h.avId) ? `<button class="link mut" data-a="clForce" style="align-self:flex-start;font-size:12px;min-height:44px;font-weight:500"${ui.invBusy ? ' disabled' : ''}>Forcer la mise à jour des cours</button>` : ''}</main>`;
 }
 function pfChart() {
-  const rg = ui.pfRange || '6mo', d = (ui.pfs || {})[rg]; if (!d) { setTimeout(() => loadPf(rg), 0); return '<div class="mut" style="height:150px">Chargement…</div>'; }
+  const rg = ui.pfRange || '6mo', d = loadPf(rg);
   if (d.busy) return '<div class="mut" style="height:150px">Chargement…</div>';
   const warn = d.failed && d.failed.length ? `<div class="warn" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Courbe incomplète : ${esc(d.failed.join(', '))} n'a pas chargé.</span><button class="btn" data-a="pfRetry">Réessayer</button></div>` : '';
-  if (!d.pts || d.pts.length < 2) return `<div class="mut" style="height:40px">${BR ? 'Pas assez de données.' : 'La courbe se charge dans l\'app Android.'}</div>`;
+  if (!d.pts || d.pts.length < 2) return warn + `<div class="mut" style="height:40px">${BR ? 'Pas assez de données.' : 'La courbe se charge dans l\'app Android.'}</div>`;
   const envs = [...new Set(d.pts.flatMap(p => Object.keys(p[3] || {})))].filter(e => e && d.pts.some(p => (p[3] || {})[e] > 0)), fe = envs.includes(ui.pfEnv) ? ui.pfEnv : '';
   const dated = S.invest.holdings.some(h => h.orders && h.orders.length);
   let P = d.pts.map(p => ({ t: E.toDay(p[0]), v: fe ? (p[3] || {})[fe] || 0 : p[1], b: dated ? (fe ? ((p[4] || {})[fe] || 0) : p[2]) : null }));
@@ -3299,43 +3300,44 @@ function pfChart() {
   const last = P[P.length - 1], base = dated ? last.b : P[0].v, ch = base ? (last.v / base - 1) * 100 : 0, chP = P[0].v ? (last.v / P[0].v - 1) * 100 : 0, up = last.v >= (dated ? last.b : P[0].v);
   const chips = envs.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[''].concat(envs).map(e => `<button class="btn" data-a="pfEnv" data-v="${esc(e)}" style="min-height:30px;font-size:12px;padding:0 10px;${fe === e ? `background:${e ? ENVCOL[e] : '#101114'};border-color:${e ? ENVCOL[e] : '#101114'};color:#fff` : ''}">${e ? esc(envName(e)) : 'Tout'}</button>`).join('')}</div>` : '';
   const pct = !!S.settings.pfPct;
-  return warn + chips + `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">${unitPill('pfPct', pct, 'Courbes de la Bourse en pourcentage')}${dated ? `<span><strong class="${tone(ch)}">${last.v - last.b >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round((last.v - last.b) * 100)))} · ${ch >= 0 ? '+' : '−'}${num(Math.abs(ch))} %</strong><span class="mut" style="font-size:12px"> vs versé</span></span>` : `<span><strong class="${tone(chP)}">${chP >= 0 ? '+' : '−'}${num(Math.abs(chP))} %</strong><span class="mut" style="font-size:12px"> sur la période</span></span>`}</div>` + scrubChart('pf', P, { H: 150, up: pct ? undefined : up, label: pct ? 'Gain en pourcentage' : 'Évolution du portefeuille', rel: pct }) + `<div class="mut" style="font-size:12px;margin-top:4px">${pct ? (dated ? 'Courbe : la plus-value en % de ce que vous avez versé à chaque date ; ligne 0 % : le versé. Un versement ne la fait plus sauter.' : 'Courbe : la variation en % depuis le début de la période.') : dated ? 'Trait plein : la valeur · pointillés : le versé.' : ''}</div>`;
+  return warn + chips + `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">${unitPill('pfPct', pct, 'Courbes de la Bourse en pourcentage')}${dated ? `<span><strong class="${tone(ch)}">${last.v - last.b >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round((last.v - last.b) * 100)))} · ${ch >= 0 ? '+' : '−'}${num(Math.abs(ch))} %</strong><span class="mut" style="font-size:12px"> vs versé</span></span>` : `<span><strong class="${tone(chP)}">${chP >= 0 ? '+' : '−'}${num(Math.abs(chP))} %</strong><span class="mut" style="font-size:12px"> sur la période</span></span>`}</div>` + scrubChart('pf', P, { H: 150, up: pct ? undefined : up, label: pct ? 'Gain en pourcentage' : 'Évolution du portefeuille', rel: pct }) + `${clNote()}<div class="mut" style="font-size:12px;margin-top:4px">${pct ? (dated ? 'Courbe : la plus-value en % de ce que vous avez versé à chaque date ; ligne 0 % : le versé. Un versement ne la fait plus sauter.' : 'Courbe : la variation en % depuis le début de la période.') : dated ? 'Trait plein : la valeur · pointillés : le versé.' : ''}</div>`;
 }
-async function loadPf(range) {
-  ui.pfs = ui.pfs || {}; if (ui.pfs[range]) return;
-  ui.pfs[range] = { range, busy: true }; const iv = range === '1mo' || range === '3mo' || range === '6mo' || range === 'ytd' ? '1d' : range === '5y' ? '1wk' : '1wk';
-  const series = [], failed = [];
+/* courbe du portefeuille sur une période, lue dans les clôtures gardées (bourse/clotures.js) : tout de suite, sans réseau ;
+   refaite quand elles se complètent (clSync vide ui.pfs). Sans série pour un titre, la synchronisation est lancée et la courbe attend. */
+function loadPf(range) {
+  ui.pfs = ui.pfs || {}; if (ui.pfs[range]) return ui.pfs[range];
+  const syms = clSyms(), miss = syms.filter(s => !clOf(s) && !(ui.clFail || []).includes(s));
+  if (miss.length) { clSync(false); return ui.pfs[range] = { range, busy: true }; }
+  if (!clRun && syms.some(s => clOf(s) && Date.now() - clOf(s).t > 3600000 && !(ui.clFail || []).includes(s))) setTimeout(() => clSync(false), 0);
+  const t = T(), from = pfFrom(range, t), series = [], failed = [];
   for (const h of S.invest.holdings) {
     if (isUnlisted(h) || h.avId) continue;
-    let ok = false;
-    for (let tr = 0; tr < 2 && !ok; tr++) {
-      try {
-        const j = JSON.parse(await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(h.sym) + '?range=' + range + '&interval=' + iv));
-        const r = j.chart.result[0], fk = fx(r.meta.currency || 'EUR'); if (fk == null) { failed.push(h.sym + ' (change)'); ok = true; break; }
-        const c = r.indicators.quote[0].close, map = {}; (r.timestamp || []).forEach((t, n) => { if (c[n] != null) map[new Date(t * 1000).toISOString().slice(0, 10)] = c[n]; });
-        const ks = Object.keys(map).sort(); if (ks.length) series.push({ h, fk, env: envOf(h), map, first: map[ks[0]] }); ok = true;
-      } catch (e) { if (tr) failed.push(h.sym); }
-    }
+    const s = clOf(h.sym); if (!s) { failed.push(h.sym); continue; }
+    const fk = fx(s.cur); if (fk == null) { failed.push(h.sym + ' (change)'); continue; }
+    /* avant sa première clôture de la période, un titre vaut sa dernière clôture d'avant (ou la première de la période) */
+    const k0 = s.d.findIndex(d => d >= from), k = k0 < 0 ? s.d.length : k0;
+    series.push({ h, fk, env: envOf(h), s, k, last: s.c[k ? k - 1 : 0] });
   }
-  const days = [...new Set(series.flatMap(x => Object.keys(x.map)))].sort(), last = series.map(x => x.first), out = [];
-  const man = S.invest.holdings.filter(h => isUnlisted(h) && !h.avId && fx(h.unlisted.cur || 'EUR') != null), inc = series.map(x => x.h).concat(man);
+  let days = [...new Set(series.flatMap(x => x.s.d.slice(x.k)))].sort((a, b) => a - b);
+  if (range === '5y') days = days.filter((d, k) => k === days.length - 1 || E.weekMon(days[k + 1]) !== E.weekMon(d));
+  const out = [], man = S.invest.holdings.filter(h => isUnlisted(h) && !h.avId && fx(h.unlisted.cur || 'EUR') != null), inc = series.map(x => x.h).concat(man);
   const fkOf = h => { const q = S.invest.cache[h.sym]; return q ? fx(q.cur) : 1; };
-  days.forEach(day => {
-    const di = E.toDay(day), e = {}; let v = 0;
-    series.forEach((x, k) => { if (x.map[day] != null) last[k] = x.map[day]; const val = last[k] * E.position(x.h, di).qty * x.fk; v += val; e[x.env] = (e[x.env] || 0) + val; });
+  days.forEach(di => {
+    const e = {}; let v = 0;
+    series.forEach(x => { while (x.k < x.s.d.length && x.s.d[x.k] <= di) { x.last = x.s.c[x.k]; x.k++; } const val = x.last * E.position(x.h, di).qty * x.fk; v += val; e[x.env] = (e[x.env] || 0) + val; });
     man.forEach(h => { const val = E.position(h, di).qty * h.unlisted.price * fx(h.unlisted.cur || 'EUR'), en = envOf(h); v += val; e[en] = (e[en] || 0) + val; });
     const ie = {}, av = {}, ai = {}; inc.forEach(h => { const en = envOf(h), iv = E.position(h, di, fkOf(h)).investedE; ie[en] = (ie[en] || 0) + iv; if (h.acc) ai[h.acc] = (ai[h.acc] || 0) + iv; });
-    series.forEach((x, k) => { if (x.h.acc) av[x.h.acc] = (av[x.h.acc] || 0) + last[k] * E.position(x.h, di).qty * x.fk; }); man.forEach(h => { if (h.acc) av[h.acc] = (av[h.acc] || 0) + E.position(h, di).qty * h.unlisted.price * fx(h.unlisted.cur || 'EUR'); });
-    out.push([day, v, inc.reduce((t, h) => t + E.position(h, di, fkOf(h)).investedE, 0), e, ie, av, ai]);
+    series.forEach(x => { if (x.h.acc) av[x.h.acc] = (av[x.h.acc] || 0) + x.last * E.position(x.h, di).qty * x.fk; }); man.forEach(h => { if (h.acc) av[h.acc] = (av[h.acc] || 0) + E.position(h, di).qty * h.unlisted.price * fx(h.unlisted.cur || 'EUR'); });
+    out.push([E.iso(di), v, inc.reduce((tt, h) => tt + E.position(h, di, fkOf(h)).investedE, 0), e, ie, av, ai]);
   });
-  ui.pfs[range] = { range, busy: false, pts: out, failed }; if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport') render();
+  return ui.pfs[range] = { range, busy: false, pts: out, failed };
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   toggleSold: () => { ui.showSold = !ui.showSold; },
   pfRange: v => { ui.pfRange = v; },
   pfEnv: v => { ui.pfEnv = v; },
-  pfRetry: () => { ui.pfs = {}; },
+  pfRetry: () => { ui.clFail = []; ui.pfs = {}; },
   refresh: () => { refresh(true); return true; }
 });
 /* changements de cet écran (data-ch) */
@@ -3384,7 +3386,7 @@ Object.assign(A, {
   sigSave: () => { const c = document.getElementById('sigpad'); if (!c || !c.dataset.ink) { ui.flash = 'Signez dans le cadre'; return; } S.ruleSig = c.toDataURL('image/png'); save(); ui.flash = 'Règles signées'; }
 });
 /* Bourse · cours et change : cours Yahoo (prix, veille, série), taux de change, recherche d'un titre, actualisation.
-   Dépend de : get (socle/reseau.js), ecbRate. Java : WidgetKit.quote applique la même règle de la veille pour les widgets.
+   Dépend de : get (socle/reseau.js), ecbRate, clSync (bourse/clotures.js). Java : WidgetKit.quote applique la même règle de la veille pour les widgets.
    Règle : la veille est la clôture précédente donnée par Yahoo pour la séance ; à défaut, la dernière clôture d'un jour antérieur à la dernière cotation. */
 async function quote(sym) {
   const u = q => get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + q);
@@ -3397,21 +3399,29 @@ async function loadFx(force) {
   const F = S.invest.fx = S.invest.fx || {}, need = [...new Set(Object.values(S.invest.cache).map(q => q.cur === 'GBp' || q.cur === 'GBX' ? 'GBP' : q.cur).filter(c => c && c !== 'EUR'))];
   for (const c of need) { if (!force && F[c] && Date.now() - F[c].t < 6 * 3600000) continue; const b = await ecbRate(c); if (b) { F[c] = { r: b.r, t: Date.now(), src: 'BCE' }; continue; } try { const q = await quote(c + 'EUR=X'); if (q.price > 0) F[c] = { r: q.price, t: Date.now(), src: 'Yahoo' }; } catch (e) {} }
 }
-async function refresh(force) {
+/* actualise les cours à chaque ouverture (une minute au moins entre deux lectures d'un même titre, contre les doublons), puis les
+   clôtures gardées (bourse/clotures.js) ; force : tout relire ; full : les clôtures aussi, sur 5 ans. Hors connexion, on garde les cours reçus et une ligne grise le dit. */
+const QT_GAP = 60000;
+async function refresh(force, full) {
   if (!S || ui.invBusy || !S.invest.holdings.length) return;
   const C = S.invest.cache; S.invest.holdings.filter(isUnlisted).forEach(h => { C[h.sym] = manualQuote(h); });
-  const stale = S.invest.holdings.filter(h => !isUnlisted(h) && (force || !C[h.sym] || Date.now() - C[h.sym].t > 15 * 60000));
-  if (!stale.length) { const had = Object.keys(S.invest.fx || {}).length; await loadFx(force); if (Object.keys(S.invest.fx || {}).length !== had) ui.pfs = {}; await ensureOrderFx(); render(); return; }
-  ui.invBusy = true; ui.invError = ''; render();
-  const fails = [];
-  for (const h of stale) { try { const q = await quote(h.sym); C[h.sym] = q; if (!h.name) h.name = q.name; } catch (e) { fails.push(h.sym); } }
+  const stale = [...new Set(S.invest.holdings.filter(h => !isUnlisted(h) && (force || !C[h.sym] || Date.now() - C[h.sym].t > QT_GAP)).map(h => h.sym))];
+  if (stale.length) {
+    ui.invBusy = true; ui.invError = ''; render();
+    const fails = [];
+    for (const sym of stale) { try { const q = await quote(sym); C[sym] = q; S.invest.holdings.forEach(h => { if (h.sym === sym && !h.name) h.name = q.name; }); } catch (e) { fails.push(sym); } }
+    /* sans aucun cours pour un titre : un avertissement ; avec un cours déjà reçu : la ligne grise du bloc bleu (ui.invOff) */
+    const none = fails.filter(sym => !C[sym]); ui.invOff = fails.length > none.length;
+    if (none.length) ui.invError = BR ? 'Cours indisponibles pour ' + none.join(', ') + '. Vérifiez la connexion ou le symbole.' : 'Les cours se chargent dans l\'app Android ; ce navigateur bloque la source.';
+  }
   const had = Object.keys(S.invest.fx || {}).length; await loadFx(force); if (Object.keys(S.invest.fx || {}).length !== had) ui.pfs = {}; await ensureOrderFx();
   ui.invBusy = false;
-  if (fails.length) ui.invError = BR ? 'Cours indisponibles pour ' + fails.join(', ') + '. Vérifiez la connexion ou le symbole.' : 'Les cours se chargent dans l\'app Android ; ce navigateur bloque la source.';
-  try { keep(); } catch (e) {}
-  checkCaps(); syncWidgets();
+  if (stale.length) { try { keep(); } catch (e) {} checkCaps(); syncWidgets(); }
   render();
+  await clSync(!!full);
 }
+/* heure des cours affichés quand ils n'ont pas pu être actualisés : « de 17 h 35 » le jour même, sinon « du 16 déc. à 17 h 35 » */
+const qtWhen = ms => { const d = new Date(ms), h = d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0'); return d.toDateString() === new Date().toDateString() ? 'de ' + h : 'du ' + d.getDate() + ' ' + MOIS[d.getMonth()] + ' à ' + h; };
 async function search() {
   const q = ui.search.q.trim(); if (q.length < 2) return;
   ui.search.busy = true; ui.search.error = ''; render();
@@ -3423,6 +3433,71 @@ async function search() {
   } catch (e) { ui.search.error = BR ? 'Recherche impossible : vérifiez la connexion.' : 'La recherche fonctionne dans l\'app Android. Ici, saisissez le symbole (ex. CW8.PA).'; }
   ui.search.busy = false; render();
 }
+/* Bourse · clôtures gardées sur le téléphone : la série jour par jour de chaque titre (5 ans), lue par les courbes du portefeuille,
+   du patrimoine, du bilan PDF et des fiches. Téléchargée une fois, puis seulement depuis la dernière clôture gardée moins 3 jours
+   (Yahoo corrige parfois les dernières, et la séance du jour donne le cours le plus récent) ; « Forcer la mise à jour » recharge tout.
+   Hors de S : ni sauvegarde, ni Miroir (des cours publics, qu'on retélécharge) ; le mode test a sa propre clé.
+   Dépend de : get (socle/reseau.js), demo (socle/etat.js), fx (bourse/cours.js).
+   Règle : une série n'est remplacée qu'après un téléchargement réussi ; ce qui est affiché est ce qui a déjà été reçu. */
+const CL_KEY = () => demo ? 'solde.demo.cours' : 'solde.cours', CL_DAYS = 1830, CL_BACK = 3, CL_GAP = 60000;
+let CL = null, clRun = null;
+/* { sym: { d: [jours], c: [clôtures], t: dernier téléchargement (ms), cur, m: { fullExchangeName, instrumentType, fiftyTwoWeekHigh, fiftyTwoWeekLow } } } */
+function clLoad() { if (!CL) { try { CL = JSON.parse(localStorage.getItem(CL_KEY()) || '{}') || {}; } catch (e) { CL = {}; } } return CL; }
+function clSave() { try { localStorage.setItem(CL_KEY(), JSON.stringify(CL)); } catch (e) {} }
+const clOf = sym => { const s = clLoad()[sym]; return s && s.d && s.d.length ? s : null; };
+/* titres dont on garde la série : cotés, hors unités de compte d'assurance vie */
+const clSyms = () => [...new Set(S.invest.holdings.filter(h => !isUnlisted(h) && !h.avId && h.sym).map(h => h.sym))];
+/* télécharge une série : complète (5 ans) sans série gardée ou si full, sinon depuis la dernière clôture moins CL_BACK jours */
+async function clFetch(sym, full) {
+  const old = full ? null : clOf(sym), t = T(), from = old ? old.d[old.d.length - 1] - CL_BACK : t - CL_DAYS;
+  const j = JSON.parse(await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?period1=' + from * 86400 + '&period2=' + (t + 1) * 86400 + '&interval=1d'));
+  const r = j.chart.result[0], q = r.indicators.quote[0].close, off = r.meta.gmtoffset || 0, M = new Map();
+  if (old) old.d.forEach((d, k) => { if (d < from) M.set(d, old.c[k]); });
+  (r.timestamp || []).forEach((ts, n) => { if (q[n] != null) M.set(Math.floor((ts + off) / 86400), Math.round(q[n] * 1e4) / 1e4); });
+  const ds = [...M.keys()].filter(d => d >= t - CL_DAYS && d <= t).sort((a, b) => a - b), m = r.meta;
+  if (!ds.length) throw new Error('vide');
+  clLoad()[sym] = { d: ds, c: ds.map(d => M.get(d)), t: Date.now(), cur: m.currency || (old && old.cur) || 'EUR', m: { fullExchangeName: m.fullExchangeName || m.exchangeName || '', instrumentType: m.instrumentType || '', fiftyTwoWeekHigh: m.fiftyTwoWeekHigh, fiftyTwoWeekLow: m.fiftyTwoWeekLow } };
+}
+/* met les séries à jour (une synchronisation à la fois ; un titre ajouté pendant ce temps est pris au passage) ; force : tout retélécharger.
+   Ensuite, courbes et fiche se relisent ; rien n'est redessiné si rien n'a changé. */
+function clSync(force) {
+  if (clRun) return clRun;
+  clRun = (async () => {
+    const fail = [], done = new Set(); let got = 0;
+    for (;;) {
+      const todo = clSyms().filter(sym => !done.has(sym) && (force || !clOf(sym) || Date.now() - clOf(sym).t >= CL_GAP)); if (!todo.length) break;
+      for (const sym of todo) { done.add(sym); let ok = false; for (let k = 0; k < 2 && !ok; k++) { try { await clFetch(sym, force); ok = true; got++; } catch (e) {} } if (!ok) fail.push(sym); }
+    }
+    const was = (ui.clFail || []).join(); ui.clFail = fail; if (!got && was === fail.join()) return;
+    clSave(); ui.pfs = {}; if (ui.detail && ui.sheet === 'detail') detailFromStore();
+    if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport') render();
+  })().finally(() => { clRun = null; });
+  return clRun;
+}
+/* premier jour d'une période (1M, 6M, YTD, 1A, 5A) */
+const pfFrom = (range, t) => range === 'ytd' ? E.monthDay(E.parts(t).y, 0, 1) : t - ({ '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '5y': 1827 }[range] || 183);
+/* clôtures d'une période, [jour, clôture] ; 5 ans : la dernière de chaque semaine */
+function clPts(s, range) {
+  const from = pfFrom(range, T()), P = []; s.d.forEach((d, n) => { if (d >= from) P.push([d, s.c[n]]); });
+  return range === '5y' ? P.filter((p, k) => k === P.length - 1 || E.weekMon(P[k + 1][0]) !== E.weekMon(p[0])) : P;
+}
+/* dernière clôture reçue des titres que la synchronisation n'a pas pu actualiser, si elle manque au moins la séance d'hier (null sinon :
+   la séance du jour, elle, est dite par la ligne des cours) */
+const clStale = () => {
+  let d = null, y = T() - 1; while ((y + 4) % 7 === 0 || (y + 4) % 7 === 6) y--;
+  (ui.clFail || []).forEach(sym => { const s = clOf(sym); if (s && (d === null || s.d[s.d.length - 1] < d)) d = s.d[s.d.length - 1]; });
+  return d !== null && d < y ? d : null;
+};
+/* ligne discrète sous une courbe : ce qu'on voit est ce qui a déjà été reçu */
+const clNote = () => { const d = clStale(); return d === null ? '' : `<div class="mut" style="font-size:12px">Courbe arrêtée au ${dm(d)}, pas encore actualisée (pas de connexion ?).</div>`; };
+Object.assign(A, {
+  /* tout recharger : cours, change et 5 ans de clôtures ; une série n'est remplacée qu'une fois reçue */
+  clForce: () => {
+    if (ui.invBusy || clRun || !S.invest.holdings.length) return;
+    ui.flash = 'Mise à jour forcée des cours…';
+    (async () => { try { await refresh(true, true); } catch (e) {} ui.pfs = {}; ui.flash = (ui.clFail || []).length || ui.invError ? 'Mise à jour incomplète : vérifiez la connexion.' : 'Cours et courbes rechargés'; render(); })();
+  }
+});
 /* Bourse · lignes et enveloppes : nom court, enveloppes (PEA, CTO…), valeur en euros d'une ligne, change des ordres, titres non cotés, feuille d'une ligne.
    Dépend de : E.position (calc/engine.js), fx (bourse/cours.js). */
 function holdingSheet() {
@@ -3475,7 +3550,9 @@ function manualQuote(h) { const u = h.unlisted; return { price: u.price, prev: u
 function syncPos(h) { if (h.orders && h.orders.length) { const p = E.position(h); h.qty = p.qty; h.pru = p.qty ? Math.round(p.pru * 10000) / 10000 : 0; } return h; }
 const oid = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const dec = v => Number(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.'));
+/* clôture d'un jour (ou la dernière des 7 jours d'avant) : dans les clôtures gardées si elles couvrent ce jour, sinon chez Yahoo */
 async function closeOn(sym, i) {
+  const s = clOf(sym); if (s && s.d[0] <= i && s.d[s.d.length - 1] >= i) { let best = null; s.d.forEach((d, n) => { if (d <= i && d >= i - 7) best = { price: s.c[n], exact: d === i }; }); if (best) return best; }
   try {
     const j = JSON.parse(await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?period1=' + (i - 7) * 86400 + '&period2=' + (i + 1) * 86400 + '&interval=1d'));
     const r = j.chart.result[0], c = r.indicators.quote[0].close; let best = null;
@@ -3575,7 +3652,7 @@ function statsView() {
   const cur = {}; lines.filter(x => x.live).forEach(x => { const z = ZONE_DB[x.h.sym]; const n = z ? (z['États-Unis'] >= .5 ? 'Dollar (sous-jacent)' : 'Euro') : (S.invest.cache[x.h.sym] || {}).cur === 'USD' ? 'Dollar (sous-jacent)' : 'Euro'; cur[n] = (cur[n] || 0) + x.ve; });
   const top = lines.filter(x => x.live).sort((a, b) => b.ve - a.ve)[0];
   /* risque : rendement pondéré par le temps, sans l'effet des versements */
-  const d = (ui.pfs || {})['1y']; if (!d) setTimeout(() => loadPf('1y'), 0);
+  const d = loadPf('1y');
   let risk = '';
   const RK = d && d.pts ? E.pfRisk(d.pts, E.toDay) : null;
   if (RK) {
@@ -3670,10 +3747,9 @@ function acctSheet() {
   const a = (S.invest.accounts || []).find(x => x.id === ui.acc); if (!a) { ui.sheet = null; return ''; }
   const H = S.invest.holdings, R = H.map((h, k) => ({ h, k })).filter(x => x.h.acc === a.id), live = R.filter(x => E.position(x.h, T()).qty > 0);
   let v = 0, c = 0, ok = true; live.forEach(({ h }) => { const L = lineEur(h, S.invest.cache[h.sym]); if (!L) { ok = false; return; } v += L.ve; if (L.ce != null) c += L.ce; }); const cs = acctCash(a); v += cs; if (c) c += cs;
-  const col = ENVCOL[a.env] || '#9A9CA3', g = v - c, rg = ui.pfRange || '6mo', d = (ui.pfs || {})[rg];
+  const col = ENVCOL[a.env] || '#9A9CA3', g = v - c, rg = ui.pfRange || '6mo', d = loadPf(rg);
   let chart = '';
   if (d && d.pts && d.pts.length > 1) { let P = d.pts.map(q => ({ t: E.toDay(q[0]), v: (q[5] || {})[a.id] || 0, b: (q[6] || {})[a.id] })); const k0 = P.findIndex(q => q.v > 0); if (k0 >= 0) P = P.slice(k0); if (P.length > 1) chart = scrubChart('ac', P, { H: 140, label: S.settings.pfPct ? 'Gain du compte en pourcentage' : 'Évolution du compte', rel: !!S.settings.pfPct }); }
-  else if (!d) setTimeout(() => loadPf(rg), 0);
   const W = { env: a.env, open: a.open ? E.iso(a.open) : '', dep: a.dep ? plain(a.dep) : '', depY: a.depY ? plain(a.depY) : '', retire: a.retire ? String(a.retire) : '', abroad: a.abroad, step: 'done', net: netDep(a.id) };
   return head(esc(envName(a.env))) + `<div class="mut" style="display:flex;align-items:center;gap:8px;margin-top:-4px">${bankBadge(a.bank, 24)}${esc(a.bank || 'Banque non renseignée')}</div>
 <div style="height:4px;background:${col};border-radius:2px"></div>
@@ -4288,7 +4364,7 @@ function patriChart(D, Z) {
 }
 function patri() {
   const D = patriData(), p = D.p, r = ui.patriR || '1y', livT = D.liv.reduce((t, x) => t + x.v, 0), tot = D.cpt + livT + D.pea.v + D.col, parts = fmt(tot).split(',');
-  if (S.invest.holdings.length && !(ui.pfs || {})[r]) setTimeout(() => loadPf(r), 0);
+  if (S.invest.holdings.length) loadPf(r);
   const Z = patriSeries(D, r), t0 = Z.cpt[0] + Z.liv.reduce((t, l) => t + l[0], 0) + Z.pea[0] + Z.col[0];
   const k30 = Z.days.findIndex(d => d >= T() - 30), t30 = k30 < 0 ? tot : Z.cpt[k30] + Z.liv.reduce((t, l) => t + l[k30], 0) + Z.pea[k30] + Z.col[k30];
   const pct = v => tot > 0 ? Math.round(v / tot * 100) : 0;
@@ -4369,7 +4445,7 @@ const dLong = i => { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' 
 const dShort = i => { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' ' + MOIS_C[p.m] + ' ' + p.y; };
 /* les courbes qu'il faut à la Bourse pour le bilan : la période choisie, 1 an (risque), 1 mois (derniers jours) */
 const rpRanges = o => [...new Set([o.range, '1y', '1mo'])];
-function rpLoad(o) { if (!S.invest.holdings.length) return; rpRanges(o).forEach(r => { if (!(ui.pfs || {})[r]) loadPf(r); }); }
+function rpLoad(o) { if (!S.invest.holdings.length) return; rpRanges(o).forEach(r => loadPf(r)); }
 /* le document du modèle choisi : « Présentation » (rpBuild) ou « Comptable » (rpCompta, rapport-compta.js) */
 const rpDoc = o => o.style === 'compta' ? rpCompta(o) : rpBuild(o);
 const rpBusy = o => S.invest.holdings.length && rpRanges(o).some(r => !(ui.pfs || {})[r] || ui.pfs[r].busy);
@@ -4878,6 +4954,7 @@ Object.assign(CHG, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.18', '17 déc.', ['Bourse : cours relus à chaque ouverture, le plus récent toujours pris.', 'Bourse : clôtures gardées sur le téléphone, courbes affichées tout de suite.', 'Bourse : « Forcer la mise à jour des cours », en bas de la page.', 'Bourse : hors connexion, une ligne grise dit l\'heure des cours affichés.', 'Widgets : cours relus environ tous les quarts d\'heure en séance.']],
   ['4.2.17', '17 déc.', ['Mise à jour : « net » et « brut » à la place de « hors prévu » dans la ligne grise.']],
   ['4.2.16', '17 déc.', ['Mise à jour : la variation hors opérations prévues dans la ligne grise du compte, pour tous.']],
   ['4.2.15', '17 déc.', ['Inspection : à la mise à jour, deux montants, avec et sans les opérations prévues.']],
@@ -5380,7 +5457,7 @@ Object.assign(A, {
     if (S) commit(n, pc ? 'Données du PC en place' : 'Données importées'); else { S = n; save(); ui.sheet = null; render(); } return true;
   },
   export: () => { exportData(); return true; },
-  reset: () => { if (demo) return A.demoQuit(); if (!ui.resetArm) { ui.resetArm = true; return; } try { localStorage.removeItem(KEY); } catch (e) {} S = null; prev = null; ui.resetArm = false; ui.tab = 'home'; ui.ob.step = 0; syncNotifOff(); }
+  reset: () => { if (demo) return A.demoQuit(); if (!ui.resetArm) { ui.resetArm = true; return; } try { localStorage.removeItem(KEY); localStorage.removeItem(CL_KEY()); } catch (e) {} CL = null; S = null; prev = null; ui.resetArm = false; ui.tab = 'home'; ui.ob.step = 0; syncNotifOff(); }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
@@ -5695,8 +5772,8 @@ const HELP_FEATS = [
   { k: 'inspect', t: 'Mode inspection', p: ['À activer dans Réglages › Fonctions optionnelles, pour comprendre un écart.', 'Dans chaque saisie de l\'historique : l\'écart par compte (solde précédent, virements connus, opérations passées et quotidien → attendu, puis saisi) et les soldes modifiés entre les deux saisies. Les opérations et le quotidien n\'ont pas de compte : ils sont comptés sur le compte saisi qui a le plus bougé, si bien que le total des écarts par compte est l\'écart de la saisie.', '« Rapprocher avec la banque » : tapez les montants que la banque affiche (les virements et opérations prévus s\'ajoutent d\'un toucher), l\'app dit ce qui reste inexpliqué.', 'Dans l\'historique : « Vérifier la cohérence » et le journal des modifications de soldes.'] },
   { k: 'rebuild', t: 'Reconstituer l\'historique (désactivé)', p: ['Mis de côté pour l\'instant : ne fonctionne pas encore comme voulu. Les soldes déjà reconstitués se retirent depuis Réglages › Intelligence artificielle.', 'Réglages › Intelligence artificielle › En test : ajoutez vos soldes des 3 derniers mois à partir des relevés CSV de vos banques.', 'Claude Haiku lit l\'en-tête et quelques lignes de chaque fichier pour comprendre les colonnes et savoir s\'il liste des opérations ou des soldes du jour, après un avertissement sur les jetons ; sans clé, vous choisissez les colonnes à la main. Les soldes sont calculés sur le téléphone, à rebours depuis votre première mise à jour.', 'Vous cochez chaque compte une fois vérifié ; une sauvegarde complète est enregistrée avant d\'ajouter, et tout se retire en une fois.'] },
   { k: 'week', t: 'La semaine et son montant par jour', p: ['Touchez « Cette semaine » sur l\'accueil : la jauge (dépensé sur le budget, repère « à ce jour »), et la dépense de chaque jour, en pointillés pour les jours à venir.', 'Par jour pour cette semaine : Par défaut (le montant des Réglages), Fixé (votre engagement pour la semaine, à 50 centimes près avec − et +) ou Maximum (solde disponible divisé par les jours restants jusqu\'à la paie, figé au début de la semaine). Les semaines à venir se préparent avec ›.', 'En bougeant le montant, l\'app montre l\'écart qu\'aurait eu la semaine avant que vous validiez : rien ne change tant que vous n\'avez pas touché « Fixer ».', 'Chaque changement du montant habituel est daté : il ne s\'applique qu\'à partir de son jour, pas aux jours d\'avant.'] },
-  { k: 'notif', t: 'Notifications et widgets', p: ['Saisir un solde sans ouvrir l\'app : la notification du jour porte un bouton par compte (LCL, BoursoBank…). Touchez-en un, tapez le solde affiché par votre banque (312,40) et validez : la notification confirme « Solde saisi ». C\'est une vraie mise à jour, à l\'heure exacte où vous l\'avez tapée, avec les choix par défaut de la feuille Mettre à jour : les opérations attendues avant ce jour sont passées, celles du jour pas encore. Le reste à vivre se recalcule à l\'ouverture suivante de Solde, qui l\'annonce ; « Annuler » la retire. Au plus 3 boutons tiennent dans une notification : au-delà, ou le jour où « Fixer la semaine » s\'y ajoute, c\'est le bouton Mettre à jour. Les cartes prépayées n\'ont pas de bouton. Pour couper : Réglages › Notifications, touchez les boutons sous l\'aperçu.', 'Un message à l\'heure choisie : reste à vivre, prélèvements du lendemain, point bas, soldes à mettre à jour, ticket de la semaine.', 'Widgets à poser sur l\'écran d\'accueil : reste à vivre, prochaines opérations, un titre, un compte, patrimoine, mise à jour rapide. Mode discret dans les notifications.', 'Notification « Budget de la semaine » (Réglages, Notifications) : en fin de semaine, le bouton « Fixer la semaine » ouvre la suivante.'], go: [['Notifications', 'sub:notif']] },
-  { k: 'bourse', t: 'Bourse', p: ['Les courbes de la Bourse (portefeuille, compte, ligne) passent en % avec l\'interrupteur € / % : la plus-value rapportée au versé à chaque date, ou la variation depuis le début de la période. Un versement ou une vente ne fait plus sauter la courbe.', 'Chaque ordre (achat, vente, frais) se saisit dans sa ligne ; Solde en déduit le prix de revient, la plus-value et les versements par compte.', 'Courbes 1 mois à 5 ans, filtre par compte, « En chiffres » pour la performance réelle, les frais, l\'exposition et la fiscalité.', 'Cours Yahoo Finance différés ; conversion au taux de la BCE.'], go: [['Aller à la Bourse', 'tab:invest']] },
+  { k: 'notif', t: 'Notifications et widgets', p: ['Saisir un solde sans ouvrir l\'app : la notification du jour porte un bouton par compte (LCL, BoursoBank…). Touchez-en un, tapez le solde affiché par votre banque (312,40) et validez : la notification confirme « Solde saisi ». C\'est une vraie mise à jour, à l\'heure exacte où vous l\'avez tapée, avec les choix par défaut de la feuille Mettre à jour : les opérations attendues avant ce jour sont passées, celles du jour pas encore. Le reste à vivre se recalcule à l\'ouverture suivante de Solde, qui l\'annonce ; « Annuler » la retire. Au plus 3 boutons tiennent dans une notification : au-delà, ou le jour où « Fixer la semaine » s\'y ajoute, c\'est le bouton Mettre à jour. Les cartes prépayées n\'ont pas de bouton. Pour couper : Réglages › Notifications, touchez les boutons sous l\'aperçu.', 'Un message à l\'heure choisie : reste à vivre, prélèvements du lendemain, point bas, soldes à mettre à jour, ticket de la semaine.', 'Widgets à poser sur l\'écran d\'accueil : reste à vivre, prochaines opérations, un titre, un compte, patrimoine, mise à jour rapide. Mode discret dans les notifications.', 'Widgets « un titre » et « un compte » : en séance, les cours sont relus environ tous les quarts d\'heure, téléphone allumé seulement ; la nuit et le week-end, toutes les 3 heures. Android peut espacer ces lectures pour la batterie.', 'Notification « Budget de la semaine » (Réglages, Notifications) : en fin de semaine, le bouton « Fixer la semaine » ouvre la suivante.'], go: [['Notifications', 'sub:notif']] },
+  { k: 'bourse', t: 'Bourse', p: ['Les courbes de la Bourse (portefeuille, compte, ligne) passent en % avec l\'interrupteur € / % : la plus-value rapportée au versé à chaque date, ou la variation depuis le début de la période. Un versement ou une vente ne fait plus sauter la courbe.', 'Chaque ordre (achat, vente, frais) se saisit dans sa ligne ; Solde en déduit le prix de revient, la plus-value et les versements par compte.', 'Courbes 1 mois à 5 ans, filtre par compte, « En chiffres » pour la performance réelle, les frais, l\'exposition et la fiscalité.', 'Cours Yahoo Finance différés ; conversion au taux de la BCE.', 'Les cours sont relus à chaque ouverture de la Bourse : le plus récent de la séance est toujours pris. Sans connexion, vous voyez les derniers reçus, et une ligne grise donne leur heure.', 'Les clôtures de chaque titre, jour par jour sur 5 ans, sont gardées sur le téléphone : les courbes (Bourse, Patrimoine, bilan PDF, fiche d\'une ligne) s\'affichent tout de suite, puis Solde ne télécharge que les derniers jours. Elles ne sont ni dans la sauvegarde ni envoyées au PC. Un doute sur un chiffre ? « Forcer la mise à jour des cours », en bas de la Bourse, retélécharge tout ; une série n\'est remplacée qu\'une fois reçue.'], go: [['Aller à la Bourse', 'tab:invest']] },
   { k: 'opt', t: 'Fonctions optionnelles', p: ['En tête, trois modèles d\'un seul geste : Simplifié (l\'essentiel, analyses et conseils coupés), Standard (les réglages d\'origine), Avancé (tout, fantôme, cône, inspection et règles signées compris). Ils ne touchent ni l\'apparence ni les collections ; ensuite chaque fonction se règle à la main.', 'Activées d\'office : « D\'où vient ce chiffre ? », l\'analyse des abonnements, la frise du prévisionnel, le bilan du cycle, la comparaison des cycles, l\'argent qui dort, l\'épargne programmée, Mettre de côté et le budget de chaque semaine sur la courbe. Si l\'une vous encombre, coupez-la.', 'À activer selon vos envies : mode OLED, Chiffre vivant, fantôme, cône d\'incertitude et séparation des semaines sur la courbe de l\'accueil, Livret à tampons, Épargner le surplus, mode inspection, Mes règles signées, Collections.', 'Coupée, une fonction disparaît entièrement de l\'app ; vos données restent.'], go: [['Fonctions optionnelles', 'sub:options']] },
   { k: 'ai', t: 'Intelligence artificielle', p: ['Avec votre clé API Claude, chiffrée et gardée sur ce téléphone : dépenses du quotidien par Claude Haiku, évolution expliquée et avis sur la répartition par Claude Sonnet.', 'Chaque fonction s\'active à part ; tout se coupe d\'un geste.'], go: [['Intelligence artificielle', 'sub:ai']] },
   { k: 'rapport', t: 'Bilan de patrimoine (PDF)', p: ['Un document à envoyer, à vos parents par exemple : Patrimoine › « Bilan PDF », ou Réglages › Sauvegarde et export. Deux modèles, mêmes chiffres. « Présentation » : la synthèse (total, répartition, évolution, chiffres clés, échéances et repères), puis une partie par bloc avec ses courbes. « Comptable » : un état du patrimoine dense, en tableaux seuls, au centime et sans couleur (récapitulatif par actifs disponibles et investis, comptes, livrets, comptes-titres, positions, mouvements, évolution fin de mois, échéances, notes).', 'Son total est celui de l\'écran Patrimoine, avec les mêmes réglages. « Essentiel » garde l\'essentiel ; « Complet » ajoute le détail ; touchez une partie pour composer le vôtre. Période de 6 mois, 1 an ou tout l\'historique, montants arrondis, noir et blanc pour l\'impression, sous-titre au choix.', 'Les variations partent du jour où tous les blocs ont une valeur : un bloc ajouté récemment ne passe pas pour un gain. Dans l\'évolution fin de mois du modèle Comptable, la variation est celle du total, apports compris. Le rendement annuel (TRI) n\'apparaît qu\'après un an de versements. La volatilité et la pire baisse se calculent sur la performance hors versements, comme dans Bourse › En chiffres.', 'Le PDF est fabriqué sur le téléphone : rien n\'est envoyé ailleurs avant que vous le partagiez.'], go: [['Ouvrir le bilan', 'rapport:']] },

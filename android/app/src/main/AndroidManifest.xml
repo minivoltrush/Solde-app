@@ -11,6 +11,7 @@
     <activity android:name=".ZebraActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"/>
     <receiver android:name=".NotifReceiver" android:exported="false"/>
     <receiver android:name=".ReplyReceiver" android:exported="false"/>
+    <receiver android:name=".WidgetTick" android:exported="false"/>
     <activity android:name=".QuickEntry" android:exported="false" android:theme="@style/QuickEntry" android:excludeFromRecents="true" android:taskAffinity="" android:launchMode="singleTask" android:noHistory="true" android:windowSoftInputMode="stateAlwaysVisible|adjustResize"/>
     <service android:name=".QuickTile" android:exported="true" android:label="Solde" android:icon="@drawable/ic_notif" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
       <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>

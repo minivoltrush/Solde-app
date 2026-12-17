@@ -59,7 +59,7 @@ Object.assign(A, {
     if (S) commit(n, pc ? 'Données du PC en place' : 'Données importées'); else { S = n; save(); ui.sheet = null; render(); } return true;
   },
   export: () => { exportData(); return true; },
-  reset: () => { if (demo) return A.demoQuit(); if (!ui.resetArm) { ui.resetArm = true; return; } try { localStorage.removeItem(KEY); } catch (e) {} S = null; prev = null; ui.resetArm = false; ui.tab = 'home'; ui.ob.step = 0; syncNotifOff(); }
+  reset: () => { if (demo) return A.demoQuit(); if (!ui.resetArm) { ui.resetArm = true; return; } try { localStorage.removeItem(KEY); localStorage.removeItem(CL_KEY()); } catch (e) {} CL = null; S = null; prev = null; ui.resetArm = false; ui.tab = 'home'; ui.ob.step = 0; syncNotifOff(); }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {

@@ -12,7 +12,8 @@ MOCK = r"""(() => {
   const px = (s, d) => { const [, b] = N[s] || ['', 50]; return +(b * (1 + d * 0.0003) * (1 + 0.03 * Math.sin(d / 37 + b) + 0.01 * Math.sin(d / 5))).toFixed(2); };
   const chart = u => { const s = decodeURIComponent((u.match(/chart\/([^?]+)/) || [])[1] || ''), r = (u.match(/range=([^&]+)/) || [])[1] || '1mo', wk = /interval=1wk/.test(u);
     const days = { '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '2y': 731, '5y': 1827, 'max': 1827, 'ytd': new Date().getMonth() * 31 + new Date().getDate() }[r] || 31, today = Math.floor(Date.now() / 864e5), t = [], c = [];
-    for (let i = today - days; i <= today; i += wk ? 7 : 1) { t.push(i * 86400 + 57600); c.push(px(s, i - today)); }
+    const p1 = (u.match(/period1=(-?\d+)/) || [])[1], p2 = (u.match(/period2=(-?\d+)/) || [])[1], a = p1 ? Math.floor(p1 / 86400) : today - days, b = p2 ? Math.min(today, Math.ceil(p2 / 86400) - 1) : today;
+    for (let i = a; i <= b; i += wk ? 7 : 1) { t.push(i * 86400 + 57600); c.push(px(s, i - today)); }
     return { chart: { result: [{ meta: { regularMarketPrice: c[c.length - 1], chartPreviousClose: c[c.length - 2], fiftyTwoWeekHigh: Math.max(...c), fiftyTwoWeekLow: Math.min(...c), currency: 'EUR', longName: (N[s] || [s])[0], instrumentType: 'ETF', fullExchangeName: 'Paris' }, timestamp: t, indicators: { quote: [{ close: c }] } }] } }; };
   window.AndroidBridge = { setPlan: () => {}, setWidgets: () => {}, setAlerts: () => {}, notifAllowed: () => true, askNotif: () => {}, saveFile: () => '', lockAvailable: () => false,
     get: (u, id) => setTimeout(() => window.__httpDone(id, /\/chart\//.test(u) ? 200 : 404, JSON.stringify(/\/chart\//.test(u) ? chart(u) : {})), 20) };

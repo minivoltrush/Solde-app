@@ -25,9 +25,12 @@ MOCK = r"""(() => {
   const today0 = () => Math.floor(Date.now() / 864e5);
   const chart = u => { const today = today0(), s = decodeURIComponent((u.match(/chart\/([^?]+)/) || [])[1] || ''), r = (u.match(/range=([^&]+)/) || [])[1] || '1mo', wk = /interval=1wk/.test(u), p = PX[s] || [50, 'EUR', s];
     const n = { '1d': 1, '5d': 5, '1mo': 31, '3mo': 92, '6mo': 183, 'ytd': 341, '1y': 366, '2y': 731, '5y': 1827, 'max': 1827 }[r] || 31, t = [], c = [];
-    for (let i = today - n; i <= today; i += wk ? 7 : 1) { if ((i + 4) % 7 === 0 || (i + 4) % 7 === 6) continue; t.push(i * 86400 + 57600); c.push(+(p[0] * (1 + 0.02 * Math.sin((i - today) / 9)) * (1 - (today - i) * 0.0002)).toFixed(2)); }
-    c[c.length - 1] = p[0];
-    return { chart: { result: [{ meta: { regularMarketPrice: p[0], regularMarketTime: today * 86400 + 57600, gmtoffset: 3600, previousClose: +(p[0] * 0.99).toFixed(2), chartPreviousClose: c[0], fiftyTwoWeekHigh: Math.max(...c), fiftyTwoWeekLow: Math.min(...c), currency: p[1], longName: p[2], instrumentType: 'ETF', fullExchangeName: 'Paris' }, timestamp: t, indicators: { quote: [{ close: c }] } }] } }; };
+    /* period1 / period2 (clôtures gardées, cours d'un jour) : les jours demandés, sinon la période range */
+    const p1 = (u.match(/period1=(-?\d+)/) || [])[1], p2 = (u.match(/period2=(-?\d+)/) || [])[1], a = p1 ? Math.floor(p1 / 86400) : today - n, b = p2 ? Math.min(today, Math.ceil(p2 / 86400) - 1) : today;
+    const px = i => i === today ? p[0] : +(p[0] * (1 + 0.02 * Math.sin((i - today) / 9)) * (1 - (today - i) * 0.0002)).toFixed(2), open = i => (i + 4) % 7 !== 0 && (i + 4) % 7 !== 6;
+    for (let i = a; i <= b; i += wk ? 7 : 1) { if (!open(i)) continue; t.push(i * 86400 + 57600); c.push(px(i)); }
+    const y = []; for (let i = today - 365; i <= today; i++) if (open(i)) y.push(px(i));
+    return { chart: { result: [{ meta: { regularMarketPrice: p[0], regularMarketTime: today * 86400 + 57600, gmtoffset: 3600, previousClose: +(p[0] * 0.99).toFixed(2), chartPreviousClose: c[0], fiftyTwoWeekHigh: Math.max(...y), fiftyTwoWeekLow: Math.min(...y), currency: p[1], longName: p[2], instrumentType: 'ETF', fullExchangeName: 'Paris' }, timestamp: t, indicators: { quote: [{ close: c }] } }] } }; };
   const answer = u => { O.urls.push(u.replace(/[?&].*$/, ''));
     if (/\/chart\//.test(u)) return [200, chart(u)];
     if (/\/search\?/.test(u)) return [200, { quotes: [{ symbol: 'CW8.PA', longname: 'Amundi MSCI World UCITS ETF', exchDisp: 'Paris', quoteType: 'ETF' }] }];
@@ -239,7 +242,7 @@ def run(out):
                 pg.evaluate("""([k, ch, v, val, chk]) => { const x = document.createElement('input'); if (k === 'chs-in') { x.dataset.in = 'form'; x.dataset.v = ch; x.value = v; }
                   else { x.dataset.ch = ch; if (v) x.dataset.v = v; if (chk === null) x.value = val; else { x.type = 'checkbox'; x.checked = chk; } }
                   document.body.appendChild(x); x.dispatchEvent(new Event('change', { bubbles: true })); x.remove(); }""", [k] + list(s[1:]) + ([None] * (5 - len(s))))
-            pg.wait_for_timeout(150 if (k == 'a' and s[1] in ('tab', 'openDetail')) or k in ('chs', 'chs-in') else 60)  # actualisation des cours, commentaire IA : finis avant le geste suivant  # l'actualisation des cours (onglet Bourse) doit finir avant le geste suivant
+            pg.wait_for_timeout(150 if (k == 'a' and s[1] in ('tab', 'openDetail', 'rpOpen')) or k in ('chs', 'chs-in') else 60)  # actualisation des cours, commentaire IA : finis avant le geste suivant  # l'actualisation des cours (onglet Bourse) doit finir avant le geste suivant
 
         def html():
             h = pg.evaluate("() => { const c = document.body.cloneNode(true); c.querySelectorAll('script').forEach(x => x.remove()); return c.innerHTML; }")

@@ -30,7 +30,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /* Widgets dessinés : l'app envoie un résumé (setWidgets), chaque widget le dessine dans une image aux couleurs de Solde.
-   Titres et comptes boursiers : les cours sont relus sur Yahoo par le téléphone, au plus toutes les 30 minutes. */
+   Titres et comptes boursiers : les cours sont relus sur Yahoo par le téléphone, à chaque mise à jour du widget par Android (30 min)
+   et par une alarme douce (WidgetTick : environ toutes les 15 min, téléphone allumé seulement), au plus toutes les 10 minutes en séance,
+   toutes les 3 heures la nuit et le week-end. */
 public final class WidgetKit {
   static final int RAV = 0, LINE = 1, ACCT = 2, PATRI = 3, NEXT = 4, QUICK = 5;
   static final Class<?>[] CLS = { WRav.class, WLine.class, WAcct.class, WPatri.class, null, WQuick.class }; /* 4 : ancien widget « À venir » (WNext), jamais déclaré */
@@ -47,41 +49,66 @@ public final class WidgetKit {
   static void update(Context c, int type, int[] ids) {
     AppWidgetManager m = AppWidgetManager.getInstance(c);
     for (int id : ids) draw(c, m, type, id);
-    if (type == LINE || type == ACCT) refreshQuotes(c, false);
+    if (type == LINE || type == ACCT) { schedule(c, false); refreshQuotes(c, false); }
   }
 
   /* ---------- cours ---------- */
-  static Thread fetching;
+  static final long QT_OPEN = 10 * 60000L, QT_SHUT = 3 * 3600000L;
+  static final Object LOCK = new Object(); static boolean busy;
   static void refreshQuotes(Context c, boolean force) {
     final Context ac = c.getApplicationContext();
-    long last = prefs(ac).getLong("qt", 0);
-    if (!force && System.currentTimeMillis() - last < 25 * 60000L) return;
-    if (fetching != null && fetching.isAlive()) return;
-    fetching = new Thread(() -> {
-      try {
-        JSONObject s = snap(ac); JSONArray L = s.optJSONArray("lines"); if (L == null) return;
-        JSONObject fx = new JSONObject();
-        for (int i = 0; i < L.length(); i++) {
-          JSONObject l = L.getJSONObject(i); if (l.optBoolean("manual")) continue;
-          JSONObject q = chart(l.getString("id")); if (q == null) continue;
-          l.put("price", q.getDouble("price")); l.put("prev", q.getDouble("prev")); l.put("series", q.getJSONArray("series")); l.put("t", System.currentTimeMillis());
-          String cur = l.optString("cur", "EUR");
-          if (!"EUR".equals(cur)) { if (!fx.has(cur)) { JSONObject f = chart(cur + "EUR=X"); if (f != null) fx.put(cur, f.getDouble("price")); } if (fx.has(cur)) l.put("fx", fx.getDouble(cur)); }
-          l.put("ve", l.getDouble("price") * l.getDouble("qty") * l.optDouble("fx", 1));
-        }
-        /* valeur des comptes boursiers recalculée avec les nouveaux cours */
-        JSONArray A = s.optJSONArray("accts");
-        if (A != null) for (int i = 0; i < A.length(); i++) {
-          JSONObject a = A.getJSONObject(i); if (!"bourse".equals(a.optString("kind"))) continue;
-          double v = a.optDouble("fixed", 0) / 100.0; JSONArray al = a.optJSONArray("lines"); boolean ok = true;
-          for (int k = 0; al != null && k < al.length(); k++) { JSONObject x = al.getJSONObject(k); JSONObject l = findLine(L, x.getString("id")); if (l == null) { ok = false; break; } v += x.getDouble("qty") * l.getDouble("price") * l.optDouble("fx", 1); }
-          if (ok) a.put("v", Math.round(v * 100));
-        }
-        prefs(ac).edit().putString("snap", s.toString()).putLong("qt", System.currentTimeMillis()).apply();
-      } catch (Exception e) { }
-      new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> updateAll(ac));
-    });
-    fetching.start();
+    if (!force && !due(ac)) return;
+    new Thread(() -> { if (fetchQuotes(ac, 60000L)) new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> updateAll(ac)); }).start();
+  }
+  /* en séance (lundi au vendredi, 8 h 45 à 22 h 15, heure du téléphone : Paris puis New York jusqu'à sa clôture) : 10 minutes depuis la
+     dernière lecture ; sinon 3 heures */
+  static boolean due(Context c) {
+    java.util.Calendar k = java.util.Calendar.getInstance(); int w = k.get(java.util.Calendar.DAY_OF_WEEK), m = k.get(java.util.Calendar.HOUR_OF_DAY) * 60 + k.get(java.util.Calendar.MINUTE);
+    boolean open = w != java.util.Calendar.SATURDAY && w != java.util.Calendar.SUNDAY && m >= 8 * 60 + 45 && m <= 22 * 60 + 15;
+    return System.currentTimeMillis() - prefs(c).getLong("qt", 0) >= (open ? QT_OPEN : QT_SHUT);
+  }
+  static boolean hasQuoteWidgets(Context c) {
+    AppWidgetManager m = AppWidgetManager.getInstance(c);
+    return m.getAppWidgetIds(new ComponentName(c, WLine.class)).length + m.getAppWidgetIds(new ComponentName(c, WAcct.class)).length > 0;
+  }
+  /* alarme des cours (WidgetTick) : posée tant qu'un widget « un titre » ou « un compte » existe, retirée sinon. Non réveillante (RTC) et
+     inexacte : Android la groupe avec les autres et ne la sonne que téléphone allumé ; aucune permission. fresh : la reposer (démarrage, mise à jour). */
+  static void schedule(Context c, boolean fresh) {
+    Context ac = c.getApplicationContext(); android.app.AlarmManager am = (android.app.AlarmManager) ac.getSystemService(Context.ALARM_SERVICE); if (am == null) return;
+    Intent it = new Intent(ac, WidgetTick.class); PendingIntent was = PendingIntent.getBroadcast(ac, 7, it, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+    if (!hasQuoteWidgets(ac)) { if (was != null) { am.cancel(was); was.cancel(); } return; }
+    if (was != null && !fresh) return;
+    PendingIntent p = PendingIntent.getBroadcast(ac, 7, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    am.setInexactRepeating(android.app.AlarmManager.RTC, System.currentTimeMillis() + android.app.AlarmManager.INTERVAL_FIFTEEN_MINUTES, android.app.AlarmManager.INTERVAL_FIFTEEN_MINUTES, p);
+  }
+  /* relit les cours des lignes du résumé et les valeurs des comptes boursiers, dans le temps donné ; false si une lecture est déjà en cours */
+  static boolean fetchQuotes(Context ac, long budget) {
+    synchronized (LOCK) { if (busy) return false; busy = true; }
+    long t0 = System.currentTimeMillis();
+    try {
+      JSONObject s = snap(ac); JSONArray L = s.optJSONArray("lines"); if (L == null) return true;
+      JSONObject fx = new JSONObject();
+      for (int i = 0; i < L.length(); i++) {
+        if (System.currentTimeMillis() - t0 > budget) break;
+        JSONObject l = L.getJSONObject(i); if (l.optBoolean("manual")) continue;
+        JSONObject q = chart(l.getString("id")); if (q == null) continue;
+        l.put("price", q.getDouble("price")); l.put("prev", q.getDouble("prev")); l.put("series", q.getJSONArray("series")); l.put("t", System.currentTimeMillis());
+        String cur = l.optString("cur", "EUR");
+        if (!"EUR".equals(cur)) { if (!fx.has(cur)) { JSONObject f = chart(cur + "EUR=X"); if (f != null) fx.put(cur, f.getDouble("price")); } if (fx.has(cur)) l.put("fx", fx.getDouble(cur)); }
+        l.put("ve", l.getDouble("price") * l.getDouble("qty") * l.optDouble("fx", 1));
+      }
+      /* valeur des comptes boursiers recalculée avec les nouveaux cours */
+      JSONArray A = s.optJSONArray("accts");
+      if (A != null) for (int i = 0; i < A.length(); i++) {
+        JSONObject a = A.getJSONObject(i); if (!"bourse".equals(a.optString("kind"))) continue;
+        double v = a.optDouble("fixed", 0) / 100.0; JSONArray al = a.optJSONArray("lines"); boolean ok = true;
+        for (int k = 0; al != null && k < al.length(); k++) { JSONObject x = al.getJSONObject(k); JSONObject l = findLine(L, x.getString("id")); if (l == null) { ok = false; break; } v += x.getDouble("qty") * l.getDouble("price") * l.optDouble("fx", 1); }
+        if (ok) a.put("v", Math.round(v * 100));
+      }
+      prefs(ac).edit().putString("snap", s.toString()).putLong("qt", System.currentTimeMillis()).apply();
+    } catch (Exception e) {
+    } finally { synchronized (LOCK) { busy = false; } }
+    return true;
   }
   static JSONObject findLine(JSONArray L, String id) { for (int i = 0; L != null && i < L.length(); i++) { JSONObject l = L.optJSONObject(i); if (l != null && id.equals(l.optString("id"))) return l; } return null; }
   static JSONObject yahoo(String sym, String q) throws Exception {
