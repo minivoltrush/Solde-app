@@ -20,13 +20,11 @@ document.addEventListener('input', ev => {
   if (k === 'form') { ui.form[el.dataset.v] = el.value; if (ui.sheet === 'week' && el.dataset.v === 'a') wkLive(); if ((ui.sheet === 'order' || ui.sheet === 'holding') && ui.form.nat) cfLive(); if (ui.sheet === 'op' && ui.form.mode === 'rule' && ui.form.id && (el.dataset.v === 'day' || el.dataset.v === 'next')) { const w = document.getElementById('rule-eff'); if (w) w.innerHTML = ruleEffHTML(); } if (ui.sheet === 'order' && !ui.form.id) { const w = document.getElementById('rule-warn'); if (w) w.innerHTML = ruleWarnHTML(); } }
   else if (k === 'bal') {
     ui.form.bal[el.dataset.v] = el.value;
-    const b = S.banks.find(x => x.id === el.dataset.v), m = parse(el.value), d = document.getElementById('d-' + b.id);
-    if (d) { const okv = el.value !== '' && isFinite(m); d.textContent = okv ? '· ' + signed(m - b.balance) : ''; d.className = okv ? tone(m - b.balance) : ''; }
-    updInsLive();
+    updLines();
   }
   else if (k === 'q') ui.search.q = el.value;
-  else if (k === 'np') { ui.form.np[el.dataset.v] = el.value; updInsLive(); }
-  else if (k === 'sep') { ui.form.sep[el.dataset.v] = el.value; updInsLive(); }
+  else if (k === 'np') { ui.form.np[el.dataset.v] = el.value; updLines(); }
+  else if (k === 'sep') { ui.form.sep[el.dataset.v] = el.value; updLines(); }
   else if (k === 'ob') ui.ob[el.dataset.v] = el.value;
   else if (k === 'obBank') ui.ob.banks[Number(el.dataset.k)][el.dataset.v] = el.value;
 });
