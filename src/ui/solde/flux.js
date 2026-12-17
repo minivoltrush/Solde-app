@@ -182,6 +182,7 @@ Object.assign(A, {
   fxMode: v => { if (FX_MODES.some(([m]) => m === v) && (ui.fxMode || 'type') !== v) { ui.fxMode = v; ui.fxSel = ''; ui.fxAnim = true; } },
   fxPick: v => { ui.fxSel = v && ui.fxSel !== v ? v : ''; },
   fluxShare: () => {
+    if (demo) { ui.flash = 'Mode test : rien ne sort du téléphone.'; return; }
     const F = fluxData(), name = 'solde-cash-flow-' + E.iso(T()) + '.png';
     fluxImage(F).then(url => {
       if (BR && BR.shareImage) { try { BR.shareImage(name, url.split(',')[1]); ui.flash = 'Image enregistrée dans Images › Solde'; } catch (e) { ui.flash = 'Partage impossible.'; } }

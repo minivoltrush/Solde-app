@@ -36,7 +36,8 @@ ${o.style === 'compta' ? '' : setSw('Noir et blanc', 'rpMono', o.mono, 'Pour l\'
 }
 /* attend la fin de la lecture des cours (au plus 25 s), puis rend le PDF ; base64 vers Android, sinon un téléchargement */
 async function rpShare() {
-  if (ui.rpBusy) return; const o = rpOpts(); ui.rpBusy = true; render();
+  if (ui.rpBusy) return; if (demo) { ui.flash = 'Mode test : rien ne sort du téléphone.'; return render(); }
+  const o = rpOpts(); ui.rpBusy = true; render();
   try { await refresh(false); } catch (e) {}
   rpLoad(o); for (let k = 0; k < 100 && rpBusy(o); k++) await new Promise(r => setTimeout(r, 250));
   const cp = o.style === 'compta', name = (cp ? 'etat-patrimoine-' : 'bilan-patrimoine-') + E.iso(T()) + '.pdf';

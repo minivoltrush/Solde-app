@@ -83,8 +83,8 @@ module.exports = function (E, eq) {
     { const M = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'io', 'github', 'minivoltrush', 'solde', 'Miroir.java'), 'utf8'), et = M.slice(M.indexOf('synchronized String etat('), M.indexOf('/* ---------- serveur'));
       eq('clé : l\'état du miroir ne dit que s\'il y a une clé, jamais laquelle', /cle != null/.test(et) && !/hex\(cle|cle\)|cle\s*\+|\+\s*cle\b/.test(et), true); }
     eq('clé : aiKeyHint et aiSetKey ne rendent que les 4 derniers caractères', /return hint\(aiKey\(\)\)/.test(J) && /return hint\(k\)/.test(J) && /"…" \+ k\.substring\(Math\.max\(0, k\.length\(\) - 4\)\)/.test(J), true);
-    eq('actions : liste blanche avant evaluateJavascript', /if \(!a\.matches\("update\|recap\|week\|bilan\|invest\|savings\|patri\|line:\[A-Za-z0-9\.=\^_-\]\{1,30\}"\)\) return;/.test(J), true);
+    eq('actions : liste blanche avant evaluateJavascript', /if \(!a\.matches\("update\|recap\|week\|bilan\|invest\|savings\|patri\|wrap\|line:\[A-Za-z0-9\.=\^_-\]\{1,30\}"\)\) return;/.test(J), true);
     const ev = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui', 'socle', 'evenements.js'), 'utf8'), acts = [...new Set((ev.match(/a === '([a-z]+)'/g) || []).map(x => x.slice(7, -1)))].sort();
-    eq('actions : soldeAction ne traite que des actions de la liste blanche', acts.every(a => ['update', 'recap', 'week', 'bilan', 'invest', 'savings', 'patri'].includes(a)), true); }
+    eq('actions : soldeAction ne traite que des actions de la liste blanche', acts.every(a => ['update', 'recap', 'week', 'bilan', 'invest', 'savings', 'patri', 'wrap'].includes(a)), true); }
   if (known.n) console.log(known.n + ' invariant(s) connu(s) en échec, à traiter à l\'étape 7 (notes.md)');
 };

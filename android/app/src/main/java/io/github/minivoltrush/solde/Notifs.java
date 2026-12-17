@@ -141,8 +141,8 @@ final class Notifs {
     NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
     nm.createNotificationChannel(new NotificationChannel(CH, "Reste à vivre", NotificationManager.IMPORTANCE_DEFAULT));
     Intent oi = new Intent(c, MainActivity.class); if (!x.isEmpty()) oi.putExtra("action", x); else if (title.startsWith("🧾")) oi.putExtra("action", "recap");
-    PendingIntent open = PendingIntent.getActivity(c, 0, oi, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-    Notification pub = new Notification.Builder(c, CH).setSmallIcon(R.drawable.ic_notif).setContentTitle("Solde").setContentText("Votre reste à vivre du jour est prêt.").build();
+    PendingIntent open = PendingIntent.getActivity(c, id == 1 ? 0 : 100 + id, oi, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    Notification pub = new Notification.Builder(c, CH).setSmallIcon(R.drawable.ic_notif).setContentTitle("Solde").setContentText(id == WrapReceiver.ID ? "Votre semaine en Bourse est prête." : "Votre reste à vivre du jour est prêt.").build();
     Notification n = new Notification.Builder(c, CH)
       .setSmallIcon(R.drawable.ic_notif).setColor(0xFF2236D9)
       .setContentTitle(title).setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body))

@@ -20,7 +20,7 @@ MOCK = r"""(() => {
   const st = window.setTimeout; window.setTimeout = (f, d, ...a) => st(f, (d || 0) / 20, ...a);
   const si = window.setInterval; window.setInterval = (f, d, ...a) => si(f, Math.max(1, (d || 0) / 20), ...a);
   const O = window.__out = { plans: [], widgets: [], alerts: [], files: [], notifs: [], urls: [] };
-  const PX = { 'CW8.PA': [612.4, 'EUR', 'Amundi MSCI World UCITS ETF'], 'PAEEM.PA': [25.31, 'EUR', 'Amundi PEA Emergent ESG Transition'], 'AAPL': [231.5, 'USD', 'Apple Inc.'], 'USDEUR=X': [0.92, 'EUR', 'USD/EUR'] };
+  const PX = { 'CW8.PA': [612.4, 'EUR', 'Amundi MSCI World UCITS ETF'], 'PAEEM.PA': [25.31, 'EUR', 'Amundi PEA Emergent ESG Transition'], 'AAPL': [231.5, 'USD', 'Apple Inc.'], 'USDEUR=X': [0.92, 'EUR', 'USD/EUR'], '^FCHI': [7412.3, 'EUR', 'CAC 40'], '^GSPC': [6021.4, 'USD', 'S&P 500'] };
   /* jour des cours fictifs : lu à chaque requête, une fois l'horloge fixe installée (lu au chargement, il prenait la date réelle) */
   const today0 = () => Math.floor(Date.now() / 864e5);
   const chart = u => { const today = today0(), s = decodeURIComponent((u.match(/chart\/([^?]+)/) || [])[1] || ''), r = (u.match(/range=([^&]+)/) || [])[1] || '1mo', wk = /interval=1wk/.test(u), p = PX[s] || [50, 'EUR', s];
@@ -39,6 +39,7 @@ MOCK = r"""(() => {
     return [404, {}]; };
   const reply = (id, u) => { const [c, b] = answer(u); st(() => window.__httpDone(id, c, typeof b === 'string' ? b : JSON.stringify(b)), 1); };
   const AI = '{"content":[{"type":"text","text":"Réponse fictive du golden."}],"stop_reason":"end_turn"}';
+  const AIW = "{\"content\": [{\"type\": \"tool_use\", \"name\": \"recap\", \"input\": {\"pourquoi\": \"Semaine portée par les valeurs technologiques américaines ; les marchés européens ont suivi plus mollement.\", \"points\": [{\"ligne\": \"MSCI World\", \"texte\": \"Profite de la hausse de Wall Street.\"}], \"chiffre\": {\"calcul\": \"semaine_eur / budget_quotidien_eur\", \"unite\": \"jours\", \"phrase\": \"de budget quotidien en cinq séances\"}}}], \"stop_reason\": \"tool_use\"}"; /* le récap de la semaine en Bourse : réponse par l'outil recap */
   /* Miroir : un PC appairé et relié, vu à l'instant, dernier envoi 12 min plus tôt (heures lues sur l'horloge fixe) */
   const M = { on: true, paired: true, run: true, code: '', left: 0, n: 1, last: 0, pc: '192.168.42.37', in: false, seen: 0, wait: true, no: 0 };
   const mir = () => { if (M.paired) Object.assign(M, { last: Date.now() - 720000, seen: Date.now() - 1000 }); return JSON.stringify(M); };
@@ -48,7 +49,7 @@ MOCK = r"""(() => {
     saveFile: (n, t) => { O.files.push([n, t]); return 'Téléchargements'; }, shareFile: (n, t, m) => O.files.push([n, t, m]),
     signer: () => JSON.stringify({ sha: '61:EB:BE:23:87:FE:B4:22:5D:F2:07:2F:2D:E4:99:E4:62:B2:4B:C4:D5:9D:5C:2A:0D:85:A3:EA:8D:F8:8C:9A', ok: true }),
     setLock: () => {}, lockAvailable: () => true, logo: () => {}, zbOpen: () => {}, zbRefresh: () => {},
-    aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, AI), 1),
+    aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, b.indexOf('"name":"recap"') >= 0 ? AIW : AI), 1),
     setReply: j => { O.reply = JSON.parse(j); }, replyPull: () => '[]', setQuick: j => { O.quick = JSON.parse(j); }, canAddTile: () => true, addTile: () => O.notifs.push(['addTile']),
     mirrorState: mir, mirrorPut: () => {}, mirrorTake: () => '', mirrorSet: on => { M.on = on; M.wait = on; return mir(); },
     mirrorPair: o => { Object.assign(M, o ? { code: '482913', left: 120 } : { code: '', left: 0 }); return mir(); },
@@ -110,6 +111,8 @@ SCENES = [
   ('accueil-de-cote', [('etat', RICHE), A('asideProf', 'ambi'), A('asideStep', '5000')]), ('accueil-de-cote-prudent', [A('asideProf', 'prudent'), A('asideStep', '-5000')]), ('accueil-de-cote-rien', [('etat', MATELAS), A('asideProf', 'prudent')]), ('accueil-de-cote-masque', [('c', '[data-a="asideNo"]')]), ('accueil-de-cote-ramene', [('c', '[data-a="asideNo"]'), ('c', '[data-a="asideShow"]')]),
   ('reglages-prog-a-valider', [('etat', A_VALIDER), A('progOpen', 'savings')]), ('reglages-prog-fait', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progOk"]')]), ('reglages-prog-saute', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progSkip"]')]), ('reglages-prog-vide', [('etat', SANS_PROG), A('progOpen', '')]),
   ('feuille-prog-nouveau', [A('progNew')]), ('feuille-prog-modifier', [A('progEdit', 'mv')]),
+  ('recap-bourse-semaine-avant', [A('tab', 'invest'), A('wrapOpen'), A('wrapWeek', '-1')]),
+] + [('recap-bourse-' + str(n), [A('tab', 'invest'), A('wrapOpen')] + [A('wrapGo', '1')] * n) for n in range(7)] + [
   ('mode-test-accueil', [A('demoStart'), ('recharge',)]), ('mode-test-historique', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'hist')]),
   ('mode-test-sauvegarde', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'data')]), ('mode-test-aide', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'help')]),
   ('accueil-tour', [A('replayTour')]), ('accueil-tour-3', [A('replayTour'), A('tourNext'), A('tourNext')]), ('accueil-guide', [A('showGuide')]),
@@ -162,6 +165,7 @@ CHANGES = [
   ('live', [CH('live', chk=True)]), ('passbook', [CH('passbook', chk=False)]), ('rulesOn', [CH('rulesOn', chk=False)]), ('surplus', [CH('surplus', chk=False)]),
   ('inspect', [CH('inspect', chk=False)]), ('aiOn', [CH('aiOn', chk=False)]), ('aiF', [CH('aiF:daily', chk=False)]), ('oled', [CH('oled', chk=True)]),
   ('featCol', [CH('featCol', chk=False)]), ('colOn', [CH('colOn', chk=False)]), ('patriCpt', [CH('patriCpt', chk=False)]), ('patriBorders', [CH('patriBorders', chk=True)]),
+  ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
   ('capsOn', [CH('capsOn', chk=True)]), ('wHide', [CH('wHide', chk=True)]), ('recapSpend', [CH('recapSpend', chk=True)]), ('lock', [CH('lock', chk=True)]),
   ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
   ('ruleOn', [CH('ruleOn', 'm0', chk=False)]), ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
@@ -208,7 +212,7 @@ def run(out):
     os.makedirs(out, exist_ok=True); errs = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-        ctx = b.new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR', timezone_id='Europe/Paris', has_touch=True)
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR', timezone_id='Europe/Paris', has_touch=True, reduced_motion='reduce')  # sans le décompte animé des chiffres du récap
         ctx.add_init_script(MOCK)
         pg = ctx.new_page(); pg.clock.set_fixed_time(NOW)
         pg.on('pageerror', lambda e: errs.append(cur[0] + ' : ' + str(e).split('\n')[0]))
@@ -242,7 +246,7 @@ def run(out):
                 pg.evaluate("""([k, ch, v, val, chk]) => { const x = document.createElement('input'); if (k === 'chs-in') { x.dataset.in = 'form'; x.dataset.v = ch; x.value = v; }
                   else { x.dataset.ch = ch; if (v) x.dataset.v = v; if (chk === null) x.value = val; else { x.type = 'checkbox'; x.checked = chk; } }
                   document.body.appendChild(x); x.dispatchEvent(new Event('change', { bubbles: true })); x.remove(); }""", [k] + list(s[1:]) + ([None] * (5 - len(s))))
-            pg.wait_for_timeout(150 if (k == 'a' and s[1] in ('tab', 'openDetail', 'rpOpen')) or k in ('chs', 'chs-in') else 60)  # actualisation des cours, commentaire IA : finis avant le geste suivant  # l'actualisation des cours (onglet Bourse) doit finir avant le geste suivant
+            pg.wait_for_timeout(150 if (k == 'a' and s[1] in ('tab', 'openDetail', 'rpOpen', 'wrapOpen', 'wrapWeek')) or k in ('chs', 'chs-in') else 60)  # actualisation des cours, commentaire IA : finis avant le geste suivant  # l'actualisation des cours (onglet Bourse) doit finir avant le geste suivant
 
         def html():
             h = pg.evaluate("() => { const c = document.body.cloneNode(true); c.querySelectorAll('script').forEach(x => x.remove()); return c.innerHTML; }")

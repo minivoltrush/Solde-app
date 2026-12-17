@@ -137,6 +137,7 @@ function render() {
   coach(); guideShow();
   const auto = !ui.guide && document.querySelector('.sheet.enter [data-auto]'); if (auto) setTimeout(() => auto.focus(), 60); /* pas de clavier pendant un guide */
   try { segsFix(); } catch (e) {}
+  try { wrSwFix(); } catch (e) {}
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); try { if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } catch (e) {} } }
 }
 const icon = k => k === 'ai' && typeof claudeLogo === 'function' && claudeLogo() ? `<img class="ico" src="${claudeLogo()}" alt="" aria-hidden="true" style="object-fit:cover;background:#fff;box-shadow:0 0 0 1px #E3E4E8">` : `<span class="ico" style="background:${ICOL[k]}" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg></span>`;
@@ -149,7 +150,7 @@ function amountBox(id, value, attrs, cls, pre) {
 function sheetHTML() {
   if (!ui.sheet) { shownSheet = null; return ''; }
   const enter = shownSheet !== ui.sheet ? ' enter' : ''; shownSheet = ui.sheet;
-  const inner = { pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, recv: recvSheet, trip: tripSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, abo: aboSheet, prog: progSheet, holding: holdingSheet, import: importSheet }[ui.sheet]();
+  const inner = { pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, recv: recvSheet, trip: tripSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, holding: holdingSheet, import: importSheet }[ui.sheet]();
   return `<div class="scrim${enter}" data-a="close"></div><div class="sheet${enter}" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div>`;
 }
 const head = t => `<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:18px">${t}</strong><button class="link" data-a="close">Fermer</button></div>`;
@@ -1395,6 +1396,7 @@ Object.assign(A, {
   fxMode: v => { if (FX_MODES.some(([m]) => m === v) && (ui.fxMode || 'type') !== v) { ui.fxMode = v; ui.fxSel = ''; ui.fxAnim = true; } },
   fxPick: v => { ui.fxSel = v && ui.fxSel !== v ? v : ''; },
   fluxShare: () => {
+    if (demo) { ui.flash = 'Mode test : rien ne sort du téléphone.'; return; }
     const F = fluxData(), name = 'solde-cash-flow-' + E.iso(T()) + '.png';
     fluxImage(F).then(url => {
       if (BR && BR.shareImage) { try { BR.shareImage(name, url.split(',')[1]); ui.flash = 'Image enregistrée dans Images › Solde'; } catch (e) { ui.flash = 'Partage impossible.'; } }
@@ -3277,7 +3279,7 @@ function invest() {
 ${cost ? `<span class="badge ${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(gain * 100)))} · ${num(gain / (cost - cashT) * 100, 1)} %</span> ` : ''}${H.length && value ? `<span class="badge ${dayCh >= 0 ? 'up' : 'down'}">Jour ${dayCh >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dayCh * 100)))}</span>` : ''}
 <div class="mut" style="margin-top:12px;font-size:12px">${ui.invBusy ? 'Mise à jour des cours…' : ago === null ? 'Cours non chargés.' : ui.invOff ? 'Cours ' + qtWhen(oldest) + ', pas encore actualisés (pas de connexion ?).' : 'Cours d\'il y a ' + (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h') + ', différés.'}${other ? ' Taux de change indisponible pour certaines lignes : non comptées.' : rows.some(r => r.q && r.q.cur !== 'EUR') ? ' Lignes hors euro converties au taux du jour.' : ''}</div></div>
 ${ui.invError ? `<div class="warn">${esc(ui.invError)}</div>` : ''}
-${featOn('prog') ? progCard('inv') : (() => { const v = E.ops(S, S.anchor, T() + 62).filter(e => e.dest === 'bourse'); return v.length ? `<section><h2>Versements prévus</h2>${v.map(e => `<div class="row" style="min-height:36px"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}</span><span class="pos">${money(-e.amount)}</span></div>`).join('')}<div class="mut" style="font-size:12px">Depuis vos opérations dirigées vers la Bourse. Indicatif.</div></section>` : ''; })()}
+${featOn('prog') ? wrapSwipe(wrapCard(), progCard('inv')) : wrapCard() + (() => { const v = E.ops(S, S.anchor, T() + 62).filter(e => e.dest === 'bourse'); return v.length ? `<section><h2>Versements prévus</h2>${v.map(e => `<div class="row" style="min-height:36px"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}</span><span class="pos">${money(-e.amount)}</span></div>`).join('')}<div class="mut" style="font-size:12px">Depuis vos opérations dirigées vers la Bourse. Indicatif.</div></section>` : ''; })()}
 <section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Évolution</h2><div class="segs" style="border:0">${[['1mo', '1M'], ['6mo', '6M'], ['ytd', 'YTD'], ['1y', '1A'], ['5y', '5A']].map(([k, l]) => `<button class="seg${(ui.pfRange || '6mo') === k ? ' on' : ''}" data-a="pfRange" data-v="${k}" style="padding:0 8px">${l}</button>`).join('')}</div></div>${pfChart()}<div class="mut" style="font-size:12px">${S.invest.holdings.some(h => h.orders && h.orders.length) ? 'Quantités détenues à chaque date, d\'après vos ordres.' : 'Avec vos quantités actuelles : ajoutez vos ordres datés pour une courbe exacte.'}</div></section>
 <section style="gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Lignes</h2><button class="btn" data-a="refresh">Actualiser</button></div><button data-a="bgOpenNew" class="wz-entry" style="margin:8px 0"><span class="wz-ico" aria-hidden="true">+</span><span class="grow" style="text-align:left">Ajouter un compte avec le guide<span class="sub">PEA, compte-titres, PER, assurance vie</span></span><span class="mut" aria-hidden="true">›</span></button>
 <div>${live.length ? (() => { const acc = r => envOf(r.h) + '|' + (r.h.bank || ''), keys = [...new Set(live.map(acc))], sorted = live.slice().sort((a, b) => ENVS.indexOf(envOf(a.h)) - ENVS.indexOf(envOf(b.h)) || String(a.h.bank || '').localeCompare(b.h.bank || '')); const metaOn = true; return sorted.map((r, n, arr) => { if ((keys.length < 2 && !metaOn) || (n && acc(arr[n - 1]) === acc(r))) return lineRow(r); const e = envOf(r.h), cs = cashOfEnv(e, r.h.bank), grp = arr.filter(x => acc(x) === acc(r)), v = grp.reduce((t, x) => t + (x.ve || 0), 0) + cs, c0 = grp.reduce((t, x) => t + (x.ce || 0), 0), c = c0 ? c0 + cs : 0, g = c ? v - c : null; return `<button ${r.h.acc ? `data-a="openAcct" data-v="${esc(r.h.acc)}"` : 'disabled'} style="display:flex;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid ${ENVCOL[e] || '#9A9CA3'};font:inherit;color:inherit;align-items:center;gap:10px;margin-top:${n ? 16 : 4}px;padding:6px 0">${bankBadge(r.h.bank, 26)}<span class="grow"><strong>${esc(envName(e))}</strong>${r.h.bank ? `<span class="mut"> · ${esc(r.h.bank)}</span>` : ''}${envSub(e, r.h.bank) ? `<span class="sub">${esc(envSub(e, r.h.bank))}${cs ? ' · <span class="cash">' + money(Math.round(cs * 100)) + ' d\'espèces</span>' : ''}</span>` : cs ? `<span class="sub"><span class="cash">${money(Math.round(cs * 100))} d'espèces</span></span>` : BG[e] ? '<span class="sub">compléter le compte ›</span>' : ''}</span><span style="text-align:right"><strong>${money(Math.round(v * 100))}</strong>${c ? `<span class="sub ${tone(v - c)}">${v - c >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round((v - c) * 100)))} · ${num((v - c) / (c - cs) * 100, 1)} %</span>` : ''}</span></button>` + lineRow(r); }).join(''); })() : '<div class="mut">Ajoutez un ETF ou une action avec +. Cherchez par nom, symbole ou ISIN.</div>'}${(S.invest.accounts || []).filter(a => a.env !== 'Assurance vie' && !live.some(r => r.h.acc === a.id)).map(a => { const e = a.env, b = a.bank || ''; return `<button data-a="openAcct" data-v="${esc(a.id)}" style="display:flex;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid ${ENVCOL[e] || '#9A9CA3'};font:inherit;color:inherit;align-items:center;gap:10px;margin-top:16px;padding:6px 0">${bankBadge(b, 26)}<span class="grow"><strong>${esc(envName(e))}</strong>${b ? `<span class="mut"> · ${esc(b)}</span>` : ''}${envSub(e, b) ? `<span class="sub">${esc(envSub(e, b))}</span>` : ''}</span></button><button class="row" data-a="envAdd" data-v="${esc(e)}" data-k="${esc(b)}" style="min-height:44px"><span class="grow mut">Aucune ligne pour l'instant</span><span class="link">Ajouter</span></button>`; }).join('')}${CI ? colHead(CI, true) : ''}${sold.length ? `<button class="link" data-a="toggleSold" style="margin-top:14px;align-self:flex-start">${ui.showSold ? 'Masquer' : 'Voir'} les titres soldés (${sold.length})</button>${ui.showSold ? sold.map(r => { const p = E.position(r.h, T()), re = p.realE != null ? p.realE : p.real; return `<button class="row" data-a="openDetail" data-v="${r.k}" style="opacity:.75"><span class="grow">${esc(r.h.name || r.h.sym)}<span class="sub">${envTag(envOf(r.h))}${isUnlisted(r.h) ? 'non coté' : esc(r.h.sym)} · soldé le ${dm((r.h.orders || []).reduce((m, o) => Math.max(m, o.i), 0))}</span></span><span style="text-align:right"><span class="sub">réalisé</span><strong class="${tone(re)}">${re >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(re * 100)))}</strong></span></button>`; }).join('') : ''}` : ''}</div></section>
@@ -3447,6 +3449,8 @@ function clSave() { try { localStorage.setItem(CL_KEY(), JSON.stringify(CL)); } 
 const clOf = sym => { const s = clLoad()[sym]; return s && s.d && s.d.length ? s : null; };
 /* titres dont on garde la série : cotés, hors unités de compte d'assurance vie */
 const clSyms = () => [...new Set(S.invest.holdings.filter(h => !isUnlisted(h) && !h.avId && h.sym).map(h => h.sym))];
+/* avec le récap de la semaine (bourse/semaine.js) : aussi le change des devises détenues et les indices comparés */
+const clAll = () => { const s = clSyms(); if (!featOn('wrap') || !s.length) return s; const fxs = s.map(x => E.fxPair((clOf(x) || S.invest.cache[x] || {}).cur)).filter(Boolean).map(p => p[0]); return [...new Set(s.concat(fxs, WRAP_IDX.map(x => x[0])))]; };
 /* télécharge une série : complète (5 ans) sans série gardée ou si full, sinon depuis la dernière clôture moins CL_BACK jours */
 async function clFetch(sym, full) {
   const old = full ? null : clOf(sym), t = T(), from = old ? old.d[old.d.length - 1] - CL_BACK : t - CL_DAYS;
@@ -3465,12 +3469,13 @@ function clSync(force) {
   clRun = (async () => {
     const fail = [], done = new Set(); let got = 0;
     for (;;) {
-      const todo = clSyms().filter(sym => !done.has(sym) && (force || !clOf(sym) || Date.now() - clOf(sym).t >= CL_GAP)); if (!todo.length) break;
+      const todo = clAll().filter(sym => !done.has(sym) && (force || !clOf(sym) || Date.now() - clOf(sym).t >= CL_GAP)); if (!todo.length) break;
       for (const sym of todo) { done.add(sym); let ok = false; for (let k = 0; k < 2 && !ok; k++) { try { await clFetch(sym, force); ok = true; got++; } catch (e) {} } if (!ok) fail.push(sym); }
     }
     const was = (ui.clFail || []).join(); ui.clFail = fail; if (!got && was === fail.join()) return;
     clSave(); ui.pfs = {}; if (ui.detail && ui.sheet === 'detail') detailFromStore();
     if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport') render();
+    if (ui.wrap) wrapDraw(false);
   })().finally(() => { clRun = null; });
   return clRun;
 }
@@ -3485,7 +3490,7 @@ function clPts(s, range) {
    la séance du jour, elle, est dite par la ligne des cours) */
 const clStale = () => {
   let d = null, y = T() - 1; while ((y + 4) % 7 === 0 || (y + 4) % 7 === 6) y--;
-  (ui.clFail || []).forEach(sym => { const s = clOf(sym); if (s && (d === null || s.d[s.d.length - 1] < d)) d = s.d[s.d.length - 1]; });
+  (ui.clFail || []).filter(sym => clSyms().includes(sym)).forEach(sym => { const s = clOf(sym); if (s && (d === null || s.d[s.d.length - 1] < d)) d = s.d[s.d.length - 1]; });
   return d !== null && d < y ? d : null;
 };
 /* ligne discrète sous une courbe : ce qu'on voit est ce qui a déjà été reçu */
@@ -3978,6 +3983,272 @@ Object.assign(A, {
   },
   curTog: v => { ui.form[v] = ui.form[v] === 'EUR' ? '' : 'EUR'; }
 });
+/* Bourse · « Votre semaine en Bourse » : le récap du vendredi en cartes plein écran (le chiffre, jour par jour, le podium, vous et le marché,
+   avec du recul, vos gestes, le pourquoi de Claude, partager), sa carte en tête de la page Bourse, la feuille qui monte une fois par semaine
+   (du vendredi 17 h 35 au lundi) et l'image à partager.
+   Dépend de : E.bourseWeek (calc/bourse-semaine.js), clLoad, clSync, clSyms (bourse/clotures.js), fx (bourse/cours.js), shortName (lignes.js),
+   aiWrapHTML, aiWrap (ia/semaine.js), BR.shareImage.
+   Règle : tout vient du calcul (clôtures gardées et ordres, lignes cotées seulement) ; le récap vit hors de #app (#wrap), pour qu'un rendu de
+   l'écran derrière ne relance pas ses animations. Montants masqués si l'app les masque ; l'image partagée les masque d'office. */
+const WRAP_IDX = [['^FCHI', 'CAC 40'], ['^GSPC', 'S&P 500']], WR_D = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'], WR_DS = ['L', 'M', 'M', 'J', 'V'];
+/* vendredi après la clôture de Paris (17 h 35) : la semaine en cours est celle du récap */
+const wrapAfter = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() >= 17 * 60 + 35; };
+const wrapMonNow = () => E.wrapMon(T(), wrapAfter());
+function wrapData(mon) { try { return E.bourseWeek(S, T(), clLoad(), { mon, after: wrapAfter(), fx, idx: WRAP_IDX }); } catch (e) { return null; } }
+/* formats : % au dixième (signe d'après l'arrondi), euros au centime ou arrondis, masqués si l'app masque les montants */
+const wrPc = v => { const r = Math.round(v * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '') + num(Math.abs(r), 1) + ' %'; };
+const wrHid = () => !!S.settings.hidden;
+const wrEu = v => { const c = Math.round(v * 100); return wrHid() ? '•••• €' : (c > 0 ? '+' : c < 0 ? '−' : '') + fmt(Math.abs(c)); };
+const wrE0 = v => { const r = Math.round(v); return wrHid() ? '••' : (r > 0 ? '+' : r < 0 ? '−' : '') + String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €'; };
+const wrFmt = (v, f) => f === 'pct' ? wrPc(v) : wrEu(v);
+function wrRange(w) {
+  if (w.end < w.mon + 4) return 'Semaine du ' + dm(w.mon) + ', jusqu\'à ' + WR_D[w.end - w.mon];
+  const a = E.parts(w.mon), b = E.parts(w.mon + 4); return a.m === b.m ? `Du ${a.d === 1 ? '1er' : a.d} au ${b.d} ${MOIS_L[b.m]}` : `Du ${dm(w.mon)} au ${dm(w.mon + 4)}`;
+}
+/* la phrase du premier écran : le fait le plus parlant */
+/* un record minuscule (+0,1 % après des semaines de baisse) n'est pas un record : ni titre ni fait */
+const wrBig = w => w.med != null ? w.mood !== 'calme' : Math.abs(w.pct) >= 0.5;
+function wrHead(w) {
+  const r = Math.round(w.pct * 10), sens = r > 0 ? 'hausse' : 'baisse';
+  if (!r) return 'Une semaine à plat.';
+  const big = wrBig(w);
+  if (big && w.since >= 4) return `Votre plus forte ${sens} depuis ${w.since} semaines.`;
+  if (big && w.since == null && w.span >= 8) return `Votre plus forte ${sens} ${w.span >= 52 ? 'sur un an' : 'depuis ' + w.span + ' semaines'}.`;
+  if (w.streak >= 3) return `${w.streak}e semaine de ${sens} d'affilée.`;
+  if (w.mood === 'calme') return 'Une semaine calme pour votre portefeuille.';
+  if (w.mood === 'agitée') return 'Une semaine agitée pour votre portefeuille.';
+  return r > 0 ? 'Une semaine dans le vert.' : 'Une semaine dans le rouge.';
+}
+/* devise des lignes hors euro, pour l'effet du change */
+function wrCurName(w) { const c = [...new Set(w.lines.filter(y => y.cur && y.cur !== 'EUR').map(y => y.cur === 'GBp' || y.cur === 'GBX' ? 'GBP' : y.cur))]; return c.length === 1 ? ({ USD: 'Le dollar', GBP: 'La livre', CHF: 'Le franc suisse', JPY: 'Le yen' }[c[0]] || 'Le ' + c[0]) : 'Les devises'; }
+const wrName = y => esc(shortName(S.invest.holdings[y.n] || { sym: y.sym, name: y.name }));
+
+/* ---------- les dessins ---------- */
+/* le cumul de la semaine, du vendredi précédent (0) au dernier jour connu */
+function wrCurve(w) {
+  const P = [{ x: 0, y: 0 }].concat(w.days.filter(y => !y.future).map((y, j) => ({ x: j + 1, y: y.cum }))), W = 300, H = 104;
+  const lo = Math.min(0, ...P.map(p => p.y)), hi = Math.max(0, ...P.map(p => p.y)), sp = hi - lo || 1, X = x => 10 + x * (W - 20) / 5, Y = y => 8 + (hi - y) / sp * (H - 16);
+  const d = P.map((p, j) => (j ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join('');
+  return `<svg class="wr-curve wr-in" style="--d:160ms" viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="Évolution jour par jour : ${w.days.filter(y => !y.future).map((y, j) => WR_D[j] + ' ' + wrPc(y.cum)).join(', ')}">
+<line class="wr-zero" x1="4" x2="${W - 4}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/><path class="wr-path" pathLength="1" d="${d}"/>
+${P.map((p, j) => `<circle class="wr-dot" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${j === P.length - 1 ? 5 : 3}" style="--d:${300 + j * 160}ms"/>`).join('')}
+${WR_DS.map((l, j) => `<text x="${X(j + 1).toFixed(1)}" y="${H + 16}">${l}</text>`).join('')}</svg>`;
+}
+/* jour par jour : barres de part et d'autre de zéro, en euros arrondis (en % si les montants sont masqués) */
+function wrDays(w) {
+  const D = w.days, v = y => wrHid() ? y.pct : y.g, mp = Math.max(0, ...D.map(v)), mn = Math.max(0, ...D.map(y => -v(y))), tot = mp + mn, B = 150, top = 24;
+  const y0 = top + (tot ? B * mp / tot : B / 2);
+  const hh = tot ? y0 + (mn ? B * mn / tot + 24 : 4) : top + B + 24;
+  return `<div class="wr-days" style="--z:${y0.toFixed(1)}px;height:${hh.toFixed(0)}px" role="img" aria-label="${D.map((y, j) => WR_D[j] + ' ' + (y.future ? 'à venir' : !y.open ? 'fermé' : wrHid() ? wrPc(y.pct) : wrE0(y.g))).join(', ')}">${D.map((y, j) => {
+    if (y.future) return `<div class="wr-day"><span class="wr-off" style="top:${(y0 - 11).toFixed(1)}px">à venir</span></div>`;
+    if (!y.open && !y.g) return `<div class="wr-day"><span class="wr-off" style="top:${(y0 - 11).toFixed(1)}px">fermé</span></div>`;
+    const h = tot ? Math.max(2, Math.abs(v(y)) / tot * B) : 2, up = v(y) >= 0, lab = wrHid() ? wrPc(y.pct) : wrE0(y.g);
+    return `<div class="wr-day"><i class="${up ? 'up' : 'dn'}" style="top:${(up ? y0 - h : y0).toFixed(1)}px;height:${h.toFixed(1)}px;--d:${120 + j * 90}ms"></i><b class="wr-in" style="top:${(up ? y0 - h - 19 : y0 + h + 4).toFixed(1)}px;--d:${300 + j * 90}ms">${lab}</b></div>`;
+  }).join('')}</div><div class="wr-dl">${WR_D.map(d => `<span>${d.slice(0, 3)}.</span>`).join('')}</div>`;
+}
+/* barres horizontales de part et d'autre d'un axe : [nom, sous-titre, valeur, texte, classe] */
+const wrBars = (R, cls) => {
+  const mx = Math.max(...R.map(r => Math.abs(r[2]))) || 1, side = R.every(r => r[2] >= 0) ? ' pos' : R.every(r => r[2] <= 0) ? ' neg' : '', k = side ? 100 : 50;
+  return R.map((r, j) => `<div class="${cls} wr-in" style="--d:${80 + j * 90}ms"><span class="wr-pn"><b>${r[0]}</b>${r[1] ? `<span>${r[1]}</span>` : ''}</span><span class="wr-pb${side}"><i class="${r[2] >= 0 ? 'up' : 'dn'}${r[4] ? ' ' + r[4] : ''}" style="width:${Math.max(1.5, Math.abs(r[2]) / mx * k).toFixed(1)}%;--d:${200 + j * 90}ms"></i></span><strong>${r[3]}</strong></div>`).join('');
+};
+const wrDot = t => /[.!?…]$/.test(t) ? t : t + '.';
+
+/* ---------- les cartes ---------- */
+function wrapCards(w) {
+  const C = [], range = wrRange(w), hid = wrHid();
+  /* 1. le chiffre */
+  C.push({ th: 'blue', html: `<div class="wr-k wr-in">Votre semaine en Bourse</div>
+<div class="wr-big num wr-in" style="--d:60ms" data-cu="${w.pct}" data-f="pct">${wrPc(w.pct)}</div>
+<div class="wr-eur wr-in" style="--d:120ms"><span data-cu="${w.eur}" data-f="eur">${wrEu(w.eur)}</span>${w.budget != null && Math.abs(w.budget) >= 0.5 && !hid ? `<small>soit ${num(Math.abs(w.budget), 1)} jours de budget quotidien ${w.eur >= 0 ? 'gagnés' : 'perdus'}</small>` : ''}</div>
+${wrCurve(w)}<div class="wr-h wr-in" style="--d:500ms">${wrHead(w)}</div>
+<div class="wr-note wr-in" style="--d:600ms">Portefeuille : ${hid ? '•••• €' : fmt(Math.round(w.value * 100))} · lignes cotées</div>` });
+  /* 2. jour par jour */
+  const best = w.best && w.best.g > 0 ? w.best : null, worst = w.worst && w.worst.g < 0 ? w.worst : null, dn = y => WR_D[y.d - w.mon];
+  C.push({ th: 'white', html: `<div class="wr-k wr-in">Jour par jour</div><div class="wr-h wr-in" style="--d:60ms">${best && (!worst || best.g >= -worst.g) ? `${dn(best)[0].toUpperCase() + dn(best).slice(1)}, votre meilleur jour.` : worst ? `${dn(worst)[0].toUpperCase() + dn(worst).slice(1)}, le jour le plus dur.` : 'Les séances de la semaine.'}</div>
+${wrDays(w)}<div class="wr-facts wr-in" style="--d:700ms">${best ? `<div>Meilleur jour : ${dn(best)}<span>${hid ? wrPc(best.pct) : wrEu(best.g) + ' · ' + wrPc(best.pct)}</span></div>` : ''}${worst ? `<div>Pire jour : ${dn(worst)}<span>${hid ? wrPc(worst.pct) : wrEu(worst.g) + ' · ' + wrPc(worst.pct)}</span></div>` : ''}</div>` });
+  /* 3. le podium */
+  if (w.lines.length) {
+    const top = w.lines.slice().sort((a, b) => Math.abs(b.eur) - Math.abs(a.eur)).slice(0, 5).sort((a, b) => b.eur - a.eur), rest = w.lines.filter(y => !top.includes(y)), lead = w.eur >= 0 ? top[0] : top[top.length - 1];
+    C.push({ th: 'white', html: `<div class="wr-k wr-in">Ce qui a fait la semaine</div><div class="wr-h wr-in" style="--d:60ms">${w.lines.length === 1 ? wrDot('Une seule ligne cotée : ' + wrName(lead)) : wrDot((w.eur >= 0 ? 'En tête : ' : 'Le plus lourd : ') + wrName(lead))}</div>
+<div>${wrBars(top.map(y => [wrName(y), y.pct != null ? 'cours ' + wrPc(y.pct) + (y.cur && y.cur !== 'EUR' ? ' en ' + esc(y.cur) : '') : '', y.eur, hid ? (y.pct != null ? wrPc(y.pct) : '') : wrEu(y.eur)]), 'wr-pod')}</div>
+${rest.length ? `<div class="wr-note">Et ${rest.length} autre${rest.length > 1 ? 's' : ''} ligne${rest.length > 1 ? 's' : ''} : ${wrEu(rest.reduce((a, y) => a + y.eur, 0))}</div>` : ''}` });
+  }
+  /* 4. vous et le marché */
+  const fxOn = w.fx != null && Math.abs(w.fx) >= 0.5;
+  if (w.idx.length || fxOn) {
+    const ref = w.idx.find(x => x.sym === '^FCHI') || w.idx[0], d = ref ? Math.round((w.pct - ref.pct) * 10) / 10 : null;
+    C.push({ th: 'white', html: `<div class="wr-k wr-in">Vous et le marché</div><div class="wr-h wr-in" style="--d:60ms">${ref ? (!d ? `Au rythme du ${esc(ref.label)}.` : `${d > 0 ? 'Mieux' : 'Moins bien'} que le ${esc(ref.label)}, de ${num(Math.abs(d), 1)} point${Math.abs(d) >= 2 ? 's' : ''}.`) : 'Votre semaine et le change.'}</div>
+<div>${wrBars([['Vous', 'votre portefeuille', w.pct, wrPc(w.pct), 'me']].concat(w.idx.map(x => [esc(x.label), x.sym === '^GSPC' ? 'en dollars' : '', x.pct, wrPc(x.pct)])), 'wr-pod wr-mk')}</div>
+${fxOn ? `<div class="wr-facts wr-in" style="--d:500ms"><div>Effet du change : ${wrEu(w.fx)}<span>${wrCurName(w)} a ${w.fx > 0 ? 'gagné' : 'perdu'} du terrain face à l'euro.</span></div></div>` : ''}` });
+  }
+  /* 5. avec du recul */
+  const W = w.weeks, mx = Math.max(...W.filter(x => x.has).map(x => Math.abs(x.pct))) || 1, sens = w.pct > 0 ? 'hausse' : 'baisse', F = [];
+  if (w.streak >= 2) F.push([`${w.streak}e semaine de ${sens} d'affilée`, '']);
+  const hd = wrHead(w);
+  if (!wrBig(w) || /^Votre plus forte/.test(hd)) {} else if (w.since >= 4) F.push([`Plus forte ${sens} depuis ${w.since} semaines`, '']); else if (w.since == null && w.span >= 8 && Math.round(w.pct * 10)) F.push([`Plus forte ${sens} ${w.span >= 52 ? 'sur un an' : 'sur ' + w.span + ' semaines'}`, '']);
+  if (w.mood) F.push([w.mood === 'calme' ? 'Semaine calme' : w.mood === 'agitée' ? 'Semaine agitée' : 'Semaine ordinaire', `${num(Math.abs(w.pct), 1)} % de variation, contre ${num(w.med, 1)} % une semaine ordinaire`]);
+  F.push([`${wrPc(w.ytd)} depuis le 1er janvier`, (w.span >= 8 ? (w.dist > -0.05 ? 'Au plus haut sur un an' : `À ${num(-w.dist, 1)} % du plus haut sur un an`) + ' · ' : '') + 'hors versements']);
+  C.push({ th: 'dark', html: `<div class="wr-k wr-in">Avec du recul</div><div class="wr-h wr-in" style="--d:60ms">Vos 52 dernières semaines.</div>
+<div class="wr-grid" role="img" aria-label="Chaque case est une semaine, de la plus ancienne à celle-ci">${W.map((x, j) => `<i class="${!x.has ? 'no' : x.pct >= 0 ? 'up' : 'dn'}${j === W.length - 1 ? ' cur' : ''}" style="--a:${x.has ? (0.25 + 0.75 * Math.abs(x.pct) / mx).toFixed(2) : 1};--d:${100 + j * 14}ms"></i>`).join('')}</div>
+<div class="wr-note">Une case par semaine, la dernière est celle-ci. Vert : hausse, rouge : baisse.</div>
+<div class="wr-facts wr-in" style="--d:500ms">${F.slice(0, 4).map(([a, b]) => `<div>${a}${b ? `<span>${b}</span>` : ''}</div>`).join('')}</div>` });
+  /* 6. vos gestes */
+  const G = w.orders.map(o => [`${o.side === 'buy' ? 'Achat' : 'Vente'} : ${num(o.qty, o.qty % 1 ? 3 : 0)} ${wrName(o)}`, `${WR_D[Math.min(4, o.i - w.mon)] || dm(o.i)} · ${hid ? '•••• €' : fmt(Math.round(o.eur * 100))}`]);
+  if (w.prog) G.push(['Prochain investissement programmé', `${hid ? '•••• €' : fmt(w.prog.a)} le ${dm(w.prog.next)}`]);
+  w.fisc.forEach(x => G.push([`Votre ${x.env === 'PEA' ? 'PEA' : 'assurance vie'}${x.bank ? ' ' + esc(x.bank) : ''} ${x.done ? 'a eu' : 'aura'} ${x.years} ans le ${dm(x.at)}`, x.env === 'PEA' ? 'Retraits sans impôt sur les gains, prélèvements sociaux seulement.' : 'Abattement annuel sur les gains des rachats.']));
+  if (G.length) C.push({ th: 'white', html: `<div class="wr-k wr-in">Vos gestes</div><div class="wr-h wr-in" style="--d:60ms">${w.orders.length ? `${w.orders.length} ordre${w.orders.length > 1 ? 's' : ''} cette semaine.` : 'Aucun ordre cette semaine.'}</div><div class="wr-facts">${G.map(([a, b], j) => `<div class="wr-in" style="--d:${120 + j * 90}ms">${a}<span>${b}</span></div>`).join('')}</div>` });
+  /* 7. le pourquoi, par Claude */
+  if (typeof aiWrapHTML === 'function' && (aiF('wrap') || aiF('wrapNum'))) C.push({ th: 'cl', html: aiWrapHTML(w) });
+  /* 8. partager */
+  const back = w.mon > E.weekMon(T()) - 51 * 7, next = w.mon < E.weekMon(T());
+  C.push({ th: 'blue', html: `<div class="wr-k wr-in">${esc(range)}</div><div class="wr-big num wr-in" style="--d:60ms">${wrPc(w.pct)}</div><div class="wr-h wr-in" style="--d:120ms">${wrHead(w)}</div>
+<div class="wr-acts wr-in" style="--d:200ms"><button class="wr-btn" data-a="wrapShare">Partager ma semaine</button><button class="wr-sw" data-a="wrapImgAmt" aria-pressed="${ui.wrap.amt ? 'true' : 'false'}">Montants dans l'image : ${ui.wrap.amt ? 'visibles' : 'masqués'}</button></div>
+<div class="wr-nav wr-in" style="--d:260ms"><button class="wr-ghost" data-a="wrapWeek" data-v="-1" ${back ? '' : 'disabled'}>‹ Semaine d'avant</button><button class="wr-ghost" data-a="wrapWeek" data-v="1" ${next ? '' : 'disabled'}>Semaine d'après ›</button></div>
+<div class="wr-note">Calculé sur le téléphone, d'après vos ordres et les clôtures : lignes cotées seulement, hors assurance vie. Pas un conseil en investissement.</div>` });
+  return C;
+}
+/* une seule carte quand il n'y a rien à montrer : cours en chargement, ou aucune ligne cotée détenue */
+function wrapEmpty(mon) {
+  const busy = clSyms().some(s => !clOf(s) && !(ui.clFail || []).includes(s)) || !!clRun;
+  return [{ th: 'blue', html: `<div class="wr-k">Votre semaine en Bourse</div><div class="wr-h">${busy ? 'Chargement des cours…' : 'Pas de ligne cotée détenue cette semaine.'}</div><div class="wr-note">Semaine du ${dm(mon)}.</div>
+<div class="wr-nav"><button class="wr-ghost" data-a="wrapWeek" data-v="-1">‹ Semaine d'avant</button>${mon < E.weekMon(T()) ? '<button class="wr-ghost" data-a="wrapWeek" data-v="1">Semaine d\'après ›</button>' : ''}</div>` }];
+}
+/* dessine le récap dans #wrap (anim : rejouer les animations de la carte) */
+function wrapDraw(anim) {
+  let el = document.getElementById('wrap');
+  if (!ui.wrap) { if (el) el.remove(); document.documentElement.classList.remove('wrap-on'); return; }
+  const w = wrapData(ui.wrap.mon), C = w && !w.empty ? wrapCards(w) : wrapEmpty(ui.wrap.mon), k = ui.wrap.k = Math.max(0, Math.min(ui.wrap.k, C.length - 1)), c = C[k];
+  if (!el) { el = document.createElement('div'); el.id = 'wrap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Votre semaine en Bourse'); document.body.appendChild(el); }
+  document.documentElement.classList.add('wrap-on');
+  el.className = 'wr-' + c.th + (anim ? '' : ' still');
+  el.innerHTML = `<div class="wr-segs" aria-hidden="true">${C.map((x, j) => `<i class="${j < k ? 'on' : j === k ? 'cur' : ''}"></i>`).join('')}</div>
+<div class="wr-top"><span>${w && !w.empty ? esc(wrRange(w)) : ''}</span><button class="wr-x" data-a="wrapClose" aria-label="Fermer le récap">×</button></div>
+<button class="wr-tap wr-l" data-a="wrapGo" data-v="-1" aria-label="Carte précédente"></button><button class="wr-tap wr-r" data-a="wrapGo" data-v="1" aria-label="${k < C.length - 1 ? 'Carte suivante' : 'Fermer le récap'}"></button>
+<div class="wr-body">${c.html}</div><div class="wr-pos" aria-live="polite">${k + 1} / ${C.length}</div>`;
+  if (anim) wrapCount(el);
+}
+/* les grands nombres défilent jusqu'à leur valeur (sauf mouvements réduits) ; le texte final est déjà en place */
+function wrapCount(root) {
+  try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  root.querySelectorAll('[data-cu]').forEach(el => {
+    if (wrHid() && el.dataset.f === 'eur') return; const v = Number(el.dataset.cu), f = el.dataset.f, fin = el.textContent, t0 = performance.now(), D = 900;
+    const step = now => { if (!el.isConnected) return; const p = Math.min(1, (now - t0) / D); el.textContent = p < 1 ? wrFmt(v * (1 - Math.pow(1 - p, 3)), f) : fin; if (p < 1) requestAnimationFrame(step); };
+    el.textContent = wrFmt(0, f); requestAnimationFrame(step);
+  });
+}
+/* ouvrir : la semaine du récap (ou celle demandée) ; les clôtures se complètent en arrière-plan, Claude est appelé s'il est activé */
+function wrapOpen(mon) {
+  if (!S || !featOn('wrap')) return;
+  const m = mon != null && isFinite(mon) ? Number(mon) : wrapMonNow();
+  ui.wrap = { mon: m, k: 0, amt: false };
+  if (m === wrapMonNow() && (S.invest.wrapSeen || 0) < m) { S.invest.wrapSeen = m; save(); }
+  wrapDraw(true); wrapAI();
+  clSync(false).then(() => { if (ui.wrap && ui.wrap.mon === m) { wrapDraw(false); wrapAI(); } }, () => {});
+}
+function wrapAI() { if (!ui.wrap || typeof aiWrap !== 'function') return; const w = wrapData(ui.wrap.mon); if (w && !w.empty) aiWrap(w, false); }
+/* la feuille du vendredi : une fois par semaine, du vendredi 17 h 35 au lundi, cours à jour (après la synchronisation des clôtures) */
+let wrapChecking = false;
+async function wrapCheck() {
+  if (!S || !featOn('wrap') || S.settings.wrapPop === false || ui.wrap || wrapChecking || !clSyms().length) return;
+  const t = T(), mon = wrapMonNow(); if (t - mon > 7 || (S.invest.wrapSeen || 0) >= mon) return;
+  wrapChecking = true; try { await clSync(false); } catch (e) {} wrapChecking = false;
+  if ((ui.clFail || []).some(s => clSyms().includes(s)) || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide) return;
+  const w = wrapData(mon); if (!w || w.empty) return;
+  S.invest.wrapSeen = mon; save(); ui.wrapPopMon = mon; ui.sheet = 'wrapPop'; render();
+}
+function wrapPopSheet() {
+  const w = wrapData(ui.wrapPopMon != null ? ui.wrapPopMon : wrapMonNow()); if (!w || w.empty) return head('Votre semaine en Bourse') + '<div class="mut">Rien à montrer pour l\'instant.</div>';
+  return `<div class="wr-pop"><div class="dt-k">Votre semaine en Bourse · ${esc(wrRange(w))}</div><div class="num ${tone(w.pct)}" style="font-size:72px;margin-top:6px">${wrPc(w.pct)}</div>
+<div style="font-weight:650;font-size:16px">${wrEu(w.eur)}${w.idx.length ? `<span class="mut" style="font-weight:500"> · ${w.idx.map(x => esc(x.label) + ' ' + wrPc(x.pct)).join(' · ')}</span>` : ''}</div>
+<div class="mut" style="margin-top:4px">${wrHead(w)}</div>${wrMini(w, 'wr-mini big')}
+<div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" style="flex:1;min-height:48px" data-a="wrapOpen" data-v="${w.mon}">Voir le récap</button><button class="btn" style="min-height:48px" data-a="close">Plus tard</button></div>
+<button class="link mut" data-a="wrapPopOff" style="margin-top:10px;font-size:12.5px;min-height:44px">Ne plus l'ouvrir tout seul (il reste dans Bourse)</button></div>`;
+}
+/* les cinq séances en petites barres */
+function wrMini(w, cls) {
+  const mx = Math.max(...w.days.map(y => Math.abs(y.pct))) || 1;
+  return `<span class="${cls}" aria-hidden="true">${w.days.map(y => `<i class="${y.future ? 'no' : y.pct >= 0 ? 'up' : 'dn'}" style="height:${y.future ? 2 : Math.max(2, Math.abs(y.pct) / mx * 50).toFixed(1)}%"></i>`).join('')}</span>`;
+}
+/* la carte de la page Bourse : la semaine du récap, ouverte d'un toucher */
+function wrapCard() {
+  if (!featOn('wrap') || !clSyms().length) return '';
+  const mon = wrapMonNow(), w = wrapData(mon); if (!w || w.empty) return '';
+  return `<button class="dt-card wr-card" data-a="wrapOpen" data-v="${mon}">${wrMini(w, 'wr-mini')}<span class="grow"><span class="dt-k">${mon === E.weekMon(T()) ? 'Votre semaine en Bourse' : 'La semaine dernière en Bourse'}</span><strong><span class="${tone(w.pct)}">${wrPc(w.pct)}</span> · ${wrEu(w.eur)}</strong><span class="sub">${esc(wrRange(w))} · le récap en cartes</span></span><span class="mut" aria-hidden="true">›</span></button>`;
+}
+
+/* Pour la notification du vendredi (WrapReceiver.java, même calcul que E.bourseWeek quand la semaine n'a aucun ordre) : les lignes cotées,
+   leur quantité et leur paire de change ; last : jour du dernier ordre (un ordre depuis lundi : notification sans chiffre) ; seen : lundi
+   du dernier récap ouvert (déjà vu : pas de notification). */
+function wrapSnap() {
+  if (!featOn('wrap') || S.settings.wrapN === false) return { on: false };
+  const t = T(), L = {}, CL = clLoad(); let last = -1;
+  (S.invest.holdings || []).forEach(h => {
+    (h.orders || []).forEach(o => { last = Math.max(last, o.i); });
+    if (h.unlisted || h.avId || !h.sym) return; const q = E.position(h, t).qty; if (!(q > 0)) return;
+    const p = E.fxPair((CL[h.sym] || {}).cur || (S.invest.cache[h.sym] || {}).cur || 'EUR'), x = L[h.sym] = L[h.sym] || { id: h.sym, q: 0, name: shortName(h), fp: p ? p[0] : '', fk: p ? p[1] : 1 };
+    x.q = Math.round((x.q + q) * 1e6) / 1e6;
+  });
+  return { on: true, hid: !!S.settings.hidden, last, seen: S.invest.wrapSeen != null ? S.invest.wrapSeen : -1, lines: Object.values(L) };
+}
+
+/* Récap et investissement programmé côte à côte, d'un glissement : le récap d'abord tant qu'il est frais (du vendredi après la clôture au
+   lundi), l'investissement programmé ensuite. La carte montrée est gardée (ui.wrSw) et rétablie après chaque rendu (wrSwFix). */
+function wrapSwipe(a, b) {
+  if (!a || !b) return a + b;
+  const fresh = T() - wrapMonNow() <= 7, S2 = fresh ? [['wrap', a], ['prog', b]] : [['prog', b], ['wrap', a]], k = Math.max(0, S2.findIndex(x => x[0] === ui.wrSw));
+  return `<div class="wr-carb"><div class="wr-car" data-sw="${S2.map(x => x[0]).join(',')}" data-k="${k}">${S2.map(x => x[1]).join('')}</div><div class="wr-dots" aria-hidden="true">${S2.map((x, j) => `<i${j === k ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
+}
+function wrSwFix() { const el = document.querySelector('.wr-car'); if (el) el.scrollLeft = Number(el.dataset.k) * (el.clientWidth + 12); }
+document.addEventListener('scroll', e => {
+  const el = e.target; if (!el.classList || !el.classList.contains('wr-car')) return;
+  const k = Math.round(el.scrollLeft / (el.clientWidth + 12)), K = el.dataset.sw.split(','); if (!K[k]) return;
+  ui.wrSw = K[k]; el.dataset.k = k; el.nextElementSibling.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === k));
+}, { capture: true, passive: true });
+
+/* ---------- l'image à partager : 1080 × 1350, le chiffre, la courbe, les indices ; montants masqués d'office ---------- */
+async function wrapImage(w, amt) {
+  try { await Promise.all(['400 30px Archivo', '650 30px Archivo', '750 30px Archivo'].map(f => document.fonts.load(f))); } catch (e) {}
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), W = 1080, H = 1350, pad = 84, font = (wt, px, cond) => { c.font = `${wt} ${px}px Archivo, sans-serif`; try { c.fontStretch = cond ? 'condensed' : 'normal'; } catch (e) {} };
+  cv.width = W; cv.height = H; c.fillStyle = '#2236D9'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff';
+  font(650, 30); c.globalAlpha = .75; c.fillText('MA SEMAINE EN BOURSE', pad, 150); c.globalAlpha = 1;
+  font(400, 42); c.fillText(wrRange(w), pad, 210);
+  font(750, 290, true); c.fillText(wrPc(w.pct), pad - 8, 490);
+  let y = 490; if (amt && !S.settings.hidden) { font(650, 58); const c0 = Math.round(w.eur * 100); c.fillText((c0 > 0 ? '+' : c0 < 0 ? '−' : '') + fmt(Math.abs(c0)), pad, 580); y = 580; }
+  /* la courbe */
+  const P = [{ x: 0, y: 0 }].concat(w.days.filter(d => !d.future).map((d, j) => ({ x: j + 1, y: d.cum }))), top = y + 80, ch = 330, lo = Math.min(0, ...P.map(p => p.y)), hi = Math.max(0, ...P.map(p => p.y)), sp = hi - lo || 1;
+  const X = x => pad + 10 + x * (W - 2 * pad - 20) / 5, Y = v => top + (hi - v) / sp * ch;
+  c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 3; c.setLineDash([10, 12]); c.beginPath(); c.moveTo(pad, Y(0)); c.lineTo(W - pad, Y(0)); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = '#fff'; c.lineWidth = 9; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); P.forEach((p, j) => j ? c.lineTo(X(p.x), Y(p.y)) : c.moveTo(X(p.x), Y(p.y))); c.stroke();
+  P.forEach((p, j) => { c.beginPath(); c.arc(X(p.x), Y(p.y), j === P.length - 1 ? 15 : 9, 0, 7); c.fillStyle = '#fff'; c.fill(); });
+  font(650, 30); c.textAlign = 'center'; c.globalAlpha = .75; WR_DS.forEach((l, j) => c.fillText(l, X(j + 1), top + ch + 60)); c.globalAlpha = 1; c.textAlign = 'left';
+  /* la phrase et les indices */
+  { const hd = wrHead(w).replace(/^Votre /, 'Ma ').replace('votre portefeuille', 'mon portefeuille'); let px = 44; font(650, px); while (c.measureText(hd).width > W - 2 * pad && px > 28) font(650, --px); c.fillText(hd, pad, top + ch + 150); }
+  if (w.idx.length) { font(400, 36); c.globalAlpha = .85; c.fillText(w.idx.map(x => x.label + ' ' + wrPc(x.pct)).join('   ·   '), pad, top + ch + 215); c.globalAlpha = 1; }
+  font(400, 26); c.globalAlpha = .6; c.fillText('Solde · calculé sur le téléphone', pad, H - 70); c.globalAlpha = 1;
+  return cv.toDataURL('image/png');
+}
+
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  wrapOpen: v => { ui.sheet = null; render(); wrapOpen(v === '' || v == null ? null : Number(v)); return true; },
+  wrapClose: () => { ui.wrap = null; wrapDraw(); return true; },
+  wrapGo: v => { const w = wrapData(ui.wrap.mon), n = w && !w.empty ? wrapCards(w).length : 1, k = ui.wrap.k + Number(v); if (k >= n) return A.wrapClose(); ui.wrap.k = Math.max(0, k); wrapDraw(true); return true; },
+  wrapWeek: v => { const m = ui.wrap.mon + 7 * Number(v); if (m > E.weekMon(T()) || m < E.weekMon(T()) - 51 * 7) return true; ui.wrap.mon = m; ui.wrap.k = 0; wrapDraw(true); wrapAI(); return true; },
+  wrapImgAmt: () => { ui.wrap.amt = !ui.wrap.amt; wrapDraw(false); return true; },
+  wrapShare: () => {
+    const w = wrapData(ui.wrap.mon); if (!w || w.empty) return true;
+    if (demo) { ui.flash = 'Mode test : rien ne sort du téléphone.'; render(); return true; }
+    const name = 'solde-semaine-bourse-' + E.iso(w.mon) + '.png';
+    wrapImage(w, ui.wrap.amt).then(url => {
+      if (BR && BR.shareImage) { try { BR.shareImage(name, url.split(',')[1]); ui.flash = 'Image enregistrée dans Images › Solde'; } catch (e) { ui.flash = 'Partage impossible.'; } }
+      else { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); ui.flash = 'Image téléchargée'; }
+      render();
+    }, () => { ui.flash = 'Image impossible à créer.'; render(); });
+    return true;
+  },
+  wrapPopOff: () => { S.settings.wrapPop = false; ui.sheet = null; save(); ui.flash = 'Le récap reste dans Bourse, le vendredi soir.'; }
+});
+document.addEventListener('keydown', ev => { if (!ui.wrap) return; if (ev.key === 'Escape') { A.wrapClose(); } else if (ev.key === 'ArrowRight') A.wrapGo(1); else if (ev.key === 'ArrowLeft') A.wrapGo(-1); });
 /* Patrimoine · paliers (« caps symboliques ») : une notification quand un compte, la Bourse ou le patrimoine passe un palier.
    Dépend de : patriData, lineEur, accInfo.
    Règle : un palier n'est annoncé qu'une fois ; le premier passage enregistre le niveau atteint sans notifier. */
@@ -4921,7 +5192,8 @@ ${o.style === 'compta' ? '' : setSw('Noir et blanc', 'rpMono', o.mono, 'Pour l\'
 }
 /* attend la fin de la lecture des cours (au plus 25 s), puis rend le PDF ; base64 vers Android, sinon un téléchargement */
 async function rpShare() {
-  if (ui.rpBusy) return; const o = rpOpts(); ui.rpBusy = true; render();
+  if (ui.rpBusy) return; if (demo) { ui.flash = 'Mode test : rien ne sort du téléphone.'; return render(); }
+  const o = rpOpts(); ui.rpBusy = true; render();
   try { await refresh(false); } catch (e) {}
   rpLoad(o); for (let k = 0; k < 100 && rpBusy(o); k++) await new Promise(r => setTimeout(r, 250));
   const cp = o.style === 'compta', name = (cp ? 'etat-patrimoine-' : 'bilan-patrimoine-') + E.iso(T()) + '.pdf';
@@ -4954,6 +5226,7 @@ Object.assign(CHG, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.19', '17 déc.', ['Bourse : « Votre semaine en Bourse », le récap de la semaine en cartes.', 'Bourse : notification le vendredi vers 18 h 05, après la clôture de Paris.', 'Bourse : récap et investissement programmé dans une même carte, d\'un glissement.', 'IA : le pourquoi de la semaine et un chiffre marquant, recalculé par l\'app (option).', 'Correctif : rien ne sort du téléphone en mode test (image du cash flow, bilan PDF).']],
   ['4.2.18', '17 déc.', ['Bourse : cours relus à chaque ouverture, le plus récent toujours pris.', 'Bourse : clôtures gardées sur le téléphone, courbes affichées tout de suite.', 'Bourse : « Forcer la mise à jour des cours », en bas de la page.', 'Bourse : hors connexion, une ligne grise dit l\'heure des cours affichés.', 'Widgets : cours relus environ tous les quarts d\'heure en séance.']],
   ['4.2.17', '17 déc.', ['Mise à jour : « net » et « brut » à la place de « hors prévu » dans la ligne grise.']],
   ['4.2.16', '17 déc.', ['Mise à jour : la variation hors opérations prévues dans la ligne grise du compte, pour tous.']],
@@ -5154,7 +5427,7 @@ function pageDisplay() {
 /* Modèles de fonctions : Simplifié (l'essentiel), Standard (les réglages d'origine), Avancé (tout, outils compris).
    Ils ne règlent que les fonctions d'usage : ni l'apparence (OLED, chiffre vivant, livret à tampons), ni les collections, ni le miroir,
    ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible. */
-const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect', 'rulesOn'];
+const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'wrap', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect', 'rulesOn'];
 const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel : le reste à vivre et son calcul, la courbe, les opérations, l\'épargne et la Bourse. Analyses et conseils coupés.'],
   ['std', 'Standard', 'Les réglages d\'origine : analyses et conseils en plus, sans les outils de pointe.'],
@@ -5188,7 +5461,7 @@ ${featModelsHTML()}
 <section><h2>Courbe de l'accueil</h2>${opt('ghost', 'Le fantôme', 'Une ligne en pointillés : vous, si chaque jour depuis la paie avait coûté exactement le montant prévu. L\'étiquette de la courbe dit votre avance ou votre retard, d\'après vos saisies.', S.settings.ghost)}${opt('cone', 'Le cône d\'incertitude', 'La partie à venir de la courbe s\'entoure d\'une bande : là où votre solde sera 9 fois sur 10, d\'après vos écarts passés. Plus vous êtes régulier, plus elle est fine. Il faut au moins 6 mises à jour.', S.settings.cone)}${opt('wkAmt', 'Budget de chaque semaine', 'En bas de la courbe, le budget de chaque semaine ; celui de la semaine en cours en gras. Activé d\'office.', S.settings.wkAmt !== false)}${opt('wkSep', 'Séparation des semaines', 'Un trait pointillé vertical à chaque lundi : gris au-dessus de la courbe, blanc dans le bleu. On voit d\'un coup d\'œil où commence chaque semaine.', S.settings.wkSep)}</section>
 <section><h2>Épargne</h2>${opt('aside', 'Mettre de côté', 'Sous le montant par jour de l\'accueil : ce qui peut partir sur un livret, une fois, sans que le compte descende trop bas d\'ici la paie suivante, la courbe avant et après, un profil prudent, équilibré ou ambitieux. Activé d\'office.', featOn('aside'))}${opt('prog', 'Épargne programmée', 'Un versement chaque mois vers un livret ou la Bourse, réglé dans Réglages (ou depuis Épargne et Bourse), compté dès aujourd\'hui et validé d\'un toucher le jour venu, rappelé dans la notification. Activé d\'office.', featOn('prog'))}${opt('dort', 'L\'argent qui dort', 'Ce que votre compte n\'utilise jamais, et où le placer : une carte dans l\'onglet Épargne, une ligne sur l\'accueil après la paie, une section du bilan. Activé d\'office.', featOn('dort'))}${opt('surplus', 'Épargner le surplus · BETA', 'Quand un cycle se termine au-dessus de la prévision, l\'app propose de virer la différence vers votre livret le mieux rémunéré qui n\'est pas plein.', S.settings.surplus)}</section>
 <section><h2>Outils</h2>${opt('inspect', 'Mode inspection', 'Pour comprendre un écart : écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement d\'un compte avec les opérations de la banque.', S.settings.inspect)}</section>
-<section><h2>Investissement</h2>${opt('rulesOn', 'Mes règles signées', 'Écrivez vos règles d\'investisseur et signez-les du doigt. Un ordre qui en enfreint une vous montre votre signature.', S.settings.rulesOn)}${S.settings.rulesOn ? '<button class="row" data-a="sub" data-v="rules" style="min-height:52px"><span class="grow">Mes règles<span class="sub">' + ((S.rules || []).length ? (S.rules || []).length + ' règle' + ((S.rules || []).length > 1 ? 's' : '') + (S.ruleSig ? ' · signées' : ' · non signées') : 'Aucune pour l\'instant') + '</span></span><span class="mut">›</span></button>' : ''}</section>
+<section><h2>Investissement</h2>${opt('wrap', 'Votre semaine en Bourse', 'Le vendredi après la clôture de Paris : le récap de la semaine en cartes, jour par jour, vos lignes, le marché, 52 semaines de recul. Une carte en tête de Bourse. Activé d\'office.', featOn('wrap'))}${featOn('wrap') ? opt('wrapPop', 'Ouvrir le récap tout seul', 'Une fois par semaine, à la première ouverture de l\'app du vendredi soir au lundi.', S.settings.wrapPop !== false) : ''}${opt('rulesOn', 'Mes règles signées', 'Écrivez vos règles d\'investisseur et signez-les du doigt. Un ordre qui en enfreint une vous montre votre signature.', S.settings.rulesOn)}${S.settings.rulesOn ? '<button class="row" data-a="sub" data-v="rules" style="min-height:52px"><span class="grow">Mes règles<span class="sub">' + ((S.rules || []).length ? (S.rules || []).length + ' règle' + ((S.rules || []).length > 1 ? 's' : '') + (S.ruleSig ? ' · signées' : ' · non signées') : 'Aucune pour l\'instant') + '</span></span><span class="mut">›</span></button>' : ''}</section>
 <section><h2>Collections</h2>${opt('featCol', 'Collections Pokémon · ZebraDex', 'Valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.', colOn())}</section>`;
 }
 /* changements de cet écran (data-ch) */
@@ -5209,6 +5482,9 @@ Object.assign(CHG, {
   compare: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   dort: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   aside: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  wrap: (el, k) => { S.settings[k] = el.checked; save(); syncWidgets(); return render(); },
+  wrapPop: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  wrapN: (el, k) => { S.settings[k] = el.checked; save(); syncWidgets(); return render(); },
   prog: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.sub === 'prog') ui.sub = ''; save(); return render(); },
   abos: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   flux: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'flux') ui.view = null; save(); return render(); },
@@ -5250,7 +5526,7 @@ ${n.on ? `<section><h2>Ce qu'elle contient</h2><div class="mut">Touchez une lign
 <div class="glass nc"><div class="nc-h"><strong>Solde</strong><span>${String(n.hour).padStart(2, '0')}:${String(n.minute).padStart(2, '0')}</span></div>${L.map(line).join('')}${replyBtn()}</div>${replySub()}
 <div class="sub" style="margin-top:8px;font-size:12.5px">${ex ? 'Prochaine le ' + esc(ex.d.split('-').reverse().slice(0, 2).join('/')) + ' : ' + esc(ex.t) + (ex.bt === 'week' ? ' · bouton Fixer la semaine' : '') : 'Rien à signaler dans les 60 jours.'}</div>${BR ? '<button class="btn" data-a="testNotif" style="align-self:flex-start;margin-top:8px">Envoyer un essai</button>' : ''}</section>` : ''}
 ${quickSection()}
-<section><h2>Autres notifications</h2>${sw('Caps symboliques', 'capsOn', S.settings.caps !== false, 'Quand un compte, votre Bourse ou votre patrimoine passe 1 000 €, 5 000 €, 10 000 €…')}${S.settings.caps !== false ? `<button class="row" data-a="capsReset" style="min-height:48px;padding-left:14px"><span class="grow">${ui.capsArm ? 'Toucher encore pour confirmer' : 'Repartir de mes montants actuels'}<span class="sub">Oublie les paliers déjà franchis.</span></span></button>` : ''}
+<section><h2>Autres notifications</h2>${featOn('wrap') ? sw('Votre semaine en Bourse', 'wrapN', S.settings.wrapN !== false, 'Le vendredi vers 18 h 05, après la clôture de Paris : la semaine de vos lignes, puis le récap en cartes.') : ''}${sw('Caps symboliques', 'capsOn', S.settings.caps !== false, 'Quand un compte, votre Bourse ou votre patrimoine passe 1 000 €, 5 000 €, 10 000 €…')}${S.settings.caps !== false ? `<button class="row" data-a="capsReset" style="min-height:48px;padding-left:14px"><span class="grow">${ui.capsArm ? 'Toucher encore pour confirmer' : 'Repartir de mes montants actuels'}<span class="sub">Oublie les paliers déjà franchis.</span></span></button>` : ''}
 <label class="lab" for="rday">Rappel d'investissement : jour du mois (vide : aucun)<input id="rday" class="in" inputmode="numeric" value="${S.invest.remindDay || ''}" data-ch="remindDay"></label><div class="mut">Les alertes de cours se règlent sur la fiche de chaque ligne, dans Investissement.</div></section>
 <section><h2>Écran verrouillé et widgets</h2><div class="mut">Sur l'écran verrouillé, les montants restent masqués.</div>${sw('Widgets discrets', 'wHide', !!S.settings.wHide, 'Les widgets de l\'écran d\'accueil affichent •••• à la place des montants.')}</section>`;
 }
@@ -5773,6 +6049,7 @@ const HELP_FEATS = [
   { k: 'rebuild', t: 'Reconstituer l\'historique (désactivé)', p: ['Mis de côté pour l\'instant : ne fonctionne pas encore comme voulu. Les soldes déjà reconstitués se retirent depuis Réglages › Intelligence artificielle.', 'Réglages › Intelligence artificielle › En test : ajoutez vos soldes des 3 derniers mois à partir des relevés CSV de vos banques.', 'Claude Haiku lit l\'en-tête et quelques lignes de chaque fichier pour comprendre les colonnes et savoir s\'il liste des opérations ou des soldes du jour, après un avertissement sur les jetons ; sans clé, vous choisissez les colonnes à la main. Les soldes sont calculés sur le téléphone, à rebours depuis votre première mise à jour.', 'Vous cochez chaque compte une fois vérifié ; une sauvegarde complète est enregistrée avant d\'ajouter, et tout se retire en une fois.'] },
   { k: 'week', t: 'La semaine et son montant par jour', p: ['Touchez « Cette semaine » sur l\'accueil : la jauge (dépensé sur le budget, repère « à ce jour »), et la dépense de chaque jour, en pointillés pour les jours à venir.', 'Par jour pour cette semaine : Par défaut (le montant des Réglages), Fixé (votre engagement pour la semaine, à 50 centimes près avec − et +) ou Maximum (solde disponible divisé par les jours restants jusqu\'à la paie, figé au début de la semaine). Les semaines à venir se préparent avec ›.', 'En bougeant le montant, l\'app montre l\'écart qu\'aurait eu la semaine avant que vous validiez : rien ne change tant que vous n\'avez pas touché « Fixer ».', 'Chaque changement du montant habituel est daté : il ne s\'applique qu\'à partir de son jour, pas aux jours d\'avant.'] },
   { k: 'notif', t: 'Notifications et widgets', p: ['Saisir un solde sans ouvrir l\'app : la notification du jour porte un bouton par compte (LCL, BoursoBank…). Touchez-en un, tapez le solde affiché par votre banque (312,40) et validez : la notification confirme « Solde saisi ». C\'est une vraie mise à jour, à l\'heure exacte où vous l\'avez tapée, avec les choix par défaut de la feuille Mettre à jour : les opérations attendues avant ce jour sont passées, celles du jour pas encore. Le reste à vivre se recalcule à l\'ouverture suivante de Solde, qui l\'annonce ; « Annuler » la retire. Au plus 3 boutons tiennent dans une notification : au-delà, ou le jour où « Fixer la semaine » s\'y ajoute, c\'est le bouton Mettre à jour. Les cartes prépayées n\'ont pas de bouton. Pour couper : Réglages › Notifications, touchez les boutons sous l\'aperçu.', 'Un message à l\'heure choisie : reste à vivre, prélèvements du lendemain, point bas, soldes à mettre à jour, ticket de la semaine.', 'Widgets à poser sur l\'écran d\'accueil : reste à vivre, prochaines opérations, un titre, un compte, patrimoine, mise à jour rapide. Mode discret dans les notifications.', 'Widgets « un titre » et « un compte » : en séance, les cours sont relus environ tous les quarts d\'heure, téléphone allumé seulement ; la nuit et le week-end, toutes les 3 heures. Android peut espacer ces lectures pour la batterie.', 'Notification « Budget de la semaine » (Réglages, Notifications) : en fin de semaine, le bouton « Fixer la semaine » ouvre la suivante.'], go: [['Notifications', 'sub:notif']] },
+  { k: 'wrap', t: 'Votre semaine en Bourse', p: ['Le vendredi vers 18 h 05, après la clôture de Paris, une notification donne la semaine de vos lignes cotées, puis la fiche « Votre semaine en Bourse » s\'ouvre une fois dans l\'app. Touchée, elle ouvre le récap en cartes : le chiffre, jour par jour, ce qui a fait la semaine, vous et le marché (CAC 40, S&P 500, effet du change), vos 52 dernières semaines, vos gestes. Touchez à droite pour avancer, à gauche pour revenir.', 'Tout est calculé sur le téléphone, d\'après vos ordres et les clôtures gardées : un achat ou une vente dans la semaine compte à son prix, pas comme un gain. Lignes cotées seulement, hors assurance vie. Les records (« plus forte hausse depuis… ») ne sont dits que pour une semaine qui a vraiment bougé.', 'Avec une clé Claude, en option (Réglages › IA) : le pourquoi de la semaine, d\'après les titres de la presse, et un chiffre marquant. Claude propose le calcul à partir de vos chiffres ; l\'app le refait et n\'affiche que le résultat vérifié.', 'Sur la page Bourse, la carte du récap et celle de l\'investissement programmé se partagent la même place : glissez de l\'une à l\'autre. Le récap passe devant du vendredi soir au lundi. L\'image à partager masque les montants d\'office. La notification se coupe dans Réglages › Notifications, la fiche dans Réglages › Fonctions optionnelles.'] },
   { k: 'bourse', t: 'Bourse', p: ['Les courbes de la Bourse (portefeuille, compte, ligne) passent en % avec l\'interrupteur € / % : la plus-value rapportée au versé à chaque date, ou la variation depuis le début de la période. Un versement ou une vente ne fait plus sauter la courbe.', 'Chaque ordre (achat, vente, frais) se saisit dans sa ligne ; Solde en déduit le prix de revient, la plus-value et les versements par compte.', 'Courbes 1 mois à 5 ans, filtre par compte, « En chiffres » pour la performance réelle, les frais, l\'exposition et la fiscalité.', 'Cours Yahoo Finance différés ; conversion au taux de la BCE.', 'Les cours sont relus à chaque ouverture de la Bourse : le plus récent de la séance est toujours pris. Sans connexion, vous voyez les derniers reçus, et une ligne grise donne leur heure.', 'Les clôtures de chaque titre, jour par jour sur 5 ans, sont gardées sur le téléphone : les courbes (Bourse, Patrimoine, bilan PDF, fiche d\'une ligne) s\'affichent tout de suite, puis Solde ne télécharge que les derniers jours. Elles ne sont ni dans la sauvegarde ni envoyées au PC. Un doute sur un chiffre ? « Forcer la mise à jour des cours », en bas de la Bourse, retélécharge tout ; une série n\'est remplacée qu\'une fois reçue.'], go: [['Aller à la Bourse', 'tab:invest']] },
   { k: 'opt', t: 'Fonctions optionnelles', p: ['En tête, trois modèles d\'un seul geste : Simplifié (l\'essentiel, analyses et conseils coupés), Standard (les réglages d\'origine), Avancé (tout, fantôme, cône, inspection et règles signées compris). Ils ne touchent ni l\'apparence ni les collections ; ensuite chaque fonction se règle à la main.', 'Activées d\'office : « D\'où vient ce chiffre ? », l\'analyse des abonnements, la frise du prévisionnel, le bilan du cycle, la comparaison des cycles, l\'argent qui dort, l\'épargne programmée, Mettre de côté et le budget de chaque semaine sur la courbe. Si l\'une vous encombre, coupez-la.', 'À activer selon vos envies : mode OLED, Chiffre vivant, fantôme, cône d\'incertitude et séparation des semaines sur la courbe de l\'accueil, Livret à tampons, Épargner le surplus, mode inspection, Mes règles signées, Collections.', 'Coupée, une fonction disparaît entièrement de l\'app ; vos données restent.'], go: [['Fonctions optionnelles', 'sub:options']] },
   { k: 'ai', t: 'Intelligence artificielle', p: ['Avec votre clé API Claude, chiffrée et gardée sur ce téléphone : dépenses du quotidien par Claude Haiku, évolution expliquée et avis sur la répartition par Claude Sonnet.', 'Chaque fonction s\'active à part ; tout se coupe d\'un geste.'], go: [['Intelligence artificielle', 'sub:ai']] },
@@ -5831,7 +6108,7 @@ async function aiTool(system, user, name, schema, max, model, extra) {
 const arrOf = (j, k) => Array.isArray(j[k]) ? j[k] : Object.values(j).find(Array.isArray) || [];
 const aiDetails = () => ui.aiRaw ? `<details style="font-size:12px"><summary class="mut">Détails techniques</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:220px;overflow:auto">${esc(ui.aiRaw)}</pre></details>` : '';
 /* Fonctions IA activables une à une (en plus de l'interrupteur général) */
-const AI_FEATS = [['daily', 'Dépenses du quotidien', 'Claude Haiku'], ['news', 'Bourse · Évolution expliquée', 'Claude Sonnet'], ['mix', 'Bourse · Avis sur la répartition', 'Claude Sonnet'], ['abos', 'Abonnements · Avis', 'Claude Sonnet']];
+const AI_FEATS = [['daily', 'Dépenses du quotidien', 'Claude Haiku'], ['news', 'Bourse · Évolution expliquée', 'Claude Sonnet'], ['mix', 'Bourse · Avis sur la répartition', 'Claude Sonnet'], ['wrap', 'Bourse · Le pourquoi de la semaine', 'Claude Sonnet'], ['wrapNum', 'Bourse · Chiffre marquant de la semaine', 'Claude Sonnet'], ['abos', 'Abonnements · Avis', 'Claude Sonnet']];
 const aiF = k => aiReady() && (S.settings.aiF || {})[k] !== false;
 function aiErrText(e) {
   const c = e && e.code, b = String(e && e.body || ''); let m = ''; try { m = JSON.parse(b).error.message || ''; } catch (x) {}
@@ -5890,7 +6167,7 @@ ${h ? `<div class="row" style="min-height:58px;gap:10px"><span class="grow">Clé
     : `<label class="lab" for="ai-key">Clé API Claude<input id="ai-key" class="in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"></label><div class="mut" style="font-size:12.5px">Créez-la dans la console Anthropic, rubrique API Keys. La facturation passe par votre compte Anthropic.</div><button class="btn pri" data-a="aiSave" style="align-self:flex-start">Enregistrer et tester</button>`}
 ${ui.aiTest === 'busy' ? aiLoading('Vérification de la clé…') : ui.aiTest && ui.aiTest !== 'ok' ? `<div class="warn">${esc(ui.aiTest)}</div>` : ''}
 ${h ? `<label class="row" style="gap:10px;min-height:64px"><span class="grow">Utiliser l'IA<span class="sub">Désactivée, aucune donnée n'est envoyée et l'app revient aux calculs simples. La clé reste enregistrée.</span></span><input class="sw" type="checkbox" role="switch" data-ch="aiOn" ${on ? 'checked' : ''}></label>` : ''}
-<section><h2>Ce que fait l'IA</h2><div class="mut" style="font-size:12.5px">Chaque fonction s'active à part. Désactivée, elle n'envoie rien et disparaît de l'app.</div>${AI_FEATS.filter(([k]) => k !== 'abos' || featOn('abos')).map(([k, l, m]) => `<label class="row" style="min-height:70px;gap:12px"><span class="ai-dot">${aiMark(16, '#fff')}</span><span class="grow">${l}<span class="sub">${m} · ${{ daily: 'lit les dates et montants de vos mises à jour de soldes, écarte les dépenses exceptionnelles et estime votre dépense par jour. Ni noms de banques ni libellés.', news: 'sous vos lignes, explique l\'évolution du jour ou de la semaine à partir des cours et des titres Yahoo Finance.', mix: 'sous vos lignes, donne son avis sur la concentration, les zones, les enveloppes et les frais.', abos: 'dans Vos abonnements, à la demande : repère doublons, prix élevés et hausses. Lit libellés, montants et fréquences de vos abonnements.' }[k]}</span></span><input class="sw" type="checkbox" role="switch" data-ch="aiF:${k}" ${(S.settings.aiF || {})[k] !== false ? 'checked' : ''} ${on ? '' : 'disabled'}></label>`).join('')}
+<section><h2>Ce que fait l'IA</h2><div class="mut" style="font-size:12.5px">Chaque fonction s'active à part. Désactivée, elle n'envoie rien et disparaît de l'app.</div>${AI_FEATS.filter(([k]) => (k !== 'abos' || featOn('abos')) && (!/^wrap/.test(k) || featOn('wrap'))).map(([k, l, m]) => `<label class="row" style="min-height:70px;gap:12px"><span class="ai-dot">${aiMark(16, '#fff')}</span><span class="grow">${l}<span class="sub">${m} · ${{ daily: 'lit les dates et montants de vos mises à jour de soldes, écarte les dépenses exceptionnelles et estime votre dépense par jour. Ni noms de banques ni libellés.', news: 'sous vos lignes, explique l\'évolution du jour ou de la semaine à partir des cours et des titres Yahoo Finance.', mix: 'sous vos lignes, donne son avis sur la concentration, les zones, les enveloppes et les frais.', wrap: 'dans le récap du vendredi, explique la semaine à partir des chiffres calculés par l\'app et des titres Yahoo Finance.', wrapNum: 'dans le récap du vendredi, propose un chiffre marquant sous forme de calcul ; l\'app le refait et ne montre que ce qu\'elle a vérifié.', abos: 'dans Vos abonnements, à la demande : repère doublons, prix élevés et hausses. Lit libellés, montants et fréquences de vos abonnements.' }[k]}</span></span><input class="sw" type="checkbox" role="switch" data-ch="aiF:${k}" ${(S.settings.aiF || {})[k] !== false ? 'checked' : ''} ${on ? '' : 'disabled'}></label>`).join('')}
 <div class="mut" style="font-size:12.5px">Coût : moins d'un centime pour les dépenses du quotidien ; quelques centimes par commentaire Bourse, au plus un toutes les 4 heures pour l'évolution et une fois par semaine pour la répartition, sauf si vous actualisez.</div></section>
 <section><h2>En test</h2><div class="row" aria-disabled="true" style="min-height:64px;gap:10px;opacity:.45"><span class="grow">Reconstituer mon historique <span class="hl-ex" style="margin-left:4px">désactivé</span><span class="sub">Ne fonctionne pas encore comme voulu : mis de côté pour l'instant.</span></span></div>${(() => { const n = (S.log || []).filter(l => l.rec).length; return n ? `<button class="link" data-a="rbRemove" style="color:#C8261B;align-self:flex-start">${ui.rbArm ? 'Confirmer : retirer ' + n + ' soldes reconstitués' : 'Retirer l\'historique reconstitué (' + n + ' soldes)'}</button>` : ''; })()}</section>`;
 }
@@ -5974,6 +6251,76 @@ ${ui.aiB === key && C ? aiLoading(mode === 'news' ? 'Mise à jour du commentaire
 Object.assign(A, {
   aiBRefresh: () => { aiBourse(true); return true; },
   aiBSet: (v, el) => { const k = el.dataset.k; if (k === 'mode') S.settings.aiBMode = v; else S.settings.aiBPer = v; ui.aiBErr = ''; save(); }
+});
+/* IA · la carte de Claude dans « Votre semaine en Bourse » : le pourquoi (d'après les titres Yahoo Finance de la semaine, ligne par ligne et
+   pour le marché) et, en option, un chiffre marquant. Claude propose ce chiffre comme un calcul sur les faits de la semaine (E.wrapFacts) ;
+   l'app le refait (E.wrapCalc, sans eval), écrit le nombre elle-même et montre le calcul : un chiffre qui ne se refait pas n'est pas montré.
+   Dépend de : aiTool, aiF, aiLoading, aiTag, aiErrText (ia/ia.js), yNews, AI_SONNET (ia/bourse.js), wrapDraw (bourse/semaine.js).
+   Règle : un appel par semaine affichée et par réglage, refait seulement si la semaine a avancé ; gardé dans S.invest.wrapAI[lundi]. */
+const WR_UNITS = ['eur', 'pct', 'jours', 'semaines', 'fois', 'nombre'];
+/* le nombre du chiffre marquant, écrit par l'app */
+function wrUnit(v, u) {
+  const a = Math.abs(v), d1 = x => num(x, x >= 100 || Math.abs(x - Math.round(x)) < 0.05 ? 0 : 1);
+  if (u === 'eur') return S.settings.hidden ? '•••• €' : (v < 0 ? '−' : '') + fmt(Math.round(a * 100));
+  if (u === 'pct') return (v < 0 ? '−' : '') + num(a, 1) + ' %';
+  if (u === 'jours' || u === 'semaines') return (v < 0 ? '−' : '') + d1(a) + ' ' + (a >= 1.95 ? u : u.slice(0, -1));
+  if (u === 'fois') return '× ' + d1(a);
+  return (v < 0 ? '−' : '') + d1(a);
+}
+/* le calcul montré en petit : chaque fait remplacé par sa valeur */
+function wrCalcText(src, F) {
+  return String(src).replace(/[a-z_][a-z0-9_]*/gi, k => { const v = F[k]; if (typeof v !== 'number') return k; if (/_eur$/.test(k)) return S.settings.hidden ? '•••• €' : fmt(Math.round(v * 100)); if (/_pct$/.test(k)) return num(v, 1) + ' %'; return num(v, v % 1 ? 1 : 0); })
+    .replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\s+([+-])\s*/g, ' $1 ').replace(/\s+/g, ' ').trim();
+}
+async function aiWrap(w, force) {
+  const why = aiF('wrap'), fig = aiF('wrapNum'), key = String(w.mon); if ((!why && !fig) || ui.wrapAI) return;
+  const M = S.invest.wrapAI = S.invest.wrapAI || {}, C = M[key];
+  if (!force && C && C.end === w.end && C.why === why && C.fig === fig) return;
+  if (!force && ui.wrapAIErr && ui.wrapAIErr.k === key) return; /* une erreur : on attend « Réessayer » */
+  ui.wrapAI = key; ui.wrapAIErr = null; wrapDraw(false);
+  try {
+    const { F, names } = E.wrapFacts(w), t0 = w.mon * 86400 - 3 * 86400, t1 = (w.end + 1) * 86400;
+    const clean = N => { const seen = {}; return N.filter(n => n.t >= t0 && n.t < t1 && n.titre && !seen[n.titre] && (seen[n.titre] = 1)).map(n => ({ titre: n.titre, source: n.source, date: new Date(n.t * 1000).toISOString().slice(0, 10) })); };
+    const top = w.lines.slice().sort((a, b) => Math.abs(b.eur) - Math.abs(a.eur)).slice(0, 3), L = [];
+    let mk = [];
+    if (why) {
+      for (const y of top) { const h = S.invest.holdings[y.n] || {}; let N = clean(await yNews(y.sym)); if (N.length < 2) N = N.concat(clean(await yNews(shortName(h)))); L.push({ nom: shortName(h), symbole: y.sym, devise: y.cur, contribution_eur: Math.round(y.eur * 100) / 100, variation_cours_pct: y.pct == null ? null : Math.round(y.pct * 10) / 10, poids_pct: Math.round(y.w), articles: N.slice(0, 6) }); }
+      mk = clean((await yNews('stock market week')).concat(await yNews('Bourse de Paris CAC 40'))).slice(0, 8);
+    }
+    const sys = 'Vous écrivez la carte de Claude dans le récap hebdomadaire de Bourse d\'un particulier français, dans son app de budget (lignes cotées seulement). Les chiffres de la semaine sont calculés par l\'app à partir des clôtures et de ses ordres : ils font foi, ne les recalculez pas et ne les contredisez pas. Écrivez en français, au vouvoiement, sobrement, sans conseil d\'achat ou de vente.'
+      + (why ? '\n\npourquoi : 2 ou 3 phrases (320 caractères au plus) sur ce qui a fait bouger son portefeuille cette semaine, d\'après les titres d\'articles fournis (ceux de la semaine), le mouvement des indices et l\'effet du change. Si les articles ne permettent pas d\'expliquer, dites-le simplement et décrivez le mouvement. points : jusqu\'à 3, un par ligne qui a compté, une phrase chacun (160 caractères au plus), le nom court de la ligne dans « ligne ».' : '')
+      + (fig ? '\n\nchiffre : proposez un chiffre marquant qui donne de la perspective à la semaine (par exemple le gain en jours de budget quotidien, la part d\'une ligne dans le résultat, l\'écart avec le CAC 40, la semaine comparée à une semaine ordinaire). Donnez-le comme un calcul : uniquement les noms de la liste « faits », les opérations + - * / et des parenthèses, et au besoin les constantes 2, 3, 4, 5, 7, 10, 12, 24, 52, 60, 100, 365, 1000. L\'app refait le calcul et écrit le nombre elle-même, dans l\'unité choisie ; « phrase » est ce qui suit le nombre, sans aucun chiffre (par exemple « jours de budget quotidien gagnés en cinq séances »). Choisissez un calcul dont le résultat a du sens et qui n\'est pas déjà affiché : le récap montre déjà la variation en % et en euros, l\'équivalent en jours de budget quotidien, chaque jour, chaque ligne, les indices, l\'effet du change, la série de semaines, l\'écart au plus haut et la variation depuis janvier.' : '');
+    const usr = JSON.stringify({ semaine: { du: E.iso(w.mon), au: E.iso(w.end), complete: w.end >= w.mon + 4 }, faits: F, noms: names, lignes: why ? L : undefined, marche: why ? { indices: w.idx.map(x => ({ nom: x.label, variation_pct: Math.round(x.pct * 10) / 10 })), articles: mk } : undefined });
+    const props = {}, req = [];
+    if (why) { props.pourquoi = { type: 'string', description: '2 ou 3 phrases, 320 caractères au plus' }; props.points = { type: 'array', description: 'jusqu\'à 3 points, un par ligne', items: { type: 'object', properties: { ligne: { type: 'string', description: 'nom court de la ligne' }, texte: { type: 'string', description: 'une phrase, 160 caractères au plus' } }, required: ['ligne', 'texte'] } }; req.push('pourquoi'); }
+    if (fig) { props.chiffre = { type: 'object', properties: { calcul: { type: 'string', description: 'expression : noms des faits, + - * / ( ) et constantes permises' }, unite: { type: 'string', enum: WR_UNITS }, phrase: { type: 'string', description: 'ce qui suit le nombre, sans aucun chiffre, 90 caractères au plus' } }, required: ['calcul', 'unite', 'phrase'] }; req.push('chiffre'); }
+    const j = await aiTool(sys, usr, 'recap', { type: 'object', properties: props, required: req }, 1200, AI_SONNET);
+    let ch = null;
+    if (fig && j.chiffre && typeof j.chiffre === 'object') {
+      const c = j.chiffre, v = E.wrapCalc(c.calcul, F), ph = String(c.phrase || '').trim();
+      if (v != null && WR_UNITS.includes(c.unite) && ph && ph.length <= 110 && !/\d/.test(ph)) ch = { calcul: String(c.calcul).slice(0, 160), unite: c.unite, phrase: ph, v };
+    }
+    M[key] = { v: 1, t: Date.now(), end: w.end, why, fig, pourquoi: why ? String(j.pourquoi || '').slice(0, 400) : '', points: why ? arrOf(j, 'points').slice(0, 3).map(p => ({ l: String(p.ligne || '').slice(0, 40), x: String(p.texte || '').slice(0, 200) })) : [], chiffre: ch, refus: fig && !ch };
+    Object.keys(M).sort().slice(0, -12).forEach(k => { delete M[k]; }); /* les 12 dernières semaines */
+    ui.wrapAI = ''; save(); wrapDraw(false);
+  } catch (e) { ui.wrapAI = ''; ui.wrapAIErr = { k: key, m: aiErrText(e) }; wrapDraw(false); }
+}
+/* la carte : chargement, réponse, ou erreur et « Réessayer » */
+function aiWrapHTML(w) {
+  const key = String(w.mon), C = (S.invest.wrapAI || {})[key], busy = ui.wrapAI === key, err = ui.wrapAIErr && ui.wrapAIErr.k === key ? ui.wrapAIErr.m : '';
+  const { F } = E.wrapFacts(w);
+  let body = '';
+  if (C && C.chiffre) body += `<div class="wr-cl-fig wr-in" style="--d:80ms"><div class="wr-cl-k">Le chiffre de la semaine</div><div class="num">${wrUnit(C.chiffre.v, C.chiffre.unite)}</div><div class="wr-cl-ph">${esc(C.chiffre.phrase)}</div><div class="wr-cl-calc">Calcul refait par l'app : ${esc(wrCalcText(C.chiffre.calcul, F))}</div></div>`;
+  if (C && C.pourquoi) body += `<div class="wr-cl-why wr-in" style="--d:200ms"><div class="wr-cl-k">Le pourquoi</div>${esc(C.pourquoi)}</div>${C.points.length ? `<div class="wr-cl-pts">${C.points.map((p, j) => `<div class="wr-in" style="--d:${300 + j * 90}ms">${p.l ? `<b>${esc(p.l)}</b> ` : ''}${esc(p.x)}</div>`).join('')}</div>` : ''}`;
+  if (C && C.refus && !C.chiffre) body += '<div class="wr-note">Pas de chiffre marquant vérifiable cette fois.</div>';
+  if (busy) body += aiLoading(C ? 'Claude met la carte à jour…' : 'Claude lit l\'actualité de la semaine…');
+  else if (err) body += `<div class="warn" style="font-size:13px">${esc(err)}</div><button class="wr-btn cl" data-a="wrapAIRetry">Réessayer</button>`;
+  else if (!C) body += `<button class="wr-btn cl" data-a="wrapAIRetry">Demander à Claude</button>`;
+  return `<div class="wr-in" style="display:flex;align-items:center;gap:8px">${aiTag('Claude Sonnet')}</div>${C ? '' : `<div class="wr-h wr-in" style="--d:40ms">${aiF('wrap') ? 'Le pourquoi de la semaine.' : 'Le chiffre de la semaine.'}</div>`}${body}
+<div class="wr-note">${C ? 'Du ' + dm(E.toDay(dayOf(C.t))) + ' · ' : ''}d'après les titres Yahoo Finance de la semaine · pas un conseil en investissement</div>`;
+}
+Object.assign(A, {
+  wrapAIRetry: () => { if (!ui.wrap) return true; ui.wrapAIErr = null; const w = wrapData(ui.wrap.mon); if (w && !w.empty) aiWrap(w, true); return true; }
 });
 /* IA · l'avis de Claude sur les abonnements et échéances (section de la vue « Abonnements et échéances »), à la demande.
    Dépend de : aiTool, aiF, aiErrText, aiTag, aiLoading, aiDetails (ia/ia.js), AI_SONNET, dayOf (ia/bourse.js), aboData (solde/abonnements.js).
@@ -6185,7 +6532,7 @@ function widgetSnap() {
     accts.push({ id: 'b:' + k, name: (envName(e) || 'Bourse') + (b ? ' · ' + b : ''), col: ENVCOL[e] || '#9A9CA3', kind: 'bourse', v: Math.round((L.reduce((x, l) => x + (l.ve || 0), 0) + euro + cashOfEnv(e, b)) * 100), b: L.every(l => l.ce != null) ? Math.round((L.reduce((x, l) => x + l.ce, 0) + euro + cashOfEnv(e, b)) * 100) : null, fixed: Math.round((L.filter(l => l.manual).reduce((x, l) => x + (l.ve || 0), 0) + euro) * 100), lines: L.filter(l => !l.manual).map(l => ({ id: l.id, qty: l.qty, cur: l.cur })), extra }); });
   (S.savings || []).forEach(a => { const x = accInfo(a); accts.push({ id: 's:' + a.id, name: x.label + (a.bank ? ' · ' + a.bank : ''), col: '#0F7A36', kind: 'livret', v: x.v, b: null, fixed: x.v, lines: [], extra: x.ty.cap ? 'Plafond ' + fmt(x.ty.cap).replace(',00', '') + ' · ' + Math.round(x.v / x.ty.cap * 100) + ' %' : num(x.r) + ' % · +' + fmt(x.it.total) + ' en ' + YEAR() }); });
   const parts = [['Comptes', D.cpt, '#9A9CA3']].concat(D.liv.map(x => [x.label, x.v, x.col]), [['Bourse', D.pea.v, '#2236D9'], ['Collection', D.col, '#C2428A']]).filter(p => p[1] > 0).map(([l, v, c]) => ({ l, v, c }));
-  return { hide: !!S.settings.wHide, t: Date.now(), rav: { v: s.rav, perDay: s.perDay, days: s.days, pay: dm(s.pay.i), prog: E.cycleProg(S, t, s), neg: s.neg != null }, lines, accts, patri: { v: parts.reduce((x, p) => x + p.v, 0), parts }, fees: Math.round(feesYear().tot * 100) };
+  return { wk: wrapSnap(), hide: !!S.settings.wHide, t: Date.now(), rav: { v: s.rav, perDay: s.perDay, days: s.days, pay: dm(s.pay.i), prog: E.cycleProg(S, t, s), neg: s.neg != null }, lines, accts, patri: { v: parts.reduce((x, p) => x + p.v, 0), parts }, fees: Math.round(feesYear().tot * 100) };
 }
 function syncWidgets() { if (!BR || !BR.setWidgets || !S || demo) return; try { const j = JSON.stringify(widgetSnap()); if (j !== lastWidget) { lastWidget = j; BR.setWidgets(j); } } catch (e) {} }
 /* Socle · événements : clic (data-a), saisie (data-in), changement (data-ch), clavier ; points d'entrée appelés par Android (window.solde*).
@@ -6238,15 +6585,15 @@ window.soldeInsets = (top, bot, kb) => {
   document.documentElement.classList.toggle('kb', kb > 0);
   if (kb > 0) setTimeout(() => { const el = document.activeElement; if (el && el.matches('input')) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
 };
-window.soldeAction = a => { if (demo) { ui.flash = 'Mode test : quittez-le pour retrouver vos données.'; return render(); } if (S && a === 'bilan') { if (featOn('bilan')) A.bilanOpen(String(E.lastPay(S, T()))); else { ui.tab = 'home'; ui.view = null; ui.sheet = null; } render(); return; } if (S && a === 'invest') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'savings') { ui.tab = 'savings'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'patri') { ui.tab = 'home'; ui.sheet = null; ui.view = 'patri'; render(); return; } if (S && a && a.startsWith('line:')) { const k = S.invest.holdings.findIndex(h => h.sym === a.slice(5)); ui.tab = 'invest'; ui.view = null; render(); if (k >= 0) { A.openDetail(String(k)); render(); } return; } if (S && a === 'update') { ui.tab = 'home'; ui.view = null; ui.coach = null; A.openUpdate(); render(); } if (S && a === 'week') { const t = T(), mon = E.weekMon(t); ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; A.weekOpen(t - mon >= 4 ? mon + 7 : mon); render(); return; } if (S && a === 'recap') { ui.tab = 'home'; ui.sheet = null; ui.coach = null; ui.view = 'recap'; render(); } };
-window.soldeBack = () => { if (ui.bg) { ui.bg = null; render(); return true; } if (ui.av) { ui.av = null; render(); return true; } if (ui.pw) { ui.pw = null; render(); return true; } if (ui.picker) { ui.picker = null; render(); return true; } if (ui.wiz) { ui.wiz = null; render(); return true; } if (ui.sheet) { ui.sheet = null; render(); return true; } if (ui.view === 'dort') { A.dortBack(); render(); return true; } if (ui.view) { ui.view = null; render(); return true; } if (S && ui.tab !== 'home') { ui.tab = 'home'; render(); return true; } return false; };
-window.soldeResume = () => { if (ui.picking && Date.now() - ui.picking < 300000) return; if (S) { try { replyPull(); } catch (e) {} syncNotif(); if (colOn() && S.collect && S.collect.src === 'ZebraDex' && S.collect.ctx && Date.now() - (S.collect.t || 0) > 864e5 && BR && BR.zbRefresh && !ui.zbBusy) { ui.zbBusy = true; BR.zbRefresh(); } render(); if (ui.tab === 'invest') refresh(false); } };
+window.soldeAction = a => { if (demo) { ui.flash = 'Mode test : quittez-le pour retrouver vos données.'; return render(); } if (S && a === 'bilan') { if (featOn('bilan')) A.bilanOpen(String(E.lastPay(S, T()))); else { ui.tab = 'home'; ui.view = null; ui.sheet = null; } render(); return; } if (S && a === 'invest') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'wrap') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); if (featOn('wrap')) wrapOpen(null); return; } if (S && a === 'savings') { ui.tab = 'savings'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'patri') { ui.tab = 'home'; ui.sheet = null; ui.view = 'patri'; render(); return; } if (S && a && a.startsWith('line:')) { const k = S.invest.holdings.findIndex(h => h.sym === a.slice(5)); ui.tab = 'invest'; ui.view = null; render(); if (k >= 0) { A.openDetail(String(k)); render(); } return; } if (S && a === 'update') { ui.tab = 'home'; ui.view = null; ui.coach = null; A.openUpdate(); render(); } if (S && a === 'week') { const t = T(), mon = E.weekMon(t); ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; A.weekOpen(t - mon >= 4 ? mon + 7 : mon); render(); return; } if (S && a === 'recap') { ui.tab = 'home'; ui.sheet = null; ui.coach = null; ui.view = 'recap'; render(); } };
+window.soldeBack = () => { if (ui.wrap) { A.wrapClose(); return true; } if (ui.bg) { ui.bg = null; render(); return true; } if (ui.av) { ui.av = null; render(); return true; } if (ui.pw) { ui.pw = null; render(); return true; } if (ui.picker) { ui.picker = null; render(); return true; } if (ui.wiz) { ui.wiz = null; render(); return true; } if (ui.sheet) { ui.sheet = null; render(); return true; } if (ui.view === 'dort') { A.dortBack(); render(); return true; } if (ui.view) { ui.view = null; render(); return true; } if (S && ui.tab !== 'home') { ui.tab = 'home'; render(); return true; } return false; };
+window.soldeResume = () => { if (ui.picking && Date.now() - ui.picking < 300000) return; if (S) { try { replyPull(); } catch (e) {} syncNotif(); if (colOn() && S.collect && S.collect.src === 'ZebraDex' && S.collect.ctx && Date.now() - (S.collect.t || 0) > 864e5 && BR && BR.zbRefresh && !ui.zbBusy) { ui.zbBusy = true; BR.zbRefresh(); } render(); if (ui.tab === 'invest') refresh(false); wrapCheck(); } };
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'wz-in' && ui.wiz) { ev.preventDefault(); A.wizNext(); render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) window.soldeResume(); });
 /* Socle · démarrage : chargement de S, premier rendu, envoi à Android, sauvegarde automatique, vérifications différées.
    Toujours le dernier fragment de build.py : il utilise tout le reste. */
 load(); if (S) { S.savings = (S.savings || []).map(E.migrateSaving); syncAccounts(S); try { replyPull(); } catch (e) {} } try { mirInit(); } catch (e) {} render(); syncNotif(); autoBackup(); checkUpdate(false);
 /* Widgets : résumé envoyé au lancement, puis à chaque sauvegarde */
-setTimeout(() => { if (S && BR) loadInflation(false); try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {} try { dailyAfterUpdate(); } catch (e) {} syncWidgets(); }, 1500);
+setTimeout(() => { if (S && BR) loadInflation(false); try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {} try { dailyAfterUpdate(); } catch (e) {} syncWidgets(); try { wrapCheck(); } catch (e) {} }, 1500);
 window.soldeSnap = () => JSON.stringify(widgetSnap());
 })();

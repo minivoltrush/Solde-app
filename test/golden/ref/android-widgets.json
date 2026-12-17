@@ -1,4 +1,33 @@
 {
+ "wk": {
+  "on": true,
+  "hid": false,
+  "last": 20727,
+  "seen": -1,
+  "lines": [
+   {
+    "id": "CW8.PA",
+    "q": 3,
+    "name": "MSCI World",
+    "fp": "",
+    "fk": 1
+   },
+   {
+    "id": "PAEEM.PA",
+    "q": 40,
+    "name": "PEA Emergent ESG Transition",
+    "fp": "",
+    "fk": 1
+   },
+   {
+    "id": "AAPL",
+    "q": 5,
+    "name": "Apple Inc.",
+    "fp": "",
+    "fk": 1
+   }
+  ]
+ },
  "hide": false,
  "t": 1796736600000,
  "rav": {

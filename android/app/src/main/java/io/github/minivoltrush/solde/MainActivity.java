@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
     if (pendingAction == null) return;
     final String a = pendingAction; pendingAction = null;
     /* l'activité est exportée : une autre app peut l'ouvrir avec n'importe quel « action ». Liste blanche, puis texte échappé. */
-    if (!a.matches("update|recap|week|bilan|invest|savings|patri|line:[A-Za-z0-9.=^_-]{1,30}")) return;
+    if (!a.matches("update|recap|week|bilan|invest|savings|patri|wrap|line:[A-Za-z0-9.=^_-]{1,30}")) return;
     web.postDelayed(() -> web.evaluateJavascript("window.soldeAction && window.soldeAction(" + JSONObject.quote(a) + ")", null), 400);
   }
 
@@ -310,7 +310,7 @@ public class MainActivity extends Activity {
     }
 
     @JavascriptInterface public void setPlan(String plan, boolean on, int h, int m, boolean weekly) { Notifs.save(MainActivity.this, plan, on, h, m, weekly); }
-    @JavascriptInterface public void setWidgets(String json) { WidgetKit.save(MainActivity.this, json); WidgetKit.refreshQuotes(MainActivity.this, false); }
+    @JavascriptInterface public void setWidgets(String json) { WidgetKit.save(MainActivity.this, json); WidgetKit.refreshQuotes(MainActivity.this, false); WrapReceiver.schedule(MainActivity.this); }
     @JavascriptInterface public void setAlerts(String json) { Notifs.prefs(MainActivity.this).edit().putString("alerts", json).apply(); }
     @JavascriptInterface public boolean notifAllowed() { return Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
     @JavascriptInterface public void askNotif() { if (Build.VERSION.SDK_INT >= 33) runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2)); }

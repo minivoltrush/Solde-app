@@ -240,6 +240,7 @@ require('./history.js')(E, eq);
 require('./previsionnel.js')(eq);
 require('./flux.js')(E, eq);
 require('./programme.js')(E, eq);
+require('./bourse-semaine.js')(E, eq);
 require('./demo.js')(E, eq);
 require('./aside.js')(E, eq);
 require('./rapport.js')(E, eq);

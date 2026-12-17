@@ -12,6 +12,8 @@ function clSave() { try { localStorage.setItem(CL_KEY(), JSON.stringify(CL)); } 
 const clOf = sym => { const s = clLoad()[sym]; return s && s.d && s.d.length ? s : null; };
 /* titres dont on garde la série : cotés, hors unités de compte d'assurance vie */
 const clSyms = () => [...new Set(S.invest.holdings.filter(h => !isUnlisted(h) && !h.avId && h.sym).map(h => h.sym))];
+/* avec le récap de la semaine (bourse/semaine.js) : aussi le change des devises détenues et les indices comparés */
+const clAll = () => { const s = clSyms(); if (!featOn('wrap') || !s.length) return s; const fxs = s.map(x => E.fxPair((clOf(x) || S.invest.cache[x] || {}).cur)).filter(Boolean).map(p => p[0]); return [...new Set(s.concat(fxs, WRAP_IDX.map(x => x[0])))]; };
 /* télécharge une série : complète (5 ans) sans série gardée ou si full, sinon depuis la dernière clôture moins CL_BACK jours */
 async function clFetch(sym, full) {
   const old = full ? null : clOf(sym), t = T(), from = old ? old.d[old.d.length - 1] - CL_BACK : t - CL_DAYS;
@@ -30,12 +32,13 @@ function clSync(force) {
   clRun = (async () => {
     const fail = [], done = new Set(); let got = 0;
     for (;;) {
-      const todo = clSyms().filter(sym => !done.has(sym) && (force || !clOf(sym) || Date.now() - clOf(sym).t >= CL_GAP)); if (!todo.length) break;
+      const todo = clAll().filter(sym => !done.has(sym) && (force || !clOf(sym) || Date.now() - clOf(sym).t >= CL_GAP)); if (!todo.length) break;
       for (const sym of todo) { done.add(sym); let ok = false; for (let k = 0; k < 2 && !ok; k++) { try { await clFetch(sym, force); ok = true; got++; } catch (e) {} } if (!ok) fail.push(sym); }
     }
     const was = (ui.clFail || []).join(); ui.clFail = fail; if (!got && was === fail.join()) return;
     clSave(); ui.pfs = {}; if (ui.detail && ui.sheet === 'detail') detailFromStore();
     if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport') render();
+    if (ui.wrap) wrapDraw(false);
   })().finally(() => { clRun = null; });
   return clRun;
 }
@@ -50,7 +53,7 @@ function clPts(s, range) {
    la séance du jour, elle, est dite par la ligne des cours) */
 const clStale = () => {
   let d = null, y = T() - 1; while ((y + 4) % 7 === 0 || (y + 4) % 7 === 6) y--;
-  (ui.clFail || []).forEach(sym => { const s = clOf(sym); if (s && (d === null || s.d[s.d.length - 1] < d)) d = s.d[s.d.length - 1]; });
+  (ui.clFail || []).filter(sym => clSyms().includes(sym)).forEach(sym => { const s = clOf(sym); if (s && (d === null || s.d[s.d.length - 1] < d)) d = s.d[s.d.length - 1]; });
   return d !== null && d < y ? d : null;
 };
 /* ligne discrète sous une courbe : ce qu'on voit est ce qui a déjà été reçu */

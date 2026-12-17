@@ -49,7 +49,7 @@ async function aiTool(system, user, name, schema, max, model, extra) {
 const arrOf = (j, k) => Array.isArray(j[k]) ? j[k] : Object.values(j).find(Array.isArray) || [];
 const aiDetails = () => ui.aiRaw ? `<details style="font-size:12px"><summary class="mut">Détails techniques</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:220px;overflow:auto">${esc(ui.aiRaw)}</pre></details>` : '';
 /* Fonctions IA activables une à une (en plus de l'interrupteur général) */
-const AI_FEATS = [['daily', 'Dépenses du quotidien', 'Claude Haiku'], ['news', 'Bourse · Évolution expliquée', 'Claude Sonnet'], ['mix', 'Bourse · Avis sur la répartition', 'Claude Sonnet'], ['abos', 'Abonnements · Avis', 'Claude Sonnet']];
+const AI_FEATS = [['daily', 'Dépenses du quotidien', 'Claude Haiku'], ['news', 'Bourse · Évolution expliquée', 'Claude Sonnet'], ['mix', 'Bourse · Avis sur la répartition', 'Claude Sonnet'], ['wrap', 'Bourse · Le pourquoi de la semaine', 'Claude Sonnet'], ['wrapNum', 'Bourse · Chiffre marquant de la semaine', 'Claude Sonnet'], ['abos', 'Abonnements · Avis', 'Claude Sonnet']];
 const aiF = k => aiReady() && (S.settings.aiF || {})[k] !== false;
 function aiErrText(e) {
   const c = e && e.code, b = String(e && e.body || ''); let m = ''; try { m = JSON.parse(b).error.message || ''; } catch (x) {}
