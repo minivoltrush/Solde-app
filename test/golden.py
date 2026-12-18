@@ -113,6 +113,10 @@ SCENES = [
   ('feuille-prog-nouveau', [A('progNew')]), ('feuille-prog-modifier', [A('progEdit', 'mv')]),
   ('recap-bourse-semaine-avant', [A('tab', 'invest'), A('wrapOpen'), A('wrapWeek', '-1')]),
 ] + [('recap-bourse-' + str(n), [A('tab', 'invest'), A('wrapOpen')] + [A('wrapGo', '1')] * n) for n in range(7)] + [
+] + [('annee-' + str(n), [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * n) for n in range(5)] + [
+  ('annee-mosaique-avril', [A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), ('f', '#yr-range', '4')]),
+  ('annee-masque', [('etat', lambda s: s['settings'].update(hidden=True)), A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), A('wrapGo', '1')]),
+  ('annee-montants-image', [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * 4 + [A('wrapImgAmt')]),
   ('mode-test-accueil', [A('demoStart'), ('recharge',)]), ('mode-test-historique', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'hist')]),
   ('mode-test-sauvegarde', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'data')]), ('mode-test-aide', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'help')]),
   ('accueil-tour', [A('replayTour')]), ('accueil-tour-3', [A('replayTour'), A('tourNext'), A('tourNext')]), ('accueil-guide', [A('showGuide')]),
@@ -165,7 +169,7 @@ CHANGES = [
   ('live', [CH('live', chk=True)]), ('passbook', [CH('passbook', chk=False)]), ('rulesOn', [CH('rulesOn', chk=False)]), ('surplus', [CH('surplus', chk=False)]),
   ('inspect', [CH('inspect', chk=False)]), ('aiOn', [CH('aiOn', chk=False)]), ('aiF', [CH('aiF:daily', chk=False)]), ('oled', [CH('oled', chk=True)]),
   ('featCol', [CH('featCol', chk=False)]), ('colOn', [CH('colOn', chk=False)]), ('patriCpt', [CH('patriCpt', chk=False)]), ('patriBorders', [CH('patriBorders', chk=True)]),
-  ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
+  ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('annee', [A('view', 'patri'), CH('annee', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
   ('capsOn', [CH('capsOn', chk=True)]), ('wHide', [CH('wHide', chk=True)]), ('recapSpend', [CH('recapSpend', chk=True)]), ('lock', [CH('lock', chk=True)]),
   ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
   ('ruleOn', [CH('ruleOn', 'm0', chk=False)]), ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
@@ -246,7 +250,7 @@ def run(out):
                 pg.evaluate("""([k, ch, v, val, chk]) => { const x = document.createElement('input'); if (k === 'chs-in') { x.dataset.in = 'form'; x.dataset.v = ch; x.value = v; }
                   else { x.dataset.ch = ch; if (v) x.dataset.v = v; if (chk === null) x.value = val; else { x.type = 'checkbox'; x.checked = chk; } }
                   document.body.appendChild(x); x.dispatchEvent(new Event('change', { bubbles: true })); x.remove(); }""", [k] + list(s[1:]) + ([None] * (5 - len(s))))
-            pg.wait_for_timeout(150 if (k == 'a' and s[1] in ('tab', 'openDetail', 'rpOpen', 'wrapOpen', 'wrapWeek')) or k in ('chs', 'chs-in') else 60)  # actualisation des cours, commentaire IA : finis avant le geste suivant  # l'actualisation des cours (onglet Bourse) doit finir avant le geste suivant
+            pg.wait_for_timeout(150 if (k == 'a' and s[1] in ('tab', 'openDetail', 'rpOpen', 'wrapOpen', 'wrapWeek', 'yrOpen')) or k in ('chs', 'chs-in') else 60)  # actualisation des cours, commentaire IA : finis avant le geste suivant  # l'actualisation des cours (onglet Bourse) doit finir avant le geste suivant
 
         def html():
             h = pg.evaluate("() => { const c = document.body.cloneNode(true); c.querySelectorAll('script').forEach(x => x.remove()); return c.innerHTML; }")

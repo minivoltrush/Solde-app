@@ -2,5 +2,5 @@
    Toujours le dernier fragment de build.py : il utilise tout le reste. */
 load(); if (S) { S.savings = (S.savings || []).map(E.migrateSaving); syncAccounts(S); try { replyPull(); } catch (e) {} } try { mirInit(); } catch (e) {} render(); syncNotif(); autoBackup(); checkUpdate(false);
 /* Widgets : résumé envoyé au lancement, puis à chaque sauvegarde */
-setTimeout(() => { if (S && BR) loadInflation(false); try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {} try { dailyAfterUpdate(); } catch (e) {} syncWidgets(); try { wrapCheck(); } catch (e) {} }, 1500);
+setTimeout(() => { if (S && BR) loadInflation(false); try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {} try { dailyAfterUpdate(); } catch (e) {} syncWidgets(); try { yrCheck(); } catch (e) {} try { wrapCheck(); } catch (e) {} }, 1500);
 window.soldeSnap = () => JSON.stringify(widgetSnap());

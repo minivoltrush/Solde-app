@@ -51,11 +51,12 @@ ${past ? '' : projSection()}${moveJournal('', 5) || `<button class="row" data-a=
 <div class="mut" style="font-size:12px">Touchez un livret pour ses opérations, ses taux et le détail des intérêts. Barème officiel à jour au 1er août 2026. L'épargne n'entre pas dans le reste à vivre.</div></main>`;
 }
 /* actions de cet écran (data-a) */
-/* la place du haut de la page, en carrousel (socle/carrousel.js) : un versement à valider passe devant ; sinon l'argent qui dort quand
-   il propose un virement (après la paie, temporaire) ; sinon l'épargne programmée */
+/* la place du haut de la page, en carrousel (socle/carrousel.js) : « Votre année » d'abord en décembre et en janvier (patrimoine/annee.js) ;
+   puis un versement à valider passe devant ; sinon l'argent qui dort quand il propose un virement (après la paie, temporaire) ; sinon
+   l'épargne programmée */
 function savTop() {
   const due = featOn('prog') && E.progDue(S, T()).some(o => o.kind === 'sav'), D = featOn('dort') && !due ? dortData() : null, P = ['prog', progCard('sav')], R = ['dort', dortCard()];
-  return carousel('savings', D && D.amt && D.acc ? [R, P] : [P, R]);
+  return carousel('savings', [['annee', yrCard()]].concat(D && D.amt && D.acc ? [R, P] : [P, R]));
 }
 Object.assign(A, {
   svYear: v => { ui.svY = Number(v); ui.svP = 'year'; },

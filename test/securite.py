@@ -112,6 +112,7 @@ def mode_test(b, err):
     act('tab', 'settings')
     for sub in pg.evaluate("() => [...new Set([...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v))]"):
         act('tab', 'settings'); act('sub', sub); vu('réglages › ' + sub)
+    act('tab', 'savings'); act('yrOpen'); pg.wait_for_timeout(200); act('yrShare'); pg.wait_for_timeout(600); act('wrapClose')  # l'image de l'année ne sort pas
     act('tab', 'settings'); act('sub', 'pc'); vu('réglages › pc'); act('mirPair', '1'); act('mirForget')  # le Miroir reste celui des vraies données
     act('tab', 'settings'); act('sub', 'data')
     if 'Quitter le mode test' not in texte() or pg.locator('#app [data-a=export]').count(): err.append('mode test : Sauvegarde et export encore ouverts')

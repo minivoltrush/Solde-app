@@ -15,7 +15,7 @@ const wrPc = v => { const r = Math.round(v * 10) / 10; return (r > 0 ? '+' : r <
 const wrHid = () => !!S.settings.hidden;
 const wrEu = v => { const c = Math.round(v * 100); return wrHid() ? '•••• €' : (c > 0 ? '+' : c < 0 ? '−' : '') + fmt(Math.abs(c)); };
 const wrE0 = v => { const r = Math.round(v); return wrHid() ? '••' : (r > 0 ? '+' : r < 0 ? '−' : '') + String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €'; };
-const wrFmt = (v, f) => f === 'pct' ? wrPc(v) : wrEu(v);
+const wrFmt = (v, f) => f === 'pct' ? wrPc(v) : f === 'eur0' ? wrE0(v) : wrEu(v);
 function wrRange(w) {
   if (w.end < w.mon + 4) return 'Semaine du ' + dm(w.mon) + ', jusqu\'à ' + WR_D[w.end - w.mon];
   const a = E.parts(w.mon), b = E.parts(w.mon + 4); return a.m === b.m ? `Du ${a.d === 1 ? '1er' : a.d} au ${b.d} ${MOIS_L[b.m]}` : `Du ${dm(w.mon)} au ${dm(w.mon + 4)}`;
@@ -131,22 +131,29 @@ function wrapEmpty(mon) {
 /* dessine le récap dans #wrap (anim : rejouer les animations de la carte) */
 function wrapDraw(anim) {
   let el = document.getElementById('wrap');
-  if (!ui.wrap) { if (el) el.remove(); document.documentElement.classList.remove('wrap-on'); return; }
-  const w = wrapData(ui.wrap.mon), C = w && !w.empty ? wrapCards(w) : wrapEmpty(ui.wrap.mon), k = ui.wrap.k = Math.max(0, Math.min(ui.wrap.k, C.length - 1)), c = C[k];
-  if (!el) { el = document.createElement('div'); el.id = 'wrap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Votre semaine en Bourse'); document.body.appendChild(el); }
+  if (!ui.wrap) { if (el) el.remove(); document.documentElement.classList.remove('wrap-on'); clearInterval(yrTimer); yrTimer = null; return; }
+  /* le récap de l'année (patrimoine/annee.js) passe par les mêmes cartes : ui.wrap.yr */
+  const yr = ui.wrap.yr != null, Y = yr ? (YR && YR.y === ui.wrap.yr ? YR : (YR = yrData(ui.wrap.yr))) : null, w = yr ? null : wrapData(ui.wrap.mon);
+  let C = yr ? (Y.B.order.length ? yrCards(Y) : yrEmpty(Y.y)) : w && !w.empty ? wrapCards(w) : wrapEmpty(ui.wrap.mon);
+  const k = ui.wrap.k = Math.max(0, Math.min(ui.wrap.k, C.length - 1));
+  if (yr && C[k].id === 'mo' && anim && ui.wrap.mk == null && !yrStill()) { ui.wrap.mk = 0; C = yrCards(Y); }
+  const c = C[k]; ui.wrap.n = C.length;
+  if (!el) { el = document.createElement('div'); el.id = 'wrap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
+  el.setAttribute('aria-label', yr ? 'Votre année ' + Y.y : 'Votre semaine en Bourse');
   document.documentElement.classList.add('wrap-on');
   el.className = 'wr-' + c.th + (anim ? '' : ' still');
   el.innerHTML = `<div class="wr-segs" aria-hidden="true">${C.map((x, j) => `<i class="${j < k ? 'on' : j === k ? 'cur' : ''}"></i>`).join('')}</div>
-<div class="wr-top"><span>${w && !w.empty ? esc(wrRange(w)) : ''}</span><button class="wr-x" data-a="wrapClose" aria-label="Fermer le récap">×</button></div>
+<div class="wr-top"><span>${yr ? esc(yrRange(Y)) : w && !w.empty ? esc(wrRange(w)) : ''}</span><button class="wr-x" data-a="wrapClose" aria-label="Fermer le récap">×</button></div>
 <button class="wr-tap wr-l" data-a="wrapGo" data-v="-1" aria-label="Carte précédente"></button><button class="wr-tap wr-r" data-a="wrapGo" data-v="1" aria-label="${k < C.length - 1 ? 'Carte suivante' : 'Fermer le récap'}"></button>
 <div class="wr-body">${c.html}</div><div class="wr-pos" aria-live="polite">${k + 1} / ${C.length}</div>`;
   if (anim) wrapCount(el);
+  if (yr) yrMount(anim);
 }
 /* les grands nombres défilent jusqu'à leur valeur (sauf mouvements réduits) ; le texte final est déjà en place */
 function wrapCount(root) {
   try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
   root.querySelectorAll('[data-cu]').forEach(el => {
-    if (wrHid() && el.dataset.f === 'eur') return; const v = Number(el.dataset.cu), f = el.dataset.f, fin = el.textContent, t0 = performance.now(), D = 900;
+    if (wrHid() && el.dataset.f !== 'pct') return; const v = Number(el.dataset.cu), f = el.dataset.f, fin = el.textContent, t0 = performance.now(), D = 900;
     const step = now => { if (!el.isConnected) return; const p = Math.min(1, (now - t0) / D); el.textContent = p < 1 ? wrFmt(v * (1 - Math.pow(1 - p, 3)), f) : fin; if (p < 1) requestAnimationFrame(step); };
     el.textContent = wrFmt(0, f); requestAnimationFrame(step);
   });
@@ -237,7 +244,7 @@ async function wrapImage(w, amt) {
 Object.assign(A, {
   wrapOpen: v => { ui.sheet = null; render(); wrapOpen(v === '' || v == null ? null : Number(v)); return true; },
   wrapClose: () => { ui.wrap = null; wrapDraw(); return true; },
-  wrapGo: v => { const w = wrapData(ui.wrap.mon), n = w && !w.empty ? wrapCards(w).length : 1, k = ui.wrap.k + Number(v); if (k >= n) return A.wrapClose(); ui.wrap.k = Math.max(0, k); wrapDraw(true); return true; },
+  wrapGo: v => { const n = ui.wrap.n || 1, k = ui.wrap.k + Number(v); if (k >= n) return A.wrapClose(); ui.wrap.k = Math.max(0, k); wrapDraw(true); return true; },
   wrapWeek: v => { const m = ui.wrap.mon + 7 * Number(v); if (m > E.weekMon(T()) || m < E.weekMon(T()) - 51 * 7) return true; ui.wrap.mon = m; ui.wrap.k = 0; wrapDraw(true); wrapAI(); return true; },
   wrapImgAmt: () => { ui.wrap.amt = !ui.wrap.amt; wrapDraw(false); return true; },
   wrapShare: () => {
