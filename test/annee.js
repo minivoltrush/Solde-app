@@ -1,6 +1,5 @@
-/* Tests de src/calc/annee.js : « Votre année ». Année affichée et instantanés, comptes courants (premier relevé reporté, estimé),
-   livrets, Bourse par enveloppe (clôtures, versements, gain hors versements), bilan (variation, meilleur mois, ordre fixe), mosaïque
-   (surfaces exactes, aucun recouvrement, boîte proportionnelle au patrimoine), cycles de l'année et intérêts. */
+/* Tests de src/calc/annee.js : « Votre année ». Année affichée et instantanés, livrets, Bourse par enveloppe (clôtures, versements, gain hors versements), bilan (variation, meilleur mois, ordre fixe), mosaïque
+   (surfaces exactes, aucun recouvrement, boîte proportionnelle au patrimoine) et intérêts. Les comptes courants n'en sont pas. */
 module.exports = function (E, eq) {
   const d = x => E.toDay(x), iso = i => E.iso(i), r2 = v => v == null ? null : Math.round(v * 100) / 100;
 
@@ -16,20 +15,7 @@ module.exports = function (E, eq) {
   eq('année : un jour de fin de mois', E.yearDays(2026, d('2026-05-31')).map(iso).slice(-2).join(), '2026-04-30,2026-05-31');
   eq('année : le 1er janvier', E.yearDays(2026, d('2026-01-01')).map(iso).join(), '2025-12-31,2026-01-01');
 
-  // comptes courants : dernière saisie, solde d'aujourd'hui au bout, premier relevé reporté avant lui (estimé)
   const t = d('2026-12-08'), S = E.blank(t);
-  S.banks = [{ name: 'B1', balance: 150000 }, { name: 'B2', balance: 20000 }, { name: 'Cantine', balance: 3000, kind: 'wallet', out: true }];
-  S.log = [
-    { i: d('2026-03-10'), at: 1, banks: [{ name: 'B1', before: 0, after: 100000 }] },
-    { i: d('2026-03-10'), at: 2, banks: [{ name: 'B1', before: 100000, after: 110000 }, { name: 'B2', before: 0, after: 5000 }] },
-    { i: d('2026-07-02'), at: 3, banks: [{ name: 'B1', before: 110000, after: 90000 }, { name: 'B2', before: 5000, after: 8000 }] },
-    { i: d('2026-08-01'), at: 4, err: true, banks: [{ name: 'B1', before: 90000, after: 1 }] }
-  ];
-  const BK = E.yearBanks(S, D1, t), b1 = BK.find(x => x.id === 'b:B1');
-  eq('comptes : hors budget écartée', BK.map(x => x.id).join(), 'b:B1,b:B2');
-  eq('comptes : B1 mois par mois', b1.v.join(), '110000,110000,110000,110000,110000,110000,110000,90000,90000,90000,90000,90000,150000');
-  eq('comptes : avant le premier relevé, estimé', b1.est.slice(0, 4).join(), 'true,true,true,false');
-  eq('comptes : saisie en erreur ignorée', b1.v[8], 90000);
 
   // livrets : solde au jour, ouverture en cours d'année
   S.savings = [{ id: 'a', type: 'livretA', name: 'Livret A', start: { i: d('2025-06-01'), v: 500000 }, ops: [{ id: 'o1', i: d('2026-04-15'), amount: 100000 }, { id: 'o2', i: d('2026-09-02'), amount: -30000 }] },
@@ -61,12 +47,11 @@ module.exports = function (E, eq) {
   eq('Dietz : rien au départ, tout versé au dernier jour', E.dietz(0, 5000, [{ i: 100, a: 5000 }], 0, 100).pct, null);
 
   // bilan : variation, meilleur mois, ordre fixe (familles, puis le plus gros au bout)
-  const items = BK.concat(LV, IV.items), B = E.yearBook(items, D1);
-  eq('bilan : départ et arrivée', [B.start, B.end].join(), [110000 + 5000 + 500000 + 18000, 150000 + 20000 + 570000 + 200000 + 195000 + 18000].join());
-  eq('bilan : comptes estimés au départ', [B.est, iso(D1[B.from])].join(), 'true,2026-03-31');
+  const items = LV.concat(IV.items), B = E.yearBook(items, D1);
+  eq('bilan : départ et arrivée', [B.start, B.end].join(), [500000 + 18000, 570000 + 200000 + 195000 + 18000].join());
   eq('bilan : meilleur mois (juin : ouverture du LDDS et achat)', iso(B.best.i), '2026-06-30');
-  eq('bilan : ordre des familles', B.groups.join(), 'liv,inv,cpt');
-  eq('bilan : ordre des comptes', B.order.map(x => x.id).join(), 's:a,s:b,e:PEA,e:Compte-titres,b:B1,b:B2');
+  eq('bilan : ordre des familles', B.groups.join(), 'liv,inv');
+  eq('bilan : ordre des comptes', B.order.map(x => x.id).join(), 's:a,s:b,e:PEA,e:Compte-titres');
   eq('bilan : ce qui a le plus bougé', B.grow.slice(0, 2).map(x => x.id + ' ' + x.d).join(), 's:b 200000,e:PEA 195000');
 
   // squarified : l'exemple de l'article (6, 6, 4, 3, 2, 2, 1 dans 6 × 4)
@@ -78,21 +63,11 @@ module.exports = function (E, eq) {
   const M = E.mosaic(B, 12, 1.3), sumV = items.reduce((s, x) => s + Math.max(0, x.v[12]), 0);
   eq('mosaïque : dans la boîte, sans recouvrement', inside(M.rects) && apart(M.rects), true);
   eq('mosaïque : surface de chaque compte', M.rects.every(r => Math.abs(r.w * r.h - Math.max(0, items.find(x => x.id === r.id).v[12]) / sumV) < 1e-9), true);
-  eq('mosaïque : familles groupées', M.rects.map(r => r.g).join(), 'liv,liv,inv,inv,cpt,cpt');
+  eq('mosaïque : familles groupées', M.rects.map(r => r.g).join(), 'liv,liv,inv,inv');
   const M0 = E.mosaic(B, 0, 1.3);
   eq('mosaïque : boîte proportionnelle au patrimoine', r2(M0.scale * M0.scale), r2(B.pos[0] / B.max));
   eq('mosaïque : un compte vide n\'a pas de bloc', M0.rects.some(r => r.id === 's:b'), false);
   eq('mosaïque : vide', E.mosaic(E.yearBook([], D1), 0, 1).rects.length, 0);
-
-  // cycles de l'année : paies le 27 (liste), saisies avant et en fin de chaque cycle
-  const C = E.blank(t); C.banks = [{ name: 'B1', balance: 100000 }]; C.pay = { day: 27, salary: 200000, list: [] };
-  for (let m = 0; m < 12; m++) C.pay.list.push({ i: E.monthDay(2026, m, 27), amount: 200000 });
-  C.pay.list.unshift({ i: d('2025-12-27'), amount: 200000 });
-  C.log = []; for (let m = 0; m < 12; m++) { const p = E.monthDay(2026, m, 27); C.log.push({ i: p - 2, at: m * 2, banks: [], after: 50000 + m * 1000 }); C.log.push({ i: p - 1, at: m * 2 + 1, banks: [], after: 60000 + m * 1000 }); }
-  const CY = E.yearCycles(C, 2026, t);
-  eq('cycles : ceux de l\'année, finis', [CY.length, iso(CY[0].start), iso(CY[CY.length - 1].start)].join(), '10,2026-01-27,2026-10-27');
-  eq('cycles : gardé (fin − avant la paie)', CY[0].kept, 60000 + 1000 - 60000);
-  eq('cycles : sans saisie, rien de gardé', E.yearCycles(E.blank(t), 2026, t).filter(c => c.kept != null).length, 0);
 
   // intérêts : Livret A à 1,5 % (taux du moment), versés le 31 décembre
   const I = E.yearInterest(S, 2026, t);

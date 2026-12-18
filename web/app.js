@@ -4729,48 +4729,48 @@ Object.assign(CHG, {
   patriBorders: (el, k) => { S.settings.patri = Object.assign(pset(), { borders: el.checked }); save(); return render(); }
 });
 /* « Votre année » : le récap de l'année en cartes plein écran (le moteur de #wrap, bourse/semaine.js, avec ui.wrap = { yr, k, amt, mk }),
-   le patrimoine rejoué mois par mois en mosaïque (calc/annee.js : un bloc par compte, sa surface suit son montant, la mosaïque grandit avec
+   le patrimoine rejoué mois par mois en mosaïque (calc/annee.js : un bloc par placement, sa surface suit son montant, la mosaïque grandit avec
    le patrimoine ; rejouée d'elle-même à l'ouverture, puis au doigt), sa carte en tête de Patrimoine et d'Épargne en décembre et en janvier,
    la feuille d'invitation une fois par an (du 20 décembre à fin janvier) et l'image à partager.
-   Règles : tout est calculé sur le téléphone (soldes saisis, livrets, ordres et clôtures), rien n'est demandé à Claude ; montants masqués :
+   Règles : tout est calculé sur le téléphone (livrets, ordres et clôtures), rien n'est demandé à Claude ; les comptes courants n'y sont
+   pas (leur solde suit la paie, pas le patrimoine : demandé par l'auteur) ; montants masqués :
    pourcentages seuls ; l'image se partage montants masqués d'office ; option « annee » (featOn), coupée : tout disparaît.
-   Dépend de : E.yearOf, yearFresh, yearDays, yearBanks, yearLiv, yearInv, yearBook, mosaic, yearCycles, yearInterest, yearSaved, dietz ;
-   patriData, PBLUE, PAMBER, PGREEN (patrimoine.js), avUcOf, clLoad, clSync, fx, envOf, ENVCOL, wrE0, wrPc, wrHid, wrBars, wrapDraw, carousel. */
+   Dépend de : E.yearOf, yearFresh, yearDays, yearLiv, yearInv, yearBook, mosaic, yearInterest, yearSaved, dietz ;
+   patriData, PAMBER, PGREEN (patrimoine.js), avUcOf, clLoad, clSync, fx, envOf, ENVCOL, wrE0, wrPc, wrHid, wrBars, wrapDraw, carousel. */
 const YR_M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-const YR_BLUE = ['#2236D9', '#5B6CF0', '#9AA5F5', '#16238F'], YR_W = 340, YR_H = 284, YR_AR = YR_W / YR_H;
+const YR_W = 340, YR_H = 284, YR_AR = YR_W / YR_H;
 const yrOn = () => featOn('annee');
 const yrE = c => wrE0(c / 100).replace(/ /g, '\u00a0'), yrA = c => yrE(c).replace(/^\+/, '');
-const yrFam = g => ({ cpt: ['Comptes courants', PBLUE], liv: ['Épargne', '#0F7A36'], inv: ['Bourse', PAMBER], col: ['Collection', '#C2428A'] })[g];
+const yrFam = g => ({ liv: ['Épargne', '#0F7A36'], inv: ['Bourse', PAMBER], col: ['Collection', '#C2428A'] })[g];
 /* encre lisible sur la couleur d'un bloc */
 const yrInk = c => { const n = parseInt(String(c).slice(1), 16); if (!(n >= 0)) return '#fff'; const L = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; return L > 0.62 ? '#101114' : '#fff'; };
 
-/* les valeurs de l'année : comptes, livrets (unités de compte comprises), Bourse par enveloppe (au cours du jour au bout), collection */
+/* les valeurs de l'année : livrets (unités de compte comprises), Bourse par enveloppe (au cours du jour au bout), collection */
 function yrData(y) {
   const t = T(), days = E.yearDays(y, t), last = days.length - 1, today = days[last] >= t, D = patriData(), cache = S.invest.cache || {};
   const uc = (a, d) => a.type !== 'av' ? 0 : avUcOf(a.id).reduce((s, z) => { const q = cache[z.h.sym], fk = q ? fx(q.cur) || 1 : 1, pr = z.h.unlisted ? z.h.unlisted.price : q ? q.price : 0; return s + Math.round(E.position(z.h, d).qty * pr * fk * 100); }, 0);
   let IV = { items: [], flows: [], inv: days.map(() => 0) };
   try { IV = E.yearInv(S, days, clLoad(), c => fx(c), envOf, h => (cache[h.sym] || {}).price || 0); } catch (e) {}
-  if (today) D.pea.envs.forEach(e => { let x = IV.items.find(z => z.env === e.env); if (!x) IV.items.push(x = { id: 'e:' + e.env, g: 'inv', l: e.env, env: e.env, v: days.map(() => 0), est: days.map(() => false) }); x.v[last] = e.v; });
+  if (today) D.pea.envs.forEach(e => { let x = IV.items.find(z => z.env === e.env); if (!x) IV.items.push(x = { id: 'e:' + e.env, g: 'inv', l: e.env, env: e.env, v: days.map(() => 0) }); x.v[last] = e.v; });
   IV.items.forEach(x => { x.l = x.env === 'Compte-titres' ? 'Compte-titres' : envName(x.env); x.c = ENVCOL[x.env] || '#9A9CA3'; });
-  const cpt = D.p.noCpt ? [] : E.yearBanks(S, days, t); cpt.forEach((x, k) => { x.c = YR_BLUE[k % YR_BLUE.length]; });
   const liv = E.yearLiv(S, days, t, uc); liv.forEach((x, k) => { const L = D.liv.find(z => 's:' + z.a.id === x.id); x.c = L ? L.col : PGREEN[k % PGREEN.length]; x.l = L ? L.label : x.l; });
-  const CH = (S.collect && S.collect.on !== false && S.collect.hist) || [], col = D.col ? [{ id: 'col', g: 'col', l: 'Collection', c: '#C2428A', v: days.map(d => { if (d >= t) return D.col; let v = 0; for (const h of CH) if (h.i <= d) v = h.v; return v; }), est: days.map(() => false) }] : [];
+  const CH = (S.collect && S.collect.on !== false && S.collect.hist) || [], col = D.col ? [{ id: 'col', g: 'col', l: 'Collection', c: '#C2428A', v: days.map(d => { if (d >= t) return D.col; let v = 0; for (const h of CH) if (h.i <= d) v = h.v; return v; }) }] : [];
   /* clôtures manquantes (premier lancement, hors ligne) : la Bourse d'avant aujourd'hui n'est pas connue ; elle attend, plutôt qu'un faux
      chiffre (sa valeur entière comptée comme gain de l'année) */
   const invOk = clSyms().every(s => clOf(s)), wait = !invOk && IV.items.some(x => x.v.some(v => v > 0));
-  const items = cpt.concat(liv, invOk ? IV.items : [], col), B = E.yearBook(items, days), L = (S.log || []).filter(l => !l.err).map(l => l.i);
-  return { y, t, days, last, today, items, B, IV, wait, first: L.length ? Math.min(...L) : null };
+  const items = liv.concat(invOk ? IV.items : [], col), B = E.yearBook(items, days);
+  return { y, t, days, last, today, items, B, IV, wait };
 }
-/* ce qui ne sert qu'aux cartes : intérêts, Bourse hors versements, versé sur les livrets, cycles de l'année */
+/* ce qui ne sert qu'aux cartes : intérêts, Bourse hors versements, versé sur les livrets */
 function yrMore(Y) {
   if (Y.more) return Y.more;
   const inv = Y.items.filter(x => x.g === 'inv'), sum = k => inv.reduce((s, x) => s + x.v[k], 0);
   return Y.more = { I: (S.savings || []).length ? E.yearInterest(S, Y.y, Y.t) : null, G: inv.length ? E.dietz(sum(0), sum(Y.last), Y.IV.flows, Y.days[0], Y.days[Y.last]) : null, wait: Y.wait,
-    saved: (S.savings || []).length ? E.yearSaved(S, Y.y, Y.t) : 0, C: E.yearCycles(S, Y.y, Y.t).filter(c => c.rate != null && c.pay) };
+    saved: (S.savings || []).length ? E.yearSaved(S, Y.y, Y.t) : 0 };
 }
 const yrMonth = (Y, k) => YR_M[E.parts(Y.days[k]).m];
 const yrWhen = (Y, k) => k === 0 ? '1er janvier' : k === Y.last ? (Y.today ? 'Aujourd\'hui, ' + dm(Y.t) : '31 décembre') : 'Fin ' + yrMonth(Y, k);
-const yrWho = x => x.g === 'cpt' ? 'Votre compte ' + esc(x.l) : x.g === 'col' ? 'Votre collection' : x.g === 'inv' ? ({ 'PEA': 'Votre PEA', 'Compte-titres': 'Votre compte-titres', 'Assurance vie': 'Votre assurance vie', 'PER': 'Votre PER' }[x.env] || 'Votre Bourse') : 'Votre ' + esc(x.l);
+const yrWho = x => x.g === 'col' ? 'Votre collection' : x.g === 'inv' ? ({ 'PEA': 'Votre PEA', 'Compte-titres': 'Votre compte-titres', 'Assurance vie': 'Votre assurance vie', 'PER': 'Votre PER' }[x.env] || 'Votre Bourse') : 'Votre ' + esc(x.l);
 
 /* ---------- la mosaïque ---------- */
 /* la place de chaque bloc à l'instantané k ; un compte absent se tient, réduit à rien, au centre de sa place la plus proche */
@@ -4785,7 +4785,7 @@ function yrRects(Y, k) {
   return { at, scale: M.scale };
 }
 const yrPos = r => `left:${(r.x * 100).toFixed(3)}%;top:${(r.y * 100).toFixed(3)}%;width:${(r.w * 100).toFixed(3)}%;height:${(r.h * 100).toFixed(3)}%`;
-function yrCls(Y, x, r, k, s) { const pw = r.w * YR_W * s, ph = r.h * YR_H * s; return 'yr-b' + (r.off ? ' off' : '') + (x.est[k] ? ' est' : '') + (pw < 58 || ph < 30 ? ' bare' : ph < 48 ? ' slim' : ''); }
+function yrCls(Y, x, r, k, s) { const pw = r.w * YR_W * s, ph = r.h * YR_H * s; return 'yr-b' + (r.off ? ' off' : '') + (pw < 58 || ph < 30 ? ' bare' : ph < 48 ? ' slim' : ''); }
 const yrAmt = (x, k) => wrHid() ? '' : yrA(x.v[k]);
 function yrMosaic(Y, k) {
   const R = yrRects(Y, k);
@@ -4827,15 +4827,6 @@ function yrCurve(Y) {
 ${V.map((v, k) => `<circle class="wr-dot" cx="${X(k).toFixed(1)}" cy="${Yv(v).toFixed(1)}" r="${k === Y.last ? 5 : 2.6}" style="--d:${300 + k * 60}ms"/>`).join('')}
 ${Y.days.map((dd, k) => k && dd - Y.days[k - 1] >= 10 ? `<text x="${((X(k) + X(k - 1)) / 2).toFixed(1)}" y="${H + 16}">${yrMonth(Y, k)[0].toUpperCase()}</text>` : '').join('')}</svg>`;
 }
-/* colonnes de part et d'autre de zéro (part de la paie gardée, cycle par cycle) */
-function yrCols(R) {
-  const mp = Math.max(0, ...R.map(r => r.v)), mn = Math.max(0, ...R.map(r => -r.v)), tot = mp + mn, B = 140, top = 22, y0 = top + (tot ? B * mp / tot : B / 2), hh = tot ? y0 + (mn ? B * mn / tot + 22 : 4) : top + B + 22;
-  return `<div class="wr-days yr-cols" style="--z:${y0.toFixed(1)}px;height:${hh.toFixed(0)}px" role="img" aria-label="${R.map(r => r.a + ' ' + r.t).join(', ')}">${R.map((r, j) => {
-    const h = tot ? Math.max(2, Math.abs(r.v) / tot * B) : 2, up = r.v >= 0;
-    return `<div class="wr-day"><i class="${up ? 'up' : 'dn'}${r.on ? ' me' : ''}" style="top:${(up ? y0 - h : y0).toFixed(1)}px;height:${h.toFixed(1)}px;--d:${120 + j * 70}ms"></i><b class="wr-in" style="top:${(up ? y0 - h - 18 : y0 + h + 3).toFixed(1)}px;--d:${280 + j * 70}ms">${r.t}</b></div>`;
-  }).join('')}</div><div class="wr-dl">${R.map(r => `<span>${r.l}</span>`).join('')}</div>`;
-}
-
 /* ---------- les cartes ---------- */
 function yrCards(Y) {
   const C = [], B = Y.B, hid = wrHid(), y = Y.y, M = yrMore(Y), k = ui.wrap && ui.wrap.mk != null ? Math.min(ui.wrap.mk, Y.last) : Y.last;
@@ -4846,21 +4837,21 @@ function yrCards(Y) {
 <div class="yr-big num wr-in" style="--d:60ms" ${hid ? `data-cu="${B.pct || 0}" data-f="pct"` : `data-cu="${B.delta / 100}" data-f="eur0"`}>${hid ? (B.pct != null ? wrPc(B.pct) : '—') : yrE(B.delta)}</div>
 ${!hid && B.pct != null ? `<div class="wr-eur wr-in" style="--d:120ms">${wrPc(B.pct)}</div>` : ''}${yrCurve(Y)}
 <div class="wr-h wr-in" style="--d:500ms">${h1}</div>
-<div class="wr-note wr-in" style="--d:600ms">${wrDot(scope[0].toUpperCase() + scope.slice(1) + ', du 1er janvier ' + (Y.today ? 'au ' + dm(Y.t) : 'au 31 décembre'))}${B.est && Y.first != null ? ` Comptes courants : premier relevé le ${dm(Y.first)}, reporté avant.` : ''}${Y.wait ? ' Bourse : cours en chargement.' : ''}</div>` });
+<div class="wr-note wr-in" style="--d:600ms">${wrDot(scope[0].toUpperCase() + scope.slice(1) + ', du 1er janvier ' + (Y.today ? 'au ' + dm(Y.t) : 'au 31 décembre'))} Hors comptes courants.${Y.wait ? ' Bourse : cours en chargement.' : ''}</div>` });
   /* 2. l'année rejouée */
   C.push({ th: 'dark', id: 'mo', html: `<div class="wr-k">Rejouer l'année</div>
 <div class="yr-hd"><span id="yr-when">${yrWhen(Y, k)}</span><strong id="yr-tot" class="num">${hid ? (B.tot[0] > 0 ? wrPc((B.tot[k] / B.tot[0] - 1) * 100) : '') : yrA(B.tot[k])}</strong></div>
-<div class="yr-mo" role="img" aria-label="La mosaïque de votre patrimoine, un bloc par compte : ${B.order.filter(x => x.v[Y.last] > 0).map(x => esc(x.l) + (hid ? '' : ' ' + yrA(x.v[Y.last]))).join(', ')}">${yrMosaic(Y, k)}</div>
+<div class="yr-mo" role="img" aria-label="La mosaïque de votre patrimoine, un bloc par placement : ${B.order.filter(x => x.v[Y.last] > 0).map(x => esc(x.l) + (hid ? '' : ' ' + yrA(x.v[Y.last]))).join(', ')}">${yrMosaic(Y, k)}</div>
 <div class="yr-ctl"><button class="yr-play" data-a="yrPlay" aria-label="Rejouer l'année">▶</button><input id="yr-range" class="yr-range" type="range" min="0" max="${Y.last}" step="1" value="${k}" aria-label="Mois affiché"></div>
 <div class="yr-leg">${B.groups.map(g => `<span><i style="background:${yrFam(g)[1]}"></i>${yrFam(g)[0]}</span>`).join('')}</div>
-<div class="wr-note">Un bloc par compte, sa surface suit son montant ; la mosaïque grandit avec votre patrimoine. Glissez pour revoir un mois.${B.est ? ' Hachuré : avant le premier relevé.' : ''}</div>` });
+<div class="wr-note">Un bloc par placement, sa surface suit son montant ; la mosaïque grandit avec votre patrimoine. Glissez pour revoir un mois.</div>` });
   /* 3. ce qui a le plus bougé */
   const G = B.grow.slice(0, 5).sort((a, b) => b.d - a.d), lead = B.grow.find(x => x.d > 0);
   if (G.length) {
     const v0 = x => (Y.items.find(z => z.id === x.id) || { v: [0] }).v[0];
     const bm = B.best && B.best.d > 0 ? B.best : null, wm = B.worst && B.worst.d < 0 ? B.worst : null;
     C.push({ th: 'white', html: `<div class="wr-k wr-in">Ce qui a le plus bougé</div><div class="wr-h wr-in" style="--d:60ms">${lead ? `${yrWho(Y.items.find(z => z.id === lead.id) || lead)} a le plus grandi${hid ? '' : ' : ' + yrE(lead.d)}.` : 'Une année de recul.'}</div>
-<div>${wrBars(G.map(x => [esc(x.l), yrFam(x.g)[0] + (x.from > 0 ? ' · depuis fin ' + yrMonth(Y, x.from) : ''), x.d, hid ? (v0(x) > 0 ? wrPc(x.d / v0(x) * 100) : 'nouveau') : yrE(x.d)]), 'wr-pod')}</div>
+<div>${wrBars(G.map(x => [esc(x.l), yrFam(x.g)[0], x.d, hid ? (v0(x) > 0 ? wrPc(x.d / v0(x) * 100) : 'nouveau') : yrE(x.d)]), 'wr-pod')}</div>
 <div class="wr-facts wr-in" style="--d:600ms">${bm ? `<div>Meilleur mois : ${YR_M[E.parts(bm.i).m]}${hid ? '' : `<span>${yrE(bm.d)} pour tout le patrimoine</span>`}</div>` : ''}${wm ? `<div>Mois le plus dur : ${YR_M[E.parts(wm.i).m]}${hid ? '' : `<span>${yrE(wm.d)}</span>`}</div>` : ''}</div>` });
   }
   /* 4. ce que votre argent a rapporté : intérêts des livrets, Bourse hors versements */
@@ -4876,24 +4867,16 @@ ${hid ? '' : `<div class="yr-big num wr-in ${tt >= 0 ? 'pos' : 'neg'}" style="--
 <div>${wrBars(R, 'wr-pod wr-mk')}</div>${F.length ? `<div class="wr-facts wr-in" style="--d:500ms">${F.map(([a, b]) => `<div>${a}<span>${b}</span></div>`).join('')}</div>` : ''}
 <div class="wr-note">Intérêts : règle des quinzaines, au taux de chaque livret. Bourse : vos ordres et les clôtures, versements déduits.</div>` });
   }
-  /* 5. vos cycles de paie */
-  if (M.C.length >= 2) {
-    const R = M.C, best = R.reduce((a, b) => b.rate > a.rate ? b : a), worst = R.reduce((a, b) => b.rate < a.rate ? b : a), avg = Math.round(R.reduce((s, r) => s + r.rate, 0) / R.length * 100), kept = R.reduce((s, r) => s + r.kept, 0), mo = c => YR_M[E.parts(c.start).m];
-    C.push({ th: 'white', html: `<div class="wr-k wr-in">Vos cycles de paie</div><div class="wr-h wr-in" style="--d:60ms">${best.rate > 0 ? `Votre meilleur cycle : ${mo(best)}, ${Math.round(best.rate * 100)}\u00a0% de la paie gardés.` : `${R.length} cycles serrés.`}</div>
-${yrCols(R.map(c => ({ v: c.rate, t: Math.round(c.rate * 100) + '\u00a0%', l: mo(c)[0].toUpperCase(), a: mo(c), on: c === best })))}
-<div class="wr-facts wr-in" style="--d:600ms"><div>${hid ? `${R.length} cycles` : `${yrE(kept)} gardés sur l'année`}<span>${R.length} cycles, ${avg}\u00a0% de la paie en moyenne</span></div>${worst !== best ? `<div>Le plus dur : ${mo(worst)}<span>${Math.round(worst.rate * 100)}\u00a0% de la paie${worst.rate < 0 ? ' : plus dépensé que reçu' : ''}</span></div>` : ''}</div>
-<div class="wr-note">Part de la paie gardée : ce que le compte a gagné d'une paie à la suivante, mise de côté sur l'épargne comprise.</div>` });
-  }
-  /* 6. partager */
+  /* 5. partager */
   C.push({ th: 'dark', html: `<div class="wr-k wr-in">Mon année ${y}</div><div class="yr-big num wr-in" style="--d:60ms">${B.pct != null ? wrPc(B.pct) : hid ? '—' : yrE(B.delta)}</div><div class="wr-h wr-in" style="--d:120ms">${up ? 'Mon patrimoine a grandi.' : 'Mon patrimoine a reculé.'}</div>
 ${yrMini(Y, 'yr-fin wr-in')}
 <div class="wr-acts wr-in" style="--d:200ms"><button class="wr-btn" data-a="yrShare">Partager mon année</button><button class="wr-sw" data-a="wrapImgAmt" aria-pressed="${ui.wrap && ui.wrap.amt ? 'true' : 'false'}">Montants dans l'image : ${ui.wrap && ui.wrap.amt ? 'visibles' : 'masqués'}</button></div>
 <div class="wr-nav wr-in" style="--d:260ms"><button class="wr-ghost" data-a="yrReplay">Revoir la mosaïque</button></div>
-<div class="wr-note">Calculé sur le téléphone : soldes saisis, livrets, ordres et clôtures. Pas un conseil en investissement.</div>` });
+<div class="wr-note">Calculé sur le téléphone : livrets, ordres et clôtures, hors comptes courants. Pas un conseil en investissement.</div>` });
   return C;
 }
 /* une seule carte quand l'année n'a rien à montrer */
-const yrEmpty = y => [{ th: 'blue', html: `<div class="wr-k">Votre année ${y}</div><div class="wr-h">Rien à rejouer pour l'instant.</div><div class="wr-note">Saisissez vos soldes, vos livrets ou vos lignes de Bourse : l'année se dessinera d'elle-même.</div>` }];
+const yrEmpty = y => [{ th: 'blue', html: `<div class="wr-k">Votre année ${y}</div><div class="wr-h">Rien à rejouer pour l'instant.</div><div class="wr-note">Ajoutez vos livrets ou vos lignes de Bourse : l'année se dessinera d'elle-même.</div>` }];
 const yrRange = Y => Y.today ? '1er janv. – ' + dm(Y.t) + ' ' + Y.y : 'Année ' + Y.y;
 
 /* ouvrir : les clôtures se complètent en arrière-plan, puis la carte est redessinée */
@@ -5495,6 +5478,7 @@ Object.assign(CHG, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.22', '18 déc.', ['Votre année : les comptes courants n\'y sont plus, placements seuls.']],
   ['4.2.21', '18 déc.', ['Patrimoine : « Votre année », le récap de l\'année en cartes.', 'Patrimoine : la mosaïque de vos comptes, rejouée mois par mois.']],
   ['4.2.20', '17 déc.', ['Épargne : épargne programmée et argent qui dort dans une même carte, d\'un glissement.', 'Projets : un objectif peut compter des comptes de Bourse (PEA, compte-titres).', 'Projets : la baisse de la Bourse qu\'un projet atteint supporte.']],
   ['4.2.19', '17 déc.', ['Bourse : « Votre semaine en Bourse », le récap de la semaine en cartes.', 'Bourse : notification le vendredi vers 18 h 05, après la clôture de Paris.', 'Bourse : récap et investissement programmé dans une même carte, d\'un glissement.', 'IA : le pourquoi de la semaine et un chiffre marquant, recalculé par l\'app (option).', 'Correctif : rien ne sort du téléphone en mode test (image du cash flow, bilan PDF).']],
@@ -5732,7 +5716,7 @@ ${featModelsHTML()}
 <section><h2>Courbe de l'accueil</h2>${opt('ghost', 'Le fantôme', 'Une ligne en pointillés : vous, si chaque jour depuis la paie avait coûté exactement le montant prévu. L\'étiquette de la courbe dit votre avance ou votre retard, d\'après vos saisies.', S.settings.ghost)}${opt('cone', 'Le cône d\'incertitude', 'La partie à venir de la courbe s\'entoure d\'une bande : là où votre solde sera 9 fois sur 10, d\'après vos écarts passés. Plus vous êtes régulier, plus elle est fine. Il faut au moins 6 mises à jour.', S.settings.cone)}${opt('wkAmt', 'Budget de chaque semaine', 'En bas de la courbe, le budget de chaque semaine ; celui de la semaine en cours en gras. Activé d\'office.', S.settings.wkAmt !== false)}${opt('wkSep', 'Séparation des semaines', 'Un trait pointillé vertical à chaque lundi : gris au-dessus de la courbe, blanc dans le bleu. On voit d\'un coup d\'œil où commence chaque semaine.', S.settings.wkSep)}</section>
 <section><h2>Épargne</h2>${opt('aside', 'Mettre de côté', 'Sous le montant par jour de l\'accueil : ce qui peut partir sur un livret, une fois, sans que le compte descende trop bas d\'ici la paie suivante, la courbe avant et après, un profil prudent, équilibré ou ambitieux. Activé d\'office.', featOn('aside'))}${opt('prog', 'Épargne programmée', 'Un versement chaque mois vers un livret ou la Bourse, réglé dans Réglages (ou depuis Épargne et Bourse), compté dès aujourd\'hui et validé d\'un toucher le jour venu, rappelé dans la notification. Activé d\'office.', featOn('prog'))}${opt('dort', 'L\'argent qui dort', 'Ce que votre compte n\'utilise jamais, et où le placer : une carte dans l\'onglet Épargne, une ligne sur l\'accueil après la paie, une section du bilan. Activé d\'office.', featOn('dort'))}${opt('surplus', 'Épargner le surplus · BETA', 'Quand un cycle se termine au-dessus de la prévision, l\'app propose de virer la différence vers votre livret le mieux rémunéré qui n\'est pas plein.', S.settings.surplus)}</section>
 <section><h2>Outils</h2>${opt('inspect', 'Mode inspection', 'Pour comprendre un écart : écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement d\'un compte avec les opérations de la banque.', S.settings.inspect)}</section>
-<section><h2>Patrimoine</h2>${opt('annee', 'Votre année', 'En décembre et en janvier : le récap de l\'année en cartes, votre patrimoine rejoué mois par mois en mosaïque, ce qui a le plus bougé, ce que votre argent a rapporté, vos cycles. Une carte en tête de Patrimoine et d\'Épargne. Activé d\'office.', featOn('annee'))}</section>
+<section><h2>Patrimoine</h2>${opt('annee', 'Votre année', 'En décembre et en janvier : le récap de l\'année en cartes, votre patrimoine rejoué mois par mois en mosaïque, ce qui a le plus bougé, ce que votre argent a rapporté, hors comptes courants. Une carte en tête de Patrimoine et d\'Épargne. Activé d\'office.', featOn('annee'))}</section>
 <section><h2>Investissement</h2>${opt('wrap', 'Votre semaine en Bourse', 'Le vendredi après la clôture de Paris : le récap de la semaine en cartes, jour par jour, vos lignes, le marché, 52 semaines de recul. Une carte en tête de Bourse. Activé d\'office.', featOn('wrap'))}${featOn('wrap') ? opt('wrapPop', 'Ouvrir le récap tout seul', 'Une fois par semaine, à la première ouverture de l\'app du vendredi soir au lundi.', S.settings.wrapPop !== false) : ''}${opt('rulesOn', 'Mes règles signées', 'Écrivez vos règles d\'investisseur et signez-les du doigt. Un ordre qui en enfreint une vous montre votre signature.', S.settings.rulesOn)}${S.settings.rulesOn ? '<button class="row" data-a="sub" data-v="rules" style="min-height:52px"><span class="grow">Mes règles<span class="sub">' + ((S.rules || []).length ? (S.rules || []).length + ' règle' + ((S.rules || []).length > 1 ? 's' : '') + (S.ruleSig ? ' · signées' : ' · non signées') : 'Aucune pour l\'instant') + '</span></span><span class="mut">›</span></button>' : ''}</section>
 <section><h2>Collections</h2>${opt('featCol', 'Collections Pokémon · ZebraDex', 'Valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.', colOn())}</section>`;
 }
@@ -6322,7 +6306,7 @@ const HELP_FEATS = [
   { k: 'rebuild', t: 'Reconstituer l\'historique (désactivé)', p: ['Mis de côté pour l\'instant : ne fonctionne pas encore comme voulu. Les soldes déjà reconstitués se retirent depuis Réglages › Intelligence artificielle.', 'Réglages › Intelligence artificielle › En test : ajoutez vos soldes des 3 derniers mois à partir des relevés CSV de vos banques.', 'Claude Haiku lit l\'en-tête et quelques lignes de chaque fichier pour comprendre les colonnes et savoir s\'il liste des opérations ou des soldes du jour, après un avertissement sur les jetons ; sans clé, vous choisissez les colonnes à la main. Les soldes sont calculés sur le téléphone, à rebours depuis votre première mise à jour.', 'Vous cochez chaque compte une fois vérifié ; une sauvegarde complète est enregistrée avant d\'ajouter, et tout se retire en une fois.'] },
   { k: 'week', t: 'La semaine et son montant par jour', p: ['Touchez « Cette semaine » sur l\'accueil : la jauge (dépensé sur le budget, repère « à ce jour »), et la dépense de chaque jour, en pointillés pour les jours à venir.', 'Par jour pour cette semaine : Par défaut (le montant des Réglages), Fixé (votre engagement pour la semaine, à 50 centimes près avec − et +) ou Maximum (solde disponible divisé par les jours restants jusqu\'à la paie, figé au début de la semaine). Les semaines à venir se préparent avec ›.', 'En bougeant le montant, l\'app montre l\'écart qu\'aurait eu la semaine avant que vous validiez : rien ne change tant que vous n\'avez pas touché « Fixer ».', 'Chaque changement du montant habituel est daté : il ne s\'applique qu\'à partir de son jour, pas aux jours d\'avant.'] },
   { k: 'notif', t: 'Notifications et widgets', p: ['Saisir un solde sans ouvrir l\'app : la notification du jour porte un bouton par compte (LCL, BoursoBank…). Touchez-en un, tapez le solde affiché par votre banque (312,40) et validez : la notification confirme « Solde saisi ». C\'est une vraie mise à jour, à l\'heure exacte où vous l\'avez tapée, avec les choix par défaut de la feuille Mettre à jour : les opérations attendues avant ce jour sont passées, celles du jour pas encore. Le reste à vivre se recalcule à l\'ouverture suivante de Solde, qui l\'annonce ; « Annuler » la retire. Au plus 3 boutons tiennent dans une notification : au-delà, ou le jour où « Fixer la semaine » s\'y ajoute, c\'est le bouton Mettre à jour. Les cartes prépayées n\'ont pas de bouton. Pour couper : Réglages › Notifications, touchez les boutons sous l\'aperçu.', 'Un message à l\'heure choisie : reste à vivre, prélèvements du lendemain, point bas, soldes à mettre à jour, ticket de la semaine.', 'Widgets à poser sur l\'écran d\'accueil : reste à vivre, prochaines opérations, un titre, un compte, patrimoine, mise à jour rapide. Mode discret dans les notifications.', 'Widgets « un titre » et « un compte » : en séance, les cours sont relus environ tous les quarts d\'heure, téléphone allumé seulement ; la nuit et le week-end, toutes les 3 heures. Android peut espacer ces lectures pour la batterie.', 'Notification « Budget de la semaine » (Réglages, Notifications) : en fin de semaine, le bouton « Fixer la semaine » ouvre la suivante.'], go: [['Notifications', 'sub:notif']] },
-  { k: 'annee', t: 'Votre année', p: ['En décembre et en janvier, une carte « Votre année » en tête de Patrimoine et d\'Épargne ouvre le récap de l\'année en cartes (en janvier, l\'année qui vient de finir) ; à partir du 20 décembre, une fiche le propose une fois. Touchez à droite pour avancer, à gauche pour revenir.', 'Les cartes : le chiffre de l\'année (votre patrimoine du 1er janvier à aujourd\'hui, fin de mois par fin de mois) ; l\'année rejouée ; ce qui a le plus bougé, compte par compte, avec le meilleur et le pire mois ; ce que votre argent a rapporté (intérêts des livrets, Bourse hors versements) ; vos cycles de paie (la part de la paie gardée, cycle par cycle) ; le partage.', 'L\'année rejouée : un bloc par compte (comptes courants, livrets, enveloppes de Bourse, collection), sa surface suit son montant, et la mosaïque entière grandit ou rétrécit avec votre patrimoine. Elle se rejoue d\'elle-même à l\'ouverture ; ensuite, glissez le curseur pour revoir un mois, ou touchez ▶.', 'Tout est calculé sur le téléphone : vos soldes saisis, vos livrets, vos ordres et les clôtures gardées, au change d\'aujourd\'hui. Avant votre premier relevé, un compte courant garde le premier solde connu (hachuré) : la variation de l\'année ne compte qu\'à partir de lui. Tant que les cours de l\'année ne sont pas chargés, la Bourse attend plutôt que de compter sa valeur entière comme un gain. Montants masqués : pourcentages seuls ; l\'image à partager masque les montants d\'office. Se coupe dans Réglages › Fonctions optionnelles.'] },
+  { k: 'annee', t: 'Votre année', p: ['En décembre et en janvier, une carte « Votre année » en tête de Patrimoine et d\'Épargne ouvre le récap de l\'année en cartes (en janvier, l\'année qui vient de finir) ; à partir du 20 décembre, une fiche le propose une fois. Touchez à droite pour avancer, à gauche pour revenir.', 'Les cartes : le chiffre de l\'année (votre patrimoine du 1er janvier à aujourd\'hui, fin de mois par fin de mois) ; l\'année rejouée ; ce qui a le plus bougé, compte par compte, avec le meilleur et le pire mois ; ce que votre argent a rapporté (intérêts des livrets, Bourse hors versements) ; le partage. Les comptes courants n\'y sont pas : leur solde suit la paie, pas votre patrimoine.', 'L\'année rejouée : un bloc par placement (livrets, enveloppes de Bourse, collection), sa surface suit son montant, et la mosaïque entière grandit ou rétrécit avec votre patrimoine. Elle se rejoue d\'elle-même à l\'ouverture ; ensuite, glissez le curseur pour revoir un mois, ou touchez ▶.', 'Tout est calculé sur le téléphone : vos livrets, vos ordres et les clôtures gardées, au change d\'aujourd\'hui. Tant que les cours de l\'année ne sont pas chargés, la Bourse attend plutôt que de compter sa valeur entière comme un gain. Montants masqués : pourcentages seuls ; l\'image à partager masque les montants d\'office. Se coupe dans Réglages › Fonctions optionnelles.'] },
   { k: 'wrap', t: 'Votre semaine en Bourse', p: ['Le vendredi vers 18 h 05, après la clôture de Paris, une notification donne la semaine de vos lignes cotées, puis la fiche « Votre semaine en Bourse » s\'ouvre une fois dans l\'app. Touchée, elle ouvre le récap en cartes : le chiffre, jour par jour, ce qui a fait la semaine, vous et le marché (CAC 40, S&P 500, effet du change), vos 52 dernières semaines, vos gestes. Touchez à droite pour avancer, à gauche pour revenir.', 'Tout est calculé sur le téléphone, d\'après vos ordres et les clôtures gardées : un achat ou une vente dans la semaine compte à son prix, pas comme un gain. Lignes cotées seulement, hors assurance vie. Les records (« plus forte hausse depuis… ») ne sont dits que pour une semaine qui a vraiment bougé.', 'Avec une clé Claude, en option (Réglages › IA) : le pourquoi de la semaine, d\'après les titres de la presse, et un chiffre marquant. Claude propose le calcul à partir de vos chiffres ; l\'app le refait et n\'affiche que le résultat vérifié.', 'Sur la page Bourse, la carte du récap et celle de l\'investissement programmé se partagent la même place : glissez de l\'une à l\'autre. Le récap passe devant du vendredi soir au lundi. L\'image à partager masque les montants d\'office. La notification se coupe dans Réglages › Notifications, la fiche dans Réglages › Fonctions optionnelles.'] },
   { k: 'bourse', t: 'Bourse', p: ['Les courbes de la Bourse (portefeuille, compte, ligne) passent en % avec l\'interrupteur € / % : la plus-value rapportée au versé à chaque date, ou la variation depuis le début de la période. Un versement ou une vente ne fait plus sauter la courbe.', 'Chaque ordre (achat, vente, frais) se saisit dans sa ligne ; Solde en déduit le prix de revient, la plus-value et les versements par compte.', 'Courbes 1 mois à 5 ans, filtre par compte, « En chiffres » pour la performance réelle, les frais, l\'exposition et la fiscalité.', 'Cours Yahoo Finance différés ; conversion au taux de la BCE.', 'Les cours sont relus à chaque ouverture de la Bourse : le plus récent de la séance est toujours pris. Sans connexion, vous voyez les derniers reçus, et une ligne grise donne leur heure.', 'Les clôtures de chaque titre, jour par jour sur 5 ans, sont gardées sur le téléphone : les courbes (Bourse, Patrimoine, bilan PDF, fiche d\'une ligne) s\'affichent tout de suite, puis Solde ne télécharge que les derniers jours. Elles ne sont ni dans la sauvegarde ni envoyées au PC. Un doute sur un chiffre ? « Forcer la mise à jour des cours », en bas de la Bourse, retélécharge tout ; une série n\'est remplacée qu\'une fois reçue.'], go: [['Aller à la Bourse', 'tab:invest']] },
   { k: 'opt', t: 'Fonctions optionnelles', p: ['En tête, trois modèles d\'un seul geste : Simplifié (l\'essentiel, analyses et conseils coupés), Standard (les réglages d\'origine), Avancé (tout, fantôme, cône, inspection et règles signées compris). Ils ne touchent ni l\'apparence ni les collections ; ensuite chaque fonction se règle à la main.', 'Activées d\'office : « D\'où vient ce chiffre ? », l\'analyse des abonnements, la frise du prévisionnel, le bilan du cycle, la comparaison des cycles, l\'argent qui dort, l\'épargne programmée, Mettre de côté et le budget de chaque semaine sur la courbe. Si l\'une vous encombre, coupez-la.', 'À activer selon vos envies : mode OLED, Chiffre vivant, fantôme, cône d\'incertitude et séparation des semaines sur la courbe de l\'accueil, Livret à tampons, Épargner le surplus, mode inspection, Mes règles signées, Collections.', 'Coupée, une fonction disparaît entièrement de l\'app ; vos données restent.'], go: [['Fonctions optionnelles', 'sub:options']] },

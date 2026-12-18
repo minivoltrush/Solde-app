@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.22', '18 déc.', ['Votre année : les comptes courants n\'y sont plus, placements seuls.']],
   ['4.2.21', '18 déc.', ['Patrimoine : « Votre année », le récap de l\'année en cartes.', 'Patrimoine : la mosaïque de vos comptes, rejouée mois par mois.']],
   ['4.2.20', '17 déc.', ['Épargne : épargne programmée et argent qui dort dans une même carte, d\'un glissement.', 'Projets : un objectif peut compter des comptes de Bourse (PEA, compte-titres).', 'Projets : la baisse de la Bourse qu\'un projet atteint supporte.']],
   ['4.2.19', '17 déc.', ['Bourse : « Votre semaine en Bourse », le récap de la semaine en cartes.', 'Bourse : notification le vendredi vers 18 h 05, après la clôture de Paris.', 'Bourse : récap et investissement programmé dans une même carte, d\'un glissement.', 'IA : le pourquoi de la semaine et un chiffre marquant, recalculé par l\'app (option).', 'Correctif : rien ne sort du téléphone en mode test (image du cash flow, bilan PDF).']],

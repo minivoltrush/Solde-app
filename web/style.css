@@ -795,7 +795,6 @@ html.oled #wrap.wr-blue,html.oled #wrap.wr-dark,html.oled #wrap.wr-cl{filter:inv
 .yr-b span{font-size:12px;font-weight:600;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
 .yr-b.slim span,.yr-b.bare b,.yr-b.bare span{display:none}
 .yr-b.off{opacity:0;border-width:0;padding:0}
-.yr-b.est{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.32) 0 4px,transparent 4px 9px)}
 @media (prefers-reduced-motion:reduce){.yr-b,.yr-box{transition:none}}
 .yr-ctl{display:flex;align-items:center;gap:12px}
 .yr-play{flex:none;width:44px;height:44px;border-radius:22px;border:1.5px solid currentColor;background:none;color:inherit;font-size:14px;cursor:pointer}
@@ -807,7 +806,6 @@ html.oled #wrap.wr-blue,html.oled #wrap.wr-dark,html.oled #wrap.wr-cl{filter:inv
 .yr-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
 .yr-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:600;opacity:.85}
 .yr-leg span{display:inline-flex;align-items:center;gap:6px}.yr-leg i{width:10px;height:10px;border-radius:3px}
-.yr-cols .wr-day i.up.me{background:#2236D9}
 .yr-mini{flex:none;width:52px;height:44px}
 .yr-fin{width:100%;max-width:230px;height:auto}
 .yr-pop{display:flex;gap:16px;align-items:center;margin-top:12px}.yr-pm{flex:none;width:96px;height:80px}
