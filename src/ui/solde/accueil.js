@@ -59,6 +59,7 @@ function home() {
   if (ui.view === 'bilan') { if (!featOn('bilan')) ui.view = null; else return bilanView(); }
   if (ui.view === 'flux') { if (!featOn('flux')) ui.view = null; else return fluxView(); }
   if (ui.view === 'abos') { if (!featOn('abos')) ui.view = null; else return aboView(); }
+  if (ui.view === 'age') { if (!ageOn()) ui.view = null; else return ageView(); }
   if (ui.view === 'dort') { if (!featOn('dort')) ui.view = null; else return dortView(); }
   if (ui.view === 'collect') { if (!colOn()) ui.view = null; else return collectView(); }
   if (ui.view === 'trip') return tripView();

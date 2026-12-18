@@ -242,6 +242,8 @@ require('./flux.js')(E, eq);
 require('./programme.js')(E, eq);
 require('./bourse-semaine.js')(E, eq);
 require('./annee.js')(E, eq);
+require('./age.js')(E, eq);
+require('./xray.js')(E, eq);
 require('./demo.js')(E, eq);
 require('./aside.js')(E, eq);
 require('./rapport.js')(E, eq);

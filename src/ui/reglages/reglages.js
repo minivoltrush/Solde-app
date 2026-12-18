@@ -78,6 +78,7 @@ ${featModelsHTML()}
 <section><h2>Outils</h2>${opt('inspect', 'Mode inspection', 'Pour comprendre un écart : écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement d\'un compte avec les opérations de la banque.', S.settings.inspect)}</section>
 <section><h2>Patrimoine</h2>${opt('annee', 'Votre année', 'En décembre et en janvier : le récap de l\'année en cartes, votre patrimoine rejoué mois par mois en mosaïque, ce qui a le plus bougé, ce que votre argent a rapporté, hors comptes courants. Une carte en tête de Patrimoine et d\'Épargne. Activé d\'office.', featOn('annee'))}</section>
 <section><h2>Investissement</h2>${opt('wrap', 'Votre semaine en Bourse', 'Le vendredi après la clôture de Paris : le récap de la semaine en cartes, jour par jour, vos lignes, le marché, 52 semaines de recul. Une carte en tête de Bourse. Activé d\'office.', featOn('wrap'))}${featOn('wrap') ? opt('wrapPop', 'Ouvrir le récap tout seul', 'Une fois par semaine, à la première ouverture de l\'app du vendredi soir au lundi.', S.settings.wrapPop !== false) : ''}${opt('rulesOn', 'Mes règles signées', 'Écrivez vos règles d\'investisseur et signez-les du doigt. Un ordre qui en enfreint une vous montre votre signature.', S.settings.rulesOn)}${S.settings.rulesOn ? '<button class="row" data-a="sub" data-v="rules" style="min-height:52px"><span class="grow">Mes règles<span class="sub">' + ((S.rules || []).length ? (S.rules || []).length + ' règle' + ((S.rules || []).length > 1 ? 's' : '') + (S.ruleSig ? ' · signées' : ' · non signées') : 'Aucune pour l\'instant') + '</span></span><span class="mut">›</span></button>' : ''}</section>
+<section><h2>En test</h2><div class="mut" style="font-size:13px;margin-bottom:4px">Des fonctions encore en rodage, coupées d'office et hors des modèles : leurs chiffres peuvent changer d'une version à l'autre.</div>${opt('age', 'L\'âge de votre argent <span class="beta">BETA</span>', 'Combien de jours votre argent reste sur vos comptes avant d\'être dépensé, d\'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l\'historique des soldes.', S.settings.age === true)}${opt('xray', 'Ce que vous possédez vraiment <span class="beta">BETA</span>', 'À travers vos ETF : les entreprises, les pays et les secteurs que vous détenez, en euros, d\'après une table des grands indices embarquée dans l\'app (ordres de grandeur). Sur la page Bourse.', S.settings.xray === true)}</section>
 <section><h2>Collections</h2>${opt('featCol', 'Collections Pokémon · ZebraDex', 'Valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.', colOn())}</section>`;
 }
 /* changements de cet écran (data-ch) */
@@ -91,6 +92,9 @@ Object.assign(CHG, {
   wkAmt: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wkSep: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   inspect: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  /* en test (BETA), coupées d'office : allumées seulement par true */
+  age: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  xray: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   /* activées d'office (featOn) : coupées par false */
   cascade: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   frise: (el, k) => { S.settings[k] = el.checked; save(); return render(); },

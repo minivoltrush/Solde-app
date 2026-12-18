@@ -385,6 +385,7 @@ function home() {
   if (ui.view === 'bilan') { if (!featOn('bilan')) ui.view = null; else return bilanView(); }
   if (ui.view === 'flux') { if (!featOn('flux')) ui.view = null; else return fluxView(); }
   if (ui.view === 'abos') { if (!featOn('abos')) ui.view = null; else return aboView(); }
+  if (ui.view === 'age') { if (!ageOn()) ui.view = null; else return ageView(); }
   if (ui.view === 'dort') { if (!featOn('dort')) ui.view = null; else return dortView(); }
   if (ui.view === 'collect') { if (!colOn()) ui.view = null; else return collectView(); }
   if (ui.view === 'trip') return tripView();
@@ -1729,7 +1730,7 @@ ${week ? `<section><h2>Semaine type</h2>${week}</section>` : ''}
 ${banks ? `<section><h2>Par banque</h2>${banks}</section>` : ''}
 <section><h2>Ponctualité des prélèvements</h2>${punct}</section>` : `${segs}
 <section><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Réel et attendu</h2>${unitPill('histPct', pct, 'Courbe en pourcentage de l\'attendu')}<span class="mut" style="font-size:12px">${(() => { const a = Vr.filter(c => !c.l.rec).length, b = Vr.length - a; return a + ' mise' + (a > 1 ? 's' : '') + ' à jour' + (b ? ' · ' + b + ' reconstitué' + (b > 1 ? 's' : '') : ''); })()}</span></div>${chart}<div class="sub" style="margin-top:4px">${pct ? 'Courbe : l\'écart de chaque mise à jour rapporté au solde attendu. Ligne 0 % : le prévu. Une paie ou un loyer ne l\'écrase plus. Touchez un point pour ouvrir la mise à jour.' : 'Courbe : votre solde réel. Trait gris : le solde attendu d\'après la saisie précédente, les opérations passées et le quotidien. Touchez un point pour ouvrir la mise à jour.'}</div></section>
-${featOn('compare') ? '<button class="row" data-a="view" data-v="cmp" style="min-height:56px;gap:12px"><span class="hd-ico" aria-hidden="true">≋</span><span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, jour après jour</span></span><span class="mut">›</span></button>' : ''}
+${featOn('compare') ? '<button class="row" data-a="view" data-v="cmp" style="min-height:56px;gap:12px"><span class="hd-ico" aria-hidden="true">≋</span><span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, jour après jour</span></span><span class="mut">›</span></button>' : ''}${ageRow()}
 <section><h2>Bilan</h2>${bilan}</section>
 ${banks ? `<section><h2>Par banque</h2>${banks}</section>` : ''}
 <section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Journal</h2><button class="link" data-a="histCsv" style="font-size:13px">Exporter (CSV)</button></div>
@@ -1852,6 +1853,53 @@ ${rows ? `<section><h2>Au même jour, le ${dT + 1}${dT ? 'e' : 'er'}</h2>${rows}
 Object.assign(A, {
   cmpTog: v => { const C = ui.cmp = ui.cmp || { on: { 1: true }, mode: 'evo' }; C.on[v] = !C.on[v]; },
   cmpMode: v => { const C = ui.cmp = ui.cmp || { on: { 1: true }, mode: 'evo' }; C.mode = v; }
+});
+/* Historique · « L'âge de votre argent » (BETA, option settings.age, coupée d'office) : combien de jours un euro reste sur les comptes
+   avant d'être dépensé. Vue ui.view = 'age' ; une ligne dans l'historique des soldes, sous « Comparer les cycles ».
+   Dépend de : E.moneyAge (calc/age.js), hChain (calc/history.js), blW (solde/bilan.js).
+   Règle : tout vient du calcul ; la barre montre les derniers jours, les paies et le jour d'arrivée de l'argent dépensé aujourd'hui. */
+const ageOn = () => S.settings.age === true;
+function ageData() { try { return E.moneyAge(S, hChain(), T()); } catch (e) { return null; } }
+/* durée d'un cycle : entre les deux dernières paies vues, sinon un mois */
+const ageCyc = M => M && M.pays.length > 1 ? M.pays[M.pays.length - 1] - M.pays[M.pays.length - 2] : 30;
+const ageWord = M => (M.min ? 'au moins ' : '') + days(M.age);
+/* la barre : du début de la fenêtre à aujourd'hui ; en bleu, le temps passé par l'argent dépensé aujourd'hui ; un trait par paie */
+function ageBar(M, t) {
+  const span = Math.min(150, Math.max(45, Math.ceil((M.age + 12) / 15) * 15)), a = t - span, X = i => ((i - a) / span * 100).toFixed(2) + '%';
+  const pays = M.pays.filter(p => p > a && p <= t);
+  return `<div class="ag-bar" role="img" aria-label="${days(M.age)} entre l'arrivée d'un euro et sa dépense"><div class="ag-track"><span class="ag-fill${M.min ? ' min' : ''}" style="left:${X(Math.max(a, M.from))};right:0">${M.age >= span * .3 ? `<b>${days(M.age)}</b>` : ''}</span>
+${pays.map(p => `<span class="ag-pay" style="left:${X(p)}"></span>`).join('')}<span class="ag-dot" style="left:${X(Math.max(a, M.from))}"></span></div>
+<div class="ag-lbl">${pays.map(p => `<span style="left:${X(p)}">paie<br>${dm(p)}</span>`).join('')}<span class="ag-now">aujourd'hui</span></div></div>`;
+}
+/* la courbe de l'âge, un point par jour de saisie */
+function ageCurve(M) {
+  const P = M.pts; if (P.length < 3) return '';
+  const W = 320, H = 90, i0 = P[0].i, i1 = P[P.length - 1].i, mx = Math.max(...P.map(p => p.v), ageCyc(M)) * 1.1 || 1;
+  const x = i => (i1 > i0 ? (i - i0) / (i1 - i0) * W : 0).toFixed(1), y = v => (H - v / mx * H).toFixed(1), cy = y(ageCyc(M));
+  return `<svg class="ag-svg" viewBox="0 0 ${W} ${H + 16}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${cy}" y2="${cy}" stroke="#D9DBE1" stroke-dasharray="3 3"/>
+<text x="${W}" y="${+cy + 12}" text-anchor="end" font-size="10" fill="#8A8D96">un cycle</text><polyline fill="none" stroke="#2236D9" stroke-width="2" points="${P.map(p => x(p.i) + ',' + y(p.v)).join(' ')}"/>
+<text x="0" y="${H + 13}" font-size="10" fill="#8A8D96">${dm(i0)}</text><text x="${W}" y="${H + 13}" text-anchor="end" font-size="10" fill="#8A8D96">${dm(i1)}</text></svg>`;
+}
+function ageView() {
+  const t = T(), M = ageData(), back = '<button class="link" data-a="goHist" style="align-self:flex-start">‹ Historique des soldes</button><h1>L\'âge de votre argent <span class="beta">BETA</span></h1>';
+  if (!M) return `<main class="page">${back}<div class="mut">Il faut au moins quatre mises à jour, dont une dépense dans les 30 derniers jours, pour savoir depuis combien de temps votre argent attend avant d'être dépensé.</div></main>`;
+  const cyc = ageCyc(M), dv = M.before != null ? M.age - M.before : null;
+  const verdict = M.age >= cyc ? `Votre argent attend plus d'un cycle de paie (${days(cyc)}) : vous dépensez l'argent d'une paie précédente, pas celui de la dernière.`
+    : `Un cycle de paie dure ${days(cyc)} : pour dépenser l'argent d'une paie précédente plutôt que celui de la dernière, il manque ${days(cyc - M.age)}.`;
+  return `<main class="page">${back}
+<section class="ag-hero"><div class="mut">Votre argent a</div><div class="num ag-num">${M.min ? '<span class="ag-min">au moins</span> ' : ''}${M.age}<span> jour${M.age > 1 ? 's' : ''}</span></div>
+<div>En moyenne, un euro dépensé ces 30 derniers jours était sur vos comptes depuis ${days(M.age)}.</div>${dv != null ? `<div class="ag-trend ${dv > 0 ? 'pos' : dv < 0 ? 'neg' : ''}">${dv ? (dv > 0 ? '+' : '−') + days(Math.abs(dv)) : 'Stable'} en un mois</div>` : ''}</section>
+<section><h2>Le temps d'attente</h2>${ageBar(M, t)}<p class="bl-s" style="margin-top:12px">${verdict}</p></section>
+${M.pts.length >= 3 ? `<section><h2>Au fil des saisies</h2>${ageCurve(M)}<div class="mut" style="font-size:12.5px">Plus la courbe monte, plus vous vivez en avance sur vos paies.</div></section>` : ''}
+${blW('Comment c\'est calculé', `<div class="bl-sub">D'après vos mises à jour : chaque rentrée (paie, somme reçue, virement d'un livret, hausse inexpliquée) est un lot daté ; chaque dépense prend les euros les plus anciens d'abord. L'âge est la moyenne, sur les 30 derniers jours, du temps qu'ont passé sur vos comptes les euros dépensés. Un virement vers un livret ou la Bourse n'est pas une dépense.${M.min ? ' Votre première saisie, le ' + dm(M.since) + ', ne dit pas depuis quand cet argent était là : l\'âge est un minimum.' : ''}</div>`)}</main>`;
+}
+/* la ligne de l'historique des soldes */
+function ageRow() {
+  if (!ageOn()) return ''; const M = ageData();
+  return `<button class="row" data-a="ageOpen" style="min-height:56px;gap:12px"><span class="hd-ico" aria-hidden="true">◷</span><span class="grow">L'âge de votre argent <span class="beta">BETA</span><span class="sub">${M ? esc(ageWord(M)) + ' entre l\'arrivée d\'un euro et sa dépense' : 'Encore quelques mises à jour'}</span></span><span class="mut">›</span></button>`;
+}
+Object.assign(A, {
+  ageOpen: () => { ui.view = 'age'; ui.tab = 'home'; ui.sheet = null; window.scrollTo(0, 0); }
 });
 /* ⚠ FONCTION DÉSACTIVÉE (RB_ON = false depuis la 3.26.5), GARDÉE VOLONTAIREMENT pour une réactivation possible (décision de l'auteur, 8 déc. 2026).
    Ne pas la supprimer au ménage ; pour la réactiver : RB_ON = true, puis essai avec de vrais relevés.
@@ -3289,6 +3337,7 @@ function sparkline(series, up) {
 }
 function invest() {
   if (ui.view === 'stats') return statsView();
+  if (ui.view === 'xray') { if (!xrOn()) ui.view = null; else return xrView(); }
   const H = S.invest.holdings, C = S.invest.cache;
   const CI = colOn() && S.collect && S.collect.on !== false && S.collect.cat === 'invest' && S.collect.v ? S.collect : null;
   /* la collection classée en Bourse : valeur retenue (colVal, comme le patrimoine) ; sa plus-value seulement si son prix d'achat est connu */
@@ -3321,7 +3370,7 @@ ${featOn('prog') ? bourseTop() : wrapCard() + (() => { const v = E.ops(S, S.anch
 ${aiBourseCard()}
 ${(() => { const PAL = ['#2236D9', '#0F7A36', '#E0A100', '#C8261B', '#7B3FB8', '#0E8A9A', '#575A63']; const vs = rows.filter(r => r.ve != null && r.ve > 0).sort((a, b) => b.ve - a.ve); if (vs.length < 2 || !value) return ''; return `<section><h2>Répartition</h2><div style="display:flex;height:14px;border-radius:7px;overflow:hidden">${vs.map((r, n) => `<span style="width:${(r.ve / value * 100).toFixed(2)}%;background:${PAL[n % 7]}"></span>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px">${vs.map((r, n) => `<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${PAL[n % 7]};margin-right:5px"></span>${esc(shortName(r.h))} ${num(r.ve / value * 100, 0)} %</span>`).join('')}</div></section>`; })()}
 ${(() => { const all = []; H.forEach((h, k) => { if (!h.avId) (h.orders || []).forEach(o => all.push({ o, h, k })); }); all.sort((a, b) => b.o.i - a.o.i); const shown = ui.allOrders ? all : all.slice(0, 4); return H.length ? `<section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Ordres</h2><button class="btn pri" data-a="newOrder" data-v="">Passer un ordre</button></div>${all.length ? orderRows(shown) + (all.length > 4 ? `<button class="link" data-a="allOrders" style="align-self:flex-start;margin-top:6px">${ui.allOrders ? 'Réduire' : 'Voir les ' + all.length + ' ordres'}</button>` : '') : '<div class="mut">Ajoutez vos achats et ventes datés : la courbe et les plus-values deviennent exactes. Prix inconnu ? Laissez-le vide, l\'app prend le cours de clôture du jour.</div>'}</section>` : ''; })()}
-${investStats()}
+${xrRow()}${investStats()}
 <div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information. Le portefeuille n'entre pas dans le reste à vivre.</div>
 ${H.some(h => !isUnlisted(h) && !h.avId) ? `<button class="link mut" data-a="clForce" style="align-self:flex-start;font-size:12px;min-height:44px;font-weight:500"${ui.invBusy ? ' disabled' : ''}>Forcer la mise à jour des cours</button>` : ''}</main>`;
 }
@@ -3724,7 +3773,7 @@ ${risk}
 ${sorted.map(x => { const g = x.latent + x.real, share = gl ? g / Math.abs(gl) * 100 : 0, w = tot ? x.ve / tot * 100 : 0; return `<button class="row" data-a="openDetail" data-v="${x.k}" style="min-height:58px;flex-wrap:wrap"><span class="grow">${esc(shortName(x.h))}<span class="sub">${x.live ? 'poids ' + num(w, 0) + ' %' : 'soldé'}${x.r != null ? ' · TRI ' + pc(x.r * 100) : ''}${x.first ? ' · depuis ' + MOIS_C[E.parts(x.first).m] + ' ' + String(E.parts(x.first).y).slice(2) : ''}</span></span><span style="text-align:right"><strong class="${tone(g)}">${sgn(g)}</strong><span class="sub">${num(share, 0)} % du résultat</span></span><span style="flex-basis:100%;height:4px;border-radius:2px;background:#E3E4E8;overflow:hidden;margin-top:4px"><span style="display:block;height:4px;width:${Math.min(100, Math.abs(share)).toFixed(0)}%;background:${g >= 0 ? '#0F7A36' : '#C8261B'}"></span></span></button>`; }).join('')}</section>
 <section><h2>Exposition</h2><div class="mut" style="font-size:12.5px;margin-top:-6px">Estimée d'après l'indice de chaque ETF.</div>${bar(zones, ZCOL)}
 <div style="margin-top:12px">${bar(cur, { 'Euro': '#0F7A36', 'Dollar (sous-jacent)': '#2236D9' })}</div>
-${top ? `<div class="mut" style="font-size:12.5px;margin-top:8px">Plus grosse ligne : ${esc(shortName(top.h))}, ${num(top.ve / tot * 100, 0)} % du portefeuille${top.ve / tot > .5 ? ' : une ligne pèse plus de la moitié.' : '.'}</div>` : ''}</section>
+${top ? `<div class="mut" style="font-size:12.5px;margin-top:8px">Plus grosse ligne : ${esc(shortName(top.h))}, ${num(top.ve / tot * 100, 0)} % du portefeuille${top.ve / tot > .5 ? ' : une ligne pèse plus de la moitié.' : '.'}</div>` : ''}${xrOn() ? '<button class="link" data-a="xrOpen" style="align-self:flex-start;font-size:13px;min-height:44px">Ce que vous possédez vraiment ›</button>' : ''}</section>
 <section><h2>Habitudes</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
 ${card('Série en cours', streak + ' mois', 'avec au moins un achat')}${card('Rythme', fmt(c(perMonth)), 'investis par mois, sur 12 mois')}
 ${card('Ordre médian', fmt(c(med)), buys.length + ' achats au total')}${card('Frais selon la taille', small.length && big.length ? num(rate(small), 2) + ' % · ' + num(rate(big), 2) + ' %' : rate(buys) != null ? num(rate(buys), 2) + ' %' : '–', small.length && big.length ? 'ordres sous 200 € · au-dessus' : 'de frais par ordre')}
@@ -3761,6 +3810,71 @@ function acctField(f) {
 Object.assign(A, {
   closeStats: () => { ui.view = null; window.scrollTo(0, 0); },
   openStats: () => { ui.view = 'stats'; ui.tab = 'invest'; ui.sheet = null; window.scrollTo(0, 0); }
+});
+/* Bourse · « Ce que vous possédez vraiment » (BETA, option settings.xray, coupée d'office) : à travers vos fonds indiciels, les
+   entreprises, les pays et les secteurs que vous détenez, en euros. Vue ui.view = 'xray' (onglet Bourse) ; une ligne sur la page Bourse,
+   un lien sous l'exposition d'En chiffres.
+   Dépend de : E.xray, E.XR_DATE (calc/xray.js), E.squarify (calc/annee.js), lineEur, shortName (bourse/lignes.js), blE, blW (solde/bilan.js).
+   Règle : la table est embarquée, des ordres de grandeur des indices ; l'écran le dit, sans réseau. Lignes cotées et non cotées
+   détenues aujourd'hui, au cours connu. */
+const xrOn = () => S.settings.xray === true;
+function xrData() {
+  const L = S.invest.holdings.filter(h => !h.avId && E.position(h, T()).qty > 0).map(h => { const q = S.invest.cache[h.sym], e = lineEur(h, q); return e && e.ve > 0 ? { sym: h.sym, name: h.name || h.sym, short: shortName(h), v: Math.round(e.ve * 100) } : null; }).filter(Boolean);
+  const X = E.xray(L); X.lines = L; return X;
+}
+const xrDe = n => (/^[aeiouyéèh]/i.test(n) && !/^HSBC/.test(n) ? 'd\'' : 'de ') + n;
+const xrPct = (v, t) => t ? num(v / t * 100, v / t < .1 ? 1 : 0) + ' %' : '–';
+/* la phrase d'ouverture : la plus grosse ligne indicielle et ses trois premières entreprises */
+function xrLead(X) {
+  const R = X.rest.slice().sort((a, b) => (X.lines.find(l => l.sym === b.sym) || {}).v - (X.lines.find(l => l.sym === a.sym) || {}).v)[0];
+  if (!R) return X.cos.length ? 'Vos lignes sont des actions détenues en direct : aucun fonds à regarder au travers.' : '';
+  const ln = X.lines.find(l => l.sym === R.sym), top = X.cos.map(c => ({ c, w: c.via.find(w => w.sym === R.sym) })).filter(x => x.w).sort((a, b) => b.w.v - a.w.v).slice(0, 3);
+  const items = top.map(x => `<b>${blE(x.w.v)}</b> ${esc(xrDe(x.c.l))}`);
+  const nm = ln.short.toLowerCase().includes(R.idx.toLowerCase()) ? esc(ln.short) : `${esc(ln.short)} (${esc(R.idx)})`;
+  return `Via votre ${nm}, vous possédez ${items.slice(0, -1).join(', ')}${items.length > 1 ? ' et ' : ''}${items[items.length - 1]}.`;
+}
+/* la mosaïque : les principales entreprises seules, surface ∝ euros ; au-dessus, leur part du portefeuille face au reste des indices
+   et aux lignes non reconnues */
+function xrMosaic(X) {
+  const AR = 1.4, C = X.cos.slice(0, 12), cv = C.reduce((s, c) => s + c.v, 0), rest = X.tot - cv - X.unknown.reduce((s, u) => s + u.v, 0), unk = X.tot - cv - rest;
+  const n = X.rest.reduce((s, r) => Math.max(s, r.n), 0), P = v => (v / X.tot * 100).toFixed(2) + '%';
+  const split = `<div class="xr-split" role="img" aria-label="Ces ${C.length} entreprises : ${xrPct(cv, X.tot)} du portefeuille"><i class="co" style="width:${P(cv)}"></i><i class="rest" style="width:${P(rest)}"></i>${unk > 0 ? `<i class="unk" style="width:${P(unk)}"></i>` : ''}</div>
+<div class="xr-leg"><span><i class="co"></i>ces ${C.length} entreprises · ${xrPct(cv, X.tot)}</span>${rest > 0 ? `<span><i class="rest"></i>le reste${n ? ', ' + num(n, 0) + ' entreprises et plus' : ''} · ${xrPct(rest, X.tot)}</span>` : ''}${unk > 0 ? `<span><i class="unk"></i>non reconnu · ${xrPct(unk, X.tot)}</span>` : ''}</div>`;
+  if (!C.length) return split;
+  const by = {}; C.forEach(c => { by[c.id] = c; });
+  return `<div class="xr-mos" style="aspect-ratio:${AR}">${E.squarify(C.map(c => ({ id: c.id, v: c.v })), 0, 0, AR, 1).map((r, k) => { const o = by[r.id], w = r.w / AR * 100, h = r.h * 100, big = w > 20 && h > 15, mid = w > 12 && h > 9;
+    return `<div class="xr-b${k < 3 ? '' : k < 7 ? ' b2' : ' b3'}" style="left:${(r.x / AR * 100).toFixed(2)}%;top:${(r.y * 100).toFixed(2)}%;width:${w.toFixed(2)}%;height:${h.toFixed(2)}%" title="${esc(o.l)} : ${blE(o.v)}">${mid ? `<span class="xr-n">${esc(o.l)}</span>` : ''}${big ? `<span class="xr-v">${blE(o.v)}</span>` : ''}</div>`; }).join('')}</div>${split}`;
+}
+/* une liste en barres (pays, secteurs) : 7 rangs, le reste dans « Autres », « Non classé » à la fin */
+function xrBars(L, tot) {
+  const nc = L.find(x => x.l === 'Non classé'), body = L.filter(x => x !== nc), top = body.slice(0, 7), more = body.slice(7).reduce((s, x) => s + x.v, 0);
+  const R = top.map(x => x.l === 'Autres' && more ? { l: 'Autres', v: x.v + more } : x); if (more && !top.some(x => x.l === 'Autres')) R.push({ l: 'Autres', v: more }); if (nc) R.push(nc);
+  const mx = Math.max(...R.map(x => x.v), 1);
+  return R.map(x => `<div class="xr-r"><span class="xr-l">${esc(x.l)}</span><span class="xr-t"><i style="width:${(x.v / mx * 100).toFixed(1)}%"${x.l === 'Non classé' || x.l === 'Autres' ? ' class="gr"' : ''}></i></span><span class="xr-p">${xrPct(x.v, tot)}</span><span class="xr-e">${blE(x.v)}</span></div>`).join('');
+}
+function xrView() {
+  const X = xrData(), back = '<button class="link" data-a="xrBack" style="align-self:flex-start">‹ Bourse</button><h1>Ce que vous possédez vraiment <span class="beta">BETA</span></h1>';
+  if (!X.tot) return `<main class="page">${back}<div class="mut">Ajoutez une ligne de Bourse, un ETF qui suit le MSCI World par exemple : vous verrez ici les entreprises, les pays et les secteurs qu'il contient, en euros.</div></main>`;
+  const ov = X.overlap.slice(0, 6), wh = w => w.direct ? 'en direct' : w.idx;
+  return `<main class="page">${back}
+<p class="xr-lead">${xrLead(X)}</p>
+<section>${xrMosaic(X)}<div class="mut" style="font-size:12.5px;margin-top:6px">Chaque bloc pèse ce que vous détenez de l'entreprise, toutes lignes confondues.</div></section>
+${ov.length ? `<section><h2>Plusieurs fois dans votre portefeuille</h2>${ov.map(c => `<div class="row" style="min-height:52px"><span class="grow">${esc(c.l)}<span class="sub">${c.via.map(w => esc(wh(w))).join(' · ')}</span></span><strong>${blE(c.v)}</strong></div>`).join('')}<div class="mut" style="font-size:12.5px;margin-top:4px">Vos fonds se recouvrent : une même entreprise y revient, son poids s'additionne.</div></section>` : ''}
+<section><h2>Pays</h2>${xrBars(X.pays, X.tot)}</section>
+<section><h2>Secteurs</h2>${xrBars(X.sect, X.tot)}</section>
+${X.idx.length ? `<section><h2>Indices suivis</h2>${X.idx.map(i => { const I = E.XR_IDX[i.k], t10 = Object.values(I.top).reduce((s, p) => s + p, 0); return `<div class="row" style="min-height:52px"><span class="grow">${esc(i.l)}<span class="sub">environ ${num(I.n, 0)} entreprises · les 10 premières : ${num(t10, 0)} %</span></span><strong>${blE(i.v)}</strong></div>`; }).join('')}</section>` : ''}
+${X.unknown.length ? `<section><h2>Non reconnues</h2><div class="mut" style="font-size:13px">${X.unknown.map(u => esc(u.name)).join(', ')} : comptées en « Non classé ». Seuls les ETF des grands indices (MSCI World, S&amp;P 500, Nasdaq-100, émergents, STOXX Europe 600, CAC 40) et une quarantaine de grandes actions sont connus.</div></section>` : ''}
+${blW('D\'où viennent ces chiffres', `<div class="bl-sub">Une table embarquée dans l'app, sans connexion : les ordres de grandeur des indices (${E.XR_DATE}), leurs 10 premières entreprises, leurs pays et leurs secteurs. Ce n'est pas la composition exacte de votre fonds : un ETF éligible au PEA suit son indice par un contrat d'échange, un fonds ESG en écarte une partie, et les poids bougent chaque jour. Pour le détail, la fiche de l'émetteur fait foi. La table se met à jour avec les versions de l'app.</div>`)}</main>`;
+}
+/* la ligne de la page Bourse */
+function xrRow() {
+  if (!xrOn() || !S.invest.holdings.some(h => !h.avId)) return '';
+  const X = xrData(), top = X.cos.slice(0, 3).map(c => c.l);
+  return `<button class="row" data-a="xrOpen" style="min-height:56px;gap:12px"><span class="hd-ico" aria-hidden="true">◫</span><span class="grow">Ce que vous possédez vraiment <span class="beta">BETA</span><span class="sub">${top.length ? esc(top.join(', ')) + '… à travers vos lignes' : 'Les entreprises de vos fonds, en euros'}</span></span><span class="mut">›</span></button>`;
+}
+Object.assign(A, {
+  xrOpen: () => { ui.view = 'xray'; ui.tab = 'invest'; ui.sheet = null; window.scrollTo(0, 0); },
+  xrBack: () => { ui.view = null; ui.tab = 'invest'; window.scrollTo(0, 0); }
 });
 /* Bourse · frais annuels estimés : gestion des fonds (TER), contrats, tenue de compte.
    Dépend de : lineEur. */
@@ -5478,6 +5592,7 @@ Object.assign(CHG, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.23', '18 déc.', ['BETA : l\'âge de votre argent, dans l\'historique des soldes.', 'BETA : ce que vos ETF contiennent, en euros, sur la page Bourse.']],
   ['4.2.22', '18 déc.', ['Votre année : les comptes courants n\'y sont plus, placements seuls.']],
   ['4.2.21', '18 déc.', ['Patrimoine : « Votre année », le récap de l\'année en cartes.', 'Patrimoine : la mosaïque de vos comptes, rejouée mois par mois.']],
   ['4.2.20', '17 déc.', ['Épargne : épargne programmée et argent qui dort dans une même carte, d\'un glissement.', 'Projets : un objectif peut compter des comptes de Bourse (PEA, compte-titres).', 'Projets : la baisse de la Bourse qu\'un projet atteint supporte.']],
@@ -5718,6 +5833,7 @@ ${featModelsHTML()}
 <section><h2>Outils</h2>${opt('inspect', 'Mode inspection', 'Pour comprendre un écart : écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement d\'un compte avec les opérations de la banque.', S.settings.inspect)}</section>
 <section><h2>Patrimoine</h2>${opt('annee', 'Votre année', 'En décembre et en janvier : le récap de l\'année en cartes, votre patrimoine rejoué mois par mois en mosaïque, ce qui a le plus bougé, ce que votre argent a rapporté, hors comptes courants. Une carte en tête de Patrimoine et d\'Épargne. Activé d\'office.', featOn('annee'))}</section>
 <section><h2>Investissement</h2>${opt('wrap', 'Votre semaine en Bourse', 'Le vendredi après la clôture de Paris : le récap de la semaine en cartes, jour par jour, vos lignes, le marché, 52 semaines de recul. Une carte en tête de Bourse. Activé d\'office.', featOn('wrap'))}${featOn('wrap') ? opt('wrapPop', 'Ouvrir le récap tout seul', 'Une fois par semaine, à la première ouverture de l\'app du vendredi soir au lundi.', S.settings.wrapPop !== false) : ''}${opt('rulesOn', 'Mes règles signées', 'Écrivez vos règles d\'investisseur et signez-les du doigt. Un ordre qui en enfreint une vous montre votre signature.', S.settings.rulesOn)}${S.settings.rulesOn ? '<button class="row" data-a="sub" data-v="rules" style="min-height:52px"><span class="grow">Mes règles<span class="sub">' + ((S.rules || []).length ? (S.rules || []).length + ' règle' + ((S.rules || []).length > 1 ? 's' : '') + (S.ruleSig ? ' · signées' : ' · non signées') : 'Aucune pour l\'instant') + '</span></span><span class="mut">›</span></button>' : ''}</section>
+<section><h2>En test</h2><div class="mut" style="font-size:13px;margin-bottom:4px">Des fonctions encore en rodage, coupées d'office et hors des modèles : leurs chiffres peuvent changer d'une version à l'autre.</div>${opt('age', 'L\'âge de votre argent <span class="beta">BETA</span>', 'Combien de jours votre argent reste sur vos comptes avant d\'être dépensé, d\'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l\'historique des soldes.', S.settings.age === true)}${opt('xray', 'Ce que vous possédez vraiment <span class="beta">BETA</span>', 'À travers vos ETF : les entreprises, les pays et les secteurs que vous détenez, en euros, d\'après une table des grands indices embarquée dans l\'app (ordres de grandeur). Sur la page Bourse.', S.settings.xray === true)}</section>
 <section><h2>Collections</h2>${opt('featCol', 'Collections Pokémon · ZebraDex', 'Valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.', colOn())}</section>`;
 }
 /* changements de cet écran (data-ch) */
@@ -5731,6 +5847,9 @@ Object.assign(CHG, {
   wkAmt: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wkSep: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   inspect: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  /* en test (BETA), coupées d'office : allumées seulement par true */
+  age: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  xray: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   /* activées d'office (featOn) : coupées par false */
   cascade: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   frise: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
@@ -6307,6 +6426,8 @@ const HELP_FEATS = [
   { k: 'week', t: 'La semaine et son montant par jour', p: ['Touchez « Cette semaine » sur l\'accueil : la jauge (dépensé sur le budget, repère « à ce jour »), et la dépense de chaque jour, en pointillés pour les jours à venir.', 'Par jour pour cette semaine : Par défaut (le montant des Réglages), Fixé (votre engagement pour la semaine, à 50 centimes près avec − et +) ou Maximum (solde disponible divisé par les jours restants jusqu\'à la paie, figé au début de la semaine). Les semaines à venir se préparent avec ›.', 'En bougeant le montant, l\'app montre l\'écart qu\'aurait eu la semaine avant que vous validiez : rien ne change tant que vous n\'avez pas touché « Fixer ».', 'Chaque changement du montant habituel est daté : il ne s\'applique qu\'à partir de son jour, pas aux jours d\'avant.'] },
   { k: 'notif', t: 'Notifications et widgets', p: ['Saisir un solde sans ouvrir l\'app : la notification du jour porte un bouton par compte (LCL, BoursoBank…). Touchez-en un, tapez le solde affiché par votre banque (312,40) et validez : la notification confirme « Solde saisi ». C\'est une vraie mise à jour, à l\'heure exacte où vous l\'avez tapée, avec les choix par défaut de la feuille Mettre à jour : les opérations attendues avant ce jour sont passées, celles du jour pas encore. Le reste à vivre se recalcule à l\'ouverture suivante de Solde, qui l\'annonce ; « Annuler » la retire. Au plus 3 boutons tiennent dans une notification : au-delà, ou le jour où « Fixer la semaine » s\'y ajoute, c\'est le bouton Mettre à jour. Les cartes prépayées n\'ont pas de bouton. Pour couper : Réglages › Notifications, touchez les boutons sous l\'aperçu.', 'Un message à l\'heure choisie : reste à vivre, prélèvements du lendemain, point bas, soldes à mettre à jour, ticket de la semaine.', 'Widgets à poser sur l\'écran d\'accueil : reste à vivre, prochaines opérations, un titre, un compte, patrimoine, mise à jour rapide. Mode discret dans les notifications.', 'Widgets « un titre » et « un compte » : en séance, les cours sont relus environ tous les quarts d\'heure, téléphone allumé seulement ; la nuit et le week-end, toutes les 3 heures. Android peut espacer ces lectures pour la batterie.', 'Notification « Budget de la semaine » (Réglages, Notifications) : en fin de semaine, le bouton « Fixer la semaine » ouvre la suivante.'], go: [['Notifications', 'sub:notif']] },
   { k: 'annee', t: 'Votre année', p: ['En décembre et en janvier, une carte « Votre année » en tête de Patrimoine et d\'Épargne ouvre le récap de l\'année en cartes (en janvier, l\'année qui vient de finir) ; à partir du 20 décembre, une fiche le propose une fois. Touchez à droite pour avancer, à gauche pour revenir.', 'Les cartes : le chiffre de l\'année (votre patrimoine du 1er janvier à aujourd\'hui, fin de mois par fin de mois) ; l\'année rejouée ; ce qui a le plus bougé, compte par compte, avec le meilleur et le pire mois ; ce que votre argent a rapporté (intérêts des livrets, Bourse hors versements) ; le partage. Les comptes courants n\'y sont pas : leur solde suit la paie, pas votre patrimoine.', 'L\'année rejouée : un bloc par placement (livrets, enveloppes de Bourse, collection), sa surface suit son montant, et la mosaïque entière grandit ou rétrécit avec votre patrimoine. Elle se rejoue d\'elle-même à l\'ouverture ; ensuite, glissez le curseur pour revoir un mois, ou touchez ▶.', 'Tout est calculé sur le téléphone : vos livrets, vos ordres et les clôtures gardées, au change d\'aujourd\'hui. Tant que les cours de l\'année ne sont pas chargés, la Bourse attend plutôt que de compter sa valeur entière comme un gain. Montants masqués : pourcentages seuls ; l\'image à partager masque les montants d\'office. Se coupe dans Réglages › Fonctions optionnelles.'] },
+  { k: 'age', t: 'L\'âge de votre argent · BETA', p: ['En test, coupé d\'office : Réglages › Fonctions optionnelles › En test. Une ligne s\'ajoute alors à l\'historique des soldes, sous « Comparer les cycles ».', 'Le chiffre : en moyenne, combien de jours un euro dépensé ces 30 derniers jours était resté sur vos comptes. Chaque rentrée (paie, somme reçue, virement d\'un livret, hausse inexpliquée) est un lot daté ; chaque dépense prend les euros les plus anciens d\'abord. Un virement vers un livret ou la Bourse n\'est pas une dépense.', 'Au-delà d\'un cycle de paie, vous dépensez l\'argent d\'une paie précédente : vous vivez une paie d\'avance. La barre montre ce temps d\'attente et vos paies ; la courbe, son évolution au fil des saisies.', 'Il faut 4 mises à jour au moins. Votre première saisie ne dit pas depuis quand cet argent était là : tant qu\'il en reste dans le calcul, le chiffre est un minimum (« au moins »).'] },
+  { k: 'xray', t: 'Ce que vous possédez vraiment · BETA', p: ['En test, coupé d\'office : Réglages › Fonctions optionnelles › En test. Une ligne s\'ajoute alors à la page Bourse, et un lien sous l\'exposition d\'En chiffres.', 'À travers vos ETF : les dix premières entreprises de chaque indice, en euros (« via votre MSCI World, vous possédez 214 € d\'Apple »), additionnées d\'une ligne à l\'autre et avec vos actions en direct ; puis vos pays et vos secteurs.', 'Les chiffres viennent d\'une table embarquée, sans connexion : les ordres de grandeur des grands indices (MSCI World, S&P 500, Nasdaq-100, émergents, STOXX Europe 600, CAC 40), pas la composition exacte de votre fonds. Un ETF éligible au PEA suit son indice par un contrat d\'échange, un fonds ESG en écarte une partie, et les poids bougent chaque jour : la fiche de l\'émetteur fait foi. La table se met à jour avec les versions.', 'Une ligne que l\'app ne reconnaît pas compte en « Non classé ».'], go: [['Bourse', 'tab:invest']] },
   { k: 'wrap', t: 'Votre semaine en Bourse', p: ['Le vendredi vers 18 h 05, après la clôture de Paris, une notification donne la semaine de vos lignes cotées, puis la fiche « Votre semaine en Bourse » s\'ouvre une fois dans l\'app. Touchée, elle ouvre le récap en cartes : le chiffre, jour par jour, ce qui a fait la semaine, vous et le marché (CAC 40, S&P 500, effet du change), vos 52 dernières semaines, vos gestes. Touchez à droite pour avancer, à gauche pour revenir.', 'Tout est calculé sur le téléphone, d\'après vos ordres et les clôtures gardées : un achat ou une vente dans la semaine compte à son prix, pas comme un gain. Lignes cotées seulement, hors assurance vie. Les records (« plus forte hausse depuis… ») ne sont dits que pour une semaine qui a vraiment bougé.', 'Avec une clé Claude, en option (Réglages › IA) : le pourquoi de la semaine, d\'après les titres de la presse, et un chiffre marquant. Claude propose le calcul à partir de vos chiffres ; l\'app le refait et n\'affiche que le résultat vérifié.', 'Sur la page Bourse, la carte du récap et celle de l\'investissement programmé se partagent la même place : glissez de l\'une à l\'autre. Le récap passe devant du vendredi soir au lundi. L\'image à partager masque les montants d\'office. La notification se coupe dans Réglages › Notifications, la fiche dans Réglages › Fonctions optionnelles.'] },
   { k: 'bourse', t: 'Bourse', p: ['Les courbes de la Bourse (portefeuille, compte, ligne) passent en % avec l\'interrupteur € / % : la plus-value rapportée au versé à chaque date, ou la variation depuis le début de la période. Un versement ou une vente ne fait plus sauter la courbe.', 'Chaque ordre (achat, vente, frais) se saisit dans sa ligne ; Solde en déduit le prix de revient, la plus-value et les versements par compte.', 'Courbes 1 mois à 5 ans, filtre par compte, « En chiffres » pour la performance réelle, les frais, l\'exposition et la fiscalité.', 'Cours Yahoo Finance différés ; conversion au taux de la BCE.', 'Les cours sont relus à chaque ouverture de la Bourse : le plus récent de la séance est toujours pris. Sans connexion, vous voyez les derniers reçus, et une ligne grise donne leur heure.', 'Les clôtures de chaque titre, jour par jour sur 5 ans, sont gardées sur le téléphone : les courbes (Bourse, Patrimoine, bilan PDF, fiche d\'une ligne) s\'affichent tout de suite, puis Solde ne télécharge que les derniers jours. Elles ne sont ni dans la sauvegarde ni envoyées au PC. Un doute sur un chiffre ? « Forcer la mise à jour des cours », en bas de la Bourse, retélécharge tout ; une série n\'est remplacée qu\'une fois reçue.'], go: [['Aller à la Bourse', 'tab:invest']] },
   { k: 'opt', t: 'Fonctions optionnelles', p: ['En tête, trois modèles d\'un seul geste : Simplifié (l\'essentiel, analyses et conseils coupés), Standard (les réglages d\'origine), Avancé (tout, fantôme, cône, inspection et règles signées compris). Ils ne touchent ni l\'apparence ni les collections ; ensuite chaque fonction se règle à la main.', 'Activées d\'office : « D\'où vient ce chiffre ? », l\'analyse des abonnements, la frise du prévisionnel, le bilan du cycle, la comparaison des cycles, l\'argent qui dort, l\'épargne programmée, Mettre de côté et le budget de chaque semaine sur la courbe. Si l\'une vous encombre, coupez-la.', 'À activer selon vos envies : mode OLED, Chiffre vivant, fantôme, cône d\'incertitude et séparation des semaines sur la courbe de l\'accueil, Livret à tampons, Épargner le surplus, mode inspection, Mes règles signées, Collections.', 'Coupée, une fonction disparaît entièrement de l\'app ; vos données restent.'], go: [['Fonctions optionnelles', 'sub:options']] },

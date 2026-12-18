@@ -1,0 +1,1109 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#575A63" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M12 8l0 4l2 2">
+</path>
+<path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5">
+</path>
+</svg>
+</span>
+<h1>Historique des soldes</h1>
+</div>
+<button class="row" data-a="view" data-v="cycles">
+<span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="wz-entry" data-a="openUpdate" style="margin:0">
+<span class="wz-ico" style="background:#101114;color:#fff">↻</span>
+<span class="grow">Dernière mise à jour il y a 3 jours<span class="sub">Recopiez vos soldes pour garder un historique précis</span>
+</span>
+<span class="mut">›</span>
+</button>
+<div class="segs-wrap more-l">
+<div class="segs segs-x" id="h-segs">
+<button class="seg" data-a="histRange" data-v="3d" aria-pressed="false">3 jours</button>
+<button class="seg" data-a="histRange" data-v="w" aria-pressed="false">Cette semaine</button>
+<button class="seg" data-a="histRange" data-v="14d" aria-pressed="false">2 semaines</button>
+<button class="seg" data-a="histRange" data-v="1m" aria-pressed="false">1 mois</button>
+<button class="seg on" data-a="histRange" data-v="3m" aria-pressed="true">3 mois</button>
+<button class="seg" data-a="histRange" data-v="all" aria-pressed="false">Tout</button>
+</div>
+<span class="segs-more" aria-hidden="true">›</span>
+</div>
+<section>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<h2 style="margin:0">Réel et attendu</h2>
+<label class="u-sw">
+<input type="checkbox" role="switch" data-ch="histPct" aria-label="Courbe en pourcentage de l'attendu">
+<i aria-hidden="true">
+</i>
+<span class="sel">€</span>
+<span>%</span>
+</label>
+<span class="mut" style="font-size:12px">5 mises à jour</span>
+</div>
+<div class="scrub" data-sc="hist" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:6px">
+<svg viewBox="0 0 340 160" preserveAspectRatio="none" style="width:100%;height:160px;display:block;overflow:visible" role="img" aria-label="Solde réel et solde attendu">
+<line x1="0" x2="340" y1="60.2" y2="60.2" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<path d="M0.0 62.2L113.3 104.5L226.7 112.9L340.0 8.0V160H0Z" fill="#0F7A36" fill-opacity=".09">
+</path>
+<path d="M0.0 62.2L113.3 104.5L226.7 112.9L340.0 8.0" fill="none" stroke="#0F7A36" stroke-width="2" vector-effect="non-scaling-stroke">
+</path>
+<path d="M0.0 62.2L113.3 120.3L226.7 154.0L340.0 136.1" fill="none" stroke="#575A63" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke">
+</path>
+</svg>
+<span aria-hidden="true" style="position:absolute;right:0;top:45px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">2 000 €</span>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #0F7A36;display:none;pointer-events:none;transform:translate(-50%,-50%)">
+</i>
+<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
+</div>
+</div>
+<div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px">
+<span>29&nbsp;nov.</span>
+<span>1er&nbsp;déc.</span>
+<span>5&nbsp;déc.</span>
+</div>
+<div class="sub" style="margin-top:4px">Courbe : votre solde réel. Trait gris : le solde attendu d'après la saisie précédente, les opérations passées et le quotidien. Touchez un point pour ouvrir la mise à jour.</div>
+</section>
+<button class="row" data-a="view" data-v="cmp" style="min-height:56px;gap:12px">
+<span class="hd-ico" aria-hidden="true">≋</span>
+<span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, jour après jour</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="row" data-a="ageOpen" style="min-height:56px;gap:12px">
+<span class="hd-ico" aria-hidden="true">◷</span>
+<span class="grow">L'âge de votre argent <span class="beta">BETA</span>
+<span class="sub">au moins 5 jours entre l'arrivée d'un euro et sa dépense</span>
+</span>
+<span class="mut">›</span>
+</button>
+<section>
+<h2>Bilan</h2>
+<div class="hs-grid">
+<div class="hs">
+<div class="mut" style="font-size:12px">Écart moyen</div>
+<div class="num " style="font-size:26px;margin-top:2px">332,15&nbsp;€</div>
+<div class="sub">par jour, plutôt en marge</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">À 10 € près</div>
+<div class="num " style="font-size:26px;margin-top:2px">0 %</div>
+<div class="sub">des jours de saisie</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Précision</div>
+<div class="num " style="font-size:26px;margin-top:2px">–</div>
+<div class="sub">il faut 6 jours de saisie</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Rythme</div>
+<div class="num " style="font-size:26px;margin-top:2px">1,3 / sem.</div>
+<div class="sub">série de 2 semaines</div>
+</div>
+</div>
+<button class="row" data-a="histFilter" data-v="todo" style="min-height:52px">
+<span class="grow">1 écart inhabituel<span class="sub">Bien plus grands que vos écarts habituels. Rien à justifier : jetez un œil, ou touchez « C'était normal ».</span>
+</span>
+<span class="mut">›</span>
+</button>
+</section>
+<section>
+<h2>Par banque</h2>
+<button class="row" data-a="histBank" data-v="LCL" style="min-height:58px;gap:10px" aria-label="LCL : historique détaillé">
+<span class="grow">LCL<span class="sub">+290,00&nbsp;€ sur 3 mois</span>
+</span>
+<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
+<path d="M0.0 15.7L30.0 25.1L60.0 26.2L90.0 27.0L120.0 3.0" fill="none" stroke="#0F7A36" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<circle cx="120" cy="3.0" r="2.6" fill="#0F7A36">
+</circle>
+</svg>
+<strong style="min-width:84px;text-align:right">1 920,00&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row" data-a="histBank" data-v="BoursoBank" style="min-height:58px;gap:10px" aria-label="BoursoBank : historique détaillé">
+<span class="grow">BoursoBank<span class="sub">−10,00&nbsp;€ sur 3 mois</span>
+</span>
+<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
+<path d="M0.0 3.0L30.0 12.6L60.0 12.6L90.0 12.6L120.0 27.0" fill="none" stroke="#C8261B" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<circle cx="120" cy="27.0" r="2.6" fill="#C8261B">
+</circle>
+</svg>
+<strong style="min-width:84px;text-align:right">350,00&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+<section>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0">Journal</h2>
+<button class="link" data-a="histCsv" style="font-size:13px">Exporter (CSV)</button>
+</div>
+<div class="hf-row">
+<button class="hf on" data-a="histFilter" data-v="all">Toutes</button>
+<button class="hf" data-a="histFilter" data-v="todo">Inhabituels · 1</button>
+<button class="hf" data-a="histFilter" data-v="big">Écarts de plus de 20 €</button>
+<button class="hf" data-a="histFilter" data-v="late">Opérations décalées</button>
+<button class="hf" data-a="histFilter" data-v="note">Notes et exceptions</button>
+</div>
+<div class="sub" style="margin:2px 0 4px">À droite, l'écart depuis la saisie précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins ; en gris quand il fait moins de 10 € (dans le prévu). Touchez une saisie pour le détail, puis le crayon pour la modifier.</div>
+<div class="hl" id="hl-4">
+<button class="row" data-a="histSel" data-v="4" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>5</strong>
+<span>déc.</span>
+</span>
+<span class="grow">2 270,00&nbsp;€<span class="sub">19 h 00 · attendu 1 607,76&nbsp;€</span>
+</span>
+<span class="hl-ex">exceptionnel</span>
+<span class="badge up" style="">+662,24&nbsp;€</span>
+</button>
+</div>
+<div class="dj">
+<span id="hl-2">
+</span>
+<span id="hl-3">
+</span>
+<button class="row" data-a="hDayT" data-v="20790" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>3</strong>
+<span>déc.</span>
+</span>
+<span class="grow">1 728,00&nbsp;€<span class="sub">2 saisies · 1 771,00&nbsp;€ → 1 728,00&nbsp;€</span>
+</span>
+<span class="badge up" style="">+212,58&nbsp;€</span>
+</button>
+<div class="dj-frise" role="img" aria-label="2 saisies entre 8 h et 22 h">
+<i class="dj-seg" style="left:0%;width:7.142857142857142%;--c:#0F7A36">
+</i>
+<i class="dj-seg" style="left:7.142857142857142%;width:85.71428571428572%;--c:#9A9CA3">
+</i>
+<i class="dj-dot" style="left:7.142857142857142%">
+</i>
+<i class="dj-dot" style="left:92.85714285714286%">
+</i>
+<span class="dj-h" style="left:0">8 h</span>
+<span class="dj-h" style="right:0">22 h</span>
+</div>
+<div class="dj-sum">
+<span>Quotidien <strong>−178,40&nbsp;€</strong> sur 34,18&nbsp;€ prévus</span>
+<span>Opérations <strong>−221,40&nbsp;€</strong>
+</span>
+</div>
+</div>
+<div class="hl" id="hl-1">
+<button class="row" data-a="histSel" data-v="1" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>1</strong>
+<span>déc.</span>
+</span>
+<span class="grow">1 771,00&nbsp;€<span class="sub">20 h 00 · attendu 1 689,37&nbsp;€</span>
+</span>
+<span class="hl-ask">inhabituel</span>
+<span class="badge up" style="">+81,63&nbsp;€</span>
+</button>
+</div>
+<div class="hl" id="hl-0">
+<button class="row" data-a="histSel" data-v="0" aria-expanded="false" style="min-height:58px;gap:12px">
+<span class="hl-date">
+<strong>29</strong>
+<span>nov.</span>
+</span>
+<span class="grow">1 990,00&nbsp;€<span class="sub">21 h 00 · point de départ</span>
+</span>
+<span class="hl-ex">départ</span>
+</button>
+</div>
+</section>
+<section>
+<button class="row" data-a="histView" data-v="stats" style="min-height:60px;gap:12px">
+<span class="hd-ico" aria-hidden="true">▦</span>
+<span class="grow">Statistiques détaillées<span class="sub">Dépense réelle, semaines, mois, régularité, semaine type, banques, ponctualité</span>
+</span>
+<span class="mut">›</span>
+</button>
+</section>
+<section>
+<h2>Inspection</h2>
+<button class="row" data-a="chkOpen" style="min-height:52px">
+<span class="grow">Vérifier la cohérence<span class="sub">Totaux, soldes actuels, doublons de virements et d'opérations</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="row" data-a="audOpen" style="min-height:52px">
+<span class="grow">Journal des modifications<span class="sub">Les changements de solde, à partir de maintenant</span>
+</span>
+<span class="mut">›</span>
+</button>
+<div class="sub">Dans chaque saisie : l'écart par compte et « Rapprocher avec la banque ».</div>
+</section>
+<section>
+<h2>Méthode</h2>
+<div class="sub" style="font-size:13px;line-height:1.45">Entre deux saisies : écart = variation réelle − opérations passées − quotidien attendu. Négatif, c'est un dépassement ; positif, une marge. Sans saisie pendant plusieurs jours, le quotidien attendu s'additionne jour par jour. Le quotidien (14,00&nbsp;€ / jour) est réparti sur les heures actives ; la nuit ne coûte rien. Une opération pas encore passée compte quand elle passe.</div>
+<div class="row" style="min-height:52px;gap:8px">
+<span class="grow">Heures actives</span>
+<select class="in" style="max-width:86px" data-ch="hAct0">
+<option value="0">0 h</option>
+<option value="1">1 h</option>
+<option value="2">2 h</option>
+<option value="3">3 h</option>
+<option value="4">4 h</option>
+<option value="5">5 h</option>
+<option value="6">6 h</option>
+<option value="7">7 h</option>
+<option value="8" selected="">8 h</option>
+<option value="9">9 h</option>
+<option value="10">10 h</option>
+<option value="11">11 h</option>
+<option value="12">12 h</option>
+<option value="13">13 h</option>
+<option value="14">14 h</option>
+<option value="15">15 h</option>
+<option value="16">16 h</option>
+<option value="17">17 h</option>
+<option value="18">18 h</option>
+<option value="19">19 h</option>
+<option value="20">20 h</option>
+<option value="21">21 h</option>
+<option value="22">22 h</option>
+<option value="23">23 h</option>
+</select>
+<span class="mut">à</span>
+<select class="in" style="max-width:86px" data-ch="hAct1">
+<option value="0">0 h</option>
+<option value="1">1 h</option>
+<option value="2">2 h</option>
+<option value="3">3 h</option>
+<option value="4">4 h</option>
+<option value="5">5 h</option>
+<option value="6">6 h</option>
+<option value="7">7 h</option>
+<option value="8">8 h</option>
+<option value="9">9 h</option>
+<option value="10">10 h</option>
+<option value="11">11 h</option>
+<option value="12">12 h</option>
+<option value="13">13 h</option>
+<option value="14">14 h</option>
+<option value="15">15 h</option>
+<option value="16">16 h</option>
+<option value="17">17 h</option>
+<option value="18">18 h</option>
+<option value="19">19 h</option>
+<option value="20">20 h</option>
+<option value="21">21 h</option>
+<option value="22" selected="">22 h</option>
+<option value="23">23 h</option>
+</select>
+</div>
+</section>
+</main>
+<div class="flash glass" role="status">
+<span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">Projet « Voiture » atteint</span>
+<button class="btn" data-a="noflash" aria-label="Fermer">×</button>
+</div>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>
+
+<!-- ÉTAT -->
+{
+ "app": "solde",
+ "v": 2,
+ "anchor": 20792,
+ "banks": [
+  {
+   "id": "b1",
+   "name": "LCL",
+   "balance": 192000
+  },
+  {
+   "id": "b2",
+   "name": "BoursoBank",
+   "balance": 35000
+  }
+ ],
+ "monthly": [
+  {
+   "id": "m0",
+   "day": 1,
+   "amount": -14600,
+   "label": "Électricité",
+   "on": true
+  },
+  {
+   "id": "m1",
+   "day": 3,
+   "amount": -2140,
+   "label": "Mutuelle",
+   "on": true
+  },
+  {
+   "id": "m2",
+   "day": 4,
+   "amount": -960,
+   "label": "Assurance habitation",
+   "on": true
+  },
+  {
+   "id": "m3",
+   "day": 4,
+   "amount": 48000,
+   "label": "Remboursement Léa",
+   "on": true
+  },
+  {
+   "id": "m4",
+   "day": 5,
+   "amount": 48000,
+   "label": "Remboursement Hugo",
+   "on": true
+  },
+  {
+   "id": "m5",
+   "day": 5,
+   "amount": 19000,
+   "label": "Aide au logement",
+   "on": true
+  },
+  {
+   "id": "m6",
+   "day": 5,
+   "amount": -135000,
+   "label": "Loyer",
+   "on": true
+  },
+  {
+   "id": "m7",
+   "day": 11,
+   "amount": -199,
+   "label": "Stockage en ligne",
+   "on": true
+  },
+  {
+   "id": "m8",
+   "day": 16,
+   "amount": -1099,
+   "label": "Musique en ligne",
+   "on": true
+  },
+  {
+   "id": "m9",
+   "day": 19,
+   "amount": -2499,
+   "label": "Box internet",
+   "on": true
+  },
+  {
+   "id": "m10",
+   "day": 19,
+   "amount": -190,
+   "label": "Assurance moyens de paiement",
+   "on": false
+  },
+  {
+   "id": "m11",
+   "day": 23,
+   "amount": -4830,
+   "label": "Assurance auto",
+   "on": true
+  },
+  {
+   "id": "m12",
+   "day": 30,
+   "amount": -1299,
+   "label": "Forfait mobile",
+   "on": true
+  },
+  {
+   "id": "mq",
+   "day": 15,
+   "amount": -9000,
+   "label": "Assurance auto",
+   "on": true,
+   "every": 3,
+   "mk": 24323,
+   "from": 20454
+  },
+  {
+   "id": "mv",
+   "day": 10,
+   "amount": -5000,
+   "label": "Épargne LEP",
+   "on": true,
+   "dest": "l2",
+   "destFrom": 20454,
+   "from": 20454
+  }
+ ],
+ "extras": [
+  {
+   "id": "x0",
+   "i": 20788,
+   "amount": -11000,
+   "label": "Entretien chaudière"
+  },
+  {
+   "id": "x9",
+   "i": 20799,
+   "amount": -12000,
+   "label": "Cadeau",
+   "dest": ""
+  },
+  {
+   "id": "x10",
+   "i": 20805,
+   "amount": -15000,
+   "label": "Hôtel",
+   "trip": "t1",
+   "dest": ""
+  }
+ ],
+ "over": {
+  "m4@24323": {
+   "i": 20793,
+   "late": 20792
+  }
+ },
+ "history": [
+  {
+   "i": 20782,
+   "v": 33060
+  },
+  {
+   "i": 20783,
+   "v": 178675
+  },
+  {
+   "i": 20786,
+   "v": 199000
+  },
+  {
+   "i": 20788,
+   "v": 177100
+  },
+  {
+   "i": 20790,
+   "v": 172800
+  },
+  {
+   "i": 20792,
+   "v": 227000
+  }
+ ],
+ "pay": {
+  "day": 27,
+  "salary": 152000,
+  "list": [
+   {
+    "i": 20809,
+    "amount": 152000
+   },
+   {
+    "i": 20845,
+    "amount": 152000
+   }
+  ]
+ },
+ "daily": {
+  "on": true,
+  "amount": 1400,
+  "auto": false,
+  "ai": false
+ },
+ "notif": {
+  "on": true,
+  "hour": 20,
+  "minute": 0,
+  "weekly": false,
+  "low": 30000,
+  "staleDays": 7,
+  "wkDay": 6,
+  "kinds": {
+   "rav": true,
+   "pk": true,
+   "soon": true,
+   "low": true,
+   "cycle": true,
+   "stale": true,
+   "recap": true,
+   "wk": true,
+   "recv": true,
+   "prog": true
+  }
+ },
+ "invest": {
+  "remindDay": 10,
+  "fx": {
+   "USD": {
+    "r": 0.92,
+    "t": 1796734800000,
+    "src": "BCE"
+   }
+  },
+  "holdings": [
+   {
+    "sym": "CW8.PA",
+    "name": "Amundi MSCI World UCITS ETF",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "above": 650,
+    "below": 0,
+    "qty": 3,
+    "pru": 0,
+    "ter": 0.38,
+    "orders": [
+     {
+      "id": "o1",
+      "i": 20122,
+      "side": "buy",
+      "qty": 2,
+      "price": 480,
+      "fees": 1.5
+     },
+     {
+      "id": "o2",
+      "i": 20585,
+      "side": "buy",
+      "qty": 2,
+      "price": 540,
+      "fees": 1.9
+     },
+     {
+      "id": "o3",
+      "i": 20727,
+      "side": "sell",
+      "qty": 1,
+      "price": 600,
+      "fees": 1.2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "PAEEM.PA",
+    "name": "Amundi PEA Emergent ESG Transition",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "qty": 40,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o4",
+      "i": 20494,
+      "side": "buy",
+      "qty": 40,
+      "price": 24.1,
+      "fees": 2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "AAPL",
+    "name": "Apple Inc.",
+    "env": "Compte-titres",
+    "bank": "BoursoBank",
+    "qty": 5,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o5",
+      "i": 20563,
+      "side": "buy",
+      "qty": 5,
+      "price": 190,
+      "fees": 1,
+      "fx": 0.93
+     }
+    ],
+    "acc": "amxeqkxc01"
+   }
+  ],
+  "cache": {},
+  "accounts": [
+   {
+    "id": "amxeqkxc00",
+    "env": "PEA",
+    "bank": "BoursoBank"
+   },
+   {
+    "id": "amxeqkxc01",
+    "env": "Compte-titres",
+    "bank": "BoursoBank"
+   }
+  ]
+ },
+ "savings": [
+  {
+   "id": "l1",
+   "type": "livretA",
+   "name": "Livret A",
+   "bank": "LCL",
+   "start": {
+    "i": 20089,
+    "v": 800000
+   },
+   "ops": [
+    {
+     "id": "s1",
+     "i": 20249,
+     "amount": 50000,
+     "label": "Versement"
+    },
+    {
+     "id": "s2",
+     "i": 20514,
+     "amount": -20000,
+     "label": "Retrait"
+    },
+    {
+     "id": "s3",
+     "i": 20697,
+     "bal": 845000,
+     "label": "Relevé"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "type": "lep",
+   "name": "LEP",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20454,
+    "v": 500000
+   },
+   "ops": [
+    {
+     "id": "s4",
+     "i": 20547,
+     "amount": 30000,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "type": "pel",
+   "name": "",
+   "bank": "LCL",
+   "open": 19797,
+   "start": {
+    "i": 19797,
+    "v": 100000
+   },
+   "ops": [
+    {
+     "id": "s5",
+     "i": 20162,
+     "amount": 54000
+    },
+    {
+     "id": "s6",
+     "i": 20527,
+     "amount": 30000
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "type": "livret",
+   "name": "Livret boosté",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20605,
+    "v": 300000
+   },
+   "ops": [],
+   "rates": [
+    {
+     "i": 20605,
+     "r": 3.5
+    },
+    {
+     "i": 20727,
+     "r": 2
+    }
+   ]
+  }
+ ],
+ "saving": 5000,
+ "cycles": {
+  "20809": 177453
+ },
+ "settings": {
+  "hidden": false,
+  "tour": 1,
+  "guide": false,
+  "hAct": [
+   8,
+   22
+  ],
+  "inspect": true,
+  "rulesOn": true,
+  "passbook": true,
+  "surplus": true,
+  "featCol": true,
+  "live": false,
+  "workdays": false,
+  "lastBackup": 1796736600000,
+  "age": true
+ },
+ "dailyHist": [
+  {
+   "i": 20777,
+   "a": 1300
+  },
+  {
+   "i": 20786,
+   "a": 1400
+  }
+ ],
+ "log": [
+  {
+   "i": 20786,
+   "at": 1795982400000,
+   "est": 175875,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 177690,
+     "after": 163000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 985,
+     "after": 36000
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 199000
+  },
+  {
+   "i": 20788,
+   "at": 1796151600000,
+   "est": 196301,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 163000,
+     "after": 141500
+    },
+    {
+     "name": "BoursoBank",
+     "before": 36000,
+     "after": 35600
+    }
+   ],
+   "done": [
+    "Forfait mobile",
+    "Entretien chaudière",
+    "Électricité"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -25600,
+   "pass": [
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    },
+    {
+     "l": "Entretien chaudière",
+     "a": -11000,
+     "k": "exceptionnel"
+    },
+    {
+     "l": "Électricité",
+     "a": -14600,
+     "k": "mensuel"
+    }
+   ],
+   "after": 177100
+  },
+  {
+   "i": 20790,
+   "at": 1796284800000,
+   "est": 175700,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 141500,
+     "after": 139000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35600,
+     "same": 1
+    }
+   ],
+   "done": [
+    "Mutuelle"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -2140,
+   "pass": [
+    {
+     "l": "Mutuelle",
+     "a": -2140,
+     "k": "mensuel"
+    }
+   ],
+   "after": 174600,
+   "note": "Courses de la semaine"
+  },
+  {
+   "i": 20790,
+   "at": 1796328000000,
+   "est": 174600,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 139000,
+     "after": 137200
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35600,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 172800
+  },
+  {
+   "i": 20792,
+   "at": 1796493600000,
+   "est": 218440,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 137200,
+     "after": 192000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35000
+    }
+   ],
+   "done": [
+    "Remboursement Léa",
+    "Assurance habitation",
+    "Aide au logement",
+    "Loyer"
+   ],
+   "late": [
+    "Remboursement Hugo 480.00"
+   ],
+   "early": [],
+   "adj": -116000,
+   "pass": [
+    {
+     "l": "Remboursement Léa",
+     "a": 48000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Assurance habitation",
+     "a": -960,
+     "k": "mensuel"
+    },
+    {
+     "l": "Aide au logement",
+     "a": 19000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Loyer",
+     "a": -135000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 227000,
+   "exc": 4000
+  }
+ ],
+ "weekDly": {
+  "20787": {
+   "m": "auto",
+   "a": 1650,
+   "at": 20787
+  },
+  "20794": {
+   "m": "perso",
+   "a": 1500,
+   "at": 20794
+  }
+ },
+ "trips": [
+  {
+   "id": "t1",
+   "name": "Lisbonne",
+   "start": 20805,
+   "end": 20808,
+   "budget": 40000
+  }
+ ],
+ "recv": [
+  {
+   "id": "r1",
+   "name": "Remboursement mutuelle",
+   "mode": "about",
+   "a": 4500,
+   "due": "month",
+   "dueI": 20787,
+   "bank": "b1",
+   "got": null
+  },
+  {
+   "id": "r2",
+   "name": "Prime",
+   "mode": "range",
+   "a": 0,
+   "lo": 30000,
+   "hi": 50000,
+   "due": "year",
+   "dueI": 20818,
+   "bank": "",
+   "got": null
+  },
+  {
+   "id": "r3",
+   "name": "Caution",
+   "mode": "sure",
+   "a": 60000,
+   "due": "none",
+   "dueI": null,
+   "bank": "b1",
+   "got": {
+    "t": 1796468400000,
+    "a": 60000,
+    "i": 20792
+   }
+  }
+ ],
+ "pend": [
+  {
+   "id": "p1",
+   "name": "Restaurant",
+   "a": 3800,
+   "i": 20793,
+   "bank": "b1",
+   "done": null
+  },
+  {
+   "id": "p2",
+   "name": "Billet de train",
+   "a": 6400,
+   "i": 20788,
+   "bank": "b2",
+   "done": {
+    "i": 20790
+   }
+  }
+ ],
+ "rules": [
+  {
+   "kind": "maxw",
+   "v": 50
+  },
+  {
+   "kind": "free",
+   "text": "Jamais d'achat sous le coup de l'émotion"
+  }
+ ],
+ "moves": [
+  {
+   "id": "v1",
+   "from": "cc:b1",
+   "to": "s:l1",
+   "amount": 20000,
+   "i": 20789,
+   "lab": "Virement vers Livret A",
+   "t": 1796202000000
+  },
+  {
+   "id": "v2",
+   "from": "cc:b2",
+   "to": "s:l2",
+   "amount": 10000,
+   "i": 20807,
+   "lab": "Virement vers LEP",
+   "prog": true
+  }
+ ],
+ "projects": [
+  {
+   "name": "Voiture",
+   "goal": 1200000,
+   "accts": [
+    "l1",
+    "l2"
+   ],
+   "date": 21183,
+   "hit": 20795
+  }
+ ],
+ "collect": {
+  "v": 125000,
+  "t": 1796115600000,
+  "hist": [
+   {
+    "i": 20727,
+    "v": 110000
+   },
+   {
+    "i": 20788,
+    "v": 125000
+   }
+  ],
+  "ctx": "",
+  "on": true,
+  "src": "manuel",
+  "cat": ""
+ },
+ "caps": {
+  "s:l1": 10,
+  "s:l2": 9,
+  "s:l3": 4,
+  "s:l4": 7,
+  "patri": 14
+ }
+}

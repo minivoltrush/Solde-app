@@ -18,9 +18,10 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OU = ['']
 ETAT = json.load(open(os.path.join(ROOT, 'test', 'golden', 'etat.json'), encoding='utf-8'))
+ETAT['settings'].update(age=True, xray=True)  # fonctions en test (BETA), coupées d'office : leurs écrans sont visités aussi
 PIEGE = '<img src=x onerror="window.__x=1"><svg onload="window.__x=1"></svg>"\'><b>'
 TEXTES = {'name', 'label', 'l', 'note', 'lab'}
-VUES = ['abos', 'bilan', 'cmp', 'collect', 'cycles', 'dort', 'flux', 'patri', 'rapport', 'recap', 'trip']
+VUES = ['abos', 'age', 'bilan', 'cmp', 'collect', 'cycles', 'dort', 'flux', 'patri', 'rapport', 'recap', 'trip']
 LIGNES = r'/^(edit|open)|Open$|Edit$|^hist|^day/'
 
 BRIDGE = """(() => {

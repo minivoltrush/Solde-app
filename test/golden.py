@@ -114,6 +114,10 @@ SCENES = [
   ('recap-bourse-semaine-avant', [A('tab', 'invest'), A('wrapOpen'), A('wrapWeek', '-1')]),
 ] + [('recap-bourse-' + str(n), [A('tab', 'invest'), A('wrapOpen')] + [A('wrapGo', '1')] * n) for n in range(7)] + [
 ] + [('annee-' + str(n), [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * n) for n in range(5)] + [
+  ('age', [('etat', lambda s: s['settings'].update(age=True)), A('ageOpen')]),
+  ('age-historique', [('etat', lambda s: s['settings'].update(age=True))] + SET('hist')),
+  ('xray', [('etat', lambda s: s['settings'].update(xray=True)), A('tab', 'invest'), A('xrOpen')]),
+  ('xray-masque', [('etat', lambda s: s['settings'].update(xray=True, hidden=True)), A('tab', 'invest'), A('xrOpen')]),
   ('annee-mosaique-avril', [A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), ('f', '#yr-range', '4')]),
   ('annee-masque', [('etat', lambda s: s['settings'].update(hidden=True)), A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), A('wrapGo', '1')]),
   ('annee-montants-image', [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * 4 + [A('wrapImgAmt')]),
@@ -169,7 +173,7 @@ CHANGES = [
   ('live', [CH('live', chk=True)]), ('passbook', [CH('passbook', chk=False)]), ('rulesOn', [CH('rulesOn', chk=False)]), ('surplus', [CH('surplus', chk=False)]),
   ('inspect', [CH('inspect', chk=False)]), ('aiOn', [CH('aiOn', chk=False)]), ('aiF', [CH('aiF:daily', chk=False)]), ('oled', [CH('oled', chk=True)]),
   ('featCol', [CH('featCol', chk=False)]), ('colOn', [CH('colOn', chk=False)]), ('patriCpt', [CH('patriCpt', chk=False)]), ('patriBorders', [CH('patriBorders', chk=True)]),
-  ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('annee', [A('view', 'patri'), CH('annee', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
+  ('age', SET('hist') + [CH('age', chk=True)]), ('xray', [A('tab', 'invest'), CH('xray', chk=True)]), ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('annee', [A('view', 'patri'), CH('annee', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
   ('capsOn', [CH('capsOn', chk=True)]), ('wHide', [CH('wHide', chk=True)]), ('recapSpend', [CH('recapSpend', chk=True)]), ('lock', [CH('lock', chk=True)]),
   ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
   ('ruleOn', [CH('ruleOn', 'm0', chk=False)]), ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
