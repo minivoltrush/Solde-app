@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.27', '19 déc.', ['Accueil : le montant du budget réellement dépensable, 0 € si rien ne l\'est.']],
   ['4.2.26', '19 déc.', ['Montant par jour : semaines du cycle de paie, puis la première du suivant.', 'Montant par jour : le montant en premier.', 'Semaine : courbe et dépense de chaque jour, pastilles, réglages regroupés.']],
   ['4.2.25', '19 déc.', ['Accueil : le reste à vivre une fois le budget de la semaine dépensé.', 'Montant par jour : suivi des semaines du mois.', 'Correctif : rouge du budget dépassé.']],
   ['4.2.24', '19 déc.', ['Budget de la semaine : sa part du reste à vivre.']],
