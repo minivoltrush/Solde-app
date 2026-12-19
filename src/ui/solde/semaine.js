@@ -1,6 +1,7 @@
 /* Solde · la semaine : ligne de l'accueil, budget de la semaine (poche) et sa courbe, notification, fiche de la semaine (Par défaut / Fixé / Maximum).
    Dépend de : weekStat, pocket, weekBudget, pkStreak (calc/history.js), E.summary.
-   Règle : le budget est crédité chaque matin au début des heures actives ; lecture seule, hors reste à vivre. */
+   Règle : le budget est crédité chaque matin au début des heures actives, pris sur la réserve du reste à vivre (pkRav) : il n'est pas créé,
+   il en est une part ; lecture seule, il ne change pas le reste à vivre. */
 /* mode « calculé par l'app » : ce qu'on peut se permettre par jour jusqu'à la paie, figé au début de la semaine (au premier passage) */
 function weekAutoFreeze() {
   if (!S || !S.daily || !S.daily.on) return; const mon = E.weekMon(T()), W = S.weekDly || (S.weekDly = {}), w = W[mon];
@@ -11,8 +12,8 @@ function weekLine() {
   const hid = S.settings.hidden, word = ecartWord(w.ord), cls = word === 'dans le prévu' ? '' : tone(w.ord), tr = E.tripAt(S, t), tag = tr ? ' · ✈️ ' + esc(tr.name) + ' jour ' + (t - tr.start + 1) + '/' + (tr.end - tr.start + 1) : ws ? ' · ' + (hid ? '••' : money(ws.a)) + '/jour' + (ws.m === 'auto' ? ' (maximum)' : '') : '';
   const H = v => hid ? '••' : money(v), bud = weekBudget(mon), left = bud - w.spent;
   if (S.settings.wkLine === 'ecart') return `<button class="wk-line" data-a="weekOpen" data-v="${mon}" aria-label="Cette semaine${tag} : ${w.n ? word : 'pas encore de saisie'}. Ouvrir la semaine"><span>Cette semaine${tag} · <strong class="${cls}">${w.n ? word + (word === 'dans le prévu' ? '' : ' ' + H(Math.abs(w.ord))) : 'pas encore de saisie'}</strong></span><span class="mut">${H(w.spent)} dépensés, ${H(w.prev)} prévus à ce jour${left > 0 ? ' · reste ' + H(left) + ' sur la semaine' : ''}</span></button>`;
-  const v = pk.now < 0 ? `budget dépassé de ${H(-pk.now)}` : `${H(pk.now)} disponibles`;
-  return `<button class="wk-line" data-a="weekOpen" data-v="${mon}" aria-label="Cette semaine${tag} : ${v}. Ouvrir la semaine"><span>Cette semaine${tag} · <strong class="${pk.now < 0 ? 'down' : ''}">${v}</strong></span><span class="mut">${H(w.spent)} dépensés sur ${H(bud)}${pk.next ? ' · ' + H(pk.next.cr) + ' de plus ' + (pk.next.i === t ? 'à ' + hActW()[0] + ' h' : 'demain matin') : ''}</span></button>`;
+  const v = pk.now < 0 ? `budget dépassé de ${H(-pk.now)}` : `${H(pk.now)} disponibles`, R = pk.now > 0 ? pkRav(CH) : null, over = R && !R.stale && !R.trip && R.G < -1000 ? Math.min(pk.now, -R.G) : 0;
+  return `<button class="wk-line" data-a="weekOpen" data-v="${mon}" aria-label="Cette semaine${tag} : ${v}. Ouvrir la semaine"><span>Cette semaine${tag} · <strong class="${pk.now < 0 ? 'down' : ''}">${v}</strong></span><span class="mut">${over ? `<span class="down">${H(over)} non couverts</span> · ` : ''}${H(w.spent)} dépensés sur ${H(bud)}${pk.next ? ' · ' + H(pk.next.cr) + ' de plus ' + (pk.next.i === t ? 'à ' + hActW()[0] + ' h' : 'demain matin') : ''}</span></button>`;
 }
 /* courbe en marches : le crédit du matin monte d'un coup, la dépense redescend sur la journée ; pointillés = sans autre dépense */
 function pkChart(P) {
@@ -30,7 +31,7 @@ function pkChart(P) {
   const JL = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'], hid = S.settings.hidden, M = v => hid ? '••' : fmt(Math.round(v));
   const tip = (p, k) => { const d = P.days[k], fut = !(d.i < t || (d.i === t && d.open)), net = d.cr - d.sp, hd = `<span style="opacity:.75">${d.i === t ? 'Aujourd\'hui' : JL[k] + ' ' + dm(d.i)}</span><br>`, sg = v => (v < 0 ? '−' : '+') + M(Math.abs(v));
     if (!d.cr && !d.sp) return hd + 'Avant votre première saisie';
-    if (fut) return hd + `<strong>${M(d.cr)} ajoutés le matin</strong><br><span style="opacity:.75">jusqu'à ${M(lvl[k])} le soir sans autre dépense</span>`;
+    if (fut) return hd + `<strong>${M(d.cr)} ajoutés le matin</strong><br><span style="opacity:.75">pris sur le reste à vivre</span><br><span style="opacity:.75">jusqu'à ${M(lvl[k])} le soir sans autre dépense</span>`;
     return hd + `<strong style="color:${net < -100 ? '#FFB4AB' : net > 100 ? '#9FE0B4' : '#fff'}">${sg(net)} ${d.i === t ? 'depuis ce matin' : 'sur la journée'}</strong><br><span style="opacity:.75">${M(d.cr)} ajoutés, ${M(d.sp)} dépensés</span><br>${lvl[k] < 0 ? 'Budget dépassé ' + (d.i === t ? 'maintenant' : 'le soir') + ' de ' + M(-lvl[k]) : 'Disponible ' + (d.i === t ? 'maintenant' : 'le soir') + ' : ' + M(lvl[k])}`; };
   return scrubWrap('pk', `<svg class="pk-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Budget de la semaine disponible, jour après jour">
 ${mn < 0 ? `<rect x="0" y="${Y(0).toFixed(1)}" width="${W}" height="${(Y(mn) - Y(0)).toFixed(1)}" fill="rgba(200,38,27,.07)"/>` : ''}${area}
@@ -50,6 +51,19 @@ function pkNotif() {
   return (P.now < 0 ? 'Budget de la semaine dépassé de ' + (old ? 'au moins ' : '') + M(-P.now) : 'Budget de la semaine : ' + (old ? 'au plus ' : '') + M(P.now) + ' disponibles') + old + (P.next ? ', ' + fmt(P.next.cr) + ' de plus demain matin' : '');
 }
 const pkWhen = i => i === T() ? 'ce matin' : i === T() + 1 ? 'demain matin' : ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][E.parts(i).wd] + ' matin';
+/* le budget dans le reste à vivre : une barre (budget disponible, réserve des jours suivants, marge ou manque) et ce que devient le reste
+   à vivre si le budget est dépensé. Semaine en cours, saisie d'aujourd'hui ou d'hier, hors voyage. */
+function pkRavBlock(CH) {
+  const R = pkRav(CH), hid = S.settings.hidden, H = v => hid ? '••' : money(v), box = t => `<div class="pr"><div class="pr-h">Dans votre reste à vivre</div><div class="pr-t mut">${t}</div></div>`;
+  if (R.trip) return '';
+  if (R.stale) return box('Mettez vos soldes à jour.');
+  if (R.rav <= 0) return box('Budget non couvert.');
+  const B = Math.max(0, R.P), b1 = Math.min(B, R.rav), b2 = Math.min(R.F, R.rav - b1), b3 = R.rav - b1 - b2, miss = Math.max(0, -R.G), W = R.rav + miss, pc = v => (v / W * 100).toFixed(2) + '%';
+  const seg = (cl, v) => v > 0 ? `<i class="${cl}" style="width:${pc(v)}"></i>` : '';
+  const bar = `<div class="pr-bar" role="img" aria-label="Budget, réserve et marge du reste à vivre">${seg('bu', b1)}${seg('re', b2)}${seg('ma', b3)}${seg('mi', miss)}</div>`;
+  const leg = `<div class="pr-leg"><span><i class="bu"></i>budget ${R.P < 0 ? 'dépassé' : H(R.P)}</span>${R.n ? `<span><i class="re"></i>réserve ${H(R.F)}</span>` : ''}${R.G > 0 ? `<span><i class="ma"></i>marge ${H(R.G)}</span>` : ''}${miss ? `<span class="down"><i class="mi"></i>manque ${H(miss)}</span>` : ''}</div>`;
+  return `<div class="pr"><div class="pr-h">Dans votre reste à vivre · ${H(R.rav)}</div>${bar}${leg}<div class="pr-t">Budget dépensé, il reste <b>${H(R.rav - B)}</b></div></div>`;
+}
 function pocketBlock(a, CH) {
   if (!S.daily || !S.daily.on) return '';
   const P = pocket(a, CH), t = T(), mon = E.weekMon(t), cur = a === mon, past = a < mon, hid = S.settings.hidden, H = v => hid ? '••' : money(v), h0 = hActW()[0];
@@ -66,7 +80,7 @@ function pocketBlock(a, CH) {
   const st = cur ? pkStreak() : 0; if (st >= 2) foot.push(`<span class="up">${st} jours de suite</span> sans dépasser le montant du jour`);
   if (cur && last && last.i <= t) foot.push(`Dépenses comptées jusqu'à votre dernière saisie, ${last.i === t ? 'aujourd\'hui' : 'le ' + dm(last.i)}${hHm(last) ? ' à ' + hHm(last) : ''}`);
   return `<div class="pk"><div class="pk-lab">${lab}</div><div class="pk-v num${val < 0 ? ' down' : ''}">${H(val)}</div><div class="pk-sub">${sub}</div>
-<div class="pk-c">${pkChart(P)}</div>${foot.length ? `<div class="pk-foot">${foot.join('<br>')}</div>` : ''}
+<div class="pk-c">${pkChart(P)}</div>${foot.length ? `<div class="pk-foot">${foot.join('<br>')}</div>` : ''}${cur ? pkRavBlock(CH) : ''}
 <label class="row" style="gap:10px;min-height:44px;font-size:13.5px"><span class="grow">Garder le reste pour la semaine suivante<span class="sub">Ce qui reste du budget dimanche soir, ou ce qui manque, passe à la semaine suivante. Sinon, le budget repart de zéro chaque lundi.</span></span><input class="sw" type="checkbox" role="switch" data-ch="pkCarry" ${S.daily.carry ? 'checked' : ''}></label></div>`;
 }
 const wkAmt = () => { const f = ui.form; if (f.m === 'perso') return Math.max(0, Math.round(dec(f.a || '0') * 100)); if (f.m === 'auto') return Math.max(0, wkMax(ui.wk) || 0); return S.daily.amount; };

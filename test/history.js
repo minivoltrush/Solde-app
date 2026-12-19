@@ -59,6 +59,16 @@ module.exports = function (E, eq) {
   const Sc = base([mk('2026-11-28', 22, 101000)].concat(week)); Sc.daily.carry = true; pk = run(Sc, () => H.pocket(mon));
   eq('b: report de la semaine d\'avant', pk.carry, 2 * 1400 - 1000); eq('b: rien avant la première saisie', run(Sc, () => H.pkCred(E.toDay('2026-11-27'))), 0);
   eq('b: série (vendredi seul)', run(Sw, () => H.pkStreak()), 1);
+  /* le budget dans le reste à vivre : saisie aujourd'hui (samedi), paie mercredi 9 : réserve de dimanche, lundi et mardi */
+  const Rv = (bal, amt, anchor) => { const x = base(week); x.banks = [{ name: 'B', balance: bal }]; x.anchor = E.toDay(anchor || '2026-12-05'); x.pay = { day: 9, salary: 150000, list: [] }; x.daily.amount = amt; return x; };
+  let rv = run(Rv(6000, 1400), () => H.pkRav());
+  eq('rv: réserve de 3 jours', [rv.n, rv.F, rv.rav].join(), '3,4200,6000');
+  eq('rv: budget dépassé, marge du reste à vivre', [rv.P, rv.free, rv.G, rv.stale].join(), '-1100,1800,1800,false');
+  rv = run(Rv(6000, 2000), () => H.pkRav());
+  eq('rv: budget plus grand que ce que le reste à vivre couvre', [rv.P, rv.F, rv.free, rv.G].join(), '2500,6000,0,-2500');
+  rv = run(Rv(9000, 2000), () => H.pkRav());
+  eq('rv: dépensé, le budget laisse la réserve et la marge', [rv.rav - rv.P, rv.G].join(), '6500,500');
+  eq('rv: saisie d\'avant-hier, non relié', run(Rv(6000, 1400, '2026-12-03'), () => H.pkRav()).stale, true);
   const Ss = base([mk('2026-12-02', 22, 100000), mk('2026-12-03', 22, 99000), mk('2026-12-04', 22, 98000), mk('2026-12-05', 13, 97500)]);
   eq('b: série de 2 jours', run(Ss, () => H.pkStreak()), 2);
 

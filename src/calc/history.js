@@ -105,6 +105,17 @@ function pocket(a, CH, depth) {
   let zero = null, acc = now; if (now < 0) for (const d of days) if (!d.open) { acc += d.cr; if (acc >= 0) { zero = d.i; break; } }
   return { a, carry: Math.round(carry), now, end: Math.round(lv), days, next: nx ? { i: nx.i, cr: nx.cr } : null, zero };
 }
+/* Le budget dans le reste à vivre. L'argent du budget n'est pas créé : chaque matin, le montant du jour sort de la réserve du reste à
+   vivre. Reste à vivre = budget disponible + réserve des jours suivants (montant du jour de chacun jusqu'à la veille de la paie) + marge
+   (négative : ce qui manque). Rend { rav, P : budget disponible, F : réserve, n : jours qu'elle couvre, free : ce que le reste à vivre
+   laisse dépenser d'ici demain matin sans entamer la réserve, G : marge une fois le budget dépensé (reste à vivre − budget positif − réserve),
+   stale : dernière saisie d'avant-hier ou plus (le reste à vivre compte alors les jours sans saisie au montant prévu, le budget ne voit pas
+   encore leurs dépenses : on ne les relie pas), trip : voyage en cours (son budget est à part) }. */
+function pkRav(CH) {
+  const t = T(), s = E.summary(S, t), first = s.today === S.anchor ? s.today + 1 : s.today, P = pocket(E.weekMon(t), CH).now;
+  let F = 0, n = 0; for (let i = Math.max(first, t + 1); i < s.pay.i; i++) { const d = E.dailyOf(S, i); F += d; if (d > 0) n++; }
+  return { rav: s.rav, P, F, n, free: s.rav - F, G: s.rav - Math.max(0, P) - F, stale: S.anchor < t - 1, trip: !!E.tripAt(S, t), pay: s.pay.i, d: E.dailyOf(S, t + 1) };
+}
 /* série : jours pleins d'affilée, jusqu'à hier, sans dépasser le montant du jour */
 function pkStreak() {
   const t = T(), f = (S.log || []).find(l => !l.err && l.after != null), lastDay = (S.log || []).reduce((m, l) => Math.max(m, l.i), -1); if (!f) return 0;
@@ -222,7 +233,7 @@ function dailyStats() {
   const lo = Math.max(0, r50(Math.min(med, trim, rec)) - 100), hi = r50(Math.max(med, trim, rec)) + 100;
   return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
 }
-  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pkCred, pkOpen, pocket, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
+  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pkCred, pkOpen, pocket, pkRav, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
   const out = { clear: () => { memo = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = getS(); return api[n].apply(null, arguments); }; });
   return out;

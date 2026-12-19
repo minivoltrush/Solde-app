@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.24', '19 déc.', ['Budget de la semaine : sa part du reste à vivre.']],
   ['4.2.23', '18 déc.', ['BETA : l\'âge de votre argent, dans l\'historique des soldes.', 'BETA : ce que vos ETF contiennent, en euros, sur la page Bourse.']],
   ['4.2.22', '18 déc.', ['Votre année : les comptes courants n\'y sont plus, placements seuls.']],
   ['4.2.21', '18 déc.', ['Patrimoine : « Votre année », le récap de l\'année en cartes.', 'Patrimoine : la mosaïque de vos comptes, rejouée mois par mois.']],
