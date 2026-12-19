@@ -69,15 +69,18 @@ module.exports = function (E, eq) {
   rv = run(Rv(9000, 2000), () => H.pkRav());
   eq('rv: dépensé, le budget laisse la réserve et la marge', [rv.rav - rv.P, rv.G].join(), '6500,500');
   eq('rv: saisie d\'avant-hier, non relié', run(Rv(6000, 1400, '2026-12-03'), () => H.pkRav()).stale, true);
-  /* le mois du budget : décembre, 5 semaines coupées au mois ; la première (1er–6) en cours, 5 matins crédités, 75 € dépensés */
-  let pm = run(Sw, () => H.pkMonth());
+  /* le budget par semaine sur une période : décembre, 5 semaines coupées ; la première (1er–6) en cours, 5 matins crédités, 75 € dépensés */
+  const dec = () => H.pkWeeks(E.toDay('2026-12-01'), E.toDay('2026-12-31'));
+  let pm = run(Sw, dec);
   eq('m: semaines du mois', [pm.weeks.length, E.iso(pm.weeks[0].from), pm.weeks[0].all, pm.weeks[0].cr, pm.weeks[0].sp, pm.weeks[0].st].join(), '5,2026-12-01,8400,7000,7500,now');
   eq('m: totaux, effet sur le reste à vivre', [pm.net, pm.over, pm.done, pm.rest].join(), '-500,0,0,36400');
+  const Cy = base(week); Cy.pay = { day: 9, salary: 150000, list: [] }; const cy = run(Cy, () => H.pkCycle());
+  eq('m: cycle de paie et début du suivant', [E.iso(cy.m0), E.iso(cy.m1), cy.weeks.length, E.iso(cy.nx.from), E.iso(cy.nx.to), cy.nx.st, cy.nx.all].join(), '2026-11-09,2026-12-08,5,2026-12-09,2026-12-13,next,7000');
   today = E.toDay('2026-12-08'); nowTs = ts('2026-12-08', 13);
-  pm = run(base(week.concat([mk('2026-12-06', 22, 89100), mk('2026-12-07', 22, 87700)])), () => H.pkMonth());
+  pm = run(base(week.concat([mk('2026-12-06', 22, 89100), mk('2026-12-07', 22, 87700)])), dec);
   eq('m: semaine finie, suivie d\'une saisie', [pm.weeks[0].st, pm.weeks[0].sp, pm.weeks[1].st, pm.weeks[1].cr, pm.weeks[1].sp].join(), 'done,8900,now,2800,1400');
   eq('m: dans le budget à 10 € près', [pm.done, pm.ok, pm.net, pm.over, pm.nOver].join(), '1,1,900,0,0');
-  pm = run(base(week.concat([mk('2026-12-06', 22, 89100), mk('2026-12-07', 22, 85000)])), () => H.pkMonth());
+  pm = run(base(week.concat([mk('2026-12-06', 22, 89100), mk('2026-12-07', 22, 85000)])), dec);
   eq('m: semaine dépassée de plus de 10 €', [pm.over, pm.nOver, pm.net].join(), '1300,1,-1800');
   today = E.toDay('2026-12-05'); nowTs = ts('2026-12-05', 13);
   const Ss = base([mk('2026-12-02', 22, 100000), mk('2026-12-03', 22, 99000), mk('2026-12-04', 22, 98000), mk('2026-12-05', 13, 97500)]);

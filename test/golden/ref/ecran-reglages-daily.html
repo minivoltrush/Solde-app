@@ -23,50 +23,69 @@
 </span>
 <input class="sw" type="checkbox" role="switch" data-ch="dailyOn" checked="">
 </label>
+<div>
+<div class="mut">Par jour</div>
+<div class="amount slim">
+<input id="dailyAmt" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="14,00" data-ch="dailyAmt" aria-label="Montant par jour">
+<span class="num" style="font-size:24px">€</span>
+</div>
+</div>
+<div class="mut">Le solde estimé baisse de ce montant chaque jour entre deux mises à jour.</div>
 <section class="bm">
-<div class="pr-h">décembre · budget par semaine</div>
+<div class="pr-h">Cycle du 27&nbsp;nov. au 21&nbsp;déc.</div>
 <div class="bm-cols">
-<button class="bm-c now" data-a="weekOpen" data-v="20787" aria-label="Du 1–6 déc. : −872,22&nbsp;€ dépensés sur 99,00&nbsp;€">
+<button class="bm-c" data-a="weekOpen" data-v="20780" aria-label="Du 27&nbsp;nov. au 29&nbsp;nov. : −1,85&nbsp;€ dépensés sur 14,00&nbsp;€">
 <span class="bm-bar">
-<i class="bm-b" style="height:25.6px">
+<i class="bm-b" style="height:3.6px">
 </i>
 </span>
-<span class="bm-v up">+971,22&nbsp;€</span>
-<span class="bm-l">1–6</span>
+<span class="bm-v up">+16 €</span>
+<span class="bm-l">27–29</span>
 </button>
-<button class="bm-c now" data-a="weekOpen" data-v="20794" aria-label="Du 7–13 déc. : 0,00&nbsp;€ dépensés sur 30,00&nbsp;€">
+<button class="bm-c now" data-a="weekOpen" data-v="20787" aria-label="Du 30&nbsp;nov. au 6&nbsp;déc. : −898,14&nbsp;€ dépensés sur 115,50&nbsp;€">
+<span class="bm-bar">
+<i class="bm-b" style="height:29.8px">
+</i>
+</span>
+<span class="bm-v up">+1 014 €</span>
+<span class="bm-l">30–6</span>
+</button>
+<button class="bm-c now" data-a="weekOpen" data-v="20794" aria-label="Du 7&nbsp;déc. au 13&nbsp;déc. : 0,00&nbsp;€ dépensés sur 30,00&nbsp;€">
 <span class="bm-bar">
 <i class="bm-b" style="height:27.1px">
 </i>
 <i class="bm-m" style="bottom:7.8px">
 </i>
 </span>
-<span class="bm-v up">+30,00&nbsp;€</span>
+<span class="bm-v up">+30 €</span>
 <span class="bm-l">7–13</span>
 </button>
-<button class="bm-c" data-a="weekOpen" data-v="20801" aria-label="Du 14–20 déc. : budget 356,00&nbsp;€">
+<button class="bm-c" data-a="weekOpen" data-v="20801" aria-label="Du 14&nbsp;déc. au 20&nbsp;déc. : budget 356,00&nbsp;€">
 <span class="bm-bar">
 <i class="bm-b fut" style="height:92.0px">
 </i>
 </span>
-<span class="bm-v mut">356,00&nbsp;€</span>
+<span class="bm-v mut">356 €</span>
 <span class="bm-l">14–20</span>
 </button>
-<button class="bm-c" data-a="weekOpen" data-v="20808" aria-label="Du 21–27 déc. : budget 184,00&nbsp;€">
+<button class="bm-c" data-a="weekOpen" data-v="20808" aria-label="Du 21&nbsp;déc. au 21&nbsp;déc. : budget 100,00&nbsp;€">
 <span class="bm-bar">
-<i class="bm-b fut" style="height:47.6px">
+<i class="bm-b fut" style="height:25.8px">
 </i>
 </span>
-<span class="bm-v mut">184,00&nbsp;€</span>
-<span class="bm-l">21–27</span>
+<span class="bm-v mut">100 €</span>
+<span class="bm-l">21</span>
 </button>
-<button class="bm-c" data-a="weekOpen" data-v="20815" aria-label="Du 28–31 déc. : budget 56,00&nbsp;€">
+<span class="bm-pay" aria-hidden="true">
+<b>paie</b>
+</span>
+<button class="bm-c nx" data-a="weekOpen" data-v="20808" aria-label="Du 22&nbsp;déc. au 27&nbsp;déc., cycle suivant : budget 84,00&nbsp;€">
 <span class="bm-bar">
-<i class="bm-b fut" style="height:14.5px">
+<i class="bm-b fut" style="height:21.7px">
 </i>
 </span>
-<span class="bm-v mut">56,00&nbsp;€</span>
-<span class="bm-l">28–31</span>
+<span class="bm-v mut">84 €</span>
+<span class="bm-l">22–27</span>
 </button>
 </div>
 <div class="pr-leg">
@@ -86,8 +105,8 @@
 <div class="bm-k">
 <div>
 <span class="bm-kl">Dépensé</span>
-<b class="num">−872,22&nbsp;€</b>
-<span class="bm-ks">sur 129,00&nbsp;€</span>
+<b class="num">−899,99&nbsp;€</b>
+<span class="bm-ks">sur 159,50&nbsp;€</span>
 </div>
 <div>
 <span class="bm-kl">Dépassé</span>
@@ -96,13 +115,13 @@
 </div>
 <div>
 <span class="bm-kl">Tenues</span>
-<b class="num">—</b>
-<span class="bm-ks">aucune finie</span>
+<b class="num">1/1</b>
+<span class="bm-ks">semaines finies</span>
 </div>
 </div>
 <div class="bm-r">
 <span>Effet sur le reste à vivre</span>
-<b class="num up">+1 001,22&nbsp;€</b>
+<b class="num up">+1 059,49&nbsp;€</b>
 </div>
 </section>
 <label class="row">
@@ -124,14 +143,6 @@
 </div>
 <div class="mut">Mettez vos soldes à jour 2 ou 3 fois par semaine pendant une à deux semaines.</div>
 </div>
-<div>
-<div class="mut">Par jour</div>
-<div class="amount slim">
-<input id="dailyAmt" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="14,00" data-ch="dailyAmt" aria-label="Montant par jour">
-<span class="num" style="font-size:24px">€</span>
-</div>
-</div>
-<div class="mut">Le solde estimé baisse de ce montant chaque jour entre deux mises à jour.</div>
 </main>
 <nav class="tabs" aria-label="Navigation">
 <div class="bar glass">
