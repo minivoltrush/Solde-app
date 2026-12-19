@@ -116,6 +116,23 @@ function pkRav(CH) {
   let F = 0, n = 0; for (let i = Math.max(first, t + 1); i < s.pay.i; i++) { const d = E.dailyOf(S, i); F += d; if (d > 0) n++; }
   return { rav: s.rav, P, F, n, free: s.rav - F, G: s.rav - Math.max(0, P) - F, stale: S.anchor < t - 1, trip: !!E.tripAt(S, t), pay: s.pay.i, d: E.dailyOf(S, t + 1) };
 }
+/* Le mois du budget, semaine par semaine (Réglages › Montant par jour). Chaque semaine du mois en cours, coupée au mois : from, to ;
+   all : son budget entier, cr : crédité à ce jour (matins passés), sp : dépensé (weekDays) ; st : 'done' (finie, et une saisie la suit),
+   'now' (en cours ou en attente d'une saisie), 'next' (à venir). Totaux des semaines done et now : cr, sp, net (cr − sp : ce que le
+   quotidien a ajouté ou retiré au reste à vivre), over et nOver (dépassements de plus de 10 € : somme et semaines) ; ok sur done : semaines finies dans le budget (à 10 € près) ;
+   rest : budget encore à venir dans le mois. */
+function pkMonth(CH) {
+  CH = CH || hChain(); const t = T(), p = E.parts(t), m0 = E.monthDay(p.y, p.m, 1), m1 = (p.m === 11 ? E.monthDay(p.y + 1, 0, 1) : E.monthDay(p.y, p.m + 1, 1)) - 1;
+  const last = (S.log || []).reduce((m, l) => l.err ? m : Math.max(m, l.i), -1), D = weekDays(m0, m1 - m0 + 1, CH), weeks = [];
+  for (let a = weekMon(m0); a <= m1; a += 7) {
+    const from = Math.max(a, m0), to = Math.min(a + 6, m1); let all = 0, cr = 0, sp = 0;
+    for (let i = from; i <= to; i++) { const c = pkCred(i); all += c; if (pkOpen(i)) cr += c; sp += D[i - m0].spent; }
+    weeks.push({ a, from, to, all: Math.round(all), cr: Math.round(cr), sp: Math.round(sp), st: from > t ? 'next' : to < t && last > to ? 'done' : 'now' });
+  }
+  const U = weeks.filter(w => w.st !== 'next' && w.all > 0), Dn = U.filter(w => w.st === 'done'), sum = (L, f) => L.reduce((x, w) => x + f(w), 0);
+  const cr = sum(U, w => w.cr), sp = sum(U, w => w.sp), Ov = U.filter(w => w.sp - w.cr > 1000);
+  return { m0, m1, weeks, cr, sp, net: cr - sp, over: sum(Ov, w => w.sp - w.cr), nOver: Ov.length, done: Dn.length, ok: Dn.filter(w => w.sp - w.cr <= 1000).length, rest: sum(weeks, w => w.all - w.cr) };
+}
 /* série : jours pleins d'affilée, jusqu'à hier, sans dépasser le montant du jour */
 function pkStreak() {
   const t = T(), f = (S.log || []).find(l => !l.err && l.after != null), lastDay = (S.log || []).reduce((m, l) => Math.max(m, l.i), -1); if (!f) return 0;
@@ -233,7 +250,7 @@ function dailyStats() {
   const lo = Math.max(0, r50(Math.min(med, trim, rec)) - 100), hi = r50(Math.max(med, trim, rec)) + 100;
   return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
 }
-  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pkCred, pkOpen, pocket, pkRav, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
+  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pkCred, pkOpen, pocket, pkRav, pkMonth, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
   const out = { clear: () => { memo = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = getS(); return api[n].apply(null, arguments); }; });
   return out;

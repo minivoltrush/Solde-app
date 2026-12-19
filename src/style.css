@@ -844,3 +844,18 @@ html.oled #wrap.wr-blue,html.oled #wrap.wr-dark,html.oled #wrap.wr-cl{filter:inv
 .pr-bar .mi,.pr-leg .mi{background:repeating-linear-gradient(45deg,#FBE3E1 0 3px,#C8261B 3px 4px)}
 .pr-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#575A63}.pr-leg span{display:flex;align-items:center;gap:6px}.pr-leg i{width:10px;height:10px;border-radius:3px}
 .pr-t{font-size:13.5px;line-height:1.45}.pr-t.mut{font-size:12.5px}
+.bm{display:flex;flex-direction:column;gap:10px;padding:4px 0 6px}
+.bm-cols{display:flex;gap:6px;align-items:flex-end}
+.bm-c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:4px 0 2px;border-radius:10px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.bm-c.now{background:#F4F5F7}
+.bm-bar{position:relative;display:block;width:68%;max-width:44px;height:100px}.bm-bar i{position:absolute;left:0;right:0;bottom:0;display:block}
+.bm-b{border:1.5px solid #D9DBE1;border-radius:7px;background:#FDFDFC}.bm-b.fut{border-style:dashed}
+.bm-s{background:#2236D9;border-radius:6px}.bm-o{background:repeating-linear-gradient(45deg,#FBE3E1 0 3px,#C8261B 3px 4.5px);border-radius:6px}
+.bm-m{height:0;border-top:2px solid #101114;left:-4px!important;right:-4px!important}
+.bm-v{font-size:12.5px;font-weight:700;white-space:nowrap}.bm-l{font-size:11.5px;color:#8A8D96}.bm-c.now .bm-l{color:#101114;font-weight:700}
+.pr-leg .bm-lm{height:2px;border-radius:0;background:#101114}.pr-leg .bm-lb{border:1.5px solid #D9DBE1;background:#FDFDFC;box-sizing:border-box}
+.bm-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid #E3E4E8;padding-top:10px}
+.bm-k div{display:flex;flex-direction:column;gap:1px;min-width:0}.bm-k b{font-size:24px;line-height:1.1}
+.bm-kl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A8D96}.bm-ks{font-size:12px;color:#575A63}
+.bm-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid #E3E4E8;padding-top:10px;font-size:14px}.bm-r b{font-size:24px}
+.rv-bud{display:block;min-height:44px;line-height:20px;background:none;border:0;padding:12px 0;margin:-6px 0 -8px;font:inherit;font-size:14px;color:#575A63;text-align:left;cursor:pointer}.rv-bud b{color:#101114}.rv-bud b.down,.pr .down,.wk-line .down,.bm .down{color:#C8261B}.bm .up{color:#0F7A36}

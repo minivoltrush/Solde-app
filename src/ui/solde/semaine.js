@@ -53,6 +53,11 @@ function pkNotif() {
 const pkWhen = i => i === T() ? 'ce matin' : i === T() + 1 ? 'demain matin' : ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][E.parts(i).wd] + ' matin';
 /* le budget dans le reste à vivre : une barre (budget disponible, réserve des jours suivants, marge ou manque) et ce que devient le reste
    à vivre si le budget est dépensé. Semaine en cours, saisie d'aujourd'hui ou d'hier, hors voyage. */
+/* sous le reste à vivre de l'accueil : ce qu'il devient une fois le budget de la semaine dépensé (pkRav ; reliée comme le bloc de la feuille) */
+function ravBudLine() {
+  if (!S.daily || !S.daily.on || !(S.log || []).length) return ''; const R = pkRav(); if (R.stale || R.trip || R.P <= 0 || R.rav <= 0) return '';
+  return `<button class="rv-bud" data-a="weekOpen" data-v="${E.weekMon(T())}">Budget de la semaine dépensé, il reste <b class="${R.rav - R.P < 0 ? 'down' : ''}">${S.settings.hidden ? '••' : money(R.rav - R.P)}</b></button>`;
+}
 function pkRavBlock(CH) {
   const R = pkRav(CH), hid = S.settings.hidden, H = v => hid ? '••' : money(v), box = t => `<div class="pr"><div class="pr-h">Dans votre reste à vivre</div><div class="pr-t mut">${t}</div></div>`;
   if (R.trip) return '';

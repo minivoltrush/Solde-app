@@ -84,7 +84,7 @@ function home() {
   return `<main class="page" style="gap:0">${alerts.join('')}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:${alerts.length ? 10 : 0}px">${(l => featOn('cascade') ? `<button class="cs-q" data-a="ravOpen">${l}<i aria-hidden="true">?</i></button>` : l)(`<span class="mut">Reste à vivre jusqu'au ${dm(s.pay.i)}${s.pay.assumed ? ' (supposé)' : ''}</span>`)}<button class="link" data-a="hide">${S.settings.hidden ? 'Afficher' : 'Masquer'}</button></div>
 <${ravTag} id="c-rav" class="num${featOn('cascade') ? ' cs-big" data-a="ravOpen' : ''}" style="white-space:nowrap;color:${s.rav < 0 ? '#C8261B' : '#101114'}${ui.live ? `;font-stretch:${ui.live.stretch}%;transition:font-stretch .6s` : ''}" ${ui.live ? `title="Cycle avancé à ${Math.round(ui.live.prog * 100)} %"` : ''}>${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : `<span style="font-size:86px">${parts[0]}</span><span style="font-size:38px">,${parts[1]}</span>`}</${ravTag}>
-${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}
+${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${ravBudLine()}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${money(s.now)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>
 ${weekLine()}
 <div style="margin-top:6px">${chartHTML(s)}</div>

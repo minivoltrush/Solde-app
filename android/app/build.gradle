@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
   namespace 'io.github.minivoltrush.solde'
   compileSdk 35
-  defaultConfig { applicationId 'io.github.minivoltrush.solde'; minSdk 26; targetSdk 35; versionCode 178; versionName '4.2.24' }
+  defaultConfig { applicationId 'io.github.minivoltrush.solde'; minSdk 26; targetSdk 35; versionCode 179; versionName '4.2.25' }
   // La clé de signature n'est jamais dans le dépôt : la CI la pose depuis ses secrets (fichier SOLDE_KS, mot de passe
   // SOLDE_KS_PASS). Sans elle (copie du dépôt, PC), l'APK de publication sort non signé ; le debug garde la clé de debug.
   def ks = System.getenv('SOLDE_KS')
