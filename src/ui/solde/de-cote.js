@@ -1,5 +1,5 @@
-/* Solde · mettre de côté : dans la zone bleue de l'accueil, ce qui peut partir sur un livret aujourd'hui, une fois, et la courbe jusqu'au
-   point bas avant et après le virement. Les versements programmés (epargne/programme.js, réglés dans Réglages › Épargne programmée) sont
+/* Solde · mettre de côté : dans la zone bleue de l'accueil, ce qui peut partir sur un livret aujourd'hui, une fois, et la courbe jusqu'à
+   la fin du cycle suivant, avant et après le virement. Les versements programmés (epargne/programme.js, réglés dans Réglages › Épargne programmée) sont
    déjà dans la courbe prévue : ce montant vient en plus, et la place du livret les compte. ± 50 € pour choisir, un verdict d'un mot, trois profils (prudent, équilibré, ambitieux), un toucher pour virer.
    Dépend de : E.aside, E.asideVerdict (calc/epargne.js), E.progPlans, E.progOcc (calc/programme.js), hSpread, hSleep, realPace (calc/history.js), E.matelas, bestLivret (epargne/projets.js),
    dtLiv, dtRate (epargne/dort.js), blE (solde/bilan.js), le virement (patrimoine/virements.js).
@@ -30,9 +30,10 @@ function asideData() {
   if (!A.amt && !alt && ui.asideAmt == null) return { mini: { txt: 'Compte trop juste ce cycle : rien à mettre de côté' } };
   return { A, x, max, best, acc, from, lp, mat, alt, qs: E.qStart(t), prog: prog.filter(o => o.i <= A.pay) };
 }
-/* la courbe : prévu (plein), après virement (tirets), « si ça dérape » (bande), le plancher du profil (hachures) */
+/* la courbe : prévu (plein), après virement (tirets), « si ça dérape » (bande), le plancher du profil (hachures) ; tout l'horizon du
+   calcul, quel que soit le profil : jusqu'à la veille de la paie d'après (fin du cycle suivant), le point bas marqué d'un point */
 function adChart(D) {
-  const A = D.A, x = D.x, end = A.lowI < A.pay ? A.pay - 1 : A.lowI, P = A.pts.filter(p => p.i <= end), W = 320, H = 118;
+  const A = D.A, x = D.x, end = A.to, P = A.pts, W = 320, H = 118;
   const top = Math.max(...P.map(p => p.v)) * 1.06 || 1, X = i => ((i - A.from) / Math.max(1, end + 1 - A.from) * W).toFixed(1), Y = v => (H - 2 - Math.max(0, Math.min(top, v)) / top * (H - 8)).toFixed(1);
   const step = f => P.map((p, k) => (k ? 'H' + X(p.i) + 'V' : 'M' + X(p.i) + ' ') + Y(f(p))).join('') + 'H' + W;
   const back = P.slice().reverse().map((p, k) => 'V' + Y(p.w - x) + 'H' + (k < P.length - 1 ? X(p.i) : X(P[0].i))).join('');
@@ -44,7 +45,7 @@ ${A.pay <= end ? `<line x1="${X(A.pay)}" x2="${X(A.pay)}" y1="0" y2="${H - 2}" s
 <path d="${step(p => p.v)}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
 ${x > 0 ? `<path d="${step(p => p.v - x)}" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>` : ''}</svg>
 <i class="ad-pt" style="left:${(X(lw.i) / W * 100).toFixed(2)}%;top:${Y(lw.w - x)}px"></i>${A.floor > 0 ? `<span class="ad-fl" style="top:${(Number(Y(A.floor)) - 15).toFixed(1)}px">à garder · ${blE(A.floor)}</span>` : ''}${A.pay <= end ? `<span class="ad-pay" style="left:clamp(42px,${(X(A.pay) / W * 100).toFixed(2)}%,calc(100% - 42px))">paie · ${dm(A.pay)}</span>` : ''}</div>
-<div class="ad-x"><span>Aujourd'hui</span><span>${dm(lw.i)} · au plus bas</span></div>`;
+<div class="ad-x"><span>Aujourd'hui</span><span>veille de paie · ${dm(end)}</span></div>`;
 }
 function asideHTML() {
   const D = asideData(); if (!D) return '';
