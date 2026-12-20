@@ -132,7 +132,7 @@ SCENES = [
   ('bourse', [A('tab', 'invest')]), ('bourse-stats', [A('tab', 'invest'), A('openStats')]),
   ('reglages', [A('tab', 'settings')]),
 ] + [('reglages-' + s, SET(s)) for s in ['banks', 'monthly', 'prog', 'pay', 'daily', 'calc', 'notif', 'trips', 'collect', 'ai', 'options', 'display', 'data', 'pc', 'help', 'hist', 'log', 'rules']] + [
-  ('reglages-pc-appairage', SET('pc') + [A('mirPair', '1')]), ('reglages-pc-oublie', SET('pc') + [A('mirForget')]),
+  ('reglages-daily-anticiper', SET('daily') + [A('envStep', '20801:100'), A('envStep', '20801:100')]), ('reglages-pc-appairage', SET('pc') + [A('mirPair', '1')]), ('reglages-pc-oublie', SET('pc') + [A('mirForget')]),
   ('reglages-notif-low', SET('notif') + [A('kindOpt', 'low')]), ('reglages-notif-saisie', SET('notif') + [A('replyTog')]), ('reglages-notif-tuile', SET('notif') + [A('addTile')]), ('feuille-hist-banque', SET('hist') + [A('histBank', 'LCL')]), ('feuille-hist-banque-tout', SET('hist') + [A('histBank', 'BoursoBank'), A('hbRange', 'all')]), ('feuille-banque-historique', SET('banks') + [A('editBank', 'b1'), A('histBank', 'LCL')]), ('reglages-hist-stats', SET('hist') + [A('histView', 'stats')]),
   ('feuille-rav', [A('ravOpen')]), ('feuille-rav-masque', [A('hide'), A('ravOpen')]), ('feuille-rav-riche', [('etat', RICHE), A('ravOpen')]),
   ('feuille-rav-saisi-auj', [('etat', SAISI_AUJ), A('ravOpen')]), ('feuille-mix', [A('mixOpen')]), ('feuille-mix-masque', [A('hide'), A('mixOpen')]), ('reglages-trips-frise', [('etat', FRISE)] + SET('trips')),
