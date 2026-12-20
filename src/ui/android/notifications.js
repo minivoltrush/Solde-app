@@ -2,7 +2,7 @@
    Dépend de : E.plan (calc/engine.js), budget de la semaine (solde/semaine.js), à recevoir (previsionnel/recevoir.js). Java : Notifs.java lit ce plan.
    Règle : E.plan rédige le reste à vivre ; on y ajoute l'invite de la semaine, la relance à recevoir, le ticket et le masquage des montants. */
 function fullPlan() {
-  const plan = E.plan(S, T(), fmt, dm), rd = S.invest.remindDay;
+  const plan = E.plan(S, T(), fmt, dm, { mat: matNow() }), rd = S.invest.remindDay;
   if (rd) plan.forEach(p => { if (Number(p.d.slice(8)) === rd) { if (!p.t) p.t = 'Rappel : investissement du mois'; else p.b += ' Rappel : votre investissement du mois.'; } });
   plan.forEach(p => { if (p.t === 'Votre ticket de la semaine est prêt') p.x = 'recap'; });
   /* jour de paie : la notification ouvre le bilan du cycle qui vient de finir */

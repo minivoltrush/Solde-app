@@ -1,6 +1,7 @@
 /* Solde · « D'où vient ce chiffre ? » : le reste à vivre en cascade, feuille ui.sheet = 'rav', ouverte en touchant le grand chiffre de l'accueil.
    Dépend de : E.ravSteps (calc/engine.js), money, signed, dm, days, esc.
-   Règle : rien n'est recalculé ici. Chaque ligne est une étape de E.summary, et ses deux égalités sont testées au centime (test/run.js).
+   Règle : rien n'est recalculé ici. Chaque ligne est une étape de E.summary, et ses deux égalités sont testées au centime (test/run.js) ;
+   les parts choisies dans Composer (E.ravMix) viennent ensuite, jusqu'au chiffre affiché.
    Dessin : une barre par étape sur un axe commun ; le gris est ce qui reste, la couleur ce que l'étape retire (rouge) ou ajoute (vert).
    Dessous, une case par jour jusqu'à la paie : le reste à vivre divisé par les jours comptés (un jour de voyage n'en prend pas). */
 function ravSheet() {
@@ -17,7 +18,11 @@ function ravSheet() {
   run = R.base; rows.push({ hd: 'D\'ici la paie du ' + dm(R.pay.i) + (R.pay.assumed ? ' (supposée)' : '') });
   if (R.ops.length) R.ops.forEach(op); else rows.push({ none: 'Aucune opération prévue d\'ici là.' });
   if (R.saving) step(-R.saving, 'Mis de côté<em>fin du cycle</em>', '', 'm');
-  rows.push({ tot: 'r', v: R.rav, label: 'Reste à vivre' });
+  /* les parts choisies dans Composer (E.ravMix) : le chiffre affiché, pas seulement celui du moteur */
+  const X = ravNow(), Q = X.parts;
+  if (X.any) { rows.push({ tot: 's', v: R.rav, label: 'Reste à vivre de base' }, { hd: 'Retiré au choix' });
+    if (Q.q.on) step(-Q.q.a, 'Quotidien<em>d\'ici la paie</em>', '', 'q'); if (Q.pd.on) step(-Q.pd.a, 'À débiter<em>' + Q.pd.n + '</em>', '', 'o'); if (Q.mat.on) step(-Q.mat.a, 'Matelas', '', 'm'); }
+  rows.push({ tot: 'r', v: X.v, label: 'Reste à vivre' });
   /* axe commun : de min(0, valeurs) à max(0, valeurs) */
   const vals = rows.filter(r => r.v != null).flatMap(r => [r.v, r.prev == null ? r.v : r.prev]), lo = Math.min(0, ...vals), sp = (Math.max(0, ...vals) - lo) || 1;
   const x = v => (v - lo) / sp * 100, pc = n => n.toFixed(2) + '%', seg = (a, b, c) => b > a ? `<i class="${c}" style="left:${pc(x(a))};width:${pc(x(b) - x(a))}"></i>` : '';
@@ -31,8 +36,8 @@ function ravSheet() {
   const cells = (off ? '<i class="off"></i>' : '') + D.map((d, n) => `<i class="${d.trip ? 'tr' : 'on'}${(n || off) && !E.parts(d.i).wd ? ' wk' : ''}"></i>`).join('') + '<i class="pay"></i>';
   const key = [D.some(d => d.trip) ? '<span><i class="tr"></i>voyage, budget à part</span>' : '', off ? '<span><i class="off"></i>aujourd\'hui, déjà saisi</span>' : ''].filter(Boolean);
   const perDay = !D.length ? '<p class="cs-eq">La paie arrive demain : rien à partager par jour.</p>'
-    : `<div class="cs-days${R.perDay < 0 ? ' neg' : ''}" aria-hidden="true">${cells}</div><div class="cs-dx"><span>${off ? 'auj.' : 'aujourd\'hui'}</span><span>paie, ${dm(R.pay.i)}</span></div>
-<p class="cs-eq">${money(R.rav)} ÷ ${days(Math.max(1, nd))} = <b>${money(R.perDay)}</b> par jour</p>${key.length ? `<div class="cs-k${R.perDay < 0 ? ' neg' : ''}"><span><i class="on"></i>un jour compté</span>${key.join('')}</div>` : ''}`;
+    : `<div class="cs-days${X.perDay < 0 ? ' neg' : ''}" aria-hidden="true">${cells}</div><div class="cs-dx"><span>${off ? 'auj.' : 'aujourd\'hui'}</span><span>paie, ${dm(R.pay.i)}</span></div>
+<p class="cs-eq">${money(X.v)} ÷ ${days(Math.max(1, nd))} = <b>${money(X.perDay)}</b> par jour${Q.q.on ? ' en plus du quotidien' : ''}</p>${key.length ? `<div class="cs-k${X.perDay < 0 ? ' neg' : ''}"><span><i class="on"></i>un jour compté</span>${key.join('')}</div>` : ''}`;
   return head('D\'où vient ce chiffre ?') + `<div class="cs">${cascade}</div><div class="cs-h">Par jour</div>${perDay}`;
 }
 /* actions de cet écran (data-a) */

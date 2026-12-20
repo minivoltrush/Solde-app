@@ -69,6 +69,14 @@ module.exports = function (E, eq) {
   rv = run(Rv(9000, 2000), () => H.pkRav());
   eq('rv: dépensé, le budget laisse la réserve et la marge', [rv.rav - rv.P, rv.G].join(), '6500,500');
   eq('rv: saisie d\'avant-hier, non relié', run(Rv(6000, 1400, '2026-12-03'), () => H.pkRav()).stale, true);
+  /* à confirmer : dépense attendue depuis la dernière saisie, heure active par heure active (1 € par heure ici) ; budget relié au reste à vivre */
+  const Uk = base([mk('2026-11-30', 8, 100000), mk('2026-12-04', 20, 95000)]), uk = run(Uk, () => H.pkUnk(E.weekMon(today)));
+  eq('u: à confirmer depuis hier 20 h', [uk.u, uk.by[E.toDay('2026-12-04')], uk.by[today]].join(), '700,200,500');
+  eq('u: juste après une saisie, rien', run(base([mk('2026-11-30', 8, 100000), mk('2026-12-05', 13, 95000)]), () => H.pkUnk(E.weekMon(today))).u, 0);
+  eq('u: semaine passée, rien', run(Uk, () => H.pkUnk(E.weekMon(today) - 7)).u, 0);
+  const rw = run(Rv(6000, 1400), () => H.ravWk());
+  eq('u: semaine du reste à vivre composé', [rw.P, rw.F, rw.n].join(), '-1100,4200,3');
+  eq('u: saisie ancienne, pas de semaine', run(Rv(6000, 1400, '2026-12-03'), () => H.ravWk()), null);
   /* le budget par semaine sur une période : décembre, 5 semaines coupées ; la première (1er–6) en cours, 5 matins crédités, 75 € dépensés */
   const dec = () => H.pkWeeks(E.toDay('2026-12-01'), E.toDay('2026-12-31'));
   let pm = run(Sw, dec);

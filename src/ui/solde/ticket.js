@@ -18,8 +18,8 @@ function recap() {
   sec.push(cap('PASSÉ CETTE SEMAINE') + (fixed.length ? fixed.map(e => L(esc(e.label.replace(' (date supposée)', '')), amt(e.amount) + ' ✓')).join('') : '<div>rien de prévu</div>'));
   const h0 = S.history.filter(h => h.i < ws).pop(), h1 = S.history.filter(h => h.i <= we).pop();
   if (h1 && h1.i >= ws) sec.push(cap('SOLDES SAISIS') + (h0 ? L('le ' + dm(h0.i), money(h0.v)) : '') + L('le ' + dm(h1.i), money(h1.v), true) + (h0 ? L('écart', `<span style="color:${h1.v >= h0.v ? '#0F7A36' : '#C8261B'}">${signed(h1.v - h0.v)}</span>`) : ''));
-  const ref = S.daily.on ? S.daily.amount : 1300, diff = s.perDay === null ? null : s.perDay - ref;
-  sec.push(L('RESTE À VIVRE', money(s.rav), true) + L('jusqu’à la paie', days(s.pay.i - s.today)) + L('soit par jour', s.perDay === null ? 'paie demain' : money(s.perDay))
+  const X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? S.daily.amount : 1300, diff = X.perDay === null || qOn ? null : X.perDay - ref;
+  sec.push(L('RESTE À VIVRE', money(X.v), true) + L('jusqu’à la paie', days(s.pay.i - s.today)) + L(qOn ? 'par jour, quotidien à part' : 'soit par jour', X.perDay === null ? 'paie demain' : money(X.perDay))
     + (diff === null ? '' : `<div style="margin:8px 0 0;padding:6px 8px;border:1.5px solid ${diff >= 0 ? '#0F7A36' : '#C8261B'};color:${diff >= 0 ? '#0F7A36' : '#C8261B'};text-align:center;font-weight:700">${diff >= 0 ? '✓ ' : ''}${signed(diff)} / jour vs ${plain(ref)} €</div>`));
   const L2 = (S.savings || []).map(accInfo), P = peaNow();
   if (L2.length || S.invest.holdings.length) sec.push(cap('DE CÔTÉ') + (L2.length ? L('Livrets', money(L2.reduce((a, x) => a + x.v, 0))) + L('intérêts acquis ' + YEAR(), '+' + money(L2.reduce((a, x) => a + x.it.acquired, 0))) : '') + (S.invest.holdings.length ? L('Bourse', money(P.v)) : ''));

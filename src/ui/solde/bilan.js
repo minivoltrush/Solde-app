@@ -92,7 +92,7 @@ function bilanView() {
   /* 8. le cycle qui commence (seulement pour le dernier cycle terminé) */
   if (p === E.lastPay(S, t)) {
     const s = E.summary(S, t), big = E.ops(S, Math.max(t, S.anchor), s.pay.i).find(o => o.amount <= -10000 && o.kind !== 'voyage'), mon = E.weekMon(t);
-    const s1 = s.perDay != null ? `${b(blE(s.rav))} à vivre jusqu'au ${dm(s.pay.i)}, soit ${b(blD(s.perDay) + ' par jour')}.` : `${b(blE(s.rav))} à vivre jusqu'au ${dm(s.pay.i)}.`;
+    const X = ravNow(s), s1 = X.perDay != null ? `${b(blE(X.v))} à vivre jusqu'au ${dm(s.pay.i)}, soit ${b(blD(X.perDay) + ' par jour')}${X.parts.q.on ? ' en plus du quotidien' : ''}.` : `${b(blE(X.v))} à vivre jusqu'au ${dm(s.pay.i)}.`;
     const s2 = [s.low ? blDot(`Point bas prévu : ${blE(s.low.v)} le ${dm(s.low.i)}`) : '', big ? blDot(`Prochaine grosse opération : ${esc(big.label.replace(' (date supposée)', ''))} (${blE(big.amount)}), le ${dm(big.i)}`) : ''].filter(Boolean).join(' ');
     S2.push(blW('Le cycle qui commence', `<p class="bl-s">${s1}</p>${s2 ? `<div class="bl-sub">${s2}</div>` : ''}<div class="bl-act">${S.daily && S.daily.on ? `<button class="btn pri" data-a="weekOpen" data-v="${mon}">Fixer la semaine</button>` : ''}<button class="btn" data-a="view" data-v="">Voir l'accueil</button></div>`));
   }

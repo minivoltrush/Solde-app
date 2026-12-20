@@ -160,6 +160,24 @@ const h2={qty:0,pruCur:'EUR',orders:[{i:10,side:'buy',qty:2,price:50}]};eq('prix
   const Av=E.copy(Tr);Av.pay.day=27;Av.pay.status='';Av.settings.workdays=false;Av.pay.list=[{i:E.toDay('2026-12-22'),amount:100},{i:E.toDay('2027-01-27'),amount:100}];Av.trips=[{id:'v3',name:'Rome',start:E.toDay('2027-01-08'),end:E.toDay('2027-01-11'),budget:1000}];
   eq('voyage : paie avancée',E.iso(E.tripReserve(Av,Av.trips[0],d0)),'2026-12-22');
   eq('voyage : le même jour que summary',E.paydays(Av,E.toDay('2027-02-01')).filter(p=>p.i<=Av.trips[0].start).pop().i,E.tripReserve(Av,Av.trips[0],d0)); }
+// composer le reste à vivre : chaque part est calculée, le chiffre = base − parts actives, au centime
+{ const C=E.copy(S),d0=E.toDay('2026-11-30');C.daily.on=true;C.daily.amount=1800;C.pend=[{id:'p1',name:'Carte',a:4200,i:d0-2,done:null},{id:'p2',name:'Chèque',a:900,i:d0-9,done:{i:d0-1}}];
+  const s=E.summary(C,d0),off=E.ravMix(C,s,{mat:10000});
+  eq('composer : rien par défaut',[off.v,off.any,off.perDay].join(),[s.rav,false,s.perDay].join());
+  let q=0;for(let i=d0;i<s.pay.i;i++)q+=E.dailyOf(C,i);
+  eq('composer : quotidien = jours comptés jusqu\'à la veille de la paie',off.parts.q.a,q);
+  eq('composer : quotidien = solde estimé la veille de paie (même projection)',s.raw-s.eve.v,q);
+  eq('composer : à débiter, sans les débitées',[off.parts.pd.a,off.parts.pd.n].join(),'4200,1');
+  C.settings.mix={q:true,pd:true,mat:true};const all=E.ravMix(C,s,{mat:10000});
+  eq('composer : tout compté',all.v,s.rav-q-4200-10000);
+  eq('composer : par jour sur les jours comptés',all.perDay,Math.round(all.v/(s.days-s.tripD)));
+  const wk=E.ravMix(C,s,{mat:0,wk:{P:2600,F:14400,n:8}});
+  eq('composer : semaine de l\'interface (budget disponible + jours suivants)',[wk.parts.q.a,wk.parts.q.wk,wk.v].join(),[17000,2600,s.rav-17000-4200].join());
+  eq('composer : budget dépassé, la semaine ne compte plus',E.ravMix(C,s,{wk:{P:-900,F:14400,n:8}}).parts.q.a,14400);
+  eq('composer : matelas inconnu, part coupée',E.ravMix(C,s,{}).parts.mat.on,false);
+  const Tr=E.copy(C);Tr.trips=[{id:'v1',name:'Lisbonne',start:d0+3,end:d0+5,budget:60000}];const st=E.summary(Tr,d0);
+  eq('composer : un jour de voyage ne prend pas de quotidien',E.ravMix(Tr,st,{}).parts.q.a,q-3*1800);
+  Tr.daily.on=false;eq('composer : quotidien non estimé, rien à retirer',E.ravMix(Tr,E.summary(Tr,d0),{}).parts.q.on,false); }
 // montants datés d'une échéance régulière : un loyer qui change ne réécrit pas les mois passés
 { const M=E.copy(S),r=M.monthly[0],old=r.amount,d=x=>E.toDay(x),at=(st,i0)=>E.ops(st,i0-1,i0+3).find(o=>o.rule===r.id&&o.nominal===i0);
   r.on=true;r.every=1;r.from=0;r.day=5;const nov=d('2026-11-05'),jan=d('2027-01-05'),dec=d('2026-12-05');

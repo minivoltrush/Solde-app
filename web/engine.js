@@ -155,6 +155,23 @@ function ravSteps(st, today) {
   const days = []; for (let i = first; i < s.pay.i; i++) days.push({ i, trip: !!tripAt(st, i) });
   return { saisi: total(st), anchor: st.anchor, before: ops(st, st.anchor, first - 1), dly, base: s.now, first, ops: ops(st, first - 1, s.pay.i - 1), saving: s.saving, rav: s.rav, pay: s.pay, days, perDay: s.perDay };
 }
+/* Composer le reste à vivre (feuille Composer, ouverte en touchant le grand chiffre) : le reste à vivre du moteur (summary), moins ce que
+   l'utilisateur choisit d'y compter, st.settings.mix = { q, pd, mat } (rien par défaut) ; jamais un montant saisi, chaque part est calculée :
+   q : le quotidien d'ici la veille de la paie, le montant de chaque jour compté (dailyOf, 0 en voyage). L'interface peut donner la semaine en
+       cours (o.wk = { P : budget de la semaine encore disponible, F : montant des jours suivants, n : leurs jours ; pkRav }) : la part est
+       alors P (positif) + F, et dépenser dans le budget ne change plus le chiffre ; sinon, la somme des jours comptés ;
+   pd : les dépenses à débiter, pas encore prélevées ; mat : le matelas à garder (o.mat, centimes, lu par l'interface : hSleep, Épargne).
+   Rend { base : s.rav, v : le reste à vivre composé, perDay (jours comptés, voyage exclu ; null la veille de la paie), any : une part active,
+   parts : { q : { a, on, wk, fut, n }, pd : { a, on, n }, mat : { a, on } } }. Égalité tenue au centime (testée) : v = base − Σ parts actives. */
+function ravMix(st, s, o) {
+  o = o || {}; const M = (st.settings || {}).mix || {}, first = s.today === st.anchor ? s.today + 1 : s.today;
+  let fut = 0, n = 0; for (let i = first; i < s.pay.i; i++) { const d = dailyOf(st, i); fut += d; if (d > 0) n++; }
+  const q = o.wk ? { a: Math.max(0, o.wk.P) + o.wk.F, wk: Math.max(0, o.wk.P), fut: o.wk.F, n: o.wk.n } : { a: fut, wk: 0, fut, n };
+  const P = (st.pend || []).filter(x => !x.done), pd = { a: P.reduce((t, x) => t + x.a, 0), n: P.length }, mat = { a: Math.max(0, o.mat || 0) };
+  q.on = !!M.q && q.a > 0; pd.on = !!M.pd && pd.n > 0; mat.on = !!M.mat && mat.a > 0;
+  const v = s.rav - (q.on ? q.a : 0) - (pd.on ? pd.a : 0) - (mat.on ? mat.a : 0), nd = s.days - s.tripD;
+  return { base: s.rav, v, perDay: s.days > 0 ? Math.round(v / Math.max(1, nd)) : null, any: q.on || pd.on || mat.on, parts: { q, pd, mat } };
+}
 /* Jour où le budget d'un voyage est mis de côté : dès aujourd'hui s'il commence avant la prochaine paie (ou a commencé), sinon à la paie
    du cycle où il commence. Même règle que ops et summary : l'opération du voyage tombe à son départ, comptée dans le cycle qui le contient. */
 function tripReserve(st, tr, today) {
@@ -295,13 +312,13 @@ function cycleEnd(st, payI) {
    recap (ticket du dimanche) ici ; pk (budget de la semaine), wk (semaine à fixer) et recv (relance à recevoir) sont ajoutés par l'interface (fullPlan).
    Le soir (heure de notification après 15 h), on parle du lendemain. */
 const KINDS = { rav: true, pk: true, soon: true, low: true, cycle: true, stale: true, recap: true, wk: true, recv: true, prog: true };
-function plan(st, today, money, dm) {
-  const out = [], n = st.notif || {}, k = Object.assign({}, KINDS, n.kinds), evening = (n.hour === undefined ? 20 : n.hour) >= 15;
+function plan(st, today, money, dm, o) {
+  const out = [], n = st.notif || {}, k = Object.assign({}, KINDS, n.kinds), evening = (n.hour === undefined ? 20 : n.hour) >= 15, mo = { mat: (o || {}).mat };
   const sg = c => (c > 0 ? '+' : '') + money(c);
   for (let d = today; d < today + 60; d++) {
-    const ref = evening ? d + 1 : d, s = summary(st, ref), lines = [];
+    const ref = evening ? d + 1 : d, s = summary(st, ref), X = ravMix(st, s, mo), qd = X.parts.q.on ? ' en plus du quotidien' : '', lines = [];
     let t = '';
-    const w = s.perDay === null ? 'Paie demain' : money(s.perDay) + ' / jour';
+    const w = X.perDay === null ? 'Paie demain' : money(X.perDay) + ' / jour';
     /* widget « prochaines opérations » (Widget.java) : à pointer (p = 1) une opération passée depuis la dernière mise à jour, ou décochée
        (alors montrée à sa date attendue) ; c'est la seule règle du retard côté widget */
     const next = ops(st, st.anchor, d + 62).slice(0, 8).map(x => ({ l: x.label.replace(' (date supposée)', ''), a: sg(x.amount), d: dm(x.late != null ? x.late : x.i), c: x.amount > 0 ? 1 : -1, p: x.i < d || x.late != null ? 1 : 0 }));
@@ -314,7 +331,7 @@ function plan(st, today, money, dm) {
     if (k.prog && (st.settings || {}).prog !== false && d > st.anchor) { const pv = ops(st, d - 1, d).filter(x => x.kind === 'mensuel' && x.dest && x.amount < 0 && ((st.over || {})[x.id] || {}).ok == null);
       if (pv.length) { const txt = pv.map(x => x.label + ' ' + money(-x.amount)).join(', '); if (!t) t = 'Virement à faire : ' + txt; else lines.push('Virement à faire aujourd\'hui : ' + txt + '.'); lines.push('Validez-le dans Solde une fois fait.'); } }
     if (k.soon && tom.length) { const txt = tom.map(x => x.label.replace(' (date supposée)', '') + ' ' + sg(x.amount)).join(', '); if (!t) t = 'Demain : ' + txt; else lines.push('Demain : ' + txt + '.'); }
-    if (k.rav) { if (!t) t = (s.perDay === null ? 'Paie demain' : (evening ? 'Demain : ' : '') + money(s.perDay) + ' par jour jusqu\'au ' + dm(s.pay.i)); lines.push('Reste à vivre ' + money(s.rav) + (s.age > 0 ? ', soldes saisis il y a ' + s.age + ' j.' : '.')); }
+    if (k.rav) { if (!t) t = (X.perDay === null ? 'Paie demain' : (evening ? 'Demain : ' : '') + money(X.perDay) + ' par jour' + (qd || ' jusqu\'au ' + dm(s.pay.i))); lines.push('Reste à vivre ' + money(X.v) + (qd ? ' jusqu\'au ' + dm(s.pay.i) : '') + (s.age > 0 ? ', soldes saisis il y a ' + s.age + ' j.' : '.')); }
     if (k.low) {
       if (s.neg !== null && s.neg < s.pay.i) { if (!t) t = 'Attention : sous zéro le ' + dm(s.neg); else lines.push('Attention : sous zéro le ' + dm(s.neg) + '.'); }
       else if (s.low.v < (n.low || 0)) { if (!t) t = 'Point bas ' + money(s.low.v) + ' le ' + dm(s.low.i); else lines.push('Point bas ' + money(s.low.v) + ' le ' + dm(s.low.i) + '.'); }
@@ -322,7 +339,7 @@ function plan(st, today, money, dm) {
     if (k.stale && s.age >= (n.staleDays || 7)) { const txt = 'Soldes saisis il y a ' + s.age + ' jours : pensez à les mettre à jour.'; if (!t) t = 'Mettez vos soldes à jour'; lines.push(txt); }
     if (k.recap && (d + 4) % 7 === 0) {
       const wk = ops(st, d - 7, d, true).filter(x => x.kind !== 'exceptionnel' && x.amount < 0).length;
-      lines.unshift((wk ? wk + ' prélèvement' + (wk > 1 ? 's' : '') + ' passé' + (wk > 1 ? 's' : '') + ' cette semaine' : 'Aucun prélèvement cette semaine') + ', reste à vivre ' + money(s.rav) + '.' + (t ? ' ' + t + (/\.$/.test(t) ? '' : '.') : ''));
+      lines.unshift((wk ? wk + ' prélèvement' + (wk > 1 ? 's' : '') + ' passé' + (wk > 1 ? 's' : '') + ' cette semaine' : 'Aucun prélèvement cette semaine') + ', reste à vivre ' + money(X.v) + '.' + (t ? ' ' + t + (/\.$/.test(t) ? '' : '.') : ''));
       t = 'Votre ticket de la semaine est prêt';
     }
     out.push({ d: iso(d), t, b: lines.join(' '), w, p: s.pay.i ? 'paie le ' + dm(s.pay.i) : '', n: next });
@@ -345,7 +362,7 @@ function fromLegacy(data, today) {
   return st;
 }
 
-const api = { payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, tripReserve, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+const api = { payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js) et les abonnements (calc/abonnements.js) complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./programme.js')(api), require('./bourse-semaine.js')(api), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./demo.js')(api)); else root.Engine = api;
 })(this);
