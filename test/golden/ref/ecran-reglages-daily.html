@@ -32,7 +32,18 @@
 </div>
 <div class="mut">Le solde estimé baisse de ce montant chaque jour entre deux mises à jour.</div>
 <section class="bm">
-<div class="pr-h">Cycle du 27&nbsp;nov. au 21&nbsp;déc.</div>
+<div class="cy-nav">
+<button class="wk-arr" data-a="cycNav" data-v="-1" aria-label="Cycle précédent" disabled="">‹</button>
+<div class="cy-t">
+<b>Cycle en cours</b>
+<span>du 27&nbsp;nov. au 21&nbsp;déc.</span>
+</div>
+<button class="wk-arr" data-a="cycNav" data-v="1" aria-label="Cycle suivant">›</button>
+</div>
+<div id="ru-pn" class="ru-pn">
+<span class="mut">Glissez sur les jours ; touchez pour ouvrir la semaine.</span>
+</div>
+<div class="scrub" data-sc="ru" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
 <div class="ru" role="group" aria-label="Le quotidien, jour par jour">
 <button class="ru-d" data-a="weekOpen" data-v="20780" aria-label="27&nbsp;nov. : à venir, 0,00&nbsp;€">
 </button>
@@ -165,10 +176,13 @@
 </i>
 </button>
 </div>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+</div>
 <div class="ru-x">
 <span>27&nbsp;nov.</span>
 <span class="ru-t" style="left:35.7%">auj.</span>
-<span>paie 22&nbsp;déc. ›</span>
+<span>paie 22&nbsp;déc.</span>
 </div>
 <div class="pr-leg">
 <span>
@@ -184,50 +198,49 @@
 <i class="wb-k">
 </i>à confirmer</span>
 </div>
-<div class="bm-k">
-<div>
-<span class="bm-kl">Dépensé</span>
-<b class="num">−899,99&nbsp;€</b>
-<span class="bm-ks">sur 159,50&nbsp;€</span>
-</div>
-<div>
-<span class="bm-kl">Dépassé</span>
-<b class="num">0,00&nbsp;€</b>
-<span class="bm-ks">aucune semaine</span>
-</div>
-<div>
-<span class="bm-kl">Tenues</span>
-<b class="num">1/1</b>
-<span class="bm-ks">semaines finies</span>
-</div>
-</div>
-<div class="bm-r">
-<span>Effet sur le reste à vivre</span>
-<b class="num up">+1 059,49&nbsp;€</b>
-</div>
-</section>
-<section class="vq-v">
-<div class="pr-h">Votre vrai quotidien</div>
-<div class="mut" style="font-size:13.5px">Mettez vos soldes à jour 2 ou 3 fois par semaine : après 5 jours complets, l'app montre ce que vous dépensez vraiment.</div>
-<div class="vq-p">
-<span style="width:100%">
-</span>
-</div>
 </section>
 <section class="ev-s">
-<div class="pr-h">Anticiper · jusqu'à la paie du 22&nbsp;déc.</div>
+<div class="pr-h">Semaine par semaine</div>
 <div class="mut" style="font-size:13px">Grossissez une semaine (fêtes, vacances) : l'effet se lit avant d'appliquer.</div>
 <div class="ev-list">
-<div class="ev">
+<div class="ev past">
 <div class="ev-l">
-<span>8&nbsp;déc. – 13&nbsp;déc.</span>
-<span class="sub">15,00&nbsp;€ par jour, 6 jours</span>
+<span>27&nbsp;nov. – 29&nbsp;nov.</span>
+<span class="sub">−1,85&nbsp;€ dépensés</span>
 <span class="ev-bar">
-<i style="width:100.0%">
-</i>
+<span class="ev-box" style="width:3.9%">
+</span>
 </span>
 </div>
-<b class="num ev-v">90,00&nbsp;€</b>
+<b class="num ev-v">14,00&nbsp;€</b>
+<span class="ev-st">
+<span class="up">✓ tenue</span>
+</span>
+</div>
+<div class="ev past">
+<div class="ev-l">
+<span>30&nbsp;nov. – 6&nbsp;déc.</span>
+<span class="sub">−898,14&nbsp;€ dépensés</span>
+<span class="ev-bar">
+<span class="ev-box" style="width:32.4%">
+</span>
+</span>
+</div>
+<b class="num ev-v">115,50&nbsp;€</b>
+<span class="ev-st">
+<span class="mut">en cours</span>
+</span>
+</div>
+<div class="ev">
+<div class="ev-l">
+<span>7&nbsp;déc. – 13&nbsp;déc.</span>
+<span class="sub">15,00&nbsp;€ par jour, 7 jours</span>
+<span class="ev-bar">
+<span class="ev-box" style="width:29.5%">
+</span>
+</span>
+</div>
+<b class="num ev-v">105,00&nbsp;€</b>
 <span class="ev-pm">
 <button class="wk-pm" data-a="envStep" data-v="20794:-100" aria-label="Moins 1 € par jour">−</button>
 <button class="wk-pm" data-a="envStep" data-v="20794:100" aria-label="Plus 1 € par jour">+</button>
@@ -236,13 +249,13 @@
 <div class="ev">
 <div class="ev-l">
 <span>14&nbsp;déc. – 20&nbsp;déc. · ✈️</span>
-<span class="sub">14,00&nbsp;€ par jour, 4 jours</span>
+<span class="sub">14,00&nbsp;€ par jour, 4 jours + ✈️ 300,00&nbsp;€</span>
 <span class="ev-bar">
-<i style="width:62.2%">
-</i>
+<span class="ev-box fut" style="width:100.0%">
+</span>
 </span>
 </div>
-<b class="num ev-v">56,00&nbsp;€</b>
+<b class="num ev-v">356,00&nbsp;€</b>
 <span class="ev-pm">
 <button class="wk-pm" data-a="envStep" data-v="20801:-100" aria-label="Moins 1 € par jour">−</button>
 <button class="wk-pm" data-a="envStep" data-v="20801:100" aria-label="Plus 1 € par jour">+</button>
@@ -251,22 +264,61 @@
 <div class="ev">
 <div class="ev-l">
 <span>21&nbsp;déc. · ✈️</span>
-<span class="sub">0,00&nbsp;€ par jour</span>
+<span class="sub">voyage + ✈️ 100,00&nbsp;€</span>
 <span class="ev-bar">
-<i style="width:0.0%">
-</i>
+<span class="ev-box fut" style="width:28.1%">
+</span>
 </span>
 </div>
-<b class="num ev-v">0,00&nbsp;€</b>
+<b class="num ev-v">100,00&nbsp;€</b>
 <span class="ev-pm">
 <button class="wk-pm" data-a="envStep" data-v="20808:-100" aria-label="Moins 1 € par jour" disabled="">−</button>
-<button class="wk-pm" data-a="envStep" data-v="20808:100" aria-label="Plus 1 € par jour">+</button>
+<button class="wk-pm" data-a="envStep" data-v="20808:100" aria-label="Plus 1 € par jour" disabled="">+</button>
 </span>
 </div>
 </div>
 <div class="ev-r">
 <span>Libre en plus du quotidien</span>
 <b class="num">1 724,53&nbsp;€</b>
+</div>
+</section>
+<section class="tt">
+<div class="pr-h">Total du cycle</div>
+<div class="tt-bar" aria-hidden="true">
+<i class="un" style="width:6.1%">
+</i>
+</div>
+<div class="bm-k">
+<div>
+<span class="bm-kl">Prévu</span>
+<b class="num">690,50&nbsp;€</b>
+<span class="bm-ks">dont ✈️ 400,00&nbsp;€</span>
+</div>
+<div>
+<span class="bm-kl">Dépensé</span>
+<b class="num">−899,99&nbsp;€</b>
+<span class="bm-ks">
+<i class="wb-k">
+</i>42,00&nbsp;€ à confirmer</span>
+</div>
+<div>
+<span class="bm-kl">Reste</span>
+<b class="num">1 548,49&nbsp;€</b>
+<span class="bm-ks">pas encore dépensé</span>
+</div>
+</div>
+<div class="tt-l">1 semaine tenue sur 1</div>
+<div class="bm-r">
+<span>Effet sur le reste à vivre</span>
+<b class="num up">+1 017,49&nbsp;€</b>
+</div>
+</section>
+<section class="vq-v">
+<div class="pr-h">Votre vrai quotidien</div>
+<div class="mut" style="font-size:13.5px">Mettez vos soldes à jour 2 ou 3 fois par semaine : après 5 jours complets, l'app montre ce que vous dépensez vraiment.</div>
+<div class="vq-p">
+<span style="width:100%">
+</span>
 </div>
 </section>
 <label class="row">

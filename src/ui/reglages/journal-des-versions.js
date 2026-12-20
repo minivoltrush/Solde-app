@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.31', '20 déc.', ['Quotidien : ‹ › pour voir les autres cycles et régler les suivants d\'avance.', 'Quotidien : glisser le doigt sur le ruban et sur votre vrai quotidien.', 'Quotidien : total du cycle (prévu, dépensé, reste).']],
   ['4.2.30', '20 déc.', ['Quotidien : le ruban du cycle, jour par jour.', 'Quotidien : votre vrai quotidien sur 28 jours.', 'Quotidien : anticiper une semaine, l\'effet avant d\'appliquer.']],
   ['4.2.29', '20 déc.', ['Reste à vivre : toucher le chiffre pour le composer (quotidien, à débiter, matelas).', 'Accueil : le reste à vivre sans le quotidien.', 'Accueil : « À dépenser cette semaine », sept cases.', 'Budget : la dépense depuis la dernière saisie, à confirmer.']],
   ['4.2.28', '20 déc.', ['Mettre de côté : la courbe va jusqu\'à la fin du cycle suivant, quel que soit le profil.']],

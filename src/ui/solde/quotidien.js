@@ -1,77 +1,123 @@
 /* Solde · le quotidien : estimation d'après les mises à jour de soldes (calcul simple, sans IA), et la page Réglages › Montant par jour :
-   le montant, le ruban du cycle, votre vrai quotidien, anticiper les semaines qui restent.
-   Dépend de : dailyEstimate, dailyStats, pkCycle, pkUnk, ravWk, weekDays, pkCred (calc/history.js), E.dailyOf, E.summary, ravNow (solde/composer.js). */
+   le montant, le cycle (navigable : ruban, semaine par semaine, total), votre vrai quotidien.
+   Dépend de : dailyEstimate, dailyStats, pkSpan, pkCycle, pkUnk, ravWk, weekDays, pkCred (calc/history.js), E.dailyOf, E.summary,
+   ravNow (solde/composer.js), scrubWrap (socle/graphe-doigt.js). */
 /* le montant par jour suit l'estimation simple (dailyEstimate, calc/history.js) si l'ajustement automatique est actif et l'écart dépasse 50 c */
 function autoDaily() {
   if (!S || !S.daily.on || S.daily.auto === false) return null; const e = dailyEstimate(); if (!e || Math.abs(e.v - S.daily.amount) < 50) return null;
   const old = S.daily.amount; S.daily.amount = e.v; save(); return { old, v: e.v, days: e.days };
 }
-/* sous-page Réglages › Montant par jour : le montant, le ruban du cycle, votre vrai quotidien, anticiper les semaines qui restent */
-/* Le ruban du cycle : un jour par barre, de la paie à la veille de la suivante, puis la première semaine du cycle suivant (pkCycle).
-   Comme les barres des jours de la semaine (pkDays) : la case = montant du jour, bleu = dépensé, rouge = au-delà, hachuré = à confirmer
-   (dépense attendue depuis la dernière saisie, pkUnk), pointillés = à venir. Une barre ouvre sa semaine. Dessous : dépensé, dépassé,
-   semaines tenues (pkWeeks), effet sur le reste à vivre. */
-function dlRibbon() {
-  if (!S.daily.on || !(S.log || []).length) return '';
-  const M = pkCycle(), t = T(), end = M.nx ? M.nx.to : M.m1; if (![...M.weeks, M.nx].some(w => w && w.all > 0)) return '';
-  const hid = S.settings.hidden, H = v => hid ? '••' : money(v), CH = hChain(), D = weekDays(M.m0, end - M.m0 + 1, CH), lastDay = (S.log || []).reduce((m, l) => l.err ? m : Math.max(m, l.i), -1);
-  const U = {}; for (let a = weekMon(Math.max(M.m0, lastDay)); a <= weekMon(t); a += 7) Object.assign(U, pkUnk(a).by);
-  const days = D.map(d => { const cr = pkCred(d.i), kn = d.cov > 0 && d.i <= lastDay, sp = kn ? Math.max(0, d.spent) : 0, un = Math.min(U[d.i] || 0, Math.max(0, cr - sp)); return { i: d.i, cr, sp, un, kn, fut: !kn && !un }; });
-  const mx = Math.max(1, ...days.map(d => Math.max(d.cr, d.sp))), px = v => (v / mx * 44).toFixed(1) + 'px';
+const JC = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'], CYC_MAX = 2, dmw = i => JC[E.parts(i).wd] + ' ' + dm(i);
+/* le cycle montré : ui.cyc (0 en cours, −1 le précédent, 1 le suivant…), du cycle de la première saisie à CYC_MAX cycles à l'avance */
+function cycMin() {
+  const f = (S.log || []).reduce((m, l) => l.err ? m : Math.min(m, l.i), Infinity); if (f === Infinity) return 0;
+  let k = 0, m0 = pkSpan(0).m0; while (k > -24 && m0 - 1 >= f) { m0 = E.lastPay(S, m0 - 1); k--; } return k;
+}
+/* les jours du cycle M et de sa semaine d'après : cr montant du jour (pkCred), sp dépensé connu, un à confirmer (pkUnk), fut à venir */
+function cycDays(M, CH) {
+  const t = T(), end = M.nx ? M.nx.to : M.m1, D = weekDays(M.m0, end - M.m0 + 1, CH), last = (S.log || []).reduce((m, l) => l.err ? m : Math.max(m, l.i), -1);
+  const U = {}; if (M.m0 <= t && end >= last) for (let a = weekMon(Math.max(M.m0, last)); a <= weekMon(t); a += 7) Object.assign(U, pkUnk(a).by);
+  return D.map(d => { const cr = pkCred(d.i), kn = d.cov > 0 && d.i <= last, sp = kn ? Math.max(0, d.spent) : 0, un = Math.min(Math.round(U[d.i] || 0), Math.max(0, cr - sp)); return { i: d.i, cr, sp, un, fut: !kn && !un, nx: d.i > M.m1 }; });
+}
+/* Le ruban : un jour par barre, de la paie à la veille de la suivante, puis la première semaine du cycle d'après. Comme les barres des jours
+   de la semaine (pkDays) : la case = montant du jour, bleu = dépensé, rouge = au-delà, hachuré = à confirmer, pointillés = à venir.
+   Glisser le doigt lit un jour dans le bandeau au-dessus (scrubWrap, panneau ru-pn) ; toucher une barre ouvre sa semaine. */
+function dlRibbon(M, days) {
+  const t = T(), hid = S.settings.hidden, H = v => hid ? '••' : money(v), mx = Math.max(1, ...days.map(d => Math.max(d.cr, d.sp))), px = v => (v / mx * 44).toFixed(1) + 'px';
   const bar = d => { const blue = Math.min(d.sp, d.cr), red = Math.max(0, d.sp - d.cr);
-    return `<button class="ru-d${d.i === t ? ' now' : ''}${d.i > M.m1 ? ' nx' : ''}${E.parts(d.i).wd === 0 && d.i > M.m0 ? ' mon' : ''}" data-a="weekOpen" data-v="${weekMon(d.i)}" aria-label="${dm(d.i)} : ${d.fut ? 'à venir, ' + H(d.cr) : H(d.sp) + ' dépensés sur ' + H(d.cr)}">${d.cr > 0 ? `<i class="ru-b${d.fut ? ' fut' : ''}" style="height:${px(d.cr)}"></i>` : ''}${blue > 0 ? `<i class="ru-s" style="height:${px(blue)}"></i>` : ''}${d.un > 50 ? `<i class="ru-u" style="bottom:${px(blue)};height:${px(d.un)}"></i>` : ''}${red > 50 ? `<i class="ru-o" style="bottom:${px(blue)};height:${px(red)}"></i>` : ''}</button>`; };
-  const cur = days.filter(d => d.i <= M.m1), nx = days.filter(d => d.i > M.m1), k = (l, v, sub, cl) => `<div><span class="bm-kl">${l}</span><b class="num${cl ? ' ' + cl : ''}">${v}</b><span class="bm-ks">${sub}</span></div>`;
-  const tIdx = cur.findIndex(d => d.i === t), pos = tIdx < 0 ? null : ((tIdx + .5) / (cur.length + (nx.length ? nx.length + 1.2 : 0)) * 100).toFixed(1);
-  return `<section class="bm"><div class="pr-h">Cycle du ${dm(M.m0)} au ${dm(M.m1)}</div>
-<div class="ru" role="group" aria-label="Le quotidien, jour par jour">${cur.map(bar).join('')}${nx.length ? `<span class="ru-pay" aria-hidden="true"></span>${nx.map(bar).join('')}` : ''}</div>
-<div class="ru-x"><span>${pos != null && pos < 12 ? '' : dm(M.m0)}</span>${pos != null ? `<span class="ru-t" style="left:${pos}%">auj.</span>` : ''}<span>${pos != null && pos > 70 ? '' : nx.length ? 'paie ' + dm(M.m1 + 1) + ' ›' : dm(M.m1)}</span></div>
-<div class="pr-leg"><span><i class="bm-lb"></i>montant du jour</span><span><i class="bu"></i>dépensé</span><span><i class="mi"></i>au-delà</span><span><i class="wb-k"></i>à confirmer</span></div>
-<div class="bm-k">${k('Dépensé', H(M.sp), 'sur ' + H(M.cr))}${k('Dépassé', H(M.over), M.nOver ? M.nOver + ' semaine' + (M.nOver > 1 ? 's' : '') : 'aucune semaine', M.over ? 'down' : '')}${k('Tenues', M.done ? M.ok + '/' + M.done : '—', M.done ? 'semaines finies' : 'aucune finie')}</div>
-<div class="bm-r"><span>Effet sur le reste à vivre</span><b class="num ${tone(M.net)}">${hid ? '••' : signed(M.net)}</b></div></section>`;
+    return `<button class="ru-d${d.i === t ? ' now' : ''}${d.nx ? ' nx' : ''}${E.parts(d.i).wd === 0 && d.i > M.m0 ? ' mon' : ''}" data-a="weekOpen" data-v="${weekMon(d.i)}" aria-label="${dm(d.i)} : ${d.fut ? 'à venir, ' + H(d.cr) : H(d.sp) + ' dépensés sur ' + H(d.cr)}">${d.cr > 0 ? `<i class="ru-b${d.fut ? ' fut' : ''}" style="height:${px(d.cr)}"></i>` : ''}${blue > 0 ? `<i class="ru-s" style="height:${px(blue)}"></i>` : ''}${d.un > 50 ? `<i class="ru-u" style="bottom:${px(blue)};height:${px(d.un)}"></i>` : ''}${red > 50 ? `<i class="ru-o" style="bottom:${px(blue)};height:${px(red)}"></i>` : ''}</button>`; };
+  const cur = days.filter(d => !d.nx), nx = days.filter(d => d.nx), tIdx = cur.findIndex(d => d.i === t), pos = tIdx < 0 ? null : (tIdx + .5) / (cur.length + (nx.length ? nx.length + 1.2 : 0)) * 100;
+  const line = d => { const w = (d.i === t ? 'Aujourd\'hui' : dmw(d.i)) + (d.nx ? ' · cycle suivant' : '') + ' : ';
+    if (!d.cr && !d.sp) return w + 'avant votre première saisie';
+    if (d.fut) return w + `<b>${H(d.cr)}</b> prévus`;
+    const ov = d.sp - d.cr; return w + `<b>${H(d.sp)}</b> dépensés sur ${H(d.cr)}${d.un > 50 ? ` · <i class="wb-k"></i>${H(d.un)} à confirmer` : ''}${ov > 50 ? ` · <span class="down">${H(ov)} au-delà</span>` : ''}`; };
+  const rest = () => '<span class="mut">Glissez sur les jours ; touchez pour ouvrir la semaine.</span>';
+  const fx = j => { const C = SC.ru; if (j === 0 || !C.xs) { const el = document.querySelector('.scrub[data-sc="ru"]'), r = el.getBoundingClientRect(); C.xs = [...el.querySelectorAll('.ru-d')].map(b => { const q = b.getBoundingClientRect(); return (q.left + q.width / 2 - r.left) / r.width; }); } return C.xs[j]; };
+  const inner = `<div class="ru" role="group" aria-label="Le quotidien, jour par jour">${cur.map(bar).join('')}${nx.length ? `<span class="ru-pay" aria-hidden="true"></span>${nx.map(bar).join('')}` : ''}</div>`;
+  return `<div id="ru-pn" class="ru-pn">${rest()}</div>${scrubWrap('ru', inner, days.map(d => ({ t: d.i, v: d.sp })), { panel: 'ru-pn', panelFn: k => `<span>${line(days[k])}</span>`, rest, fx })}
+<div class="ru-x"><span>${pos != null && pos < 12 ? '' : dm(M.m0)}</span>${pos != null ? `<span class="ru-t" style="left:${pos.toFixed(1)}%">auj.</span>` : ''}<span>${pos != null && pos > 70 ? '' : nx.length ? 'paie ' + dm(M.m1 + 1) : dm(M.m1)}</span></div>
+<div class="pr-leg"><span><i class="bm-lb"></i>montant du jour</span><span><i class="bu"></i>dépensé</span><span><i class="mi"></i>au-delà</span><span><i class="wb-k"></i>à confirmer</span></div>`;
+}
+/* Semaine par semaine : les semaines du cycle montré, coupées au cycle. Passées : budget, dépensé, tenue ou dépassée (plus de 10 €).
+   En cours et à venir : une enveloppe (montant par jour × ses jours), ±1 € par jour au brouillon (ui.env = { lundi : montant par jour },
+   gardé d'un cycle à l'autre) ; l'effet se lit avant d'appliquer : sur le cycle en cours, ce qui reste libre en plus du quotidien (Δ du
+   quotidien, E.dailyOf sur une copie ; la semaine en cours depuis son lundi, comme son budget, ravWk) ; partout, le total du cycle.
+   « Appliquer » fixe ces semaines (weekDly perso, comme la feuille de la semaine) ; rien n'est enregistré avant. Rend aussi les lignes
+   (R) pour le total. */
+function dlWeeks(M) {
+  const t = T(), s = E.summary(S, t), first = s.today === S.anchor ? s.today + 1 : s.today, hid = S.settings.hidden, H = v => hid ? '••' : money(v), Dr = ui.env || {};
+  const n = E.copy(S), W = n.weekDly || (n.weekDly = {}); Object.keys(Dr).forEach(a => { W[a] = { m: 'perso', a: Dr[a], at: t }; });
+  const dd = (a, b) => { let x = 0; for (let i = a; i <= b; i++) x += E.dailyOf(n, i) - E.dailyOf(S, i); return x; };
+  const R = M.weeks.map(w => { const ed = S.daily.on && w.to >= first, v1 = w.all + dd(w.from, w.to); let nd = 0, pd = null; for (let i = w.from; i <= w.to; i++) if (!E.tripAt(S, i)) { nd++; if (pd == null || i <= t) pd = i; }
+    let q1 = 0; for (let i = w.from; i <= w.to; i++) q1 += E.dailyOf(n, i);
+    return Object.assign({}, w, { ed, v0: w.all, v1, q1, tr: Math.max(0, v1 - q1), ch: Dr[w.a] != null, per: pd == null ? null : E.dailyOf(n, pd), nd, trip: nd < w.to - w.from + 1 }); });
+  if (!R.length) return { html: '', R };
+  const mxv = Math.max(1, ...R.map(w => Math.max(w.v0, w.v1, w.sp))), pc = v => (Math.max(0, v) / mxv * 100).toFixed(1) + '%';
+  const row = w => { const fut = w.from > t, dates = (w.from === w.to ? dm(w.from) : dm(w.from) + ' – ' + dm(w.to)) + (w.trip ? ' · ✈️' : ''), ov = w.sp - w.v1;
+    const bar = `<span class="ev-bar"><span class="ev-box${fut ? ' fut' : ''}" style="width:${pc(w.v1)}">${w.sp > 0 ? `<i style="width:${w.v1 > 0 ? Math.min(100, w.sp / w.v1 * 100).toFixed(1) : 100}%"></i>` : ''}</span>${ov > 50 ? `<span class="ev-ov" style="left:${pc(w.v1)};width:${pc(ov)}"></span>` : ''}${w.ch ? `<b style="left:${pc(w.v0)}"></b>` : ''}</span>`;
+    const sub = w.ed ? (w.per == null ? 'voyage' : `${H(w.per)} par jour${w.nd > 1 && !w.sp ? ', ' + days(w.nd) : ''}`) + (w.trip && w.tr > 50 ? ` + ✈️ ${H(w.tr)}` : '') + (w.sp > 0 ? ` · ${H(w.sp)} dépensés` : '') : `${H(w.sp)} dépensés`;
+    const end = w.ed ? `<span class="ev-pm"><button class="wk-pm" data-a="envStep" data-v="${w.a}:-100" aria-label="Moins 1 € par jour" ${!w.per ? 'disabled' : ''}>−</button><button class="wk-pm" data-a="envStep" data-v="${w.a}:100" aria-label="Plus 1 € par jour" ${w.per == null ? 'disabled' : ''}>+</button></span>`
+      : `<span class="ev-st">${w.st !== 'done' ? '<span class="mut">en cours</span>' : w.sp - w.v1 > 1000 ? `<span class="down">+${H(w.sp - w.v1)}</span>` : '<span class="up">✓ tenue</span>'}</span>`;
+    return `<div class="ev${w.ch ? ' ch' : ''}${w.ed ? '' : ' past'}"><div class="ev-l"><span>${dates}</span><span class="sub">${sub}</span>${bar}</div><b class="num ev-v">${H(w.v1)}</b>${end}</div>`; };
+  let lib = '';
+  if (M.k === 0) { const lk = !!ravWk(), d = R.filter(w => w.ed).reduce((x, w) => x + dd(lk && w.a <= t ? w.a : Math.max(w.from, first), w.to), 0), X = ravNow(s), libre = X.v - (X.parts.q.on ? 0 : X.parts.q.a);
+    lib = `<div class="ev-r"><span>Libre en plus du quotidien</span><b class="num${libre - d < 0 ? ' down' : ''}">${d ? `<s>${H(libre)}</s> ` : ''}${H(libre - d)}</b></div>`; }
+  const any = R.some(w => w.ed), act = Object.keys(Dr).length ? `<div class="ev-act"><button class="link" data-a="envReset">Annuler</button><button class="btn pri" data-a="envApply">Appliquer</button></div>` : '';
+  return { R, html: `<section class="ev-s"><div class="pr-h">Semaine par semaine</div>${any ? '<div class="mut" style="font-size:13px">Grossissez une semaine (fêtes, vacances) : l\'effet se lit avant d\'appliquer.</div>' : ''}
+<div class="ev-list">${R.map(row).join('')}</div>${lib}${act}</section>` };
+}
+/* Total du cycle : prévu (le montant de chaque jour, brouillon compris), dépensé (saisies), à confirmer, et ce qui n'est pas encore dépensé ;
+   cycle fini : gardé ou au-delà ; à venir : prévu, par jour en moyenne, jours. Semaines tenues ; cycle en cours : l'effet sur le reste à
+   vivre à ce jour (crédité − dépensé − à confirmer). */
+function dlTotal(M, days, R) {
+  const t = T(), hid = S.settings.hidden, H = v => hid ? '••' : money(v), sum = (L, f) => L.reduce((x, w) => x + f(w), 0), cyc = days.filter(d => !d.nx);
+  const pv0 = sum(R, w => w.v0), pv = sum(R, w => w.v1), sp = sum(R, w => w.sp), un = sum(cyc, d => d.un), rest = pv - sp - un, past = M.m1 < t, fut = M.m0 > t;
+  const k = (l, v, sub, cl) => `<div><span class="bm-kl">${l}</span><b class="num${cl ? ' ' + cl : ''}">${v}</b><span class="bm-ks">${sub}</span></div>`, was = pv0 !== pv ? `<s>${H(pv0)}</s> avant` : '';
+  const nd = sum(R, w => w.nd), bp = v => (Math.max(0, v) / Math.max(pv, sp + un, 1) * 100).toFixed(1) + '%';
+  const bar = `<div class="tt-bar" aria-hidden="true">${sp > 0 ? `<i class="sp" style="width:${bp(Math.min(sp, pv))}"></i>` : ''}${un > 50 ? `<i class="un" style="width:${bp(un)}"></i>` : ''}${sp > pv ? `<i class="ov" style="width:${bp(sp - pv)}"></i>` : ''}</div>`;
+  const tr = sum(R, w => w.trip ? w.tr : 0), dt = tr > 50 ? `dont ✈️ ${H(tr)}` : 'sur le cycle';
+  const grid = fut ? k('Prévu', H(pv), was || dt) + k('Par jour', nd ? H(Math.round(sum(R, w => w.q1) / nd)) : '—', 'en moyenne') + k('Jours', String(nd), cyc.length - nd > 0 ? 'hors voyage' : 'jusqu\'à la paie')
+    : k('Prévu', H(pv), was || dt) + k('Dépensé', H(sp), un > 50 ? `<i class="wb-k"></i>${H(un)} à confirmer` : past ? 'sur le cycle' : 'à ce jour')
+      + (past ? k(rest >= 0 ? 'Gardé' : 'Au-delà', H(Math.abs(rest)), 'sur le cycle', rest < 0 ? 'down' : 'up') : k('Reste', H(rest), 'pas encore dépensé', rest < 0 ? 'down' : ''));
+  const tn = M.done ? `<div class="tt-l">${M.ok} semaine${M.ok > 1 ? 's' : ''} tenue${M.ok > 1 ? 's' : ''} sur ${M.done}${M.over ? ` · <span class="down">${H(M.over)} au-delà</span> sur ${M.nOver}` : ''}</div>` : '';
+  const ef = !past && !fut ? `<div class="bm-r"><span>Effet sur le reste à vivre</span><b class="num ${Math.abs(M.cr - sp - un) < 100 ? '' : tone(M.cr - sp - un)}">${hid ? '••' : signed(M.cr - sp - un)}</b></div>` : '';
+  return `<section class="tt"><div class="pr-h">Total du cycle</div>${fut ? '' : bar}<div class="bm-k">${grid}</div>${tn}${ef}</section>`;
+}
+/* le cycle : en-tête navigable (‹ ›), ruban, semaine par semaine, total */
+function dlCycle() {
+  if (!S.daily.on || !(S.log || []).length) return '';
+  const k0 = cycMin(), k = Math.max(k0, Math.min(CYC_MAX, ui.cyc || 0)), CH = hChain(), M = pkCycle(CH, k), days = cycDays(M, CH);
+  if (!k && ![...M.weeks, M.nx].some(w => w && w.all > 0)) return '';
+  const lab = k === 0 ? 'Cycle en cours' : k === 1 ? 'Cycle suivant' : k > 1 ? 'Dans ' + k + ' cycles' : k === -1 ? 'Cycle précédent' : 'Cycle passé', W = dlWeeks(M);
+  return `<section class="bm"><div class="cy-nav"><button class="wk-arr" data-a="cycNav" data-v="-1" aria-label="Cycle précédent" ${k <= k0 ? 'disabled' : ''}>‹</button><div class="cy-t"><b>${lab}</b><span>du ${dm(M.m0)} au ${dm(M.m1)}</span></div><button class="wk-arr" data-a="cycNav" data-v="1" aria-label="Cycle suivant" ${k >= CYC_MAX ? 'disabled' : ''}>›</button></div>
+${dlRibbon(M, days)}</section>${W.html}${dlTotal(M, days, W.R)}`;
 }
 /* Votre vrai quotidien : la dépense de chaque jour complet des 28 derniers jours (dailyStats : jours de rentrée probable écartés), en
    points ; le trait plein, votre montant par jour ; le pointillé, l'estimation (dailyEstimate, celle de l'ajustement automatique), à
-   utiliser d'un toucher. Rien sans 5 jours complets. */
+   utiliser d'un toucher. Glisser le doigt lit un jour (scrubWrap). Rien sans 5 jours complets. */
 function dlTrue() {
   const st = dailyStats(), e = dailyEstimate(), hid = S.settings.hidden, H = v => hid ? '••' : money(v), amt = S.daily.amount;
   if (!st) return `<section class="vq-v"><div class="pr-h">Votre vrai quotidien</div><div class="mut" style="font-size:13.5px">Mettez vos soldes à jour 2 ou 3 fois par semaine : après 5 jours complets, l'app montre ce que vous dépensez vraiment.</div><div class="vq-p"><span style="width:${Math.min(100, Math.round(((S.log || []).filter(x => x.i >= T() - 21).length / 3) * 100))}%"></span></div></section>`;
-  const W = 320, Hh = 96, t = T(), x0 = t - 28, vs = st.ok.map(d => d.v), top = Math.max(amt, e ? e.v : 0, ...vs) * 1.1 || 1, X = i => ((i - x0 + .5) / 28 * W).toFixed(1), Y = v => (Hh - 4 - v / top * (Hh - 10)).toFixed(1);
-  const pts = st.ok.map(d => `<circle cx="${X(d.i)}" cy="${Y(d.v)}" r="3.4" class="${d.v > amt + 500 ? 'hi' : ''}"/>`).join('');
-  const est = e ? `<line x1="0" x2="${W}" y1="${Y(e.v)}" y2="${Y(e.v)}" class="est"/>` : '';
+  const Hh = 112, t = T(), x0 = t - 28, P = st.ok.slice().sort((a, b) => a.i - b.i), top = Math.max(amt, e ? e.v : 0, ...P.map(d => d.v)) * 1.1 || 1, X = i => (i - x0 + .5) / 28, Y = v => 6 + (1 - v / top) * (Hh - 12);
+  const tip = (p, k) => { const d = P[k], df = Math.round(d.v - amt); return `<span style="opacity:.75">${dmw(d.i)}</span><br><strong>${H(Math.round(d.v))}</strong> <span style="opacity:.75">${Math.abs(df) < 50 ? 'comme votre montant' : (df > 0 ? '+' : '−') + H(Math.abs(df)) + ' sur votre montant'}</span>`; };
+  const inner = `<div class="vq-c" style="height:${Hh}px" role="img" aria-label="Dépense de chaque jour complet, face à votre montant"><i class="vq-amt" style="top:${Y(amt).toFixed(1)}px"></i>${e ? `<i class="vq-est" style="top:${Y(e.v).toFixed(1)}px"></i>` : ''}${P.map(d => `<i class="vq-pt${d.v > amt + 500 ? ' hi' : ''}" style="left:${(X(d.i) * 100).toFixed(2)}%;top:${Y(d.v).toFixed(1)}px"></i>`).join('')}</div>`;
   const med = st.med, r7 = st.rec, row = (l, v, cl) => `<div><span class="bm-kl">${l}</span><b class="num${cl ? ' ' + cl : ''}">${v}</b></div>`;
   return `<section class="vq-v"><div class="pr-h">Votre vrai quotidien · 28 jours</div>
-<svg class="vq-svg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Dépense de chaque jour complet, face à votre montant"><line x1="0" x2="${W}" y1="${Y(amt)}" y2="${Y(amt)}" class="amt"/>${est}<g class="pts">${pts}</g></svg>
+${scrubWrap('vq', inner, P.map(d => ({ t: d.i, v: d.v })), { fx: k => X(P[k].i), Y: v => Y(v), tip, col: '#2236D9' })}<div class="ru-x"><span>${dm(x0)}</span><span>hier</span></div>
 <div class="vq-leg"><span><i class="amt"></i>votre montant, ${H(amt)}</span>${e ? `<span><i class="est"></i>estimé, ${H(e.v)}</span>` : ''}<span><i class="pt"></i>un jour complet</span></div>
 <div class="bm-k">${row('Médiane', H(Math.round(med)))}${row('7 derniers', H(Math.round(r7)), r7 > amt + 100 ? 'down' : r7 < amt - 100 ? 'up' : '')}${row('Au-dessus', st.ok.filter(d => d.v > amt + 500).length + '/' + st.n)}</div>
 ${e ? `<div class="vq-use"><span class="mut">Estimé sur ${e.days} jours, ${e.n} mises à jour</span>${e.v !== amt ? `<button class="btn pri" data-a="useDailyEst" data-v="${e.v}">Utiliser ${H(e.v)}</button>` : '<span class="up">✓ appliqué</span>'}</div>` : ''}</section>`;
 }
-/* Anticiper : les semaines qui restent jusqu'à la paie, chacune son enveloppe (montant par jour × ses jours dans le cycle). On en grossit
-   une (Noël, vacances), au brouillon (ui.env = { lundi : montant par jour }) : l'effet sur ce qui reste libre en plus du quotidien se
-   lit aussitôt (Δ du quotidien d'ici la paie, E.dailyOf sur une copie ; la semaine en cours entière, comme son budget, ravWk). « Appliquer » fixe ces semaines (weekDly perso, comme la feuille
-   de la semaine) ; rien n'est enregistré avant. */
-function dlEnv() {
-  if (!S.daily.on) return '';
-  const t = T(), s = E.summary(S, t), first = s.today === S.anchor ? s.today + 1 : s.today, pay = s.pay.i, hid = S.settings.hidden, H = v => hid ? '••' : money(v), Dr = ui.env || {};
-  const n = E.copy(S), W = n.weekDly || (n.weekDly = {}); Object.keys(Dr).forEach(a => { W[a] = { m: 'perso', a: Dr[a], at: t }; });
-  const lk = !!ravWk(), wk = []; for (let a = weekMon(first); a < pay; a += 7) { const from = lk && a <= t ? a : Math.max(a, first), to = Math.min(a + 6, pay - 1); if (to < from) continue; let v0 = 0, v1 = 0, nd = 0; for (let i = from; i <= to; i++) { v0 += E.dailyOf(S, i); v1 += E.dailyOf(n, i); if (!E.tripAt(S, i)) nd++; } wk.push({ a, from, to, v0, v1, nd, per: E.dailyOf(n, Math.max(a, from)), ch: Dr[a] != null, trip: nd < to - from + 1 }); }
-  if (!wk.length) return '';
-  const X = ravNow(s), libre = X.v - (X.parts.q.on ? 0 : X.parts.q.a), d = wk.reduce((x, w) => x + w.v1 - w.v0, 0), mxv = Math.max(1, ...wk.map(w => Math.max(w.v0, w.v1)));
-  const env = w => `<div class="ev${w.ch ? ' ch' : ''}"><div class="ev-l"><span>${w.from === w.to ? dm(w.from) : dm(w.from) + ' – ' + dm(w.to)}${w.trip ? ' · ✈️' : ''}</span><span class="sub">${H(w.per)} par jour${w.nd > 1 ? ', ' + days(w.nd) : ''}</span><span class="ev-bar"><i style="width:${(w.v1 / mxv * 100).toFixed(1)}%"></i>${w.ch ? `<b style="left:${(w.v0 / mxv * 100).toFixed(1)}%"></b>` : ''}</span></div>
-<b class="num ev-v">${H(w.v1)}</b><span class="ev-pm"><button class="wk-pm" data-a="envStep" data-v="${w.a}:-100" aria-label="Moins 1 € par jour" ${w.per <= 0 ? 'disabled' : ''}>−</button><button class="wk-pm" data-a="envStep" data-v="${w.a}:100" aria-label="Plus 1 € par jour">+</button></span></div>`;
-  return `<section class="ev-s"><div class="pr-h">Anticiper · jusqu'à la paie du ${dm(pay)}</div><div class="mut" style="font-size:13px">Grossissez une semaine (fêtes, vacances) : l'effet se lit avant d'appliquer.</div>
-<div class="ev-list">${wk.map(env).join('')}</div>
-<div class="ev-r"><span>Libre en plus du quotidien</span><b class="num${libre - d < 0 ? ' down' : ''}">${d ? `<s>${H(libre)}</s> ` : ''}${H(libre - d)}</b></div>
-${d || Object.keys(Dr).length ? `<div class="ev-act"><button class="link" data-a="envReset">Annuler</button><button class="btn pri" data-a="envApply">Appliquer${d ? ' (' + (d > 0 ? '−' : '+') + H(Math.abs(d)) + ')' : ''}</button></div>` : ''}</section>`;
-}
 function pageDaily() {
   const sw = setSw;
-  return `${sw('Les estimer chaque jour', 'dailyOn', S.daily.on, 'Courses, repas, sorties, sans les saisir une à une.')}${S.daily.on ? `<div><div class="mut">Par jour</div>${amountBox('dailyAmt', plain(S.daily.amount), 'data-ch="dailyAmt" aria-label="Montant par jour"', 'slim')}</div>` : ''}<div class="mut">${S.daily.on ? 'Le solde estimé baisse de ce montant chaque jour entre deux mises à jour.' : 'Le solde estimé ne bouge qu\'avec les opérations prévues : mettez vos soldes à jour souvent.'}</div>${dlRibbon()}${S.daily.on ? `${dlTrue()}${dlEnv()}${sw('Ajuster automatiquement', 'dailyAuto', S.daily.auto !== false, aiF('daily') ? AI_NAME + ' analyse vos mises à jour de soldes des dernières semaines et écarte les dépenses exceptionnelles.' : 'Le montant suit l\'estimation de vos 3 dernières semaines.')}${dailyAiCard(dailyEstimate())}` : ''}`;
+  return `${sw('Les estimer chaque jour', 'dailyOn', S.daily.on, 'Courses, repas, sorties, sans les saisir une à une.')}${S.daily.on ? `<div><div class="mut">Par jour</div>${amountBox('dailyAmt', plain(S.daily.amount), 'data-ch="dailyAmt" aria-label="Montant par jour"', 'slim')}</div>` : ''}<div class="mut">${S.daily.on ? 'Le solde estimé baisse de ce montant chaque jour entre deux mises à jour.' : 'Le solde estimé ne bouge qu\'avec les opérations prévues : mettez vos soldes à jour souvent.'}</div>${dlCycle()}${S.daily.on ? `${dlTrue()}${sw('Ajuster automatiquement', 'dailyAuto', S.daily.auto !== false, aiF('daily') ? AI_NAME + ' analyse vos mises à jour de soldes des dernières semaines et écarte les dépenses exceptionnelles.' : 'Le montant suit l\'estimation de vos 3 dernières semaines.')}${dailyAiCard(dailyEstimate())}` : ''}`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   useDailyEst: v => { const n = E.copy(S); n.daily.amount = Number(v); commit(n, fmt(Number(v)) + ' par jour'); },
-  /* Anticiper : ±1 € par jour sur une semaine, au brouillon */
-  envStep: v => { const [a, d] = v.split(':').map(Number), D = ui.env || (ui.env = {}), cur = D[a] != null ? D[a] : E.dailyOf(S, Math.max(a, T())), x = Math.max(0, cur + d); if (x === E.dailyOf(S, Math.max(a, T()))) delete D[a]; else D[a] = x; },
+  cycNav: v => { ui.cyc = Math.max(cycMin(), Math.min(CYC_MAX, (ui.cyc || 0) + Number(v))); },
+  /* ±1 € par jour sur une semaine, au brouillon */
+  envStep: v => { const [a, d] = v.split(':').map(Number), D = ui.env || (ui.env = {}), ws = S.weekDly && S.weekDly[a], base = ws && ws.a != null ? ws.a : S.daily.amount, cur = D[a] != null ? D[a] : base, x = Math.max(0, cur + d); if (x === base) delete D[a]; else D[a] = x; },
   envReset: () => { ui.env = null; },
   envApply: () => { const D = ui.env || {}, n = E.copy(S), W = n.weekDly || (n.weekDly = {}), k = Object.keys(D); if (!k.length) return; k.forEach(a => { W[a] = { m: 'perso', a: D[a], at: T() }; }); ui.env = null; commit(n, k.length > 1 ? k.length + ' semaines fixées' : 'Semaine fixée'); }
 });

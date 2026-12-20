@@ -147,11 +147,18 @@ function pkWeeks(m0, m1, CH, x1) {
   const cr = sum(U, w => w.cr), sp = sum(U, w => w.sp), Ov = U.filter(w => w.sp - w.cr > 1000);
   return { m0, m1, weeks, cr, sp, net: cr - sp, over: sum(Ov, w => w.sp - w.cr), nOver: Ov.length, done: Dn.length, ok: Dn.filter(w => w.sp - w.cr <= 1000).length, rest: sum(weeks, w => w.all - w.cr), nx: e > m1 ? seg(m1 + 1, e) : null };
 }
-/* le cycle de paie en cours (de la dernière paie à la veille de la suivante), et la première semaine du cycle suivant (jusqu'à son dimanche) */
-function pkCycle(CH) {
-  const t = T(), s = E.summary(S, t), c0 = Math.min(E.lastPay(S, t), t), c1 = s.pay.i - 1, n2 = (E.paydays(S, s.pay.i + 40).find(p => p.i > s.pay.i) || { i: s.pay.i + 31 }).i;
-  return pkWeeks(c0, c1, CH, Math.min(weekMon(s.pay.i) + 6, n2 - 1));
+/* les bornes du cycle de paie n° k : 0 en cours (de la dernière paie à la veille de la suivante), −1 le précédent, 1 le suivant… (paies
+   passées : E.lastPay ; à venir : E.paydays, supposées comprises) ; x1 : la fin de la première semaine du cycle d'après (son dimanche) */
+function pkSpan(k) {
+  k = k || 0; const t = T(), s = E.summary(S, t), F = E.paydays(S, s.pay.i + 32 * (Math.max(0, k) + 2)).map(p => p.i).filter(i => i > s.pay.i);
+  let m0 = Math.min(E.lastPay(S, t), t), m1 = s.pay.i - 1;
+  for (let j = 0; j < k; j++) { m0 = m1 + 1; m1 = (F[j] || m0 + 31) - 1; }
+  for (let j = 0; j > k; j--) { m1 = m0 - 1; m0 = E.lastPay(S, m1); }
+  const n2 = k < 0 ? m1 + 32 : F[k] || m1 + 32;
+  return { k, m0, m1, x1: Math.min(weekMon(m1 + 1) + 6, n2 - 1) };
 }
+/* le cycle de paie n° k (pkSpan) semaine par semaine, et la première semaine du cycle d'après */
+function pkCycle(CH, k) { const c = pkSpan(k); return Object.assign(pkWeeks(c.m0, c.m1, CH, c.x1), { k: c.k }); }
 /* série : jours pleins d'affilée, jusqu'à hier, sans dépasser le montant du jour */
 function pkStreak() {
   const t = T(), f = (S.log || []).find(l => !l.err && l.after != null), lastDay = (S.log || []).reduce((m, l) => Math.max(m, l.i), -1); if (!f) return 0;
@@ -269,7 +276,7 @@ function dailyStats() {
   const lo = Math.max(0, r50(Math.min(med, trim, rec)) - 100), hi = r50(Math.max(med, trim, rec)) + 100;
   return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
 }
-  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
+  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
   const out = { clear: () => { memo = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = getS(); return api[n].apply(null, arguments); }; });
   return out;

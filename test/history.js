@@ -84,6 +84,9 @@ module.exports = function (E, eq) {
   eq('m: totaux, effet sur le reste à vivre', [pm.net, pm.over, pm.done, pm.rest].join(), '-500,0,0,36400');
   const Cy = base(week); Cy.pay = { day: 9, salary: 150000, list: [] }; const cy = run(Cy, () => H.pkCycle());
   eq('m: cycle de paie et début du suivant', [E.iso(cy.m0), E.iso(cy.m1), cy.weeks.length, E.iso(cy.nx.from), E.iso(cy.nx.to), cy.nx.st, cy.nx.all].join(), '2026-11-09,2026-12-08,5,2026-12-09,2026-12-13,next,7000');
+  const cyN = run(Cy, () => H.pkCycle(undefined, 1)), cyP = run(Cy, () => H.pkCycle(undefined, -1)), cy2 = run(Cy, () => H.pkSpan(2));
+  eq('m: cycle suivant, à venir', [E.iso(cyN.m0), E.iso(cyN.m1), cyN.weeks.every(w => w.st === 'next'), cyN.sp, cyN.k].join(), '2026-12-09,2027-01-08,true,0,1');
+  eq('m: cycle précédent et dans deux cycles', [E.iso(cyP.m0), E.iso(cyP.m1), E.iso(cy2.m0), E.iso(cy2.m1)].join(), '2026-10-09,2026-11-08,2027-01-09,2027-02-08');
   today = E.toDay('2026-12-08'); nowTs = ts('2026-12-08', 13);
   pm = run(base(week.concat([mk('2026-12-06', 22, 89100), mk('2026-12-07', 22, 87700)])), dec);
   eq('m: semaine finie, suivie d\'une saisie', [pm.weeks[0].st, pm.weeks[0].sp, pm.weeks[1].st, pm.weeks[1].cr, pm.weeks[1].sp].join(), 'done,8900,now,2800,1400');

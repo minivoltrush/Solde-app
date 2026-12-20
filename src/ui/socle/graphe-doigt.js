@@ -24,7 +24,7 @@ ${ticks.map(t => `<span aria-hidden="true" style="position:absolute;right:0;top:
 </div><div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px"><span>${dl(P[0].t)}</span><span>${dl(mid.t)}</span><span>${dl(P[P.length - 1].t)}</span></div>`;
 }
 /* Couche de lecture au doigt réutilisable : P = points ({t, v}), o.Y = position verticale du point (px), o.fx = abscisse (0-1) si les points ne sont pas réguliers,
-   o.tip = contenu de la bulle, o.panel = id d'un bloc à mettre à jour à la place de la bulle */
+   o.tip = contenu de la bulle, o.panel = id d'un bloc à mettre à jour à la place de la bulle (o.rest : son contenu au repos, sinon le dernier point) */
 function scrubWrap(id, inner, P, o) {
   SC[id] = Object.assign({ P, unit: '€', bl: 'versé' }, o);
   return `<div class="scrub" data-sc="${id}" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">${inner}<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none"></i>${o.Y ? `<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid ${o.col || '#101114'};display:none;pointer-events:none;transform:translate(-50%,-50%)"></i>` : ''}${o.panel ? '' : '<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2"></div>'}</div>`;
@@ -45,7 +45,7 @@ function scrubAt(el, clientX) {
   tip.innerHTML = `<strong>${v}</strong> <span style="opacity:.7">${ch >= 0 ? '+' : '−'}${num(Math.abs(ch), 1)} %${p.b != null ? ' vs versé' : ''}</span><br><span style="opacity:.75">${dm(p.t)} ${E.parts(p.t).y}${p.b != null ? ' · ' + C.bl + ' ' + fmt(Math.round(p.b * 100)) : ''}</span>`;
   tip.style.left = Math.max(tip.offsetWidth / 2, Math.min(r.width - tip.offsetWidth / 2, x)) + 'px';
 }
-function scrubEnd(el) { ['.sc-line', '.sc-dot', '.sc-tip'].forEach(c => { const n = el.querySelector(c); if (n) n.style.display = 'none'; }); const C = SC[el.dataset.sc]; if (C) { C.lastK = null; if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.panelFn(C.P.length - 1); pn.classList.remove('on'); } } } }
+function scrubEnd(el) { ['.sc-line', '.sc-dot', '.sc-tip'].forEach(c => { const n = el.querySelector(c); if (n) n.style.display = 'none'; }); const C = SC[el.dataset.sc]; if (C) { C.lastK = null; if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.rest ? C.rest() : C.panelFn(C.P.length - 1); pn.classList.remove('on'); } } } }
 let scrubEl = null, sigDraw = null;
 let scrubDown = null;
 document.addEventListener('pointerdown', ev => { const el = ev.target.closest && ev.target.closest('.scrub'); if (!el) return; scrubEl = el; scrubDown = { t: Date.now(), x: ev.clientX }; scrubAt(el, ev.clientX); });
