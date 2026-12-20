@@ -211,6 +211,7 @@ JOURNEYS = [
   ('parcours-voyage', [A('newTrip'), ('f', '#t-name', 'Rome'), ('f', '#t-start', '2027-01-08'), ('f', '#t-end', '2027-01-11'), ('f', '#t-budget', '350'), A('saveTrip')]),
   ('parcours-voyage-op', [A('newTripOp', 't1'), CH('tripPre', chk=False), ('f', '#f-amount', '80'), ('f', '#f-label', 'Musée'), A('saveTripOp')]),
   ('parcours-voyage-avance', [A('openTrip', 't1'), A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), A('saveTripOp')]),
+  ('parcours-voyage-avance-maj', [A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), ('f', '#f-date', '2026-12-01'), A('saveTripOp'), A('openUpdate')]),
   ('parcours-recu', [A('openRecv', 'r1'), A('formSet', '1', k='gotOpen'), ('f', '#r-ga', '45'), ('f', '#r-gd', '2026-12-08'), A('recvGot')]),
   ('parcours-semaine', [('c', '[data-a=weekOpen]'), ('ch', 'input[name=wkm][value=perso]', None), A('wkStep', '50'), A('weekSave')]),
   ('parcours-ordre', [A('tab', 'invest'), A('newOrder', '1'), ('f', '#o-qty', '10'), ('f', '#o-price', '25,10'), ('f', '#o-fees', '1'), A('saveOrder')]),

@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.2.33', '20 déc.', ['Voyage : un frais payé avant le départ attend la mise à jour, comme une opération prévue.']],
   ['4.2.32', '20 déc.', ['Mise à jour : une fenêtre propose la nouvelle version à l\'ouverture.', 'Voyage : frais payés avant le départ, comptés dans le budget.']],
   ['4.2.31', '20 déc.', ['Quotidien : ‹ › pour voir les autres cycles et régler les suivants d\'avance.', 'Quotidien : glisser le doigt sur le ruban et sur votre vrai quotidien.', 'Quotidien : total du cycle (prévu, dépensé, reste).']],
   ['4.2.30', '20 déc.', ['Quotidien : le ruban du cycle, jour par jour.', 'Quotidien : votre vrai quotidien sur 28 jours.', 'Quotidien : anticiper une semaine, l\'effet avant d\'appliquer.']],
