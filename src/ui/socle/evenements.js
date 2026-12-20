@@ -10,6 +10,8 @@ document.addEventListener('input', ev => {
   const el = ev.target, k = el.dataset.in; if (!k) return;
   if (el.inputMode === 'decimal') { const v = el.value.replace(/\./g, ',').replace(/[^\d,\-]/g, ''); if (v !== el.value) el.value = v; }
   if (k === 'pickq') { ui.picker.q = el.value; pickFilter(); return; }
+  if (k === 'syq') { if (ui.sy) { ui.sy.q = el.value; syFilter(); } return; }
+  if (k === 'ebApp') { ebForm.app = el.value; return; }
   if (k === 'wizv') { ui.wiz.vals[el.dataset.v] = el.value; return; }
   if (k === 'tlq') { tlFilter(el.value); return; }
   if (k === 'rc') { ui.form.txt = el.value; const r = document.getElementById('rc-res'); if (r) r.innerHTML = rcRes(); return; }

@@ -1,0 +1,209 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#101114" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 9a3 3 0 1 0 0 -6a3 3 0 0 0 0 6">
+</path>
+<path d="M11 6h9">
+</path>
+<path d="M16 21a3 3 0 1 0 0 -6a3 3 0 0 0 0 6">
+</path>
+<path d="M4 18h9">
+</path>
+</svg>
+</span>
+<h1>Fonctions optionnelles</h1>
+</div>
+<div class="mut">Gardez ce qui vous sert, coupez ce qui vous encombre : une fonction coupée disparaît entièrement de l'app. Les plus utiles sont activées d'office.</div>
+<section>
+<h2>Modèle</h2>
+<div class="segs" role="group" aria-label="Modèle de fonctions">
+<button class="seg" data-a="featModel" data-v="simple" aria-pressed="false">Simplifié</button>
+<button class="seg" data-a="featModel" data-v="std" aria-pressed="false">Standard</button>
+<button class="seg" data-a="featModel" data-v="adv" aria-pressed="false">Avancé</button>
+</div>
+<div class="mut" style="font-size:13px;margin-top:8px">Personnalisé : vos choix ci-dessous ne suivent aucun modèle. L'apparence et les collections ne changent pas.</div>
+</section>
+<section>
+<h2>Comprendre les chiffres</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">D'où vient ce chiffre ?<span class="sub">Touchez le reste à vivre de l'accueil : le calcul pas à pas, en cascade, puis une case par jour jusqu'à la paie. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="cascade" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Analyse des abonnements<span class="sub">En tête de Réglages › Chaque mois : vos abonnements comparés entre eux (loyer et charges écartés), ce que chacun coûte sur un an et ce que changerait son absence. Avec l'IA, l'avis de Claude. Activée d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="abos" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Cash flow<span class="sub">En tête de Réglages › Chaque mois : où va l'argent, du salaire au quotidien, en un diagramme de flux à toucher. Le mois type, ce cycle ou le mois moyen ; l'image se partage. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="flux" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">La frise du prévisionnel<span class="sub">En tête de Réglages › Prévisionnel : chaque somme en attente à sa date, et le moment où elle compte. Activée d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="frise" checked="">
+</label>
+</section>
+<section>
+<h2>Cycles de paie</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Le bilan du cycle<span class="sub">À la paie : ce que le cycle a coûté, semaine par semaine, et ce qu'il a laissé. Ouvert depuis l'accueil, la notification du jour de paie et les fins de cycle. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="bilan" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, courbes superposées jour après jour, depuis l'historique, les fins de cycle et le bilan. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="compare" checked="">
+</label>
+</section>
+<section>
+<h2>Apparence</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Mode sombre OLED<span class="sub">Fond noir intégral : économise la batterie des écrans OLED, confortable le soir.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="oled">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Chiffre vivant<span class="sub">Le reste à vivre s'affiche large après la paie et s'affine jusqu'à la suivante ; le bleu de l'app se ternit au fil du cycle et vire à l'orage au point bas.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="live">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Livret à tampons<span class="sub">Vos livrets en carnet d'épargne d'autrefois : lignes réglées, solde à chaque opération et tampon des intérêts au 31 décembre.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="passbook" checked="">
+</label>
+</section>
+<section>
+<h2>Courbe de l'accueil</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Le fantôme<span class="sub">Une ligne en pointillés : vous, si chaque jour depuis la paie avait coûté exactement le montant prévu. L'étiquette de la courbe dit votre avance ou votre retard, d'après vos saisies.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="ghost">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Le cône d'incertitude<span class="sub">La partie à venir de la courbe s'entoure d'une bande : là où votre solde sera 9 fois sur 10, d'après vos écarts passés. Plus vous êtes régulier, plus elle est fine. Il faut au moins 6 mises à jour.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="cone">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Budget de chaque semaine<span class="sub">En bas de la courbe, le budget de chaque semaine ; celui de la semaine en cours en gras. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wkAmt" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Séparation des semaines<span class="sub">Un trait pointillé vertical à chaque lundi : gris au-dessus de la courbe, blanc dans le bleu. On voit d'un coup d'œil où commence chaque semaine.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wkSep">
+</label>
+</section>
+<section>
+<h2>Épargne</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Mettre de côté<span class="sub">Sous le montant par jour de l'accueil : ce qui peut partir sur un livret, une fois, sans que le compte descende trop bas d'ici la paie suivante, la courbe avant et après, un profil prudent, équilibré ou ambitieux. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="aside" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Épargne programmée<span class="sub">Un versement chaque mois vers un livret ou la Bourse, réglé dans Réglages (ou depuis Épargne et Bourse), compté dès aujourd'hui et validé d'un toucher le jour venu, rappelé dans la notification. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="prog" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">L'argent qui dort<span class="sub">Ce que votre compte n'utilise jamais, et où le placer : une carte dans l'onglet Épargne, une ligne sur l'accueil après la paie, une section du bilan. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="dort" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Épargner le surplus · BETA<span class="sub">Quand un cycle se termine au-dessus de la prévision, l'app propose de virer la différence vers votre livret le mieux rémunéré qui n'est pas plein.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="surplus" checked="">
+</label>
+</section>
+<section>
+<h2>Outils</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Mode inspection<span class="sub">Pour comprendre un écart : écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement d'un compte avec les opérations de la banque.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="inspect" checked="">
+</label>
+</section>
+<section>
+<h2>Patrimoine</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Votre année<span class="sub">En décembre et en janvier : le récap de l'année en cartes, votre patrimoine rejoué mois par mois en mosaïque, ce qui a le plus bougé, ce que votre argent a rapporté, hors comptes courants. Une carte en tête de Patrimoine et d'Épargne. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="annee" checked="">
+</label>
+</section>
+<section>
+<h2>Investissement</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Votre semaine en Bourse<span class="sub">Le vendredi après la clôture de Paris : le récap de la semaine en cartes, jour par jour, vos lignes, le marché, 52 semaines de recul. Une carte en tête de Bourse. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wrap" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Ouvrir le récap tout seul<span class="sub">Une fois par semaine, à la première ouverture de l'app du vendredi soir au lundi.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wrapPop" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Mes règles signées<span class="sub">Écrivez vos règles d'investisseur et signez-les du doigt. Un ordre qui en enfreint une vous montre votre signature.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="rulesOn" checked="">
+</label>
+<button class="row" data-a="sub" data-v="rules" style="min-height:52px">
+<span class="grow">Mes règles<span class="sub">2 règles · non signées</span>
+</span>
+<span class="mut">›</span>
+</button>
+</section>
+<section>
+<h2>En test</h2>
+<div class="mut" style="font-size:13px;margin-bottom:4px">Des fonctions encore en rodage, coupées d'office et hors des modèles : leurs chiffres peuvent changer d'une version à l'autre.</div>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">L'âge de votre argent <span class="beta">BETA</span>
+<span class="sub">Combien de jours votre argent reste sur vos comptes avant d'être dépensé, d'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l'historique des soldes.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="age">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Ce que vous possédez vraiment <span class="beta">BETA</span>
+<span class="sub">À travers vos ETF : les entreprises, les pays et les secteurs que vous détenez, en euros, d'après une table des grands indices embarquée dans l'app (ordres de grandeur). Sur la page Bourse.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="xray">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Synchro bancaire <span class="beta">BETA</span>
+<span class="sub">Versions de test seulement. Vos livrets mis à jour depuis la banque par Enable Banking : opérations importées et signalées, solde de la banque. Vos saisies à la main restent. Réglages › Synchro bancaire.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="sync" checked="">
+</label>
+</section>
+<section>
+<h2>Collections</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Collections Pokémon · ZebraDex<span class="sub">Valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="featCol" checked="">
+</label>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

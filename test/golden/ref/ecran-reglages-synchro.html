@@ -1,0 +1,60 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#2236D9" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4">
+</path>
+<path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4">
+</path>
+</svg>
+</span>
+<h1>Synchro bancaire</h1>
+</div>
+<div class="mut" style="font-size:13px">Vos livrets mis à jour depuis la banque par Enable Banking : solde et opérations, en lecture seule. Vos saisies à la main restent.</div>
+<section>
+<h2>Votre application Enable Banking</h2>
+<div class="row" style="min-height:58px;gap:10px">
+<span class="grow">Application …4c5d<span class="sub">Solde perso · retour : https://localhost/solde</span>
+</span>
+</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<button class="link" data-a="ebTest">Tester</button>
+<button class="link" data-a="ebReplace">Remplacer</button>
+<button class="link" data-a="ebClear" style="color:#C8261B">Supprimer</button>
+</div>
+<div class="mut" style="font-size:12px">Identifiant et clé chiffrés sur ce téléphone, jamais dans les sauvegardes ni rendus à l'app : ils signent seulement les demandes envoyées à Enable Banking.</div>
+</section>
+<section>
+<h2>Banques reliées</h2>
+<div class="row" style="min-height:52px;gap:10px">
+<span class="grow">Banque Exemple<span class="sub">autorisée jusqu'au 6&nbsp;juin 2027 · 2 comptes</span>
+</span>
+<button class="link" data-a="sySesDel" data-v="ses-0001" style="color:#C8261B">Retirer</button>
+</div>
+<button class="btn" data-a="syLinkOpen" style="align-self:flex-start">Relier une banque</button>
+</section>
+<section>
+<h2>Livrets synchronisés</h2>
+<button class="row" data-a="openSaving" data-v="3" style="min-height:58px;gap:10px">
+<span class="sy-dot ok" aria-hidden="true">
+</span>
+<span class="grow">Livret boosté<span class="sub">Synchronisé il y a 2 h · Banque Exemple · 1 importée, 1 confirmée</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="link" data-a="syAll" style="align-self:flex-start">Tout synchroniser</button>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

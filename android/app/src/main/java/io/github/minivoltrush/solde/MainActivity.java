@@ -430,6 +430,47 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> web.evaluateJavascript(js, null));
       }).start();
     }
+    /* ---------- Synchro bancaire (Enable Banking, 4.3, pré-release) ----------
+       L'identifiant et la clé privée (.pem) de l'application Enable Banking de l'utilisateur, chiffrés par une clé AES du Keystore Android
+       (jamais exportable ni sauvegardée), jamais renvoyés au WebView : EnableBanking.java signe chaque requête et n'appelle
+       qu'api.enablebanking.com, sur une liste de chemins (aucun paiement). Réponse rendue à window.__httpDone(id, code, texte). */
+    private static final String EB_ALIAS = "solde_eb_key";
+    private android.content.SharedPreferences ebPrefs() { return getSharedPreferences("eb_local", MODE_PRIVATE); }
+    private String[] ebCreds() {
+      try {
+        String v = ebPrefs().getString("k", null); if (v == null) return null; String[] p = v.split(":");
+        javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(javax.crypto.Cipher.DECRYPT_MODE, ksKey(EB_ALIAS), new javax.crypto.spec.GCMParameterSpec(128, android.util.Base64.decode(p[0], android.util.Base64.NO_WRAP)));
+        JSONObject o = new JSONObject(new String(c.doFinal(android.util.Base64.decode(p[1], android.util.Base64.NO_WRAP)), StandardCharsets.UTF_8));
+        return new String[] { o.getString("a"), o.getString("k") };
+      } catch (Exception e) { return null; }
+    }
+    /** canal de cette copie : "pre" pour une version de test (branche autre que main, BuildConfig.PRE posé par build.gradle), sinon "". */
+    @JavascriptInterface public String canal() { return BuildConfig.PRE ? "pre" : ""; }
+    @JavascriptInterface public String ebHint() { String[] c = ebCreds(); return c == null ? "" : hint(c[0]); }
+    /** enregistre l'identifiant et la clé ; rend l'indice (…abcd), ou "id" / "key" si l'un est refusé */
+    @JavascriptInterface public String ebSet(String appId, String pem) {
+      String a = appId == null ? "" : appId.trim(); if (!EnableBanking.appIdOk(a)) return "id";
+      try { EnableBanking.key(pem); } catch (Exception e) { return "key"; }
+      try {
+        JSONObject o = new JSONObject(); o.put("a", a); o.put("k", pem.trim());
+        javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding"); c.init(javax.crypto.Cipher.ENCRYPT_MODE, ksKey(EB_ALIAS));
+        String v = android.util.Base64.encodeToString(c.getIV(), android.util.Base64.NO_WRAP) + ":" + android.util.Base64.encodeToString(c.doFinal(o.toString().getBytes(StandardCharsets.UTF_8)), android.util.Base64.NO_WRAP);
+        ebPrefs().edit().putString("k", v).commit(); return hint(a);
+      } catch (Exception e) { return "key"; }
+    }
+    @JavascriptInterface public void ebClear() { ebPrefs().edit().remove("k").commit(); }
+    @JavascriptInterface public void ebCall(String method, String path, String body, int id) {
+      new Thread(() -> {
+        int code = 0; String out = "";
+        try {
+          String[] c = ebCreds(); if (c == null) throw new IllegalStateException("aucune clé");
+          String[] r = EnableBanking.call(c[0], EnableBanking.key(c[1]), method, path, body); code = Integer.parseInt(r[0]); out = r[1];
+        } catch (Exception e) { code = 0; out = String.valueOf(e.getMessage()); }
+        final String js = "window.__httpDone(" + id + "," + code + "," + JSONObject.quote(out) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+      }).start();
+    }
     /* Miroir PC (Miroir.java, reglages/miroir.js) : réglage propre au téléphone ; l'app envoie ses données à chaque écriture (keep).
        mirrorState relance mirSync : un appairage expiré sans PC arrête le serveur ; mirrorSet met le lien en pause ou le reprend. */
     @JavascriptInterface public String mirrorState() { runOnUiThread(MainActivity.this::mirSync); return mir().etat(mirOn()); }

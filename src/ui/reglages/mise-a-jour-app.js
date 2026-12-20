@@ -10,10 +10,10 @@ function signHTML() {
   if (!s.sha) return '';
   return `<div style="font-size:13px;line-height:1.45">${s.ok ? '<b style="color:#0F7A36">Copie officielle</b> : signée par la clé de l\'auteur.' : '<b style="color:#C8261B">Copie non officielle</b> : signée par une autre clé que celle de l\'auteur. Elle ne vient pas du dépôt officiel.'}<div class="mut" style="font-size:12px">Empreinte SHA-256 du certificat, à comparer avec le README du dépôt :</div><div style="font-family:monospace;font-size:11px;word-break:break-all;color:#575A63">${esc(s.sha)}</div></div>`;
 }
-/* d'où viennent les versions : la dernière release du dépôt. Une autre source se branche ici (son adresse, la lecture de sa réponse) ;
+/* d'où viennent les versions : la dernière release du dépôt (une version de test suit la release de test, test-prerelease). Une autre source se branche ici (son adresse, la lecture de sa réponse) ;
    son hôte doit être dans allowed() (MainActivity.java) et ses liens passer par repoLink. */
-const UPD_SRC = { url: 'https://api.github.com/repos/' + REPO + '/releases/latest',
-  read: j => ({ v: String(j.name || j.tag_name || '').replace(/^\D+/, ''), page: repoLink(j.html_url), url: repoLink(((j.assets || [])[0] || {}).browser_download_url || j.html_url),
+const UPD_SRC = { get url() { return 'https://api.github.com/repos/' + REPO + (syPre() ? '/releases/tags/test-prerelease' : '/releases/latest'); },
+  read: j => ({ v: String(j.name || j.tag_name || '').replace(/^\D+/, '').split(' ')[0], page: repoLink(j.html_url), url: repoLink(((j.assets || [])[0] || {}).browser_download_url || j.html_url),
     notes: String(j.body || '').split('\n---')[0].split('\n').filter(l => /^- /.test(l)).map(l => l.slice(2).trim()).filter(Boolean).slice(0, 5) }) };
 const UPD_KEY = 'solde.upd', UPD_EVERY = 6 * 36e5;
 /* à l'ouverture (au plus toutes les 6 heures) ou à la demande ; une version plus récente ouvre la fenêtre « Nouvelle version »

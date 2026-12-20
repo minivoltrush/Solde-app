@@ -47,7 +47,23 @@ MOCK = r"""(() => {
   /* Miroir : un PC appairé et relié, vu à l'instant, dernier envoi 12 min plus tôt (heures lues sur l'horloge fixe) */
   const M = { on: true, paired: true, run: true, code: '', left: 0, n: 1, last: 0, pc: '192.168.42.37', in: false, seen: 0, wait: true, no: 0 };
   const mir = () => { if (M.paired) Object.assign(M, { last: Date.now() - 720000, seen: Date.now() - 1000 }); return JSON.stringify(M); };
+  /* Synchro bancaire (fictive) : version de test et application Enable Banking enregistrée si la scène l'a demandé (sessionStorage),
+     une banque inventée, un livret et un compte courant, deux opérations nouvelles et une déjà connue */
+  const EBD = d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
+  const ebAns = (m, p) => {
+    if (p === '/application') return [200, { name: 'Solde perso', redirect_urls: ['https://localhost/solde'] }];
+    if (/^\/aspsps/.test(p)) return [200, { aspsps: [{ name: 'Caisse Fictive', country: 'FR', beta: true }, { name: 'Banque Exemple', country: 'FR', maximum_consent_validity: 15552000 }] }];
+    if (p === '/auth') return [200, { url: 'https://example.com/accord?id=1' }];
+    if (p === '/sessions') return [200, { session_id: 'ses-0002', access: { valid_until: '2027-06-06T00:00:00Z' }, accounts: [{ uid: 'acc-courant-1', name: 'COMPTE COURANT', cash_account_type: 'CACC' }, { uid: 'acc-livret-1', name: 'LIVRET', cash_account_type: 'SVGS', account_id: { iban: 'FR7600000000000000000001234' } }, { uid: 'acc-ldd-1', name: 'LDDS', cash_account_type: 'SVGS', account_id: { iban: 'FR7600000000000000000005678' } }] }];
+    if (/\/balances$/.test(p)) return [200, { balances: [{ balance_type: 'CLBD', balance_amount: { amount: '3290.00', currency: 'EUR' }, reference_date: EBD(1) }] }];
+    if (/\/transactions/.test(p)) return [200, { transactions: [
+      { entry_reference: 'r-a', booking_date: '2026-11-25', credit_debit_indicator: 'CRDT', transaction_amount: { amount: '50.00', currency: 'EUR' }, status: 'BOOK', remittance_information: ['VIR LIVRET'] },
+      { entry_reference: 'r-d', booking_date: EBD(3), credit_debit_indicator: 'CRDT', transaction_amount: { amount: '50.00', currency: 'EUR' }, status: 'BOOK', remittance_information: ['VIR DEPUIS COMPTE'] },
+      { entry_reference: 'r-e', booking_date: EBD(1), credit_debit_indicator: 'DBIT', transaction_amount: { amount: '10.00', currency: 'EUR' }, status: 'BOOK', remittance_information: ['RETRAIT'] }], continuation_key: null }];
+    return [404, {}]; };
   window.AndroidBridge = {
+    canal: () => sessionStorage.getItem('pre') ? 'pre' : '', ebHint: () => sessionStorage.getItem('eb') ? '…4c5d' : '', ebSet: () => '…4c5d', ebClear: () => {},
+    ebCall: (m, p, b, id) => { O.urls.push('eb:' + m + ' ' + p.replace(/[?].*$/, '')); const [c, r] = ebAns(m, p); st(() => window.__httpDone(id, c, JSON.stringify(r)), 1); },
     setPlan: (p, on, h, m, w) => O.plans.push({ plan: JSON.parse(p), on, h, m, w }), setWidgets: j => O.widgets.push(JSON.parse(j)), setAlerts: j => O.alerts.push(JSON.parse(j)),
     notifAllowed: () => true, askNotif: () => {}, test: (t, b) => O.notifs.push([t, b]), test2: (t, b, x, bt) => O.notifs.push([t, b, x, bt]),
     saveFile: (n, t) => { O.files.push([n, t]); return 'Téléchargements'; }, shareFile: (n, t, m) => O.files.push([n, t, m]),
@@ -109,6 +125,18 @@ def SAISI_AUJ(st):
     from datetime import date
     st['anchor'] = (date(2026, 12, 8) - date(1970, 1, 1)).days
 
+def SYNCHRO(st):  # version de test, synchro activée, une banque reliée, le livret boosté synchronisé il y a 2 heures
+    from datetime import date
+    D = lambda d: (d - date(1970, 1, 1)).days
+    st['settings']['sync'] = True
+    st['sync'] = {'app': 'Solde perso', 'redir': 'https://localhost/solde', 'ses': [{'id': 'ses-0001', 'bank': 'Banque Exemple', 'country': 'FR', 'until': D(date(2027, 6, 6)), 'n': 2}]}
+    a = st['savings'][3]
+    a['ops'] = [{'id': 'm9', 'i': D(date(2026, 10, 2)), 'amount': 20000, 'label': 'Versement', 'ext': 'r-c'},
+                {'id': 'yA', 'i': D(date(2026, 11, 25)), 'amount': 5000, 'label': 'VIR LIVRET', 'src': 'eb', 'ext': 'r-a'}]
+    a['sync'] = {'p': 'eb', 'uid': 'acc-livret-1', 'ses': 'ses-0001', 'bank': 'Banque Exemple', 'name': 'LIVRET', 'iban': '…1234', 'until': D(date(2027, 6, 6)),
+                 'at': int(NOW.timestamp() * 1000) - 2 * 3600000, 'err': None, 'rep': {'add': 1, 'match': 1, 'same': 0, 'old': 0, 'pend': 0, 'bal': 325000, 'gap': 0}, 'bi': D(date(2026, 12, 6)), 'bv': 325000, 'del': [], 'm': {}}
+PRE = ('js', "sessionStorage.setItem('pre', '1'); sessionStorage.setItem('eb', '1')")
+
 SCENES = [
   ('accueil', []), ('accueil-masque', [A('hide')]), ('accueil-calendrier', [A('calMode', '1')]), ('accueil-deux-paies', [A('range', 'deux')]),
   ('accueil-a-valider', [('etat', A_VALIDER)]),
@@ -160,6 +188,10 @@ SCENES = [
   ('feuille-livret-nouveau', [A('tab', 'savings'), A('newSaving')]), ('feuille-livret-op', [A('tab', 'savings'), A('openSaving', '0'), A('newSop')]),
   ('feuille-livret-depart', [A('tab', 'savings'), A('openSaving', '0'), A('editStart')]), ('feuille-livret-taux', [A('tab', 'savings'), A('openSaving', '3'), A('newRate')]),
   ('feuille-livret-modifier', [A('tab', 'savings'), A('openSaving', '1'), A('editSaving')]),
+  ('reglages-synchro', [PRE, ('etat', SYNCHRO)] + SET('sync')), ('reglages-options-test', [PRE, ('etat', SYNCHRO)] + SET('options')), ('epargne-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings')]),
+  ('feuille-livret-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3')]), ('feuille-livret-synchro-op', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3'), A('editSop', 'yA')]),
+  ('feuille-synchro-banques', [PRE, ('etat', SYNCHRO), A('syLinkOpen')]), ('feuille-synchro-accord', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple')]),
+  ('feuille-synchro-comptes', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple'), ('f', '#sy-ret', 'https://localhost/solde?code=c0de1234'), A('syCode')]),
   ('feuille-ligne-nouvelle', [A('tab', 'invest'), A('newHolding')]), ('feuille-ligne-detail', [A('tab', 'invest'), A('openDetail', '0')]),
   ('feuille-ligne-modifier', [A('tab', 'invest'), A('editHolding', '0')]), ('feuille-ordre', [A('tab', 'invest'), A('newOrder', '0')]),
   ('feuille-ordre-o2', [A('tab', 'invest'), A('editOrder', '0', k='o2')]), ('feuille-compte', [A('tab', 'invest'), ('c', '[data-a=openAcct]')]),
@@ -191,7 +223,7 @@ CHANGES = [
   ('alert', [A('tab', 'invest'), A('openDetail', '0'), CH('alert', 'above', val='700')]),
   ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
   ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
-  ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('tripPre', [A('newTripOp', 't1'), CH('tripPre', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
+  ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('tripPre', [A('newTripOp', 't1'), CH('tripPre', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
   ('virement-champ', [A('moveNew'), ('chs-in', 'lab', 'Essai')]),
   ('obDaily', [CH('obDaily', chk=False)]), ('obNotif', [CH('obNotif', chk=False)]),
   ('bgOpen', [A('tab', 'invest'), A('bgOpenNew'), CH('bgOpen', val='2025-01-01')]), ('bgRetire', [A('tab', 'invest'), A('bgOpenNew'), CH('bgRetire', val='a2040')]),
@@ -212,6 +244,8 @@ JOURNEYS = [
   ('parcours-voyage-op', [A('newTripOp', 't1'), CH('tripPre', chk=False), ('f', '#f-amount', '80'), ('f', '#f-label', 'Musée'), A('saveTripOp')]),
   ('parcours-voyage-avance', [A('openTrip', 't1'), A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), A('saveTripOp')]),
   ('parcours-voyage-avance-maj', [A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), ('f', '#f-date', '2026-12-01'), A('saveTripOp'), A('openUpdate')]),
+  ('parcours-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3'), A('syRun', 'l4')]),
+  ('parcours-synchro-relier', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple'), ('f', '#sy-ret', 'https://localhost/solde?code=c0de1234'), A('syCode'), ('ch', '[data-ch="syPick:acc-ldd-1"]', 'new'), A('syLinkDo')]),
   ('parcours-recu', [A('openRecv', 'r1'), A('formSet', '1', k='gotOpen'), ('f', '#r-ga', '45'), ('f', '#r-gd', '2026-12-08'), A('recvGot')]),
   ('parcours-semaine', [('c', '[data-a=weekOpen]'), ('ch', 'input[name=wkm][value=perso]', None), A('wkStep', '50'), A('weekSave')]),
   ('parcours-ordre', [A('tab', 'invest'), A('newOrder', '1'), ('f', '#o-qty', '10'), ('f', '#o-price', '25,10'), ('f', '#o-fees', '1'), A('saveOrder')]),
@@ -236,7 +270,7 @@ def run(out):
         def load(state=STATE):
             for essai in range(3):  # l'état doit être en place au chargement ; sinon on recharge
                 pg.goto('about:blank'); pg.goto(URL)
-                pg.evaluate("s => { localStorage.clear(); if (s) localStorage.setItem('solde.v2', s); }", state)
+                pg.evaluate("s => { localStorage.clear(); sessionStorage.clear(); if (s) localStorage.setItem('solde.v2', s); }", state)
                 pg.goto(URL); pg.wait_for_load_state('load'); pg.wait_for_timeout(250)
                 if (state is None) == (pg.locator('nav.tabs').count() == 0): return
             raise RuntimeError('état non chargé')
@@ -252,6 +286,7 @@ def run(out):
                 if s[2] is None: el.evaluate("e => { e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); }")
                 else: el.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }", s[2])
             elif k == 'fichier': pg.set_input_files(s[1], s[2])
+            elif k == 'js': pg.evaluate(s[1])
             elif k == 'recharge': pg.wait_for_timeout(250); pg.wait_for_load_state('load'); pg.wait_for_timeout(400)  # la page s'est rechargée (mode test)
             elif k == 'etat':  # remplace l'état chargé par une variante (s[1] modifie une copie de l'état fixe), puis recharge
                 st = json.loads(STATE); s[1](st)
@@ -260,7 +295,7 @@ def run(out):
                 pg.evaluate("""([k, ch, v, val, chk]) => { const x = document.createElement('input'); if (k === 'chs-in') { x.dataset.in = 'form'; x.dataset.v = ch; x.value = v; }
                   else { x.dataset.ch = ch; if (v) x.dataset.v = v; if (chk === null) x.value = val; else { x.type = 'checkbox'; x.checked = chk; } }
                   document.body.appendChild(x); x.dispatchEvent(new Event('change', { bubbles: true })); x.remove(); }""", [k] + list(s[1:]) + ([None] * (5 - len(s))))
-            pg.wait_for_timeout(150 if (k == 'a' and s[1] in ('tab', 'openDetail', 'rpOpen', 'wrapOpen', 'wrapWeek', 'yrOpen')) or k in ('chs', 'chs-in') else 60)  # actualisation des cours, commentaire IA : finis avant le geste suivant  # l'actualisation des cours (onglet Bourse) doit finir avant le geste suivant
+            pg.wait_for_timeout(150 if (k == 'a' and s[1] in ('tab', 'openDetail', 'rpOpen', 'wrapOpen', 'wrapWeek', 'yrOpen', 'syLinkOpen', 'syBank', 'syCode', 'syRun', 'syLinkDo')) or k in ('chs', 'chs-in') else 60)  # actualisation des cours, commentaire IA : finis avant le geste suivant  # l'actualisation des cours (onglet Bourse) doit finir avant le geste suivant
 
         def html():
             h = pg.evaluate("() => { const c = document.body.cloneNode(true); c.querySelectorAll('script').forEach(x => x.remove()); return c.innerHTML; }")

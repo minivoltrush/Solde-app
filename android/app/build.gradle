@@ -2,7 +2,14 @@ plugins { id 'com.android.application' }
 android {
   namespace 'io.github.minivoltrush.solde'
   compileSdk 35
-  defaultConfig { applicationId 'io.github.minivoltrush.solde'; minSdk 26; targetSdk 35; versionCode 187; versionName '4.2.33' }
+  defaultConfig {
+    applicationId 'io.github.minivoltrush.solde'; minSdk 26; targetSdk 35; versionCode 188; versionName '4.3.1'
+    // Version de test : compilée par la CI depuis une autre branche que main (release de test). Lue par le pont canal() ;
+    // ouvre les fonctions réservées aux pré-releases (synchro bancaire). Hors CI : version normale.
+    def ref = System.getenv('GITHUB_REF_NAME')
+    buildConfigField 'boolean', 'PRE', (ref && ref != 'main') ? 'true' : 'false'
+  }
+  buildFeatures { buildConfig true }
   // La clé de signature n'est jamais dans le dépôt : la CI la pose depuis ses secrets (fichier SOLDE_KS, mot de passe
   // SOLDE_KS_PASS). Sans elle (copie du dépôt, PC), l'APK de publication sort non signé ; le debug garde la clé de debug.
   def ks = System.getenv('SOLDE_KS')

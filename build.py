@@ -3,13 +3,13 @@
    UI : fragments de l'interface, assemblés dans cet ordre en une seule IIFE (web/app.js) ; ils partagent la même portée.
    Règle d'ordre : le socle d'abord (état, formats…), chaque domaine ensuite, les événements puis le démarrage en dernier (il utilise tout le reste)."""
 import base64, os, shutil
-CALC = ['engine', 'epargne', 'bourse', 'abonnements', 'flux', 'programme', 'bourse-semaine', 'annee', 'age', 'xray', 'rapport', 'demo', 'history', 'previsionnel', 'pdf']
+CALC = ['engine', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'programme', 'bourse-semaine', 'annee', 'age', 'xray', 'rapport', 'demo', 'history', 'previsionnel', 'pdf']
 UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'mode-test']),
   ('solde', ['accueil', 'operations', 'mise-a-jour', 'semaine', 'etsi', 'quotidien', 'cycles', 'bilan', 'cascade', 'composer', 'abonnements', 'flux', 'de-cote', 'ticket']),
   ('historique', ['stats', 'detail', 'historique', 'banque', 'comparer', 'age', 'reconstitution', 'inspection']),
   ('previsionnel', ['recevoir', 'debiter', 'voyages', 'page']),
-  ('epargne', ['epargne', 'graphiques', 'livret', 'carnet', 'projets', 'reprise', 'parts-sociales', 'assurance-vie', 'rendement-reel', 'dort', 'programme']),
+  ('epargne', ['epargne', 'graphiques', 'livret', 'carnet', 'projets', 'reprise', 'parts-sociales', 'assurance-vie', 'rendement-reel', 'dort', 'programme', 'synchro']),
   ('bourse', ['fiche', 'bourse', 'regles-signees', 'cours', 'clotures', 'lignes', 'chiffres', 'xray', 'frais', 'comptes', 'guide-enveloppes', 'ordres', 'semaine']),
   ('patrimoine', ['paliers', 'virements', 'collections-marche', 'collections-zebradex', 'collections-ecran', 'patrimoine', 'annee', 'rapport', 'rapport-compta', 'rapport-page']),
   ('reglages', ['journal-des-versions', 'mise-a-jour-app', 'reglages', 'notifications', 'premier-lancement', 'paies', 'comptes', 'donnees', 'miroir']),

@@ -1,0 +1,1050 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#101114" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 9a3 3 0 1 0 0 -6a3 3 0 0 0 0 6">
+</path>
+<path d="M11 6h9">
+</path>
+<path d="M16 21a3 3 0 1 0 0 -6a3 3 0 0 0 0 6">
+</path>
+<path d="M4 18h9">
+</path>
+</svg>
+</span>
+<h1>Fonctions optionnelles</h1>
+</div>
+<div class="mut">Gardez ce qui vous sert, coupez ce qui vous encombre : une fonction coupée disparaît entièrement de l'app. Les plus utiles sont activées d'office.</div>
+<section>
+<h2>Modèle</h2>
+<div class="segs" role="group" aria-label="Modèle de fonctions">
+<button class="seg" data-a="featModel" data-v="simple" aria-pressed="false">Simplifié</button>
+<button class="seg" data-a="featModel" data-v="std" aria-pressed="false">Standard</button>
+<button class="seg" data-a="featModel" data-v="adv" aria-pressed="false">Avancé</button>
+</div>
+<div class="mut" style="font-size:13px;margin-top:8px">Personnalisé : vos choix ci-dessous ne suivent aucun modèle. L'apparence et les collections ne changent pas.</div>
+</section>
+<section>
+<h2>Comprendre les chiffres</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">D'où vient ce chiffre ?<span class="sub">Touchez le reste à vivre de l'accueil : le calcul pas à pas, en cascade, puis une case par jour jusqu'à la paie. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="cascade" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Analyse des abonnements<span class="sub">En tête de Réglages › Chaque mois : vos abonnements comparés entre eux (loyer et charges écartés), ce que chacun coûte sur un an et ce que changerait son absence. Avec l'IA, l'avis de Claude. Activée d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="abos" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Cash flow<span class="sub">En tête de Réglages › Chaque mois : où va l'argent, du salaire au quotidien, en un diagramme de flux à toucher. Le mois type, ce cycle ou le mois moyen ; l'image se partage. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="flux" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">La frise du prévisionnel<span class="sub">En tête de Réglages › Prévisionnel : chaque somme en attente à sa date, et le moment où elle compte. Activée d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="frise" checked="">
+</label>
+</section>
+<section>
+<h2>Cycles de paie</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Le bilan du cycle<span class="sub">À la paie : ce que le cycle a coûté, semaine par semaine, et ce qu'il a laissé. Ouvert depuis l'accueil, la notification du jour de paie et les fins de cycle. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="bilan" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, courbes superposées jour après jour, depuis l'historique, les fins de cycle et le bilan. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="compare" checked="">
+</label>
+</section>
+<section>
+<h2>Apparence</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Mode sombre OLED<span class="sub">Fond noir intégral : économise la batterie des écrans OLED, confortable le soir.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="oled">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Chiffre vivant<span class="sub">Le reste à vivre s'affiche large après la paie et s'affine jusqu'à la suivante ; le bleu de l'app se ternit au fil du cycle et vire à l'orage au point bas.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="live">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Livret à tampons<span class="sub">Vos livrets en carnet d'épargne d'autrefois : lignes réglées, solde à chaque opération et tampon des intérêts au 31 décembre.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="passbook" checked="">
+</label>
+</section>
+<section>
+<h2>Courbe de l'accueil</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Le fantôme<span class="sub">Une ligne en pointillés : vous, si chaque jour depuis la paie avait coûté exactement le montant prévu. L'étiquette de la courbe dit votre avance ou votre retard, d'après vos saisies.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="ghost">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Le cône d'incertitude<span class="sub">La partie à venir de la courbe s'entoure d'une bande : là où votre solde sera 9 fois sur 10, d'après vos écarts passés. Plus vous êtes régulier, plus elle est fine. Il faut au moins 6 mises à jour.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="cone">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Budget de chaque semaine<span class="sub">En bas de la courbe, le budget de chaque semaine ; celui de la semaine en cours en gras. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wkAmt" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Séparation des semaines<span class="sub">Un trait pointillé vertical à chaque lundi : gris au-dessus de la courbe, blanc dans le bleu. On voit d'un coup d'œil où commence chaque semaine.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wkSep">
+</label>
+</section>
+<section>
+<h2>Épargne</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Mettre de côté<span class="sub">Sous le montant par jour de l'accueil : ce qui peut partir sur un livret, une fois, sans que le compte descende trop bas d'ici la paie suivante, la courbe avant et après, un profil prudent, équilibré ou ambitieux. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="aside" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Épargne programmée<span class="sub">Un versement chaque mois vers un livret ou la Bourse, réglé dans Réglages (ou depuis Épargne et Bourse), compté dès aujourd'hui et validé d'un toucher le jour venu, rappelé dans la notification. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="prog" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">L'argent qui dort<span class="sub">Ce que votre compte n'utilise jamais, et où le placer : une carte dans l'onglet Épargne, une ligne sur l'accueil après la paie, une section du bilan. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="dort" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Épargner le surplus · BETA<span class="sub">Quand un cycle se termine au-dessus de la prévision, l'app propose de virer la différence vers votre livret le mieux rémunéré qui n'est pas plein.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="surplus" checked="">
+</label>
+</section>
+<section>
+<h2>Outils</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Mode inspection<span class="sub">Pour comprendre un écart : écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement d'un compte avec les opérations de la banque.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="inspect" checked="">
+</label>
+</section>
+<section>
+<h2>Patrimoine</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Votre année<span class="sub">En décembre et en janvier : le récap de l'année en cartes, votre patrimoine rejoué mois par mois en mosaïque, ce qui a le plus bougé, ce que votre argent a rapporté, hors comptes courants. Une carte en tête de Patrimoine et d'Épargne. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="annee" checked="">
+</label>
+</section>
+<section>
+<h2>Investissement</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Votre semaine en Bourse<span class="sub">Le vendredi après la clôture de Paris : le récap de la semaine en cartes, jour par jour, vos lignes, le marché, 52 semaines de recul. Une carte en tête de Bourse. Activé d'office.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wrap" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Ouvrir le récap tout seul<span class="sub">Une fois par semaine, à la première ouverture de l'app du vendredi soir au lundi.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wrapPop" checked="">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Mes règles signées<span class="sub">Écrivez vos règles d'investisseur et signez-les du doigt. Un ordre qui en enfreint une vous montre votre signature.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="rulesOn" checked="">
+</label>
+<button class="row" data-a="sub" data-v="rules" style="min-height:52px">
+<span class="grow">Mes règles<span class="sub">2 règles · non signées</span>
+</span>
+<span class="mut">›</span>
+</button>
+</section>
+<section>
+<h2>En test</h2>
+<div class="mut" style="font-size:13px;margin-bottom:4px">Des fonctions encore en rodage, coupées d'office et hors des modèles : leurs chiffres peuvent changer d'une version à l'autre.</div>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">L'âge de votre argent <span class="beta">BETA</span>
+<span class="sub">Combien de jours votre argent reste sur vos comptes avant d'être dépensé, d'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l'historique des soldes.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="age">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Ce que vous possédez vraiment <span class="beta">BETA</span>
+<span class="sub">À travers vos ETF : les entreprises, les pays et les secteurs que vous détenez, en euros, d'après une table des grands indices embarquée dans l'app (ordres de grandeur). Sur la page Bourse.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="xray">
+</label>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Synchro bancaire <span class="beta">BETA</span>
+<span class="sub">Versions de test seulement. Vos livrets mis à jour depuis la banque par Enable Banking : opérations importées et signalées, solde de la banque. Vos saisies à la main restent. Réglages › Synchro bancaire.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="sync">
+</label>
+</section>
+<section>
+<h2>Collections</h2>
+<label class="row" style="gap:10px;min-height:64px">
+<span class="grow">Collections Pokémon · ZebraDex<span class="sub">Valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="featCol" checked="">
+</label>
+</section>
+</main>
+<div class="flash glass" role="status">
+<span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">Projet « Voiture » atteint</span>
+<button class="btn" data-a="noflash" aria-label="Fermer">×</button>
+</div>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>
+
+<!-- ÉTAT -->
+{
+ "app": "solde",
+ "v": 2,
+ "anchor": 20792,
+ "banks": [
+  {
+   "id": "b1",
+   "name": "LCL",
+   "balance": 192000
+  },
+  {
+   "id": "b2",
+   "name": "BoursoBank",
+   "balance": 35000
+  }
+ ],
+ "monthly": [
+  {
+   "id": "m0",
+   "day": 1,
+   "amount": -14600,
+   "label": "Électricité",
+   "on": true
+  },
+  {
+   "id": "m1",
+   "day": 3,
+   "amount": -2140,
+   "label": "Mutuelle",
+   "on": true
+  },
+  {
+   "id": "m2",
+   "day": 4,
+   "amount": -960,
+   "label": "Assurance habitation",
+   "on": true
+  },
+  {
+   "id": "m3",
+   "day": 4,
+   "amount": 48000,
+   "label": "Remboursement Léa",
+   "on": true
+  },
+  {
+   "id": "m4",
+   "day": 5,
+   "amount": 48000,
+   "label": "Remboursement Hugo",
+   "on": true
+  },
+  {
+   "id": "m5",
+   "day": 5,
+   "amount": 19000,
+   "label": "Aide au logement",
+   "on": true
+  },
+  {
+   "id": "m6",
+   "day": 5,
+   "amount": -135000,
+   "label": "Loyer",
+   "on": true
+  },
+  {
+   "id": "m7",
+   "day": 11,
+   "amount": -199,
+   "label": "Stockage en ligne",
+   "on": true
+  },
+  {
+   "id": "m8",
+   "day": 16,
+   "amount": -1099,
+   "label": "Musique en ligne",
+   "on": true
+  },
+  {
+   "id": "m9",
+   "day": 19,
+   "amount": -2499,
+   "label": "Box internet",
+   "on": true
+  },
+  {
+   "id": "m10",
+   "day": 19,
+   "amount": -190,
+   "label": "Assurance moyens de paiement",
+   "on": false
+  },
+  {
+   "id": "m11",
+   "day": 23,
+   "amount": -4830,
+   "label": "Assurance auto",
+   "on": true
+  },
+  {
+   "id": "m12",
+   "day": 30,
+   "amount": -1299,
+   "label": "Forfait mobile",
+   "on": true
+  },
+  {
+   "id": "mq",
+   "day": 15,
+   "amount": -9000,
+   "label": "Assurance auto",
+   "on": true,
+   "every": 3,
+   "mk": 24323,
+   "from": 20454
+  },
+  {
+   "id": "mv",
+   "day": 10,
+   "amount": -5000,
+   "label": "Épargne LEP",
+   "on": true,
+   "dest": "l2",
+   "destFrom": 20454,
+   "from": 20454
+  }
+ ],
+ "extras": [
+  {
+   "id": "x0",
+   "i": 20788,
+   "amount": -11000,
+   "label": "Entretien chaudière"
+  },
+  {
+   "id": "x9",
+   "i": 20799,
+   "amount": -12000,
+   "label": "Cadeau",
+   "dest": ""
+  },
+  {
+   "id": "x10",
+   "i": 20805,
+   "amount": -15000,
+   "label": "Hôtel",
+   "trip": "t1",
+   "dest": ""
+  }
+ ],
+ "over": {
+  "m4@24323": {
+   "i": 20793,
+   "late": 20792
+  }
+ },
+ "history": [
+  {
+   "i": 20782,
+   "v": 33060
+  },
+  {
+   "i": 20783,
+   "v": 178675
+  },
+  {
+   "i": 20786,
+   "v": 199000
+  },
+  {
+   "i": 20788,
+   "v": 177100
+  },
+  {
+   "i": 20790,
+   "v": 172800
+  },
+  {
+   "i": 20792,
+   "v": 227000
+  }
+ ],
+ "pay": {
+  "day": 27,
+  "salary": 152000,
+  "list": [
+   {
+    "i": 20809,
+    "amount": 152000
+   },
+   {
+    "i": 20845,
+    "amount": 152000
+   }
+  ]
+ },
+ "daily": {
+  "on": true,
+  "amount": 1400,
+  "auto": false,
+  "ai": false
+ },
+ "notif": {
+  "on": true,
+  "hour": 20,
+  "minute": 0,
+  "weekly": false,
+  "low": 30000,
+  "staleDays": 7,
+  "wkDay": 6,
+  "kinds": {
+   "rav": true,
+   "pk": true,
+   "soon": true,
+   "low": true,
+   "cycle": true,
+   "stale": true,
+   "recap": true,
+   "wk": true,
+   "recv": true,
+   "prog": true
+  }
+ },
+ "invest": {
+  "remindDay": 10,
+  "fx": {
+   "USD": {
+    "r": 0.92,
+    "t": 1796734800000,
+    "src": "BCE"
+   }
+  },
+  "holdings": [
+   {
+    "sym": "CW8.PA",
+    "name": "Amundi MSCI World UCITS ETF",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "above": 650,
+    "below": 0,
+    "qty": 3,
+    "pru": 0,
+    "ter": 0.38,
+    "orders": [
+     {
+      "id": "o1",
+      "i": 20122,
+      "side": "buy",
+      "qty": 2,
+      "price": 480,
+      "fees": 1.5
+     },
+     {
+      "id": "o2",
+      "i": 20585,
+      "side": "buy",
+      "qty": 2,
+      "price": 540,
+      "fees": 1.9
+     },
+     {
+      "id": "o3",
+      "i": 20727,
+      "side": "sell",
+      "qty": 1,
+      "price": 600,
+      "fees": 1.2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "PAEEM.PA",
+    "name": "Amundi PEA Emergent ESG Transition",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "qty": 40,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o4",
+      "i": 20494,
+      "side": "buy",
+      "qty": 40,
+      "price": 24.1,
+      "fees": 2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "AAPL",
+    "name": "Apple Inc.",
+    "env": "Compte-titres",
+    "bank": "BoursoBank",
+    "qty": 5,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o5",
+      "i": 20563,
+      "side": "buy",
+      "qty": 5,
+      "price": 190,
+      "fees": 1,
+      "fx": 0.93
+     }
+    ],
+    "acc": "amxeqkxc01"
+   }
+  ],
+  "cache": {},
+  "accounts": [
+   {
+    "id": "amxeqkxc00",
+    "env": "PEA",
+    "bank": "BoursoBank"
+   },
+   {
+    "id": "amxeqkxc01",
+    "env": "Compte-titres",
+    "bank": "BoursoBank"
+   }
+  ]
+ },
+ "savings": [
+  {
+   "id": "l1",
+   "type": "livretA",
+   "name": "Livret A",
+   "bank": "LCL",
+   "start": {
+    "i": 20089,
+    "v": 800000
+   },
+   "ops": [
+    {
+     "id": "s1",
+     "i": 20249,
+     "amount": 50000,
+     "label": "Versement"
+    },
+    {
+     "id": "s2",
+     "i": 20514,
+     "amount": -20000,
+     "label": "Retrait"
+    },
+    {
+     "id": "s3",
+     "i": 20697,
+     "bal": 845000,
+     "label": "Relevé"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "type": "lep",
+   "name": "LEP",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20454,
+    "v": 500000
+   },
+   "ops": [
+    {
+     "id": "s4",
+     "i": 20547,
+     "amount": 30000,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "type": "pel",
+   "name": "",
+   "bank": "LCL",
+   "open": 19797,
+   "start": {
+    "i": 19797,
+    "v": 100000
+   },
+   "ops": [
+    {
+     "id": "s5",
+     "i": 20162,
+     "amount": 54000
+    },
+    {
+     "id": "s6",
+     "i": 20527,
+     "amount": 30000
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "type": "livret",
+   "name": "Livret boosté",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20605,
+    "v": 300000
+   },
+   "ops": [
+    {
+     "id": "m9",
+     "i": 20728,
+     "amount": 20000,
+     "label": "Versement",
+     "ext": "r-c"
+    },
+    {
+     "id": "yA",
+     "i": 20782,
+     "amount": 5000,
+     "label": "VIR LIVRET",
+     "src": "eb",
+     "ext": "r-a"
+    }
+   ],
+   "rates": [
+    {
+     "i": 20605,
+     "r": 3.5
+    },
+    {
+     "i": 20727,
+     "r": 2
+    }
+   ],
+   "sync": {
+    "p": "eb",
+    "uid": "acc-livret-1",
+    "ses": "ses-0001",
+    "bank": "Banque Exemple",
+    "name": "LIVRET",
+    "iban": "…1234",
+    "until": 20975,
+    "at": 1796729400000,
+    "err": null,
+    "rep": {
+     "add": 1,
+     "match": 1,
+     "same": 0,
+     "old": 0,
+     "pend": 0,
+     "bal": 325000,
+     "gap": 0
+    },
+    "bi": 20793,
+    "bv": 325000,
+    "del": [],
+    "m": {}
+   }
+  }
+ ],
+ "saving": 5000,
+ "cycles": {
+  "20809": 177453
+ },
+ "settings": {
+  "hidden": false,
+  "tour": 1,
+  "guide": false,
+  "hAct": [
+   8,
+   22
+  ],
+  "inspect": true,
+  "rulesOn": true,
+  "passbook": true,
+  "surplus": true,
+  "featCol": true,
+  "live": false,
+  "workdays": false,
+  "sync": false,
+  "lastBackup": 1796736600000
+ },
+ "dailyHist": [
+  {
+   "i": 20777,
+   "a": 1300
+  },
+  {
+   "i": 20786,
+   "a": 1400
+  }
+ ],
+ "log": [
+  {
+   "i": 20786,
+   "at": 1795982400000,
+   "est": 175875,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 177690,
+     "after": 163000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 985,
+     "after": 36000
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 199000
+  },
+  {
+   "i": 20788,
+   "at": 1796151600000,
+   "est": 196301,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 163000,
+     "after": 141500
+    },
+    {
+     "name": "BoursoBank",
+     "before": 36000,
+     "after": 35600
+    }
+   ],
+   "done": [
+    "Forfait mobile",
+    "Entretien chaudière",
+    "Électricité"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -25600,
+   "pass": [
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    },
+    {
+     "l": "Entretien chaudière",
+     "a": -11000,
+     "k": "exceptionnel"
+    },
+    {
+     "l": "Électricité",
+     "a": -14600,
+     "k": "mensuel"
+    }
+   ],
+   "after": 177100
+  },
+  {
+   "i": 20790,
+   "at": 1796284800000,
+   "est": 175700,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 141500,
+     "after": 139000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35600,
+     "same": 1
+    }
+   ],
+   "done": [
+    "Mutuelle"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -2140,
+   "pass": [
+    {
+     "l": "Mutuelle",
+     "a": -2140,
+     "k": "mensuel"
+    }
+   ],
+   "after": 174600,
+   "note": "Courses de la semaine"
+  },
+  {
+   "i": 20790,
+   "at": 1796328000000,
+   "est": 174600,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 139000,
+     "after": 137200
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35600,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 172800
+  },
+  {
+   "i": 20792,
+   "at": 1796493600000,
+   "est": 218440,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 137200,
+     "after": 192000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35000
+    }
+   ],
+   "done": [
+    "Remboursement Léa",
+    "Assurance habitation",
+    "Aide au logement",
+    "Loyer"
+   ],
+   "late": [
+    "Remboursement Hugo 480.00"
+   ],
+   "early": [],
+   "adj": -116000,
+   "pass": [
+    {
+     "l": "Remboursement Léa",
+     "a": 48000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Assurance habitation",
+     "a": -960,
+     "k": "mensuel"
+    },
+    {
+     "l": "Aide au logement",
+     "a": 19000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Loyer",
+     "a": -135000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 227000,
+   "exc": 4000
+  }
+ ],
+ "weekDly": {
+  "20787": {
+   "m": "auto",
+   "a": 1650,
+   "at": 20787
+  },
+  "20794": {
+   "m": "perso",
+   "a": 1500,
+   "at": 20794
+  }
+ },
+ "trips": [
+  {
+   "id": "t1",
+   "name": "Lisbonne",
+   "start": 20805,
+   "end": 20808,
+   "budget": 40000
+  }
+ ],
+ "recv": [
+  {
+   "id": "r1",
+   "name": "Remboursement mutuelle",
+   "mode": "about",
+   "a": 4500,
+   "due": "month",
+   "dueI": 20787,
+   "bank": "b1",
+   "got": null
+  },
+  {
+   "id": "r2",
+   "name": "Prime",
+   "mode": "range",
+   "a": 0,
+   "lo": 30000,
+   "hi": 50000,
+   "due": "year",
+   "dueI": 20818,
+   "bank": "",
+   "got": null
+  },
+  {
+   "id": "r3",
+   "name": "Caution",
+   "mode": "sure",
+   "a": 60000,
+   "due": "none",
+   "dueI": null,
+   "bank": "b1",
+   "got": {
+    "t": 1796468400000,
+    "a": 60000,
+    "i": 20792
+   }
+  }
+ ],
+ "pend": [
+  {
+   "id": "p1",
+   "name": "Restaurant",
+   "a": 3800,
+   "i": 20793,
+   "bank": "b1",
+   "done": null
+  },
+  {
+   "id": "p2",
+   "name": "Billet de train",
+   "a": 6400,
+   "i": 20788,
+   "bank": "b2",
+   "done": {
+    "i": 20790
+   }
+  }
+ ],
+ "rules": [
+  {
+   "kind": "maxw",
+   "v": 50
+  },
+  {
+   "kind": "free",
+   "text": "Jamais d'achat sous le coup de l'émotion"
+  }
+ ],
+ "moves": [
+  {
+   "id": "v1",
+   "from": "cc:b1",
+   "to": "s:l1",
+   "amount": 20000,
+   "i": 20789,
+   "lab": "Virement vers Livret A",
+   "t": 1796202000000
+  },
+  {
+   "id": "v2",
+   "from": "cc:b2",
+   "to": "s:l2",
+   "amount": 10000,
+   "i": 20807,
+   "lab": "Virement vers LEP",
+   "prog": true
+  }
+ ],
+ "projects": [
+  {
+   "name": "Voiture",
+   "goal": 1200000,
+   "accts": [
+    "l1",
+    "l2"
+   ],
+   "date": 21183,
+   "hit": 20795
+  }
+ ],
+ "collect": {
+  "v": 125000,
+  "t": 1796115600000,
+  "hist": [
+   {
+    "i": 20727,
+    "v": 110000
+   },
+   {
+    "i": 20788,
+    "v": 125000
+   }
+  ],
+  "ctx": "",
+  "on": true,
+  "src": "manuel",
+  "cat": ""
+ },
+ "sync": {
+  "app": "Solde perso",
+  "redir": "https://localhost/solde",
+  "ses": [
+   {
+    "id": "ses-0001",
+    "bank": "Banque Exemple",
+    "country": "FR",
+    "until": 20975,
+    "n": 2
+   }
+  ]
+ },
+ "caps": {
+  "s:l1": 10,
+  "s:l2": 9,
+  "s:l3": 4,
+  "s:l4": 7,
+  "patri": 14
+ }
+}

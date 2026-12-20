@@ -927,3 +927,17 @@ html.oled #wrap.wr-blue,html.oled #wrap.wr-dark,html.oled #wrap.wr-cl{filter:inv
 .tt-l{font-size:13px;color:#575A63}
 /* feuille « Nouvelle version » : ses nouveautés */
 .am-n{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.45;color:#101114}.am-n li{margin:2px 0}
+/* synchro bancaire (epargne/synchro.js) : état d'un livret relié, marque « banque » des opérations importées, étapes de l'accord */
+.sy-st { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #F4F5F7; font-size: 14px; }
+.sy-st .sub { display: block; }
+.sy-dot { width: 9px; height: 9px; border-radius: 50%; background: #8A8D96; flex: none; }
+.sy-st.ok .sy-dot, .sy-dot.ok { background: #0F7A36; }
+.sy-st.old .sy-dot, .sy-dot.old { background: #E0A100; }
+.sy-st.wait .sy-dot, .sy-dot.wait { background: #2236D9; }
+.sy-st.ko { background: #FCECEA; }
+.sy-st.ko .sy-dot, .sy-dot.ko { background: #C8261B; }
+.sy-tag { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 5px; background: #E9ECFC; color: #2236D9; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: 2px; }
+.sy-mini.ko { color: #C8261B; }
+.sy-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 14px; }
+.sy-steps li { display: flex; flex-direction: column; gap: 8px; }
+.sy-steps .sub { color: #575A63; font-size: 12.5px; }

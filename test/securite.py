@@ -18,7 +18,16 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OU = ['']
 ETAT = json.load(open(os.path.join(ROOT, 'test', 'golden', 'etat.json'), encoding='utf-8'))
-ETAT['settings'].update(age=True, xray=True)  # fonctions en test (BETA), coupées d'office : leurs écrans sont visités aussi
+ETAT['settings'].update(age=True, xray=True, sync=True)  # fonctions en test (BETA), coupées d'office : leurs écrans sont visités aussi
+# synchro bancaire (version de test) : textes venus de la banque (nom, libellés) piégés comme les autres ; le nom de la banque reprend
+# celui d'un compte, piégé avec lui (« bank » ailleurs est un identifiant, pas un texte)
+_B = ETAT['banks'][0]['name']
+ETAT['sync'] = {'app': 'Appli de test', 'redir': 'https://localhost/solde', 'ses': [{'id': 'ses-0001', 'bank': _B, 'country': 'FR', 'until': 20800, 'n': 2}]}
+_l = next(a for a in ETAT['savings'] if not a.get('parts') and a.get('type') != 'av')
+_l.setdefault('ops', []).append({'id': 'yA', 'i': 20780, 'amount': 5000, 'label': 'VIR LIVRET', 'src': 'eb', 'ext': 'r-a'})
+_l['ops'].append({'id': 'yB', 'i': 20781, 'amount': -1000, 'label': 'RETRAIT', 'src': 'eb', 'ext': 'r-b', 'ed': 1})
+_l['sync'] = {'p': 'eb', 'uid': 'acc-livret-1', 'ses': 'ses-0001', 'bank': _B, 'name': 'LIVRET', 'iban': '…1234', 'until': 20800, 'at': 0,
+              'err': {'at': 0, 'm': _B}, 'rep': {'add': 1, 'match': 0, 'same': 0, 'old': 0, 'pend': 0, 'bal': 0, 'gap': 0}, 'del': [], 'm': {}}
 PIEGE = '<img src=x onerror="window.__x=1"><svg onload="window.__x=1"></svg>"\'><b>'
 TEXTES = {'name', 'label', 'l', 'note', 'lab'}
 VUES = ['abos', 'age', 'bilan', 'cmp', 'collect', 'cycles', 'dort', 'flux', 'patri', 'rapport', 'recap', 'trip']
@@ -28,7 +37,8 @@ BRIDGE = """(() => {
   const st = setTimeout, http = (id) => st(() => window.__httpDone && window.__httpDone(id, 404, '{}'), 1);
   const base = { notifAllowed: () => true, lockAvailable: () => false, canAddTile: () => false, replyPull: () => '[]', mirrorState: () => '{}',
     mirrorTake: () => '', aiKeyHint: () => '', saveFile: () => 'Téléchargements', get: (u, id) => http(id), post: (u, b, id) => http(id),
-    aiAsk: (b, id) => http(id), signer: () => JSON.stringify({ sha: 'AA:BB', ok: false }) };
+    aiAsk: (b, id) => http(id), signer: () => JSON.stringify({ sha: 'AA:BB', ok: false }),
+    canal: () => 'pre', ebHint: () => '…4c5d', ebCall: (m, p, b, id) => http(id) };
   window.AndroidBridge = new Proxy(base, { get: (t, k) => k in t ? t[k] : () => '' });
   window.__csp = [];
   document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));
@@ -83,7 +93,7 @@ def visite(pg, url, etat, verifie):
 
 BRIDGE_LOG = BRIDGE.replace("window.AndroidBridge = new Proxy(base, { get: (t, k) => k in t ? t[k] : () => '' });",
   "window.__calls = []; window.AndroidBridge = new Proxy(base, { get: (t, k) => (...a) => { window.__calls.push(k); return k in t ? t[k](...a) : ''; } });")
-INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'mirrorPair', 'mirrorForget', 'replyPull', 'saveFile', 'shareFile', 'sharePdf', 'shareImage'}
+INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'mirrorPair', 'mirrorForget', 'replyPull', 'saveFile', 'shareFile', 'sharePdf', 'shareImage', 'ebSet', 'ebClear', 'ebCall'}
 
 
 def mode_test(b, err):
