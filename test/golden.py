@@ -31,11 +31,15 @@ MOCK = r"""(() => {
     for (let i = a; i <= b; i += wk ? 7 : 1) { if (!open(i)) continue; t.push(i * 86400 + 57600); c.push(px(i)); }
     const y = []; for (let i = today - 365; i <= today; i++) if (open(i)) y.push(px(i));
     return { chart: { result: [{ meta: { regularMarketPrice: p[0], regularMarketTime: today * 86400 + 57600, gmtoffset: 3600, previousClose: +(p[0] * 0.99).toFixed(2), chartPreviousClose: c[0], fiftyTwoWeekHigh: Math.max(...y), fiftyTwoWeekLow: Math.min(...y), currency: p[1], longName: p[2], instrumentType: 'ETF', fullExchangeName: 'Paris' }, timestamp: t, indicators: { quote: [{ close: c }] } }] } }; };
+  const REL = { n: window.__rel0 || 0 };
   const answer = u => { O.urls.push(u.replace(/[?&].*$/, ''));
     if (/\/chart\//.test(u)) return [200, chart(u)];
     if (/\/search\?/.test(u)) return [200, { quotes: [{ symbol: 'CW8.PA', longname: 'Amundi MSCI World UCITS ETF', exchDisp: 'Paris', quoteType: 'ETF' }] }];
     if (/frankfurter/.test(u)) return [200, { date: '2026-12-07', rates: { EUR: 0.92 } }];
     if (/insee/.test(u)) return [200, '<x TIME_PERIOD="2026-10" OBS_VALUE="1.1"/>'];
+    /* nouvelle version (fictive) : pas à l'ouverture (la vérification du démarrage reçoit 404), seulement quand on la demande */
+    if (/releases\/latest/.test(u)) return REL.n++ ? [200, { name: 'Solde 9.9.9', html_url: 'https://github.com/minivoltrush/Solde-app/releases/tag/latest', assets: [{ browser_download_url: 'https://github.com/minivoltrush/Solde-app/releases/download/latest/solde.apk' }],
+      body: 'Nouveautés de la 9.9.9 (20 déc.) :\n\n- Voyage : frais payés en avance, comptés dans le budget.\n- Correctif : un exemple de ligne.\n\n---\n\nAuthenticité : empreinte fictive.' }] : [404, {}];
     return [404, {}]; };
   const reply = (id, u) => { const [c, b] = answer(u); st(() => window.__httpDone(id, c, typeof b === 'string' ? b : JSON.stringify(b)), 1); };
   const AI = '{"content":[{"type":"text","text":"Réponse fictive du golden."}],"stop_reason":"end_turn"}';
@@ -140,7 +144,7 @@ SCENES = [
   ('reglages-hist-jour-zoom', SET('hist') + [A('hDayT', '20790'), A('histSel', '3')]),
   ('reglages-help-guides', SET('help') + [A('helpOpen', 'guides')]),
   ('feuille-op-nouvelle', [A('newExtra')]), ('feuille-op-x9', [A('editOp', 'x9')]), ('feuille-regle-nouvelle', [A('newRule')]), ('feuille-regle-mq', SET('monthly') + [A('editRule', 'mq')]),
-  ('feuille-maj', [A('openUpdate')]), ('feuille-maj-a-part', [A('openUpdate'), A('updSep')]), ('feuille-maj-verif', [A('openUpdate'), ('f', '#u-b1', '192'), A('saveUpdate')]),
+  ('feuille-nouvelle-version', SET('log') + [A('checkUpd')]), ('feuille-maj', [A('openUpdate')]), ('feuille-maj-a-part', [A('openUpdate'), A('updSep')]), ('feuille-maj-verif', [A('openUpdate'), ('f', '#u-b1', '192'), A('saveUpdate')]),
   ('feuille-maj-net', [A('openUpdate'), ('f', '#u-b1', '1850,40')]), ('feuille-maj-net-decoche', [A('openUpdate'), ('f', '#u-b1', '1850,40'), ('ch', '[data-ch=late]', None)]),
   ('feuille-regle-arreter', SET('monthly') + [A('editRule', 'mv'), A('formSet', 'stop', k='act')]), ('feuille-regle-rendue', SET('monthly') + [A('editRule', 'm6'), A('ruleRefund')]), ('feuille-regle-supprimer', SET('monthly') + [A('editRule', 'mv'), A('formSet', 'del', k='act')]), ('feuille-porte-monnaie', SET('banks') + [A('addWallet')]), ('feuille-banque', SET('banks') + [A('editBank', 'b1')]), ('feuille-paie', SET('pay') + [('c', '[data-a=editPay]')]),
   ('feuille-paie-passee', SET('pay') + [A('addPastPay')]), ('reglages-pay-etat', SET('pay') + [A('payStatus', 'etat')]),
@@ -187,7 +191,7 @@ CHANGES = [
   ('alert', [A('tab', 'invest'), A('openDetail', '0'), CH('alert', 'above', val='700')]),
   ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
   ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
-  ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
+  ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('tripPre', [A('newTripOp', 't1'), CH('tripPre', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
   ('virement-champ', [A('moveNew'), ('chs-in', 'lab', 'Essai')]),
   ('obDaily', [CH('obDaily', chk=False)]), ('obNotif', [CH('obNotif', chk=False)]),
   ('bgOpen', [A('tab', 'invest'), A('bgOpenNew'), CH('bgOpen', val='2025-01-01')]), ('bgRetire', [A('tab', 'invest'), A('bgOpenNew'), CH('bgRetire', val='a2040')]),
@@ -205,7 +209,8 @@ JOURNEYS = [
   ('parcours-regle-rendue', SET('monthly') + [A('editRule', 'm6'), A('ruleRefund'), ('f', '#rp-i', '2026-12-20'), A('ruleRefundGo'), A('tab', 'home')]),
   ('parcours-regle-ajout', [A('newRule'), ('f', '#f-amount', '12,99'), ('f', '#f-label', 'Musique'), ('f', '#f-day', '16'), A('saveOp')]),
   ('parcours-voyage', [A('newTrip'), ('f', '#t-name', 'Rome'), ('f', '#t-start', '2027-01-08'), ('f', '#t-end', '2027-01-11'), ('f', '#t-budget', '350'), A('saveTrip')]),
-  ('parcours-voyage-op', [A('newTripOp', 't1'), ('f', '#f-amount', '80'), ('f', '#f-label', 'Musée'), A('saveTripOp')]),
+  ('parcours-voyage-op', [A('newTripOp', 't1'), CH('tripPre', chk=False), ('f', '#f-amount', '80'), ('f', '#f-label', 'Musée'), A('saveTripOp')]),
+  ('parcours-voyage-avance', [A('openTrip', 't1'), A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), A('saveTripOp')]),
   ('parcours-recu', [A('openRecv', 'r1'), A('formSet', '1', k='gotOpen'), ('f', '#r-ga', '45'), ('f', '#r-gd', '2026-12-08'), A('recvGot')]),
   ('parcours-semaine', [('c', '[data-a=weekOpen]'), ('ch', 'input[name=wkm][value=perso]', None), A('wkStep', '50'), A('weekSave')]),
   ('parcours-ordre', [A('tab', 'invest'), A('newOrder', '1'), ('f', '#o-qty', '10'), ('f', '#o-price', '25,10'), ('f', '#o-fees', '1'), A('saveOrder')]),

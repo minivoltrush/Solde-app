@@ -36,6 +36,11 @@ module.exports = function (E, eq) {
   /* voyage : son budget par jour remplace le quotidien */
   const V = base([mk('2026-12-01', 8, 100000), mk('2026-12-01', 22, 95000)]); V.trips = [{ id: 't', name: 'Lyon', start: E.toDay('2026-12-01'), end: E.toDay('2026-12-02'), budget: 10000 }];
   c = last(V); eq('h: quotidien du voyage', c.daily, -5000); eq('h: voyage dans le prévu', c.tot, 0);
+  /* frais payés en avance : hors du budget par jour, une opération ordinaire de l'historique */
+  const V2 = base([mk('2026-12-01', 8, 100000), mk('2026-12-01', 22, 95000)]); V2.trips = [{ id: 't', name: 'Lyon', start: E.toDay('2026-12-01'), end: E.toDay('2026-12-02'), budget: 14000 }];
+  V2.extras = (V2.extras || []).concat([{ id: 'xb', i: E.toDay('2026-11-20'), amount: -4000, label: 'Billets', trip: 't', dest: '', pre: 1 }, { id: 'xr', i: E.toDay('2026-12-01'), amount: -2000, label: 'Resto', trip: 't', dest: '' }]);
+  c = last(V2); eq('h: payé en avance, quotidien du voyage', c.daily, -5000);
+  eq('h: payé en avance, opération prévue', run(V2, () => [H.hPlanned({ l: 'Billets', a: -4000, k: 'exceptionnel' }), H.hPlanned({ l: 'Resto', a: -2000, k: 'exceptionnel' })].join()), 'true,false');
   /* passage à l'heure d'hiver (25/10) : toujours 14 heures actives par jour */
   eq('h: heure d\'hiver', run(base([]), () => H.hActHours(ts('2026-10-24', 8), ts('2026-10-26', 8))), 28);
   /* montant fixé pour une semaine : il remplace le quotidien ces jours-là */

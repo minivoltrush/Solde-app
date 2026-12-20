@@ -107,6 +107,8 @@ function shapeNext(sh, a, n, st) { const out = []; for (let k = mkey(a) - (sh.ap
 /* Opérations prévues dans ]from, to] */
 /* Voyage : budget réservé ; ses dépenses sont des opérations exceptionnelles rattachées, le reste du budget est retenu jusqu'à la fin */
 function tripRest(st, tr) { return tr.budget + st.extras.filter(e => e.trip === tr.id).reduce((t, e) => t + e.amount, 0); }
+/* frais payés en avance (billets, hôtel, cadeaux : e.pre) : pris dans le budget du voyage, déjà dans les soldes à leur date ; le reste se dépense sur place */
+function tripPre(st, tr) { return -st.extras.filter(e => e.trip === tr.id && e.pre).reduce((t, e) => t + e.amount, 0); }
 function ops(st, from, to, keepDone) {
   const out = [], add = (id, e) => {
     const o = st.over[id] || {};
@@ -115,7 +117,7 @@ function ops(st, from, to, keepDone) {
     if (x.i > from && x.i <= to) out.push(x);
   };
   for (let k = mkey(from) - 1; k <= mkey(to); k++) st.monthly.forEach(r => segs(r).forEach(g => { if (g.every > 1 && (((k - (g.mk || 0)) % g.every) + g.every) % g.every) return; const i0 = shapeDay(st, g, k), i = wdOn(st) ? toWorkday(i0, 1) : i0; if (i0 >= (g.from || 0) && (g.to == null || i0 <= g.to)) add(r.id + '@' + k, { i, nominal: i0, wd: i !== i0, amount: amtAt(r, i0), label: r.label, kind: 'mensuel', rule: r.id, dest: r.dest || '' }); }));
-  st.extras.forEach(e => add(e.id, { i: e.i, amount: e.amount, label: e.label, kind: 'exceptionnel', dest: e.dest || '', trip: e.trip || '' }));
+  st.extras.forEach(e => add(e.id, Object.assign({ i: e.i, amount: e.amount, label: e.label, kind: 'exceptionnel', dest: e.dest || '', trip: e.trip || '' }, e.trip && e.pre ? { pre: 1 } : {})));
   (st.trips || []).forEach(tr => { const rest = tripRest(st, tr), i = Math.max(tr.start, st.anchor + 1); if (rest > 0 && tr.end >= i) add('trip@' + tr.id, { i, amount: -rest, label: tr.name + ' : reste du budget', kind: 'voyage', trip: tr.id }); });
   /* Mouvements programmés entre comptes : côté compte courant, ils entrent dans la projection comme une opération (jamais demandée à la mise à jour) */
   (st.moves || []).forEach(m => { if (!m.prog) return; const f = /^cc:/.test(m.from), t2 = /^cc:/.test(m.to); if (f === t2) return; add('mv@' + m.id, { i: m.i, amount: f ? -m.amount : m.amount, label: m.lab || 'Virement', kind: 'move', move: m.id }); });
@@ -286,7 +288,7 @@ function update(st, today, balances, lateIds, passedIds, nextPay, at) {
     list.forEach(o => { const inc = o.i <= first - 1, passed = (o.i <= today && !(lateIds || []).includes(o.id)) || (passedIds || []).includes(o.id); adj += (passed ? o.amount : 0) - (inc ? o.amount : 0); });
     entry.adj = adj;
     /* opérations passées depuis la saisie précédente, avec montant : base du calcul de saisie à saisie */
-    entry.pass = list.filter(o => o.amount && ((o.i <= today && !(lateIds || []).includes(o.id)) || (passedIds || []).includes(o.id))).map(o => Object.assign({ l: o.label, a: o.amount, k: o.kind || '' }, o.trip ? { t: o.trip } : {})); }
+    entry.pass = list.filter(o => o.amount && ((o.i <= today && !(lateIds || []).includes(o.id)) || (passedIds || []).includes(o.id))).map(o => Object.assign({ l: o.label, a: o.amount, k: o.kind || '' }, o.trip && !o.pre ? { t: o.trip } : {})); }
   /* paie arrivée dans cette saisie : le jour de la saisie devient sa vraie date, si la précédente date de la veille au plus (paie supposée),
      ou si elle est cochée « déjà passée » avant sa date (supposée ou confirmée) : elle clôt le cycle, la paie suivante est celle d'après */
   { const early = list.find(o => o.kind === 'paie' && o.amount && o.i > today && (passedIds || []).includes(o.id)),
@@ -362,7 +364,13 @@ function fromLegacy(data, today) {
   return st;
 }
 
-const api = { payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+/* nouvelle version de l'app, proposée à l'ouverture : une fois, puis une seconde fois 3 jours plus tard au plus tôt, puis plus jamais pour
+   cette version ; une version plus récente repart de zéro. r : ce qui a déjà été proposé {v, n, at (ms)}. Rend l'état à garder, ou null : ne rien montrer. */
+const UPD_AGAIN = 3 * 864e5;
+function updDue(r, v, now) { r = r && r.v === v ? r : { v, n: 0, at: 0 }; if (r.n >= 2 || (r.n && now - r.at < UPD_AGAIN)) return null; return { v, n: r.n + 1, at: now }; }
+/* a plus récente que b : numéros « 4.2.31 » (ou « 3.20.1P ») comparés nombre à nombre */
+function verNewer(a, b) { const x = String(a).split('.').map(n => parseInt(n, 10) || 0), y = String(b).split('.').map(n => parseInt(n, 10) || 0); for (let k = 0; k < Math.max(x.length, y.length); k++) if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) > (y[k] || 0); return false; }
+const api = { payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js) et les abonnements (calc/abonnements.js) complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./programme.js')(api), require('./bourse-semaine.js')(api), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./demo.js')(api)); else root.Engine = api;
 })(this);

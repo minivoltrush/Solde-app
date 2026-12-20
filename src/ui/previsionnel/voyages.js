@@ -1,38 +1,41 @@
 /* Prévisionnel · voyages : vue d'un voyage, feuilles du voyage et de ses dépenses.
    Dépend de : E.tripAt, E.tripRest (calc/engine.js), la répartition du budget par jour dans calc/history.js (tripDly).
-   Règle : le budget est réservé ; pendant le séjour le quotidien est suspendu et remplacé par le budget du voyage, réparti par jour. */
+   Règle : le budget est réservé ; pendant le séjour le quotidien est suspendu et remplacé par le budget du voyage, réparti par jour.
+   Payé avant le départ (billets, hôtel, cadeaux : e.pre, E.tripPre) : déjà dans les soldes, pris dans le budget ; le reste se dépense sur place. */
 const tripOf = id => (S.trips || []).find(x => x.id === id);
 function tripView() {
   const tr = tripOf(ui.tripId); if (!tr) { ui.view = null; return home(); }
   const t = T(), ex = S.extras.filter(e => e.trip === tr.id).sort((a, b) => b.i - a.i), spent = -ex.reduce((a, e) => a + e.amount, 0), rest = tr.budget - spent, len = tr.end - tr.start + 1;
-  const left = t > tr.end ? 0 : tr.end - Math.max(t, tr.start) + 1, per = left ? Math.round(rest / left) : null, target = tr.budget / len, parts = fmt(rest).split(',');
-  const day = [...Array(len)].map((_, k) => -ex.filter(e => e.i === tr.start + k).reduce((a, e) => a + e.amount, 0)), mx = Math.max(target * 1.4, ...day, 1), W = 340, H = 90, bw = W / len;
+  const pre = E.tripPre(S, tr), exS = ex.filter(e => !e.pre), spentS = spent - pre;
+  const left = t > tr.end ? 0 : tr.end - Math.max(t, tr.start) + 1, per = left ? Math.round(rest / left) : null, target = Math.max(0, tr.budget - pre) / len, parts = fmt(rest).split(',');
+  const day = [...Array(len)].map((_, k) => -exS.filter(e => e.i === tr.start + k).reduce((a, e) => a + e.amount, 0)), mx = Math.max(target * 1.4, ...day, 1), W = 340, H = 90, bw = W / len;
   const SD = (S.log || []).length ? weekDays(tr.start, len) : [], cov = SD.reduce((x, d) => x + d.cov, 0), sold = Math.round(SD.reduce((x, d) => x + d.spent, 0)), gap = tr.budget - spent, gw = ecartWord(gap);
-  const solde = cov > 0 ? `<div style="font-size:13px;margin-top:6px;color:#DCE0FF;line-height:1.35">Selon vos soldes : environ ${money(sold)} dépensés ${t > tr.end ? 'pendant le voyage' : 'depuis le départ'}${SD.filter(d => d.cov > 0).length < Math.min(len, t - tr.start + 1) ? ' (sur ' + days(SD.filter(d => d.cov > 0).length) + ' couverts par vos saisies)' : ''}, contre ${money(spent)} saisis${Math.abs(sold - spent) > 1000 ? ' : ' + (sold > spent ? 'des dépenses manquent peut-être' : 'saisies au-dessus du réel') : ''}.</div>` : '';
-  const bilan = t > tr.end ? `<div class="bleed blue" style="padding:14px 18px;margin-top:16px"><div class="mut">Bilan du voyage</div><div class="num" style="font-size:44px">${gw === 'dans le prévu' ? 'Dans le prévu' : (gap < 0 ? '−' : '+') + money(Math.abs(gap))}</div><div class="mut" style="font-size:12px">${money(spent)} dépensés sur ${money(tr.budget)}, soit ${money(Math.round(spent / len))} par jour pour ${money(Math.round(target))} prévus${gw === 'dans le prévu' ? '' : ' · ' + gw}</div>${solde}</div>` : '';
+  const solde = cov > 0 ? `<div style="font-size:13px;margin-top:6px;color:#DCE0FF;line-height:1.35">Selon vos soldes : environ ${money(sold)} dépensés ${t > tr.end ? 'pendant le voyage' : 'depuis le départ'}${SD.filter(d => d.cov > 0).length < Math.min(len, t - tr.start + 1) ? ' (sur ' + days(SD.filter(d => d.cov > 0).length) + ' couverts par vos saisies)' : ''}, contre ${money(spentS)} saisis${Math.abs(sold - spentS) > 1000 ? ' : ' + (sold > spentS ? 'des dépenses manquent peut-être' : 'saisies au-dessus du réel') : ''}.</div>` : '';
+  const bilan = t > tr.end ? `<div class="bleed blue" style="padding:14px 18px;margin-top:16px"><div class="mut">Bilan du voyage</div><div class="num" style="font-size:44px">${gw === 'dans le prévu' ? 'Dans le prévu' : (gap < 0 ? '−' : '+') + money(Math.abs(gap))}</div><div class="mut" style="font-size:12px">${money(spent)} dépensés sur ${money(tr.budget)}${pre ? ', dont ' + money(pre) + ' payés avant le départ' : ''}, soit ${money(Math.round(spentS / len))} par jour sur place pour ${money(Math.round(target))} prévus${gw === 'dans le prévu' ? '' : ' · ' + gw}</div>${solde}</div>` : '';
   const status = t < tr.start ? 'Départ dans ' + days(tr.start - t) : t > tr.end ? 'Voyage terminé' : 'Jour ' + (t - tr.start + 1) + ' sur ' + len;
   return `<main class="page" style="gap:0"><div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="view" data-v="">‹ Solde</button><button class="btn" data-a="editTrip" data-v="${tr.id}">Modifier</button></div>
 <div style="margin-top:8px;font-size:13px" class="mut">✈️ ${esc(tr.name)} · du ${dm(tr.start)} au ${dm(tr.end)} · ${status}</div>
 <div class="num" style="white-space:nowrap;color:${rest < 0 ? '#C8261B' : '#101114'}">${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : `<span style="font-size:86px">${parts[0]}</span><span style="font-size:38px">,${parts[1]}</span>`}</div>
-<div class="mut">restent sur ${money(tr.budget)} de budget</div>
-<div style="height:10px;border-radius:5px;background:#E3E4E8;margin-top:10px;overflow:hidden"><div style="height:10px;width:${Math.min(100, Math.max(0, spent / tr.budget * 100)).toFixed(1)}%;background:${rest < 0 ? '#C8261B' : '#2236D9'}"></div></div>
+<div class="mut">restent sur ${money(tr.budget)} de budget${pre ? ` · ${money(pre)} payés avant le départ` : ''}</div>
+<div style="height:10px;border-radius:5px;background:#E3E4E8;margin-top:10px;overflow:hidden"><div style="height:10px;width:${Math.min(100, Math.max(0, spent / tr.budget * 100)).toFixed(1)}%;background:${rest < 0 ? '#C8261B' : pre > 0 ? `linear-gradient(90deg,#8F9BEC ${(Math.min(1, pre / Math.max(1, spent)) * 100).toFixed(1)}%,#2236D9 0)` : '#2236D9'}"></div></div>
 ${bilan || `<div class="bleed blue" style="padding:14px 18px;margin-top:16px"><div class="mut">${t < tr.start ? 'Par jour sur place' : 'Par jour, aujourd\'hui compris'}</div><div class="num" style="font-size:52px">${per === null ? '–' : money(t < tr.start ? Math.round(rest / len) : per)}</div><div class="mut" style="font-size:12px">Le reste du budget est retenu dans votre reste à vivre jusqu'au ${dm(tr.end)} inclus ; le quotidien est suspendu pendant le séjour.</div>${solde}</div>`}
 <h2 style="margin-top:18px">Jour par jour</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block" role="img" aria-label="Dépenses par jour du voyage">${day.map((v, k) => `<rect x="${(k * bw + bw * .15).toFixed(1)}" y="${(H - 14 - v / mx * (H - 20)).toFixed(1)}" width="${(bw * .7).toFixed(1)}" height="${(v / mx * (H - 20)).toFixed(1)}" rx="2" fill="${v > target ? '#C8261B' : '#101114'}" ${tr.start + k > t ? 'opacity=".25"' : ''}/>`).join('')}<path d="M0 ${(H - 14 - target / mx * (H - 20)).toFixed(1)}H${W}" stroke="#2236D9" stroke-dasharray="4 3"/><text x="0" y="${H - 2}" font-size="10" fill="#575A63">${dm(tr.start)}</text><text x="${W}" y="${H - 2}" font-size="10" fill="#575A63" text-anchor="end">${dm(tr.end)}</text></svg>
 <div class="mut" style="font-size:12px">Pointillés : ${money(Math.round(target))} par jour pour tenir le budget.</div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><h2 style="margin:0">Dépenses</h2><button class="btn pri" data-a="newTripOp" data-v="${tr.id}">Ajouter</button></div>
-${ex.length ? ex.map(e => `<button class="row" data-a="editTripOp" data-v="${e.id}"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}</span><span class="${tone(e.amount)}">${signed(e.amount)}</span></button>`).join('') : '<div class="mut">Aucune dépense pour l\'instant. Ajoutez-les au fil du séjour, même approximatives.</div>'}</main>`;
+${ex.length ? ex.map(e => `<button class="row" data-a="editTripOp" data-v="${e.id}"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}${e.pre ? '<span class="sub">payé avant le départ</span>' : ''}</span><span class="${tone(e.amount)}">${signed(e.amount)}</span></button>`).join('') : `<div class="mut">Aucune dépense pour l'instant. ${t < tr.start ? 'Billets ou hôtel déjà payés : ajoutez-les, « payé avant le départ ».' : 'Ajoutez-les au fil du séjour, même approximatives.'}</div>`}</main>`;
 }
 function tripSheet() {
   const f = ui.form;
   return head(f.id ? 'Voyage' : 'Nouveau voyage') + field('Nom', 't-name', 'name', 'text', 'placeholder="Lisbonne"') + `<div class="two"><label class="lab" for="t-start">Départ<input id="t-start" class="in" type="date" value="${esc(f.start)}" data-in="form" data-v="start"></label><label class="lab" for="t-end">Retour<input id="t-end" class="in" type="date" value="${esc(f.end)}" data-in="form" data-v="end"></label></div>` +
     `<div class="mut">Budget total</div>` + amountBox('t-budget', f.budget, 'data-in="form" data-v="budget" aria-label="Budget"', 'minus', '−') +
-    '<div class="mut">Transport et logement déjà payés ? Ne les comptez pas : seulement ce qui reste à dépenser sur place.</div>' +
+    '<div class="mut">Tout compris : billets, hôtel, sur place. Ce qui est déjà payé s\'ajoute ensuite au voyage, « payé avant le départ ».</div>' +
     (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') + `<div style="display:flex;justify-content:space-between;align-items:center">${f.id ? '<button class="btn danger" data-a="deleteTrip">Supprimer</button>' : '<span></span>'}<button class="btn pri" data-a="saveTrip">Enregistrer</button></div>`;
 }
 function tripOpSheet() {
   const f = ui.form, tr = tripOf(f.tid);
-  return head(f.id ? 'Dépense du voyage' : 'Dépense · ' + esc(tr.name)) + amountBox('f-amount', f.amount, 'data-in="form" data-v="amount" data-auto aria-label="Montant"', f.sign === 'in' ? 'plus' : 'minus', f.sign === 'in' ? '+' : '−') + signChips() + field('Libellé', 'f-label', 'label', 'text', 'placeholder="Restaurant"') + field('Date', 'f-date', 'date', 'date', `min="${E.iso(tr.start)}" max="${E.iso(tr.end)}"`) +
-    `<div style="display:flex;flex-wrap:wrap;gap:6px">${['Restaurant', 'Courses', 'Transport', 'Visite', 'Souvenirs', 'Sortie'].map(l => `<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="formSet" data-k="label" data-v="${l}">${l}</button>`).join('')}</div>` +
+  return head(f.id ? 'Dépense du voyage' : 'Dépense · ' + esc(tr.name)) + amountBox('f-amount', f.amount, 'data-in="form" data-v="amount" data-auto aria-label="Montant"', f.sign === 'in' ? 'plus' : 'minus', f.sign === 'in' ? '+' : '−') + signChips() + `<label class="row" style="min-height:52px;gap:10px"><span class="grow">Payé avant le départ<span class="sub">Déjà dans vos soldes, compté dans le budget</span></span><input class="sw" type="checkbox" role="switch" data-ch="tripPre" ${f.pre ? 'checked' : ''}></label>` +
+    field('Libellé', 'f-label', 'label', 'text', `placeholder="${f.pre ? 'Billets de train' : 'Restaurant'}"`) + field(f.pre ? 'Payé le' : 'Date', 'f-date', 'date', 'date', f.pre ? `max="${E.iso(tr.start)}"` : `min="${E.iso(tr.start)}" max="${E.iso(tr.end)}"`) +
+    `<div style="display:flex;flex-wrap:wrap;gap:6px">${(f.pre ? ['Billets', 'Hôtel', 'Location', 'Cadeaux', 'Assurance'] : ['Restaurant', 'Courses', 'Transport', 'Visite', 'Souvenirs', 'Sortie']).map(l => `<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="formSet" data-k="label" data-v="${l}">${l}</button>`).join('')}</div>` +
     (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') + `<div style="display:flex;justify-content:space-between;align-items:center">${f.id ? '<button class="btn danger" data-a="deleteTripOp">Supprimer</button>' : '<span></span>'}<button class="btn pri" data-a="saveTripOp">Enregistrer</button></div>`;
 }
 /* actions de cet écran (data-a) */
@@ -48,14 +51,19 @@ Object.assign(A, {
     ui.tripId = tr.id; ui.view = 'trip'; ui.tab = 'home'; commit(n, f.id ? 'Voyage modifié' : 'Voyage créé : budget réservé'); return true;
   },
   deleteTrip: () => { const n = E.copy(S), id = ui.form.id; n.trips = n.trips.filter(x => x.id !== id); n.extras = n.extras.filter(e => e.trip !== id); ui.view = null; commit(n, 'Voyage supprimé'); return true; },
-  newTripOp: v => { const tr = tripOf(v), t = T(); ui.form = Object.assign(nf(), { tid: v, sign: 'out', amount: '', label: '', date: E.iso(Math.min(Math.max(t, tr.start), tr.end)) }); ui.sheet = 'tripop'; },
-  editTripOp: v => { const e = S.extras.find(x => x.id === v); ui.form = Object.assign(nf(), { tid: e.trip, id: e.id, sign: e.amount > 0 ? 'in' : 'out', amount: plain(Math.abs(e.amount)), label: e.label, date: E.iso(e.i) }); ui.sheet = 'tripop'; },
+  newTripOp: v => { const tr = tripOf(v), t = T(), pre = t < tr.start; ui.form = Object.assign(nf(), { tid: v, sign: 'out', amount: '', label: '', pre, date: E.iso(pre ? t : Math.min(Math.max(t, tr.start), tr.end)) }); ui.sheet = 'tripop'; },
+  editTripOp: v => { const e = S.extras.find(x => x.id === v); ui.form = Object.assign(nf(), { tid: e.trip, id: e.id, sign: e.amount > 0 ? 'in' : 'out', amount: plain(Math.abs(e.amount)), label: e.label, pre: !!e.pre, date: E.iso(e.i) }); ui.sheet = 'tripop'; },
   saveTripOp: () => {
     const f = ui.form, tr = tripOf(f.tid), m = parse(f.amount), i = f.date ? E.toDay(f.date) : NaN, sg = f.sign === 'in' ? 1 : -1;
-    if (!(m > 0)) { f.error = 'Indiquez un montant.'; return; } if (!(i >= tr.start && i <= tr.end)) { f.error = 'Date pendant le voyage.'; return; }
-    const n = E.copy(S), x = { i, amount: sg * m, label: f.label.trim() || 'Dépense', trip: tr.id, dest: '' };
-    if (f.id) Object.assign(n.extras.find(e => e.id === f.id), x); else n.extras.push(Object.assign({ id: 'x' + Date.now() }, x));
+    if (!(m > 0)) { f.error = 'Indiquez un montant.'; return; } if (f.pre ? !(i <= tr.start) : !(i >= tr.start && i <= tr.end)) { f.error = f.pre ? 'Date au plus tard le jour du départ.' : 'Date pendant le voyage.'; return; }
+    const n = E.copy(S), x = Object.assign({ i, amount: sg * m, label: f.label.trim() || (f.pre ? 'Payé avant le départ' : 'Dépense'), trip: tr.id, dest: '' }, f.pre ? { pre: 1 } : {});
+    if (f.id) { const e = n.extras.find(e => e.id === f.id); delete e.pre; Object.assign(e, x); } else n.extras.push(Object.assign({ id: 'x' + Date.now() }, x));
     commit(n, 'Dépense enregistrée'); return true;
   },
   deleteTripOp: () => { const n = E.copy(S); n.extras = n.extras.filter(e => e.id !== ui.form.id); commit(n, 'Dépense supprimée'); return true; }
+});
+/* cas data-ch de cet écran : payé avant le départ (la date peut précéder le départ ; sur place, elle revient dans le séjour) */
+Object.assign(CHG, {
+  tripPre: el => { const f = ui.form, tr = tripOf(f.tid), t = T(), i = f.date ? E.toDay(f.date) : NaN; f.pre = el.checked; f.error = '';
+    if (f.pre ? !(i <= tr.start) : !(i >= tr.start && i <= tr.end)) f.date = E.iso(f.pre ? Math.min(t, tr.start) : Math.min(Math.max(t, tr.start), tr.end)); return render(); }
 });

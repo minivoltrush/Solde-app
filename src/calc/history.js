@@ -25,9 +25,9 @@ function hActSplit(t0, t1) {
   return out;
 }
 const hActHours = (t0, t1) => hActSplit(t0, t1).reduce((t, x) => t + x.h, 0);
-const hPlanned = o => o.k !== 'voyage' && !o.t && !/ : reste du budget$/.test(o.l) && !(S.extras || []).some(e => e.trip && e.label === o.l && e.amount === o.a);
+const hPlanned = o => o.k !== 'voyage' && !o.t && !/ : reste du budget$/.test(o.l) && !(S.extras || []).some(e => e.trip && !e.pre && e.label === o.l && e.amount === o.a);
 /* voyage : son budget par jour remplace le quotidien pendant le séjour */
-const tripDly = i => { const tr = E.tripAt(S, i); return tr ? Math.round(tr.budget / (tr.end - tr.start + 1)) : null; };
+const tripDly = i => { const tr = E.tripAt(S, i); return tr ? Math.round(Math.max(0, tr.budget - E.tripPre(S, tr)) / (tr.end - tr.start + 1)) : null; };
 /* opérations passées lors d'une mise à jour : enregistrées depuis la 3.19, reconstituées pour les plus anciennes */
 const hPassC = new WeakMap();
 function hPass(l, k) {

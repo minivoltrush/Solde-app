@@ -159,7 +159,19 @@ const h2={qty:0,pruCur:'EUR',orders:[{i:10,side:'buy',qty:2,price:50}]};eq('prix
   /* paie de décembre avancée au 22 : un voyage du 8 janvier est mis de côté le 22 décembre, la paie qui ouvre son cycle (pas le 27) */
   const Av=E.copy(Tr);Av.pay.day=27;Av.pay.status='';Av.settings.workdays=false;Av.pay.list=[{i:E.toDay('2026-12-22'),amount:100},{i:E.toDay('2027-01-27'),amount:100}];Av.trips=[{id:'v3',name:'Rome',start:E.toDay('2027-01-08'),end:E.toDay('2027-01-11'),budget:1000}];
   eq('voyage : paie avancée',E.iso(E.tripReserve(Av,Av.trips[0],d0)),'2026-12-22');
-  eq('voyage : le même jour que summary',E.paydays(Av,E.toDay('2027-02-01')).filter(p=>p.i<=Av.trips[0].start).pop().i,E.tripReserve(Av,Av.trips[0],d0)); }
+  eq('voyage : le même jour que summary',E.paydays(Av,E.toDay('2027-02-01')).filter(p=>p.i<=Av.trips[0].start).pop().i,E.tripReserve(Av,Av.trips[0],d0));
+  /* frais payés en avance : déjà dans le solde, pris dans le budget ; le reste à vivre ne bouge pas */
+  const Pp=E.copy(Tr);Pp.extras.push({id:'xp',i:Pp.anchor,amount:-20000,label:'Billets',trip:'v1',dest:'',pre:1});Pp.banks.find(E.counted).balance-=20000;
+  eq('payé en avance : compté',E.tripPre(Pp,Pp.trips[0]),20000);eq('payé en avance : reste du budget',E.ops(Pp,Pp.anchor,d0+10).find(o=>o.id==='trip@v1').amount,-40000);
+  eq('payé en avance : reste à vivre inchangé',E.summary(Pp,d0).rav,E.summary(Tr,d0).rav);
+  const Pq=E.copy(Tr);Pq.extras.push({id:'xq',i:Pq.anchor+1,amount:-15000,label:'Hôtel',trip:'v1',dest:'',pre:1},{id:'xs',i:d0+3,amount:-3000,label:'Resto',trip:'v1',dest:''});
+  eq('payé en avance : reste à vivre inchangé avant la saisie',E.summary(Pq,d0).rav,E.summary(Tr,d0).rav);
+  const Pu=E.update(Pq,d0,{},[],[],null).log.slice(-1)[0].pass;eq('payé en avance : opération ordinaire à la saisie',JSON.stringify(Pu.find(o=>o.l==='Hôtel')),JSON.stringify({l:'Hôtel',a:-15000,k:'exceptionnel'})); }
+// nouvelle version : proposée une fois, puis une seconde 3 jours plus tard au plus tôt, puis plus ; une version plus récente repart de zéro
+{ const h=36e5,a=E.updDue(null,'4.2.32',1000);eq('maj : première fois',JSON.stringify(a),JSON.stringify({v:'4.2.32',n:1,at:1000}));
+  eq('maj : pas avant 3 jours',E.updDue(a,'4.2.32',1000+71*h),null);const b=E.updDue(a,'4.2.32',1000+72*h);eq('maj : seconde fois',b&&b.n,2);
+  eq('maj : plus jamais',E.updDue(b,'4.2.32',1000+900*h),null);eq('maj : version suivante',E.updDue(b,'4.2.33',2000).n,1);
+  eq('maj : comparaison',[E.verNewer('4.2.32','4.2.31'),E.verNewer('4.2.31','4.2.31'),E.verNewer('4.2.9','4.2.31'),E.verNewer('4.3','4.2.31'),E.verNewer('3.20.1P','3.20.1')].join(),'true,false,false,true,false'); }
 // composer le reste à vivre : chaque part est calculée, le chiffre = base − parts actives, au centime
 { const C=E.copy(S),d0=E.toDay('2026-11-30');C.daily.on=true;C.daily.amount=1800;C.pend=[{id:'p1',name:'Carte',a:4200,i:d0-2,done:null},{id:'p2',name:'Chèque',a:900,i:d0-9,done:{i:d0-1}}];
   const s=E.summary(C,d0),off=E.ravMix(C,s,{mat:10000});
