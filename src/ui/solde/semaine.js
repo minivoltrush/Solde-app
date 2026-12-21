@@ -15,13 +15,13 @@ function weekLine() {
   return wkBlock(mon, CH, pk, tr);
 }
 /* Le bloc de la semaine, à l'accueil : « À dépenser cette semaine », le chiffre, une barre de sept jours, ce qui arrive demain.
-   À dépenser = budget disponible (pocket) − la dépense attendue depuis la dernière saisie (pkUnk, montrée « à confirmer »), plafonné à ce
+   À dépenser = budget disponible (pocket), d'après les saisies seules ; la dépense attendue depuis la dernière saisie (pkUnk) est montrée « à confirmer », jamais retirée (4.3.3) ; plafonné à ce
    que le reste à vivre laisse sans entamer les jours suivants (pkRav, budget relié) ; jamais sous 0. Barre : un jour par case, comme les
    barres des jours de la feuille (pkDays) : la case = montant du jour, bleu = dépensé, hachuré = à confirmer, vide = encore là, rouge =
    au-delà du montant du jour, pointillés = à venir. */
-/* à dépenser maintenant, la semaine en cours : budget disponible moins la dépense à confirmer, plafonné par le reste à vivre (budget relié) */
+/* à dépenser maintenant, la semaine en cours : budget disponible d'après les saisies (le « à confirmer » reste à part), plafonné par le reste à vivre (budget relié) */
 function wkAvail(mon, CH, pk) {
-  const U = pkUnk(mon), R = pkRav(CH), link = !R.stale && !R.trip, av = pk.now - U.u, cap = link ? R.rav - R.F : Infinity, real = Math.max(0, Math.min(av, cap));
+  const U = pkUnk(mon), R = pkRav(CH), link = !R.stale && !R.trip, av = pk.now, cap = link ? R.rav - R.F : Infinity, real = Math.max(0, Math.min(av, cap));
   return { U, av, real, tight: av > 0 && real < av };
 }
 function wkBlock(mon, CH, pk, tr) {

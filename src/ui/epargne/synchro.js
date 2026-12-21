@@ -7,7 +7,9 @@
    Le calcul fait foi : la synchro ajoute ou confirme des opérations, jamais ne réécrit une saisie (voir calc/synchro.js). */
 const SY_EVERY = 6 * 36e5, SY_DAYS = 90, SY_COUNTRY = 'FR', SY_CONSENT = 180 * 864e5;
 const syPre = () => { try { return !!(BR && BR.canal && BR.canal() === 'pre'); } catch (e) { return false; } };
-const syOn = () => !!S && syPre() && (S.settings || {}).sync === true;
+/* synchro en pause depuis la 4.3.3 (décision de l'auteur) : SY_ON = false coupe tout (option grisée, aucun appel, Aide masquée) ; le code reste, la réactiver se décide avec lui */
+const SY_ON = false;
+const syOn = () => SY_ON && !!S && syPre() && (S.settings || {}).sync === true;
 const ebAvail = () => !!(BR && BR.ebCall);
 let ebHintC = null, ebForm = { app: '', pem: '', name: '' };
 const ebHint = () => { if (ebHintC == null) { try { ebHintC = ebAvail() && BR.ebHint ? String(BR.ebHint() || '') : ''; } catch (e) { ebHintC = ''; } } return ebHintC; };
@@ -22,7 +24,7 @@ function syErr(e) {
   const c = e && e.code; let m = '';
   try { const j = JSON.parse(e.body || ''); m = j.message || j.detail || j.error || ''; if (typeof m !== 'string') m = JSON.stringify(m); } catch (x) {}
   if (!c) return /aucune clé/.test(String(e && e.body || '')) ? 'Clé de l\'application absente.' : 'Pas de réponse : vérifiez la connexion.';
-  if (c === 401 || c === 403) return 'Accès refusé : autorisation expirée ou clé refusée.';
+  if (c === 401 || c === 403) return 'Accès refusé par Enable Banking (' + c + (m ? ' : ' + String(m).slice(0, 120) : '') + '). Application pas encore activée, identifiant ou clé qui ne correspondent pas, ou accord expiré.';
   if (c === 429) return 'Trop de demandes : la banque limite les synchros, réessayez plus tard.';
   return 'Erreur ' + c + (m ? ' : ' + String(m).slice(0, 120) : '') + '.';
 }

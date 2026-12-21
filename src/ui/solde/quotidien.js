@@ -68,10 +68,10 @@ function dlWeeks(M) {
 }
 /* Total du cycle : prévu (le montant de chaque jour, brouillon compris), dépensé (saisies), à confirmer, et ce qui n'est pas encore dépensé ;
    cycle fini : gardé ou au-delà ; à venir : prévu, par jour en moyenne, jours. Semaines tenues ; cycle en cours : l'effet sur le reste à
-   vivre à ce jour (crédité − dépensé − à confirmer). */
+   vivre à ce jour (crédité − dépensé ; le « à confirmer » est montré, pas retiré). */
 function dlTotal(M, days, R) {
   const t = T(), hid = S.settings.hidden, H = v => hid ? '••' : money(v), sum = (L, f) => L.reduce((x, w) => x + f(w), 0), cyc = days.filter(d => !d.nx);
-  const pv0 = sum(R, w => w.v0), pv = sum(R, w => w.v1), sp = sum(R, w => w.sp), un = sum(cyc, d => d.un), rest = pv - sp - un, past = M.m1 < t, fut = M.m0 > t;
+  const pv0 = sum(R, w => w.v0), pv = sum(R, w => w.v1), sp = sum(R, w => w.sp), un = sum(cyc, d => d.un), rest = pv - sp, past = M.m1 < t, fut = M.m0 > t;
   const k = (l, v, sub, cl) => `<div><span class="bm-kl">${l}</span><b class="num${cl ? ' ' + cl : ''}">${v}</b><span class="bm-ks">${sub}</span></div>`, was = pv0 !== pv ? `<s>${H(pv0)}</s> avant` : '';
   const nd = sum(R, w => w.nd), bp = v => (Math.max(0, v) / Math.max(pv, sp + un, 1) * 100).toFixed(1) + '%';
   const bar = `<div class="tt-bar" aria-hidden="true">${sp > 0 ? `<i class="sp" style="width:${bp(Math.min(sp, pv))}"></i>` : ''}${un > 50 ? `<i class="un" style="width:${bp(un)}"></i>` : ''}${sp > pv ? `<i class="ov" style="width:${bp(sp - pv)}"></i>` : ''}</div>`;
