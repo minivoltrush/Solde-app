@@ -85,6 +85,11 @@ function weekStat(a, CH) {
 }
 const weekMon = t => t - (t + 3) % 7;
 const weekBudget = a => { let t = 0; for (let i = a; i < a + 7; i++) { const tv = tripDly(i); t += tv != null ? tv : i <= T() ? dlyDay(i) : E.dailyOf(S, i); } return t; };
+/* de quoi est fait weekBudget : [{ trip : nom du voyage ou null (quotidien), a : montant du jour, n : jours }], total au centime */
+function weekParts(a) {
+  const out = []; for (let i = a; i < a + 7; i++) { const tv = tripDly(i), trip = tv != null ? E.tripAt(S, i).name : null, v = tv != null ? tv : i <= T() ? dlyDay(i) : E.dailyOf(S, i), p = out.find(x => x.trip === trip && x.a === v); if (p) p.n++; else out.push({ trip, a: v, n: 1 }); }
+  return out;
+}
 const weekSet = a => (S.weekDly || {})[a] || null;
 /* dépense du quotidien de chaque jour d'une semaine : chaque intervalle entre saisies réparti sur ses heures actives */
 function weekDays(a, len, CH) {
@@ -276,7 +281,7 @@ function dailyStats() {
   const lo = Math.max(0, r50(Math.min(med, trim, rec)) - 100), hi = r50(Math.max(med, trim, rec)) + 100;
   return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
 }
-  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
+  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
   const out = { clear: () => { memo = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = getS(); return api[n].apply(null, arguments); }; });
   return out;

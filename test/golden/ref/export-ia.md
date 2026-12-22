@@ -1,6 +1,6 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.3.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.4.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.
@@ -41,7 +41,8 @@ Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.3.
 
 | Indicateur | Valeur |
 | --- | --- |
-| Budget de la semaine (quotidien × 7) | 105,00 € |
+| Budget de la semaine | 105,00 € |
+| Dont | 7 j × 15,00 € (quotidien) |
 | Dépensé, d'après les saisies | 0,00 € |
 | Prévu sur la même période | 0,00 € |
 | Écart (prévu − dépensé) | 0,00 € |

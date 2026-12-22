@@ -53,6 +53,10 @@ module.exports = function (E, eq) {
   const ws = run(Sw, () => H.weekStat(mon));
   eq('s: dépensé', ws.spent, 9500); eq('s: prévu à ce jour (75 h)', ws.prev, 7500); eq('s: écart', ws.ord, -2000);
   eq('s: budget de la semaine', run(Sw, () => H.weekBudget(mon)), 9800);
+  /* de quoi est fait le budget : une semaine fixée à 14 €, une enveloppe de 200 € sur 4 jours (cas réel : 242 €) */
+  const Wp = base(week); Wp.daily = { on: true, amount: 1200 }; Wp.weekDly = { [mon]: { m: 'perso', a: 1400 } }; Wp.trips = [{ id: 't', name: 'Fêtes', start: mon + 2, end: mon + 5, budget: 20000 }];
+  eq('s: parts du budget', run(Wp, () => H.weekParts(mon).map(p => [p.trip || 'q', p.a, p.n].join('/')).join()), 'q/1400/3,Fêtes/5000/4');
+  eq('s: parts = budget', run(Wp, () => H.weekParts(mon).reduce((x, p) => x + p.a * p.n, 0) - H.weekBudget(mon)), 0); eq('s: budget avec enveloppe', run(Wp, () => H.weekBudget(mon)), 24200);
   /* budget de la semaine : 6 crédits de 14 € (samedi ouvert à 13 h), 95 € dépensés */
   let pk = run(Sw, () => H.pocket(mon));
   eq('b: disponible', pk.now, 6 * 1400 - 9500); eq('b: crédit de demain', pk.next && pk.next.cr, 1400); eq('b: positif dimanche', E.iso(pk.zero), '2026-12-06');

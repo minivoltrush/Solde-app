@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.4', '22 déc.', ['Correctif : export pour IA, la veille de la paie (« demain », pas « 0 j »).', 'Budget de la semaine : la part d\'un voyage est indiquée.']],
   ['4.3.3', '21 déc.', ['Synchro bancaire : en pause, option grisée.', 'Correctif : le « à confirmer » n\'est plus retiré du budget de la semaine.']],
   ['4.3.1', '20 déc.', ['Synchro bancaire (versions de test) : vos livrets mis à jour par Enable Banking.', 'Synchro : opérations importées marquées « banque », saisies à la main gardées.', 'Synchro : état de la dernière synchro sur chaque livret.', 'Versions de test : la mise à jour propose la dernière version de test.']],
   ['4.2.33', '20 déc.', ['Voyage : un frais payé avant le départ attend la mise à jour, comme une opération prévue.']],

@@ -1,0 +1,25 @@
+# Feuille de route (demandes du 22 décembre 2026)
+
+Pour reprendre sans contexte : prendre le premier lot non coché, le livrer en entier (code, tests, golden, `LOG`, Aide, `CLAUDE.md`, push, vérification de la release), le cocher ici dans le même commit, puis passer au suivant. Un lot = une version. Les demandes sont celles de l'auteur ; « Piste » est une proposition, pas une consigne.
+
+## Téléphone (Solde-app)
+
+- [x] **Lot 1 · 4.3.4 : deux erreurs du rapport pour IA** (`src/ui/ia/export.js`). « Prochaine paie dans 0 j » la veille de la paie, et reste à vivre par jour vide. « Budget de la semaine (quotidien × 7) » affiche un total qui comprend l'enveloppe d'un voyage et le montant propre à la semaine : le libellé est faux.
+- [ ] **Lot 1 bis : mise à jour des soldes, cocher une opération** (`solde/mise-a-jour.js`). Mots de l'auteur : « quand on coche une opération ça réécrit le solde soustrait, faut le remodifier si d'autres opérations nan ? ». À vérifier avec plusieurs opérations cochées puis décochées, avant et après une saisie du solde : jamais de solde à retaper.
+- [ ] **Lot 1 ter : virement programmé vers la Bourse** (`epargne/programme.js`, `calc/programme.js`, `calc/bourse.js`). Mots de l'auteur : « quand on fait le virement du virement programmé (cocher une case) cet argent passe sur le PEA par exemple en solde et puis après ça se soustrait le montant de l'ordre dans le solde ». Virement coché = espèces du compte ; un achat les diminue, une vente les augmente.
+- [ ] **Lot 1 quater : retirer le livret à tampons et les règles signées** (« c'est naze ») : options, écrans, Aide, golden, journal ; les données déjà enregistrées ne doivent rien casser.
+- [ ] **Lot 2 : fin de cycle.**
+  - Bandeau rouge « Cycle terminé » de l'accueil (`solde/accueil.js`, `alerts`) : le masquer facilement, le redessiner, moins « typé IA » (ni filet coloré à gauche ni fond rose).
+  - Bilan du cycle (`solde/bilan.js`) : revoir le visuel, lire les graphiques au doigt (`scrubChart`, `socle/graphe-doigt.js`), rester court par défaut et très complet à la demande.
+- [ ] **Lot 3 : avancer et reculer sur la courbe de l'accueil.** L'auteur demande une **idée d'abord** (il pensait à deux doigts, sans certitude) : proposer, attendre son accord, puis coder.
+- [ ] **Lot 4 : Fonctions optionnelles** (`pageOptions`, `reglages/reglages.js`). Textes réduits et plus clairs ; fonctions liées réunies ; une phrase concise visible, le détail dans une info-bulle.
+- [ ] **Lot 5 : refonte des analyses.** Structure semblable d'un écran à l'autre, condensée partout, d'allure professionnelle. À préciser avec l'auteur : quels écrans (bilan, fins de cycle, comparer, cash flow, abonnements, argent qui dort ?), téléphone, PC ou les deux.
+
+## PC (Solde-desktop, dépôt privé)
+
+- [ ] **Lot 6 : reporter les changements du téléphone depuis la 4.2.20**, surtout la refonte du budget (téléphone 4.2.24 à 4.3.4 : composer le reste à vivre, bloc de la semaine, page du quotidien, cycles navigables, total du cycle, frais de voyage payés avant le départ, « à confirmer » à part), en gardant à peu près la même structure et en adaptant le nécessaire. Refus précédents de l'auteur (18 décembre) : ni carrousels, ni récaps « Votre semaine en Bourse » et « Votre année ». La synchro bancaire est en pause.
+- [ ] **Lot 7 : Épargne sur PC**, d'après la structure montrée par l'auteur (Finary) ; s'inspirer de l'organisation, sans copier l'habillage ni le logo :
+  - vue d'ensemble : courbe du total à gauche, anneau de répartition et sa légende à droite (survoler une part la met en avant : nom, montant, %) ; dessous un tableau triable (nom, type, répartition, valeur, variation), avec recherche, filtres et ligne de total ;
+  - fiche d'un livret : nom et état de la dernière mise à jour, onglets Aperçu, Opérations, Paramètres ; grand solde, périodes (1 M, 3 M, 6 M, année, 1 an, tout), grande courbe en marches ; dessous une bande de caractéristiques (type, banque, taux, plafond).
+
+Les lots 2, 4 et 5 se reportent aussi sur PC une fois faits côté téléphone.

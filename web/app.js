@@ -18,7 +18,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 let S = null, prev = null, storageOk = true, shownSheet = null;
 /* historique des soldes : src/history.js */
 const HX = makeHistory(E, () => S, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
-const { hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep } = HX;
+const { hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep } = HX;
 /* Journal des modifications de soldes bancaires : gardé à part (survit à « Annuler », hors sauvegarde) */
 let auditBal = null, auditSrc = '';
 const AUD_KEY = 'solde.audit', ACT_LAB = { undo: 'Annulation', saveUpdate: 'Mise à jour des soldes', moveSave: 'Virement', moveDel: 'Virement supprimé', confirmImport: 'Import', histMove: 'Virement (historique)', saveBank: 'Banque modifiée', delBank: 'Banque supprimée' };
@@ -747,7 +747,7 @@ function wkBlock(mon, CH, pk, tr) {
     return `<span class="wb-d${fut ? ' fut' : ''}${d.i === t ? ' now' : ''}"><span class="wb-c">${fut ? '' : `${dk > 0 ? `<i class="sp" style="width:${pc(dk)}"></i>` : ''}${hz > 0 ? `<i class="un" style="width:${pc(hz)}"></i>` : ''}${bl > 0 ? `<i class="av" style="width:${pc(bl)}"></i>` : ''}${ov > 50 ? `<i class="ov" style="width:${pc(ov)}"></i>` : ''}`}</span><span class="wb-l">${L[k]}</span></span>`; }).join('');
   const nx = pk.next ? `<span class="wb-nx"><b>+${H(pk.next.cr)}</b> ${pk.next.i === t ? 'à ' + hActW()[0] + ' h' : 'demain'}</span>` : '';
   const head = av < 0 ? 'Budget de la semaine dépassé' : 'À dépenser cette semaine', val = av < 0 ? H(-av) : H(real), bad = av < 0 || (tight && real === 0);
-  const sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer` : ''}`;
+  const tv = weekParts(mon).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0), sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${tv ? `, dont ✈️ ${H(tv)}` : ''}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer` : ''}`;
   const tag = tr ? ' · ✈️ ' + esc(tr.name) : '';
   return `<button class="wb" data-a="weekOpen" data-v="${mon}" aria-label="${head}${tag} : ${val}. Ouvrir la semaine"><span class="wb-t"><span>${head}${tag}</span>${nx}</span><span class="wb-v num${bad ? ' down' : ''}">${val}</span><span class="wb-bar" aria-hidden="true">${cells}</span><span class="wb-s">${sub}</span></button>`;
 }
@@ -855,7 +855,7 @@ function weekSheet() {
   const none = `<div class="mut">${past ? 'Aucune saisie cette semaine-là.' : cur ? 'Pas encore de saisie cette semaine : le budget part de ' + H(effBud) + '.' : 'Semaine à venir : vous pouvez déjà fixer son montant.'}</div>`;
   let top;
   if (on) { const P = pocket(a, CH);
-    top = `${pkHero(P, a)}${w.n ? `<div class="wk-sp">${bar}<div class="wk-st"><span>${H(w.spent)} dépensés sur ${H(effBud)}</span>${past ? '' : verdict}</div></div>` : none}
+    top = `${pkHero(P, a)}${w.n ? `<div class="wk-sp">${bar}<div class="wk-st"><span>${H(w.spent)} dépensés sur ${H(effBud)}${(v => v ? `, dont ✈️ ${H(v)}` : '')(weekParts(a).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0))}</span>${past ? '' : verdict}</div></div>` : none}
 <div class="pk-c">${pkChart(P)}</div>${pkDays(P, D)}${pkChips(P, a)}${cur ? pkRavBlock(CH) : ''}`; }
   else top = w.n ? `<div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:24px;font-weight:650">${H(w.spent)}</span><span class="mut" style="font-size:13px">sur ${H(effBud)}</span></div>${bar}
 <div style="font-size:14px;margin-top:6px">${verdict}<span class="mut">${daysLeft && left > 0 ? ' · reste ' + H(left) + ' pour ' + daysLeft + ' jour' + (daysLeft > 1 ? 's' : '') : past ? ' · semaine terminée' : ''}</span></div></div>` : none;
@@ -6038,6 +6038,7 @@ Object.assign(CHG, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.4', '22 déc.', ['Correctif : export pour IA, la veille de la paie (« demain », pas « 0 j »).', 'Budget de la semaine : la part d\'un voyage est indiquée.']],
   ['4.3.3', '21 déc.', ['Synchro bancaire : en pause, option grisée.', 'Correctif : le « à confirmer » n\'est plus retiré du budget de la semaine.']],
   ['4.3.1', '20 déc.', ['Synchro bancaire (versions de test) : vos livrets mis à jour par Enable Banking.', 'Synchro : opérations importées marquées « banque », saisies à la main gardées.', 'Synchro : état de la dernière synchro sur chaque livret.', 'Versions de test : la mise à jour propose la dernière version de test.']],
   ['4.2.33', '20 déc.', ['Voyage : un frais payé avant le départ attend la mise à jour, comme une opération prévue.']],
@@ -7241,10 +7242,10 @@ function aiMarkdown() {
   /* Budget */
   const np = s.pay, pk = S.daily && S.daily.on && (S.log || []).length ? pocket(E.weekMon(t)) : null, ws = pk ? weekStat(E.weekMon(t)) : null;
   L.push('## Budget jusqu\'à la prochaine paie', '', tab(['Indicateur', 'Valeur'], [
-    ['Solde des comptes courants, estimé aujourd\'hui', e(s.now)], ['Reste à vivre jusqu\'à la paie (projection)', e(s.rav)], ['Prochaine paie', iso(s.pay.i) + (s.pay.assumed ? ' (date supposée)' : '') + ', dans ' + s.days + ' j'], ['Reste à vivre par jour, aujourd\'hui compris', e(s.perDay)],
+    ['Solde des comptes courants, estimé aujourd\'hui', e(s.now)], ['Reste à vivre jusqu\'à la paie (projection)', e(s.rav)], ['Prochaine paie', iso(s.pay.i) + (s.pay.assumed ? ' (date supposée)' : '') + ', ' + (s.pay.i - t === 1 ? 'demain' : 'dans ' + (s.pay.i - t) + ' j')], [s.age === 0 ? 'Reste à vivre par jour, à partir de demain (soldes saisis aujourd\'hui)' : 'Reste à vivre par jour, aujourd\'hui compris', s.perDay == null ? 'sans objet : paie demain, plus de jour à couvrir' : e(s.perDay)],
     ['Dépense quotidienne prévue', S.daily.on ? e(S.daily.amount) + ' par jour' : 'désactivée'], ['Montant de la prochaine paie', np ? e(np.amount) + (np.assumed ? ' (montant supposé)' : '') : '–'],
     ['Point bas prévu avant la paie', s.low ? e(s.low.v) + ' le ' + iso(s.low.i) : '–'], ['Passage sous zéro prévu avant la paie', s.neg != null ? 'oui, le ' + iso(s.neg) : 'non'], ['Mis de côté, retiré du reste à vivre', e(s.saving)]]), '');
-  if (pk && ws) L.push('### Semaine en cours (' + iso(E.weekMon(t)) + ' au ' + iso(E.weekMon(t) + 6) + ')', '', tab(['Indicateur', 'Valeur'], [['Budget de la semaine (quotidien × 7)', e(weekBudget(E.weekMon(t)))], ['Dépensé, d\'après les saisies', e(ws.spent)], ['Prévu sur la même période', e(ws.prev)], ['Écart (prévu − dépensé)', e(ws.ord)], ['Disponible maintenant (crédité chaque matin, moins le dépensé)', e(pk.now)]].concat(pk.carry ? [['Dont report de la semaine précédente', e(pk.carry)]] : [])), '');
+  if (pk && ws) L.push('### Semaine en cours (' + iso(E.weekMon(t)) + ' au ' + iso(E.weekMon(t) + 6) + ')', '', tab(['Indicateur', 'Valeur'], [['Budget de la semaine', e(weekBudget(E.weekMon(t)))], ['Dont', weekParts(E.weekMon(t)).map(p => p.n + ' j × ' + e(p.a) + (p.trip ? ' (budget « ' + p.trip + ' »)' : ' (quotidien)')).join(' + ')], ['Dépensé, d\'après les saisies', e(ws.spent)], ['Prévu sur la même période', e(ws.prev)], ['Écart (prévu − dépensé)', e(ws.ord)], ['Disponible maintenant (crédité chaque matin, moins le dépensé)', e(pk.now)]].concat(pk.carry ? [['Dont report de la semaine précédente', e(pk.carry)]] : [])), '');
   L.push('### Comptes courants', '', tab(['Banque', 'Solde saisi'], (S.banks || []).map(b => [b.name, e(b.balance)])), `Soldes saisis le ${iso(S.anchor)}.`, '');
   const M = (S.monthly || []).filter(m => m.on !== false);
   L.push('### Opérations récurrentes', '', tab(['Jour', 'Libellé', 'Montant', 'Fréquence'], M.slice().sort((a, b) => a.day - b.day).map(m => [m.day, m.label, e(m.amount), (m.every || 1) > 1 ? (FREQ[m.every] || 'tous les ' + m.every + ' mois') : 'chaque mois'])), `Moyenne par mois (montant ÷ fréquence) : ${e(M.reduce((a, m) => a + m.amount / (m.every || 1), 0))}, salaire non compris.`, '');
