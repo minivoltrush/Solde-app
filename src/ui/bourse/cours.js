@@ -35,13 +35,18 @@ async function refresh(force, full) {
 }
 /* heure des cours affichés quand ils n'ont pas pu être actualisés : « de 17 h 35 » le jour même, sinon « du 16 déc. à 17 h 35 » */
 const qtWhen = ms => { const d = new Date(ms), h = d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0'); return d.toDateString() === new Date().toDateString() ? 'de ' + h : 'du ' + d.getDate() + ' ' + MOIS[d.getMonth()] + ' à ' + h; };
+/* titres trouvés pour un nom, un symbole ou un ISIN : [{ sym, name, ex, type }] */
+async function findTitles(q) {
+  const isin = /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(q.toUpperCase()); let j = { quotes: [] };
+  try { j = JSON.parse(await get('https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(q) + '&quotesCount=8&newsCount=0')); } catch (e) { if (!isin) throw e; }
+  const L = (j.quotes || []).filter(x => x.symbol && /ETF|EQUITY|MUTUALFUND|INDEX/.test(x.quoteType || '')).map(x => ({ sym: x.symbol, name: x.longname || x.shortname || x.symbol, ex: x.exchDisp || '', type: x.quoteType === 'ETF' ? 'ETF' : x.quoteType === 'EQUITY' ? 'Action' : x.quoteType }));
+  if (!isin) return L; const F = await figiIsin(q.toUpperCase()); return F.concat(L.filter(r => !F.some(f => f.sym === r.sym)));
+}
 async function search() {
   const q = ui.search.q.trim(); if (q.length < 2) return;
   ui.search.busy = true; ui.search.error = ''; render();
   try {
-    let j = { quotes: [] }; try { j = JSON.parse(await get('https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(q) + '&quotesCount=8&newsCount=0')); } catch (e) { if (!/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(q.toUpperCase())) throw e; }
-    ui.search.results = (j.quotes || []).filter(x => x.symbol && /ETF|EQUITY|MUTUALFUND|INDEX/.test(x.quoteType || '')).map(x => ({ sym: x.symbol, name: x.longname || x.shortname || x.symbol, ex: x.exchDisp || '', type: x.quoteType === 'ETF' ? 'ETF' : x.quoteType === 'EQUITY' ? 'Action' : x.quoteType }));
-    if (/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(q.toUpperCase())) { const F = await figiIsin(q.toUpperCase()); ui.search.results = F.concat(ui.search.results.filter(r => !F.some(f => f.sym === r.sym))); }
+    ui.search.results = await findTitles(q);
     if (!ui.search.results.length) ui.search.error = 'Aucun résultat.';
   } catch (e) { ui.search.error = BR ? 'Recherche impossible : vérifiez la connexion.' : 'La recherche fonctionne dans l\'app Android. Ici, saisissez le symbole (ex. CW8.PA).'; }
   ui.search.busy = false; render();

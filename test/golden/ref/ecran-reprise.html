@@ -1,0 +1,65 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="riClose" style="align-self:flex-start">‹ Sauvegarde et export</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#575A63" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1">
+</path>
+<path d="M9 15l3 -3l3 3">
+</path>
+<path d="M12 12l0 9">
+</path>
+</svg>
+</span>
+<h1>Reprendre le passé</h1>
+</div>
+<div class="segs">
+<button class="seg on" data-a="riKind" data-v="cpt" aria-pressed="true">Comptes</button>
+<button class="seg" data-a="riKind" data-v="liv" aria-pressed="false">Épargne</button>
+<button class="seg" data-a="riKind" data-v="inv" aria-pressed="false">Bourse</button>
+</div>
+<section class="ri-top">
+<h2>Anciens soldes, 3 mois au plus<button class="ib" type="button" data-a="info" data-v="Le mieux : les relevés des 3 derniers mois, ou des captures de la liste des opérations où l'on voit au moins un solde. Donnez tous vos comptes courants : l'historique est un total.
+BoursoBank, sur le site : Mes services › Documents › Relevés de compte (PDF). Ou, dans le compte, cherchez une période puis « Exporter en format CSV »." aria-label="En savoir plus">i</button>
+</h2>
+<div class="mut">La courbe et l'historique des soldes remontent avant votre première saisie.</div>
+</section>
+<label class="lab" for="ri-to">Ces documents concernent<select id="ri-to" class="in" data-ch="riTo">
+<option value="">Claude reconnaît</option>
+<option>LCL</option>
+<option>BoursoBank</option>
+</select>
+</label>
+<div class="ri-f">
+<label class="ri-add">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>
+<span>
+<strong>Choisir des fichiers</strong>
+<span class="sub">Captures, PDF, CSV ou texte</span>
+</span>
+<input class="vh" type="file" multiple="" accept="image/*,application/pdf,text/*,.csv,.tsv,.txt" data-ch="riFile">
+</label>
+</div>
+<label class="ri-tx" for="ri-t">Ou collez du texte<textarea id="ri-t" class="in" rows="3" data-in="riText" placeholder="Lignes copiées depuis le site de la banque">
+</textarea>
+</label>
+<button class="btn pri" data-a="riGo">Lire avec Claude · environ 2 centimes</button>
+<div class="mut" style="font-size:12.5px">À vos frais, sur votre clé. Les documents partent à Anthropic, et nulle part ailleurs : recadrez ou cachez votre nom et vos numéros de compte. Vous relisez tout avant d'enregistrer.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

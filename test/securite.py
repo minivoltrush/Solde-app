@@ -10,9 +10,11 @@
 3. Mode test (socle/mode-test.js), dans web/index.html : les vraies données ne sont ni lues ni écrites pendant le test, rien ne
    part vers Android (notifications, widgets, saisie depuis la notification, sauvegardes, Miroir, verrou), chaque écran
    s'ouvre sous la CSP, et « Tout effacer » ramène aux vraies données au lieu de les effacer.
-Lancer après python3 build.py.
+4. Reprise par IA : un document piégé, relu puis enregistré, n'exécute rien.
+Les quatre parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
 """
 import json, os, sys
+from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -63,18 +65,23 @@ def pieger(st):
     return remplace(st), len(orig)
 
 
-def visite(pg, url, etat, verifie):
-    """Ouvre chaque onglet, chaque sous-page des réglages, chaque vue et les feuilles qu'ouvrent leurs lignes."""
+def visite(pg, url, etat, verifie, moitie):
+    """Ouvre chaque onglet, chaque sous-page des réglages, chaque vue et les feuilles qu'ouvrent leurs lignes ; moitie : 0 ou 1, un écran sur deux."""
     pg.goto('about:blank'); pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(etat))
     pg.goto(url); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
     def act(a, v=''):
         pg.evaluate("""([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v;
           (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }""", [a, v])
         pg.wait_for_timeout(120)
-    n, ou = 0, OU
+    n, rang, ou = 0, 0, OU
+    act('tab', 'settings')  # la liste des sous-pages se lit d'abord : une feuille ouverte en route peut la cacher
+    subs = pg.evaluate("() => [...new Set([...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v))]")
+    assert len(subs) > 10, 'sous-pages des réglages introuvables'
     def lieu(nom, aller):
         """Un écran : le vérifier, puis ouvrir une à une les feuilles de ses lignes (vrai clic, avec tous leurs data-*)."""
-        nonlocal n
+        nonlocal n, rang
+        rang += 1
+        if rang % 2 != moitie: return
         aller(); ou[0] = nom; n += 1; verifie(nom)
         k = pg.evaluate("() => [...document.querySelectorAll('#app [data-a]')].filter(e => RX.test(e.dataset.a)).length".replace('RX', LIGNES))
         for i in range(min(k, 30)):
@@ -85,8 +92,7 @@ def visite(pg, url, etat, verifie):
         lieu(t, lambda t=t: act('tab', t))
     for v in VUES:
         lieu('vue ' + v, lambda v=v: (act('tab', 'home'), act('view', v)))
-    act('tab', 'settings')
-    for s in pg.evaluate("() => [...new Set([...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v))]"):
+    for s in subs:
         lieu('réglages › ' + s, lambda s=s: (act('tab', 'settings'), act('sub', s)))
     return n
 
@@ -141,39 +147,70 @@ def mode_test(b, err):
     return n
 
 
-def main():
-    err = []
+def reprise(b, err):
+    """Reprise par IA (ui/ia/reprise.js) : un document piégé fait rendre du HTML actif à Claude ; rien ne s'exécute, à la relecture comme une fois enregistré."""
+    P = PIEGE
+    op = {'date': '2026-11-20', 'libelle': 'CB' + P, 'montant': -5}
+    lu = {'comptes': [{'compte': '', 'nom_lu': P, 'soldes': [{'date': '2026-11-01', 'solde': 10}, {'date': '2026-11-20', 'solde': 5}], 'operations': [op]}],
+          'enveloppe': P, 'lignes': [{'nom': 'Titre' + P, 'isin': P, 'symbole': P, 'devise': P, 'quantite': 2, 'ordres': [{'date': '2026-11-20', 'sens': 'achat', 'quantite': 2, 'prix': 4}]}]}
+    rep = json.dumps({'content': [{'type': 'tool_use', 'name': 'reprise', 'input': lu}], 'usage': {'input_tokens': 1, 'output_tokens': 1}})
+    pg = b.new_page(viewport={'width': 412, 'height': 900})
+    pg.add_init_script(BRIDGE.replace("aiKeyHint: () => ''", "aiKeyHint: () => '…abcd'").replace("aiAsk: (b, id) => http(id)", "aiAsk: (b, id) => st(() => window.__httpDone(id, 200, " + json.dumps(rep) + "), 1)"))
+    pg.on('pageerror', lambda e: err.append('page (reprise) : ' + str(e)))
+    pg.goto('file://' + os.path.join(ROOT, 'dist', 'solde.html')); n = 0
+    def act(a, v=''):
+        pg.evaluate("([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; document.getElementById('app').appendChild(b); b.click(); b.remove(); }", [a, v]); pg.wait_for_timeout(120)
+    def vu(nom):
+        nonlocal n; n += 1
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par un document lu : ' + nom)
+    for k in ['cpt', 'liv', 'inv']:
+        pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(ETAT)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
+        act('tab', 'settings'); act('sub', 'data'); act('riOpen'); act('riKind', k); pg.locator('#ri-t').fill('Document fictif' + PIEGE); vu('reprise ' + k)
+        pg.locator('[data-a=riGo]').click(); pg.wait_for_timeout(500); vu('reprise ' + k + ', relecture')
+        if 'onerror=' not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('reprise ' + k + ' : le texte lu n\'est pas affiché tel quel')
+        if k != 'inv': pg.locator('[data-ch=riName]').select_option(index=1); pg.wait_for_timeout(150)
+        for x in pg.evaluate("() => [...document.querySelectorAll('[data-a=riHold]')].map(e => e.dataset.v)"): act('riHold', x)
+        if pg.locator('[data-a=riSave]:not([disabled])').count(): act('riSave'); pg.wait_for_timeout(500); vu('reprise ' + k + ', enregistrée')
+    pg.close(); return n
+
+
+def partie(km):
+    """Une des quatre parties (indépendantes, chacune son navigateur ; les deux premières en deux moitiés). Rend (partie, écrans, échecs)."""
+    k, m = km; err = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-        # 1. la CSP ne casse rien
-        pg = b.new_page(viewport={'width': 412, 'height': 900})
-        pg.add_init_script(BRIDGE)
-        pg.on('pageerror', lambda e: err.append('page (CSP), ' + OU[0] + ' : ' + str(e)))
-        def csp(nom):
-            v = pg.evaluate('() => window.__csp.splice(0)')
-            if v: err.append('CSP, ' + nom + ' : ' + '; '.join(sorted(set(v))))
-            if not pg.evaluate("() => (document.getElementById('app') || {}).innerHTML.length > 200"): err.append('CSP, ' + nom + ' : écran vide')
-        n1 = visite(pg, 'file://' + os.path.join(ROOT, 'web', 'index.html'), ETAT, csp)
-        if not pg.evaluate("() => !!document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')"): err.append('CSP absente de web/index.html')
-        pg.close()
-        # 2. une sauvegarde piégée n'exécute rien
-        pg = b.new_page(viewport={'width': 412, 'height': 900})
-        pg.add_init_script(BRIDGE)
-        pg.on('pageerror', lambda e: err.append('page (injection), ' + OU[0] + ' : ' + str(e)))
-        pg.on('dialog', lambda d: (err.append('dialogue ouvert : ' + d.message), d.dismiss()))
-        etat, nt = pieger(ETAT)
-        def inj(nom):
-            r = pg.evaluate("""() => ({ x: window.__x === 1 && !(window.__x = 0), img: document.querySelectorAll('#app img[src="x"], #app svg[onload], #app [onerror]').length,
-              txt: (document.getElementById('app') || {}).textContent.includes('onerror=') })""")
-            if r['x'] or r['img']: err.append('injection exécutée ou insérée : ' + nom + ' ' + json.dumps(r))
-        n2 = visite(pg, 'file://' + os.path.join(ROOT, 'dist', 'solde.html'), etat, inj)
-        pg.close()
-        # 3. le mode test garde les vraies données à l'écart
-        n3 = mode_test(b, err)
+        if k == 1:  # la CSP ne casse rien
+            pg = b.new_page(viewport={'width': 412, 'height': 900})
+            pg.add_init_script(BRIDGE)
+            pg.on('pageerror', lambda e: err.append('page (CSP), ' + OU[0] + ' : ' + str(e)))
+            def csp(nom):
+                v = pg.evaluate('() => window.__csp.splice(0)')
+                if v: err.append('CSP, ' + nom + ' : ' + '; '.join(sorted(set(v))))
+                if not pg.evaluate("() => (document.getElementById('app') || {}).innerHTML.length > 200"): err.append('CSP, ' + nom + ' : écran vide')
+            n = visite(pg, 'file://' + os.path.join(ROOT, 'web', 'index.html'), ETAT, csp, m)
+            if not pg.evaluate("() => !!document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')"): err.append('CSP absente de web/index.html')
+        elif k == 2:  # une sauvegarde piégée n'exécute rien
+            pg = b.new_page(viewport={'width': 412, 'height': 900})
+            pg.add_init_script(BRIDGE)
+            pg.on('pageerror', lambda e: err.append('page (injection), ' + OU[0] + ' : ' + str(e)))
+            pg.on('dialog', lambda d: (err.append('dialogue ouvert : ' + d.message), d.dismiss()))
+            etat = pieger(ETAT)[0]
+            def inj(nom):
+                r = pg.evaluate("""() => ({ x: window.__x === 1 && !(window.__x = 0), img: document.querySelectorAll('#app img[src="x"], #app svg[onload], #app [onerror]').length,
+                  txt: (document.getElementById('app') || {}).textContent.includes('onerror=') })""")
+                if r['x'] or r['img']: err.append('injection exécutée ou insérée : ' + nom + ' ' + json.dumps(r))
+            n = visite(pg, 'file://' + os.path.join(ROOT, 'dist', 'solde.html'), etat, inj, m)
+        elif k == 3: n = mode_test(b, err)  # les vraies données restent à l'écart
+        else: n = reprise(b, err)
         b.close()
-    err = list(dict.fromkeys(err))
+    return k, n, list(dict.fromkeys(err))
+
+
+def main():
+    with ProcessPoolExecutor(6) as ex: R = list(ex.map(partie, [(1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (4, 0)]))
+    err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n1} écrans sous CSP, {n2} écrans avec {nt} textes piégés, {n3} écrans en mode test')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise avec un document piégé')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

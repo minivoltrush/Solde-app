@@ -417,7 +417,7 @@ public class MainActivity extends Activity {
         try {
           String k = aiKey(); if (k == null) throw new IllegalStateException("aucune clé");
           HttpURLConnection c = (HttpURLConnection) new URL(AI_URL).openConnection();
-          c.setConnectTimeout(10000); c.setReadTimeout(40000); c.setRequestMethod("POST"); c.setDoOutput(true);
+          c.setConnectTimeout(10000); c.setReadTimeout(170000); /* une lecture de relevés écrit longtemps */ c.setRequestMethod("POST"); c.setDoOutput(true);
           c.setRequestProperty("content-type", "application/json"); c.setRequestProperty("x-api-key", k); c.setRequestProperty("anthropic-version", "2023-06-01");
           try (OutputStream o = c.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
           code = c.getResponseCode();

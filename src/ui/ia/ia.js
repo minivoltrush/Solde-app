@@ -25,8 +25,9 @@ function aiAsk(system, user, max, model) {
 }
 /* Réponse structurée garantie : le modèle doit remplir un outil dont le schéma est imposé (pas de JSON à extraire d'un texte) */
 /* Appel brut : renvoie la réponse JSON de l'API, ou une erreur avec code et corps */
+let aiUse = null; /* jetons du dernier appel : { in, out } */
 function aiRaw(obj) {
-  return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.aiAsk(JSON.stringify(obj), id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai dépassé')); } }, 120000); }).then(t => { ui.aiRaw = t.slice(0, 3000); return JSON.parse(t); });
+  return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.aiAsk(JSON.stringify(obj), id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai dépassé')); } }, 180000); }).then(t => { ui.aiRaw = t.slice(0, 3000); const j = JSON.parse(t), u = j.usage; aiUse = u ? { in: u.input_tokens || 0, out: u.output_tokens || 0 } : null; return j; });
 }
 /* Les modèles récents réfléchissent avant de répondre : cette réflexion consomme le budget de jetons et interdit l'outil imposé.
    On la coupe (thinking désactivé) quand le modèle l'accepte, on laisse une grande marge de jetons, et on propose l'outil (« auto ») ;
@@ -35,7 +36,7 @@ async function aiTool(system, user, name, schema, max, model, extra) {
   if (!aiAvail()) throw new Error('Disponible dans l\'app Android.');
   const base = { model: model || AI_MODEL, max_tokens: Math.max(max || 0, 8000), system: system + '\n\nRépondez uniquement en appelant l\'outil « ' + name + ' », une seule fois, avec la réponse complète, sans aucun texte autour.', tools: [{ name, description: 'Enregistre la réponse dans l\'app Solde. À appeler une seule fois avec la réponse complète.', input_schema: schema }], tool_choice: { type: 'auto' }, messages: [{ role: 'user', content: user }] };
   let j;
-  if (extra && !S.settings.aiNoTemp) Object.assign(base, extra);
+  if (extra) { Object.assign(base, extra); if (S.settings.aiNoTemp) delete base.temperature; }
   const send = async b => { try { return await aiRaw(b); } catch (e) { if (e.code === 400 && b.temperature != null && /temperature/i.test(String(e.body || ''))) { S.settings.aiNoTemp = true; save(); const c = Object.assign({}, b); delete c.temperature; return aiRaw(c); } throw e; } };
   if (S.settings.aiNoThinkOff) j = await send(base);
   else { try { j = await send(Object.assign({ thinking: { type: 'disabled' } }, base)); } catch (e) { if (e.code === 400 && /thinking/i.test(String(e.body || ''))) { S.settings.aiNoThinkOff = true; save(); j = await send(base); } else throw e; } }
@@ -49,7 +50,7 @@ async function aiTool(system, user, name, schema, max, model, extra) {
 const arrOf = (j, k) => Array.isArray(j[k]) ? j[k] : Object.values(j).find(Array.isArray) || [];
 const aiDetails = () => ui.aiRaw ? `<details style="font-size:12px"><summary class="mut">Détails techniques</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:220px;overflow:auto">${esc(ui.aiRaw)}</pre></details>` : '';
 /* Fonctions IA activables une à une (en plus de l'interrupteur général) */
-const AI_FEATS = [['daily', 'Dépenses du quotidien', 'Claude Haiku'], ['news', 'Bourse · Évolution expliquée', 'Claude Sonnet'], ['mix', 'Bourse · Avis sur la répartition', 'Claude Sonnet'], ['wrap', 'Bourse · Le pourquoi de la semaine', 'Claude Sonnet'], ['wrapNum', 'Bourse · Chiffre marquant de la semaine', 'Claude Sonnet'], ['abos', 'Abonnements · Avis', 'Claude Sonnet']];
+const AI_FEATS = [['daily', 'Dépenses du quotidien', 'Claude Haiku'], ['news', 'Bourse · Évolution expliquée', 'Claude Sonnet'], ['mix', 'Bourse · Avis sur la répartition', 'Claude Sonnet'], ['wrap', 'Bourse · Le pourquoi de la semaine', 'Claude Sonnet'], ['wrapNum', 'Bourse · Chiffre marquant de la semaine', 'Claude Sonnet'], ['abos', 'Abonnements · Avis', 'Claude Sonnet'], ['repr', 'Reprendre le passé', 'Claude Sonnet']];
 const aiF = k => aiReady() && (S.settings.aiF || {})[k] !== false;
 function aiErrText(e) {
   const c = e && e.code, b = String(e && e.body || ''); let m = ''; try { m = JSON.parse(b).error.message || ''; } catch (x) {}

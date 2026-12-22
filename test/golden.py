@@ -45,6 +45,12 @@ MOCK = r"""(() => {
   const reply = (id, u) => { const [c, b] = answer(u); st(() => window.__httpDone(id, c, typeof b === 'string' ? b : JSON.stringify(b)), 1); };
   const AI = '{"content":[{"type":"text","text":"Réponse fictive du golden."}],"stop_reason":"end_turn"}';
   const AIW = "{\"content\": [{\"type\": \"tool_use\", \"name\": \"recap\", \"input\": {\"pourquoi\": \"Semaine portée par les valeurs technologiques américaines ; les marchés européens ont suivi plus mollement.\", \"points\": [{\"ligne\": \"MSCI World\", \"texte\": \"Profite de la hausse de Wall Street.\"}], \"chiffre\": {\"calcul\": \"semaine_eur / budget_quotidien_eur\", \"unite\": \"jours\", \"phrase\": \"de budget quotidien en cinq séances\"}}}], \"stop_reason\": \"tool_use\"}"; /* le récap de la semaine en Bourse : réponse par l'outil recap */
+  /* reprise du passé : ce que « Claude » a lu, selon la sorte demandée (comptes : le 2 déc. est la première saisie, LCL 1 630 €, BoursoBank 360 €) */
+  const rep = b => { const inp = b.indexOf('"lignes"') >= 0 ? { enveloppe: 'PEA', lignes: [{ nom: 'Amundi MSCI World UCITS ETF', isin: 'LU0000000009', devise: 'EUR', ordres: [{ date: '2026-05-12', sens: 'achat', quantite: 2, prix: 540, frais: 1.9 }, { date: '2025-09-10', sens: 'achat', quantite: 1 }] }, { nom: 'Titre Inconnu <b>', devise: 'EUR', quantite: 12, prix_revient: 20.5, ordres: [] }] }
+      : /Livret A/.test(b) ? { comptes: [{ compte: 'Livret A · LCL', nom_lu: 'LIVRET A', soldes: [{ date: '2024-06-30', solde: 7200 }, { date: '2024-12-31', solde: 7900 }], operations: [{ date: '2024-09-03', libelle: 'VIR EPARGNE', montant: 510 }, { date: '2024-12-31', libelle: 'INTERETS', montant: 190, interets: true }, { date: '2020-01-02', libelle: 'VIEUX', montant: 5 }] }] }
+      : { comptes: [{ compte: 'LCL', nom_lu: 'Compte de dépôts', soldes: [{ date: '2026-10-31', solde: 1210.4 }, { date: '2026-11-30', solde: 1690 }], operations: [{ date: '2026-11-03', libelle: 'PRLV LOYER', montant: -520 }, { date: '2026-11-12', libelle: 'CB MARCHE', montant: -40.4 }, { date: '2026-11-20', libelle: 'VIR VERS BOURSO', montant: -150 }, { date: '2026-11-27', libelle: 'VIR SALAIRE', montant: 1190 }] },
+        { compte: '', nom_lu: 'Compte <i>courant', soldes: [{ date: '2026-11-01', solde: 300 }, { date: '2026-11-28', solde: 380 }], operations: [{ date: '2026-11-21', libelle: 'VIR RECU', montant: 150 }, { date: '2026-11-24', libelle: 'CB COURSES', montant: -60 }] }] };
+    return JSON.stringify({ content: [{ type: 'tool_use', name: 'reprise', input: inp }], stop_reason: 'tool_use', usage: { input_tokens: 5200, output_tokens: 900 } }); };
   /* Miroir : un PC appairé et relié, vu à l'instant, dernier envoi 12 min plus tôt (heures lues sur l'horloge fixe) */
   const M = { on: true, paired: true, run: true, code: '', left: 0, n: 1, last: 0, pc: '192.168.42.37', in: false, seen: 0, wait: true, no: 0 };
   const mir = () => { if (M.paired) Object.assign(M, { last: Date.now() - 720000, seen: Date.now() - 1000 }); return JSON.stringify(M); };
@@ -70,7 +76,7 @@ MOCK = r"""(() => {
     saveFile: (n, t) => { O.files.push([n, t]); return 'Téléchargements'; }, shareFile: (n, t, m) => O.files.push([n, t, m]),
     signer: () => JSON.stringify({ sha: '61:EB:BE:23:87:FE:B4:22:5D:F2:07:2F:2D:E4:99:E4:62:B2:4B:C4:D5:9D:5C:2A:0D:85:A3:EA:8D:F8:8C:9A', ok: true }),
     setLock: () => {}, lockAvailable: () => true, logo: () => {}, zbOpen: () => {}, zbRefresh: () => {},
-    aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, b.indexOf('"name":"recap"') >= 0 ? AIW : AI), 1),
+    aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, b.indexOf('"name":"reprise"') >= 0 ? rep(b) : b.indexOf('"name":"recap"') >= 0 ? AIW : AI), 1),
     setReply: j => { O.reply = JSON.parse(j); }, replyPull: () => '[]', setQuick: j => { O.quick = JSON.parse(j); }, canAddTile: () => true, addTile: () => O.notifs.push(['addTile']),
     mirrorState: mir, mirrorPut: () => {}, mirrorTake: () => '', mirrorSet: on => { M.on = on; M.wait = on; return mir(); },
     mirrorPair: o => { Object.assign(M, o ? { code: '482913', left: 120 } : { code: '', left: 0 }); return mir(); },
@@ -141,6 +147,8 @@ def SYNCHRO(st):  # version de test, synchro activée, une banque reliée, le li
                  'at': int(NOW.timestamp() * 1000) - 2 * 3600000, 'err': None, 'rep': {'add': 1, 'match': 1, 'same': 0, 'old': 0, 'pend': 0, 'bal': 325000, 'gap': 0}, 'bi': D(date(2026, 12, 6)), 'bv': 325000, 'del': [], 'm': {}}
 PRE = ('js', "sessionStorage.setItem('pre', '1'); sessionStorage.setItem('eb', '1')")
 
+def RI(k, lu=0):  # reprendre le passé : écran de choix, puis (lu) ce que le faux Claude a recopié
+  return [A('tab', 'settings'), A('sub', 'data'), A('riOpen'), A('riKind', k), ('f', '#ri-t', 'Lignes fictives collées pour le golden')] + ([A('riGo'), ('js', 'new Promise(r => setTimeout(r, 300))')] if lu else [])
 SCENES = [
   ('accueil', []), ('accueil-masque', [A('hide')]), ('accueil-calendrier', [A('calMode', '1')]), ('accueil-deux-paies', [A('range', 'deux')]),
   ('accueil-a-valider', [('etat', A_VALIDER)]),
@@ -152,7 +160,7 @@ SCENES = [
 ] + [('annee-' + str(n), [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * n) for n in range(5)] + [
   ('age', [('etat', lambda s: s['settings'].update(age=True)), A('ageOpen')]),
   ('age-historique', [('etat', lambda s: s['settings'].update(age=True))] + SET('hist')),
-  ('vue-flux-passe', [('etat', RICHE), A('bilanOpen', '20784'), A('fluxPast', '20784'), A('fxPick', 'vie')]), ('vue-blocs', [A('blocsGo')]), ('vue-blocs-ligne', [A('blocsGo'), A('bkBy', 'line'), A('bkPick', 'h0')]), ('feuille-bourse-ajouter', [A('tab', 'invest'), A('bourseAdd')]),
+  ('vue-flux-passe', [('etat', RICHE), A('bilanOpen', '20784'), A('fluxPast', '20784'), A('fxPick', 'vie')]), ('vue-blocs', [A('blocsGo')]), ('vue-blocs-ligne', [A('blocsGo'), A('bkBy', 'line'), A('bkPick', 'h0')]), ('reprise', RI('cpt')), ('reprise-comptes', RI('cpt', 1)), ('reprise-livrets', RI('liv', 1)), ('reprise-bourse', RI('inv', 1)), ('feuille-bourse-ajouter', [A('tab', 'invest'), A('bourseAdd')]),
   ('xray', [('etat', lambda s: s['settings'].update(xray=True)), A('tab', 'invest'), A('xrOpen')]),
   ('xray-masque', [('etat', lambda s: s['settings'].update(xray=True, hidden=True)), A('tab', 'invest'), A('xrOpen')]),
   ('annee-mosaique-avril', [A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), ('f', '#yr-range', '4')]),
@@ -236,6 +244,8 @@ CHANGES = [
   ('rpSub', [A('rpOpen'), CH('rpSub', val='Pour Papa et Maman')]), ('rpRound', [A('rpOpen'), CH('rpRound', chk=True)]), ('rpMono', [A('rpOpen'), CH('rpMono', chk=True)]),
 ]
 JOURNEYS = [
+  ('parcours-reprise-comptes', RI('cpt', 1) + [('ch', '[data-ch=riName]', 'BoursoBank'), A('riSave'), ('js', 'new Promise(r => setTimeout(r, 300))')]),
+  ('parcours-reprise-bourse', RI('inv', 1) + [('ch', '[data-ch=riPick][data-v="1"]', ''), A('riSave'), ('js', 'new Promise(r => setTimeout(r, 400))')]),
   ('parcours-maj', [A('openUpdate'), ('f', '#u-b1', '1850,40'), ('f', '#u-b2', '348,90'), ('ch', '[data-ch=late]', None), A('saveUpdate')]),
   ('parcours-maj-a-part', [A('openUpdate'), A('updSep'), ('f', '#sep-amt', '25'), ('f', '.upd-sep-l', 'Cartes'), ('f', '#u-b1', '1825,40'), A('saveUpdate'), A('updOk')]),
   ('parcours-op-ajout', [A('newExtra'), ('f', '#f-amount', '45'), ('f', '#f-label', 'Pharmacie'), ('f', '#f-date', '2026-12-10'), A('saveOp')]),

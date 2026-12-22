@@ -283,6 +283,7 @@ require('./mosaique.js')(E, eq);
 require('./annee.js')(E, eq);
 require('./age.js')(E, eq);
 require('./xray.js')(E, eq);
+require('./reprise.js')(E, eq);
 require('./demo.js')(E, eq);
 require('./aside.js')(E, eq);
 require('./rapport.js')(E, eq);

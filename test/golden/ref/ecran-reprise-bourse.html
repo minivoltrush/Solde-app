@@ -1,0 +1,94 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="riClose" style="align-self:flex-start">‹ Sauvegarde et export</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#575A63" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1">
+</path>
+<path d="M9 15l3 -3l3 3">
+</path>
+<path d="M12 12l0 9">
+</path>
+</svg>
+</span>
+<h1>Reprendre le passé</h1>
+</div>
+<div class="segs">
+<button class="seg" data-a="riKind" data-v="cpt" aria-pressed="false">Comptes</button>
+<button class="seg" data-a="riKind" data-v="liv" aria-pressed="false">Épargne</button>
+<button class="seg on" data-a="riKind" data-v="inv" aria-pressed="true">Bourse</button>
+</div>
+<div class="ri-l">
+<label class="lab" for="ri-env">Dans quel compte ?<select id="ri-env" class="in" data-ch="riEnv">
+<option value="PEA|BoursoBank" selected="">PEA · BoursoBank</option>
+<option value="Compte-titres|BoursoBank">Compte-titres · BoursoBank</option>
+<option value="PER|">PER (nouveau)</option>
+</select>
+</label>
+<section class="ri-c">
+<strong>Amundi MSCI World UCITS ETF</strong>
+<div class="sub">LU0000000009 · 2 ordres</div>
+<select class="in" data-ch="riPick" data-v="0" aria-label="Titre">
+<option value="CW8.PA" selected="">MSCI World (CW8.PA)</option>
+<option value="">Ne pas importer</option>
+</select>
+<div class="ri-o">
+<span class="up">Achat</span>
+<span class="grow">10&nbsp;sept. 2025</span>
+<span>1 × clôture du jour</span>
+</div>
+<div class="ri-o">
+<span class="up">Achat</span>
+<span class="grow">12&nbsp;mai</span>
+<span>2 × 540,00 €</span>
+</div>
+<div class="ri-s ok">
+<i aria-hidden="true">✓</i>
+<span>Complète votre ligne MSCI World.</span>
+</div>
+<div class="ri-s no">
+<i aria-hidden="true">!</i>
+<span>La quantité passerait de 3 à 4.</span>
+</div>
+<div class="ri-s ok">
+<i aria-hidden="true">✓</i>
+<span>1 ordre déjà saisi, pas doublé.</span>
+</div>
+<div class="ri-s ok">
+<i aria-hidden="true">✓</i>
+<span>1 prix manquant : la clôture du jour sera prise.</span>
+</div>
+</section>
+<section class="ri-c">
+<strong>Titre Inconnu &lt;b&gt;</strong>
+<div class="sub">composition · 12 parts</div>
+<select class="in" data-ch="riPick" data-v="1" aria-label="Titre">
+<option value="CW8.PA" selected="">MSCI World (CW8.PA)</option>
+<option value="">Ne pas importer</option>
+</select>
+<div class="ri-s ok">
+<i aria-hidden="true">✓</i>
+<span>Déjà dans l'app, rien ne change : MSCI World.</span>
+</div>
+</section>
+</div>
+<div class="ri-b">
+<button class="btn" data-a="riMore">Ajouter d'autres documents</button>
+<button class="btn pri" data-a="riSave">Enregistrer</button>
+</div>
+<div class="mut" style="font-size:12.5px">Lecture : environ 2 centimes, sur votre clé. Une copie de vos données est gardée dans Téléchargements avant d'enregistrer.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>
