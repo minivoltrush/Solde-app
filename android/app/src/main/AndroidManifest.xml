@@ -8,6 +8,10 @@
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <!-- une capture de banque partagée à Solde : coupé d'office, activé par l'option (MainActivity.setShareIn) -->
+    <activity-alias android:name=".Partage" android:targetActivity=".MainActivity" android:enabled="false" android:exported="true" android:label="Solde">
+      <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/></intent-filter>
+    </activity-alias>
     <activity android:name=".ZebraActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"/>
     <receiver android:name=".NotifReceiver" android:exported="false"/>
     <receiver android:name=".ReplyReceiver" android:exported="false"/>

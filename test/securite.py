@@ -99,7 +99,7 @@ def visite(pg, url, etat, verifie, moitie):
 
 BRIDGE_LOG = BRIDGE.replace("window.AndroidBridge = new Proxy(base, { get: (t, k) => k in t ? t[k] : () => '' });",
   "window.__calls = []; window.AndroidBridge = new Proxy(base, { get: (t, k) => (...a) => { window.__calls.push(k); return k in t ? t[k](...a) : ''; } });")
-INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'mirrorPair', 'mirrorForget', 'replyPull', 'saveFile', 'shareFile', 'sharePdf', 'shareImage', 'ebSet', 'ebClear', 'ebCall'}
+INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'mirrorPair', 'mirrorForget', 'replyPull', 'saveFile', 'shareFile', 'sharePdf', 'shareImage', 'ebSet', 'ebClear', 'ebCall', 'setShareIn', 'sharePull'}
 
 
 def mode_test(b, err):
@@ -172,6 +172,27 @@ def reprise(b, err):
         if k != 'inv': pg.locator('[data-ch=riName]').select_option(index=1); pg.wait_for_timeout(150)
         for x in pg.evaluate("() => [...document.querySelectorAll('[data-a=riHold]')].map(e => e.dataset.v)"): act('riHold', x)
         if pg.locator('[data-a=riSave]:not([disabled])').count(): act('riSave'); pg.wait_for_timeout(500); vu('reprise ' + k + ', enregistrée')
+    pg.close(); return n + capture(b, err)
+
+
+def capture(b, err):
+    """Capture partagée (ui/solde/capture.js) : la lecture revient piégée, les noms de comptes aussi ; rien ne s'exécute, le texte reste du texte."""
+    lu = {'compte': PIEGE, 'montants': [{'nom': PIEGE, 'montant': 12.5, 'genre': 'courant'}, {'nom': PIEGE, 'montant': 'x', 'genre': PIEGE}]}
+    rep = json.dumps({'content': [{'type': 'tool_use', 'name': 'capture', 'input': lu}], 'usage': {'input_tokens': 1, 'output_tokens': 1}})
+    pg = b.new_page(viewport={'width': 412, 'height': 900})
+    pg.add_init_script(BRIDGE.replace("aiKeyHint: () => ''", "aiKeyHint: () => '…abcd', setShareIn: () => '', sharePull: () => { const v = window.__cap || ''; window.__cap = ''; return v; }").replace("aiAsk: (b, id) => http(id)", "aiAsk: (b, id) => st(() => window.__httpDone(id, 200, " + json.dumps(rep) + "), 1)"))
+    pg.on('pageerror', lambda e: err.append('page (capture) : ' + str(e)))
+    pg.goto('file://' + os.path.join(ROOT, 'dist', 'solde.html')); n = 0
+    etat = pieger(ETAT)[0]; etat['settings']['share'] = True
+    pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(etat)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
+    def vu(nom):
+        nonlocal n; n += 1
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par une capture : ' + nom)
+    pg.evaluate("() => { window.__cap = 'QUJD'; window.soldeShare(); }"); pg.wait_for_timeout(500); vu('capture lue')
+    if not pg.locator('[data-ch=capTo]').count() or 'onerror=' not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('capture : le texte lu n\'est pas affiché tel quel')
+    if pg.locator('[data-a=saveUpdate]').count():
+        pg.locator('[data-a=saveUpdate]').click(); pg.wait_for_timeout(300); vu('capture enregistrée')
+        if pg.locator('[data-a=updOk]').count(): pg.locator('[data-a=updOk]').click(); pg.wait_for_timeout(300); vu('capture confirmée')
     pg.close(); return n
 
 
@@ -214,7 +235,7 @@ def main():
     with ProcessPoolExecutor(6) as ex: R = list(ex.map(partie, [(1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (4, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise avec un document piégé')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
     s.setDomStorageEnabled(true);
     s.setAllowFileAccess(true);
     web.setWebViewClient(new WebViewClient() {
-      @Override public void onPageFinished(WebView v, String url) { if (insetJs != null) v.evaluateJavascript(insetJs, null); }
+      @Override public void onPageFinished(WebView v, String url) { if (insetJs != null) v.evaluateJavascript(insetJs, null); giveShare(); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
         if (url.startsWith("file:///android_asset/")) return false;
         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
@@ -71,10 +71,11 @@ public class MainActivity extends Activity {
       return android.view.WindowInsets.CONSUMED;
     });
     pendingAction = getIntent().getStringExtra("action");
+    if (b == null) takeShare(getIntent());
   }
 
   private String pendingAction, insetJs;
-  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); pendingAction = i.getStringExtra("action"); runAction(); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); pendingAction = i.getStringExtra("action"); runAction(); takeShare(i); }
   private void runAction() {
     if (pendingAction == null) return;
     final String a = pendingAction; pendingAction = null;
@@ -82,6 +83,38 @@ public class MainActivity extends Activity {
     if (!a.matches("update|recap|week|bilan|invest|savings|patri|wrap|line:[A-Za-z0-9.=^_-]{1,30}")) return;
     web.postDelayed(() -> web.evaluateJavascript("window.soldeAction && window.soldeAction(" + JSONObject.quote(a) + ")", null), 400);
   }
+
+  /* Capture d'une banque partagée à Solde (option « Capture de votre banque », coupée d'office) : l'alias .Partage, désactivé dans le
+     manifeste, ne met Solde dans « Partager » que quand l'option l'active. Seule une image reçue par une adresse content:// est lue
+     (jamais un chemin de fichier, qui pourrait viser ceux de l'app), réduite, gardée en mémoire et remise une fois à l'app. */
+  private volatile String shared;
+  private android.content.ComponentName shareAlias() { return new android.content.ComponentName(this, getPackageName() + ".Partage"); }
+  private void takeShare(Intent i) {
+    if (i == null || !Intent.ACTION_SEND.equals(i.getAction()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+    Uri got = null; try { got = i.getParcelableExtra(Intent.EXTRA_STREAM); } catch (Exception e) { /* pièce d'un autre type : rien */ }
+    final Uri u = got; i.setAction(Intent.ACTION_MAIN); i.removeExtra(Intent.EXTRA_STREAM);
+    if (u == null || !"content".equals(u.getScheme()) || getPackageManager().getComponentEnabledSetting(shareAlias()) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return;
+    new Thread(() -> {
+      try {
+        final int max = 1600; /* le grand côté envoyé à Claude */
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(u)) { android.graphics.BitmapFactory.decodeStream(in, null, o); }
+        if (o.outWidth <= 0 || o.outHeight <= 0 || (long) o.outWidth * o.outHeight > 40_000_000L) return;
+        o.inSampleSize = 1; while (Math.max(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= max) o.inSampleSize *= 2;
+        o.inJustDecodeBounds = false;
+        android.graphics.Bitmap b;
+        try (InputStream in = getContentResolver().openInputStream(u)) { b = android.graphics.BitmapFactory.decodeStream(in, null, o); }
+        if (b == null) return;
+        float f = (float) max / Math.max(b.getWidth(), b.getHeight());
+        if (f < 1) b = android.graphics.Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * f)), Math.max(1, Math.round(b.getHeight() * f)), true);
+        ByteArrayOutputStream bo = new ByteArrayOutputStream(); b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, bo);
+        shared = android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP);
+        runOnUiThread(this::giveShare);
+      } catch (Exception | OutOfMemoryError e) { /* image illisible : rien */ }
+    }).start();
+  }
+  /* prévient l'app qu'une image attend, jamais tant qu'elle est verrouillée */
+  private void giveShare() { if (shared != null && !(lockOn() && locked)) web.evaluateJavascript("window.soldeShare && window.soldeShare()", null); }
 
   @Override protected void onActivityResult(int req, int res, Intent data) {
     if (req == LOCK) { if (res == RESULT_OK) unlock(); else { authing = false; finish(); } return; }
@@ -100,7 +133,7 @@ public class MainActivity extends Activity {
   private static final int LOCK = 7;
   private boolean locked = true, authing = false; private long away = 0;
   private boolean lockOn() { return getSharedPreferences("solde", MODE_PRIVATE).getBoolean("lock", false) && ((android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isDeviceSecure(); }
-  private void unlock() { locked = false; authing = false; web.setVisibility(android.view.View.VISIBLE); mirSync(); }
+  private void unlock() { locked = false; authing = false; web.setVisibility(android.view.View.VISIBLE); mirSync(); giveShare(); }
   private void askUnlock() {
     if (authing) return; authing = true; web.setVisibility(android.view.View.INVISIBLE);
     if (Build.VERSION.SDK_INT >= 29) {
@@ -243,6 +276,12 @@ public class MainActivity extends Activity {
         hd.postDelayed(() -> { if (zbHidden == h) { zbResult("\"{\\\"error\\\":\\\"délai dépassé\\\"}\""); zbStop(); } }, 75000);
         h.loadUrl(ZebraActivity.START);
       });
+    }
+    @JavascriptInterface public String sharePull() { if (lockOn() && locked) return ""; String s = shared; shared = null; return s == null ? "" : s; }
+    @JavascriptInterface public void setShareIn(boolean on) {
+      PackageManager pm = getPackageManager(); android.content.ComponentName c = shareAlias();
+      int want = on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT;
+      if (pm.getComponentEnabledSetting(c) != want) pm.setComponentEnabledSetting(c, want, PackageManager.DONT_KILL_APP);
     }
     @JavascriptInterface public boolean lockAvailable() { return ((android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isDeviceSecure(); }
     @JavascriptInterface public void setLock(boolean on) { getSharedPreferences("solde", MODE_PRIVATE).edit().putBoolean("lock", on).apply(); if (on) locked = false; }

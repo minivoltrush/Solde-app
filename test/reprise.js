@@ -55,4 +55,17 @@ module.exports = (E, eq) => {
   /* coût */
   eq('coût : une capture de téléphone tient en une ou deux tranches', E.repSlices(1080, 2400).length + ' ' + E.repSlices(1080, 9000).length, '2 5');
   eq('coût : en euros', E.repCost(10000, 2000), .04);
+  /* capture partagée : à quel compte va chaque solde lu */
+  const CAPB = [{ id: 'a', name: 'Banque A', balance: 80000 }, { id: 'b', name: 'Banque B', balance: 50000 }, { id: 'c', name: 'Carte resto', kind: 'wallet', balance: 9000 }];
+  const m = (nom, montant, genre) => ({ nom, montant, genre }), ids = (j, L) => E.capMatch(L || CAPB, j).map(r => r.id || '-').join();
+  eq('capture : le plus proche du solde d\'avant', ids({ montants: [m('Compte courant', 786.7, 'courant')] }), 'a');
+  eq('capture : le compte désigné l\'emporte sur la proximité', ids({ compte: 'Banque B', montants: [m('Compte courant', 786.7, 'courant')] }), 'b');
+  eq('capture : banque écrite sur la ligne', ids({ montants: [m('Compte Banque B', 790, 'courant')] }), 'b');
+  eq('capture : épargne et carte différée laissées', ids({ montants: [m('Livret A', 5100, 'epargne'), m('Carte différée', -42, 'autre'), m('Compte courant', 786.7, 'courant')] }), '-,-,a');
+  eq('capture : deux comptes, un solde chacun', ids({ montants: [m('Compte joint', 505, 'courant'), m('Compte courant', 810, 'courant')] }), 'b,a');
+  eq('capture : un solde de trop', ids({ montants: [m('1', 800, 'courant'), m('2', 501, 'courant'), m('3', 100, 'courant')] }), 'a,b,-');
+  eq('capture : carte resto', ids({ montants: [m('Titres-restaurant', 12.5, 'carte')] }), 'c');
+  eq('capture : montant en centimes, négatif gardé', E.capMatch(CAPB, { montants: [m('Compte', -12.34, 'courant')] })[0].amount, -1234);
+  eq('capture : illisible ou inventé, écarté', E.capMatch(CAPB, { montants: [m('x', '12', 'courant'), m('y', NaN, 'courant'), m('z', 1e12, 'courant'), null] }).length, 0);
+  eq('capture : réponse vide', E.capMatch(CAPB, null).length + E.capMatch(CAPB, {}).length + E.capMatch(CAPB, { montants: 'x' }).length, 0);
 };

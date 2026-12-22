@@ -16,7 +16,7 @@ function settings() {
     ['trips', 'Prévisionnel', (() => { const n = (S.trips || []).length, r = rvTot(), a = [n ? n + ' voyage' + (n > 1 ? 's' : '') : '', r.n ? (r.approx ? '≈ ' : '') + money(r.v) + ' à recevoir' : '', pdPend().length ? money(pdTot()) + ' à débiter' : '']; return a.filter(Boolean).join(' · ') || 'Voyages et sommes en attente'; })()],
     ...(colOn() ? [['collect', 'Collections · BETA', S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine']] : []),
     ['ai', 'Intelligence artificielle', aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android'],
-    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()], n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
+    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
     ['display', 'Affichage', S.settings.hidden ? 'Montants masqués' : 'Montants visibles'],
     ['data', 'Sauvegarde et export', 'Exporter, importer, export pour une IA'],
     ...(mirAvail() ? [['pc', 'PC', mirRowSub()]] : []),
@@ -108,9 +108,10 @@ const FEATS = [
     ['Collections Pokémon', 'Cartes et scellés, depuis ZebraDex', [['featCol', '', 'La valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.']]]]],
   ['En test', [
     ['Âge de votre argent <span class="beta">BETA</span>', 'Combien de jours il reste avant d\'être dépensé', [['age', '', 'D\'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l\'historique des soldes.']]],
-    ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]]]]
+    ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]],
+    ['Capture de votre banque <span class="beta">BETA</span>', 'Partagée à Solde, elle prépare la mise à jour', [['share', '', 'Dans l\'app de votre banque, faites une capture d\'écran, puis « Partager » › Solde : Claude y lit le solde avec votre clé (l\'image part chez Anthropic) et la mise à jour s\'ouvre préremplie. Certaines banques interdisent les captures.']]]]]
 ];
-const FEAT_OFF = ['names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const FEAT_OFF = ['names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : featOn(k);
 /* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
 function featRow([l, sub, P, where], gi) {
@@ -121,7 +122,7 @@ function featRow([l, sub, P, where], gi) {
 function pageOptions() {
   const sync = SY_ON ? (syPre() ? featRow(['Synchro bancaire <span class="beta">BETA</span>', 'Vos livrets mis à jour depuis la banque', [['sync', '', 'Versions de test seulement, par Enable Banking : opérations importées et signalées, solde de la banque. Vos saisies à la main restent. Réglages › Synchro bancaire.']]], '') : '')
     : '<div class="ft" style="opacity:.5"><div class="ft-r"><span class="grow"><span class="ft-t">Synchro bancaire <span class="beta">BETA</span></span><span class="sub">En pause</span></span><label class="ft-s"><input class="sw" type="checkbox" role="switch" aria-label="Synchro bancaire" disabled></label></div></div>';
-  return `${featModelsHTML()}${FEATS.map(([t, L], a) => `<section><h2>${t}${t === 'En test' ? info('Des fonctions encore en rodage, hors des modèles : leurs chiffres peuvent changer d\'une version à l\'autre.') : ''}</h2>${L.map((g, b) => featRow(g, a + '.' + b)).join('')}${t === 'En test' ? sync : ''}</section>`).join('')}`;
+  return `${featModelsHTML()}${FEATS.map(([t, L], a) => `<section><h2>${t}${t === 'En test' ? info('Des fonctions encore en rodage, hors des modèles : leurs chiffres peuvent changer d\'une version à l\'autre.') : ''}</h2>${L.map((g, b) => g[2][0][0] === 'share' && !(BR && BR.setShareIn) ? '' : featRow(g, a + '.' + b)).join('')}${t === 'En test' ? sync : ''}</section>`).join('')}`;
 }
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
@@ -140,6 +141,7 @@ Object.assign(CHG, {
   /* en test (BETA), coupées d'office : allumées seulement par true */
   age: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   xray: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  share: (el, k) => { S.settings[k] = el.checked; save(); syncShare(); return render(); },
   /* activées d'office (featOn) : coupées par false */
   cascade: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   fisc: (el, k) => { S.settings[k] = el.checked; save(); return render(); },

@@ -145,7 +145,26 @@ function repHolding(h, r, id) {
   H.orders.sort((a, b) => a.i - b.i); const p = E.position({ orders: H.orders }); H.qty = p.qty; H.pru = p.qty ? Math.round(p.pru * 1e4) / 1e4 : 0;
   return { h: H, add: add.length, dup, base, over };
 }
-return { REP_MAX, repCost, repSlices, repRead, repMerge, repChain, repAnchor, repHistory, repLog, repSaving, repLines, repHolding };
+/* ---------- une capture partagée à Solde ---------- */
+/* Les soldes lus sur une capture : à quel compte va chacun. j : { compte, montants: [{ nom, montant (euros), genre }] }.
+   Seuls un compte courant (genre courant) ou une carte prépayée (genre carte) se mettent à jour ; un compte au plus par solde et un solde au
+   plus par compte : d'abord le compte nommé (sur la ligne, ou désigné par la lecture), sinon le solde d'avant le plus proche.
+   Rend [{ name, kind, amount (centimes), id ('' : à ne pas utiliser) }]. */
+function capMatch(banks, j) {
+  const norm = s => ' ' + String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const L = (j && Array.isArray(j.montants) ? j.montants : []).filter(m => m && typeof m.montant === 'number' && isFinite(m.montant) && Math.abs(m.montant) < 1e9)
+    .slice(0, 12).map(m => ({ name: String(m.nom || '').slice(0, 40), kind: ['courant', 'carte', 'epargne'].includes(m.genre) ? m.genre : 'autre', amount: Math.round(m.montant * 100), id: '' }));
+  const want = norm(j && j.compte), P = [];
+  L.forEach((r, k) => banks.forEach(b => {
+    const bn = norm(b.name), named = bn.length > 2 && (norm(r.name).includes(bn) || want === bn), wal = b.kind === 'wallet';
+    if (!(r.kind === 'courant' && !wal) && !(r.kind === 'carte' && wal) && !(named && (r.kind === 'courant' || r.kind === 'carte'))) return;
+    P.push({ r, b, k, named, d: Math.abs(r.amount - b.balance) });
+  }));
+  const taken = {};
+  P.sort((x, y) => y.named - x.named || x.d - y.d || x.k - y.k).forEach(p => { if (!p.r.id && !taken[p.b.id]) { p.r.id = p.b.id; taken[p.b.id] = true; } });
+  return L;
+}
+return { capMatch, REP_MAX, repCost, repSlices, repRead, repMerge, repChain, repAnchor, repHistory, repLog, repSaving, repLines, repHolding };
 }
 if (typeof module !== 'undefined') module.exports = makeReprise; else Object.assign(root.Engine, makeReprise(root.Engine));
 })(this);

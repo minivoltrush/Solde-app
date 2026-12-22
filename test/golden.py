@@ -69,6 +69,8 @@ MOCK = r"""(() => {
       { entry_reference: 'r-d', booking_date: EBD(3), credit_debit_indicator: 'CRDT', transaction_amount: { amount: '50.00', currency: 'EUR' }, status: 'BOOK', remittance_information: ['VIR DEPUIS COMPTE'] },
       { entry_reference: 'r-e', booking_date: EBD(1), credit_debit_indicator: 'DBIT', transaction_amount: { amount: '10.00', currency: 'EUR' }, status: 'BOOK', remittance_information: ['RETRAIT'] }], continuation_key: null }];
     return [404, {}]; };
+  /* capture partagée : les soldes lus (fictifs) */
+  const CAPR = JSON.stringify({ content: [{ type: 'tool_use', name: 'capture', input: { compte: '', montants: [{ nom: 'Compte courant', montant: 1234.56, genre: 'courant' }, { nom: 'Livret A', montant: 5100, genre: 'epargne' }] } }], usage: { input_tokens: 100, output_tokens: 10 } });
   window.AndroidBridge = {
     canal: () => sessionStorage.getItem('pre') ? 'pre' : '', ebHint: () => sessionStorage.getItem('eb') ? '…4c5d' : '', ebSet: () => '…4c5d', ebClear: () => {},
     ebCall: (m, p, b, id) => { O.urls.push('eb:' + m + ' ' + p.replace(/[?].*$/, '')); const [c, r] = ebAns(m, p); st(() => window.__httpDone(id, c, JSON.stringify(r)), 1); },
@@ -77,7 +79,8 @@ MOCK = r"""(() => {
     saveFile: (n, t) => { O.files.push([n, t]); return 'Téléchargements'; }, shareFile: (n, t, m) => O.files.push([n, t, m]),
     signer: () => JSON.stringify({ sha: '61:EB:BE:23:87:FE:B4:22:5D:F2:07:2F:2D:E4:99:E4:62:B2:4B:C4:D5:9D:5C:2A:0D:85:A3:EA:8D:F8:8C:9A', ok: true }),
     setLock: () => {}, lockAvailable: () => true, logo: () => {}, zbOpen: () => {}, zbRefresh: () => {},
-    aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, b.indexOf('"name":"reprise"') >= 0 ? rep(b) : b.indexOf('"name":"recap"') >= 0 ? AIW : AI), 1),
+    aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, b.indexOf('"name":"reprise"') >= 0 ? rep(b) : b.indexOf('"name":"capture"') >= 0 ? CAPR : b.indexOf('"name":"recap"') >= 0 ? AIW : AI), 1),
+    setShareIn: () => {}, sharePull: () => { const v = sessionStorage.getItem('cap') || ''; sessionStorage.removeItem('cap'); return v; },
     setReply: j => { O.reply = JSON.parse(j); }, replyPull: () => '[]', setQuick: j => { O.quick = JSON.parse(j); }, canAddTile: () => true, addTile: () => O.notifs.push(['addTile']),
     mirrorState: mir, mirrorPut: () => {}, mirrorTake: () => '', mirrorSet: on => { M.on = on; M.wait = on; return mir(); },
     mirrorPair: o => { Object.assign(M, o ? { code: '482913', left: 120 } : { code: '', left: 0 }); return mir(); },
@@ -193,6 +196,7 @@ SCENES = [
   ('accueil-detaille-masque', [('etat', lambda s: s['settings'].update(names=True, crop=True, frais=True)), A('hide')]), ('accueil-detaille-deux-paies', [('etat', lambda s: s['settings'].update(names=True, crop=True)), A('range', 'deux')]), ('accueil-detaille-ancien', [('etat', lambda s: (s['settings'].update(names=True, crop=True, frais=True), s.update(anchor=s['anchor'] - 8)))]),
   ('accueil-regle-depasse', [('etat', lambda s: s['daily'].update(amount=9000))]), ('accueil-regle-masque', [A('hide')]),
   ('vue-comparer-cycles', [('etat', RICHE), A('view', 'cmp')]), ('vue-comparer-soldes', [('etat', RICHE), A('view', 'cmp'), A('cmpMode', 'bal'), A('cmpTog', '2')]),
+  ('feuille-capture', [('etat', lambda s: s['settings'].update(share=True)), ('js', "sessionStorage.setItem('cap', 'QUJD'); window.soldeShare()")]), ('feuille-capture-masquee', [('etat', lambda s: s['settings'].update(share=True, hidden=True)), ('js', "sessionStorage.setItem('cap', 'QUJD'); window.soldeShare()")]),
   ('accueil-mix-quotidien', [('etat', lambda s: s['settings'].update(mix={'q': True}, names=True))]), ('epargne-projets-dates', [('etat', PROJETS), A('tab', 'savings')]),
   ('accueil-printemps', [('jour', 2027, 4, 28)]), ('accueil-printemps-replie', [('jour', 2027, 4, 28), A('fiscFold')]), ('fisc-printemps', [('jour', 2027, 4, 28), A('fiscOpen')]),
   ('accueil-sous-zero', [('etat', SOUS_ZERO)]), ('accueil-sous-zero-voir', [('etat', SOUS_ZERO), ('c', '[data-a=alSee]')]), ('feuille-sous-zero-virer', [('etat', SOUS_ZERO), ('c', '[data-a=alMove]')]), ('accueil-soldes-anciens', [('etat', SOLDES_ANCIENS)]),
@@ -243,7 +247,7 @@ CH = lambda k, v='', val='', chk=None: ('chs', k, v, val, chk)
 CHANGES = [
   ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('fisc', [CH('fisc', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
   ('compare', SET('hist') + [CH('compare', chk=False)]), ('dort', [A('tab', 'savings'), CH('dort', chk=False)]), ('aside', [CH('aside', chk=False)]), ('prog', [CH('prog', chk=False)]), ('mirror', SET('pc') + [CH('mirror', chk=False)]),
-  ('names', [CH('names', chk=True)]), ('crop', [CH('crop', chk=True)]), ('frais', [CH('frais', chk=True)]), ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('mixQ', [A('mixOpen'), CH('mixQ', chk=True)]), ('mixPd', [A('mixOpen'), CH('mixPd', chk=True)]), ('mixMat', [A('mixOpen'), CH('mixMat', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
+  ('names', [CH('names', chk=True)]), ('share', [CH('share', chk=True)]), ('crop', [CH('crop', chk=True)]), ('frais', [CH('frais', chk=True)]), ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('mixQ', [A('mixOpen'), CH('mixQ', chk=True)]), ('mixPd', [A('mixOpen'), CH('mixPd', chk=True)]), ('mixMat', [A('mixOpen'), CH('mixMat', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
   ('live', [CH('live', chk=True)]), ('surplus', [CH('surplus', chk=False)]),
   ('inspect', [CH('inspect', chk=False)]), ('aiOn', [CH('aiOn', chk=False)]), ('aiF', [CH('aiF:daily', chk=False)]), ('oled', [CH('oled', chk=True)]),
   ('featCol', [CH('featCol', chk=False)]), ('colOn', [CH('colOn', chk=False)]), ('patriCpt', [CH('patriCpt', chk=False)]), ('patriBorders', [CH('patriBorders', chk=True)]),
