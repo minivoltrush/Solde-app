@@ -153,7 +153,7 @@ Object.assign(A, {
     /* gardées : celles d'avant la dernière saisie, et celles validées depuis */
     const ok = E.progOcc(S, t, S.anchor, t).filter(o => o.rule === r.id && o.state === 'ok').map(o => o.nominal), at = Math.max(S.anchor, ...ok);
     E.ruleStop(r, at); commit(n, r.label + ' : versements arrêtés'); return true; },
-  progOk: v => { const n = E.copy(S), o = E.progDue(S, T()).find(x => x.id === v); if (!o || !E.progMark(n, T(), v, 'ok')) return; commit(n, blE(o.a) + ' versés sur ' + pgName(o.dest) + ' : c\'est noté'); return true; },
+  progOk: v => { const n = E.copy(S), o = E.progDue(S, T()).find(x => x.id === v); if (!o || !E.progMark(n, T(), v, 'ok', Date.now())) return; commit(n, blE(o.a) + ' versés sur ' + pgName(o.dest) + (/^i:/.test(o.dest) ? ', en espèces jusqu\'à votre ordre' : ' : c\'est noté')); return true; },
   progLater: v => { const n = E.copy(S); if (!E.progMark(n, T(), v, 'later')) return; commit(n, 'Reporté à demain'); return true; },
   progSkip: v => { const n = E.copy(S), o = E.progOcc(S, T(), S.anchor, T() + 400).find(x => x.id === v); if (!o || !E.progMark(n, T(), v, 'skip')) return; commit(n, 'Pas ce mois : ' + blE(o.a) + ' restent sur votre compte'); return true; },
   progUndo: v => { const n = E.copy(S); if (!E.progMark(n, T(), v, 'undo')) return; commit(n, 'Rétabli'); return true; }

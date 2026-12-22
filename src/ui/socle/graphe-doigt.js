@@ -46,7 +46,7 @@ function scrubAt(el, clientX) {
   tip.style.left = Math.max(tip.offsetWidth / 2, Math.min(r.width - tip.offsetWidth / 2, x)) + 'px';
 }
 function scrubEnd(el) { ['.sc-line', '.sc-dot', '.sc-tip'].forEach(c => { const n = el.querySelector(c); if (n) n.style.display = 'none'; }); const C = SC[el.dataset.sc]; if (C) { C.lastK = null; if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.rest ? C.rest() : C.panelFn(C.P.length - 1); pn.classList.remove('on'); } } } }
-let scrubEl = null, sigDraw = null;
+let scrubEl = null;
 let scrubDown = null;
 document.addEventListener('pointerdown', ev => { const el = ev.target.closest && ev.target.closest('.scrub'); if (!el) return; scrubEl = el; scrubDown = { t: Date.now(), x: ev.clientX }; scrubAt(el, ev.clientX); });
 document.addEventListener('pointermove', ev => { if (scrubEl) scrubAt(scrubEl, ev.clientX); else if (ev.pointerType === 'mouse') { const el = ev.target.closest && ev.target.closest('.scrub'); if (el) scrubAt(el, ev.clientX); } });

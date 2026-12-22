@@ -294,7 +294,8 @@
       "qty": 10,
       "price": 25.1,
       "fees": 1,
-      "guess": false
+      "guess": false,
+      "at": 1796736600000
      }
     ],
     "acc": "amxeqkxc00"

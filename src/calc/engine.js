@@ -144,7 +144,9 @@ function summary(st, today) {
   const weekDays = Math.min(7 - parts(first).wd, days);
   let low = null; for (let i = first - 1; i < pay.i; i++) if (!low || P.v[i] < low.v) low = { i, v: P.v[i] };
   let neg = null; for (let i = t; i <= next.i; i++) if (P.v[i] < 0) { neg = i; break; }
-  return { today: t, age: t - st.anchor, now: base, raw, saving, rav, days, tripD, perDay, week: perDay === null ? null : perDay * weekDays, weekDays, pay, next, low, eve: { i: pay.i - 1, v: P.v[pay.i - 1] }, neg, P };
+  /* nowOk : le solde estimé, moins ce qui a été validé aujourd'hui (« C'est fait ») */
+  const nowOk = base + sum(ops(st, first - 1, t).filter(e => isOk(st, e.id)).map(e => e.amount));
+  return { today: t, age: t - st.anchor, now: base, nowOk, raw, saving, rav, days, tripD, perDay, week: perDay === null ? null : perDay * weekDays, weekDays, pay, next, low, eve: { i: pay.i - 1, v: P.v[pay.i - 1] }, neg, P };
 }
 
 /* Le reste à vivre pas à pas (« D'où vient ce chiffre ? ») : le solde saisi, le quotidien estimé et les opérations attendues depuis la saisie
@@ -263,10 +265,12 @@ function fromReply(st, g) {
   if (g.i < st.anchor || (last && last.at && g.at <= last.at)) return null;
   const bal = {}; Object.keys(g.bal).forEach(id => { if (st.banks.some(b => b.id === id)) bal[id] = g.bal[id]; });
   if (!Object.keys(bal).length) return null;
-  const list = due(st, g.i), late = list.filter(e => e.i === g.i).map(e => e.id), pay = list.find(e => e.i < g.i && e.kind === 'paie'), nx = pay ? paydays(st, g.i + 70).find(p => p.i > g.i) : null;
+  const list = due(st, g.i), late = list.filter(e => e.i === g.i && !isOk(st, e.id)).map(e => e.id), pay = list.find(e => e.i < g.i && e.kind === 'paie'), nx = pay ? paydays(st, g.i + 70).find(p => p.i > g.i) : null;
   return update(st, g.i, bal, late, [], nx ? { i: nx.i, amount: nx.amount } : null, g.at);
 }
 /* À la mise à jour : opérations attendues depuis la dernière fois */
+/* validée d'un toucher (« C'est fait ») : la mise à jour du même jour la compte passée, jamais reportée */
+const isOk = (st, id) => ((st.over || {})[id] || {}).ok != null;
 function due(st, today) { return ops(st, st.anchor, today + 5); }
 /* passedIds : opérations futures déjà débitées ; lateIds : attendues pas encore passées ; nextPay : {i, amount} */
 function update(st, today, balances, lateIds, passedIds, nextPay, at) {
@@ -279,7 +283,7 @@ function update(st, today, balances, lateIds, passedIds, nextPay, at) {
   if (nextPay && nextPay.i > today) { n.pay.list = n.pay.list.filter(p => p.i !== nextPay.i && Math.abs(p.i - nextPay.i) > 12 || p.i <= today).concat(nextPay).sort((a, b) => a.i - b.i); n.pay.salary = nextPay.amount; }
   n.banks.forEach(b => { if (balances[b.id] !== undefined) b.balance = balances[b.id]; });
   /* pas encore passée : comptée au plus tôt demain ; late garde le jour où elle était attendue (affichage seul, jamais dans le calcul) */
-  lateIds.forEach(id => { const o = n.over[id] || {}, x = list.find(q => q.id === id); n.over[id] = Object.assign({}, o, { i: today + 1, late: o.late !== undefined ? o.late : x ? x.i : today }); });
+  lateIds.forEach(id => { const o = n.over[id] || {}, x = list.find(q => q.id === id); n.over[id] = Object.assign({}, o, { i: today + 1, late: o.late !== undefined ? o.late : x ? x.i : today }); delete n.over[id].ok; delete n.over[id].okT; });
   list.forEach(o => { if (n.over[o.id] && n.over[o.id].late !== undefined && !(lateIds || []).includes(o.id) && (o.i <= today || (passedIds || []).includes(o.id))) delete n.over[o.id].late; });
   n.anchor = today;
   /* Décalage de date : l'estimation s'arrête à la veille (ou au jour même pour une 2e mise à jour du jour) ; une opération passée sans y être comptée,
@@ -370,7 +374,7 @@ const UPD_AGAIN = 3 * 864e5;
 function updDue(r, v, now) { r = r && r.v === v ? r : { v, n: 0, at: 0 }; if (r.n >= 2 || (r.n && now - r.at < UPD_AGAIN)) return null; return { v, n: r.n + 1, at: now }; }
 /* a plus récente que b : numéros « 4.2.31 » (ou « 3.20.1P ») comparés nombre à nombre */
 function verNewer(a, b) { const x = String(a).split('.').map(n => parseInt(n, 10) || 0), y = String(b).split('.').map(n => parseInt(n, 10) || 0); for (let k = 0; k < Math.max(x.length, y.length); k++) if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) > (y[k] || 0); return false; }
-const api = { payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+const api = { isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js) et les abonnements (calc/abonnements.js) complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./programme.js')(api), require('./bourse-semaine.js')(api), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./demo.js')(api)); else root.Engine = api;
 })(this);

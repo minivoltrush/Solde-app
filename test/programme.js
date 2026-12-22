@@ -24,6 +24,24 @@ module.exports = function (E, eq) {
   /* fait : validé, rien d'autre ne bouge */
   const S1 = E.copy(S), id = 'pl@' + E.mkey(d('2026-12-12'));
   eq('prog : fait', [E.progMark(S1, t, id, 'ok'), E.progDue(S1, t).length, S1.over[id].ok === t, E.summary(S1, t).rav === rav].join(), 'true,0,true,true');
+  /* « C'est fait », puis une mise à jour le même jour : compté une seule fois (dans l'app comme depuis la notification) */
+  { const D = E.copy(S); D.anchor = d('2026-12-10'); const td = d('2026-12-12'); E.progMark(D, td, id, 'ok', 5);
+    const s0 = E.summary(D, td); eq('prog : solde estimé après validation', s0.now - s0.nowOk, 10000);
+    const R = E.fromReply(D, { i: td, at: 9, bal: { b1: 138000 } }); eq('prog : validé, puis soldes saisis : pas retiré deux fois', [R.over[id].i, E.ops(R, td, td + 5).filter(o => o.id === id).length].join(), ',0');
+    const U = E.update(D, td, { b1: 148000 }, [id], [], null, 0); eq('prog : décoché à la main : reporté, plus validé', [E.iso(U.over[id].i), U.over[id].ok, U.over[id].okT].join(), '2026-12-13,,'); }
+  /* espèces d'un compte de Bourse */
+  { const B = E.copy(S), tb = d('2026-12-16'), ib = 'pb@' + E.mkey(d('2026-12-15')), acc = B.invest.accounts[0], o = (x, a, at) => ({ i: d(x), a, at });
+    eq('espèces : avant validation, rien', E.invCash(B, tb, acc, []), null); eq('patrimoine : avant validation', E.sentOut(B, tb), 10000);
+    E.progMark(B, tb, ib, 'ok', 100);
+    eq('espèces : virement validé', E.invCash(B, tb, acc, []), 5000); eq('patrimoine : parti des comptes', E.sentOut(B, tb), 15000);
+    eq('espèces : achat', E.invCash(B, tb, acc, [o('2026-12-15', -3200)]), 1800); eq('espèces : vente', E.invCash(B, tb, acc, [o('2026-12-15', -3200), o('2026-12-16', 1000)]), 2800);
+    eq('espèces : anciens achats sans effet', E.invCash(B, tb, acc, [o('2026-06-01', -90000)]), 5000); eq('espèces : jamais négatives', E.invCash(B, tb, acc, [o('2026-12-16', -90000)]), 0);
+    const A = x => Object.assign({}, acc, x);
+    eq('espèces : saisies avant, le même jour', E.invCash(B, tb, A({ cash: 2000, cashI: d('2026-12-16'), cashT: 50 }), []), 7000); eq('espèces : saisies après', E.invCash(B, tb, A({ cash: 2000, cashI: d('2026-12-16'), cashT: 200 }), []), 2000);
+    eq('espèces : ordre du jour enregistré après la saisie', E.invCash(B, tb, A({ cash: 2000, cashI: d('2026-12-16'), cashT: 200 }), [o('2026-12-16', -500, 300)]), 1500);
+    { const V = E.copy(B); V.monthly.find(r => r.id === 'pb').from = d('2026-12-01'); eq('espèces : versements déclarés', E.invCash(V, tb, A({ dep: 100000 }), [o('2026-06-01', -90000)]), 15000); }
+    const M = E.copy(B); M.anchor = tb; eq('patrimoine : après la mise à jour', E.sentOut(M, tb), 0); eq('espèces : après la mise à jour', E.invCash(M, tb, acc, []), 5000);
+    E.progMark(B, tb, ib, 'undo'); eq('espèces : validation annulée', E.invCash(B, tb, acc, []), null); }
   /* demain : décalé, garde son jour prévu ; compté une fois */
   const S2 = E.copy(S); E.progMark(S2, t, id, 'later'); const o2 = E.progOcc(S2, t, S2.anchor, t + 5).find(o => o.id === id);
   eq('prog : demain', [E.iso(o2.i), E.iso(o2.late), o2.state, E.progDue(S2, t).length, E.summary(S2, t).rav === rav].join(), '2026-12-15,2026-12-12,next,0,true');

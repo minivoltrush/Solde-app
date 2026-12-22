@@ -14,7 +14,7 @@ function acctSheet() {
 <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="num" style="font-size:44px">${money(Math.round(v * 100))}</span>${c ? `<span class="${tone(g)}">${g >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(g * 100)))} · ${num(g / (c - cs) * 100, 1)} %</span>` : ''}</div>
 ${!ok ? '<div class="mut" style="font-size:12px">Certains cours ne sont pas chargés.</div>' : ''}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="segs" style="border:0">${[['1mo', '1M'], ['6mo', '6M'], ['ytd', 'YTD'], ['1y', '1A'], ['5y', '5A']].map(([k, l]) => `<button class="seg${rg === k ? ' on' : ''}" data-a="pfRange" data-v="${k}" style="padding:0 8px">${l}</button>`).join('')}</div>${unitPill('pfPct', !!S.settings.pfPct, 'Courbes de la Bourse en pourcentage')}</div>${chart || (d && d.busy ? '<div class="mut" style="height:140px">Chargement…</div>' : '')}
-<label class="row" style="min-height:52px;gap:10px" for="cash-${esc(a.id)}"><span class="grow">Espèces<span class="sub">${a.cash != null ? 'saisies le ' + dm(a.cashI) + ', ajustées des ordres passés depuis' : a.dep ? 'estimées : versements moins achats nets' : 'non suivies'}</span></span><input id="cash-${esc(a.id)}" class="in" style="max-width:110px;text-align:right" inputmode="decimal" placeholder="${cs ? num(cs) : '0,00'}" value="${a.cash != null ? num(cs) : ''}" data-ch="acctCash:${esc(a.id)}"><span class="mut">€</span></label>
+<label class="row" style="min-height:52px;gap:10px" for="cash-${esc(a.id)}"><span class="grow">Espèces<span class="sub">${a.cash != null ? 'saisies le ' + dm(a.cashI) + ', plus virements, moins ordres depuis' : a.dep ? 'versements moins achats nets' : acctCashC(a) != null ? 'virements validés, moins vos ordres' : 'suivies dès le premier virement validé'}</span></span><input id="cash-${esc(a.id)}" class="in" style="max-width:110px;text-align:right" inputmode="decimal" placeholder="${cs ? num(cs) : '0,00'}" value="${a.cash != null ? num(cs) : ''}" data-ch="acctCash:${esc(a.id)}"><span class="mut">€</span></label>
 ${a.env !== 'Autre' ? `<div style="margin-top:6px">${bgFacts(W)}</div>` : ''}${moveJournal('i:' + a.id, 4) || `<button class="link" data-a="moveNew" data-dir="to" data-v="i:${esc(a.id)}" style="align-self:flex-start">Verser sur ce compte</button>`}
 <h2 style="margin:8px 0 0">Lignes</h2><div>${live.length ? live.map(({ h, k }) => { const L = lineEur(h, S.invest.cache[h.sym]); return `<button class="row" data-a="openDetail" data-v="${k}"><span class="grow">${esc(shortName(h))}<span class="sub">${isUnlisted(h) ? 'non coté' : esc(h.sym)} · ${num(E.position(h, T()).qty, h.qty % 1 ? 3 : 0)} parts</span></span><span style="text-align:right"><strong>${L ? money(Math.round(L.ve * 100)) : '–'}</strong>${L && L.ge != null ? `<span class="sub ${tone(L.ge)}">${L.ge >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(L.ge * 100)))}</span>` : ''}</span></button>`; }).join('') : '<div class="mut">Aucune ligne pour l\'instant.</div>'}</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="envAdd" data-v="${esc(a.env)}" data-k="${esc(a.bank || '')}">Ajouter une ligne</button>${live.length ? '<button class="btn" data-a="newOrder" data-v="">Passer un ordre</button>' : ''}<button class="btn" data-a="bgEdit" data-v="${esc(a.env)}" data-k="${esc(a.bank || '')}">Modifier</button>${R.length ? '' : '<button class="btn danger" data-a="delAcct">Supprimer</button>'}</div>`;
@@ -43,13 +43,10 @@ function syncAccounts(st) {
     h.acc = a.id;
   });
 }
-/* Espèces sur un compte-titres ou un PEA (en euros) : montant saisi à une date, ajusté des ordres passés depuis ; sinon versements déclarés moins achats nets */
-function acctCash(a) {
-  if (!a || a.env === 'Assurance vie') return 0; let c = null;
-  if (a.cash != null) { const since = S.invest.holdings.filter(h => h.acc === a.id).reduce((t, h) => t + (h.orders || []).filter(o => o.i > (a.cashI || 0)).reduce((x, o) => x + (o.side === 'buy' ? o.qty * o.price + (o.fees || 0) : -(o.qty * o.price - (o.fees || 0))) * ordK(h, o), 0), 0); c = a.cash / 100 - since + invFlow(a.id, a.cashI || 0); }
-  else { const dep = depOf(a); if (dep) c = dep / 100 - netDep(a.id); }
-  return c != null && c >= 0.5 ? Math.round(c * 100) / 100 : 0;
-}
+/* Espèces d'un compte-titres ou d'un PEA (en euros) : virements arrivés moins achats, plus ventes ; calcul E.invCash (calc/programme.js) */
+const acctOrds = a => S.invest.holdings.filter(h => h.acc === a.id).reduce((L, h) => L.concat((h.orders || []).map(o => ({ i: o.i || 0, at: o.at || 0, a: Math.round((o.side === 'buy' ? -(o.qty * o.price + (o.fees || 0)) : o.qty * o.price - (o.fees || 0)) * ordK(h, o) * 100) }))), []);
+const acctCashC = a => !a || a.env === 'Assurance vie' ? null : E.invCash(S, T(), a, acctOrds(a));
+function acctCash(a) { const c = acctCashC(a); return c != null && c >= 50 ? c / 100 : 0; }
 const cashOfEnv = (e, b) => acctCash((S.invest.accounts || []).find(a => a.env === e && (a.bank || '') === (b || '')));
 const cashAll = () => (S.invest.accounts || []).reduce((t, a) => t + acctCash(a), 0);
 const netDep = accId => S.invest.holdings.filter(h => h.acc === accId).reduce((t, h) => t + (h.orders || []).reduce((x, o) => x + (o.side === 'buy' ? o.qty * o.price + (o.fees || 0) : -(o.qty * o.price - (o.fees || 0))) * ordK(h, o), 0), 0);
@@ -62,5 +59,5 @@ Object.assign(A, {
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
-  'acctCash:': (el, k) => { const a = (S.invest.accounts || []).find(x => x.id === k.slice(9)); if (a) { const raw = el.value.trim(); if (!raw) { delete a.cash; delete a.cashI; } else { a.cash = parse(raw) || 0; a.cashI = T(); } save(); } return render(); }
+  'acctCash:': (el, k) => { const a = (S.invest.accounts || []).find(x => x.id === k.slice(9)); if (a) { const raw = el.value.trim(); if (!raw) { delete a.cash; delete a.cashI; delete a.cashT; } else { a.cash = parse(raw) || 0; a.cashI = T(); a.cashT = Date.now(); } save(); } return render(); }
 });

@@ -27,8 +27,8 @@ src/
     solde/        accueil.js · mise-a-jour.js · operations.js · semaine.js · quotidien.js · etsi.js · calendrier.js · cycles.js · ticket.js
     historique/   historique.js · detail.js · stats.js · inspection.js · reconstitution.js
     previsionnel/ recevoir.js · debiter.js · voyages.js · page.js (Réglages › Prévisionnel)
-    epargne/      epargne.js · graphiques.js · livret.js · projets.js · carnet.js · rendement-reel.js · reprise.js · parts-sociales.js · assurance-vie.js
-    bourse/       bourse.js · cours.js · lignes.js · fiche.js · ordres.js · comptes.js · guide-enveloppes.js · chiffres.js · frais.js · regles-signees.js
+    epargne/      epargne.js · graphiques.js · livret.js · projets.js · rendement-reel.js · reprise.js · parts-sociales.js · assurance-vie.js
+    bourse/       bourse.js · cours.js · lignes.js · fiche.js · ordres.js · comptes.js · guide-enveloppes.js · chiffres.js · frais.js
     patrimoine/   patrimoine.js · virements.js · paliers.js · collections-marche.js · collections-zebradex.js · collections-ecran.js
     reglages/     reglages.js · comptes.js · paies.js · notifications.js · donnees.js · premier-lancement.js · mise-a-jour-app.js · journal-des-versions.js (LOG)
     (chaque sous-page de Réglages est une fonction pageXxx dans le fichier de son domaine ; settings() garde l'accueil et la table)

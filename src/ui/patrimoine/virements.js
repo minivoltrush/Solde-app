@@ -10,13 +10,8 @@ function addrList() {
 }
 const addrName = a => { const x = addrList().find(y => y.a === a); return x ? x.l.replace(' (espèces)', '') : a === 'cc' ? 'Compte courant' : 'Compte supprimé'; };
 const addrOf = d => !d ? '' : d === 'bourse' ? 'bourse' : /^(cc|s|i):/.test(d) ? d : 's:' + d;  /* destination d'une opération : id brut = livret */
-/* Flux d'un compte de Bourse (en euros) : mouvements et opérations dirigées vers lui, passés */
-function invFlow(accId, since) {
-  const key = 'i:' + accId, t = T(), from = since == null ? -1e9 : since; let v = 0;
-  (S.moves || []).forEach(m => { if (m.i > t || m.i <= from) return; if (m.to === key) v += m.amount; if (m.from === key) v -= m.amount; });
-  E.ops(S, Math.max(from, t - 1200), t, true).forEach(e => { if (e.dest !== key) return; const r = e.rule ? (S.monthly || []).find(x => x.id === e.rule) : null; if (r && r.destFrom && e.i < r.destFrom) return; v += -e.amount; });
-  return v / 100;
-}
+/* versé sur un compte de Bourse depuis le début (en euros) : virements et versements programmés arrivés (E.invIn, calc/programme.js) */
+const invFlow = accId => E.invIn(S, T(), 'i:' + accId).reduce((x, o) => x + o.a, 0) / 100;
 const depOf = a => (a && a.dep || 0) + Math.round(invFlow(a.id) * 100);
 /* Avertissements d'un mouvement */
 function moveWarn(f) {

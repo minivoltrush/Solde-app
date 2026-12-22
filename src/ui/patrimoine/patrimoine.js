@@ -9,7 +9,7 @@ function patriData() {
   const p = pset(), liv = (S.savings || []).map(a => Object.assign(accInfo(a), { a })).sort((x, y) => y.v - x.v);
   liv.forEach((x, n) => { x.n = n; x.col = p.mode === 'couleurs' ? (p.colors[x.a.id] || PCOL[n % 5]) : PGREEN[n % 5]; x.letter = (LETTER[x.a.type] || (x.label.replace(/^livret\s+/i, '')[0] || 'L')).toUpperCase(); });
   liv.forEach(x => { if (x.a.type === 'av') { x.v += avUcOf(x.a.id).reduce((t, z) => t + ucVal(z.h), 0); } });
-  const C = S.collect; return { p, liv, cpt: p.noCpt ? 0 : E.total(S), pea: peaNow(), col: colOn() && C && C.on !== false && C.v ? colVal(C) : 0, colCat: C && C.cat || '' };
+  const C = S.collect; return { p, liv, cpt: p.noCpt ? 0 : E.total(S) - E.sentOut(S, T()), pea: peaNow(), col: colOn() && C && C.on !== false && C.v ? colVal(C) : 0, colCat: C && C.cat || '' };
 }
 /* motifs : rayures, points, lignes */
 function cssPat(col, n) { return [`repeating-linear-gradient(45deg,${col} 0 2.5px,rgba(255,255,255,.55) 2.5px 4px),${col}`, `radial-gradient(rgba(255,255,255,.7) 1px,transparent 1.4px) 0 0/4px 4px,${col}`, `repeating-linear-gradient(0deg,${col} 0 2.5px,rgba(255,255,255,.55) 2.5px 4px),${col}`][n % 3]; }

@@ -56,7 +56,7 @@ function rpData(o) {
   /* comptes courants : soldes saisis et leur variabilité sur 90 jours */
   const cd = []; for (let d = t - 90; d <= t; d++) cd.push(d);
   const cV = cd.map(d => d >= S.anchor ? E.total(S) : E.stepAt(S.history, d)), first = (S.history[0] || {}).i, cSt = E.seriesStats(cV.filter((_, k) => first != null && cd[k] >= first));
-  const cpt = { v: E.total(S), banks: (S.banks || []).map(b => ({ b, v: b.balance || 0 })), days: cd, V: cV, st: cSt, first };
+  const sent = E.sentOut(S, t), cpt = { v: E.total(S) - sent, banks: (S.banks || []).map(b => ({ b, v: b.balance || 0 })).concat(sent ? [{ b: { name: 'Virements partis depuis la saisie' }, v: -sent }] : []), days: cd, V: cV, st: cSt, first };
   const C = S.collect, col = D.col ? { v: D.col, G: colGain(C), src: C.src || 'valeur saisie', t: C.t, hist: (C.hist || []).filter(h => h.i >= Z.days[0] && h.v > 0) } : null;
   const plans = typeof E.progPlans === 'function' ? E.progPlans(S, t) : [];
   return { t, D, Z, blocks, total, TV, kb, kz, at30, liv, inv, cpt, col, plans, mSteps: E.monthSteps(Z.days, TV, E.mkey), it: liv.reduce((s, x) => s + x.it.total, 0), itAcq: liv.reduce((s, x) => s + (x.it.acquired || 0), 0) };

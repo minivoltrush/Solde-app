@@ -1,5 +1,11 @@
 /* Bourse · ordres et devises : feuille d'un ordre, montants saisis en devise ou en euros, liste des ordres.
-   Dépend de : ecbRate, lignes, règles signées. */
+   Dépend de : ecbRate, lignes, espèces d'un compte (acctCashC, comptes.js). */
+/* sous un nouvel ordre : les espèces du compte, avant et après lui (suivies seulement) */
+function ordCashHTML() {
+  const f = ui.form, h = f.hk != null ? S.invest.holdings[f.hk] : null, a = h && h.acc && (S.invest.accounts || []).find(x => x.id === h.acc), c = a && !f.init ? acctCashC(a) : null; if (c == null) return '';
+  const q = dec(f.qty || '') || 0, qt = S.invest.cache[h.sym], k = h.pruCur === 'EUR' ? 1 : fx(natOf(h)) || 1, px = dec(f.price || ''), pe = px > 0 ? px * (f.pc === 'EUR' ? 1 : k) : qt && qt.price ? qt.price * (fx(qt.cur) || 1) : 0, fe = (dec(f.fees || '') || 0) * (f.fc === 'EUR' ? 1 : k), m = Math.round((q * pe + (f.side === 'buy' ? fe : -fe)) * 100), r = c + (f.side === 'buy' ? -m : m);
+  return `<div class="mut" style="font-size:13px">Espèces du compte : ${money(c)}${q && m ? r < 0 ? `, <span class="down">il manque ${money(-r)}</span>` : `, ${px > 0 ? '' : '≈ '}${money(r)} après cet ordre` : ''}</div>`;
+}
 function orderSheet() {
   const f = ui.form, H = S.invest.holdings, h = f.hk != null ? H[f.hk] : null;
   const pick = h ? `<div style="display:flex;align-items:center;gap:8px"><span class="mut grow">${envTag(envOf(h))}${esc(h.name || h.sym)} · ${isUnlisted(h) ? 'non coté' : esc(h.sym)} · prix en ${pcurOf(h)}</span>${f.id || f.init || f.fixedLine ? '' : '<button class="link" data-a="orderLine" data-v="">Changer</button>'}</div>` : '';
@@ -14,7 +20,7 @@ function orderSheet() {
     curField('Frais (facultatif)', 'o-fees', 'fees', 'fc', f.nat, 'inputmode="decimal" placeholder="0"') +
     (h && pcurOf(h) !== '€' ? field((f.side === 'sell' ? 'Montant crédité' : 'Montant débité') + ' en euros (facultatif)', 'o-eur', 'eur', 'text', 'inputmode="decimal" placeholder="relevé"') + `<div class="mut" style="font-size:12px">Le montant en euros de votre relevé (ex. −75,87 EUR) donne le coût exact, change et frais de la banque compris. Sinon : taux du jour de l'ordre.</div>` : '') +
     (() => { const o = f.id && h && (h.orders || []).find(x => x.id === f.id); if (!o || pcurOf(h) === '€') return ''; const tot = o.qty * o.price + (o.side === 'buy' ? 1 : -1) * (o.fees || 0); return `<div class="mut" style="font-size:12.5px">${o.side === 'buy' ? 'Coût' : 'Produit'} en euros : ${S.settings.hidden ? '••' : money(Math.round(tot * ordK(h, o) * 100))}${o.fxSet ? ' (relevé)' : ' (taux du ' + dm(o.i) + ')'}</div>`; })() +
-    `<div id="rule-warn">${f.id ? '' : ruleWarnHTML()}</div>` + (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') +
+    `<div id="ord-cash">${f.id ? '' : ordCashHTML()}</div>` + (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') +
     `<div style="display:flex;justify-content:space-between;align-items:center">${f.id ? '<button class="btn danger" data-a="deleteOrder">Supprimer</button>' : '<span></span>'}<button class="btn pri" data-a="saveOrder">${f.busy ? 'Recherche du cours…' : 'Enregistrer'}</button></div>`;
 }
 const natOf = h => { if (!h) return 'EUR'; const q = S.invest.cache[h.sym], c = h.unlisted ? h.unlisted.cur : q && q.cur; return c || 'EUR'; };
@@ -65,7 +71,7 @@ Object.assign(A, {
     const n = E.copy(S), h = n.invest.holdings[f.hk];
     const eur = f.eur ? Math.abs(dec(f.eur)) : 0, gross = q * price + ((f.init ? 'buy' : f.side) === 'buy' ? 1 : -1) * fees;
     if (f.eur && !(eur > 0)) { f.error = 'Montant en euros invalide.'; return; }
-    h.orders = base.concat(Object.assign({ id: f.id || oid(), i: day, side: f.init ? 'buy' : f.side, qty: q, price, fees, guess, init: f.init || undefined }, pIn != null ? { pIn } : {}, fIn != null ? { fIn } : {}, eur && gross > 0 ? { fx: eur / gross, fxSet: true } : rate ? { fx: rate, fxEcb: 1 } : {})).sort((a, b) => a.i - b.i);
+    h.orders = base.concat(Object.assign({ id: f.id || oid(), i: day, side: f.init ? 'buy' : f.side, qty: q, price, fees, guess, init: f.init || undefined, at: f.id ? (h0.orders.find(o => o.id === f.id) || {}).at : Date.now() }, pIn != null ? { pIn } : {}, fIn != null ? { fIn } : {}, eur && gross > 0 ? { fx: eur / gross, fxSet: true } : rate ? { fx: rate, fxEcb: 1 } : {})).sort((a, b) => a.i - b.i);
     syncPos(h); ui.pfs = {}; commit(n, (guess ? 'Prix estimé à ' + num(price) + ' ' + curLab(nat) + '. ' : '') + 'Ordre enregistré'); refresh(false); return true;
   },
   curTog: v => { ui.form[v] = ui.form[v] === 'EUR' ? '' : 'EUR'; }

@@ -32,10 +32,10 @@ function progOcc(st, t, from, to) {
 const progDue = (st, t) => progOcc(st, t, Math.max(st.anchor, t - 62), t).filter(o => o.state === 'due');
 /* Valider une échéance (how : 'ok' fait, 'later' demain, 'skip' pas ce mois, 'undo' retour à « à valider »). Modifie st.over ; rend faux si
    l'échéance n'est pas (ou plus) d'après la dernière saisie. */
-function progMark(st, t, id, how) {
+function progMark(st, t, id, how, at) {
   const x = progOcc(st, t, st.anchor, t + 400).find(o => o.id === id); if (!x || x.state === 'done') return false;
-  const o = Object.assign({}, (st.over || {})[id]); delete o.ok;
-  if (how === 'ok') { if (x.i > t) return false; o.ok = t; delete o.cancel; }
+  const o = Object.assign({}, (st.over || {})[id]); delete o.ok; delete o.okT;
+  if (how === 'ok') { if (x.i > t) return false; o.ok = t; if (at) o.okT = at; delete o.cancel; }
   else if (how === 'later') { if (x.i > t) return false; o.i = t + 1; if (o.late == null) o.late = x.late != null ? x.late : x.i; delete o.cancel; }
   else if (how === 'skip') o.cancel = true;
   else if (how === 'undo') delete o.cancel;
@@ -56,7 +56,37 @@ function progSuggest(st, t, opt) {
   const raw = Math.max(0, Math.min(free / 2, med != null ? med : Infinity));
   return { amt: Math.floor(raw / 1000) * 1000, free, kept: med, n: K.length };
 }
-return { progKind, progPlans, progOcc, progDue, progMark, progSuggest };
+/* L'argent arrivé sur un compte de Bourse (dest = 'i:<id>'), en centimes : virements entre comptes et versements programmés. Un versement
+   programmé n'arrive qu'une fois validé (over.ok) ou compté par une mise à jour ; le jour venu sans validation, il n'y est pas encore.
+   Rend [{ i, a, at (heure de la validation ou du virement), sure (virement ou validation d'un toucher) }], par jour. */
+function invIn(st, t, dest) {
+  const out = [], over = st.over || {}, R = {}; (st.monthly || []).forEach(r => { R[r.id] = r; });
+  (st.moves || []).forEach(m => { if (m.i > t) return; if (m.to === dest) out.push({ i: m.i, a: m.amount, at: m.t || 0, sure: true }); if (m.from === dest) out.push({ i: m.i, a: -m.amount, at: m.t || 0, sure: true }); });
+  if ((st.monthly || []).some(r => r.dest === dest) || (st.extras || []).some(x => x.dest === dest)) E.ops(st, t - 1200, t, true).forEach(e => {
+    if (e.dest !== dest) return; const r = R[e.rule], w = over[e.id] || {}; if (r && r.destFrom && e.i < r.destFrom) return;
+    if (r && w.ok == null && !w.done && e.i > st.anchor) return;
+    out.push({ i: e.i, a: -e.amount, at: w.okT || 0, sure: w.ok != null || !r }); });
+  return out.sort((a, b) => a.i - b.i);
+}
+/* Espèces d'un compte de Bourse, en centimes : ce qui y arrive (invIn) moins les achats, plus les ventes. orders : [{ i, a (négatif : achat,
+   frais compris), at }].
+   Montant saisi (acc.cash, le jour cashI, à l'heure cashT) : on part de lui, avec ce qui est arrivé ou enregistré après.
+   Versements déclarés (acc.dep) : tout depuis le début. Ni l'un ni l'autre : on part de zéro au premier virement ou à la première validation,
+   et un achat payé avec un argent inconnu ne passe pas sous zéro. null : rien pour le suivre. */
+function invCash(st, t, acc, orders) {
+  const F = invIn(st, t, 'i:' + acc.id), sum = L => L.reduce((x, o) => x + o.a, 0), O = orders.filter(o => o.i <= t);
+  if (acc.cash != null) { const d = acc.cashI || 0, T0 = acc.cashT || 0, after = o => o.i > d || (T0 && o.at > T0); return Math.max(0, acc.cash + sum(F.filter(after)) + sum(O.filter(o => o.i > d || (T0 && o.i === d && o.at > T0)))); }
+  if (acc.dep) return Math.max(0, acc.dep + sum(F) + sum(O));
+  const f0 = F.find(o => o.sure); if (!f0) return null;
+  return F.filter(o => o.i >= f0.i).map(o => ({ i: o.i, k: 0, a: o.a })).concat(O.filter(o => o.i >= f0.i).map(o => ({ i: o.i, k: 1, a: o.a }))).sort((a, b) => a.i - b.i || a.k - b.k).reduce((c, o) => Math.max(0, c + o.a), 0);
+}
+/* Argent parti des comptes courants vers un livret ou la Bourse depuis la dernière saisie, déjà compté à l'arrivée mais encore dans les soldes
+   saisis (centimes, positif) : le patrimoine le retire des comptes, un virement ne crée pas d'argent. */
+function sentOut(st, t) {
+  const L = new Set((st.savings || []).map(a => a.id)), I = new Set(((st.invest || {}).accounts || []).map(a => 'i:' + a.id)), over = st.over || {};
+  return -E.ops(st, st.anchor, t).filter(e => e.dest && e.amount < 0 && (L.has(e.dest) || (I.has(e.dest) && (!e.rule || (over[e.id] || {}).ok != null)))).reduce((x, e) => x + e.amount, 0) || 0;
+}
+return { progKind, progPlans, progOcc, progDue, progMark, progSuggest, invIn, invCash, sentOut };
 }
 if (typeof module !== 'undefined') module.exports = makeProg; else Object.assign(root.Engine, makeProg(root.Engine));
 })(this);

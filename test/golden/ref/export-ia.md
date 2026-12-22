@@ -1,6 +1,6 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.4.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.5.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.
@@ -215,11 +215,6 @@ Montant en € : négatif pour un achat (sortie d'argent, frais compris), positi
 | Frais de contrat d'assurance vie | 0,00 € |
 | Courtage (12 derniers mois) | 6,02 € |
 | Tenue de compte | 0,00 € |
-
-### Règles que je me suis fixées
-
-- Aucune ligne au-dessus de 50 % du portefeuille
-- Jamais d'achat sous le coup de l'émotion
 
 ## Collection (manuel)
 

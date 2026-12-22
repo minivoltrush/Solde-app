@@ -82,7 +82,7 @@ function updateSheet() {
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   walletOpen: v => { const o = ui.form.wOpen = ui.form.wOpen || {}; o[v] = !o[v]; if (o[v]) setTimeout(() => { const el = document.getElementById('u-' + v); if (el) el.focus(); }, 30); },
-  openUpdate: () => { ui.form = Object.assign(nf(), { bal: {}, late: {}, passed: {} }); E.due(S, T()).forEach(e => { if (e.i === T() && !(e.pre && e.late != null && e.late < T())) ui.form.late[e.id] = true; }); ui.sheet = 'update'; ui.flash = ''; },
+  openUpdate: () => { ui.form = Object.assign(nf(), { bal: {}, late: {}, passed: {} }); E.due(S, T()).forEach(e => { if (e.i === T() && !E.isOk(S, e.id) && !(e.pre && e.late != null && e.late < T())) ui.form.late[e.id] = true; }); ui.sheet = 'update'; ui.flash = ''; },
   updSep: v => { if (v === 'off') { ui.form.sep = null; return; } ui.form.sep = { amount: '', label: '' }; setTimeout(() => { const el = document.getElementById('sep-amt'); if (el) el.focus(); }, 30); },
   updOk: () => { ui.form.okKey = ui.form.chkKey; ui.form.chk = null; return A.saveUpdate(); },
   updFix: () => { const c = ui.form.chk; ui.form.chk = null; const id = c && c.B[0] ? c.B[0].id : null; setTimeout(() => { const el = id && document.getElementById('u-' + id); if (el) { el.focus(); el.select(); } }, 30); },
