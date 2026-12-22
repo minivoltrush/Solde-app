@@ -288,6 +288,7 @@ require('./demo.js')(E, eq);
 require('./aside.js')(E, eq);
 require('./interets.js')(E, eq);
 require('./dividendes.js')(E, eq);
+require('./fiscal.js')(E, eq);
 require('./rapport.js')(E, eq);
 require('./invariants.js')(E, eq);
 // avancée du cycle de paie (accueil « chiffre vivant » et widgets)

@@ -134,6 +134,13 @@ def A_VALIDER(st):  # le versement vers le LEP tombe le 6, après la dernière s
 def SANS_PROG(st):  # aucun versement programmé : l'invitation et le conseil
     st['monthly'] = [m for m in st['monthly'] if not m.get('dest')]
 
+def SOUS_ZERO(st):  # un seul compte, presque vide : passage sous zéro dans le cycle, livret A assez garni pour le couvrir
+    st['banks'] = st['banks'][:1]; st['banks'][0]['balance'] = 20000
+def SOLDES_ANCIENS(st):
+    from datetime import date
+    st['anchor'] = (date(2026, 11, 26) - date(1970, 1, 1)).days
+def FISC_NUL(st):  # livrets réglementés et PEA seulement : rien à déclarer
+    st['savings'] = st['savings'][:2]; st['invest']['holdings'] = [h for h in st['invest']['holdings'] if h['sym'] != 'AAPL']
 def SAISI_AUJ(st):
     from datetime import date
     st['anchor'] = (date(2026, 12, 8) - date(1970, 1, 1)).days
@@ -178,6 +185,9 @@ SCENES = [
   ('vue-collection', [A('openCollect')]), ('vue-voyage', [A('openTrip', 't1')]),
   ('vue-rapport', [A('rpOpen')]), ('vue-rapport-complet', [A('rpOpen'), A('rpPreset', 'complet')]), ('vue-rapport-perso', [A('rpOpen'), A('rpSec', 'notes'), A('rpRange', '6mo')]),
   ('vue-rapport-compta', [A('rpOpen'), A('rpStyle', 'compta')]), ('vue-rapport-compta-complet', [A('rpOpen'), A('rpStyle', 'compta'), A('rpPreset', 'complet'), A('rpRange', '6mo')]),
+  ('fisc', [A('fiscOpen')]), ('fisc-detail', [A('fiscOpen', 'stats'), A('fiBox', '2TR'), A('fiTmi', '11'), ('c', '[data-a=foldAll]')]), ('fisc-2025', [A('fiscOpen'), A('fiY', '2025')]), ('fisc-rien', [('etat', FISC_NUL), A('fiscOpen')]), ('fisc-masque', [A('hide'), A('fiscOpen')]),
+  ('accueil-printemps', [('jour', 2027, 4, 28)]), ('accueil-printemps-replie', [('jour', 2027, 4, 28), A('fiscFold')]), ('fisc-printemps', [('jour', 2027, 4, 28), A('fiscOpen')]),
+  ('accueil-sous-zero', [('etat', SOUS_ZERO)]), ('accueil-sous-zero-voir', [('etat', SOUS_ZERO), ('c', '[data-a=alSee]')]), ('feuille-sous-zero-virer', [('etat', SOUS_ZERO), ('c', '[data-a=alMove]')]), ('accueil-soldes-anciens', [('etat', SOLDES_ANCIENS)]),
   ('epargne', [A('tab', 'savings')]), ('epargne-tout', [A('tab', 'savings'), A('svPeriod', 'all')]), ('epargne-2025', [A('tab', 'savings'), A('svYear', '2025')]),
   ('bourse', [A('tab', 'invest')]), ('bourse-stats', [A('tab', 'invest'), A('openStats')]),
   ('reglages', [A('tab', 'settings')]),
@@ -223,7 +233,7 @@ SCENES = [
 # Gestionnaire « change » (data-ch) : un cas par scène, sur un champ créé pour l'occasion (CH : clé, data-v, valeur ou case cochée)
 CH = lambda k, v='', val='', chk=None: ('chs', k, v, val, chk)
 CHANGES = [
-  ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
+  ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('fisc', [CH('fisc', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
   ('compare', SET('hist') + [CH('compare', chk=False)]), ('dort', [A('tab', 'savings'), CH('dort', chk=False)]), ('aside', [CH('aside', chk=False)]), ('prog', [CH('prog', chk=False)]), ('mirror', SET('pc') + [CH('mirror', chk=False)]),
   ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('mixQ', [A('mixOpen'), CH('mixQ', chk=True)]), ('mixPd', [A('mixOpen'), CH('mixPd', chk=True)]), ('mixMat', [A('mixOpen'), CH('mixMat', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
   ('live', [CH('live', chk=True)]), ('surplus', [CH('surplus', chk=False)]),
@@ -322,6 +332,7 @@ def run(out):
             settle()
 
         def load(state=STATE):
+            ctx.clock.set_fixed_time(NOW)
             for essai in range(3):  # l'état doit être en place au chargement ; sinon on recharge
                 pg.goto(VIDE)  # page vide, même origine : l'état se pose sans charger l'app
                 pg.evaluate("s => { localStorage.clear(); sessionStorage.clear(); if (s) localStorage.setItem('solde.v2', s); }", state)
@@ -343,6 +354,8 @@ def run(out):
             elif k == 'fichier': pg.set_input_files(s[1], s[2])
             elif k == 'js': pg.evaluate(s[1])
             elif k == 'recharge': pg.wait_for_timeout(250); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)  # la page s'est rechargée (mode test)
+            elif k == 'jour':  # un autre jour que celui du golden (remis au chargement suivant), puis recharge
+                ctx.clock.set_fixed_time(datetime(*s[1:], 14, 30, tzinfo=ZoneInfo('Europe/Paris'))); pg.reload(); ready()
             elif k == 'etat':  # remplace l'état chargé par une variante (s[1] modifie une copie de l'état fixe), puis recharge
                 st = json.loads(STATE); s[1](st)
                 pg.evaluate("s => localStorage.setItem('solde.v2', s)", json.dumps(st)); pg.reload(); ready()

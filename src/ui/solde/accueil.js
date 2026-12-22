@@ -72,6 +72,7 @@ function home() {
   if (ui.view === 'abos') { if (!featOn('abos')) ui.view = null; else return aboView(); }
   if (ui.view === 'age') { if (!ageOn()) ui.view = null; else return ageView(); }
   if (ui.view === 'dort') { if (!featOn('dort')) ui.view = null; else return dortView(); }
+  if (ui.view === 'fisc') { if (!featOn('fisc')) ui.view = null; else return fiscView(); }
   if (ui.view === 'collect') { if (!colOn()) ui.view = null; else return collectView(); }
   if (ui.view === 'trip') return tripView();
   const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? S.daily.amount : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
@@ -80,9 +81,9 @@ function home() {
   const all = E.ops(S, S.anchor, s.next.i), cut = all.filter(e => e.i <= s.pay.i).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;
   const wkl = weekLine();
   const alerts = [];
-  if (!storageOk) alerts.push('<div class="alert">Sauvegarde impossible : exportez vos données dans Réglages.</div>');
-  if (s.neg !== null) alerts.push(`<div class="alert">Le solde passe sous zéro le ${dm(s.neg)}.</div>`);
-  if (s.age >= 7) alerts.push(`<div class="warn">Soldes saisis il y a ${days(s.age)} : mettez-les à jour pour rester juste.</div>`);
+  if (!storageOk) alerts.push(alStore());
+  if (s.neg !== null) alerts.push(alNeg(s));
+  if (s.age >= 7) alerts.push(alStale(s));
   const steps = [[S.monthly.length > 0, 'Ajoutez ce qui revient chaque mois', 'Loyer, abonnements, remboursements.', 'newRule', '']];
   if (BR) steps.push([S.notif.on, 'Activez la notification du soir', 'Votre reste à vivre, sans ouvrir l\'app.', 'tab', 'settings']);
   steps.push([S.history.length > 1, 'Mettez vos soldes à jour de temps en temps', 'Le bouton en haut garde le calcul juste.', 'openUpdate', ''], [(S.savings || []).length > 0, 'Ajoutez vos livrets', 'Onglet Épargne : plafonds et intérêts.', 'tab', 'savings'], [S.invest.holdings.length > 0, 'Suivez vos ETF et actions', 'Facultatif, dans l\'onglet Bourse.', 'tab', 'invest']);
@@ -118,11 +119,12 @@ function liveState() {
   return { prog, storm, col: `hsl(${hue} ${sat}% ${lit}%)`, col2: `hsl(${hue} ${sat}% ${lit + 12}%)`, stretch: Math.round(100 - 38 * prog) };
 }
 function homeLinks() {
-  const out = [], dw = (T() + 4) % 7;
+  const out = [], dw = (T() + 4) % 7, fi = fiscHome(), spring = E.fiscSpring(T()); if (fi && spring) out.push(fi);
   if ((S.savings || []).length || S.invest.holdings.length || (colOn() && S.collect && S.collect.v)) { const D = patriData(), tot = D.cpt + D.liv.reduce((t, x) => t + x.v, 0) + D.pea.v + D.col; out.push(`<button class="row" data-a="view" data-v="patri" style="min-height:52px"><span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">comptes, livrets et Bourse</span></span><strong>${money(tot)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); }
   { const r = rvTot(), dn = pdPend().length, dv = pdTot(), inV = (r.approx ? '≈ ' : '') + (dn ? '+' : '') + money(r.v), outV = '−' + money(dv);
     if (r.n || dn) out.push(`<button class="row" data-a="goRecv" style="min-height:56px"><span class="grow" style="font-weight:650">En attente<span class="sub" style="font-weight:400">${[r.n ? r.n + ' à recevoir' : '', r.late ? '<span class="rv-late">' + r.late + ' en retard</span>' : '', dn ? dn + ' à débiter' + ((S.settings.mix || {}).pd ? ' (déduit)' : '') : ''].filter(Boolean).join(' · ')}${(S.settings.mix || {}).pd && dn ? '' : ' · hors reste à vivre'}</span></span><span style="font-weight:650;text-align:right">${r.n ? inV : outV}${r.n && dn ? `<span class="sub" style="font-weight:400">${outV}</span>` : ''}</span><span class="mut" aria-hidden="true" style="font-size:18px;margin-left:6px">›</span></button>`); }
   (S.trips || []).filter(tr => T() >= tr.start - 14 && T() <= tr.end).forEach(tr => { const rest = E.tripRest(S, tr), on = T() >= tr.start, left = tr.end - Math.max(T(), tr.start) + 1; out.push(`<button class="row" data-a="openTrip" data-v="${tr.id}" style="min-height:56px"><span class="grow" style="font-weight:650">${tripIco(tr)} ${esc(tr.name)}<span class="sub" style="font-weight:400">${on ? money(Math.round(rest / left)) + ' par jour, ' + days(left) + ' restant' + (left > 1 ? 's' : '') : 'dans ' + days(tr.start - T())}</span></span><strong class="${rest < 0 ? 'down' : ''}">${money(rest)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); });
+  if (fi && !spring) out.push(fi);
   if (colOn() && S.collect && S.collect.v && !S.collect.cat) out.push(colCard(S.collect));
   if (dw === 0 || dw === 1) out.push(`<button class="row" data-a="view" data-v="recap" style="min-height:52px"><span class="grow" style="font-weight:650">Ticket de la semaine<span class="sub" style="font-weight:400">ce qui est passé, ce qui arrive</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`);
   return out.length ? `<section style="padding-top:14px">${out.join('')}</section>` : '';

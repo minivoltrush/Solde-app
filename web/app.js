@@ -459,6 +459,7 @@ function home() {
   if (ui.view === 'abos') { if (!featOn('abos')) ui.view = null; else return aboView(); }
   if (ui.view === 'age') { if (!ageOn()) ui.view = null; else return ageView(); }
   if (ui.view === 'dort') { if (!featOn('dort')) ui.view = null; else return dortView(); }
+  if (ui.view === 'fisc') { if (!featOn('fisc')) ui.view = null; else return fiscView(); }
   if (ui.view === 'collect') { if (!colOn()) ui.view = null; else return collectView(); }
   if (ui.view === 'trip') return tripView();
   const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? S.daily.amount : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
@@ -467,9 +468,9 @@ function home() {
   const all = E.ops(S, S.anchor, s.next.i), cut = all.filter(e => e.i <= s.pay.i).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;
   const wkl = weekLine();
   const alerts = [];
-  if (!storageOk) alerts.push('<div class="alert">Sauvegarde impossible : exportez vos données dans Réglages.</div>');
-  if (s.neg !== null) alerts.push(`<div class="alert">Le solde passe sous zéro le ${dm(s.neg)}.</div>`);
-  if (s.age >= 7) alerts.push(`<div class="warn">Soldes saisis il y a ${days(s.age)} : mettez-les à jour pour rester juste.</div>`);
+  if (!storageOk) alerts.push(alStore());
+  if (s.neg !== null) alerts.push(alNeg(s));
+  if (s.age >= 7) alerts.push(alStale(s));
   const steps = [[S.monthly.length > 0, 'Ajoutez ce qui revient chaque mois', 'Loyer, abonnements, remboursements.', 'newRule', '']];
   if (BR) steps.push([S.notif.on, 'Activez la notification du soir', 'Votre reste à vivre, sans ouvrir l\'app.', 'tab', 'settings']);
   steps.push([S.history.length > 1, 'Mettez vos soldes à jour de temps en temps', 'Le bouton en haut garde le calcul juste.', 'openUpdate', ''], [(S.savings || []).length > 0, 'Ajoutez vos livrets', 'Onglet Épargne : plafonds et intérêts.', 'tab', 'savings'], [S.invest.holdings.length > 0, 'Suivez vos ETF et actions', 'Facultatif, dans l\'onglet Bourse.', 'tab', 'invest']);
@@ -505,11 +506,12 @@ function liveState() {
   return { prog, storm, col: `hsl(${hue} ${sat}% ${lit}%)`, col2: `hsl(${hue} ${sat}% ${lit + 12}%)`, stretch: Math.round(100 - 38 * prog) };
 }
 function homeLinks() {
-  const out = [], dw = (T() + 4) % 7;
+  const out = [], dw = (T() + 4) % 7, fi = fiscHome(), spring = E.fiscSpring(T()); if (fi && spring) out.push(fi);
   if ((S.savings || []).length || S.invest.holdings.length || (colOn() && S.collect && S.collect.v)) { const D = patriData(), tot = D.cpt + D.liv.reduce((t, x) => t + x.v, 0) + D.pea.v + D.col; out.push(`<button class="row" data-a="view" data-v="patri" style="min-height:52px"><span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">comptes, livrets et Bourse</span></span><strong>${money(tot)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); }
   { const r = rvTot(), dn = pdPend().length, dv = pdTot(), inV = (r.approx ? '≈ ' : '') + (dn ? '+' : '') + money(r.v), outV = '−' + money(dv);
     if (r.n || dn) out.push(`<button class="row" data-a="goRecv" style="min-height:56px"><span class="grow" style="font-weight:650">En attente<span class="sub" style="font-weight:400">${[r.n ? r.n + ' à recevoir' : '', r.late ? '<span class="rv-late">' + r.late + ' en retard</span>' : '', dn ? dn + ' à débiter' + ((S.settings.mix || {}).pd ? ' (déduit)' : '') : ''].filter(Boolean).join(' · ')}${(S.settings.mix || {}).pd && dn ? '' : ' · hors reste à vivre'}</span></span><span style="font-weight:650;text-align:right">${r.n ? inV : outV}${r.n && dn ? `<span class="sub" style="font-weight:400">${outV}</span>` : ''}</span><span class="mut" aria-hidden="true" style="font-size:18px;margin-left:6px">›</span></button>`); }
   (S.trips || []).filter(tr => T() >= tr.start - 14 && T() <= tr.end).forEach(tr => { const rest = E.tripRest(S, tr), on = T() >= tr.start, left = tr.end - Math.max(T(), tr.start) + 1; out.push(`<button class="row" data-a="openTrip" data-v="${tr.id}" style="min-height:56px"><span class="grow" style="font-weight:650">${tripIco(tr)} ${esc(tr.name)}<span class="sub" style="font-weight:400">${on ? money(Math.round(rest / left)) + ' par jour, ' + days(left) + ' restant' + (left > 1 ? 's' : '') : 'dans ' + days(tr.start - T())}</span></span><strong class="${rest < 0 ? 'down' : ''}">${money(rest)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); });
+  if (fi && !spring) out.push(fi);
   if (colOn() && S.collect && S.collect.v && !S.collect.cat) out.push(colCard(S.collect));
   if (dw === 0 || dw === 1) out.push(`<button class="row" data-a="view" data-v="recap" style="min-height:52px"><span class="grow" style="font-weight:650">Ticket de la semaine<span class="sub" style="font-weight:400">ce qui est passé, ce qui arrive</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`);
   return out.length ? `<section style="padding-top:14px">${out.join('')}</section>` : '';
@@ -522,6 +524,40 @@ Object.assign(A, {
   range: v => { ui.range = v; ui.hover = null; ui.pan = 0; },
   panNow: () => { ui.pan = 0; ui.hover = null; },
   upMore: () => { ui.upAll = !ui.upAll; }
+});
+/* Solde · les alertes de l'accueil : passage sous zéro, soldes pas mis à jour, sauvegarde impossible. Des blocs de la page, avec leur dessin
+   et leur geste, pas des bandeaux.
+   Dépend de : E.summary (s), E.savingAt, E.savingOps, moveNew (patrimoine/virements.js), blE et blDot (solde/bilan.js).
+   Règle : un fait, un chiffre, un geste ; le bloc s'en va de lui-même quand la cause disparaît. */
+/* passage sous zéro : le plus bas de ce passage, et la courbe qui traverse la ligne ; bleu au-dessus, rouge dessous */
+function alNeg(s) {
+  const t = s.today, P = s.P.v; let e = s.neg; while (e < s.next.i && P[e] < 0) e++; const back = P[e] >= 0 ? e : null; let lo = s.neg; for (let i = s.neg; i < e; i++) if (P[i] < P[lo]) lo = i;
+  const x0 = Math.max(t, s.neg - 9), x1 = Math.min(s.next.i, Math.max(e + 2, x0 + 10)), W = 132, H = 64, V = []; for (let i = x0; i <= x1; i++) V.push(P[i]);
+  /* une paie juste après ne doit pas écraser le creux */
+  const cap = Math.max(1, Math.min(Math.max(...V), Math.max(-P[lo] * 1.6, ...V.slice(0, Math.max(1, s.neg - x0))))), mn = Math.min(P[lo], -cap * .25), Y = v => 4 + (cap - Math.min(v, cap)) / (cap - mn) * (H - 8), X = i => (i - x0) / (x1 - x0 + 1) * W, z = Y(0).toFixed(1);
+  const st = V.map((v, k) => (k ? 'V' : 'M0 ') + Y(v).toFixed(1) + 'H' + X(x0 + k + 1).toFixed(1)).join(''), area = st + 'V' + z + 'H0Z';
+  const inD = s.neg - t, when = inD <= 0 ? 'dès aujourd\'hui' : inD === 1 ? 'demain' : 'dans ' + days(inD), need = Math.ceil(-P[lo] / 1000) * 1000, L = alFrom(need, s.neg);
+  const say = [inD > 0 ? 'Prévu le ' + dm(s.neg) : '', lo !== s.neg || inD <= 0 ? 'au plus bas le ' + dm(lo) : ''].filter(Boolean).join(', ');
+  return `<section class="al low" role="status"><div class="al-r"><div class="grow"><div class="al-k">Sous zéro ${when}</div><div class="num al-n">${money(P[lo])}</div></div><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs><clipPath id="al-u"><rect width="${W}" height="${z}"/></clipPath><clipPath id="al-d"><rect y="${z}" width="${W}" height="${H}"/></clipPath></defs><path d="${area}" fill="#2236D9" fill-opacity=".28" clip-path="url(#al-u)"/><path d="${area}" fill="#C8261B" clip-path="url(#al-d)"/><path d="M0 ${z}H${W}" stroke="#101114" stroke-width="1.5"/></svg></div>
+<p class="al-t">${blDot(say[0].toUpperCase() + say.slice(1))}${back != null ? ' ' + blDot('Retour au-dessus de zéro le ' + dm(back)) : ''}</p>
+<div class="al-b">${L ? `<button class="btn" data-a="alMove" data-v="${esc(L.id)}" data-k="${need}">Virer ${blE(need)} depuis ${esc(L.l)}</button>` : ''}<button class="link" data-a="alSee" data-v="${s.neg}">Voir le jour</button></div></section>`;
+}
+/* livret disponible qui peut couvrir le creux : le moins bien rémunéré d'abord */
+function alFrom(need, i) {
+  const L = (S.savings || []).filter(a => ['livretA', 'ldds', 'lep', 'jeune', 'livret'].includes(a.type) && a.start).map(a => ({ id: a.id, r: E.rateAt(a, T()), v: E.savingAt(a, T(), E.savingOps(S, a, T())), l: a.name || (E.SAVING_TYPES[a.type] || {}).label })).filter(x => x.v >= need).sort((a, b) => a.r - b.r);
+  return L[0] || null;
+}
+/* soldes anciens : une barre par jour depuis la dernière saisie, de plus en plus pâle (21 au plus) */
+function alStale(s) {
+  const n = Math.min(21, s.age);
+  return `<section class="al old" role="status"><div class="al-r"><div class="grow"><div class="al-k">Sans mise à jour depuis</div><div class="num al-n">${days(s.age)}</div></div><div class="al-d" aria-hidden="true"><i class="on"></i>${[...Array(n)].map((_, k) => `<i style="opacity:${(1 - (k + 1) / (n + 1) * .82).toFixed(2)}"></i>`).join('')}</div></div>
+<p class="al-t">${blDot('Dernière saisie le ' + dm(S.anchor))} Depuis, l'app compte vos opérations prévues, pas vos vraies dépenses.</p><div class="al-b"><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div></section>`;
+}
+const alStore = () => '<section class="al low" role="alert"><div class="al-k">Sauvegarde impossible</div><p class="al-t" style="margin-top:4px">Le téléphone refuse d\'enregistrer. Exportez vos données avant de fermer l\'app.</p><div class="al-b"><button class="btn" data-a="sub" data-v="data" data-k="settings">Exporter</button></div></section>';
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  alSee: v => { const i = Number(v), s = E.summary(S, T()); ui.range = i >= s.pay.i ? 'deux' : 'cycle'; ui.pan = 0; ui.hover = i; setTimeout(() => { const c = document.getElementById('chart'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 30); },
+  alMove: (v, el) => { A.moveNew('s:' + v); ui.form.to = 'cc:' + S.banks[0].id; ui.form.amount = plain(Number(el.dataset.k)); }
 });
 /* Solde · opérations prévues : feuille d'une opération exceptionnelle ou régulière, fréquences, échéance d'un mois.
    Dépend de : E.ops (calc/engine.js), livrets et comptes de Bourse (destination). */
@@ -4430,7 +4466,7 @@ ${top ? `<div class="mut" style="font-size:12.5px;margin-top:8px">Plus grosse li
 ${card('Série en cours', streak + ' mois', 'avec au moins un achat')}${card('Rythme', fmt(c(perMonth)), 'investis par mois, sur 12 mois')}
 ${card('Ordre médian', fmt(c(med)), buys.length + ' achats au total')}${card('Frais selon la taille', small.length && big.length ? num(rate(small), 2) + ' % · ' + num(rate(big), 2) + ' %' : rate(buys) != null ? num(rate(buys), 2) + ' %' : '–', small.length && big.length ? 'ordres sous 200 € · au-dessus' : 'de frais par ordre')}
 </div>${small.length && big.length && rate(small) > rate(big) * 1.3 ? '<div class="mut" style="font-size:12.5px;margin-top:6px">Vos petits ordres coûtent proportionnellement plus cher : regrouper vos achats réduirait les frais.</div>' : ''}</section>
-<section><h2>Fiscalité ${y}</h2>${Object.keys(fisc).length ? Object.entries(fisc).map(([e, v]) => `<div class="row" style="min-height:44px"><span class="grow">${esc(e)}<span class="sub">${e === 'PEA' ? 'rien à déclarer tant que vous ne retirez pas' : e === 'Compte-titres' ? 'plus-values à déclarer au printemps ' + (y + 1) : 'selon l\'enveloppe'}</span></span><strong class="${tone(v)}">${sgn(v)}</strong></div>`).join('') : '<div class="mut">Aucune vente cette année.</div>'}
+<section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Fiscalité ${y}</h2>${featOn('fisc') ? '<button class="link" data-a="fiscOpen" data-v="stats">Tout voir</button>' : ''}</div>${Object.keys(fisc).length ? Object.entries(fisc).map(([e, v]) => `<div class="row" style="min-height:44px"><span class="grow">${esc(e)}<span class="sub">${e === 'PEA' ? 'rien à déclarer tant que vous ne retirez pas' : e === 'Compte-titres' ? 'plus-values à déclarer au printemps ' + (y + 1) : 'selon l\'enveloppe'}</span></span><strong class="${tone(v)}">${sgn(v)}</strong></div>`).join('') : '<div class="mut">Aucune vente cette année.</div>'}
 <div class="mut" style="font-size:12px">Une moins-value sur compte-titres s'impute sur les plus-values des 10 années suivantes.</div></section>
 <section><h2>Projection</h2><div class="mut" style="font-size:12.5px;margin-top:-6px">En continuant à ${fmt(c(perMonth))} par mois. Hypothèses, pas des promesses.</div>
 ${[[10, 'Dans 10 ans'], [20, 'Dans 20 ans']].map(([n, l]) => `<div class="row" style="min-height:48px"><span class="grow">${l}<span class="sub">versé ${fmt(c(all.val + perMonth * 12 * n))}</span></span><span style="text-align:right"><strong>${fmt(c(proj(n, .05)))}</strong><span class="sub">à 5 %/an · ${fmt(c(proj(n, .03)))} à 3 % · ${fmt(c(proj(n, .07)))} à 7 %</span></span></div>`).join('')}</section>
@@ -5464,6 +5500,7 @@ function patri() {
   return `<main class="page" style="gap:0">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="link" data-a="view" data-v="">‹ Solde</button><span class="grow"></span><button class="btn" data-a="rpOpen" style="min-height:40px">Bilan PDF</button><button class="btn" data-a="patriOpen" aria-label="Personnaliser les couleurs" style="width:40px;padding:0;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></svg></button></div>
 ${(c => c ? `<div style="margin:12px 0 8px">${c}</div>` : '')(yrCard() + blocsCard(D))}
+${featOn('fisc') && fiHas() ? '<button class="row" data-a="fiscOpen" data-v="patri" style="min-height:48px;margin-bottom:8px"><span class="grow" style="font-weight:650">Fiscalité<span class="sub" style="font-weight:400">ce qui est à déclarer, enveloppe par enveloppe</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>' : ''}
 <div class="mut" style="margin-top:4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>${IS ? esc(IS.l) : 'Patrimoine'} au ${dm(T())}</span>${IS ? `<button class="link" data-a="ptIso" data-v="">Tout le patrimoine</button>` : ''}</div>
 <div class="num" style="white-space:nowrap">${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : (() => { const q = fmt(IS ? last : tot).split(','); return `<span style="font-size:86px">${q[0]}</span><span style="font-size:38px">,${q[1]}</span>`; })()}</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${pill(last - first, { '1mo': 'sur 1 mois', '3mo': 'sur 3 mois', '6mo': 'sur 6 mois', '1y': 'sur 1 an', ytd: 'depuis le 1er janvier' }[r] || 'depuis le ' + dm(Z.days[0]) + ' ' + E.parts(Z.days[0]).y)}${r === '1mo' ? '' : pill(last - at30, 'sur 30 jours')}</div>
@@ -6308,9 +6345,155 @@ Object.assign(CHG, {
   rpRound: el => { rpSet({ round: el.checked }); return render(); },
   rpMono: el => { rpSet({ mono: el.checked }); return render(); }
 });
+/* Fiscalité · ce que les placements ont rapporté dans une année, ce qui est à déclarer (les cases), enveloppe par enveloppe, les frais payés,
+   le calendrier (vue ui.view = 'fisc'). Toute l'année depuis l'accueil ; au printemps, l'entrée devient une carte dépliée (fiscHome).
+   Dépend de : E.fiscal, E.pfuOrBar, E.fiscYear, E.fiscSpring (calc/fiscal.js), lineEur, acctCash, netDep, depOf (bourse/, patrimoine/virements.js),
+   feesYear (bourse/frais.js), fold, numTable, info (socle/replis.js), blE (solde/bilan.js).
+   Règle : un montant nul est dit, jamais caché (c'est la réponse) ; l'app estime d'après les saisies, l'IFU de la banque fait foi, et la page
+   le dit. Aucune date inventée : celles d'une campagne ne sont affichées que si elles sont connues (FI_CAL). */
+const FI_CAL = { 2026: { open: '9 avril', lim: '21 mai, 28 mai ou 4 juin', avis: '24 au 31 juillet', solde: '25 septembre', o: [3, 9], l: [5, 4] } };
+const fiHas = () => (S.savings || []).length > 0 || S.invest.holdings.length > 0 || (S.invest.accounts || []).length > 0;
+/* gain d'un compte : valeur moins versements ; sans versements connus, lignes et ventes seules, dividendes ajoutés, sans les espèces */
+function fiVal(a) {
+  let v = 0; for (const h of S.invest.holdings) { if (h.acc !== a.id || !(E.position(h, T()).qty > 0)) continue; const L = lineEur(h, S.invest.cache[h.sym]); if (!L) return null; v += L.ve; }
+  return Math.round((v + (depOf(a) > 0 ? acctCash(a) : 0)) * 100);
+}
+const fiDep = a => depOf(a) > 0 ? depOf(a) : Math.round(netDep(a.id) * 100) - divAll().filter(d => d.acc === a.id).reduce((s, d) => s + d.a, 0);
+const fiData = (y, full) => E.fiscal(S, y, T(), { env: envOf, fx: h => fx(natOf(h)), val: full ? fiVal : null, dep: full ? fiDep : null });
+/* années à montrer : celle à déclarer et celle en cours, plus les précédentes s'il s'y est passé quelque chose (quatre au plus) */
+function fiYears() {
+  const y = YEAR(), F = (S.savings || []).filter(a => a.start && a.start.i).map(a => a.start.i).concat(S.invest.holdings.reduce((L, h) => L.concat((h.orders || []).filter(o => o.i).map(o => o.i)), [])), y0 = F.length ? E.parts(Math.min(...F)).y : y;
+  const L = []; for (let k = Math.max(y0, y - 3); k <= y; k++) L.push(k); if (!L.includes(E.fiscYear(T()))) L.unshift(E.fiscYear(T())); return L;
+}
+const fiSav = x => S.savings[x.k], fiSavN = x => intLab(fiSav(x));
+const fiLine = d => shortName(divH(d));
+/* ce qui reste à vérifier : cases non nulles, et le compte à l'étranger */
+const fiBoxes = F => [
+  ['2TR', 'Intérêts imposables', 'livrets bancaires, comptes à terme, épargne logement', F.box['2TR']],
+  ['2DC', 'Dividendes', 'avant impôt', F.box['2DC']],
+  ['2BH', 'Déjà soumis aux prélèvements sociaux', 'évite de les payer deux fois', F.box['2BH']],
+  ['2CK', 'Acompte d\'impôt déjà versé', '12,8 % pris par la banque, rendus en crédit d\'impôt', F.box['2CK']],
+  F.box['3VH'] ? ['3VH', 'Moins-value de l\'année', 'à déduire de vos gains pendant dix ans', F.box['3VH']] : ['3VG', 'Plus-values', 'ventes du compte-titres, pertes déduites', F.box['3VG']]
+].concat((S.invest.accounts || []).some(a => a.env === 'PER') ? [['6NS', 'Versements sur votre PER', 'à déduire de votre revenu', F.box['6NS']]] : []);
+const fiNone = F => !F.taxable && !F.box['3VH'] && !F.per && !F.abroad && !F.early;
+const fiE = c => blE(c);
+/* le détail d'une case : d'où vient le montant */
+function fiFrom(k, F) {
+  const row = (l, s, v) => `<div class="fi-sr"><span class="grow">${l}${s ? `<span class="sub">${s}</span>` : ''}</span><b>${v}</b></div>`, Ti = F.int.filter(x => x.kind === 'tax'), Tp = F.int.filter(x => x.kind === 'parts'), Td = F.div.filter(x => !x.free), V = F.sell.filter(x => !x.free);
+  const T1 = Ti.map(x => row(esc(fiSavN(x)), x.real ? 'comptés dans votre solde' : 'calculés par l\'app', money(x.gross))).join(''), T2 = Td.map(x => row(esc(fiLine(x)), x.n + ' dividende' + (x.n > 1 ? 's' : '') + (x.abroad ? ' · courtier étranger, rien de prélevé' : ''), money(x.g))).join('') + Tp.map(x => row(esc(fiSavN(x)), 'parts sociales, comme un dividende', money(x.gross))).join('');
+  const no = t => `<p class="fi-no">${t}</p>`;
+  if (k === '2TR') return T1 || no('Aucun livret imposable n\'a rapporté cette année-là. Livret A, LDDS et LEP ne se déclarent pas.');
+  if (k === '2DC') return (T2 ? T2 + '<p class="fi-no">Selon le titre, votre banque peut les mettre en 2TS : suivez votre IFU. L\'impôt retenu à l\'étranger est en 2AB.</p>' : no('Aucun dividende reçu hors PEA. Ceux d\'un PEA ne se déclarent pas.'));
+  if (k === '2BH') return F.box['2BH'] ? no('Intérêts et dividendes dont une banque française a déjà retenu les prélèvements sociaux : 2TR et 2DC réunis, sans le courtier étranger.') : no('Rien : aucun revenu imposable versé par une banque française.');
+  if (k === '2CK') return F.box['2CK'] ? no(`12,8 % de ${money(F.box['2BH'])}. L'impôt calculé en tient compte ; le trop-versé est rendu.`) : no('Rien n\'a été pris d\'avance sur votre impôt.');
+  if (k === '6NS') return no(F.per ? 'Montant noté sur votre compte PER. Il se corrige dans la fiche du compte.' : 'Aucun versement noté cette année-là, dans la fiche de votre PER.');
+  return V.length ? V.map(s => row(esc(shortName(S.invest.holdings[s.k])), `${num(s.qty, s.qty % 1 ? 3 : 0)} vendu${s.qty >= 2 ? 's' : ''} le ${dm(s.i)} · ${money(s.sold)}`, `<span class="${tone(s.pv)}">${signed(s.pv)}</span>`)).join('') + (F.pv.used ? row('Pertes des années d\'avant', 'déduites', '−' + money(F.pv.used)) : '') : no('Aucune vente sur un compte-titres. Une vente dans un PEA ne se déclare pas.');
+}
+const fiCode = k => `<span class="fi-code" aria-hidden="true">${[...k].map(c => `<i>${c}</i>`).join('')}</span>`;
+const fiStat = (k, l, s, v) => `<div class="fi-bx st">${fiCode(k)}<span class="grow">${l}${s ? `<span class="sub">${s}</span>` : ''}</span><b class="${/\d/.test(v) ? 'num' : 'w'}">${v}</b></div>`;
+function fiForm(F) {
+  return `<div class="fi-form">${fiBoxes(F).map(([k, l, s, v]) => { const on = ui.fiBox === k; return `<button class="fi-bx${v ? '' : ' z'}${on ? ' on' : ''}" data-a="fiBox" data-v="${k}" aria-expanded="${on}" aria-label="Case ${k}, ${l} : ${fiE(v)}">${fiCode(k)}<span class="grow">${l}<span class="sub">${s}</span></span><b class="num">${fiE(v)}</b></button>${on ? `<div class="fi-src">${fiFrom(k, F)}</div>` : ''}`; }).join('')}
+${F.early ? fiStat('3VT', 'Retrait d\'un PEA avant 5 ans', 'le gain imposable est sur votre IFU', 'À vérifier') : ''}${F.abroad ? fiStat('8UU', 'Compte ouvert à l\'étranger', 'à cocher chaque année, avec le formulaire 3916', 'À cocher') : ''}</div>`;
+}
+/* la barre : ce que l'année a rapporté, par sort fiscal */
+const fiShel = F => { const has = e => F.envs.some(x => x.env === e), L = [has('PEA') && 'PEA', has('PER') && 'PER', F.int.some(x => x.kind === 'av') && 'assurance vie'].filter(Boolean); return L.length ? 'dans ' + (L.length > 1 ? L.slice(0, -1).join(', ') + ' et ' + L[L.length - 1] : 'votre ' + L[0]) : 'PEA, PER, assurance vie'; };
+function fiBar(F) {
+  const L = [['Exonéré', F.free, '#0F7A36', 'livrets réglementés'], ['À l\'abri', F.kept, '#98A3EE', fiShel(F)], ['Imposable', F.taxable, '#2236D9', 'à déclarer']], tot = L.reduce((s, x) => s + Math.max(0, x[1]), 0);
+  return `<div class="fi-bar" role="img" aria-label="${L.map(x => x[0] + ' : ' + money(x[1])).join(', ')}">${tot ? L.filter(x => x[1] > 0).map(x => `<i style="flex:${Math.max(x[1], tot * .012).toFixed(0)};background:${x[2]}"></i>`).join('') : '<i class="v"></i>'}</div>
+<div class="fi-lg">${L.map(x => `<div><span><i style="background:${x[2]}"></i>${x[0]}</span><b class="num">${money(x[1])}</b><small>${x[3]}</small></div>`).join('')}</div>`;
+}
+function fiHero(F) {
+  const none = fiNone(F), all = F.free + F.kept + F.taxable;
+  const big = none ? 'Rien à déclarer' : F.taxable ? money(F.taxable) : F.box['3VH'] ? 'Une perte à déclarer' : F.per ? money(F.per) : F.early ? 'Un retrait à vérifier' : 'Un compte à déclarer';
+  const txt = none ? (all > 0 ? `Vos placements ont rapporté <b>${money(all)}</b>${F.over ? '' : ', estimation sur l\'année'}. Aucun impôt dessus : exonérés, ou à l'abri dans une enveloppe.` : 'Aucun revenu de placement imposable cette année-là.')
+    : F.taxable ? `imposables. ${F.taken ? `Déjà prélevé par vos banques : <b>${money(F.taken)}</b>.` : 'Rien n\'a été prélevé d\'avance.'} ${F.due ? `Reste à payer au forfait, environ <b>${money(F.due)}</b>.` : 'Rien de plus à payer au forfait.'}`
+      : F.box['3VH'] ? `<b>${money(F.box['3VH'])}</b> de moins-value, à déduire de vos gains des dix prochaines années : elle ne compte que si elle est déclarée.` : F.per ? 'versés sur votre PER, à déduire de votre revenu.' : F.early ? 'Un PEA de moins de 5 ans a été retiré : son gain est sur votre IFU.' : 'Un compte à l\'étranger se déclare chaque année, même sans gain.';
+  return `<div class="fi-hero"><div class="fi-k">Placements · revenus ${F.y}${F.over ? '' : ' à ce jour'}</div><div class="num fi-big">${big}</div><p class="fi-t">${txt}</p>${fiBar(F)}</div>`;
+}
+/* enveloppe par enveloppe : une ligne chacune, l'impôt de l'année à droite, même nul */
+const fiPill = (c, t) => `<em class="fi-p ${c}">${t}</em>`;
+function fiEnvs(F) {
+  const kv = L => `<div class="fi-kv">${L.filter(Boolean).map(([l, v, s]) => `<div><span>${l}${s ? `<small>${s}</small>` : ''}</span><b>${v}</b></div>`).join('')}</div>`, out = [], ids = [];
+  const add = (id, t, sub, val, body) => { ids.push(id); out.push(fold(id, t, val, sub, body)); };
+  F.envs.filter(e => e.env !== 'Assurance vie').forEach(e => {
+    const D = F.div.filter(d => d.acc === e.id), V = F.sell.filter(s => s.acc === e.id), free = e.env === 'PEA' || e.env === 'PER', dv = D.reduce((s, d) => s + (free ? d.a : d.g), 0), pv = V.reduce((s, x) => s + x.pv, 0), tk = free ? 0 : D.filter(d => !d.abroad).reduce((s, d) => s + d.g - d.a, 0), c = e.clock, f = F.fees.find(x => x.id === e.id);
+    const age = c ? Math.max(0, Math.min(1, 1 - (c.at - T()) / (365.25 * c.years))) : 0;
+    add('fi-' + e.id, `${envTag(e.env)}${e.bank ? esc(e.bank) : esc(envName(e.env))}`, free ? fiPill('b', 'À l\'abri') + (e.env === 'PER' ? ' jusqu\'à la retraite' : c ? c.done ? ' plus de 5 ans' : ' 5 ans le ' + dmy(c.at) : ' tant que rien n\'en sort') : fiPill('i', 'Imposé') + (e.abroad ? ' par vous : courtier étranger' : ' à la source, puis déclaré'), fiE(tk),
+      () => kv([['Dividendes ' + F.y, money(dv)], ['Ventes ' + F.y, signed(pv), V.length ? V.length + ' vente' + (V.length > 1 ? 's' : '') : 'aucune vente'], ['Impôt prélevé', money(tk)], f && ['Frais payés', money(f.tot)], e.out > 0 && ['Retiré dans l\'année', money(e.out), e.env === 'PEA' ? 'votre banque retient ce qui est dû' : '']])
+        + (c && e.env === 'PEA' ? `<div class="fi-age"><i style="width:${(age * 100).toFixed(1)}%"></i></div><p class="fi-no">${c.done ? 'Plus de 5 ans : un retrait ne paie plus d\'impôt sur le revenu, seulement les prélèvements sociaux.' : `Avant le ${dmy(c.at)}, un retrait ferme en principe le plan et ses gains sont imposés.`}</p>` : '')
+        + (e.exit ? `<div class="fi-ex"><span>Si vous retiriez tout aujourd'hui<small>${num(e.exit.rate * 100, 1)} % de ${signed(e.gain)} de gains</small></span><b class="num">≈ ${money(e.exit.a)}</b></div>` : '')
+        + (!free && !e.abroad ? '<p class="fi-no">Votre banque retient l\'impôt sur les dividendes. Sur une vente, elle ne retient rien : c\'est la déclaration qui le calcule.</p>' : '')
+        + `<button class="link" data-a="openAcct" data-v="${esc(e.id)}">Ouvrir le compte</button>`);
+  });
+  const G = F.int.filter(x => x.kind === 'free');
+  if (G.length) add('fi-free', 'Livrets réglementés', fiPill('g', 'Exonéré') + ' ni impôt, ni prélèvements', fiE(0), () => kv(G.map(x => [esc(fiSavN(x)), '+' + money(x.gross), x.real ? 'intérêts versés' : 'intérêts calculés'])) + '<p class="fi-no">Livret A, LDDS, LEP, Livret Jeune : rien à déclarer, jamais.</p>');
+  F.int.filter(x => x.kind !== 'free').forEach(x => { const a = fiSav(x), ty = E.SAVING_TYPES[a.type] || {}, c = x.kind === 'av' ? E.envClock('Assurance vie', (a.av && a.av.open) || a.start.i, T(), E.parts, E.monthDay) : null;
+    add('fi-s' + x.id, esc(fiSavN(x)), x.kind === 'av' ? fiPill('b', 'À l\'abri') + (c ? c.done ? ' plus de 8 ans' : ' 8 ans le ' + dmy(c.at) : '') : x.kind === 'old' ? fiPill('b', 'Ouvert avant 2018') + ' prélèvements sociaux seuls' : fiPill('i', 'Imposé') + ' à la source, puis déclaré', fiE(x.tax),
+      () => kv([['Intérêts bruts', money(x.gross), x.real ? 'comptés dans votre solde' : 'calculés par l\'app'], x.ir && ['Acompte d\'impôt', '−' + money(x.ir), '12,8 %'], ['Prélèvements sociaux', '−' + money(x.ps), num(x.ps / Math.max(1, x.gross) * 100, 1) + ' %'], ['Il vous reste', '+' + money(x.net)]])
+        + (x.kind === 'av' ? '<p class="fi-no">Rien à déclarer sans retrait. Après 8 ans, 4 600 € de gains par an sortent sans impôt sur le revenu (9 200 € pour un couple).</p>' : x.kind === 'old' ? '<p class="fi-no">Pas d\'impôt sur le revenu : pour toujours sur un CEL, jusqu\'à ses 12 ans pour un PEL. Rien à déclarer.</p>' : '')
+        + `<button class="link" data-a="openSaving" data-v="${x.k}">Ouvrir ${ty.label ? 'le livret' : ''}</button>`); });
+  return out.length ? foldHead('Enveloppe par enveloppe', ids) + `<div class="mut" style="font-size:12.5px;margin:-6px 0 6px">À droite, ce qui a été prélevé en ${F.y}.</div>` + out.join('') : '';
+}
+function fiFees(F) {
+  const nm = f => { const a = (S.invest.accounts || []).find(x => x.id === f.id) || { env: f.env }; return `${envTag(a.env)}${esc(a.bank || envName(a.env))}`; }, L = F.fees.filter(f => f.env !== 'Assurance vie'), Y = F.y === YEAR() ? feesYear() : null; if (!L.length) return '';
+  return `<section class="fi-s"><div class="bl-h">Frais payés en ${F.y}</div><div class="fi-fh"><b class="num">${money(F.feeTot)}</b><span>${F.feeTot ? 'courtage et tenue de compte' : 'ni courtage, ni tenue de compte'}</span></div>
+${numTable(['Compte', 'Courtage', 'Tenue', 'Total'], L.map(f => [`${nm(f)}<span class="sub">${f.n ? f.n + ' ordre' + (f.n > 1 ? 's' : '') : 'aucun ordre'}</span>`, money(f.court), money(f.keep), `<strong>${money(f.tot)}</strong>`]), L.length > 1 ? ['Ensemble', money(L.reduce((s, f) => s + f.court, 0)), money(L.reduce((s, f) => s + f.keep, 0)), money(F.feeTot)] : null)}
+<p class="fi-no">Le courtage est déjà déduit de vos plus-values.${Y && Y.ter ? ` En plus, environ <b>${money(Math.round(Y.ter * 100))}</b> par an de gestion des fonds, déjà compris dans leurs cours.` : ''}</p>${S.invest.holdings.length ? '<button class="link" data-a="openStats">La Bourse en chiffres</button>' : ''}</section>`;
+}
+/* forfait ou barème : seulement s'il y a quelque chose à imposer ; la tranche se choisit d'un toucher et se retient */
+function fiPfu(F) {
+  if (!F.taxable) return ''; const tmi = S.settings.tmi, P = tmi != null ? E.pfuOrBar(F, tmi / 100) : null, mx = P ? Math.max(P.pfu, P.bar, 1) : 1, w = v => Math.max(1.5, v / mx * 100).toFixed(1);
+  return `<section class="fi-s"><div class="bl-h">Forfait ou barème ?${info('Par défaut, l\'impôt est de 12,8 % sur vos revenus de placement. La case 2OP les soumet plutôt au barème, à votre tranche, dividendes comptés pour 60 %. L\'option vaut pour tous vos placements de l\'année. Les prélèvements sociaux ne changent pas.')}</div><div class="mut" style="font-size:13px;margin-bottom:8px">Votre tranche d'imposition, sur votre dernier avis :</div>
+<div class="segs" role="group" aria-label="Tranche d'imposition">${[0, 11, 30, 41, 45].map(k => `<button class="seg${tmi === k ? ' on' : ''}" data-a="fiTmi" data-v="${k}" aria-pressed="${tmi === k}">${k} %</button>`).join('')}</div>
+${P ? `<div class="fi-vs"><div><span>Forfait</span><i style="width:${w(P.pfu)}%"${P.gain <= 0 ? ' class="on"' : ''}></i><b>${money(P.pfu)}</b></div><div><span>Barème</span><i style="width:${w(P.bar)}%"${P.gain > 0 ? ' class="on"' : ''}></i><b>${money(P.bar)}</b></div></div><p class="fi-t">${Math.abs(P.gain) < 100 ? 'Aucune vraie différence : laissez la case 2OP vide.' : P.gain > 0 ? `Le barème vous ferait gagner environ <b>${money(P.gain)}</b> : cochez la case <b>2OP</b>, puis comparez le total affiché par le site des impôts.` : `Le forfait est plus doux, d'environ <b>${money(-P.gain)}</b> : laissez la case <b>2OP</b> vide.`}</p>` : ''}</section>`;
+}
+/* le calendrier de la déclaration de l'année y, au printemps y + 1 */
+function fiCal(F) {
+  const Y = F.y + 1, c = FI_CAL[Y], p = E.parts(T()), d = (m, j) => E.monthDay(Y, m, j), L = [
+    [d(1, 1), d(2, 31), 'Février et mars', 'Votre banque publie l\'IFU, l\'imprimé fiscal de l\'année.'],
+    [d(...(c ? c.o : [3, 1])), d(3, 30), c ? c.open : 'Avril', 'La déclaration ouvre en ligne, préremplie. Comparez-la à vos cases.'],
+    [d(4, 1), d(...(c ? c.l : [5, 10])), c ? c.lim : 'Fin mai, début juin', 'Date limite, selon votre département.'],
+    [d(6, 20), d(7, 5), c ? c.avis : 'Fin juillet', 'Votre avis d\'impôt arrive.'],
+    [d(8, 20), d(8, 30), c ? c.solde : 'Fin septembre', 'Le solde est prélevé, ou le trop-versé déjà rendu.']];
+  if (F.taxable) L.push([d(9, 1), d(10, 29), 'Avant le 30 novembre', 'Revenu fiscal sous 25 000 € seul, 50 000 € en couple (50 000 et 75 000 € pour les dividendes) ? Demandez à votre banque de ne plus prendre les 12,8 % d\'avance l\'année suivante.']);
+  const t = T(), cur = L.findIndex(x => t <= x[1]);
+  return `<section class="fi-s"><div class="bl-h">Le calendrier ${Y}</div><ol class="fi-cal">${L.map((x, k) => `<li class="${k < cur || cur < 0 ? 'ok' : k === cur && t >= x[0] ? 'cur' : ''}"><b>${x[2]}</b><span>${x[3]}</span></li>`).join('')}</ol>${c ? '' : `<p class="fi-no">Les dates exactes ${Y} sont publiées au printemps sur impots.gouv.fr.</p>`}</section>`;
+}
+function fiscView() {
+  const L = fiYears(), y = L.includes(ui.fiY) ? ui.fiY : E.fiscYear(T()), F = fiData(y, true), W = y === YEAR() ? divDue() : [];
+  return `<main class="page fi" style="gap:0"><button class="link" data-a="fiscBack" style="align-self:flex-start">‹ ${{ stats: 'En chiffres', patri: 'Patrimoine' }[ui.fiFrom] || 'Solde'}</button><h1 style="margin:8px 0 12px">Fiscalité</h1>
+${L.length > 1 ? `<div class="segs" role="group" aria-label="Année">${L.map(k => `<button class="seg${k === y ? ' on' : ''}" data-a="fiY" data-v="${k}" aria-pressed="${k === y}">${k}</button>`).join('')}</div>` : ''}
+${fiHero(F)}
+${W.length ? `<button class="row fi-wt" data-a="tab" data-v="invest"><span class="grow">${W.length} dividende${W.length > 1 ? 's' : ''} à confirmer<span class="sub">pas encore compté${W.length > 1 ? 's' : ''} ici</span></span><strong class="up">+${money(W.reduce((s, d) => s + d.a, 0))}</strong><span class="mut" aria-hidden="true">›</span></button>` : ''}
+<section class="fi-s"><div class="bl-h">Les cases de votre déclaration</div>${fiForm(F)}<p class="fi-no">En euros, comme sur le formulaire. Avec une banque française, elles sont préremplies : vérifiez qu'elles concordent. Touchez une case pour voir d'où vient son montant.</p></section>
+${fiPfu(F)}
+<section class="fi-s">${fiEnvs(F)}</section>
+${fiFees(F)}
+${fiCal(F)}
+<p class="fi-ft">Estimation d'après vos saisies, au taux de ${num((0.128 + (F.y >= 2026 ? .186 : .172)) * 100, 1).replace(',0', '')} % (${F.y}). Seuls vos placements sont pris en compte. L'IFU de votre banque et impots.gouv.fr font foi.</p></main>`;
+}
+/* L'accueil : une ligne toute l'année ; au printemps, une carte dépliée avec les cases à vérifier et l'échéance. Repliée, elle le reste (S.fisFold). */
+function fiscHome() {
+  if (!featOn('fisc') || !fiHas()) return ''; const t = T(), y = E.fiscYear(t), F = fiData(y), none = fiNone(F), B = fiBoxes(F).filter(b => b[3]), n = B.length + (F.abroad ? 1 : 0) + (F.early ? 1 : 0), st = none ? 'rien à déclarer' : n + ' case' + (n > 1 ? 's' : '') + ' à vérifier';
+  if (!E.fiscSpring(t)) return `<button class="row" data-a="fiscOpen" style="min-height:52px"><span class="grow" style="font-weight:650">Fiscalité<span class="sub" style="font-weight:400">placements ${y} · ${st}</span></span>${F.taxable ? `<strong>${money(F.taxable)}</strong>` : ''}<span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`;
+  const on = S.fisFold !== y, c = FI_CAL[y + 1], a = E.monthDay(y + 1, 3, 1), b = E.monthDay(y + 1, 5, 10);
+  return `<div class="fi-hc${on ? ' on' : ''}"><button class="fi-hh" data-a="fiscFold" aria-expanded="${on}"><span class="grow"><span class="fi-k">Déclaration de revenus ${y}</span><b>${none ? 'Rien à déclarer' : st[0].toUpperCase() + st.slice(1)}</b></span><i class="fo-c" aria-hidden="true"></i></button>
+<div class="fi-run" aria-hidden="true"><i style="width:${((t - a) / (b - a) * 100).toFixed(1)}%"></i></div><div class="fi-rl"><span>avril</span><span>${c ? 'limite : ' + c.lim : 'date limite fin mai ou début juin'}</span></div>
+${on ? `<div class="fi-hb">${none ? `<p class="fi-t">Vos placements ${y} sont exonérés ou à l'abri. Vérifiez seulement que ces cases sont vides.</p>` : B.map(([k, l, , v]) => fiStat(k, l, '', fiE(v))).join('') + (F.early ? fiStat('3VT', 'Retrait d\'un PEA avant 5 ans', '', 'À vérifier') : '') + (F.abroad ? fiStat('8UU', 'Compte ouvert à l\'étranger', '', 'À cocher') : '')}<button class="btn pri" data-a="fiscOpen">Ouvrir la fiscalité</button></div>` : ''}</div>`;
+}
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  fiscOpen: v => { ui.tab = 'home'; ui.view = 'fisc'; ui.sheet = null; ui.fiFrom = v || ''; ui.fiY = null; ui.fiBox = null; window.scrollTo(0, 0); },
+  fiscBack: () => { if (ui.fiFrom === 'stats') { A.openStats(); return; } ui.view = ui.fiFrom === 'patri' ? 'patri' : null; window.scrollTo(0, 0); },
+  fiscFold: () => { const y = E.fiscYear(T()); if (S.fisFold === y) delete S.fisFold; else S.fisFold = y; save(); },
+  fiY: v => { ui.fiY = Number(v); ui.fiBox = null; },
+  fiBox: v => { ui.fiBox = ui.fiBox === v ? null : v; },
+  fiTmi: v => { const k = Number(v); if (S.settings.tmi === k) delete S.settings.tmi; else S.settings.tmi = k; save(); }
+});
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.13', '22 déc.', ['Fiscalité : une page toute l\'année, vos cases à déclarer, chaque enveloppe, les frais payés.', 'Accueil : la fiscalité à portée de main, dépliée au printemps.', 'Accueil : alertes redessinées, passage sous zéro et soldes anciens.', 'Alerte sous zéro : la courbe, et le virement prêt depuis un livret.']],
   ['4.3.12', '22 déc.', ['Prévisionnel : la courbe du solde prévu en tête, vos projets et rentrées attendues dessous.', 'Prévisionnel : un doigt lit un jour, deux font défiler ; la frise et ses flèches restent.', 'Correctif : la date des dépenses à débiter ne s\'affichait plus dans la frise.']],
   ['4.3.11', '22 déc.', ['Livrets : les intérêts versés s\'ajoutent au solde d\'un toucher, avec leur période.', 'Bourse : dividendes proposés, ajoutés aux espèces d\'un toucher.', 'Widget : à dépenser cette semaine.', 'Accueil : deux doigts sur la courbe pour avancer ou reculer.', 'Accueil : « À venir » s\'arrête à la paie, la suite se déplie.', 'Voyages et projets : l\'émoji de votre choix.', 'Correctif : prélèvement forfaitaire à 31,4 % depuis 2026 (30 % avant).']],
   ['4.3.10', '22 déc.', ['Sauvegarde et export : anciens soldes, livrets et ordres de Bourse repris par Claude, depuis vos captures ou relevés.', 'Reprise : prix annoncé avant la lecture, soldes recoupés au centime, relecture avant d\'enregistrer.']],
@@ -6533,7 +6716,7 @@ function settings() {
     ['trips', 'Prévisionnel', (() => { const n = (S.trips || []).length, r = rvTot(), a = [n ? n + ' voyage' + (n > 1 ? 's' : '') : '', r.n ? (r.approx ? '≈ ' : '') + money(r.v) + ' à recevoir' : '', pdPend().length ? money(pdTot()) + ' à débiter' : '']; return a.filter(Boolean).join(' · ') || 'Voyages et sommes en attente'; })()],
     ...(colOn() ? [['collect', 'Collections · BETA', S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine']] : []),
     ['ai', 'Intelligence artificielle', aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android'],
-    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog'].map(featOn), S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()], n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
+    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc'].map(featOn), S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()], n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
     ['display', 'Affichage', S.settings.hidden ? 'Montants masqués' : 'Montants visibles'],
     ['data', 'Sauvegarde et export', 'Exporter, importer, export pour une IA'],
     ...(mirAvail() ? [['pc', 'PC', mirRowSub()]] : []),
@@ -6560,7 +6743,7 @@ function pageDisplay() {
 /* Modèles de fonctions : Simplifié (l'essentiel), Standard (les réglages d'origine), Avancé (tout, outils compris).
    Ils ne règlent que les fonctions d'usage : ni l'apparence (OLED, chiffre vivant), ni les collections, ni le miroir,
    ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible. */
-const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'wrap', 'annee', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
+const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc', 'wrap', 'annee', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
 const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
   ['std', 'Standard', 'Analyses et conseils compris.'],
@@ -6595,6 +6778,7 @@ const FEATS = [
     ['Cycles de paie', 'Le bilan de chaque cycle, et leur comparaison', [
       ['bilan', 'Bilan', 'ce que le cycle a coûté et laissé, à la paie et dans Fins de cycle.'],
       ['compare', 'Comparaison', 'les courbes de vos cycles superposées, jour après jour.']]],
+    ['Fiscalité', 'Ce qui est à déclarer, et les frais payés', [['fisc', '', 'Une ligne sur l\'accueil toute l\'année, dépliée au printemps : les cases de la déclaration, chaque enveloppe, les frais et le calendrier.']]],
     ['Frise du prévisionnel', 'La courbe à venir, et chaque somme à sa date', [['frise', '', 'En tête de Réglages › Prévisionnel : la courbe du solde prévu, puis les sommes en attente et le moment où chacune compte.']]]]],
   ['Courbe de l\'accueil', [
     ['Semaines', 'Leur budget et leurs limites sur la courbe', [
@@ -6651,6 +6835,7 @@ Object.assign(CHG, {
   xray: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   /* activées d'office (featOn) : coupées par false */
   cascade: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  fisc: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   frise: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   bilan: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   compare: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
@@ -7222,6 +7407,7 @@ const HELP_FEATS = [
   { k: 'prog', t: 'Épargne programmée', p: ['Un versement qui part chaque mois de votre compte courant vers un livret ou un compte de Bourse. Il se règle dans Réglages › Épargne programmée, à tout moment du mois (aussi depuis la carte « Épargne programmée » des onglets Épargne et Bourse, ou « Chaque mois plutôt ? » sous Mettre de côté) : le montant, où il va (pour la Bourse, la ligne visée si vous le souhaitez), le jour. « Après la paie » : le lendemain de chaque paie, à sa vraie date (calendrier de l\'État, jour ouvré, paie arrivée en avance), donc un versement par cycle ; un jour fixe peut tomber avant la paie certains mois. L\'effet s\'affiche avant de valider : ce qui reste libre sur un mois type, et le reste à vivre de ce cycle si le premier versement y tombe.', 'Le conseil : la moitié de ce qui reste libre sur un mois type (l\'autre moitié pour l\'imprévu), sans dépasser ce que votre compte a vraiment gardé, en médiane, sur vos trois derniers cycles complets. Arrondi aux 10 € inférieurs.', 'Solde le compte dès aujourd\'hui : il sort du reste à vivre comme une échéance, rejoint le livret (intérêts compris) ou les versements de la Bourse, et apparaît dans le cash flow, en épargne ou en investissement. Ce n\'est jamais une dépense : ni quotidien, ni écart ; le bilan du cycle le compte comme gardé.', 'Le jour venu, faites le virement depuis votre banque. La notification du jour le rappelle, l\'accueil et la page Épargne programmée le montrent « à valider » : « C\'est fait », « Demain » (il passe au lendemain, comme une opération pas encore passée) ou « Pas ce mois » (il ne compte plus, ni reste à vivre ni livret ; « Rétablir » le ramène). Un versement passé avant votre dernière mise à jour est déjà compté par elle. Validé puis soldes mis à jour le même jour : compté une seule fois.', 'Vers la Bourse, « C\'est fait » met l\'argent en espèces sur le compte ; un achat enregistré les diminue, une vente les augmente. La feuille de l\'ordre montre ce qu\'il reste. Pour partir d\'un montant exact, saisissez les espèces dans la fiche du compte.', 'La frise de la page montre le cycle, de la paie à la suivante : chaque versement à sa date, fait (plein), à valider (cerclé d\'orange), à venir (vide) ou sauté (barré).', 'Modifier le montant ou le jour vaut à partir de la prochaine échéance ; « Arrêter » garde celles déjà passées ou validées. « Toutes les options » ouvre l\'échéance complète (fréquence, périodes).'], go: [['Mettre de côté', 'prog']] },
   { k: 'int', t: 'Les intérêts de vos livrets', p: ['Une fois versés (le 31 décembre pour un livret réglementé), Solde propose de les ajouter au solde, livret par livret, avec le montant qu\'il a calculé. Un toucher suffit ; touchez une ligne pour corriger le montant ou dire qu\'ils y sont déjà.', 'Chaque versement garde sa période : l\'année, le trimestre, le mois, ou toute la durée d\'un compte à terme. Un livret bancaire se règle dans « Modifier le livret », Intérêts versés ; « Sur un autre compte » si votre banque les verse ailleurs.', 'À la main : fiche du livret, Ajouter, « Intérêts ». Ils entrent dans le solde, jamais dans vos versements : l\'effort d\'épargne et la variation nette les laissent à part.', 'Les intérêts imposables sont proposés nets : prélèvement forfaitaire de 31,4 % depuis 2026 (30 % pour un CEL ou un PEL), prélèvements sociaux de 17,2 % pour une assurance vie.'], go: [['Épargne', 'tab:savings']] },
   { k: 'aside', t: 'Mettre de côté', p: ['Sous le montant par jour de l\'accueil : ce qui peut partir sur un livret aujourd\'hui, en une fois, versements programmés déjà comptés, choisi par ± 50 €, et la courbe jusqu\'à la fin du cycle suivant, avant (trait plein) et après le virement (tirets), le point bas marqué.', 'Un virement est définitif : il abaisse toute la courbe, ce cycle et le suivant. Le calcul regarde donc jusqu\'à la veille de la paie d\'après, quel que soit le profil, dans un cas défavorable mais plausible (la bande « si ça dérape »), tiré de la dispersion de vos écarts.', 'Trois profils. Prudent : le matelas reste sur le compte, même si vous dépensez nettement plus que prévu (9 fois sur 10). Équilibré : la moitié du matelas, et une dérive raisonnable (3 fois sur 4). Ambitieux : jusqu\'à presque 0 € au point bas, seule votre dérive habituelle est gardée ; en cas d\'imprévu, l\'argent se rapatrie du livret.', 'Le matelas suit vos derniers cycles : votre plus gros imprévu des 6 derniers. Sans imprévu, il baisse ; et des dépenses régulières resserrent la bande. Bien gérer donne donc des suggestions plus grosses, même en Prudent.', 'Le verdict : « Dans la marge » tant que le montant tient le profil, « Juste » s\'il entame la marge, « Trop » si la courbe prévue passe sous zéro.', 'Précautions : rien si votre dernière saisie a plus de 3 jours ou s\'il y a moins de 3 saisies sur 90 jours. Avec moins de 6 saisies comparables, la bande est remplacée par une marge forfaitaire (la moitié du quotidien par jour, plus l\'excès de votre rythme réel) et le montant est divisé par deux.', 'Des montants ronds de 50 €, jamais plus que la place du livret. « Pas ce mois » la réduit à une ligne jusqu\'à la paie : touchez-la pour la ramener. Si la carte ne peut rien calculer (soldes anciens, trop peu de saisies, livrets pleins), la même ligne dit pourquoi. Un profil trop strict ne la cache pas : elle affiche 0 € et le profil qui propose quelque chose. Le virement compte ensuite dans l\'argent réveillé de « L\'argent qui dort ».'], go: [['Solde', 'tab:home']] },
+  { k: 'fisc', t: 'Fiscalité de vos placements', p: ['Sur l\'accueil, toute l\'année ; aussi depuis Patrimoine et La Bourse en chiffres. Du 1er avril au 10 juin, l\'entrée devient une carte dépliée avec les cases à vérifier ; un toucher la replie pour l\'année.', 'La page dit d\'abord s\'il y a quelque chose à déclarer, puis donne chaque case de la déclaration (2TR intérêts, 2DC dividendes, 2BH et 2CK ce que la banque a déjà retenu, 3VG ou 3VH ventes). Touchez une case pour voir d\'où vient son montant.', 'Livret A, LDDS, LEP et Livret Jeune sont exonérés. Dans un PEA ou un PER, rien n\'est imposé tant que rien n\'en sort. Livrets bancaires, comptes à terme et compte-titres sont imposés à 31,4 % (30 % avant 2026) : 12,8 % d\'impôt et 18,6 % de prélèvements sociaux.', 'Les pertes sur un compte-titres réduisent vos gains pendant dix ans : l\'app les reporte toute seule.', 'Forfait ou barème : choisissez votre tranche, l\'app compare les deux et dit si la case 2OP vaut la peine.', 'Les frais : courtage de chaque ordre et tenue de compte, par compte, même nuls.', 'C\'est une estimation d\'après vos saisies. L\'IFU envoyé par votre banque et impots.gouv.fr font foi. Se coupe dans Réglages › Fonctions optionnelles.'] },
   { k: 'bilan', t: 'Le bilan du cycle', p: ['Après la paie, une ligne sur l\'accueil : le solde de fin de cycle et l\'écart à la prévision du départ. Touchez-la pour le bilan, ou × pour la masquer ; elle revient à la paie suivante. Tous les bilans : Réglages › Historique des soldes › Fins de cycle.', 'Le bilan se lit d\'un coup d\'œil : le solde, sa courbe, puis un sujet par ligne avec son chiffre. Touchez une ligne, ou « Tout déplier », pour le détail complet : semaines, plus gros écarts, compte de ce qui est gardé, opérations passées, cycle d\'avant, banques, mises à jour.', 'Glissez le doigt sur un graphique : la valeur s\'écrit au-dessus. Sur la courbe, chaque jour montre aussi les opérations qu\'une mise à jour a comptées ce jour-là.', 'Gardé de la paie : solde de fin, plus ce qui est parti vers l\'épargne, moins le solde d\'avant la paie, rapporté à la paie.', '« Où est passé l\'argent » ouvre le schéma des entrées et sorties du cycle terminé, comme le cash flow de Chaque mois, mais au réel : les opérations passées d\'une saisie à l\'autre (la dernière d\'avant la paie, la dernière du cycle), et pour le quotidien ce que vos soldes ont perdu en dehors d\'elles. Le reste est ce que votre solde a gagné.'] },
   { k: 'blocs', t: 'Le patrimoine en blocs', p: ['En tête de Patrimoine, la carte « En blocs » : un bloc par compte, livret, enveloppe de Bourse et collection, sa surface suit son montant. Touchez un bloc pour son nom, son montant et sa part, puis « Ouvrir » pour sa fiche.', '« Bourse par ligne » remplace chaque enveloppe par ses titres, espèces à part. Un montant trop petit pour un bloc lisible, ou un compte à découvert, est listé en dessous.'], go: [['Patrimoine', 'view:patri']] },
   { k: 'dort', t: 'L\'argent qui dort', p: ['Dans l\'onglet Épargne, la carte « L\'argent qui dort » : ce que votre compte n\'utilise jamais, et où le placer. Il faut 2 cycles de paie avec 3 mises à jour chacun.', 'La coupe du compte montre vos 3 derniers cycles en trois couches : ce qui sert (monte à la paie, redescend jusqu\'au point bas), ce qui dort (jamais touché, au-delà du matelas) et le matelas (à garder pour les imprévus).', 'Le matelas conseillé couvre votre plus gros imprévu de ces derniers cycles (le plus grand dépassement cumulé depuis une paie), arrondi aux 50 € supérieurs, 100 € au moins. − et + fixent le vôtre ; « Revenir au conseil » le rend automatique.', 'À réveiller : le plus petit entre le plus bas de ces cycles et le point bas prévu d\'ici la paie, moins le matelas, arrondi aux 50 € inférieurs ; rien sous 100 €. Solde vise votre meilleur livret qui a encore de la place et prépare le virement d\'un toucher.', 'Le bon moment : les livrets comptent les intérêts par quinzaine. Un versement rapporte à partir du 16 (versé du 1er au 15) ou du 1er du mois suivant (versé du 16 à la fin) : virer le 15 plutôt que le 16, c\'est une quinzaine d\'intérêts de plus. Un retrait pèse sur toute sa quinzaine : le faire le 1er ou le 16 ne coûte rien de plus. Entre deux banques, comptez un jour ouvré.', 'La réserve de sécurité : combien de mois vous tiendriez sans rentrée, avec vos livrets disponibles (PEL, compte à terme, parts sociales et assurance vie à part), à votre rythme réel de dépenses tout compris (la paie moins ce que vous avez gardé, sur vos derniers cycles). Trois mois pour un revenu stable, six pour un revenu irrégulier.', 'Les jours qui suivent la paie, l\'accueil dit ce dont le cycle a besoin et ce qui peut rejoindre un livret ; « Plus tard » l\'écarte jusqu\'à la paie suivante. Le bilan de cycle rappelle le plus bas du cycle. « Grâce à Solde » additionne les virements préparés ici et, à peu près, ce qu\'ils ont rapporté depuis leur quinzaine de départ.', 'Sur la page Épargne, cette carte et celle de l\'épargne programmée se partagent la même place : glissez de l\'une à l\'autre. Un versement à valider passe devant, puis l\'argent qui dort quand il propose un virement.'], go: [['Épargne', 'tab:savings']] },

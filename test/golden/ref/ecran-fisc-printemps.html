@@ -1,0 +1,263 @@
+<div id="app">
+<main class="page fi" style="gap:0">
+<button class="link" data-a="fiscBack" style="align-self:flex-start">‹ Solde</button>
+<h1 style="margin:8px 0 12px">Fiscalité</h1>
+<div class="segs" role="group" aria-label="Année">
+<button class="seg" data-a="fiY" data-v="2024" aria-pressed="false">2024</button>
+<button class="seg" data-a="fiY" data-v="2025" aria-pressed="false">2025</button>
+<button class="seg on" data-a="fiY" data-v="2026" aria-pressed="true">2026</button>
+<button class="seg" data-a="fiY" data-v="2027" aria-pressed="false">2027</button>
+</div>
+<div class="fi-hero">
+<div class="fi-k">Placements · revenus 2026</div>
+<div class="num fi-big">89,99&nbsp;€</div>
+<p class="fi-t">imposables. Déjà prélevé par vos banques : <b>27,69&nbsp;€</b>. Rien de plus à payer au forfait.</p>
+<div class="fi-bar" role="img" aria-label="Exonéré : 272,87&nbsp;€, À l'abri : 87,95&nbsp;€, Imposable : 89,99&nbsp;€">
+<i style="flex:27287;background:#0F7A36">
+</i>
+<i style="flex:8795;background:#98A3EE">
+</i>
+<i style="flex:8999;background:#2236D9">
+</i>
+</div>
+<div class="fi-lg">
+<div>
+<span>
+<i style="background:#0F7A36">
+</i>Exonéré</span>
+<b class="num">272,87&nbsp;€</b>
+<small>livrets réglementés</small>
+</div>
+<div>
+<span>
+<i style="background:#98A3EE">
+</i>À l'abri</span>
+<b class="num">87,95&nbsp;€</b>
+<small>dans votre PEA</small>
+</div>
+<div>
+<span>
+<i style="background:#2236D9">
+</i>Imposable</span>
+<b class="num">89,99&nbsp;€</b>
+<small>à déclarer</small>
+</div>
+</div>
+</div>
+<section class="fi-s">
+<div class="bl-h">Les cases de votre déclaration</div>
+<div class="fi-form">
+<button class="fi-bx" data-a="fiBox" data-v="2TR" aria-expanded="false" aria-label="Case 2TR, Intérêts imposables : 90&nbsp;€">
+<span class="fi-code" aria-hidden="true">
+<i>2</i>
+<i>T</i>
+<i>R</i>
+</span>
+<span class="grow">Intérêts imposables<span class="sub">livrets bancaires, comptes à terme, épargne logement</span>
+</span>
+<b class="num">90&nbsp;€</b>
+</button>
+<button class="fi-bx z" data-a="fiBox" data-v="2DC" aria-expanded="false" aria-label="Case 2DC, Dividendes : 0&nbsp;€">
+<span class="fi-code" aria-hidden="true">
+<i>2</i>
+<i>D</i>
+<i>C</i>
+</span>
+<span class="grow">Dividendes<span class="sub">avant impôt</span>
+</span>
+<b class="num">0&nbsp;€</b>
+</button>
+<button class="fi-bx" data-a="fiBox" data-v="2BH" aria-expanded="false" aria-label="Case 2BH, Déjà soumis aux prélèvements sociaux : 90&nbsp;€">
+<span class="fi-code" aria-hidden="true">
+<i>2</i>
+<i>B</i>
+<i>H</i>
+</span>
+<span class="grow">Déjà soumis aux prélèvements sociaux<span class="sub">évite de les payer deux fois</span>
+</span>
+<b class="num">90&nbsp;€</b>
+</button>
+<button class="fi-bx" data-a="fiBox" data-v="2CK" aria-expanded="false" aria-label="Case 2CK, Acompte d'impôt déjà versé : 12&nbsp;€">
+<span class="fi-code" aria-hidden="true">
+<i>2</i>
+<i>C</i>
+<i>K</i>
+</span>
+<span class="grow">Acompte d'impôt déjà versé<span class="sub">12,8 % pris par la banque, rendus en crédit d'impôt</span>
+</span>
+<b class="num">12&nbsp;€</b>
+</button>
+<button class="fi-bx z" data-a="fiBox" data-v="3VG" aria-expanded="false" aria-label="Case 3VG, Plus-values : 0&nbsp;€">
+<span class="fi-code" aria-hidden="true">
+<i>3</i>
+<i>V</i>
+<i>G</i>
+</span>
+<span class="grow">Plus-values<span class="sub">ventes du compte-titres, pertes déduites</span>
+</span>
+<b class="num">0&nbsp;€</b>
+</button>
+</div>
+<p class="fi-no">En euros, comme sur le formulaire. Avec une banque française, elles sont préremplies : vérifiez qu'elles concordent. Touchez une case pour voir d'où vient son montant.</p>
+</section>
+<section class="fi-s">
+<div class="bl-h">Forfait ou barème ?<button class="ib" type="button" data-a="info" data-v="Par défaut, l'impôt est de 12,8 % sur vos revenus de placement. La case 2OP les soumet plutôt au barème, à votre tranche, dividendes comptés pour 60 %. L'option vaut pour tous vos placements de l'année. Les prélèvements sociaux ne changent pas." aria-label="En savoir plus">i</button>
+</div>
+<div class="mut" style="font-size:13px;margin-bottom:8px">Votre tranche d'imposition, sur votre dernier avis :</div>
+<div class="segs" role="group" aria-label="Tranche d'imposition">
+<button class="seg" data-a="fiTmi" data-v="0" aria-pressed="false">0 %</button>
+<button class="seg" data-a="fiTmi" data-v="11" aria-pressed="false">11 %</button>
+<button class="seg" data-a="fiTmi" data-v="30" aria-pressed="false">30 %</button>
+<button class="seg" data-a="fiTmi" data-v="41" aria-pressed="false">41 %</button>
+<button class="seg" data-a="fiTmi" data-v="45" aria-pressed="false">45 %</button>
+</div>
+</section>
+<section class="fi-s">
+<div class="fo-top">
+<span class="bl-h" style="margin:0">Enveloppe par enveloppe</span>
+<button class="link" data-a="foldAll" data-v="fi-amxeqkxc00,fi-amxeqkxc01,fi-free,fi-sl3,fi-sl4" data-k="1">Tout déplier</button>
+</div>
+<div class="mut" style="font-size:12.5px;margin:-6px 0 6px">À droite, ce qui a été prélevé en 2026.</div>
+<section class="fo">
+<button class="fo-h" data-a="fold" data-v="fi-amxeqkxc00" aria-expanded="false">
+<span class="fo-t">
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#E0A100;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">PEA</span>BoursoBank<span class="sub">
+<em class="fi-p b">À l'abri</em> tant que rien n'en sort</span>
+</span>
+<span class="fo-v ">0&nbsp;€</span>
+<i class="fo-c" aria-hidden="true">
+</i>
+</button>
+</section>
+<section class="fo">
+<button class="fo-h" data-a="fold" data-v="fi-amxeqkxc01" aria-expanded="false">
+<span class="fo-t">
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#0E8A9A;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">CTO</span>BoursoBank<span class="sub">
+<em class="fi-p i">Imposé</em> à la source, puis déclaré</span>
+</span>
+<span class="fo-v ">0&nbsp;€</span>
+<i class="fo-c" aria-hidden="true">
+</i>
+</button>
+</section>
+<section class="fo">
+<button class="fo-h" data-a="fold" data-v="fi-free" aria-expanded="false">
+<span class="fo-t">Livrets réglementés<span class="sub">
+<em class="fi-p g">Exonéré</em> ni impôt, ni prélèvements</span>
+</span>
+<span class="fo-v ">0&nbsp;€</span>
+<i class="fo-c" aria-hidden="true">
+</i>
+</button>
+</section>
+<section class="fo">
+<button class="fo-h" data-a="fold" data-v="fi-sl3" aria-expanded="false">
+<span class="fo-t">PEL<span class="sub">
+<em class="fi-p i">Imposé</em> à la source, puis déclaré</span>
+</span>
+<span class="fo-v ">12&nbsp;€</span>
+<i class="fo-c" aria-hidden="true">
+</i>
+</button>
+</section>
+<section class="fo">
+<button class="fo-h" data-a="fold" data-v="fi-sl4" aria-expanded="false">
+<span class="fo-t">Livret boosté<span class="sub">
+<em class="fi-p i">Imposé</em> à la source, puis déclaré</span>
+</span>
+<span class="fo-v ">16&nbsp;€</span>
+<i class="fo-c" aria-hidden="true">
+</i>
+</button>
+</section>
+</section>
+<section class="fi-s">
+<div class="bl-h">Frais payés en 2026</div>
+<div class="fi-fh">
+<b class="num">6,03&nbsp;€</b>
+<span>courtage et tenue de compte</span>
+</div>
+<table class="nt">
+<thead>
+<tr>
+<th>Compte</th>
+<th>Courtage</th>
+<th>Tenue</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#E0A100;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">PEA</span>BoursoBank<span class="sub">3 ordres</span>
+</td>
+<td>5,10&nbsp;€</td>
+<td>0,00&nbsp;€</td>
+<td>
+<strong>5,10&nbsp;€</strong>
+</td>
+</tr>
+<tr>
+<td>
+<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#0E8A9A;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">CTO</span>BoursoBank<span class="sub">1 ordre</span>
+</td>
+<td>0,93&nbsp;€</td>
+<td>0,00&nbsp;€</td>
+<td>
+<strong>0,93&nbsp;€</strong>
+</td>
+</tr>
+<tr class="tot">
+<td>Ensemble</td>
+<td>6,03&nbsp;€</td>
+<td>0,00&nbsp;€</td>
+<td>6,03&nbsp;€</td>
+</tr>
+</tbody>
+</table>
+<p class="fi-no">Le courtage est déjà déduit de vos plus-values.</p>
+<button class="link" data-a="openStats">La Bourse en chiffres</button>
+</section>
+<section class="fi-s">
+<div class="bl-h">Le calendrier 2027</div>
+<ol class="fi-cal">
+<li class="ok">
+<b>Février et mars</b>
+<span>Votre banque publie l'IFU, l'imprimé fiscal de l'année.</span>
+</li>
+<li class="cur">
+<b>Avril</b>
+<span>La déclaration ouvre en ligne, préremplie. Comparez-la à vos cases.</span>
+</li>
+<li class="">
+<b>Fin mai, début juin</b>
+<span>Date limite, selon votre département.</span>
+</li>
+<li class="">
+<b>Fin juillet</b>
+<span>Votre avis d'impôt arrive.</span>
+</li>
+<li class="">
+<b>Fin septembre</b>
+<span>Le solde est prélevé, ou le trop-versé déjà rendu.</span>
+</li>
+<li class="">
+<b>Avant le 30 novembre</b>
+<span>Revenu fiscal sous 25 000 € seul, 50 000 € en couple (50 000 et 75 000 € pour les dividendes) ? Demandez à votre banque de ne plus prendre les 12,8 % d'avance l'année suivante.</span>
+</li>
+</ol>
+<p class="fi-no">Les dates exactes 2027 sont publiées au printemps sur impots.gouv.fr.</p>
+</section>
+<p class="fi-ft">Estimation d'après vos saisies, au taux de 31,4 % (2026). Seuls vos placements sont pris en compte. L'IFU de votre banque et impots.gouv.fr font foi.</p>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+</nav>
+</div>
