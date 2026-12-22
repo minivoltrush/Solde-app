@@ -13,13 +13,22 @@ Pour reprendre sans contexte : prendre le premier lot non coché, le livrer en e
   - Bilan du cycle (`solde/bilan.js`) : revoir le visuel, lire les graphiques au doigt (`scrubChart`, `socle/graphe-doigt.js`), rester court par défaut et très complet à la demande.
 - [ ] **Lot 3 : avancer et reculer sur la courbe de l'accueil.** L'auteur demande une **idée d'abord** (il pensait à deux doigts, sans certitude) : proposer, attendre son accord, puis coder.
 - [x] **Lot 4 : Fonctions optionnelles** (4.3.7) (`pageOptions`, `reglages/reglages.js`). Textes réduits et plus clairs ; fonctions liées réunies ; une phrase concise visible, le détail dans une info-bulle.
-- [ ] **Lot 5 : refonte des analyses.** Structure semblable d'un écran à l'autre, condensée partout, d'allure professionnelle. À préciser avec l'auteur : quels écrans (bilan, fins de cycle, comparer, cash flow, abonnements, argent qui dort ?), téléphone, PC ou les deux.
 
 ## PC (Solde-desktop, dépôt privé)
 
-- [ ] **Lot 6 : reporter les changements du téléphone depuis la 4.2.20**, surtout la refonte du budget (téléphone 4.2.24 à 4.3.4 : composer le reste à vivre, bloc de la semaine, page du quotidien, cycles navigables, total du cycle, frais de voyage payés avant le départ, « à confirmer » à part), en gardant à peu près la même structure et en adaptant le nécessaire. Refus précédents de l'auteur (18 décembre) : ni carrousels, ni récaps « Votre semaine en Bourse » et « Votre année ». La synchro bancaire est en pause.
-- [ ] **Lot 7 : Épargne sur PC**, d'après la structure montrée par l'auteur (Finary) ; s'inspirer de l'organisation, sans copier l'habillage ni le logo :
+- [x] **Lot 6 : reporter les changements du téléphone depuis la 4.2.20**, surtout la refonte du budget (téléphone 4.2.24 à 4.3.4 : composer le reste à vivre, bloc de la semaine, page du quotidien, cycles navigables, total du cycle, frais de voyage payés avant le départ, « à confirmer » à part), en gardant à peu près la même structure et en adaptant le nécessaire. Refus précédents de l'auteur (18 décembre) : ni carrousels, ni récaps « Votre semaine en Bourse » et « Votre année ». La synchro bancaire est en pause.
+- [x] **Lot 5 : refonte des analyses, sur PC surtout** (précision de l'auteur, 22 décembre : pas sur téléphone). Même charpente d'un écran à l'autre, condensée, d'allure professionnelle : cash flow, abonnements, argent qui dort, comparer les cycles, bilan, statistiques. Briques prêtes côté téléphone : `socle/replis.js` (`fold`, `numTable`, `info`).
+- [x] **Lot 7 : Épargne sur PC**, d'après la structure montrée par l'auteur (Finary) ; s'inspirer de l'organisation, sans copier l'habillage ni le logo :
   - vue d'ensemble : courbe du total à gauche, anneau de répartition et sa légende à droite (survoler une part la met en avant : nom, montant, %) ; dessous un tableau triable (nom, type, répartition, valeur, variation), avec recherche, filtres et ligne de total ;
   - fiche d'un livret : nom et état de la dernière mise à jour, onglets Aperçu, Opérations, Paramètres ; grand solde, périodes (1 M, 3 M, 6 M, année, 1 an, tout), grande courbe en marches ; dessous une bande de caractéristiques (type, banque, taux, plafond).
 
-Les lots 2, 4 et 5 se reportent aussi sur PC une fois faits côté téléphone.
+Les lots 2 et 4 se reportent aussi sur PC une fois faits côté téléphone.
+
+## Lots suivants (demandés le 22 décembre, téléphone d'abord, puis PC)
+
+- [x] **Lot 8 : trois raccourcis** (téléphone 4.3.8 ; PC à suivre).
+  - Bourse : le « + » propose aussi d'ajouter un ordre, pas seulement une ligne ; « faire ça intelligemment ».
+  - Bilan du cycle : un bouton, comme dans Chaque mois, vers le schéma des entrées et sorties du cycle terminé (cash flow, `calc/flux.js`, mode à ajouter pour un cycle passé).
+  - Patrimoine : un bouton, comme celui du récap de l'année, vers les blocs actuels du patrimoine (mosaïque : surface = montant, montant, nom et part ; briques de `patrimoine/annee.js`), d'après la photo de l'auteur (Finary), sans copier l'habillage.
+- [ ] **Lot 9 : importer son passé avec l'IA** (Sauvegarde et export, seulement si une clé Claude est enregistrée). Depuis des images ou du texte : anciens soldes des comptes (3 mois au plus), ancienne épargne (3 ans au plus), Bourse (ordres et composition seulement, Yahoo calcule le reste). Aux frais de l'utilisateur, coût dit avant. Rien d'enregistré sans relecture. Conseils sur quoi donner dans une info-bulle, avec BoursoBank en exemple pour les anciens soldes d'épargne.
+- [ ] **Lot 10 : bandeau bleu de l'Épargne sur PC** (après le lot 9) : remettre en tête le bloc bleu pleine largeur, total, intérêts de l'année en pastille, acquis à ce jour.

@@ -1,6 +1,6 @@
 /* Solde · le bilan d'un cycle (vue ui.view = 'bilan', ui.bilan = jour de la paie qui le clôt).
    Dépend de : E.cycleBook, E.cycleCurves, E.summary (calc/engine.js), hCycleStats, hChain (calc/history.js), Fins de cycle (cycles.js),
-   scrubWrap (socle/graphe-doigt.js), fold, numTable, info (socle/replis.js), dortBilan (epargne/dort.js).
+   scrubWrap (socle/graphe-doigt.js), fold, numTable, info (socle/replis.js), fluxPastCard (flux.js), dortBilan (epargne/dort.js).
    Règles (voir l'Aide) :
    - replié, le bilan tient sur un écran : le chiffre et son verdict, la courbe, puis une ligne par sujet avec son chiffre ;
    - déplié d'un toucher, un sujet est complet : une phrase, un graphique qui se lit au doigt, le tableau de ce qui le compose ;
@@ -93,7 +93,7 @@ function bilanView() {
     const s2 = [s.low ? blDot(`Point bas prévu : ${blE(s.low.v)} le ${dm(s.low.i)}`) : '', big ? blDot(`Prochaine grosse opération : ${esc(big.label.replace(' (date supposée)', ''))} (${blE(big.amount)}), le ${dm(big.i)}`) : ''].filter(Boolean).join(' ');
     nxt = `<section class="bl-nx"><div class="bl-h">Le cycle qui commence</div><p class="bl-s">${s1}</p>${s2 ? `<div class="bl-sub">${s2}</div>` : ''}<div class="bl-act">${S.daily && S.daily.on ? `<button class="btn pri" data-a="weekOpen" data-v="${mon}">Fixer la semaine</button>` : ''}<button class="btn" data-a="view" data-v="">Voir l'accueil</button></div></section>`;
   }
-  return `<main class="page bl">${top}${head}${thin ? '<div class="bl-sub" style="margin-bottom:6px">Peu de mises à jour pendant ce cycle : le bilan s\'en tient à l\'essentiel.</div>' : ''}${folds}${nxt}</main>`;
+  return `<main class="page bl">${top}${head}${thin ? '<div class="bl-sub" style="margin-bottom:6px">Peu de mises à jour pendant ce cycle : le bilan s\'en tient à l\'essentiel.</div>' : ''}${fluxPastCard(p)}${folds}${nxt}</main>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {

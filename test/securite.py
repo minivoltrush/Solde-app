@@ -30,7 +30,7 @@ _l['sync'] = {'p': 'eb', 'uid': 'acc-livret-1', 'ses': 'ses-0001', 'bank': _B, '
               'err': {'at': 0, 'm': _B}, 'rep': {'add': 1, 'match': 0, 'same': 0, 'old': 0, 'pend': 0, 'bal': 0, 'gap': 0}, 'del': [], 'm': {}}
 PIEGE = '<img src=x onerror="window.__x=1"><svg onload="window.__x=1"></svg>"\'><b>'
 TEXTES = {'name', 'label', 'l', 'note', 'lab'}
-VUES = ['abos', 'age', 'bilan', 'cmp', 'collect', 'cycles', 'dort', 'flux', 'patri', 'rapport', 'recap', 'trip']
+VUES = ['abos', 'age', 'bilan', 'blocs', 'cmp', 'collect', 'cycles', 'dort', 'flux', 'patri', 'rapport', 'recap', 'trip']
 LIGNES = r'/^(edit|open)|Open$|Edit$|^hist|^day/'
 
 BRIDGE = """(() => {

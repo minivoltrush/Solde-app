@@ -72,4 +72,23 @@ module.exports = function (E, eq) {
   eq('flux : investissement, tombe juste', F9.tin, F9.tout);
   eq('flux type : versement vers la Bourse en investissement, après l\'épargne', E.flux(S9, t, 'type').use.filter(x => x.f === 'sav' || x.f === 'inv').map(x => x.f + ':' + x.l).join(), 'sav:Livret A,inv:PEA');
   eq('flux type : plus de sorties que de paie, rien de libre', [(T8.src.find(x => x.k === 'short') || {}).a, T8.use.some(x => x.k === 'free')].join(), [60000 + 3000 + 1099 + Math.round(9000 * 365 / 12) + 10000 - 223500, false].join());
+  /* un cycle terminé, au réel : les soldes saisis font foi, le quotidien est ce que les opérations n'expliquent pas */
+  const S10 = E.copy(S), a0 = d('2026-11-27'), z0 = d('2026-12-26'), lg = (i, after) => ({ i, at: 0, est: after, after, banks: [], done: [], late: [], early: [] });
+  S10.moves = [{ id: 'v1', from: 'cc:b1', to: 's:l1', amount: 3000, i: d('2026-12-02'), t: 1 }]; S10.log = [lg(d('2026-11-26'), 50000), lg(d('2026-12-05'), 180000), lg(d('2026-12-26'), 70000)];
+  const F10 = E.fluxPast(S10, a0, z0), g10 = (side, k) => (F10[side].find(x => x.k === k) || { a: 0 }).a, B10 = E.cycleBook(S10, a0, z0), sm = L => L.reduce((x, g) => x + g.a, 0);
+  eq('flux passé : rentrées = sorties', sm(F10.src) + '=' + sm(F10.use), F10.tin + '=' + F10.tout);
+  eq('flux passé : le reste est ce que le solde a gagné', g10('use', 'rest'), 20000);
+  eq('flux passé : la paie comptée une fois', g10('src', 'paie'), B10.pay);
+  eq('flux passé : gardé = reste + épargne et Bourse, comme le bilan du cycle', g10('use', 'rest') + g10('use', 'sav') + g10('use', 'inv') - g10('src', 'savIn') - g10('src', 'short'), B10.kept);
+  eq('flux passé : période et dernière saisie', [F10.mode, E.iso(F10.from), E.iso(F10.to), F10.days, E.iso(F10.last)].join(), 'past,2026-11-27,2026-12-26,30,2026-12-26');
+  const S11 = E.copy(S10); S11.log[2].after = 20000; const F11 = E.fluxPast(S11, a0, z0);
+  eq('flux passé : solde en baisse, pris sur le solde', (F11.src.find(x => x.k === 'short') || {}).a + ' ' + F11.use.some(x => x.k === 'rest'), '30000 false');
+  eq('flux passé : 500 € de moins au bout, 500 € de quotidien en plus', F11.use.find(x => x.k === 'vie').a - g10('use', 'vie'), 50000);
+  const S13 = E.copy(S10); S13.log[0].i = d('2026-11-24'); S13.extras = (S13.extras || []).concat({ id: 'rb', i: d('2026-11-25'), amount: 12000, label: 'Vente' }); S13.recv = [{ id: 'q', name: 'Caution', mode: 'sure', a: 5000, got: { t: 0, a: 5000, i: d('2026-12-10') } }, { id: 'q2', name: 'Prime', mode: 'sure', a: 7000, got: null }]; const F13 = E.fluxPast(S13, a0, z0);
+  eq('flux passé : une rentrée entre la saisie d\'avant et la paie est comptée', F13.src.some(x => x.k === 'excIn' && x.items.some(y => y.label === 'Vente' && y.a === 12000)), true);
+  eq('flux passé : une somme reçue compte, une somme attendue non', F13.src.find(x => x.k === 'excIn').items.filter(y => /Caution|Prime/.test(y.label)).map(y => y.label + ' ' + y.a).join(), 'Caution 5000');
+  eq('flux passé : jours mesurés, d\'une saisie à l\'autre', F13.days, 32);
+  const S12 = E.copy(S10); S12.log[2].after = 900000; const F12 = E.fluxPast(S12, a0, z0);
+  eq('flux passé : hausse inexpliquée, une rentrée et jamais une dépense négative', [F12.use.some(x => x.k === 'vie'), F12.src.find(x => x.k === 'excIn').items.some(x => x.id === 'plus'), F12.tin === F12.tout].join(), 'false,true,true');
+  S12.log = S12.log.slice(1); eq('flux passé : sans saisie avant la paie, rien', E.fluxPast(S12, a0, z0), null);
 };

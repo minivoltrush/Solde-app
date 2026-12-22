@@ -152,6 +152,7 @@ SCENES = [
 ] + [('annee-' + str(n), [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * n) for n in range(5)] + [
   ('age', [('etat', lambda s: s['settings'].update(age=True)), A('ageOpen')]),
   ('age-historique', [('etat', lambda s: s['settings'].update(age=True))] + SET('hist')),
+  ('vue-flux-passe', [('etat', RICHE), A('bilanOpen', '20784'), A('fluxPast', '20784'), A('fxPick', 'vie')]), ('vue-blocs', [A('blocsGo')]), ('vue-blocs-ligne', [A('blocsGo'), A('bkBy', 'line'), A('bkPick', 'h0')]), ('feuille-bourse-ajouter', [A('tab', 'invest'), A('bourseAdd')]),
   ('xray', [('etat', lambda s: s['settings'].update(xray=True)), A('tab', 'invest'), A('xrOpen')]),
   ('xray-masque', [('etat', lambda s: s['settings'].update(xray=True, hidden=True)), A('tab', 'invest'), A('xrOpen')]),
   ('annee-mosaique-avril', [A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), ('f', '#yr-range', '4')]),

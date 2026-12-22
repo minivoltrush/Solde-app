@@ -52,6 +52,7 @@ const ghostTag = v => `<div class="gh-tag"><i aria-hidden="true"></i>${Math.abs(
 const coneTag = c => { const e = v => S.settings.hidden ? '••' : fmt(Math.round(v / 100) * 100).replace(/,00\s?€$/, ''); return `<div class="cn-tag" title="9 fois sur 10, d'après vos écarts passés"><i aria-hidden="true"></i>${e(c.lo)} – ${e(c.hi)} €</div>`; };
 function home() {
   if (ui.view === 'patri') return patri();
+  if (ui.view === 'blocs') return blocsView();
   if (ui.view === 'rapport') return rapportView();
   if (ui.view === 'recap') return recap();
   if (ui.view === 'cycles') return cyclesView();

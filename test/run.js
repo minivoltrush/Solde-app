@@ -279,6 +279,7 @@ require('./flux.js')(E, eq);
 require('./programme.js')(E, eq);
 require('./synchro.js')(E, eq);
 require('./bourse-semaine.js')(E, eq);
+require('./mosaique.js')(E, eq);
 require('./annee.js')(E, eq);
 require('./age.js')(E, eq);
 require('./xray.js')(E, eq);

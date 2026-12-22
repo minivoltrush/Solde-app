@@ -31,6 +31,7 @@ Object.assign(A, {
   helpOpen: v => { ui.help = ui.help === v ? '' : v; },
   helpGo: v => { const [k, x] = v.split(':'), y = v.slice(k.length + 1);
     if (k === 'sub') { ui.sub = y; window.scrollTo(0, 0); return; }
+    if (k === 'view') { ui.tab = 'home'; ui.sub = ''; ui.view = y; window.scrollTo(0, 0); return; }
     if (k === 'demo') return demo ? A.demoQuit() : A.demoStart();
     if (k === 'tab') { ui.tab = y; ui.sub = ''; ui.view = null; window.scrollTo(0, 0); return; }
     if (k === 'add') { ui.tab = 'savings'; ui.sub = ''; A.newSaving(); ui.form.type = y; return; }

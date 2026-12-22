@@ -6,6 +6,16 @@ function ordCashHTML() {
   const q = dec(f.qty || '') || 0, qt = S.invest.cache[h.sym], k = h.pruCur === 'EUR' ? 1 : fx(natOf(h)) || 1, px = dec(f.price || ''), pe = px > 0 ? px * (f.pc === 'EUR' ? 1 : k) : qt && qt.price ? qt.price * (fx(qt.cur) || 1) : 0, fe = (dec(f.fees || '') || 0) * (f.fc === 'EUR' ? 1 : k), m = Math.round((q * pe + (f.side === 'buy' ? fe : -fe)) * 100), r = c + (f.side === 'buy' ? -m : m);
   return `<div class="mut" style="font-size:13px">Espèces du compte : ${money(c)}${q && m ? r < 0 ? `, <span class="down">il manque ${money(-r)}</span>` : `, ${px > 0 ? '' : '≈ '}${money(r)} après cet ordre` : ''}</div>`;
 }
+/* le « + » de Bourse : d'abord un ordre sur un titre que l'on a déjà (les versements programmés, puis les plus récemment traités), ensuite
+   un titre jamais détenu, ou un compte. Sans ligne, il ouvre directement la recherche d'un titre. */
+function bourseAddSheet() {
+  const prog = {}; (S.monthly || []).forEach(r => { if (r.sym && E.ruleActive(r)) prog[r.sym] = 1; });
+  const R = S.invest.holdings.map((h, k) => ({ h, k, q: E.position(h, T()).qty, p: prog[h.sym] ? 1 : 0, last: Math.max(0, ...(h.orders || []).map(o => o.i)) })).filter(r => !r.h.avId), held = R.filter(r => r.q > 0).sort((a, b) => b.p - a.p || b.last - a.last), L = held.slice(0, 4);
+  const row = r => `<div class="row ba-r"><span class="grow">${esc(shortName(r.h))}<span class="sub">${envTag(envOf(r.h))}${r.p ? 'versement programmé' : r.last ? 'dernier ordre le ' + dmy(r.last) : num(r.q, r.q % 1 ? 3 : 0) + ' parts'}</span></span><button class="btn" data-a="newOrder" data-v="${r.k}" data-k="buy" aria-label="Acheter ${esc(shortName(r.h))}">Acheter</button><button class="btn" data-a="newOrder" data-v="${r.k}" data-k="sell" aria-label="Vendre ${esc(shortName(r.h))}">Vendre</button></div>`;
+  const go = (a, l, s) => `<button class="row" data-a="${a}" data-v="" style="min-height:56px"><span class="grow">${l}<span class="sub">${s}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
+  return head('Ajouter') + `${L.length ? `<div class="dt-k" style="margin-top:4px">Un ordre</div>${L.map(row).join('')}${R.length > L.length ? go('newOrder', 'Un autre de vos titres', R.length + ' au total, même soldés') : ''}` : ''}
+<div class="dt-k" style="margin-top:16px">Autre chose</div>${go('newHolding', 'Un nouveau titre', 'ETF, action, fonds ou titre non coté')}${go('bgOpenNew', 'Un compte', 'PEA, compte-titres, PER, assurance vie')}`;
+}
 function orderSheet() {
   const f = ui.form, H = S.invest.holdings, h = f.hk != null ? H[f.hk] : null;
   const pick = h ? `<div style="display:flex;align-items:center;gap:8px"><span class="mut grow">${envTag(envOf(h))}${esc(h.name || h.sym)} · ${isUnlisted(h) ? 'non coté' : esc(h.sym)} · prix en ${pcurOf(h)}</span>${f.id || f.init || f.fixedLine ? '' : '<button class="link" data-a="orderLine" data-v="">Changer</button>'}</div>` : '';
@@ -51,6 +61,7 @@ function orderRows(list) {
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   allOrders: () => { ui.allOrders = !ui.allOrders; },
+  bourseAdd: () => { if (!S.invest.holdings.some(h => !h.avId)) return A.newHolding(); ui.sheet = 'badd'; ui.flash = ''; },
   newOrder: (v, el) => { const k = v === '' || v == null ? null : Number(v); ui.form = Object.assign(nf(), { hk: k, side: (el && el.dataset.k) || 'buy', date: E.iso(T()), qty: '', price: '', fees: '' }); ui.sheet = 'order'; },
   datePos: v => { const h = S.invest.holdings[Number(v)]; ui.form = Object.assign(nf(), { hk: Number(v), side: 'buy', init: true, date: '', qty: String(h.qty).replace('.', ','), price: h.pru ? String(h.pru).replace('.', ',') : '', fees: '' }); ui.sheet = 'order'; },
   orderLine: v => { ui.form.hk = v === '' ? null : Number(v); },

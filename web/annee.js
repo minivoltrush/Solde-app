@@ -76,29 +76,13 @@ function yearBook(items, days) {
   return { days, n, tot, pos, max, groups, order, grow, months, best, worst, start: tot[0], end: tot[last], delta: tot[last] - tot[0], pct: tot[0] > 0 ? (tot[last] - tot[0]) / tot[0] * 100 : null };
 }
 
-/* Rectangles squarified (Bruls, Huizing, van Wijk) des valeurs V [{ id, v }], dans l'ordre donné, dans le rectangle (x, y, w, h) */
-function squarify(V, x, y, w, h) {
-  const out = [], items = V.filter(o => o.v > 0); let rest = items.reduce((s, o) => s + o.v, 0), i = 0;
-  while (i < items.length && w > 1e-9 && h > 1e-9) {
-    const scale = w * h / rest, side = Math.min(w, h);
-    const worst = R => { const s = R.reduce((a, o) => a + o.v * scale, 0), mx = Math.max(...R.map(o => o.v * scale)), mn = Math.min(...R.map(o => o.v * scale)); return Math.max(side * side * mx / (s * s), s * s / (side * side * mn)); };
-    let row = [items[i]], j = i + 1;
-    while (j < items.length && worst(row.concat(items[j])) <= worst(row)) { row = row.concat(items[j]); j++; }
-    const sum = row.reduce((a, o) => a + o.v, 0), thick = j >= items.length ? (w >= h ? w : h) : sum * scale / side;
-    let off = 0;
-    row.forEach((o, k) => { const len = k === row.length - 1 ? side - off : o.v * scale / thick; out.push(w >= h ? { id: o.id, x, y: y + off, w: thick, h: len } : { id: o.id, x: x + off, y, w: len, h: thick }); off += len; });
-    if (w >= h) { x += thick; w -= thick; } else { y += thick; h -= thick; }
-    rest -= sum; i = j;
-  }
-  return out;
-}
 /* la mosaïque de l'instantané k, dans une boîte de rapport largeur / hauteur ar : [{ id, g, x, y, w, h }] en fractions de la boîte (0 à 1),
    et scale, le côté de la boîte au regard du plus haut de l'année (surface proportionnelle au patrimoine) */
 function mosaic(B, k, ar) {
   const val = x => Math.max(0, x.v[k]), G = B.groups.map(g => ({ id: g, v: B.order.filter(x => x.g === g).reduce((s, x) => s + val(x), 0) }));
   const rects = [];
-  squarify(G, 0, 0, ar, 1).forEach(r => {
-    squarify(B.order.filter(x => x.g === r.id).map(x => ({ id: x.id, v: val(x) })), r.x, r.y, r.w, r.h).forEach(q => rects.push({ id: q.id, g: r.id, x: q.x / ar, y: q.y, w: q.w / ar, h: q.h }));
+  E.squarify(G, 0, 0, ar, 1).forEach(r => {
+    E.squarify(B.order.filter(x => x.g === r.id).map(x => ({ id: x.id, v: val(x) })), r.x, r.y, r.w, r.h).forEach(q => rects.push({ id: q.id, g: r.id, x: q.x / ar, y: q.y, w: q.w / ar, h: q.h }));
   });
   return { rects, scale: Math.sqrt(B.pos[k] / B.max) };
 }
@@ -113,7 +97,7 @@ function yearSaved(st, y, t) {
   const y0 = E.monthDay(y, 0, 1), y1 = Math.min(t, E.monthDay(y, 11, 31));
   return (st.savings || []).reduce((s, a) => { const L = E.savingOps(st, a, y1).filter(o => o.bal == null && o.i >= y0 && o.i <= y1 && !(a.start && o.i < a.start.i)); return s + L.reduce((x, o) => x + (o.amount || 0), 0); }, 0);
 }
-return { yearOf, yearFresh, yearDays, yearLiv, yearInv, yearBook, squarify, mosaic, yearInterest, yearSaved, dietz, yearStepAt: stepAt };
+return { yearOf, yearFresh, yearDays, yearLiv, yearInv, yearBook, mosaic, yearInterest, yearSaved, dietz, yearStepAt: stepAt };
 }
 if (typeof module !== 'undefined') module.exports = makeYear; else Object.assign(root.Engine, makeYear(root.Engine));
 })(this);
