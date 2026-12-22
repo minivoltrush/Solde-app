@@ -26,9 +26,9 @@ Les lots 2 et 4 se reportent aussi sur PC une fois faits côté téléphone.
 
 ## Lots suivants (demandés le 22 décembre, téléphone d'abord, puis PC)
 
-- [x] **Lot 8 : trois raccourcis** (téléphone 4.3.8 ; PC à suivre).
+- [x] **Lot 8 : trois raccourcis** (téléphone 4.3.8 et 4.3.9, PC 4.3.3).
   - Bourse : le « + » propose aussi d'ajouter un ordre, pas seulement une ligne ; « faire ça intelligemment ».
   - Bilan du cycle : un bouton, comme dans Chaque mois, vers le schéma des entrées et sorties du cycle terminé (cash flow, `calc/flux.js`, mode à ajouter pour un cycle passé).
   - Patrimoine : un bouton, comme celui du récap de l'année, vers les blocs actuels du patrimoine (mosaïque : surface = montant, montant, nom et part ; briques de `patrimoine/annee.js`), d'après la photo de l'auteur (Finary), sans copier l'habillage.
-- [ ] **Lot 9 : importer son passé avec l'IA** (Sauvegarde et export, seulement si une clé Claude est enregistrée). Depuis des images ou du texte : anciens soldes des comptes (3 mois au plus), ancienne épargne (3 ans au plus), Bourse (ordres et composition seulement, Yahoo calcule le reste). Aux frais de l'utilisateur, coût dit avant. Rien d'enregistré sans relecture. Conseils sur quoi donner dans une info-bulle, avec BoursoBank en exemple pour les anciens soldes d'épargne.
-- [ ] **Lot 10 : bandeau bleu de l'Épargne sur PC** (après le lot 9) : remettre en tête le bloc bleu pleine largeur, total, intérêts de l'année en pastille, acquis à ce jour.
+- [x] **Lot 9 : importer son passé avec l'IA** (téléphone 4.3.10, PC 4.3.4 ; Sauvegarde et export, seulement si une clé Claude est enregistrée). Depuis des images ou du texte : anciens soldes des comptes (3 mois au plus), ancienne épargne (3 ans au plus), Bourse (ordres et composition seulement, Yahoo calcule le reste). Aux frais de l'utilisateur, coût dit avant. Rien d'enregistré sans relecture. Conseils sur quoi donner dans une info-bulle, avec BoursoBank en exemple pour les anciens soldes d'épargne.
+- [x] **Lot 10 : bandeau bleu de l'Épargne sur PC** (PC 4.3.4) : remettre en tête le bloc bleu pleine largeur, total, intérêts de l'année en pastille, acquis à ce jour.
