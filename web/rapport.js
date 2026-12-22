@@ -19,6 +19,13 @@ function monthSteps(days, V, mk) {
 }
 /* Valeur d'une suite de points datés { i, v } au soir du jour d (dernier point ≤ d), 0 avant le premier */
 function stepAt(L, d) { let v = 0; for (const h of L || []) { if (h.i <= d) v = h.v; else break; } return v; }
-const api = { seriesStats, monthSteps, stepAt };
+/* D'où part un gain de patrimoine : le premier jour où chaque bloc qui vaut quelque chose aujourd'hui avait déjà une valeur. Avant,
+   un bloc qui apparaît (première saisie d'un compte, cours pas encore chargés) passerait pour un gain.
+   B : [{v : valeur du jour, V : valeurs dans le temps}]. Rend l'indice, ou null si ce jour est le dernier (rien à comparer). */
+function baseDay(B) {
+  const n = B.length ? B[0].V.length : 0; for (let k = 0; k < n - 1; k++) if (B.every(b => b.v <= 0 || b.V[k] > 0)) return k;
+  return null;
+}
+const api = { baseDay, seriesStats, monthSteps, stepAt };
 if (typeof module !== 'undefined') module.exports = api; else Object.assign(root.Engine, api);
 })(this);

@@ -1,10 +1,24 @@
 /* Bourse · écran principal : portefeuille par compte, courbe du portefeuille reconstituée jour par jour.
    Dépend de : cours (bourse/cours.js), lignes et comptes, E.position (calc/engine.js). */
-function sparkline(series, up) {
+/* mini-courbe d'une ligne. pru : votre prix d'achat, en pointillés ; au-dessus vert, en dessous rouge. Trop loin de la courbe pour tenir
+   dans le cadre sans l'écraser, il n'est pas tracé et la courbe prend la couleur de votre gain. Sans prix d'achat : la tendance (up). */
+function sparkline(series, up, pru, id) {
   if (!series || series.length < 2) return '';
-  const mn = Math.min(...series), mx = Math.max(...series), w = 72, h = 26;
+  let mn = Math.min(...series), mx = Math.max(...series); const w = 72, h = 26, near = pru > 0 && Math.max(mx, pru) - Math.min(mn, pru) <= (mx - mn) * 2.5;
+  if (near) { mn = Math.min(mn, pru); mx = Math.max(mx, pru); } else if (pru > 0) up = series[series.length - 1] >= pru;
   const d = series.map((v, k) => (k ? 'L' : 'M') + (k / (series.length - 1) * w).toFixed(1) + ' ' + (h - 2 - (v - mn) / ((mx - mn) || 1) * (h - 4)).toFixed(1)).join('');
+  if (near) {
+    const y = h - 2 - (pru - mn) / ((mx - mn) || 1) * (h - 4), part = (q, y0, hh, c) => `<clipPath id="sk${id}${q}"><rect y="${y0.toFixed(1)}" width="${w}" height="${Math.max(0, hh).toFixed(1)}"/></clipPath><g clip-path="url(#sk${id}${q})"><path d="${d}L${w} ${y.toFixed(1)}L0 ${y.toFixed(1)}Z" fill="${c}" fill-opacity=".14"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.6"/></g>`;
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true">${part('a', 0, y, '#0F7A36')}${part('b', y, h - y, '#C8261B')}<path d="M0 ${y.toFixed(1)}H${w}" stroke="#101114" stroke-dasharray="2 2.5"/></svg>`;
+  }
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="${up ? '#0F7A36' : '#C8261B'}" stroke-width="1.6"/></svg>`;
+}
+/* ce que montre la mini-courbe : les clôtures gardées depuis le premier achat, un mois au moins, un an au plus (60 points), sinon le dernier
+   mois reçu avec le cours ; et le prix d'achat dans la devise de cotation */
+function lineSpark(h, q, k) {
+  const O = (h.orders || []).filter(o => o.side === 'buy').map(o => o.i), t = T(), from = Math.max(t - 366, Math.min(t - 31, ...O)), s = isUnlisted(h) ? null : clOf(h.sym), C = s ? s.c.filter((_, n) => s.d[n] >= from) : [], st = Math.ceil(C.length / 60);
+  const V = C.length > 1 ? C.filter((_, n) => (C.length - 1 - n) % st === 0) : q.series, fk = h.pruCur === 'EUR' && q.cur !== 'EUR' ? fx(q.cur) : 1;
+  return sparkline(V, V && q.price >= V[0], fk ? (h.pru || E.position(h).pru) / fk : 0, k);
 }
 function invest() {
   if (ui.view === 'stats') return statsView();
@@ -28,7 +42,7 @@ function invest() {
   const gain = value - cost - (cost && CI && !CG ? CV : 0);
   const live = rows.filter(r => E.position(r.h, T()).qty > 0), sold = rows.filter(r => !(E.position(r.h, T()).qty > 0));
   const ago = oldest ? Math.max(0, Math.round((Date.now() - oldest) / 60000)) : null;
-  const lineRow = r => `<button class="row" data-a="openDetail" data-v="${r.k}"><span class="grow">${esc(shortName(r.h))}<span class="sub">${envTag(envOf(r.h))}${isUnlisted(r.h) ? 'non coté' : esc(r.h.sym)} · ${num(r.h.qty, r.h.qty % 1 ? 3 : 0)} × ${r.q ? num(r.q.price) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur) : '–'}</span></span>${r.q ? sparkline(r.q.series, r.q.price >= r.q.series[0]) : ''}<span style="text-align:right;min-width:92px">${r.q ? `<strong>${S.settings.hidden ? '••••' : num(r.v) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur)}</strong>${r.q.cur !== 'EUR' && r.ve != null ? `<span class="sub">≈ ${money(Math.round(r.ve * 100))}</span>` : ''}<span class="sub ${tone(r.pct)}">${r.pct >= 0 ? '+' : '−'}${num(Math.abs(r.pct))} % jour</span>${r.ge != null ? `<span class="sub ${tone(r.ge)}">${r.ge >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : num(Math.abs(r.ge))} € · ${num(Math.abs(r.gp), 1)} %</span>` : ''}` : '<span class="sub">pas de cours</span>'}</span></button>`;
+  const lineRow = r => `<button class="row" data-a="openDetail" data-v="${r.k}"><span class="grow">${esc(shortName(r.h))}<span class="sub">${envTag(envOf(r.h))}${isUnlisted(r.h) ? 'non coté' : esc(r.h.sym)} · ${num(r.h.qty, r.h.qty % 1 ? 3 : 0)} × ${r.q ? num(r.q.price) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur) : '–'}</span></span>${r.q ? lineSpark(r.h, r.q, r.k) : ''}<span style="text-align:right;min-width:92px">${r.q ? `<strong>${S.settings.hidden ? '••••' : num(r.v) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur)}</strong>${r.q.cur !== 'EUR' && r.ve != null ? `<span class="sub">≈ ${money(Math.round(r.ve * 100))}</span>` : ''}<span class="sub ${tone(r.pct)}">${r.pct >= 0 ? '+' : '−'}${num(Math.abs(r.pct))} % jour</span>${r.ge != null ? `<span class="sub ${tone(r.ge)}">${r.ge >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : num(Math.abs(r.ge))} € · ${num(Math.abs(r.gp), 1)} %</span>` : ''}` : '<span class="sub">pas de cours</span>'}</span></button>`;
   return `<main class="page"><h1>Investissement</h1>
 <div class="bleed blue" style="padding:18px"><div class="mut">Valeur du portefeuille</div><div class="num" style="font-size:64px;margin:4px 0 8px">${money(Math.round(value * 100))}</div>
 ${cost ? `<span class="badge ${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(gain * 100)))} · ${num(gain / (cost - cashT) * 100, 1)} %</span> ` : ''}${H.length && value ? `<span class="badge ${dayCh >= 0 ? 'up' : 'down'}">Jour ${dayCh >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dayCh * 100)))}</span>` : ''}

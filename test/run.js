@@ -330,4 +330,12 @@ eq('rel : plus-value de 10 % sur le versé',E.relPct(1100,1000),10);
   eq('carte hors budget : absente de la saisie',U.log[U.log.length-1].banks.some(b=>b.name==='Agape'),false);
   eq('carte hors budget : total de la saisie sans elle',U.log[U.log.length-1].after,E.total(U));
   eq('une banque ordinaire est toujours comptée',E.counted({kind:'',out:true}),true); }
+// Chaque mois : ce qui est passé, ce qui doit encore sortir
+{ const Sm=E.copy(S);Sm.anchor=E.toDay('2026-11-10');Sm.over={};Sm.extras=[];Sm.trips=[];Sm.settings.workdays=false;const t=E.toDay('2026-11-12');
+  Sm.monthly=[{id:'a',day:5,amount:-74000,label:'Loyer',on:true},{id:'b',day:12,amount:-1000,label:'Du jour',on:true},{id:'c',day:20,amount:-3000,label:'À venir',on:true},{id:'d',day:15,amount:-9000,label:'Trimestre',on:true,every:3,mk:E.mkey(t)+1},{id:'e',day:25,amount:2000,label:'Rentrée',on:true}];
+  const M=E.monthState(Sm,t),f=k=>M.by[k]&&M.by[k].done;
+  eq('mois : passé, jour même, à venir, autre mois',[f('a'),f('b'),f('c'),M.by.d,f('e')].join(),'true,false,false,,false');eq('mois : encore à sortir, rentrées à part',M.left,4000);
+  Sm.over['c@'+E.mkey(t)]={cancel:true,done:true};eq('mois : passée en avance',E.monthState(Sm,t).by.c.done+' '+E.monthState(Sm,t).left,'true 1000');
+  Sm.over['a@'+E.mkey(t)]={i:t+1,late:E.toDay('2026-11-05')};eq('mois : en retard, pas passée',E.monthState(Sm,t).by.a.done+' '+E.monthState(Sm,t).left,'false 75000');
+  Sm.monthly[0].day=31;Sm.over={};eq('mois : le 31 en novembre',E.iso(E.monthState(Sm,t).by.a.i),'2026-11-30'); }
 console.log(ok+' réussis, '+ko+' échecs');process.exit(ko?1:0);

@@ -375,7 +375,17 @@ const UPD_AGAIN = 3 * 864e5;
 function updDue(r, v, now) { r = r && r.v === v ? r : { v, n: 0, at: 0 }; if (r.n >= 2 || (r.n && now - r.at < UPD_AGAIN)) return null; return { v, n: r.n + 1, at: now }; }
 /* a plus récente que b : numéros « 4.2.31 » (ou « 3.20.1P ») comparés nombre à nombre */
 function verNewer(a, b) { const x = String(a).split('.').map(n => parseInt(n, 10) || 0), y = String(b).split('.').map(n => parseInt(n, 10) || 0); for (let k = 0; k < Math.max(x.length, y.length); k++) if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) > (y[k] || 0); return false; }
-const api = { isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+/* Le mois civil de t, vu depuis « Chaque mois » : pour chaque échéance qui tombe ce mois-ci, son jour et si elle est passée (jour dépassé,
+   ou comptée par une saisie) ; left : ce qui doit encore sortir d'ici la fin du mois. Une échéance en retard n'est pas passée. */
+function monthState(st, t) {
+  const k = mkey(t), p = parts(t), a = monthDay(p.y, p.m, 1), by = {}; let left = 0;
+  ops(st, a - 8, a + 45, true).forEach(e => {
+    if (!e.rule || !e.id.endsWith('@' + k)) return; const done = !!(st.over[e.id] || {}).done || (e.i < t && e.late == null);
+    by[e.rule] = { i: e.late != null ? e.late : e.i, done }; if (!done && e.amount < 0) left -= e.amount;
+  });
+  return { by, left };
+}
+const api = { monthState, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js) et les abonnements (calc/abonnements.js) complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./programme.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./mosaique.js'), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

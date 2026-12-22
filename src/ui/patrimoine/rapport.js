@@ -32,7 +32,7 @@ function rpData(o) {
   const blocks = [['cpt', 'Comptes courants', Z.cpt, D.cpt], ['liv', 'Épargne réglementée', livS, D.liv.reduce((s, x) => s + x.v, 0)], ['inv', 'Bourse', Z.pea, D.pea.v], ['col', 'Collection', Z.col, D.col]]
     .filter(b => b[3] > 0 || b[2].some(v => v > 0)).map(([k, l, V, v]) => ({ k, l, V, v }));
   /* base des variations : le premier jour où chaque bloc a déjà une valeur ; avant, un bloc qui apparaît passerait pour un gain */
-  let kb = Z.days.findIndex((_, k) => blocks.every(b => b.v <= 0 || b.V[k] > 0)); if (kb < 0 || kb >= n - 1) kb = null;
+  const kb = Z.part && D.pea.v > 0 ? null : E.baseDay(blocks);
   blocks.forEach(b => { b.ch = kb == null ? null : b.v - b.V[kb]; });
   const total = blocks.reduce((s, b) => s + b.v, 0), TV = Z.days.map((_, k) => blocks.reduce((s, b) => s + b.V[k], 0)), kz = Math.max(0, Math.min(n - 2, TV.findIndex(v => v > 0)));
   const k30 = Z.days.findIndex(d => d >= t - 30), at30 = k30 >= 0 && kb != null && kb <= k30 ? TV[k30] : null;

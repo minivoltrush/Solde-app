@@ -47,6 +47,11 @@ module.exports = function (E, eq) {
   eq('PEA : 5 ans', E.iso(ck.at) + ' ' + ck.done, '2028-03-15 false');
   eq('AV : 8 ans passés', E.envClock('Assurance vie', d('2016-01-10'), d('2026-12-14'), E.parts, E.monthDay).done, true);
   eq('CTO : pas d\'horloge', E.envClock('Compte-titres', d('2020-01-01'), d('2026-12-14'), E.parts, E.monthDay), null);
+  /* point de départ d'un gain : tout ce qui vaut quelque chose aujourd'hui déjà suivi */
+  eq('gain : un compte suivi plus tard', E.baseDay([{ v: 50, V: [0, 0, 40, 50] }, { v: 10, V: [9, 9, 9, 10] }]), 2);
+  eq('gain : un bloc vide aujourd\'hui ne compte pas', E.baseDay([{ v: 0, V: [0, 0, 0, 0] }, { v: 10, V: [9, 9, 9, 10] }]), 0);
+  eq('gain : cours pas chargés', E.baseDay([{ v: 50, V: [0, 0, 0, 50] }, { v: 10, V: [9, 9, 9, 10] }]), null);
+  eq('gain : rien', E.baseDay([]), null);
   /* mouvements d'un livret : un relevé n'est pas un versement */
   const fl = E.savFlows([{ i: 10, amount: 5000 }, { i: 12, amount: -2000 }, { i: 13, bal: 90000 }, { i: 30, amount: 1000 }], 10, 20);
   eq('livret : mouvements', JSON.stringify(fl), JSON.stringify({ in: 5000, out: 2000, net: 3000, n: 2, int: 0 }));

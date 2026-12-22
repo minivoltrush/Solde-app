@@ -2,7 +2,7 @@
    Dépend de : ui.coach, l'écran d'accueil (sélecteurs des éléments montrés). */
 const TOUR = [
   ['#c-rav', 'Votre reste à vivre', 'Ce qu\'il reste d\'ici la paie, une fois vos opérations prévues déduites. Touchez-le pour voir le calcul pas à pas.'],
-  ['#c-day', 'Par jour', 'Le même montant réparti sur les jours restants. La pastille le compare à votre dépense habituelle.'],
+  ['#c-day', 'Par jour', 'Le même montant réparti sur les jours restants. La règle le compare à votre dépense prévue et à votre rythme réel.'],
   ['#chart', 'La courbe', 'Glissez le doigt dessus pour lire votre solde prévu à chaque date.'],
   ['[data-a=openUpdate]', 'Mettez à jour', 'Quand vous consultez vos banques, recopiez les soldes ici : le calcul repart de vrais chiffres.'],
   ['.fab', 'Un imprévu ?', 'Une grosse dépense ou une rentrée à venir s\'ajoute avec +. Pas les petits achats.'],

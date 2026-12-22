@@ -113,7 +113,7 @@ function demo(t) {
       { sym: 'WPEA.PA', name: 'iShares MSCI World Swap PEA UCITS ETF', env: 'PEA', bank: 'BoursoBank', qty: qty(W), pru: 0, orders: W },
       { sym: 'PAEEM.PA', name: 'Amundi PEA Emergent ESG Transition', env: 'PEA', bank: 'BoursoBank', qty: 60, pru: 0, orders: [ord('p1', d0 - 150, 60, 23.4, 2)] },
       { sym: 'AI.PA', name: 'Air Liquide', env: 'CTO', bank: 'BoursoBank', qty: 4, pru: 0, orders: [ord('a1', d0 - 90, 4, 166.2, 1)] }],
-    cache: { 'WPEA.PA': Q(5.62, 5.59, 'iShares MSCI World Swap PEA UCITS ETF', 5.3), 'PAEEM.PA': Q(25.1, 25.22, 'Amundi PEA Emergent ESG Transition', 23.9), 'AI.PA': Q(176.2, 175.4, 'Air Liquide', 168) } };
+    cache: { 'WPEA.PA': Q(5.62, 5.59, 'iShares MSCI World Swap PEA UCITS ETF', 5.04), 'PAEEM.PA': Q(25.1, 25.22, 'Amundi PEA Emergent ESG Transition', 22.9), 'AI.PA': Q(176.2, 175.4, 'Air Liquide', 163) } };
   /* deux notes, comme on en laisse */
   const sat = S.log.filter(l => dow(l.i) === 5), big = S.log.find(l => l.i >= t - 55);
   if (sat.length) sat[sat.length - 1].note = 'Courses de la semaine';
