@@ -29,6 +29,14 @@
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
     </receiver>
+    <receiver android:name=".WCurve" android:exported="false" android:label="Solde · la courbe">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_curve"/>
+    </receiver>
+    <receiver android:name=".WCurveSmall" android:exported="false" android:label="Solde · la courbe, en petit">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_curve_small"/>
+    </receiver>
     <receiver android:name=".WRav" android:exported="false" android:label="Solde · reste à vivre">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_rav"/>

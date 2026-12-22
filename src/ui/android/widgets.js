@@ -15,6 +15,12 @@ function weekSnap() {
     av += d.cr; if (cap != null) { if (d.i >= R.pay) cap = null; else if (d.i > t) cap += E.dailyOf(S, d.i); } tl.push({ at: at(d.i), v: val(), w: k < 7 ? 0 : 1, nx: nxt(d.i + 1) }); });
   return { tl, end: dayTs(mon + 14), mon: dayTs(mon), sv: dm(l.i), svT: Math.round(hTs(l)), wk: P.map((p, k) => ({ c: p.days.map(d => [d.cr, Math.max(0, Math.round(d.sp))]), sp: p.days.reduce((x, d) => x + Math.max(0, Math.round(d.sp)), 0), bud: p.days.reduce((x, d) => x + d.cr, 0) + (k ? 0 : Math.max(0, p.carry)) })) };
 }
+/* « La courbe » : le solde de chaque jour jusqu'à la veille de la paie (E.curveSeries). x0 et end : minuit du premier jour et du jour de
+   paie, pour que le widget fasse avancer « aujourd'hui » sans ouvrir l'app (WidgetKit.drawCurve). */
+function curveSnap(s) {
+  const K = E.curveSeries(S, s); if (K.x1 <= K.x0) return null;
+  return { p: K.p, x0: dayTs(K.x0), end: dayTs(s.pay.i), low: K.low, lv: s.low.v, ld: dm(s.low.i), from: dm(K.x0), to: dm(K.x1) };
+}
 function widgetSnap() {
   const t = T(), s = E.summary(S, t), X = ravNow(s), D = patriData();
   const lines = S.invest.holdings.map(h => { const q = S.invest.cache[h.sym], L = lineEur(h, q), qty = E.position(h, t).qty; if (!q || !(qty > 0)) return null; const e = envOf(h);
@@ -27,6 +33,6 @@ function widgetSnap() {
     accts.push({ id: 'b:' + k, name: (envName(e) || 'Bourse') + (b ? ' · ' + b : ''), col: ENVCOL[e] || '#9A9CA3', kind: 'bourse', v: Math.round((L.reduce((x, l) => x + (l.ve || 0), 0) + euro + cashOfEnv(e, b)) * 100), b: L.every(l => l.ce != null) ? Math.round((L.reduce((x, l) => x + l.ce, 0) + euro + cashOfEnv(e, b)) * 100) : null, fixed: Math.round((L.filter(l => l.manual).reduce((x, l) => x + (l.ve || 0), 0) + euro) * 100), lines: L.filter(l => !l.manual).map(l => ({ id: l.id, qty: l.qty, cur: l.cur })), extra }); });
   (S.savings || []).forEach(a => { const x = accInfo(a); accts.push({ id: 's:' + a.id, name: x.label + (a.bank ? ' · ' + a.bank : ''), col: '#0F7A36', kind: 'livret', v: x.v, b: null, fixed: x.v, lines: [], extra: x.ty.cap ? 'Plafond ' + fmt(x.ty.cap).replace(',00', '') + ' · ' + Math.round(x.v / x.ty.cap * 100) + ' %' : num(x.r) + ' % · +' + fmt(x.it.total) + ' en ' + YEAR() }); });
   const parts = [['Comptes', D.cpt, '#9A9CA3']].concat(D.liv.map(x => [x.label, x.v, x.col]), [['Bourse', D.pea.v, '#2236D9'], ['Collection', D.col, '#C2428A']]).filter(p => p[1] > 0).map(([l, v, c]) => ({ l, v, c }));
-  return { wk: wrapSnap(), week: weekSnap(), hide: !!S.settings.wHide, t: Date.now(), rav: { v: X.v, perDay: X.perDay, days: s.days, pay: dm(s.pay.i), prog: E.cycleProg(S, t, s), neg: s.neg != null }, lines, accts, patri: { v: parts.reduce((x, p) => x + p.v, 0), parts }, fees: Math.round(feesYear().tot * 100) };
+  return { wk: wrapSnap(), week: weekSnap(), curve: curveSnap(s), hide: !!S.settings.wHide, t: Date.now(), rav: { v: X.v, perDay: X.perDay, days: s.days, pay: dm(s.pay.i), prog: E.cycleProg(S, t, s), neg: s.neg != null }, lines, accts, patri: { v: parts.reduce((x, p) => x + p.v, 0), parts }, fees: Math.round(feesYear().tot * 100) };
 }
 function syncWidgets() { if (!BR || !BR.setWidgets || !S || demo) return; try { const j = JSON.stringify(widgetSnap()); if (j !== lastWidget) { lastWidget = j; BR.setWidgets(j); } } catch (e) {} }

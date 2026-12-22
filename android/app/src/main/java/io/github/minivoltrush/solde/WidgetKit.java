@@ -34,8 +34,8 @@ import org.json.JSONObject;
    et par une alarme douce (WidgetTick : environ toutes les 15 min, téléphone allumé seulement), au plus toutes les 10 minutes en séance,
    toutes les 3 heures la nuit et le week-end. */
 public final class WidgetKit {
-  static final int RAV = 0, LINE = 1, ACCT = 2, PATRI = 3, NEXT = 4, QUICK = 5, WEEK = 6;
-  static final Class<?>[] CLS = { WRav.class, WLine.class, WAcct.class, WPatri.class, null, WQuick.class, WWeek.class }; /* 4 : ancien widget « À venir » (WNext), jamais déclaré */
+  static final int RAV = 0, LINE = 1, ACCT = 2, PATRI = 3, NEXT = 4, QUICK = 5, WEEK = 6, CURVE = 7, CURVE_S = 8;
+  static final Class<?>[] CLS = { WRav.class, WLine.class, WAcct.class, WPatri.class, null, WQuick.class, WWeek.class, WCurve.class, WCurveSmall.class }; /* 4 : ancien widget « À venir » (WNext), jamais déclaré */
   static final int INK = 0xFF101114, MUT = 0xFF575A63, LINEC = 0xFFE3E4E8, BG = 0xFFFDFDFC, BLUE = 0xFF2236D9, UP = 0xFF0F7A36, DOWN = 0xFFC8261B;
 
   static SharedPreferences prefs(Context c) { return c.getSharedPreferences("solde_widgets", Context.MODE_PRIVATE); }
@@ -179,6 +179,7 @@ public final class WidgetKit {
         case ACCT: action = drawAcct(c, cv, W, H, s, hide, id); break;
         case PATRI: drawPatri(cv, W, H, s, hide); action = "patri"; break;
         case WEEK: drawWeek(cv, W, H, s, hide, System.currentTimeMillis()); action = "week"; break;
+        case CURVE: case CURVE_S: drawCurve(cv, W, H, s, hide, System.currentTimeMillis()); break;
         default: drawQuick(cv, W, H); action = "update";
       }
       RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_canvas);
@@ -302,6 +303,51 @@ public final class WidgetKit {
       pp.setColor(col(q.optString("c"), MUT)); cv.drawRoundRect(new RectF(x0, yy - 8 * D, x0 + 8 * D, yy), 2 * D, 2 * D, pp);
       String val = hide ? "••" : Math.round(q.optLong("v") * 100.0 / tot) + " %"; cv.drawText(val, x0 + cw - (cI == cols - 1 ? 0 : 10 * D), yy, lv);
       cv.drawText(fit(q.optString("l"), lt, cw - 60 * D), x0 + 13 * D, yy, lt); }
+  }
+
+  /* « La courbe » : le solde de chaque jour jusqu'à la veille de la paie, plein jusqu'à aujourd'hui, hachuré ensuite ; les points viennent de
+     l'app (curveSnap, src/ui/android/widgets.js), ici seul « aujourd'hui » avance. Même dessin du petit au grand, selon la place. */
+  static void drawCurve(Canvas cv, int W, int H, JSONObject s, boolean hide, long now) {
+    JSONObject k = s.optJSONObject("curve"), r = s.optJSONObject("rav"); JSONArray p = k == null ? null : k.optJSONArray("p");
+    card(cv, W, H, BLUE, false);
+    if (p == null || p.length() < 2 || r == null || now >= k.optLong("end")) { TextPaint t = tp(13, 0xFFDCE0FF, BODY); cv.drawText("Ouvrez Solde", 16 * D, H / 2f, t); return; }
+    float pad = 14 * D; boolean wide = W > 230 * D, tall = H > 120 * D, side = H < 96 * D;
+    int n = p.length(), low = Math.max(0, Math.min(n - 1, k.optInt("low"))), today = (int) Math.max(0, Math.min(n - 1, Math.floor((now - k.optLong("x0") + 3600000L) / 86400000.0)));
+    long rest = r.optLong("v"); int days = (int) Math.max(0, Math.ceil((k.optLong("end") - now) / 86400000.0));
+    /* en tête : le reste à vivre ; en large, le montant par jour et les jours qui restent */
+    cv.drawText("Reste à vivre", pad, pad + 9 * D, tp(12, 0xFFDCE0FF, BODY));
+    String amt = wide ? eur(rest, hide) : eur0(rest, hide); TextPaint big = tp(side ? 24 : wide ? (tall ? 36 : 30) : 28, rest < 0 ? 0xFFFFC2BA : Color.WHITE, COND);
+    float room = side ? W * 0.46f - pad : wide ? W * 0.6f - pad : W - 2 * pad; while (big.getTextSize() > 15 * D && big.measureText(amt) > room) big.setTextSize(big.getTextSize() - D);
+    float yb = pad + 12 * D + big.getTextSize() * 0.86f; cv.drawText(amt, pad, yb, big);
+    if (wide && !side && !r.isNull("perDay")) {
+      TextPaint pd = tp(21, Color.WHITE, COND); pd.setTextAlign(Paint.Align.RIGHT); cv.drawText(hide ? "•• €" : eur(r.optLong("perDay"), false), W - pad, pad + 15 * D, pd);
+      TextPaint sub = tp(11.5f, 0xFFDCE0FF, BODY); sub.setTextAlign(Paint.Align.RIGHT); cv.drawText("par jour · paie dans " + days + " j", W - pad, pad + 31 * D, sub);
+    }
+    /* la courbe : à droite du montant si le widget est très bas, sinon dessous ; l'échelle part de zéro (ou du plus bas sous zéro) */
+    float left = side ? W * 0.48f : pad, right = W - pad, top = side ? pad : yb + 10 * D, bot = H - pad - (wide && tall ? 15 * D : 0); if (bot - top < 12 * D) return;
+    double lo = 0, hi = 1; for (int i = 0; i < n; i++) if (!p.isNull(i)) { double v = p.optDouble(i); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    hi = hi * 1.06 + 1; float w = right - left, hh = bot - top; Path line = new Path(); float first = -1;
+    for (int i = 0; i < n; i++) {
+      if (p.isNull(i)) continue; float x = left + w * i / n, y = (float) (bot - (p.optDouble(i) - lo) / (hi - lo) * hh);
+      if (first < 0) { line.moveTo(x, y); first = x; } else line.lineTo(x, y); line.lineTo(left + w * (i + 1) / n, y);
+    }
+    if (first < 0) return; Path area = new Path(line); area.lineTo(right, bot); area.lineTo(first, bot); area.close();
+    float cut = left + w * (today + 1) / n; Paint a = new Paint(Paint.ANTI_ALIAS_FLAG);
+    cv.save(); cv.clipRect(left, top - D, cut, bot); a.setColor(0x38FFFFFF); cv.drawPath(area, a); cv.restore();
+    cv.save(); cv.clipPath(area); cv.clipRect(cut, top, right, bot); a.setStyle(Paint.Style.STROKE); a.setStrokeWidth(2 * D); a.setColor(0x38FFFFFF);
+    for (float x = cut - hh; x < right; x += 6.5f * D) cv.drawLine(x, bot, x + hh, top, a); cv.restore();
+    a.setStrokeWidth(2.2f * D); a.setStrokeJoin(Paint.Join.MITER); a.setColor(Color.WHITE); cv.drawPath(line, a);
+    a.setStrokeWidth(1.2f * D); a.setColor(0x8CFFFFFF); a.setPathEffect(new android.graphics.DashPathEffect(new float[]{ 2 * D, 3 * D }, 0)); cv.drawLine(cut, top, cut, bot, a);
+    if (lo < 0) { float z = (float) (bot + lo / (hi - lo) * hh); cv.drawLine(left, z, right, z, a); }
+    a.setPathEffect(null);
+    if (p.isNull(low)) return;
+    double lv = p.optDouble(low); float lx = left + w * (low + 0.5f) / n, ly = (float) (bot - (lv - lo) / (hi - lo) * hh);
+    a.setStyle(Paint.Style.FILL); a.setColor(BLUE); cv.drawCircle(lx, ly, 4.5f * D, a); a.setStyle(Paint.Style.STROKE); a.setStrokeWidth(2.4f * D); a.setColor(k.optLong("lv") < 0 ? 0xFFFFC2BA : Color.WHITE); cv.drawCircle(lx, ly, 4.5f * D, a);
+    if (wide && tall) {
+      TextPaint tag = tp(11.5f, Color.WHITE, BOLD); boolean before = lx > W / 2f; tag.setTextAlign(before ? Paint.Align.RIGHT : Paint.Align.LEFT);
+      cv.drawText("au plus bas " + (hide ? "" : eur0(k.optLong("lv"), false) + " ") + "le " + k.optString("ld"), before ? lx - 8 * D : lx + 8 * D, Math.max(top + 10 * D, ly - 16 * D), tag);
+      TextPaint ax = tp(10.5f, 0xC8FFFFFF, BODY); cv.drawText(k.optString("from"), left, H - pad + 2 * D, ax); ax.setTextAlign(Paint.Align.RIGHT); cv.drawText("veille de paie, " + k.optString("to"), right, H - pad + 2 * D, ax);
+    }
   }
 
   /* passée et pas encore pointée : jour de l'échéance avant aujourd'hui (recalculé même sans ouvrir l'app) */

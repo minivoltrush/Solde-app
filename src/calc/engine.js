@@ -223,6 +223,13 @@ function cycleCurves(st, t, n) {
   }
   return out;
 }
+/* La courbe d'un coup d'œil (widget) : le solde de chaque jour, de dix jours avant aujourd'hui à la veille de la paie : saisi avant la
+   dernière mise à jour (st.history), prévu ensuite (s : un E.summary). Rend { x0, x1, p : centimes ou null, low : indice du point bas }. */
+function curveSeries(st, s) {
+  const a = st.anchor, H = st.history || [], x0 = Math.max(H.length ? H[0].i : a, s.today - 10), x1 = s.pay.i - 1, p = [];
+  for (let i = x0, h = 0, v = null; i <= x1; i++) { while (h < H.length && H[h].i <= i) v = H[h++].v; p.push(i >= a ? s.P.v[i] : v); }
+  return { x0, x1, p, low: s.low.i - x0 };
+}
 /* Écart entre deux courbes jour par jour (points { d, v, est }, comme ceux de cycleCurves) : des bandes [{ up, est, pts: [[d, a, b]] }],
    coupées à chaque croisement et au passage du réel au prévu ; up : la courbe A est au-dessus. Les jours sans les deux valeurs sont écartés. */
 function curveGap(A, B) {
@@ -398,7 +405,7 @@ function monthState(st, t) {
   });
   return { by, left };
 }
-const api = { monthState, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, curveGap, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+const api = { monthState, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js) et les abonnements (calc/abonnements.js) complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./programme.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./mosaique.js'), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

@@ -135,6 +135,14 @@ const h2={qty:0,pruCur:'EUR',orders:[{i:10,side:'buy',qty:2,price:50}]};eq('prix
   eq('cycles : dernière saisie du jour, reportée',K[1].pts.find(p=>p.d===7).v+' '+K[1].pts.find(p=>p.d===10).v,'170000 170000');
   eq('cycles : saisi puis prévu',K[0].pts.filter(p=>!p.est).length+' '+K[0].pts.filter(p=>p.est).length,'1 28');
   eq('cycles : une seule saisie, un point',K[2].pts.length,1); }
+// courbe du widget : saisie avant la dernière mise à jour, prévue ensuite, jusqu'à la veille de la paie
+{ const C=E.copy(S);C.history=[{i:C.anchor-20,v:100},{i:C.anchor-3,v:200}];const s=E.summary(C,C.anchor),K=E.curveSeries(C,s);
+  eq('courbe : de dix jours avant à la veille de la paie',(C.anchor-K.x0)+' '+(K.x1-s.pay.i),'10 -1');
+  eq('courbe : un point par jour',K.p.length,K.x1-K.x0+1);
+  eq('courbe : avant la saisie, le dernier solde connu',[K.p[0],K.p[C.anchor-4-K.x0],K.p[C.anchor-3-K.x0],K.p[C.anchor-1-K.x0]].join(),'100,100,200,200');
+  eq('courbe : ensuite le prévu',K.p[C.anchor-K.x0],s.P.v[C.anchor]);
+  eq('courbe : le point bas',K.p[K.low],s.low.v);
+  C.history=[{i:C.anchor,v:100}];eq('courbe : sans historique plus ancien, elle part de la dernière saisie',E.curveSeries(C,E.summary(C,C.anchor)).x0,C.anchor); }
 // écart entre deux cycles : bandes au-dessus, en dessous, réel puis prévu
 { const P=(v,e)=>v.map((x,d)=>({d,v:x,est:e!=null&&d>=e}));
   const G=E.curveGap(P([0,-100,-100,-300]),P([0,-200,-200,-200]));

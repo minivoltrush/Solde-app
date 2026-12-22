@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.18', '22 déc.', ['Widget : la courbe jusqu\'à la paie, en grand ou en petit, avec son aperçu.']],
   ['4.3.17', '22 déc.', ['En test : une capture de votre banque partagée à Solde prépare la mise à jour (coupée d\'office).']],
   ['4.3.16', '22 déc.', ['Patrimoine : la période pas encore suivie est hachurée, pas à zéro.', 'Comparer les cycles : l\'avance en vert, le retard en rouge.', 'Projets : la date d\'arrivée, l\'avance ou le retard, un segment par versement.', 'Correctif : « Vos dépenses, par jour » reste quand le quotidien est retiré du reste à vivre.', 'Correctif : noms sur la courbe, le montant est celui de l\'opération nommée.']],
   ['4.3.15', '22 déc.', ['Accueil : budget prévu, dépense réelle et limite par jour sur une seule règle.', 'Fins de cycle : l\'écart au prévu en barres.', 'Bourse : votre prix d\'achat sur la mini-courbe de chaque ligne.', 'Chaque mois : ce qui est passé, ce qui reste à sortir, le poids de chaque échéance.', 'Correctif : Patrimoine, le gain ne compte plus comme gagné ce qui n\'était pas encore suivi.']],
