@@ -23,7 +23,7 @@ function investStats(full) {
 ${tile('Frais payés', fmt(c(fees)), `${num(pct, 2)} % de vos achats · ${n} ordre${n > 1 ? 's' : ''}${accs.length > 1 ? '<br>' + accs.map(([a, x]) => esc(a) + ' ' + num(x.a ? x.f / x.a * 100 : 0, 2) + ' %').join(' · ') : ''}`)}
 ${tile('Plus-values réalisées', (realAll >= 0 ? '+' : '−') + fmt(Math.abs(c(realAll))), `dont ${y} : ${realY >= 0 ? '+' : '−'}${fmt(Math.abs(c(realY)))}<br>sur vos ventes`, tone(realAll))}
 ${tile('Argent investi', fmt(c(buys - sells)), `achats moins ventes, depuis ${MOIS_L[E.parts(first).m]} ${E.parts(first).y}`)}
-${tile('Dernier achat', lastBuy ? dm(lastBuy.i) : '–', lastBuy ? (ago === 0 ? 'aujourd\'hui' : ago < 60 ? 'il y a ' + ago + ' jours' : 'il y a ' + Math.round(ago / 30) + ' mois') + '<br>' + esc((lastBuy.h.name || lastBuy.h.sym).split(' ').slice(0, 4).join(' ')) : '')}
+${tile('Dernier achat', lastBuy ? dm(lastBuy.i) : '–', lastBuy ? (ago === 0 ? 'aujourd\'hui' : ago < 60 ? 'il y a ' + ago + ' jours' : 'il y a ' + Math.round(ago / 30) + ' mois') + '<br>' + esc((lastBuy.h.name || lastBuy.h.sym).split(' ').slice(0, 4).join(' ')) : '')}${divAll().length ? '\n' + tile('Dividendes reçus', '+' + fmt(divAll().reduce((s, d) => s + d.a, 0)), `dont ${y} : +${fmt(divAll().filter(d => E.parts(d.i).y === y).reduce((s, d) => s + d.a, 0))}`, 'up') : ''}
 </div>${(() => { const F = feesYear(); if (!(F.tot > 0) && !F.missing) return ''; const row = (l, v, sub) => v > 0 ? `<div style="display:flex;align-items:baseline;gap:8px;min-height:30px"><span>${l}${sub ? `<span class="sub">${sub}</span>` : ''}</span><i style="flex:1;border-bottom:1.5px dotted #B8BAC1"></i><span style="font-weight:650">${fmt(Math.round(v * 100))}</span></div>` : '';
   return `<div style="border:1.5px solid #E3E4E8;border-radius:14px;padding:10px 12px;margin-top:8px"><div class="mut" style="font-size:12px">Frais annuels estimés</div><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="num" style="font-size:28px">${fmt(Math.round(F.tot * 100))}</span><span class="mut">par an · ${num(F.pct, 2)} % du portefeuille</span></div>
 ${row('Gestion des fonds', F.ter, F.per.length ? F.per.map(x => esc(x.h.sym.split('.')[0]) + ' ' + num(x.r, 2) + ' %').join(' · ') : '')}${row('Contrat d\'assurance vie', F.av)}${row('Courtage', F.court, '12 derniers mois')}${row('Tenue de compte', F.fixed)}
@@ -39,6 +39,7 @@ function flowsOf(hs) {
   const F = []; let val = 0;
   hs.forEach(h => { const q = S.invest.cache[h.sym], cur = h.unlisted ? h.unlisted.cur : q && q.cur, k0 = h.pruCur === 'EUR' || !cur || cur === 'EUR' ? 1 : null;
     (h.orders || []).filter(o => o.i).forEach(o => { const k = k0 != null ? k0 : o.fx != null ? o.fx : (fx(cur) || 1), amt = o.qty * o.price * k, f = (o.fees || 0) * k; F.push({ t: o.i, v: o.side === 'buy' ? -(amt + f) : amt - f }); });
+    if (F.length) divOf(h).forEach(d => F.push({ t: d.i, v: d.a / 100 })); /* dividendes reçus (bourse/dividendes.js) */
     const L = lineEur(h, q); if (L && E.position(h, T()).qty > 0) val += L.ve; });
   F.sort((a, b) => a.t - b.t); if (val > 0) F.push({ t: T(), v: val }); return { F, val };
 }
@@ -48,7 +49,7 @@ function statsView() {
   const all = flowsOf(H.map(x => x.h)), r = xirr(all.F), span = all.F.length ? t - all.F[0].t : 0;
   const gainTot = all.F.reduce((s, f) => s + f.v, 0); /* valeur + ventes − achats, frais compris */
   /* performance par ligne */
-  const lines = H.map(({ h, k }) => { const q = S.invest.cache[h.sym], L = lineEur(h, q), P = E.position(h, t), fo = flowsOf([h]); const real = P.realE != null ? P.realE : P.real, first = (h.orders || []).reduce((m, o) => o.i && (m == null || o.i < m) ? o.i : m, null);
+  const lines = H.map(({ h, k }) => { const q = S.invest.cache[h.sym], L = lineEur(h, q), P = E.position(h, t), fo = flowsOf([h]); const real = (P.realE != null ? P.realE : P.real) + divOf(h).reduce((s, d) => s + d.a, 0) / 100, first = (h.orders || []).reduce((m, o) => o.i && (m == null || o.i < m) ? o.i : m, null);
     return { h, k, L, live: P.qty > 0, real, latent: L && L.ge != null && P.qty > 0 ? L.ge : 0, ve: L && P.qty > 0 ? L.ve : 0, r: fo.F.length > 1 && first && t - first > 90 ? xirr(fo.F) : null, first }; });
   const tot = lines.reduce((s, x) => s + x.ve, 0), gl = lines.reduce((s, x) => s + x.latent + x.real, 0);
   const sorted = lines.filter(x => x.live || x.real).sort((a, b) => (b.latent + b.real) - (a.latent + a.real));
@@ -81,7 +82,7 @@ ${scrubChart('tw', idx.map(p => ({ t: p.t, v: p.v })), { H: 130, unit: 'base 100
   return `<main class="page"><div style="display:flex;justify-content:space-between"><button class="link" data-a="closeStats">‹ Bourse</button><button class="link" data-a="exportAi">Exporter pour une IA</button></div><h1 style="margin:0">En chiffres</h1>
 <section><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
 ${card('Rendement annuel (TRI)', r == null ? '–' : pc(r * 100), r == null ? 'pas assez d\'ordres datés' : span < 365 ? 'annualisé, sur ' + Math.round(span / 30) + ' mois : à prendre avec recul' : 'annualisé, versements compris', r == null ? '' : tone(r))}
-${card('Gain total', sgn(gainTot), 'latent et réalisé, frais déduits', tone(gainTot))}
+${card('Gain total', sgn(gainTot), 'latent et réalisé' + (divAll().length ? ', dividendes' : '') + ', frais déduits', tone(gainTot))}
 </div><div class="mut" style="font-size:12px;margin-top:6px">Le TRI tient compte de la date de chaque versement : c'est le taux d'un livret qui aurait donné le même résultat.</div></section>
 ${investStats(true)}
 ${risk}

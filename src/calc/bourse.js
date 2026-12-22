@@ -66,6 +66,26 @@ function envClock(env, open, today, parts, monthDay) {
   const years = env === 'PEA' ? 5 : env === 'Assurance vie' ? 8 : 0; if (!years || open == null) return null;
   const p = parts(open), at = monthDay(p.y + years, p.m, p.d); return { years, at, done: today >= at };
 }
-const api = { position, yahooQuote, xirr, pfRisk, envClock };
+/* Dividendes. Prélevé à la source : rien dans un PEA, un PER ou une assurance vie ; ailleurs le prélèvement forfaitaire, 31,4 % depuis le
+   1er janvier 2026 (jour 20454), 30 % avant. */
+const divTax = (env, i) => env === 'PEA' || env === 'PER' || env === 'Assurance vie' ? 0 : i >= 20454 ? 0.314 : 0.3;
+/* Dividendes détachés par les titres détenus et pas encore reçus. inv : S.invest ; o : { divs(sym) → [[jour du détachement, par titre]],
+   cur(sym), fx(devise) → change en euros ou null, env(ligne) }. Détachés depuis 2 à 120 jours, quantité détenue la veille ; ni ceux déjà reçus
+   (inv.divs : même détachement, ou saisi à la main dans les 45 jours qui suivent), ni les écartés (inv.divNo).
+   Rend [{ key, sym, acc, ex, q, u (par titre), cur, g (brut), a (net) }], centimes d'euro, du plus ancien au plus récent. */
+function divDue(inv, t, o) {
+  const got = inv.divs || [], no = inv.divNo || [], out = [];
+  (inv.holdings || []).forEach(h => {
+    if (h.avId || h.unlisted || !h.sym) return; const acc = h.acc || '', cur = o.cur(h.sym) || 'EUR', k = o.fx(cur); if (k == null) return;
+    (o.divs(h.sym) || []).forEach(([ex, u]) => {
+      if (!(u > 0) || ex > t - 2 || ex < t - 120) return; const key = [h.sym, acc, ex].join('|'); if (no.includes(key) || out.some(d => d.key === key)) return;
+      if (got.some(d => d.sym === h.sym && (d.acc || '') === acc && (d.ex ? d.ex === ex : d.i >= ex && d.i <= ex + 45))) return;
+      const q = position(h, ex - 1).qty; if (!(q > 0)) return; const g = Math.round(q * u * k * 100), a = Math.round(g * (1 - divTax(o.env(h), ex)));
+      if (a >= 1) out.push({ key, sym: h.sym, acc, ex, q, u, cur, g, a });
+    });
+  });
+  return out.sort((a, b) => a.ex - b.ex);
+}
+const api = { position, yahooQuote, xirr, pfRisk, envClock, divTax, divDue };
 if (typeof module !== 'undefined') module.exports = api; else Object.assign(root.Engine, api);
 })(this);

@@ -92,10 +92,10 @@ function yearInterest(st, y, t) {
   const by = (st.savings || []).map(a => { const it = E.interest(a, y, t, E.savingOps(st, a, E.monthDay(y, 11, 31))); return { id: 's:' + a.id, total: it.total, acq: it.acquired }; });
   return { total: by.reduce((s, x) => s + x.total, 0), acq: by.reduce((s, x) => s + x.acq, 0), by };
 }
-/* versé net sur les livrets dans l'année (relevés exclus) */
+/* versé net sur les livrets dans l'année (relevés et intérêts exclus) */
 function yearSaved(st, y, t) {
   const y0 = E.monthDay(y, 0, 1), y1 = Math.min(t, E.monthDay(y, 11, 31));
-  return (st.savings || []).reduce((s, a) => { const L = E.savingOps(st, a, y1).filter(o => o.bal == null && o.i >= y0 && o.i <= y1 && !(a.start && o.i < a.start.i)); return s + L.reduce((x, o) => x + (o.amount || 0), 0); }, 0);
+  return (st.savings || []).reduce((s, a) => { const L = E.savingOps(st, a, y1).filter(o => o.bal == null && !E.isInt(o) && o.i >= y0 && o.i <= y1 && !(a.start && o.i < a.start.i)); return s + L.reduce((x, o) => x + (o.amount || 0), 0); }, 0);
 }
 return { yearOf, yearFresh, yearDays, yearLiv, yearInv, yearBook, mosaic, yearInterest, yearSaved, dietz, yearStepAt: stepAt };
 }

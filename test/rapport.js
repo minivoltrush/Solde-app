@@ -49,5 +49,5 @@ module.exports = function (E, eq) {
   eq('CTO : pas d\'horloge', E.envClock('Compte-titres', d('2020-01-01'), d('2026-12-14'), E.parts, E.monthDay), null);
   /* mouvements d'un livret : un relevé n'est pas un versement */
   const fl = E.savFlows([{ i: 10, amount: 5000 }, { i: 12, amount: -2000 }, { i: 13, bal: 90000 }, { i: 30, amount: 1000 }], 10, 20);
-  eq('livret : mouvements', JSON.stringify(fl), JSON.stringify({ in: 5000, out: 2000, net: 3000, n: 2 }));
+  eq('livret : mouvements', JSON.stringify(fl), JSON.stringify({ in: 5000, out: 2000, net: 3000, n: 2, int: 0 }));
 };

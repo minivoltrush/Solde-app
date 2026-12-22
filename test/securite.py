@@ -117,6 +117,7 @@ def mode_test(b, err):
         pg.wait_for_timeout(120)
     act('demoStart'); pg.wait_for_load_state('load'); pg.wait_for_timeout(1800)  # la page se recharge ; widgets envoyés après 1,5 s
     texte = lambda: pg.evaluate("() => document.getElementById('app').textContent")
+    act('upMore')  # « À venir » s'arrête à la paie : le concert est dans la suite, dépliée
     if not pg.locator('.demo-band').count() or 'Concert' not in texte(): err.append('mode test : pas de bandeau ou pas de données fictives')
     n = 0
     def vu(nom):
@@ -195,6 +196,9 @@ def partie(km):
             pg.on('pageerror', lambda e: err.append('page (injection), ' + OU[0] + ' : ' + str(e)))
             pg.on('dialog', lambda d: (err.append('dialogue ouvert : ' + d.message), d.dismiss()))
             etat = pieger(ETAT)[0]
+            # 4.3.11 : émoji d'un projet, devise d'un dividende reçu, intérêts du livret à période fausse
+            etat['trips'][0]['ico'] = PIEGE; etat['savings'][3]['ip'] = 'm'; etat['savings'][0]['ops'] = etat['savings'][0].get('ops', []) + [{'id': 'oi', 'i': 20780, 'amount': 100, 'label': 'Intérêts' + PIEGE, 'int': [20636, 20788]}]
+            H2 = etat['invest']['holdings'][2]; etat['invest']['divs'] = [{'id': 'dv' + PIEGE, 'sym': H2['sym'], 'acc': H2.get('acc', ''), 'i': 20790, 'ex': 20780, 'a': 120, 'q': 5, 'u': .26, 'cur': PIEGE}]
             def inj(nom):
                 r = pg.evaluate("""() => ({ x: window.__x === 1 && !(window.__x = 0), img: document.querySelectorAll('#app img[src="x"], #app svg[onload], #app [onerror]').length,
                   txt: (document.getElementById('app') || {}).textContent.includes('onerror=') })""")

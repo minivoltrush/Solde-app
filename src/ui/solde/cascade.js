@@ -8,7 +8,7 @@ function ravSheet() {
   const t = T(), R = E.ravSteps(S, t), rows = [], ago = i => i === t ? 'auj.' : i === t - 1 ? 'hier' : dm(i);
   let run = R.saisi;
   const step = (d, label, when, c, late) => { rows.push({ d, prev: run, v: run + d, label, when: when || '', c: c || (d < 0 ? 'o' : 'n'), late }); run += d; };
-  const op = e => step(e.amount, (e.kind === 'voyage' ? '✈️ ' : '') + esc(e.label), dm(e.late != null ? e.late : e.i), '', e.late != null);
+  const op = e => step(e.amount, (e.kind === 'voyage' ? tripIco(tripOf(e.trip)) + ' ' : '') + esc(e.label), dm(e.late != null ? e.late : e.i), '', e.late != null);
   if (R.first - 1 > R.anchor) {
     rows.push({ hd: 'Depuis la saisie' }, { tot: 's', v: run, label: 'Solde saisi', when: ago(R.anchor) });
     R.before.forEach(op);

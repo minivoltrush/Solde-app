@@ -2,6 +2,19 @@
    Dépend de : E.summary, E.cycleProg, patrimoine, Bourse, livrets. Java : WidgetKit.java dessine ce résumé ;
    la liste « prochaines opérations » du widget vient du plan des notifications (E.plan), pas d'ici. */
 let lastWidget = '';
+/* « À dépenser cette semaine » (solde/semaine.js, wkAvail), et ce qu'il devient sans ouvrir l'app : chaque matin, au début des heures actives,
+   le montant du jour s'ajoute ; la semaine suivante repart de zéro. tl [{ at (ms), v, w (semaine 0 ou 1), nx : prochain ajout }] : le widget
+   prend la dernière étape passée (WidgetKit.drawWeek) ; aucune règle de calcul en Java. null si le montant par jour est coupé ou sans saisie. */
+function weekSnap() {
+  const L = (S.log || []).filter(l => !l.err && l.after != null), l = L[L.length - 1]; if (!S.daily || !S.daily.on || !l) return null;
+  const t = T(), mon = E.weekMon(t), CH = hChain(), P = [pocket(mon, CH), pocket(mon + 7, CH)], W = wkAvail(mon, CH, P[0]), R = pkRav(CH), at = i => dayTs(i) + hActW()[0] * 3600000;
+  let av = W.av, cap = R.stale || R.trip ? null : R.rav - R.F; const val = () => Math.round(av < 0 || cap == null ? av : Math.max(0, Math.min(av, cap)));
+  const days = P[0].days.concat(P[1].days), nxt = i => { const d = days.find(x => x.i >= i && x.cr > 0 && !(x.i <= t && x.open)); return d ? { cr: d.cr, at: at(d.i) } : null; };
+  const tl = [{ at: 0, v: val(), w: 0, nx: nxt(t) }];
+  days.forEach((d, k) => { if (k === 7) { av = 0; tl.push({ at: dayTs(d.i), v: 0, w: 1, nx: nxt(d.i) }); } if (d.open || d.i < t) return;
+    av += d.cr; if (cap != null) { if (d.i >= R.pay) cap = null; else if (d.i > t) cap += E.dailyOf(S, d.i); } tl.push({ at: at(d.i), v: val(), w: k < 7 ? 0 : 1, nx: nxt(d.i + 1) }); });
+  return { tl, end: dayTs(mon + 14), mon: dayTs(mon), sv: dm(l.i), svT: Math.round(hTs(l)), wk: P.map((p, k) => ({ c: p.days.map(d => [d.cr, Math.max(0, Math.round(d.sp))]), sp: p.days.reduce((x, d) => x + Math.max(0, Math.round(d.sp)), 0), bud: p.days.reduce((x, d) => x + d.cr, 0) + (k ? 0 : Math.max(0, p.carry)) })) };
+}
 function widgetSnap() {
   const t = T(), s = E.summary(S, t), X = ravNow(s), D = patriData();
   const lines = S.invest.holdings.map(h => { const q = S.invest.cache[h.sym], L = lineEur(h, q), qty = E.position(h, t).qty; if (!q || !(qty > 0)) return null; const e = envOf(h);
@@ -14,6 +27,6 @@ function widgetSnap() {
     accts.push({ id: 'b:' + k, name: (envName(e) || 'Bourse') + (b ? ' · ' + b : ''), col: ENVCOL[e] || '#9A9CA3', kind: 'bourse', v: Math.round((L.reduce((x, l) => x + (l.ve || 0), 0) + euro + cashOfEnv(e, b)) * 100), b: L.every(l => l.ce != null) ? Math.round((L.reduce((x, l) => x + l.ce, 0) + euro + cashOfEnv(e, b)) * 100) : null, fixed: Math.round((L.filter(l => l.manual).reduce((x, l) => x + (l.ve || 0), 0) + euro) * 100), lines: L.filter(l => !l.manual).map(l => ({ id: l.id, qty: l.qty, cur: l.cur })), extra }); });
   (S.savings || []).forEach(a => { const x = accInfo(a); accts.push({ id: 's:' + a.id, name: x.label + (a.bank ? ' · ' + a.bank : ''), col: '#0F7A36', kind: 'livret', v: x.v, b: null, fixed: x.v, lines: [], extra: x.ty.cap ? 'Plafond ' + fmt(x.ty.cap).replace(',00', '') + ' · ' + Math.round(x.v / x.ty.cap * 100) + ' %' : num(x.r) + ' % · +' + fmt(x.it.total) + ' en ' + YEAR() }); });
   const parts = [['Comptes', D.cpt, '#9A9CA3']].concat(D.liv.map(x => [x.label, x.v, x.col]), [['Bourse', D.pea.v, '#2236D9'], ['Collection', D.col, '#C2428A']]).filter(p => p[1] > 0).map(([l, v, c]) => ({ l, v, c }));
-  return { wk: wrapSnap(), hide: !!S.settings.wHide, t: Date.now(), rav: { v: X.v, perDay: X.perDay, days: s.days, pay: dm(s.pay.i), prog: E.cycleProg(S, t, s), neg: s.neg != null }, lines, accts, patri: { v: parts.reduce((x, p) => x + p.v, 0), parts }, fees: Math.round(feesYear().tot * 100) };
+  return { wk: wrapSnap(), week: weekSnap(), hide: !!S.settings.wHide, t: Date.now(), rav: { v: X.v, perDay: X.perDay, days: s.days, pay: dm(s.pay.i), prog: E.cycleProg(S, t, s), neg: s.neg != null }, lines, accts, patri: { v: parts.reduce((x, p) => x + p.v, 0), parts }, fees: Math.round(feesYear().tot * 100) };
 }
 function syncWidgets() { if (!BR || !BR.setWidgets || !S || demo) return; try { const j = JSON.stringify(widgetSnap()); if (j !== lastWidget) { lastWidget = j; BR.setWidgets(j); } } catch (e) {} }

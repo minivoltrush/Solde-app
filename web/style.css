@@ -991,3 +991,25 @@ html.oled #wrap.wr-blue,html.oled #wrap.wr-dark,html.oled #wrap.wr-cl{filter:inv
 .ba-l{border-top:1px solid #E3E4E8}.ba-r{display:flex;align-items:center;gap:6px;width:100%;min-height:58px;padding:6px 0;border:0;border-bottom:1px solid #EEEFF2;background:none;font:inherit;color:inherit;text-align:left}.ba-l>:last-child{border-bottom:0}
 .ba-r .grow{min-width:0}.ba-b{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:22px;font:inherit;font-size:14px;font-weight:650}.ba-b.buy{background:#E5F2EA;color:#0F7A36}.ba-b.sell{background:#FBEAE8;color:#B8231A}
 .nt .up,.bl-rd .up,.fo-v.up,.fo-v .up{color:#0F7A36}.nt .down,.bl-rd .down,.fo-v.down,.fo-v .down{color:#C8261B}
+/* accueil : axe de la courbe et retour à aujourd'hui (courbe défilée à deux doigts) ; « Après la paie » */
+.c-ax{position:relative;display:flex;justify-content:space-between;align-items:center;min-height:18px;font-size:12px}
+.c-now{position:relative;border:0;border-radius:12px;background:#fff;color:#2236D9;font:650 12px Archivo,sans-serif;min-height:24px;padding:0 12px;margin:-3px 0}
+.c-now::after{content:"";position:absolute;inset:-10px -8px}
+.up-more{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;border-top:1px solid #E3E4E8;background:transparent;padding:6px 0;font-size:14px;font-weight:650;text-align:left}
+.up-more .sub{font-weight:400}
+.up-more i{width:8px;height:8px;margin-right:4px;border-right:2px solid #8A8D96;border-bottom:2px solid #8A8D96;transform:translateY(-2px) rotate(45deg);transition:transform .2s}.up-more i.o{transform:translateY(2px) rotate(-135deg)}
+/* intérêts versés (epargne/interets.js) */
+.in-c{padding:12px 14px 14px;border:1px solid #E3E4E8;border-radius:18px;background:#fff}
+.in-h{display:flex;align-items:flex-end;margin-bottom:4px}.in-h .grow{display:flex;flex-direction:column}.in-h .num{font-size:38px;line-height:1;color:#0F7A36}
+.in-k{font-size:12px;font-weight:650;color:#575A63}
+.in-c .pg-db{margin:12px 0 8px}
+.in-r{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid #E3E4E8}
+.in-r .btn{min-height:44px;border-radius:22px;padding:0 14px}
+.in-l{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.in-l .sub{display:block}
+.in-p{display:flex;flex-direction:column;gap:6px}
+/* émoji d'un voyage ou d'un projet (previsionnel/voyages.js) */
+.ic-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:2px 0}
+.ic-b{height:44px;min-width:0;width:100%;border:1.5px solid transparent;border-radius:12px;background:none;font-size:22px;line-height:1;padding:0;text-align:center}
+.ic-b.on{border-color:#101114;background:#F4F5F7}
+.ic-in{border-color:#E3E4E8;font-family:inherit}.ic-in::placeholder{font-size:11.5px;color:#8A8D96}

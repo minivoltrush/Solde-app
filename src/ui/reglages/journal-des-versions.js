@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.11', '22 déc.', ['Livrets : les intérêts versés s\'ajoutent au solde d\'un toucher, avec leur période.', 'Bourse : dividendes proposés, ajoutés aux espèces d\'un toucher.', 'Widget : à dépenser cette semaine.', 'Accueil : deux doigts sur la courbe pour avancer ou reculer.', 'Accueil : « À venir » s\'arrête à la paie, la suite se déplie.', 'Voyages et projets : l\'émoji de votre choix.', 'Correctif : prélèvement forfaitaire à 31,4 % depuis 2026 (30 % avant).']],
   ['4.3.10', '22 déc.', ['Sauvegarde et export : anciens soldes, livrets et ordres de Bourse repris par Claude, depuis vos captures ou relevés.', 'Reprise : prix annoncé avant la lecture, soldes recoupés au centime, relecture avant d\'enregistrer.']],
   ['4.3.9', '22 déc.', ['Correctif : Patrimoine en blocs, les très petits montants ne débordent plus ; ils sont listés dessous.', 'Bourse, « + » : ordre, titre ou compte d\'un coup d\'œil ; Acheter et Vendre en couleur.']],
   ['4.3.8', '22 déc.', ['Bourse : le + propose un ordre sur vos titres, un nouveau titre ou un compte.', 'Bilan du cycle : le schéma des entrées et sorties, au réel.', 'Patrimoine : vos avoirs en blocs, à la taille de leur montant.', 'Cash flow : une somme à recevoir compte une fois arrivée.', 'Correctif : gains en vert et pertes en rouge dans les tableaux.']],

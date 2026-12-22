@@ -15,10 +15,10 @@ const SAVING_TYPES = {
   jeune: { label: 'Livret Jeune', cap: 160000, rates: LA, own: true },
   cel: { label: 'CEL', cap: 1530000, rates: [['2022-08-01', 1.25], ['2023-02-01', 2], ['2025-02-01', 1.5], ['2025-08-01', 1.25], ['2026-02-01', 1], ['2026-08-01', 1.25]], tax: 0.3, group: 'log' },
   pel: { label: 'PEL', cap: 6120000, rates: [], tax: 0.3, group: 'log', pel: true, minYear: 54000 },
-  livret: { label: 'Livret bancaire', cap: 0, rates: [], own: true, tax: 0.3, group: 'autre' },
-  cat: { label: 'Compte à terme', cap: 0, rates: [], own: true, tax: 0.3, group: 'autre', method: 'jour' },
+  livret: { label: 'Livret bancaire', cap: 0, rates: [], own: true, tax: 0.314, group: 'autre' },
+  cat: { label: 'Compte à terme', cap: 0, rates: [], own: true, tax: 0.314, group: 'autre', method: 'jour' },
   av: { label: 'Assurance vie (fonds €)', cap: 0, rates: [], own: true, tax: 0.172, group: 'autre', method: 'jour' },
-  parts: { label: 'Parts sociales', cap: 0, rates: [], own: true, tax: 0.3, group: 'autre', method: 'parts' },
+  parts: { label: 'Parts sociales', cap: 0, rates: [], own: true, tax: 0.314, group: 'autre', method: 'parts' },
   autre: { label: 'Autre livret', cap: 0, rates: [], own: true, group: 'autre' }
 };
 /* PEL : taux fixé à l'ouverture, pour toute la durée du plan */
@@ -115,15 +115,64 @@ function aside(st, t, o) {
   if (amt < 5000) amt = 0;
   return { amt, raw, hard, floor, conf, prof: pr, lowI: lw.i, from, to, pts, pay: s.pay.i };
 }
+/* ---------- Intérêts versés ----------
+   Une opération d'intérêts porte sa période : int [du, au] (l'année, le trimestre, le mois, ou la durée d'un compte à terme). Elle entre dans
+   le solde, jamais dans les versements. Un libellé qui commence par « Intérêts » (saisi avant, importé, ou lu à la banque) vaut intérêts aussi.
+   Fréquence du livret : acc.ip = 'y' | 'q' | 'm' | 'e' (à l'échéance, compte à terme) | 'n' (versés sur un autre compte). Réglementés et
+   assurance vie : une fois par an, au 31 décembre. Parts sociales : l'année d'avant, au mois de l'assemblée (parts.pay), si réinvesties. */
+const INT_RE = /^int[ée]r[êe]ts?\b/i, isInt = o => !!(o && (o.int || ((o.bal != null || o.amount > 0) && INT_RE.test(String(o.label || '').trim()))));
+const INT_FREE = { livret: 1, autre: 1, cat: 1 };
+const intFreq = acc => acc.type === 'parts' ? (acc.parts && acc.parts.reinvest ? 'y' : 'n') : INT_FREE[acc.type] ? acc.ip || (acc.type === 'cat' && acc.end ? 'e' : 'y') : 'y';
+/* la période de la fréquence k qui contient le jour i, et sa voisine d'avant */
+function intPer(k, i, acc) {
+  const p = E.parts(i); if (k === 'e') return [acc.start ? acc.start.i : i, acc.end || i];
+  if (k === 'm') return [monthDay(p.y, p.m, 1), monthDay(p.y, p.m + 1, 1) - 1];
+  if (k === 'q') { const m = p.m - p.m % 3; return [monthDay(p.y, m, 1), monthDay(p.y, m + 3, 1) - 1]; }
+  return [monthDay(p.y, 0, 1), monthDay(p.y, 11, 31)];
+}
+/* période d'une opération d'intérêts : la sienne, sinon celle qui finit au plus près avant elle (versée à la fin, ou dans les 45 jours) */
+function intOf(acc, o) { if (o.int) return o.int; const k = intFreq(acc), P = intPer(k === 'n' ? 'y' : k, o.i, acc); return P[1] - o.i <= 3 || k === 'e' ? P : intPer(k === 'n' ? 'y' : k, P[0] - 1, acc); }
+/* prélèvement forfaitaire : 31,4 % depuis le 1er janvier 2026, 30 % avant (l'épargne logement et l'assurance vie n'ont pas bougé) */
+const taxAt = (ty, i) => ty.tax === 0.314 && i < 20454 ? 0.3 : ty.tax || 0;
+/* intérêts calculés sur une période (règle des quinzaines), bruts et nets d'impôt ; sans ceux déjà comptés pour elle. Centimes. */
+function intCalc(acc, per, list) {
+  const L = (list || []).filter(o => !(isInt(o) && o.bal == null && o.i >= per[1] - 3 && intOf(acc, o)[1] === per[1])), ty = SAVING_TYPES[acc.type] || {}; let g = 0;
+  if (ty.method === 'jour') for (let i = Math.max(per[0], acc.start ? acc.start.i : per[0]); i <= per[1]; i++) g += Math.max(0, savingAt(acc, i, L)) * rateAt(acc, i) / 100 / 365;
+  else for (let y = E.parts(per[0]).y; y <= E.parts(per[1]).y; y++) interest(acc, y, per[1] + 1, L).rows.forEach(q => { if (q.s >= per[0] && q.e <= per[1]) g += q.int; });
+  return { gross: Math.round(g), net: Math.round(g * (1 - taxAt(ty, per[1]))) };
+}
+/* périodes finies dont les intérêts manquent dans le solde, la plus récente d'abord (max au plus). Rien si un relevé postérieur à la période
+   fixe déjà le solde, si le livret s'ouvre après, ou si on l'a écartée (acc.intNo : dernier jour des périodes). Rend [{ per, i : jour du versement, gross, net }]. */
+function intDue(st, acc, t, max) {
+  const k = intFreq(acc), out = []; if (k === 'n' || !acc.start) return out;
+  const list = savingOps(st, acc, t), seen = list.filter(isInt).map(o => intOf(acc, o)), bal = Math.max(-1, ...list.filter(o => o.bal != null && !isInt(o)).map(o => o.i));
+  let P = intPer(k, t, acc); if (k !== 'e' || P[1] >= t) P = k === 'e' ? null : intPer(k, P[0] - 1, acc);
+  for (let n = 0; P && n < 40 && out.length < (max || 3); n++) {
+    if (P[1] <= acc.start.i || bal > P[1]) break;
+    if ((acc.intNo || []).includes(P[1])) { P = k === 'e' ? null : intPer(k, P[0] - 1, acc); continue; }
+    const pay = acc.type === 'parts' ? monthDay(E.parts(P[1]).y + 1, acc.parts.pay || 0, 1) : P[1];
+    if (pay <= t && !seen.some(q => q[0] <= P[1] && q[1] >= P[0])) { const c = intCalc(acc, P, list); if (c.net >= 1) out.push({ per: P, i: pay, gross: c.gross, net: c.net }); }
+    P = k === 'e' ? null : intPer(k, P[0] - 1, acc);
+  }
+  return out;
+}
+/* intérêts entrés dans le solde du jour from au jour to (date du versement), centimes */
+const intIn = (acc, from, to, list) => (list || []).filter(o => isInt(o) && o.i >= from && o.i <= to).reduce((s, o) => s + (o.bal != null ? Math.max(0, o.bal - savingAt(acc, o.i - 1, list)) : o.amount), 0);
+/* intérêts comptés dans le solde sur [from, to], selon leur période : { a : centimes, n, full : toute la période est couverte } */
+function intPaid(acc, from, to, list) {
+  const L = (list || []).filter(isInt).map(o => ({ o, p: intOf(acc, o) })).filter(x => x.p[0] >= from && x.p[1] <= to);
+  const a = L.reduce((s, x) => s + (x.o.bal != null ? Math.max(0, x.o.bal - savingAt(acc, x.o.i - 1, list)) : x.o.amount), 0), f = Math.max(from, acc.start ? acc.start.i : from);
+  return { a, n: L.length, full: L.length > 0 && [...L].sort((x, y) => x.p[0] - y.p[0]).reduce((c, x) => x.p[0] <= c + 31 ? Math.max(c, x.p[1]) : c, f) >= to };
+}
 /* Mouvements d'un livret sur une période [from, to] (liste de savingOps) : versements, retraits, et leur nombre.
-   Un relevé (o.bal) fixe un solde, ce n'est pas un mouvement ; il est écarté. */
+   Un relevé (o.bal) fixe un solde, ce n'est pas un mouvement ; il est écarté, comme les intérêts versés (int : leur total). */
 function savFlows(list, from, to) {
-  let inn = 0, out = 0, n = 0; (list || []).forEach(o => { if (o.bal != null || o.i < from || o.i > to || !o.amount) return; n++; if (o.amount > 0) inn += o.amount; else out -= o.amount; });
-  return { in: inn, out, net: inn - out, n };
+  let inn = 0, out = 0, n = 0, int = 0; (list || []).forEach(o => { if (o.bal != null || o.i < from || o.i > to || !o.amount) return; if (isInt(o)) { int += o.amount; return; } n++; if (o.amount > 0) inn += o.amount; else out -= o.amount; });
+  return { in: inn, out, net: inn - out, n, int };
 }
 /* verdict d'un montant choisi : dans la marge du profil, juste (au-dessus de zéro, pas de la marge), ou trop (la courbe passe sous zéro) */
 const asideVerdict = (A, x) => x <= A.raw ? 'ok' : x <= A.hard ? 'juste' : 'trop';
-return { SAVING_TYPES, pelRate, rateList, rateAt, savingOps, savingAt, interest, qStart, qOut, wakeGain, migrateSaving, aside, asideVerdict, ASIDE, savFlows };
+return { SAVING_TYPES, pelRate, rateList, rateAt, savingOps, savingAt, interest, qStart, qOut, wakeGain, migrateSaving, aside, asideVerdict, ASIDE, savFlows, isInt, intFreq, INT_FREE, intPer, intOf, intCalc, intDue, intPaid, intIn, taxAt };
 }
 if (typeof module !== 'undefined') module.exports = makeEpargne; else Object.assign(root.Engine, makeEpargne(root.Engine));
 })(this);

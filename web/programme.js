@@ -68,16 +68,16 @@ function invIn(st, t, dest) {
     out.push({ i: e.i, a: -e.amount, at: w.okT || 0, sure: w.ok != null || !r }); });
   return out.sort((a, b) => a.i - b.i);
 }
-/* Espèces d'un compte de Bourse, en centimes : ce qui y arrive (invIn) moins les achats, plus les ventes. orders : [{ i, a (négatif : achat,
+/* Espèces d'un compte de Bourse, en centimes : ce qui y arrive (invIn, et les dividendes reçus : st.invest.divs) moins les achats, plus les ventes. orders : [{ i, a (négatif : achat,
    frais compris), at }].
    Montant saisi (acc.cash, le jour cashI, à l'heure cashT) : on part de lui, avec ce qui est arrivé ou enregistré après.
    Versements déclarés (acc.dep) : tout depuis le début. Ni l'un ni l'autre : on part de zéro au premier virement ou à la première validation,
    et un achat payé avec un argent inconnu ne passe pas sous zéro. null : rien pour le suivre. */
 function invCash(st, t, acc, orders) {
-  const F = invIn(st, t, 'i:' + acc.id), sum = L => L.reduce((x, o) => x + o.a, 0), O = orders.filter(o => o.i <= t);
-  if (acc.cash != null) { const d = acc.cashI || 0, T0 = acc.cashT || 0, after = o => o.i > d || (T0 && o.at > T0); return Math.max(0, acc.cash + sum(F.filter(after)) + sum(O.filter(o => o.i > d || (T0 && o.i === d && o.at > T0)))); }
-  if (acc.dep) return Math.max(0, acc.dep + sum(F) + sum(O));
-  const f0 = F.find(o => o.sure); if (!f0) return null;
+  const F = invIn(st, t, 'i:' + acc.id), V = (((st.invest || {}).divs) || []).filter(d => d.acc === acc.id && d.i <= t).map(d => ({ i: d.i, a: d.a, at: d.at || 0, sure: true })), sum = L => L.reduce((x, o) => x + o.a, 0), O = orders.filter(o => o.i <= t);
+  if (acc.cash != null) { const d = acc.cashI || 0, T0 = acc.cashT || 0, after = o => o.i > d || (T0 && o.at > T0); return Math.max(0, acc.cash + sum(F.filter(after)) + sum(O.concat(V).filter(o => o.i > d || (T0 && o.i === d && o.at > T0)))); }
+  if (acc.dep) return Math.max(0, acc.dep + sum(F) + sum(O) + sum(V));
+  F.push(...V); F.sort((a, b) => a.i - b.i); const f0 = F.find(o => o.sure); if (!f0) return null;
   return F.filter(o => o.i >= f0.i).map(o => ({ i: o.i, k: 0, a: o.a })).concat(O.filter(o => o.i >= f0.i).map(o => ({ i: o.i, k: 1, a: o.a }))).sort((a, b) => a.i - b.i || a.k - b.k).reduce((c, o) => Math.max(0, c + o.a), 0);
 }
 /* Argent parti des comptes courants vers un livret ou la Bourse depuis la dernière saisie, déjà compté à l'arrivée mais encore dans les soldes

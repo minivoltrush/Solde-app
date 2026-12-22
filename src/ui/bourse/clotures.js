@@ -3,10 +3,11 @@
    (Yahoo corrige parfois les dernières, et la séance du jour donne le cours le plus récent) ; « Forcer la mise à jour » recharge tout.
    Hors de S : ni sauvegarde, ni Miroir (des cours publics, qu'on retélécharge) ; le mode test a sa propre clé.
    Dépend de : get (socle/reseau.js), demo (socle/etat.js), fx (bourse/cours.js).
+   Une série gardée avant la 4.3.11, sans dividendes (v), se recharge en entier une fois.
    Règle : une série n'est remplacée qu'après un téléchargement réussi ; ce qui est affiché est ce qui a déjà été reçu. */
 const CL_KEY = () => demo ? 'solde.demo.cours' : 'solde.cours', CL_DAYS = 1830, CL_BACK = 3, CL_GAP = 60000;
 let CL = null, clRun = null;
-/* { sym: { d: [jours], c: [clôtures], t: dernier téléchargement (ms), cur, m: { fullExchangeName, instrumentType, fiftyTwoWeekHigh, fiftyTwoWeekLow } } } */
+/* { sym: { d: [jours], c: [clôtures], v: [[jour du détachement, dividende par titre]], t: dernier téléchargement (ms), cur, m: { fullExchangeName, instrumentType, fiftyTwoWeekHigh, fiftyTwoWeekLow } } } */
 function clLoad() { if (!CL) { try { CL = JSON.parse(localStorage.getItem(CL_KEY()) || '{}') || {}; } catch (e) { CL = {}; } } return CL; }
 function clSave() { try { localStorage.setItem(CL_KEY(), JSON.stringify(CL)); } catch (e) {} }
 const clOf = sym => { const s = clLoad()[sym]; return s && s.d && s.d.length ? s : null; };
@@ -16,14 +17,15 @@ const clSyms = () => [...new Set(S.invest.holdings.filter(h => !isUnlisted(h) &&
 const clAll = () => { const s = clSyms(); if (!featOn('wrap') || !s.length) return s; const fxs = s.map(x => E.fxPair((clOf(x) || S.invest.cache[x] || {}).cur)).filter(Boolean).map(p => p[0]); return [...new Set(s.concat(fxs, WRAP_IDX.map(x => x[0])))]; };
 /* télécharge une série : complète (5 ans) sans série gardée ou si full, sinon depuis la dernière clôture moins CL_BACK jours */
 async function clFetch(sym, full) {
-  const old = full ? null : clOf(sym), t = T(), from = old ? old.d[old.d.length - 1] - CL_BACK : t - CL_DAYS;
-  const j = JSON.parse(await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?period1=' + from * 86400 + '&period2=' + (t + 1) * 86400 + '&interval=1d'));
+  const kept = clOf(sym), old = full || !(kept && kept.v) ? null : kept, t = T(), from = old ? old.d[old.d.length - 1] - CL_BACK : t - CL_DAYS;
+  const j = JSON.parse(await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?period1=' + from * 86400 + '&period2=' + (t + 1) * 86400 + '&interval=1d&events=div'));
   const r = j.chart.result[0], q = r.indicators.quote[0].close, off = r.meta.gmtoffset || 0, M = new Map();
   if (old) old.d.forEach((d, k) => { if (d < from) M.set(d, old.c[k]); });
   (r.timestamp || []).forEach((ts, n) => { if (q[n] != null) M.set(Math.floor((ts + off) / 86400), Math.round(q[n] * 1e4) / 1e4); });
+  const V = (old ? old.v.filter(x => x[0] < from) : []).concat(Object.values((r.events || {}).dividends || {}).filter(x => x.amount > 0).map(x => [Math.floor((x.date + off) / 86400), Math.round(x.amount * 1e6) / 1e6])).sort((a, b) => a[0] - b[0]);
   const ds = [...M.keys()].filter(d => d >= t - CL_DAYS && d <= t).sort((a, b) => a - b), m = r.meta;
   if (!ds.length) throw new Error('vide');
-  clLoad()[sym] = { d: ds, c: ds.map(d => M.get(d)), t: Date.now(), cur: m.currency || (old && old.cur) || 'EUR', m: { fullExchangeName: m.fullExchangeName || m.exchangeName || '', instrumentType: m.instrumentType || '', fiftyTwoWeekHigh: m.fiftyTwoWeekHigh, fiftyTwoWeekLow: m.fiftyTwoWeekLow } };
+  clLoad()[sym] = { d: ds, c: ds.map(d => M.get(d)), v: V, t: Date.now(), cur: m.currency || (old && old.cur) || 'EUR', m: { fullExchangeName: m.fullExchangeName || m.exchangeName || '', instrumentType: m.instrumentType || '', fiftyTwoWeekHigh: m.fiftyTwoWeekHigh, fiftyTwoWeekLow: m.fiftyTwoWeekLow } };
 }
 /* met les séries à jour (une synchronisation à la fois ; un titre ajouté pendant ce temps est pris au passage) ; force : tout retélécharger.
    Ensuite, courbes et fiche se relisent ; rien n'est redessiné si rien n'a changé. */

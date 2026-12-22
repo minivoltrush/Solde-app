@@ -1,10 +1,18 @@
 /* Solde · écran d'accueil : reste à vivre, courbe en marches, par jour, liens, « À venir » ; chiffre vivant ; lecture au doigt de la courbe.
    Dépend de : E.summary, E.ops (calc/engine.js), semaine (solde/semaine.js), historique (hChain), à recevoir (rvAsk).
    Règle : le reste à vivre et le par jour viennent du moteur ; l'écran n'ajoute aucun montant. */
+/* fenêtre de la courbe : la période choisie, décalée de ui.pan jours (deux doigts), entre la première saisie connue et PAN_MAX jours après
+   la fin de la période */
+const PAN_MAX = 150;
+function chartWin(s) {
+  const first = S.history.length ? S.history[0].i : S.anchor, a0 = Math.max(first, ui.range === 'cycle' ? s.today - 10 : s.today - 30), a1 = ui.range === 'cycle' ? s.pay.i : s.next.i;
+  const min = Math.min(0, first - a0), pan = Math.max(min, Math.min(PAN_MAX, ui.pan || 0));
+  return { x0: a0 + pan, x1: a1 + pan, pan, min };
+}
 function chartHTML(s) {
   const a = S.anchor, t = s.today;
-  const x0 = Math.max(S.history.length ? S.history[0].i : a, ui.range === 'cycle' ? t - 10 : t - 30), x1 = ui.range === 'cycle' ? s.pay.i : s.next.i;
-  const P = s.P.v;
+  const { x0, x1, pan } = chartWin(s), PJ = x1 > s.next.i ? E.project(S, x1) : s.P;
+  const P = PJ.v;
   const past = i => { let v = null; for (const h of S.history) { if (h.i <= i) v = h.v; else break; } return v; };
   const val = i => i >= a ? P[i] : past(i);
   const gh = S.settings.ghost ? ghostOf(t, a) : null, gv = i => gh && i >= gh.c0 && val(i) != null ? val(i) - gh.at(i) : null;
@@ -20,12 +28,14 @@ function chartHTML(s) {
     const edge = k => D.map(([i, c], j) => (j ? 'V' : 'M' + X(i).toFixed(1) + ' ') + Y(c[k]).toFixed(1) + 'H' + X(i + 1).toFixed(1)).join(''), lo = edge('lo');
     const back = D.slice().reverse().map(([i, c]) => 'H' + X(i + 1).toFixed(1) + 'V' + Y(c.lo).toFixed(1) + 'H' + X(i).toFixed(1)).join('');
     return { hi: edge('hi'), lo, band: edge('hi') + back + 'Z' }; })() : null;
-  const shown = ui.hover != null && ui.hover >= x0 && ui.hover <= x1 ? ui.hover : (s.low.i >= x0 ? s.low.i : t);
+  /* bulle : le jour lu, sinon le point bas du cycle ; courbe décalée : le point bas de ce qu'on voit */
+  const lowIn = () => { let k = null; for (let i = x0; i <= x1; i++) if (val(i) != null && (k == null || val(i) < val(k))) k = i; return k == null ? x0 : k; };
+  const low = pan ? lowIn() : s.low.i, shown = ui.hover != null && ui.hover >= x0 && ui.hover <= x1 ? ui.hover : (low >= x0 ? low : t);
   const sv = val(shown), cx = (X(shown) + X(shown + 1)) / 2, pct = cx / W * 100;
-  const day = shown > a ? (s.P.byDay[shown] || []) : [];
+  const day = shown > a ? (PJ.byDay[shown] || []) : [];
   /* options de la courbe (Réglages › Fonctions optionnelles) : séparation des semaines, budget de chaque semaine */
   const wAmt = S.settings.wkAmt !== false && S.daily && S.daily.on, wk = wAmt || S.settings.wkSep ? (() => { const L = [], M = [], cm = weekMon(t); for (let m = weekMon(x0); m <= x1; m += 7) { const u = Math.max(m, x0), w = Math.min(m + 6, x1), px = (X(w + 1) - X(u)) / W * 390; if (m > x0 && S.settings.wkSep) M.push(X(m).toFixed(1)); if (wAmt && px >= 40) L.push(`<span class="wk-b${m === cm ? ' on' : ''}" style="left:${((X(u) + X(w + 1)) / 2 / W * 100).toFixed(2)}%">${S.settings.hidden ? '••' : Math.round(weekBudget(m) / 100) + ' €'}</span>`); } return { M, L: L.join('') }; })() : null;
-  const tip = ui.hover == null ? 'Glissez sur la courbe pour lire un jour.' : day.length ? day.map(e => e.label + ' ' + signed(e.amount)).join(', ') : 'Aucune opération prévue.';
+  const tip = ui.hover == null ? 'Un doigt lit un jour, deux font défiler.' : day.length ? day.map(e => e.label + ' ' + signed(e.amount)).join(', ') : 'Aucune opération prévue.';
   return `<div class="chart bleed" id="chart" data-x0="${x0}" data-x1="${x1}">
 <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img" aria-label="Solde du ${dm(x0)} au ${dm(x1)}"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--cyc,#2236D9)"/><rect width="2" height="6" style="fill:var(--cyc2,#5566E4)"/></pattern>${(wk && wk.M.length) || coneD ? `<clipPath id="c-in"><path d="${area(x0, x1)}"/></clipPath>` : ''}</defs>
 ${coneD ? `<path d="${coneD.band}" fill="#2236D9" fill-opacity=".1"/><path d="${coneD.hi}" fill="none" stroke="#2236D9" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''}
@@ -38,8 +48,8 @@ ${wk && wk.M.length ? `<g clip-path="url(#c-in)">${wk.M.map(x => `<path d="M${x}
 <path d="M0 ${Y(0).toFixed(1)}H${W}" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
 <path d="M${cx.toFixed(1)} ${sv == null ? H : Y(sv).toFixed(1)}V${H}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
 ${wk ? wk.L : ''}${sv == null ? '' : `<span class="mark" style="left:${pct.toFixed(2)}%;top:${(Y(sv) / H * 100).toFixed(2)}%"></span>`}
-<div class="lens glass" style="left:clamp(6px,calc(${pct.toFixed(2)}% - 70px),calc(100% - 146px))"><div style="font-size:11.5px;font-weight:600">${dm(shown)}, ${shown === s.low.i && ui.hover == null ? 'point bas' : shown > a ? 'prévu' : 'saisi'}</div><div class="num" style="font-size:24px">${sv == null ? '–' : money(sv)}</div>${gh && shown >= gh.c0 ? ghostTag(gh.at(shown)) : ''}${cone(shown) ? coneTag(cone(shown)) : ''}</div></div>
-<div class="bleed blue" style="padding:6px 18px 0"><div class="mut" style="display:flex;justify-content:space-between;font-size:12px"><span>${dm(x0)}</span><span>${dm(x1)}</span></div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:6px;min-height:18px"><span class="mut" aria-live="polite">${esc(tip)}</span><button class="wif-link" data-a="wifOpen">Et si… ?</button></div></div>`;
+<div class="lens glass" style="left:clamp(6px,calc(${pct.toFixed(2)}% - 70px),calc(100% - 146px))"><div style="font-size:11.5px;font-weight:600">${dm(shown)}, ${shown === low && ui.hover == null ? 'point bas' : shown > a ? 'prévu' : 'saisi'}</div><div class="num" style="font-size:24px">${sv == null ? '–' : money(sv)}</div>${gh && shown >= gh.c0 ? ghostTag(gh.at(shown)) : ''}${cone(shown) ? coneTag(cone(shown)) : ''}</div></div>
+<div class="bleed blue" style="padding:6px 18px 0"><div class="mut c-ax"><span>${pan ? dmy(x0) : dm(x0)}</span>${pan ? `<button class="c-now" data-a="panNow">${pan > 0 ? '‹ ' : ''}Aujourd'hui${pan < 0 ? ' ›' : ''}</button>` : ''}<span>${pan ? dmy(x1) : dm(x1)}</span></div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:6px;min-height:18px"><span class="mut" aria-live="polite">${esc(tip)}</span><button class="wif-link" data-a="wifOpen">Et si… ?</button></div></div>`;
 }
 
 /* Fantôme (option) : vous, si chaque jour depuis la paie avait coûté exactement le montant prévu. Écart cumulé des saisies (hGhost, calc/history.js) ;
@@ -66,7 +76,9 @@ function home() {
   if (ui.view === 'trip') return tripView();
   const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? S.daily.amount : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
   const parts = fmt(X.v).split(',');
-  const list = E.ops(S, S.anchor, s.next.i);
+  /* À venir : jusqu'à la paie comprise ; la suite est repliée (ui.upAll) */
+  const all = E.ops(S, S.anchor, s.next.i), cut = all.filter(e => e.i <= s.pay.i).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;
+  const wkl = weekLine();
   const alerts = [];
   if (!storageOk) alerts.push('<div class="alert">Sauvegarde impossible : exportez vos données dans Réglages.</div>');
   if (s.neg !== null) alerts.push(`<div class="alert">Le solde passe sous zéro le ${dm(s.neg)}.</div>`);
@@ -86,17 +98,17 @@ function home() {
 <button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:${X.v < 0 ? '#C8261B' : '#101114'}${ui.live ? `;font-stretch:${ui.live.stretch}%;transition:font-stretch .6s` : ''}" ${ui.live ? `title="Cycle avancé à ${Math.round(ui.live.prog * 100)} %"` : ''}>${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : `<span style="font-size:86px">${parts[0]}</span><span style="font-size:38px">,${parts[1]}</span>`}</button>
 ${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${ravQLine(X)}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${money(s.nowOk)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>
-${weekLine()}
+${wkl}
 <div style="margin-top:6px">${chartHTML(s)}</div>
 <div class="bleed blue" style="padding:10px 18px 22px">
 <div class="segs" style="margin-bottom:14px">${[['cycle', "Jusqu'à la paie"], ['deux', 'Deux paies']].map(([k, l]) => `<button class="seg${ui.range === k ? ' on' : ''}" data-a="range" data-v="${k}" aria-pressed="${ui.range === k}">${l}</button>`).join('')}</div>
 <div id="c-day"><div class="mut">Par jour${qOn ? ' en plus du quotidien' : s.age === 0 ? ', à partir de demain' : ', aujourd\'hui compris'} · paie dans ${days(s.pay.i - s.today)}</div>
 <div class="num" style="font-size:60px;margin:2px 0 8px">${X.perDay === null ? 'Paie demain' : money(X.perDay)}</div>
 ${X.perDay === null ? '' : qOn ? `<span class="badge" style="color:#101114;font-weight:600">${s.age === 0 ? 'Dès demain' : 'Aujourd\'hui compris'} · quotidien de ${S.settings.hidden ? '••' : plain(ref)} €/jour à part</span>` : `<span class="badge ${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : fmt(Math.abs(diff)).replace(' €', ' €')} par rapport à ${plain(ref)} €/jour</span>`}
-</div>${X.perDay !== null && s.weekDays > 1 ? `<div style="margin-top:12px;font-size:15px">Jusqu'à dimanche : <strong>${money(X.perDay * s.weekDays)}</strong> <span class="mut">sur ${days(s.weekDays)}</span></div>` : ''}
+</div>${!wkl && X.perDay !== null && s.weekDays > 1 ? `<div style="margin-top:12px;font-size:15px">Jusqu'à dimanche : <strong>${money(X.perDay * s.weekDays)}</strong> <span class="mut">sur ${days(s.weekDays)}</span></div>` : ''}
 <div class="two" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.35);padding-top:12px"><div><div class="mut">Au plus bas, ${dm(s.low.i)}</div><div class="num" style="font-size:28px;margin-top:4px;color:${s.low.v < 0 ? '#FFC2BA' : '#fff'}">${money(s.low.v)}</div></div><div><div class="mut">Veille de paie</div><div class="num" style="font-size:28px;margin-top:4px">${money(s.eve.v)}</div></div></div>
 ${(() => { const P = realPace(); if (!P) return `<div class="mut" style="margin-top:12px;font-size:12px">${S.daily.on ? 'Dépenses du quotidien estimées à ' + plain(S.daily.amount) + ' € par jour.' : 'Dépenses du quotidien non estimées : mettez vos soldes à jour souvent.'}</div>`; const ok = Math.abs(P.d) < 500; return `<button class="pace" data-a="paceOpen"><span class="grow"><span class="pace-l">À votre rythme réel · ${fmt(P.v)} / jour</span><strong>${money(P.proj)} la veille de paie</strong><span class="pace-s">${ok ? 'dans le rythme prévu' : (P.d < 0 ? money(-P.d) + ' de moins' : money(P.d) + ' de plus') + ' que prévu (' + plain(P.dly) + ' € / jour)'}</span></span><span aria-hidden="true">›</span></button>`; })()}${asideHTML()}</div>
-${homeLinks()}${guide}<section id="c-list" style="padding-top:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">À venir</h2></div>${list.length ? list.map((e, n) => `<button class="row" data-a="${e.kind === 'voyage' || e.trip ? 'openTrip' : 'editOp'}" data-v="${esc(e.kind === 'voyage' || e.trip ? e.trip : e.id)}"><span class="d${e.late != null && !e.pre ? ' late' : ''}">${e.late != null ? dm(e.late) : n && list[n - 1].i === e.i && list[n - 1].late == null ? '' : dm(e.i)}</span><span class="grow">${esc(e.label)}<span class="sub">${e.kind === 'voyage' ? 'budget voyage' : e.trip ? 'voyage' : e.kind === 'exceptionnel' ? 'exceptionnel' : e.kind === 'paie' ? 'paie' : (FREQ[(S.monthly.find(r => r.id === e.rule) || {}).every] || 'chaque mois')}${e.dest ? ' · vers ' + esc(e.dest === 'bourse' ? 'la Bourse' : pgName(e.dest) || 'livret') : ''}${e.late != null ? (e.pre ? ', payé avant le départ' : ` · <span class="late">${lateTxt(e, s.today)}</span>`) : e.wd && !(S.over[e.id] || {}).i ? ', reporté au jour ouvré' : e.i !== e.origin ? ', décalé' : ''}</span></span><span style="text-align:right"><span class="${tone(e.amount)}">${signed(e.amount)}</span><span class="sub">reste ${money(s.P.v[e.i])}</span></span></button>`).join('') : '<div class="mut">Rien de prévu. Ajoutez vos opérations mensuelles dans Réglages.</div>'}</section>
+${homeLinks()}${guide}<section id="c-list" style="padding-top:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">À venir</h2></div>${list.length ? list.map((e, n) => `<button class="row" data-a="${e.kind === 'voyage' || e.trip ? 'openTrip' : 'editOp'}" data-v="${esc(e.kind === 'voyage' || e.trip ? e.trip : e.id)}"><span class="d${e.late != null && !e.pre ? ' late' : ''}">${e.late != null ? dm(e.late) : n && list[n - 1].i === e.i && list[n - 1].late == null ? '' : dm(e.i)}</span><span class="grow">${esc(e.label)}<span class="sub">${e.kind === 'voyage' ? 'budget voyage' : e.trip ? 'voyage' : e.kind === 'exceptionnel' ? 'exceptionnel' : e.kind === 'paie' ? 'paie' : (FREQ[(S.monthly.find(r => r.id === e.rule) || {}).every] || 'chaque mois')}${e.dest ? ' · vers ' + esc(e.dest === 'bourse' ? 'la Bourse' : pgName(e.dest) || 'livret') : ''}${e.late != null ? (e.pre ? ', payé avant le départ' : ` · <span class="late">${lateTxt(e, s.today)}</span>`) : e.wd && !(S.over[e.id] || {}).i ? ', reporté au jour ouvré' : e.i !== e.origin ? ', décalé' : ''}</span></span><span style="text-align:right"><span class="${tone(e.amount)}">${signed(e.amount)}</span><span class="sub">reste ${money(s.P.v[e.i])}</span></span></button>`).join('') : `<div class="mut">Rien de prévu${rest ? ' d\'ici la paie' : '. Ajoutez vos opérations mensuelles dans Réglages'}.</div>`}${rest ? `<button class="up-more" data-a="upMore" aria-expanded="${!!ui.upAll}"><span class="grow">${ui.upAll ? 'Réduire' : 'Après la paie'}<span class="sub">${ui.upAll ? 'ne garder que ce qui vient avant la paie' : rest + ' opération' + (rest > 1 ? 's' : '') + ' jusqu\'au ' + dm(s.next.i)}</span></span><i class="${ui.upAll ? 'o' : ''}" aria-hidden="true"></i></button>` : ''}</section>
 </main>`;
 }
 function liveState() {
@@ -110,7 +122,7 @@ function homeLinks() {
   if ((S.savings || []).length || S.invest.holdings.length || (colOn() && S.collect && S.collect.v)) { const D = patriData(), tot = D.cpt + D.liv.reduce((t, x) => t + x.v, 0) + D.pea.v + D.col; out.push(`<button class="row" data-a="view" data-v="patri" style="min-height:52px"><span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">comptes, livrets et Bourse</span></span><strong>${money(tot)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); }
   { const r = rvTot(), dn = pdPend().length, dv = pdTot(), inV = (r.approx ? '≈ ' : '') + (dn ? '+' : '') + money(r.v), outV = '−' + money(dv);
     if (r.n || dn) out.push(`<button class="row" data-a="goRecv" style="min-height:56px"><span class="grow" style="font-weight:650">En attente<span class="sub" style="font-weight:400">${[r.n ? r.n + ' à recevoir' : '', r.late ? '<span class="rv-late">' + r.late + ' en retard</span>' : '', dn ? dn + ' à débiter' + ((S.settings.mix || {}).pd ? ' (déduit)' : '') : ''].filter(Boolean).join(' · ')}${(S.settings.mix || {}).pd && dn ? '' : ' · hors reste à vivre'}</span></span><span style="font-weight:650;text-align:right">${r.n ? inV : outV}${r.n && dn ? `<span class="sub" style="font-weight:400">${outV}</span>` : ''}</span><span class="mut" aria-hidden="true" style="font-size:18px;margin-left:6px">›</span></button>`); }
-  (S.trips || []).filter(tr => T() >= tr.start - 14 && T() <= tr.end).forEach(tr => { const rest = E.tripRest(S, tr), on = T() >= tr.start, left = tr.end - Math.max(T(), tr.start) + 1; out.push(`<button class="row" data-a="openTrip" data-v="${tr.id}" style="min-height:56px"><span class="grow" style="font-weight:650">✈️ ${esc(tr.name)}<span class="sub" style="font-weight:400">${on ? money(Math.round(rest / left)) + ' par jour, ' + days(left) + ' restant' + (left > 1 ? 's' : '') : 'départ dans ' + days(tr.start - T())}</span></span><strong class="${rest < 0 ? 'down' : ''}">${money(rest)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); });
+  (S.trips || []).filter(tr => T() >= tr.start - 14 && T() <= tr.end).forEach(tr => { const rest = E.tripRest(S, tr), on = T() >= tr.start, left = tr.end - Math.max(T(), tr.start) + 1; out.push(`<button class="row" data-a="openTrip" data-v="${tr.id}" style="min-height:56px"><span class="grow" style="font-weight:650">${tripIco(tr)} ${esc(tr.name)}<span class="sub" style="font-weight:400">${on ? money(Math.round(rest / left)) + ' par jour, ' + days(left) + ' restant' + (left > 1 ? 's' : '') : 'dans ' + days(tr.start - T())}</span></span><strong class="${rest < 0 ? 'down' : ''}">${money(rest)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); });
   if (colOn() && S.collect && S.collect.v && !S.collect.cat) out.push(colCard(S.collect));
   if (dw === 0 || dw === 1) out.push(`<button class="row" data-a="view" data-v="recap" style="min-height:52px"><span class="grow" style="font-weight:650">Ticket de la semaine<span class="sub" style="font-weight:400">ce qui est passé, ce qui arrive</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`);
   return out.length ? `<section style="padding-top:14px">${out.join('')}</section>` : '';
@@ -124,9 +136,29 @@ function scrub(ev) {
   if (i === ui.hover) return; ui.hover = i;
   c.parentNode.innerHTML = chartHTML(E.summary(S, T()));
 }
-document.addEventListener('pointerdown', ev => { if (ev.target.closest('#chart')) scrub(ev); });
-document.addEventListener('pointermove', ev => { if (ev.target.closest('#chart')) scrub(ev); });
+/* Un doigt lit un jour ; deux doigts posés sur la courbe la font défiler, jour par jour (ui.pan) : en arrière les soldes saisis, en avant
+   la prévision. Les doigts sont suivis un à un ; tant que les deux ne sont pas levés, plus de lecture d'un jour. */
+const chFing = new Map(); let chPan = null;
+const chMid = () => { const X = [...chFing.values()]; return X.reduce((t, x) => t + x, 0) / X.length; };
+function panTo(ev) {
+  const c = document.getElementById('chart'); if (!c || !chPan) return;
+  const s = E.summary(S, T()), n = chPan.pan - Math.round((chMid() - chPan.x) / c.clientWidth * chPan.n), W0 = ui.pan; ui.pan = n; ui.pan = chartWin(s).pan;
+  if (ui.pan !== W0) c.parentNode.innerHTML = chartHTML(s);
+}
+document.addEventListener('pointerdown', ev => {
+  if (ev.isPrimary) { chFing.clear(); chPan = null; } if (!ev.target.closest('#chart')) return; chFing.set(ev.pointerId, ev.clientX);
+  if (chFing.size === 2) { const c = document.getElementById('chart'); ui.hover = null; chPan = { x: chMid(), pan: ui.pan || 0, n: Number(c.dataset.x1) - Number(c.dataset.x0) + 1 }; c.parentNode.innerHTML = chartHTML(E.summary(S, T())); }
+  else if (!chPan) scrub(ev);
+});
+document.addEventListener('pointermove', ev => {
+  if (chFing.has(ev.pointerId)) chFing.set(ev.pointerId, ev.clientX);
+  if (chPan) { if (chFing.size === 2) panTo(ev); return; }
+  if (ev.target.closest('#chart')) scrub(ev);
+});
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, ev => { chFing.delete(ev.pointerId); if (!chFing.size) chPan = null; }));
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  range: v => { ui.range = v; ui.hover = null; }
+  range: v => { ui.range = v; ui.hover = null; ui.pan = 0; },
+  panNow: () => { ui.pan = 0; ui.hover = null; },
+  upMore: () => { ui.upAll = !ui.upAll; }
 });

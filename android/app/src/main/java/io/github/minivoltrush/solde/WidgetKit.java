@@ -34,8 +34,8 @@ import org.json.JSONObject;
    et par une alarme douce (WidgetTick : environ toutes les 15 min, téléphone allumé seulement), au plus toutes les 10 minutes en séance,
    toutes les 3 heures la nuit et le week-end. */
 public final class WidgetKit {
-  static final int RAV = 0, LINE = 1, ACCT = 2, PATRI = 3, NEXT = 4, QUICK = 5;
-  static final Class<?>[] CLS = { WRav.class, WLine.class, WAcct.class, WPatri.class, null, WQuick.class }; /* 4 : ancien widget « À venir » (WNext), jamais déclaré */
+  static final int RAV = 0, LINE = 1, ACCT = 2, PATRI = 3, NEXT = 4, QUICK = 5, WEEK = 6;
+  static final Class<?>[] CLS = { WRav.class, WLine.class, WAcct.class, WPatri.class, null, WQuick.class, WWeek.class }; /* 4 : ancien widget « À venir » (WNext), jamais déclaré */
   static final int INK = 0xFF101114, MUT = 0xFF575A63, LINEC = 0xFFE3E4E8, BG = 0xFFFDFDFC, BLUE = 0xFF2236D9, UP = 0xFF0F7A36, DOWN = 0xFFC8261B;
 
   static SharedPreferences prefs(Context c) { return c.getSharedPreferences("solde_widgets", Context.MODE_PRIVATE); }
@@ -178,6 +178,7 @@ public final class WidgetKit {
         case LINE: action = drawLine(c, cv, W, H, s, hide, id); break;
         case ACCT: action = drawAcct(c, cv, W, H, s, hide, id); break;
         case PATRI: drawPatri(cv, W, H, s, hide); action = "patri"; break;
+        case WEEK: drawWeek(cv, W, H, s, hide, System.currentTimeMillis()); action = "week"; break;
         default: drawQuick(cv, W, H); action = "update";
       }
       RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_canvas);
@@ -203,6 +204,46 @@ public final class WidgetKit {
     double prog = r.optDouble("prog", -1);
     if (prog >= 0) { float y = H - pad - 3 * D; Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setColor(0x40FFFFFF); RectF tr = new RectF(pad, y, W - pad, y + 6 * D); cv.drawRoundRect(tr, 3 * D, 3 * D, p); p.setColor(Color.WHITE); cv.drawRoundRect(new RectF(pad, y, pad + (W - 2 * pad) * (float) prog, y + 6 * D), 3 * D, 3 * D, p); }
   }
+
+  /* « À dépenser cette semaine » : l'app a calculé la suite des montants (weekSnap, src/ui/android/widgets.js) ; ici on prend l'étape en cours.
+     Barre : un jour par case, bleu = dépensé, rouge = au-delà du montant du jour, pointillés = à venir. */
+  static void drawWeek(Canvas cv, int W, int H, JSONObject s, boolean hide, long now) {
+    JSONObject k = s.optJSONObject("week"), e = null; JSONArray tl = k == null ? null : k.optJSONArray("tl");
+    if (tl == null) { empty(cv, W, H, s.has("rav") ? "Montant par jour non réglé dans Solde" : "Ouvrez Solde"); return; }
+    if (now >= k.optLong("end")) { empty(cv, W, H, "Ouvrez Solde"); return; }
+    for (int i = 0; i < tl.length(); i++) { JSONObject x = tl.optJSONObject(i); if (x != null && x.optLong("at") <= now) e = x; }
+    if (e == null) { empty(cv, W, H, "Ouvrez Solde"); return; }
+    card(cv, W, H, BG, true); float pad = 14 * D; long v = e.optLong("v"); int w = e.optInt("w"); JSONObject wk = k.optJSONArray("wk").optJSONObject(w), nx = e.optJSONObject("nx"); JSONArray c = wk.optJSONArray("c");
+    boolean tall = H > 104 * D, wide = W > 220 * D; float nw = 0;
+    if (nx != null && wide) {
+      java.util.Calendar a = java.util.Calendar.getInstance(), b = java.util.Calendar.getInstance(); a.setTimeInMillis(now); b.setTimeInMillis(nx.optLong("at"));
+      int gap = (int) Math.round((mid(b) - mid(a)) / 86400000.0); String when = gap <= 0 ? " à " + b.get(java.util.Calendar.HOUR_OF_DAY) + " h" : gap == 1 ? " demain" : " dans " + gap + " jours";
+      TextPaint q = tp(12, MUT, BODY), g = tp(12, UP, BOLD); String cr = "+" + eur(nx.optLong("cr"), hide); float ww = q.measureText(when); nw = ww + g.measureText(cr) + 8 * D;
+      cv.drawText(when, W - pad - ww, pad + 10 * D, q); cv.drawText(cr, W - pad - ww - g.measureText(cr), pad + 10 * D, g);
+    }
+    TextPaint lab = tp(12, MUT, BODY); String full = v < 0 ? "Budget de la semaine dépassé" : "À dépenser cette semaine"; float room = W - 2 * pad - nw;
+    cv.drawText(fit(lab.measureText(full) <= room ? full : v < 0 ? "Budget dépassé" : "Cette semaine", lab, room), pad, pad + 10 * D, lab);
+    boolean bar = H > 80 * D; float foot = tall ? 46 * D : bar ? 12 * D : 0, size = Math.min(H > 160 * D ? 64 : 44, Math.max(20, (H - 2 * pad - 14 * D - foot) / D * 0.95f)); TextPaint bn = tp(size, v < 0 ? DOWN : INK, COND);
+    while (bn.getTextSize() > 18 * D && bn.measureText(eur(Math.abs(v), hide)) > W - 2 * pad) bn.setTextSize(bn.getTextSize() - D);
+    float yb = pad + 16 * D + bn.getTextSize() * 0.86f; cv.drawText(eur(Math.abs(v), hide), pad, yb, bn);
+    if (!bar) return;
+    /* barre des sept jours */
+    float gp = 4 * D, cw = (W - 2 * pad - 6 * gp) / 7, bh = tall ? 10 * D : 6 * D, by = tall ? H - pad - 33 * D : H - pad - 3 * D; Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    long mon = k.optLong("mon") + (w == 1 ? 7 * 86400000L : 0); int today = (int) Math.floor((now - mon + 3600000L) / 86400000.0); String[] ld = { "L", "M", "M", "J", "V", "S", "D" };
+    for (int i = 0; i < 7; i++) {
+      JSONArray d = c.optJSONArray(i); long cr = d.optLong(0), sp = d.optLong(1); float x = pad + i * (cw + gp); RectF r = new RectF(x + .6f * D, by + .6f * D, x + cw - .6f * D, by + bh - .6f * D); boolean fut = i > today && sp == 0;
+      if (sp > 0) { Path clip = new Path(); clip.addRoundRect(r, 3 * D, 3 * D, Path.Direction.CW); cv.save(); cv.clipPath(clip); long mx = Math.max(cr, sp); float xb = r.left + r.width() * Math.min(cr, sp) / mx;
+        p.setStyle(Paint.Style.FILL); p.setColor(BLUE); cv.drawRect(r.left, r.top, xb, r.bottom, p); if (sp > cr) { p.setColor(DOWN); cv.drawRect(xb, r.top, r.right, r.bottom, p); } cv.restore(); }
+      p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f * D); p.setColor(0xFFC9CBD2); p.setPathEffect(fut ? new android.graphics.DashPathEffect(new float[]{ 3 * D, 2.5f * D }, 0) : null); cv.drawRoundRect(r, 3 * D, 3 * D, p); p.setPathEffect(null);
+      if (tall) { TextPaint l = tp(10, i == today ? INK : 0xFF8A8D96, i == today ? BOLD : BODY); l.setTextAlign(Paint.Align.CENTER); cv.drawText(ld[i], x + cw / 2, by + bh + 11 * D, l); }
+    }
+    if (tall) {
+      TextPaint t = tp(11.5f, MUT, BODY); String old = now - k.optLong("svT") > 36 * 3600000L ? "soldes du " + k.optString("sv") : ""; float ow = old.isEmpty() ? 0 : t.measureText(old) + 8 * D;
+      String sub = eur(wk.optLong("sp"), hide) + " dépensés sur " + eur(wk.optLong("bud"), hide); if (t.measureText(sub) > W - 2 * pad - ow) { sub = eur0(wk.optLong("sp"), hide) + " sur " + eur0(wk.optLong("bud"), hide); if (t.measureText(sub) > W - 2 * pad - ow) ow = 0; }
+      cv.drawText(fit(sub, t, W - 2 * pad - ow), pad, H - pad + 3 * D, t); if (ow > 0) { t.setTextAlign(Paint.Align.RIGHT); cv.drawText(old, W - pad, H - pad + 3 * D, t); }
+    }
+  }
+  static long mid(java.util.Calendar k) { java.util.Calendar m = (java.util.Calendar) k.clone(); m.set(java.util.Calendar.HOUR_OF_DAY, 0); m.set(java.util.Calendar.MINUTE, 0); m.set(java.util.Calendar.SECOND, 0); m.set(java.util.Calendar.MILLISECOND, 0); return m.getTimeInMillis(); }
 
   static JSONObject pick(Context c, JSONArray arr, int id) {
     if (arr == null || arr.length() == 0) return null; String k = prefs(c).getString("w" + id, "");

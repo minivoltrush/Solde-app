@@ -29,6 +29,10 @@
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_rav"/>
     </receiver>
+    <receiver android:name=".WWeek" android:exported="false" android:label="Solde · à dépenser cette semaine">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_week"/>
+    </receiver>
     <receiver android:name=".WLine" android:exported="false" android:label="Solde · un titre">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_line"/>

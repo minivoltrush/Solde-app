@@ -22,6 +22,7 @@ MOCK = r"""(() => {
   const si = window.setInterval; window.setInterval = (f, d, ...a) => si(f, Math.max(1, (d || 0) / 20), ...a);
   const O = window.__out = { plans: [], widgets: [], alerts: [], files: [], notifs: [], urls: [] };
   const PX = { 'CW8.PA': [612.4, 'EUR', 'Amundi MSCI World UCITS ETF'], 'PAEEM.PA': [25.31, 'EUR', 'Amundi PEA Emergent ESG Transition'], 'AAPL': [231.5, 'USD', 'Apple Inc.'], 'USDEUR=X': [0.92, 'EUR', 'USD/EUR'], '^FCHI': [7412.3, 'EUR', 'CAC 40'], '^GSPC': [6021.4, 'USD', 'S&P 500'] };
+  const DV = { 'AAPL': [[28, 0.26], [119, 0.26], [210, 0.25]] }; /* dividendes fictifs : [jours avant aujourd'hui, par titre] */
   /* jour des cours fictifs : lu à chaque requête, une fois l'horloge fixe installée (lu au chargement, il prenait la date réelle) */
   const today0 = () => Math.floor(Date.now() / 864e5);
   const chart = u => { const today = today0(), s = decodeURIComponent((u.match(/chart\/([^?]+)/) || [])[1] || ''), r = (u.match(/range=([^&]+)/) || [])[1] || '1mo', wk = /interval=1wk/.test(u), p = PX[s] || [50, 'EUR', s];
@@ -31,7 +32,7 @@ MOCK = r"""(() => {
     const px = i => i === today ? p[0] : +(p[0] * (1 + 0.02 * Math.sin((i - today) / 9)) * (1 - (today - i) * 0.0002)).toFixed(2), open = i => (i + 4) % 7 !== 0 && (i + 4) % 7 !== 6;
     for (let i = a; i <= b; i += wk ? 7 : 1) { if (!open(i)) continue; t.push(i * 86400 + 57600); c.push(px(i)); }
     const y = []; for (let i = today - 365; i <= today; i++) if (open(i)) y.push(px(i));
-    return { chart: { result: [{ meta: { regularMarketPrice: p[0], regularMarketTime: today * 86400 + 57600, gmtoffset: 3600, previousClose: +(p[0] * 0.99).toFixed(2), chartPreviousClose: c[0], fiftyTwoWeekHigh: Math.max(...y), fiftyTwoWeekLow: Math.min(...y), currency: p[1], longName: p[2], instrumentType: 'ETF', fullExchangeName: 'Paris' }, timestamp: t, indicators: { quote: [{ close: c }] } }] } }; };
+    return { chart: { result: [{ meta: { regularMarketPrice: p[0], regularMarketTime: today * 86400 + 57600, gmtoffset: 3600, previousClose: +(p[0] * 0.99).toFixed(2), chartPreviousClose: c[0], fiftyTwoWeekHigh: Math.max(...y), fiftyTwoWeekLow: Math.min(...y), currency: p[1], longName: p[2], instrumentType: 'ETF', fullExchangeName: 'Paris' }, timestamp: t, events: /events=div/.test(u) && DV[s] ? { dividends: Object.fromEntries(DV[s].map(([n, v]) => [today - n, v]).filter(x => x[0] >= a && x[0] <= b).map(([i, v]) => [i * 86400 + 32400, { amount: v, date: i * 86400 + 32400 }])) } : undefined, indicators: { quote: [{ close: c }] } }] } }; };
   const REL = { n: window.__rel0 || 0 };
   const answer = u => { O.urls.push(u.replace(/[?&].*$/, ''));
     if (/\/chart\//.test(u)) return [200, chart(u)];
@@ -135,6 +136,8 @@ def SAISI_AUJ(st):
     from datetime import date
     st['anchor'] = (date(2026, 12, 8) - date(1970, 1, 1)).days
 
+def INTERETS(st):  # livret boosté : intérêts versés chaque mois, ceux des mois finis manquent
+    st['savings'][3]['ip'] = 'm'
 def SYNCHRO(st):  # version de test, synchro activée, une banque reliée, le livret boosté synchronisé il y a 2 heures
     from datetime import date
     D = lambda d: (d - date(1970, 1, 1)).days
@@ -199,6 +202,8 @@ SCENES = [
   ('feuille-rapprochement', SET('hist') + [A('rcOpen', '3|LCL')]), ('feuille-patrimoine', [A('view', 'patri'), A('patriOpen')]),
   ('feuille-livret-0', [A('tab', 'savings'), A('openSaving', '0')]), ('feuille-livret-2', [A('tab', 'savings'), A('openSaving', '2')]), ('feuille-livret-3', [A('tab', 'savings'), A('openSaving', '3')]),
   ('feuille-livret-nouveau', [A('tab', 'savings'), A('newSaving')]), ('feuille-livret-op', [A('tab', 'savings'), A('openSaving', '0'), A('newSop')]),
+  ('epargne-interets', [('etat', INTERETS), A('tab', 'savings')]), ('feuille-livret-interets', [('etat', INTERETS), A('tab', 'savings'), A('openSaving', '3')]), ('feuille-livret-op-interets', [('etat', INTERETS), A('tab', 'savings'), A('openSaving', '3'), A('newSop'), A('formSet', 'int', k='sign')]),
+  ('feuille-dividende', [A('tab', 'invest'), ('c', '[data-a=divOpen]')]), ('feuille-ligne-dividendes', [A('tab', 'invest'), ('w', '[data-a=divAll]'), A('openDetail', '2')]), ('accueil-apres-paie', [A('upMore')]),
   ('feuille-livret-depart', [A('tab', 'savings'), A('openSaving', '0'), A('editStart')]), ('feuille-livret-taux', [A('tab', 'savings'), A('openSaving', '3'), A('newRate')]),
   ('feuille-livret-modifier', [A('tab', 'savings'), A('openSaving', '1'), A('editSaving')]),
   ('reglages-options-bulle', SET('options') + [('c', '.ft .ib')]), ('reglages-synchro', [PRE, ('etat', SYNCHRO)] + SET('sync')), ('reglages-options-test', [PRE, ('etat', SYNCHRO)] + SET('options')), ('epargne-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings')]),
@@ -236,7 +241,7 @@ CHANGES = [
   ('alert', [A('tab', 'invest'), A('openDetail', '0'), CH('alert', 'above', val='700')]),
   ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
   ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
-  ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('tripPre', [A('newTripOp', 't1'), CH('tripPre', chk=False)]), ('featGrp', SET('options') + [CH('featGrp', v='0.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
+  ('tripIco', [A('newTrip'), CH('tripIco', val='🎄🎁')]), ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('tripPre', [A('newTripOp', 't1'), CH('tripPre', chk=False)]), ('featGrp', SET('options') + [CH('featGrp', v='0.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
   ('virement-champ', [A('moveNew'), ('chs-in', 'lab', 'Essai')]),
   ('obDaily', [CH('obDaily', chk=False)]), ('obNotif', [CH('obNotif', chk=False)]),
   ('bgOpen', [A('tab', 'invest'), A('bgOpenNew'), CH('bgOpen', val='2025-01-01')]), ('bgRetire', [A('tab', 'invest'), A('bgOpenNew'), CH('bgRetire', val='a2040')]),
@@ -256,6 +261,12 @@ JOURNEYS = [
   ('parcours-regle-rendue', SET('monthly') + [A('editRule', 'm6'), A('ruleRefund'), ('f', '#rp-i', '2026-12-20'), A('ruleRefundGo'), A('tab', 'home')]),
   ('parcours-regle-ajout', [A('newRule'), ('f', '#f-amount', '12,99'), ('f', '#f-label', 'Musique'), ('f', '#f-day', '16'), A('saveOp')]),
   ('parcours-voyage', [A('newTrip'), ('f', '#t-name', 'Rome'), ('f', '#t-start', '2027-01-08'), ('f', '#t-end', '2027-01-11'), ('f', '#t-budget', '350'), A('saveTrip')]),
+  ('parcours-voyage-emoji', [A('newTrip'), ('f', '#t-name', 'Noël'), A('formSet', '🎄', k='ico'), ('f', '#t-start', '2026-12-20'), ('f', '#t-end', '2026-12-26'), ('f', '#t-budget', '250'), A('saveTrip'), A('tab', 'home')]),
+  ('parcours-interets', [('etat', INTERETS), A('tab', 'savings'), A('intAll'), A('openSaving', '3')]),
+  ('parcours-interets-saisis', [('etat', INTERETS), A('tab', 'savings'), A('openSaving', '3'), ('c', '.sheet [data-a=intOpen]'), ('f', '#so-amt', '4,20'), A('saveSop')]),
+  ('parcours-interets-ecartes', [('etat', INTERETS), A('tab', 'savings'), A('openSaving', '3'), ('c', '.sheet [data-a=intOpen]'), A('intNo')]),
+  ('parcours-dividendes', [A('tab', 'invest'), ('w', '[data-a=divAll]'), A('divAll'), A('openStats')]),
+  ('parcours-dividende-ecarte', [A('tab', 'invest'), ('c', '[data-a=divOpen]'), A('divNo')]),
   ('parcours-voyage-op', [A('newTripOp', 't1'), CH('tripPre', chk=False), ('f', '#f-amount', '80'), ('f', '#f-label', 'Musée'), A('saveTripOp')]),
   ('parcours-voyage-avance', [A('openTrip', 't1'), A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), A('saveTripOp')]),
   ('parcours-voyage-avance-maj', [A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), ('f', '#f-date', '2026-12-01'), A('saveTripOp'), A('openUpdate')]),
@@ -321,6 +332,7 @@ def run(out):
             if k == 'a':
                 pg.evaluate("([a, v, k]) => { const x = document.createElement('button'); x.dataset.a = a; x.dataset.v = v; Object.entries(k).forEach(([n, w]) => { x.dataset[n] = w; }); document.body.appendChild(x); x.click(); x.remove(); }", [s[1], s[2], s[3]])
             elif k == 'c': pg.locator(s[1]).first.click()
+            elif k == 'w': pg.locator(s[1]).first.wait_for()  # attend un élément venu d'un téléchargement
             elif k == 'f': pg.locator(s[1]).first.fill(s[2])
             elif k == 'ch':
                 el = pg.locator(s[1]).first

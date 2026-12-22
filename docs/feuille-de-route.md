@@ -11,7 +11,7 @@ Pour reprendre sans contexte : prendre le premier lot non coché, le livrer en e
 - [x] **Lot 2 : fin de cycle.** (4.3.6)
   - Bandeau rouge « Cycle terminé » de l'accueil (`solde/accueil.js`, `alerts`) : le masquer facilement, le redessiner, moins « typé IA » (ni filet coloré à gauche ni fond rose).
   - Bilan du cycle (`solde/bilan.js`) : revoir le visuel, lire les graphiques au doigt (`scrubChart`, `socle/graphe-doigt.js`), rester court par défaut et très complet à la demande.
-- [ ] **Lot 3 : avancer et reculer sur la courbe de l'accueil.** L'auteur demande une **idée d'abord** (il pensait à deux doigts, sans certitude) : proposer, attendre son accord, puis coder. **En pause (22 décembre)** : flèches ‹ › au-dessus de la courbe proposées, refusées (« trop de place ») ; à revoir plus tard, à sa demande, avec une idée qui n'occupe pas de place à l'écran.
+- [x] **Lot 3 : avancer et reculer sur la courbe de l'accueil.** (4.3.11 : glisser à deux doigts, à sa demande.) L'auteur demande une **idée d'abord** (il pensait à deux doigts, sans certitude) : proposer, attendre son accord, puis coder. **En pause (22 décembre)** : flèches ‹ › au-dessus de la courbe proposées, refusées (« trop de place ») ; à revoir plus tard, à sa demande, avec une idée qui n'occupe pas de place à l'écran.
 - [x] **Lot 4 : Fonctions optionnelles** (4.3.7) (`pageOptions`, `reglages/reglages.js`). Textes réduits et plus clairs ; fonctions liées réunies ; une phrase concise visible, le détail dans une info-bulle.
 
 ## PC (Solde-desktop, dépôt privé)

@@ -20,7 +20,7 @@ document.addEventListener('input', ev => {
   if (k === 'bg') { ui.bg[el.dataset.v] = el.value; return; }
   if (k === 'av') { const v = el.dataset.v, W = ui.av; if (v.startsWith('uc:')) { const [, i, f] = v.split(':'); W.uc[Number(i)][f] = el.value; } else W[v] = el.value; avLive(); return; }
   if (k === 'pw') { const v = el.dataset.v, W = ui.pw; if (v.startsWith('lot:')) { const [, i, f] = v.split(':'); W.lots[Number(i)][f] = el.value; } else if (v.startsWith('rate:')) W.rates[v.slice(5)] = el.value; else W[v] = el.value; pwTotal(); return; }
-  if (k === 'form') { ui.form[el.dataset.v] = el.value; if (ui.sheet === 'week' && el.dataset.v === 'a') wkLive(); if ((ui.sheet === 'order' || ui.sheet === 'holding') && ui.form.nat) cfLive(); if (ui.sheet === 'op' && ui.form.mode === 'rule' && ui.form.id && (el.dataset.v === 'day' || el.dataset.v === 'next')) { const w = document.getElementById('rule-eff'); if (w) w.innerHTML = ruleEffHTML(); } if (ui.sheet === 'order' && !ui.form.id) { const w = document.getElementById('ord-cash'); if (w) w.innerHTML = ordCashHTML(); } }
+  if (k === 'form') { ui.form[el.dataset.v] = el.value; if (ui.sheet === 'sop' && el.dataset.v === 'amount') ui.form.own = true; if (ui.sheet === 'week' && el.dataset.v === 'a') wkLive(); if ((ui.sheet === 'order' || ui.sheet === 'holding') && ui.form.nat) cfLive(); if (ui.sheet === 'op' && ui.form.mode === 'rule' && ui.form.id && (el.dataset.v === 'day' || el.dataset.v === 'next')) { const w = document.getElementById('rule-eff'); if (w) w.innerHTML = ruleEffHTML(); } if (ui.sheet === 'order' && !ui.form.id) { const w = document.getElementById('ord-cash'); if (w) w.innerHTML = ordCashHTML(); } }
   else if (k === 'bal') {
     ui.form.bal[el.dataset.v] = el.value;
     updLines();
