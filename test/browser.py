@@ -36,5 +36,19 @@ with sync_playwright() as p:
             pg.click('button.row[data-a=openDetail]:has-text("MSCI World")'); pg.wait_for_timeout(400); print('fiche:', '52 semaines' in pg.inner_text('.sheet'), '| période', '+2,92 %' in pg.inner_text('.sheet')); pg.screenshot(path='shots/l.png')
         print(mode,'scroll', pg.evaluate('document.documentElement.scrollWidth'))
         ctx.close()
+    # mosaïque du patrimoine : de très petits montants à côté de gros, aucun bloc ne déborde ni n'en couvre un autre (4.3.9)
+    ctx=b.new_context(viewport={'width':375,'height':812},has_touch=True); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('blocs: '+str(e))); pg.goto(url)
+    pg.set_input_files('input[type=file]','test/fixture.json'); pg.click('.sheet >> text=Commencer'); pg.wait_for_timeout(300)
+    st=json.loads(pg.evaluate("localStorage.getItem('solde.v2')")); st['banks']=[{'name':n,'balance':v} for n,v in [('Banque A',170000),('Banque B',900),('Banque C',500)]]
+    st['savings']=[{'id':'z%d'%k,'type':t,'rate':1.7,'bank':'Banque A','start':{'i':st['anchor']-30,'v':v},'ops':[]} for k,(t,v) in enumerate([('lep',180000),('jeune',150000),('a',1200)])]
+    ctx.add_init_script("localStorage.setItem('solde.v2',"+json.dumps(json.dumps(st))+")"); pg.goto(url); pg.wait_for_timeout(500)
+    pg.evaluate("()=>{const x=document.createElement('button');x.dataset.a='blocsGo';document.body.appendChild(x);x.click();x.remove()}"); pg.wait_for_timeout(300)
+    r=pg.evaluate("""()=>{const M=document.querySelector('.bk-mos').getBoundingClientRect(),R=[...document.querySelectorAll('.bk-b>span')].map(e=>e.getBoundingClientRect()),e=.6;
+      const out=R.filter(r=>r.left<M.left-e||r.top<M.top-e||r.right>M.right+e||r.bottom>M.bottom+e).length;
+      const hit=R.filter((a,i)=>R.some((c,j)=>j>i&&a.left<c.right-e&&c.left<a.right-e&&a.top<c.bottom-e&&c.top<a.bottom-e)).length;
+      return {n:R.length,out,hit,petits:document.querySelectorAll('.bk-sm').length}}""")
+    print('blocs :', r); pg.screenshot(path='shots/blocs.png',full_page=True)
+    if r['out'] or r['hit'] or not r['petits']: errs.append('blocs : '+str(r))
+    ctx.close()
     b.close()
 print('ERREURS:', errs or 'aucune')

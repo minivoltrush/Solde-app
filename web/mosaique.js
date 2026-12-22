@@ -20,12 +20,25 @@ function squarify(V, x, y, w, h) {
 }
 /* Les blocs d'aujourd'hui : L = [{ id, g, v }] rangés par famille g, de la plus grosse à la plus petite, puis par montant ; ar, largeur /
    hauteur de la boîte. Rend tot (les montants positifs : une somme nulle ou à découvert n'a pas de surface), groups [{ id, v }] et
-   rects [{ id, g, v, p, x, y, w, h }] : p en % du total, positions en fractions de la boîte (0 à 1). */
-function blocks(L, ar) {
-  const P = L.filter(o => o.v > 0), tot = P.reduce((s, o) => s + o.v, 0), by = {}, rects = []; P.forEach(o => { (by[o.g] = by[o.g] || []).push(o); });
-  const groups = Object.keys(by).map(id => ({ id, v: by[id].reduce((s, o) => s + o.v, 0) })).sort((a, b) => b.v - a.v);
-  squarify(groups, 0, 0, ar, 1).forEach(r => { const G = by[r.id].slice().sort((a, b) => b.v - a.v); squarify(G, r.x, r.y, r.w, r.h).forEach(q => { const o = G.find(z => z.id === q.id); rects.push({ id: q.id, g: r.id, v: o.v, p: o.v / tot * 100, x: q.x / ar, y: q.y, w: q.w / ar, h: q.h }); }); });
-  return { tot, groups, rects };
+   rects [{ id, g, v, p, x, y, w, h }] : p en % du total, positions en fractions de la boîte (0 à 1).
+   min (facultatif) : le plus petit côté lisible, en fraction de la hauteur ; un montant trop petit pour lui n'a pas de bloc, il part dans
+   small [{ id, g, v, p }], le plus petit d'abord écarté, et la place est refaite sans lui. Total et familles le comptent toujours. */
+function blocks(L, ar, min) {
+  const P = L.filter(o => o.v > 0), tot = P.reduce((s, o) => s + o.v, 0), small = [];
+  const fam = Q => { const by = {}; Q.forEach(o => { (by[o.g] = by[o.g] || []).push(o); }); return { by, G: Object.keys(by).map(id => ({ id, v: by[id].reduce((s, o) => s + o.v, 0) })).sort((a, b) => b.v - a.v) }; };
+  const groups = fam(P).G; let Q = P, rects = blkPlace(fam(Q), ar, tot);
+  while (min && Q.length > 1) {
+    const bad = rects.filter(r => Math.min(r.w * ar, r.h) < min); if (!bad.length) break;
+    const o = bad.reduce((a, r) => r.v < a.v ? r : a); small.unshift({ id: o.id, g: o.g, v: o.v, p: o.p }); Q = Q.filter(q => q.id !== o.id); rects = blkPlace(fam(Q), ar, tot);
+  }
+  small.sort((a, b) => b.v - a.v);
+  return { tot, groups, rects, small };
+}
+/* une famille par grand rectangle, ses montants dedans */
+function blkPlace({ by, G }, ar, tot) {
+  const rects = [];
+  squarify(G, 0, 0, ar, 1).forEach(r => { const G = by[r.id].slice().sort((a, b) => b.v - a.v); squarify(G, r.x, r.y, r.w, r.h).forEach(q => { const o = G.find(z => z.id === q.id); rects.push({ id: q.id, g: r.id, v: o.v, p: o.v / tot * 100, x: q.x / ar, y: q.y, w: q.w / ar, h: q.h }); }); });
+  return rects;
 }
 if (typeof module !== 'undefined') module.exports = { squarify, blocks }; else Object.assign(root.Engine, { squarify, blocks });
 })(this);

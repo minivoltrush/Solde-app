@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.9', '22 déc.', ['Correctif : Patrimoine en blocs, les très petits montants ne débordent plus ; ils sont listés dessous.', 'Bourse, « + » : ordre, titre ou compte d\'un coup d\'œil ; Acheter et Vendre en couleur.']],
   ['4.3.8', '22 déc.', ['Bourse : le + propose un ordre sur vos titres, un nouveau titre ou un compte.', 'Bilan du cycle : le schéma des entrées et sorties, au réel.', 'Patrimoine : vos avoirs en blocs, à la taille de leur montant.', 'Cash flow : une somme à recevoir compte une fois arrivée.', 'Correctif : gains en vert et pertes en rouge dans les tableaux.']],
   ['4.3.7', '22 déc.', ['Fonctions optionnelles : une phrase par fonction, le détail derrière le « i ».', 'Fonctions optionnelles : les fonctions liées réunies, chacune sur sa pastille.', 'Correctif : deux champs de montant pouvaient se disputer le curseur.']],
   ['4.3.6', '22 déc.', ['Accueil : la fin de cycle tient en une ligne, × pour la masquer.', 'Bilan du cycle : un sujet par ligne, le détail complet d\'un toucher.', 'Bilan et fins de cycle : graphiques lisibles au doigt, tableaux au centime.', 'Correctif : cycle introuvable quand la paie arrive très en retard.']],

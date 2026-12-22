@@ -12,5 +12,12 @@ module.exports = (E, eq) => {
   eq('blocs : dans l\'ordre, sans le compte à découvert', B.rects.map(r => r.id + ' ' + r2(r.p)).join(), 'd 55,b 30,a 10,c 5');
   eq('blocs : surface = part', B.rects.every(r => Math.abs(r.w * r.h * 100 - r.p) < .001), true);
   eq('blocs : tout tient dans la boîte', B.rects.every(r => r.x >= -1e-9 && r.y >= -1e-9 && r.x + r.w <= 1 + 1e-9 && r.y + r.h <= 1 + 1e-9), true);
-  eq('blocs : rien', JSON.stringify(E.blocks([{ id: 'a', g: 'x', v: 0 }], 1)), JSON.stringify({ tot: 0, groups: [], rects: [] }));
+  eq('blocs : rien', JSON.stringify(E.blocks([{ id: 'a', g: 'x', v: 0 }], 1)), JSON.stringify({ tot: 0, groups: [], rects: [], small: [] }));
+  /* de très petits montants à côté de gros : pas de bloc illisible, ils passent dans small et restent dans le total */
+  const Z = E.blocks([['a', 'liv', 180000], ['b', 'liv', 150000], ['c', 'liv', 1200], ['d', 'cpt', 170000], ['e', 'cpt', 900], ['f', 'cpt', 500], ['g', 'inv', 160000], ['h', 'inv', 800]].map(([id, g, v]) => ({ id, g, v })), 350 / 400, 26 / 400);
+  eq('blocs : petits montants à part, du plus gros au plus petit', Z.small.map(o => o.id).join(), 'c,e,h,f');
+  eq('blocs : aucun côté sous le minimum', Z.rects.every(r => Math.min(r.w * 350, r.h * 400) >= 26), true);
+  eq('blocs : toute la boîte est remplie', Math.round(Z.rects.reduce((s, r) => s + r.w * r.h, 0) * 1e6), 1e6);
+  eq('blocs : total et familles comptent les petits', Z.tot + ' ' + Z.groups.map(g => g.v).join(), '663400 331200,171400,160800');
+  eq('blocs : un seul montant garde son bloc', E.blocks([{ id: 'a', g: 'x', v: 3 }], .01, .5).rects.length, 1);
 };
