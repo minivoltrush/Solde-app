@@ -78,7 +78,7 @@ const FEATS = [
     ['Cycles de paie', 'Le bilan de chaque cycle, et leur comparaison', [
       ['bilan', 'Bilan', 'ce que le cycle a coûté et laissé, à la paie et dans Fins de cycle.'],
       ['compare', 'Comparaison', 'les courbes de vos cycles superposées, jour après jour.']]],
-    ['Frise du prévisionnel', 'Chaque somme en attente à sa date', [['frise', '', 'En tête de Réglages › Prévisionnel : les sommes attendues et à débiter, et le moment où chacune compte.']]]]],
+    ['Frise du prévisionnel', 'La courbe à venir, et chaque somme à sa date', [['frise', '', 'En tête de Réglages › Prévisionnel : la courbe du solde prévu, puis les sommes en attente et le moment où chacune compte.']]]]],
   ['Courbe de l\'accueil', [
     ['Semaines', 'Leur budget et leurs limites sur la courbe', [
       ['wkAmt', 'Budget', 'le budget de chaque semaine en bas de la courbe, celui en cours en gras.'],

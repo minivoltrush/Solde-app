@@ -52,5 +52,34 @@ document.addEventListener('pointerdown', ev => { const el = ev.target.closest &&
 document.addEventListener('pointermove', ev => { if (scrubEl) scrubAt(scrubEl, ev.clientX); else if (ev.pointerType === 'mouse') { const el = ev.target.closest && ev.target.closest('.scrub'); if (el) scrubAt(el, ev.clientX); } });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, ev => { if (scrubEl) { const el = scrubEl, C = SC[el.dataset.sc]; scrubEl = null; /* toucher bref sans glisser : ouvrir le point touché */ if (t === 'pointerup' && C && C.onPick && C.lastK != null && scrubDown && Date.now() - scrubDown.t < 350 && Math.abs(ev.clientX - scrubDown.x) < 10) { const k = C.lastK; scrubEnd(el); C.onPick(k, ev.clientY - el.getBoundingClientRect().top); return; } setTimeout(() => scrubEnd(el), 1200); } }));
 document.addEventListener('pointerout', ev => { if (ev.pointerType === 'mouse' && !scrubEl) { const el = ev.target.closest && ev.target.closest('.scrub'); if (el && !el.contains(ev.relatedTarget)) scrubEnd(el); } });
+/* Courbe redessinée sous les doigts (accueil, prévisionnel) : un doigt lit un jour, deux doigts posés dessus la font défiler, jour par jour.
+   panChart(id, o) : l'élément porte ses jours extrêmes (data-x0, data-x1) ; o.draw() rend le contenu de son parent, o.pan/o.setPan le décalage
+   (setPan borne et rend la valeur retenue), o.hov/o.setHov le jour lu. Les doigts sont suivis un à un ; tant que les deux ne sont pas levés,
+   plus de lecture d'un jour. */
+const PANC = {}, chFing = new Map(); let chPan = null;
+const panChart = (id, o) => { PANC[id] = o; };
+const chMid = () => { const X = [...chFing.values()]; return X.reduce((t, x) => t + x, 0) / X.length; };
+const panAt = ev => { const el = ev.target.closest && ev.target.closest('#' + Object.keys(PANC).join(',#')); return el && el.id; };
+const panDraw = id => { const c = document.getElementById(id); if (c) c.parentNode.innerHTML = PANC[id].draw(); };
+function panRead(id, ev) {
+  const c = document.getElementById(id); if (!c) return;
+  const r = c.getBoundingClientRect(), x0 = Number(c.dataset.x0), x1 = Number(c.dataset.x1), i = Math.max(x0, Math.min(x1, Math.floor(x0 + (ev.clientX - r.left) / r.width * (x1 - x0 + 1))));
+  if (i === PANC[id].hov()) return; PANC[id].setHov(i); panDraw(id);
+}
+function panTo() {
+  const c = document.getElementById(chPan.id), o = PANC[chPan.id]; if (!c) return;
+  const W0 = o.pan(); if (o.setPan(chPan.pan - Math.round((chMid() - chPan.x) / c.clientWidth * chPan.n)) !== W0) panDraw(chPan.id);
+}
+document.addEventListener('pointerdown', ev => {
+  if (ev.isPrimary) { chFing.clear(); chPan = null; } const id = panAt(ev); if (!id) return; chFing.set(ev.pointerId, ev.clientX);
+  if (chFing.size === 2) { const c = document.getElementById(id); PANC[id].setHov(null); chPan = { id, x: chMid(), pan: PANC[id].pan(), n: Number(c.dataset.x1) - Number(c.dataset.x0) + 1 }; panDraw(id); }
+  else if (!chPan) panRead(id, ev);
+});
+document.addEventListener('pointermove', ev => {
+  if (chFing.has(ev.pointerId)) chFing.set(ev.pointerId, ev.clientX);
+  if (chPan) { if (chFing.size === 2) panTo(); return; }
+  const id = panAt(ev); if (id) panRead(id, ev);
+});
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, ev => { chFing.delete(ev.pointerId); if (!chFing.size) chPan = null; }));
 /* Pilule € / % d'une courbe : case data-ch (son cas dans la table CHG de l'écran), on = en % */
 const unitPill = (ch, on, label) => `<label class="u-sw${on ? ' on' : ''}"><input type="checkbox" role="switch" data-ch="${ch}" aria-label="${label}" ${on ? 'checked' : ''}><i aria-hidden="true"></i><span${on ? '' : ' class="sel"'}>€</span><span${on ? ' class="sel"' : ''}>%</span></label>`;

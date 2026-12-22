@@ -128,34 +128,8 @@ function homeLinks() {
   return out.length ? `<section style="padding-top:14px">${out.join('')}</section>` : '';
 }
 
-/* Lecture au doigt sur la courbe */
-function scrub(ev) {
-  const c = document.getElementById('chart'); if (!c) return;
-  const r = c.getBoundingClientRect(), x0 = Number(c.dataset.x0), x1 = Number(c.dataset.x1);
-  const i = Math.max(x0, Math.min(x1, Math.floor(x0 + (ev.clientX - r.left) / r.width * (x1 - x0 + 1))));
-  if (i === ui.hover) return; ui.hover = i;
-  c.parentNode.innerHTML = chartHTML(E.summary(S, T()));
-}
-/* Un doigt lit un jour ; deux doigts posés sur la courbe la font défiler, jour par jour (ui.pan) : en arrière les soldes saisis, en avant
-   la prévision. Les doigts sont suivis un à un ; tant que les deux ne sont pas levés, plus de lecture d'un jour. */
-const chFing = new Map(); let chPan = null;
-const chMid = () => { const X = [...chFing.values()]; return X.reduce((t, x) => t + x, 0) / X.length; };
-function panTo(ev) {
-  const c = document.getElementById('chart'); if (!c || !chPan) return;
-  const s = E.summary(S, T()), n = chPan.pan - Math.round((chMid() - chPan.x) / c.clientWidth * chPan.n), W0 = ui.pan; ui.pan = n; ui.pan = chartWin(s).pan;
-  if (ui.pan !== W0) c.parentNode.innerHTML = chartHTML(s);
-}
-document.addEventListener('pointerdown', ev => {
-  if (ev.isPrimary) { chFing.clear(); chPan = null; } if (!ev.target.closest('#chart')) return; chFing.set(ev.pointerId, ev.clientX);
-  if (chFing.size === 2) { const c = document.getElementById('chart'); ui.hover = null; chPan = { x: chMid(), pan: ui.pan || 0, n: Number(c.dataset.x1) - Number(c.dataset.x0) + 1 }; c.parentNode.innerHTML = chartHTML(E.summary(S, T())); }
-  else if (!chPan) scrub(ev);
-});
-document.addEventListener('pointermove', ev => {
-  if (chFing.has(ev.pointerId)) chFing.set(ev.pointerId, ev.clientX);
-  if (chPan) { if (chFing.size === 2) panTo(ev); return; }
-  if (ev.target.closest('#chart')) scrub(ev);
-});
-['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, ev => { chFing.delete(ev.pointerId); if (!chFing.size) chPan = null; }));
+/* Lecture au doigt et défilement à deux doigts (ui.pan) : en arrière les soldes saisis, en avant la prévision */
+panChart('chart', { draw: () => chartHTML(E.summary(S, T())), pan: () => ui.pan || 0, setPan: n => { ui.pan = n; ui.pan = chartWin(E.summary(S, T())).pan; return ui.pan; }, hov: () => ui.hover, setHov: i => { ui.hover = i; } });
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   range: v => { ui.range = v; ui.hover = null; ui.pan = 0; },

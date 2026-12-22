@@ -229,6 +229,35 @@ document.addEventListener('pointerdown', ev => { const el = ev.target.closest &&
 document.addEventListener('pointermove', ev => { if (scrubEl) scrubAt(scrubEl, ev.clientX); else if (ev.pointerType === 'mouse') { const el = ev.target.closest && ev.target.closest('.scrub'); if (el) scrubAt(el, ev.clientX); } });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, ev => { if (scrubEl) { const el = scrubEl, C = SC[el.dataset.sc]; scrubEl = null; /* toucher bref sans glisser : ouvrir le point touché */ if (t === 'pointerup' && C && C.onPick && C.lastK != null && scrubDown && Date.now() - scrubDown.t < 350 && Math.abs(ev.clientX - scrubDown.x) < 10) { const k = C.lastK; scrubEnd(el); C.onPick(k, ev.clientY - el.getBoundingClientRect().top); return; } setTimeout(() => scrubEnd(el), 1200); } }));
 document.addEventListener('pointerout', ev => { if (ev.pointerType === 'mouse' && !scrubEl) { const el = ev.target.closest && ev.target.closest('.scrub'); if (el && !el.contains(ev.relatedTarget)) scrubEnd(el); } });
+/* Courbe redessinée sous les doigts (accueil, prévisionnel) : un doigt lit un jour, deux doigts posés dessus la font défiler, jour par jour.
+   panChart(id, o) : l'élément porte ses jours extrêmes (data-x0, data-x1) ; o.draw() rend le contenu de son parent, o.pan/o.setPan le décalage
+   (setPan borne et rend la valeur retenue), o.hov/o.setHov le jour lu. Les doigts sont suivis un à un ; tant que les deux ne sont pas levés,
+   plus de lecture d'un jour. */
+const PANC = {}, chFing = new Map(); let chPan = null;
+const panChart = (id, o) => { PANC[id] = o; };
+const chMid = () => { const X = [...chFing.values()]; return X.reduce((t, x) => t + x, 0) / X.length; };
+const panAt = ev => { const el = ev.target.closest && ev.target.closest('#' + Object.keys(PANC).join(',#')); return el && el.id; };
+const panDraw = id => { const c = document.getElementById(id); if (c) c.parentNode.innerHTML = PANC[id].draw(); };
+function panRead(id, ev) {
+  const c = document.getElementById(id); if (!c) return;
+  const r = c.getBoundingClientRect(), x0 = Number(c.dataset.x0), x1 = Number(c.dataset.x1), i = Math.max(x0, Math.min(x1, Math.floor(x0 + (ev.clientX - r.left) / r.width * (x1 - x0 + 1))));
+  if (i === PANC[id].hov()) return; PANC[id].setHov(i); panDraw(id);
+}
+function panTo() {
+  const c = document.getElementById(chPan.id), o = PANC[chPan.id]; if (!c) return;
+  const W0 = o.pan(); if (o.setPan(chPan.pan - Math.round((chMid() - chPan.x) / c.clientWidth * chPan.n)) !== W0) panDraw(chPan.id);
+}
+document.addEventListener('pointerdown', ev => {
+  if (ev.isPrimary) { chFing.clear(); chPan = null; } const id = panAt(ev); if (!id) return; chFing.set(ev.pointerId, ev.clientX);
+  if (chFing.size === 2) { const c = document.getElementById(id); PANC[id].setHov(null); chPan = { id, x: chMid(), pan: PANC[id].pan(), n: Number(c.dataset.x1) - Number(c.dataset.x0) + 1 }; panDraw(id); }
+  else if (!chPan) panRead(id, ev);
+});
+document.addEventListener('pointermove', ev => {
+  if (chFing.has(ev.pointerId)) chFing.set(ev.pointerId, ev.clientX);
+  if (chPan) { if (chFing.size === 2) panTo(); return; }
+  const id = panAt(ev); if (id) panRead(id, ev);
+});
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, ev => { chFing.delete(ev.pointerId); if (!chFing.size) chPan = null; }));
 /* Pilule € / % d'une courbe : case data-ch (son cas dans la table CHG de l'écran), on = en % */
 const unitPill = (ch, on, label) => `<label class="u-sw${on ? ' on' : ''}"><input type="checkbox" role="switch" data-ch="${ch}" aria-label="${label}" ${on ? 'checked' : ''}><i aria-hidden="true"></i><span${on ? '' : ' class="sel"'}>€</span><span${on ? ' class="sel"' : ''}>%</span></label>`;
 /* Socle · banques : liste fournie (banks.json) et ajoutées, logos téléchargés par le téléphone, pastille, sélecteur.
@@ -486,34 +515,8 @@ function homeLinks() {
   return out.length ? `<section style="padding-top:14px">${out.join('')}</section>` : '';
 }
 
-/* Lecture au doigt sur la courbe */
-function scrub(ev) {
-  const c = document.getElementById('chart'); if (!c) return;
-  const r = c.getBoundingClientRect(), x0 = Number(c.dataset.x0), x1 = Number(c.dataset.x1);
-  const i = Math.max(x0, Math.min(x1, Math.floor(x0 + (ev.clientX - r.left) / r.width * (x1 - x0 + 1))));
-  if (i === ui.hover) return; ui.hover = i;
-  c.parentNode.innerHTML = chartHTML(E.summary(S, T()));
-}
-/* Un doigt lit un jour ; deux doigts posés sur la courbe la font défiler, jour par jour (ui.pan) : en arrière les soldes saisis, en avant
-   la prévision. Les doigts sont suivis un à un ; tant que les deux ne sont pas levés, plus de lecture d'un jour. */
-const chFing = new Map(); let chPan = null;
-const chMid = () => { const X = [...chFing.values()]; return X.reduce((t, x) => t + x, 0) / X.length; };
-function panTo(ev) {
-  const c = document.getElementById('chart'); if (!c || !chPan) return;
-  const s = E.summary(S, T()), n = chPan.pan - Math.round((chMid() - chPan.x) / c.clientWidth * chPan.n), W0 = ui.pan; ui.pan = n; ui.pan = chartWin(s).pan;
-  if (ui.pan !== W0) c.parentNode.innerHTML = chartHTML(s);
-}
-document.addEventListener('pointerdown', ev => {
-  if (ev.isPrimary) { chFing.clear(); chPan = null; } if (!ev.target.closest('#chart')) return; chFing.set(ev.pointerId, ev.clientX);
-  if (chFing.size === 2) { const c = document.getElementById('chart'); ui.hover = null; chPan = { x: chMid(), pan: ui.pan || 0, n: Number(c.dataset.x1) - Number(c.dataset.x0) + 1 }; c.parentNode.innerHTML = chartHTML(E.summary(S, T())); }
-  else if (!chPan) scrub(ev);
-});
-document.addEventListener('pointermove', ev => {
-  if (chFing.has(ev.pointerId)) chFing.set(ev.pointerId, ev.clientX);
-  if (chPan) { if (chFing.size === 2) panTo(ev); return; }
-  if (ev.target.closest('#chart')) scrub(ev);
-});
-['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, ev => { chFing.delete(ev.pointerId); if (!chFing.size) chPan = null; }));
+/* Lecture au doigt et défilement à deux doigts (ui.pan) : en arrière les soldes saisis, en avant la prévision */
+panChart('chart', { draw: () => chartHTML(E.summary(S, T())), pan: () => ui.pan || 0, setPan: n => { ui.pan = n; ui.pan = chartWin(E.summary(S, T())).pan; return ui.pan; }, hov: () => ui.hover, setHov: i => { ui.hover = i; } });
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   range: v => { ui.range = v; ui.hover = null; ui.pan = 0; },
@@ -2731,15 +2734,63 @@ Object.assign(CHG, {
   tripPre: el => { const f = ui.form, tr = tripOf(f.tid), t = T(), i = f.date ? E.toDay(f.date) : NaN; f.pre = el.checked; f.error = '';
     if (f.pre ? !(i <= tr.start) : !(i >= tr.start && i <= tr.end)) f.date = E.iso(f.pre ? Math.min(t, tr.start) : Math.min(Math.max(t, tr.start), tr.end)); return render(); }
 });
+/* Prévisionnel · la courbe en tête de Réglages › Prévisionnel : le solde prévu cycle par cycle, et dessous, à leur date, les voyages et projets
+   puis les sommes attendues. Un doigt lit un jour, deux font défiler (panChart, socle/graphe-doigt.js). Un repère touché ouvre sa feuille.
+   Dépend de : E.project, E.paydays (calc/engine.js), rvPend, rvLate (recevoir.js), tripIco (voyages.js).
+   Règle : le solde vient du moteur ; une somme à recevoir se place sous la courbe, jamais dedans. */
+/* fenêtre : d'aujourd'hui à la fin du dernier voyage connu (62 à 100 jours), décalée de ui.pvPan jours, vers l'avant seulement */
+const PV_PAN = 180;
+function pvWin(t) {
+  const last = Math.max(0, ...(S.trips || []).filter(tr => tr.end >= t).map(tr => tr.end - t + 6).filter(n => n <= 100)), n = Math.max(62, last);
+  const pan = Math.max(0, Math.min(PV_PAN, ui.pvPan || 0));
+  return { x0: t + pan, x1: t + pan + n - 1, pan };
+}
+function pvCourbe() { return S.banks.length ? `<div class="fz-h">Solde prévu</div><div class="pv-cw">${pvCourbeIn()}</div>` : ''; }
+function pvCourbeIn() {
+  const t = Math.max(T(), S.anchor), { x0, x1, pan } = pvWin(t), PJ = E.project(S, x1 + 45), P = PJ.v, W = 354, H = 132, N = x1 - x0 + 1;
+  const pays = E.paydays(S, x1 + 45).filter(p => p.i > t).map(p => p.i), X = i => (i - x0) / N * W, pc = i => ((i - x0) / N * 100).toFixed(2);
+  const vals = [0]; for (let i = x0; i <= x1; i++) vals.push(P[i]);
+  const mn = Math.min(...vals), mx = Math.max(...vals) || 1, Y = v => H - 4 - (v - mn) / (mx - mn || 1) * (H - 30);
+  const line = (u, w) => { let d = ''; for (let i = u; i <= w; i++) d += (i === u ? 'M' + X(i).toFixed(1) + ' ' : 'V') + Y(P[i]).toFixed(1) + 'H' + X(i + 1).toFixed(1); return d; };
+  /* un bleu par cycle, plus clair à mesure qu'on s'éloigne ; dedans, le solde prévu la veille de la paie qui le ferme */
+  const cyc = [t, ...pays].map((u, k, L) => ({ k, u: Math.max(u, x0), w: Math.min((L[k + 1] || x1 + 1) - 1, x1), end: L[k + 1] ? L[k + 1] - 1 : null })).filter(c => c.u <= c.w);
+  const op = k => k === 0 ? 1 : k === 1 ? .55 : k % 2 ? .4 : .28;
+  const seen = pays.filter(i => i > x0 && i <= x1), at = (i, w) => `clamp(${w}px,${pc(i)}%,calc(100% - ${w}px))`;
+  const hov = ui.pvHov != null && ui.pvHov >= x0 && ui.pvHov <= x1 ? ui.pvHov : null, hx = hov == null ? 0 : (hov - x0 + .5) / N * 100;
+  const day = hov == null ? [] : PJ.byDay[hov] || [];
+  const tip = hov == null ? 'Le montant : la veille de chaque paie. Un doigt lit un jour, deux font défiler.' : day.length ? day.map(e => e.label + ' ' + signed(e.amount)).join(', ') : 'Aucune opération prévue.';
+  /* repères sous la courbe : placés d'après leur date et rangés sur la première ligne libre, tous ensemble, pour que rien ne saute en défilant */
+  const M = [], DX = W / N;
+  (S.trips || []).filter(tr => tr.end >= t).sort((a, b) => a.start - b.start).forEach(tr => { const u = Math.max(tr.start, t); M.push({ x: (u - t) * DX, w: Math.max(30, (tr.end - u + 1) * DX), tr }); });
+  rvPend().filter(r => r.dueI != null).map(r => ({ r, i: Math.max(r.dueI, t) })).sort((a, b) => a.i - b.i).forEach(({ r, i }) => M.push({ x: (i - t) * DX, w: Math.min(190, 26 + 7 * r.name.length), r }));
+  const lanes = kind => { const E1 = []; M.filter(m => m[kind] && m.x < (N + PV_PAN) * DX).forEach(m => { let l = E1.findIndex(e => e + 4 <= m.x); if (l < 0) l = E1.length; E1[l] = m.x + m.w; m.l = l; }); return E1.length; };
+  const nT = lanes('tr'), nR = lanes('r'), LH = 30, off = pan * DX, box = m => `left:${((m.x - off) / W * 100).toFixed(2)}%;width:${(m.w / W * 100).toFixed(2)}%;top:${(m.r ? nT + m.l : m.l) * LH}px`;
+  const marks = M.filter(m => m.l != null && m.x + m.w > off && m.x < off + W).map(m => m.tr ? `<button class="pv-m tr" data-a="openTrip" data-v="${m.tr.id}" style="${box(m)}" aria-label="${esc(m.tr.name)}, du ${dm(m.tr.start)} au ${dm(m.tr.end)}"><i aria-hidden="true">${tripIco(m.tr)}</i></button>`
+    : `<button class="pv-m rv${rvLate(m.r) ? ' late' : ''}" data-a="openRecv" data-v="${m.r.id}" style="${box(m)}"><i aria-hidden="true"></i><span>${esc(m.r.name)}</span></button>`).join('');
+  /* mois : au premier du mois, sauf trop près des bords */
+  const mo = []; for (let i = x0 + 1; i <= x1; i++) { const p = E.parts(i); if (p.d === 1 && X(i) > (pan ? 104 : 84) && X(i) < W - 24) mo.push(`<span style="left:${pc(i)}%">${MOIS_L[p.m]}</span>`); }
+  return `<div class="pv-ch" id="pv-ch" data-x0="${x0}" data-x1="${x1}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Solde prévu du ${dm(x0)} au ${dm(x1)}">
+${cyc.map(c => `<path d="${line(c.u, c.w)}V${H}H${X(c.u).toFixed(1)}Z" fill="#2236D9" fill-opacity="${op(c.k)}"/>`).join('')}
+${mn < 0 ? `<path d="M0 ${Y(0).toFixed(1)}H${W}" stroke="#C8261B" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''}
+${seen.map(i => `<path d="M${X(i).toFixed(1)} 16V${H}" stroke="#101114" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
+${seen.map(i => `<span class="pv-pay" style="left:${at(i, 40)}">paie ${dm(i)}</span>`).join('')}
+${cyc.map(c => { const v = c.end == null ? null : P[c.end], w = X(c.w + 1) - X(c.u); return v == null || w < 56 ? '' : `<span class="pv-ev${c.k ? ' d' : ''}${v < 0 ? ' ng' : ''}" style="left:${pc(c.u)}%">${S.settings.hidden ? '••••' : (v < 0 ? '−' : '') + Math.abs(Math.round(v / 100)).toLocaleString('fr-FR')} €</span>`; }).join('')}
+${hov == null ? '' : `<i class="pv-cur" style="left:${hx.toFixed(2)}%"></i><i class="pv-dot" style="left:${hx.toFixed(2)}%;top:${Y(P[hov]).toFixed(1)}px"></i><div class="pv-tip" style="left:clamp(48px,${hx.toFixed(2)}%,calc(100% - 48px))"><b class="num">${money(P[hov])}</b><span>${dm(hov)}</span></div>`}</div>
+${nT + nR ? `<div class="pv-ms" style="height:${(nT + nR) * LH}px">${marks}</div>` : ''}
+<div class="pv-ax"><span class="s">${pan ? dmy(x0) : 'aujourd\'hui'}</span>${mo.join('')}</div>
+<div class="pv-tp" aria-live="polite"><span>${esc(tip)}</span>${pan ? '<button class="pv-now" data-a="pvNow">‹ Aujourd\'hui</button>' : ''}</div>`;
+}
+panChart('pv-ch', { draw: pvCourbeIn, pan: () => ui.pvPan || 0, setPan: n => { ui.pvPan = n; ui.pvPan = pvWin(Math.max(T(), S.anchor)).pan; return ui.pvPan; }, hov: () => ui.pvHov, setHov: i => { ui.pvHov = i; } });
+Object.assign(A, { pvNow: () => { ui.pvPan = 0; ui.pvHov = null; } });
 /* Prévisionnel · page Réglages › Prévisionnel : à recevoir, à débiter, voyages, avec la règle du prévisionnel.
-   Dépend de : previsionnel/recevoir.js, debiter.js, voyages.js. */
+   Dépend de : previsionnel/recevoir.js, debiter.js, voyages.js, courbe.js (la courbe en tête). */
 /* sous-page Réglages › Prévisionnel (à recevoir, à débiter, voyages) */
 function pageTrips() {
   const P = rvPend().slice().sort((a, b) => rvLate(b) - rvLate(a) || (a.dueI == null) - (b.dueI == null) || (a.dueI || 0) - (b.dueI || 0)), G = (S.recv || []).filter(r => r.got).sort((a, b) => b.got.i - a.got.i), rt = rvTot(), TR = (S.trips || []).slice().sort((a, b) => b.start - a.start);
     const rvRow = r => `<button class="row rv-row" data-a="openRecv" data-v="${r.id}"><span class="grow">${esc(r.name)}<span class="sub${rvLate(r) ? ' rv-late' : ''}">${r.got ? 'Reçue le ' + dm(r.got.i) : (rvLate(r) ? 'En retard · ' : '') + rvDueTxt(r)}${r.bank && !r.got ? ' · ' + esc(r.bank) : ''}</span></span><span class="rv-amt${r.got ? ' got' : ''}">${r.got ? '+' + money(r.got.a) : rvAmt(r)}<span class="sub">${r.got ? 'reçue' : r.mode === 'sure' ? 'montant sûr' : r.mode === 'about' ? 'environ' : 'fourchette'}</span></span></button>`;
-    const fz = featOn('frise') && pvFrise();
-    if (fz) return fz + pvRest(G);
-    return `${'<div class="pv-rule"><span>Ce qui doit sortir est mis de côté tout de suite.</span><span>Ce qui doit rentrer ne compte qu\'une fois arrivé.</span></div>'}
+    const top = featOn('frise') ? pvCourbe() : '', fz = featOn('frise') && pvFrise();
+    if (fz) return top + `<div${top ? ' class="pv-fz"' : ''}>${fz}</div>` + pvRest(G);
+    return `${top}${'<div class="pv-rule"><span>Ce qui doit sortir est mis de côté tout de suite.</span><span>Ce qui doit rentrer ne compte qu\'une fois arrivé.</span></div>'}
 <section><div class="pv-h"><h2>À recevoir</h2><button class="btn" data-a="newRecv">Ajouter</button></div>${P.length ? `<div class="pv-tot"><span class="num">${rt.approx ? '≈ ' : ''}${money(rt.v)}</span><span class="mut">${rt.n} somme${rt.n > 1 ? 's' : ''} attendue${rt.n > 1 ? 's' : ''}${rt.late ? ' · ' + rt.late + ' en retard' : ''} · hors reste à vivre</span></div><div>${P.map(rvRow).join('')}</div>` : '<div class="pv-empty">Un remboursement, une prime décalée : une somme due, sans date ni montant exacts. Elle ne compte qu\'une fois arrivée ; quand votre solde monte sans raison, l\'app vous demande si c\'était elle.</div>'}${G.length ? `<details class="pv-got"><summary>Reçues (${G.length})</summary>${G.map(rvRow).join('')}</details>` : ''}</section>
 ${(() => { const L = pdPend().slice().sort((a, b) => a.i - b.i), D = (S.pend || []).filter(x => x.done).sort((a, b) => b.done.i - a.done.i).slice(0, 10), row = x => `<button class="row rv-row" data-a="openPend" data-v="${x.id}"><span class="grow">${esc(x.name)}<span class="sub">${x.done ? 'Débitée le ' + dm(x.done.i) : 'Payée le ' + dm(x.i)}${x.bank && !x.done ? ' · ' + esc(x.bank) : ''}</span></span><span class="rv-amt">−${money(x.a)}</span></button>`;
   return `<section><div class="pv-h"><h2>À débiter</h2><button class="btn" data-a="newPend">Ajouter</button></div>${L.length ? `<div class="pv-tot"><span class="num">−${money(pdTot())}</span><span class="mut">${L.length} dépense${L.length > 1 ? 's' : ''} pas encore prélevée${L.length > 1 ? 's' : ''} · ${(S.settings.mix || {}).pd ? 'déduite' + (L.length > 1 ? 's' : '') + ' du' : 'hors'} reste à vivre</span></div><div>${L.map(row).join('')}</div>` : '<div class="pv-empty">Une dépense déjà faite mais pas encore sur le compte : carte à débit différé, chèque pas encaissé. Simple rappel : elle comptera quand elle sera débitée.</div>'}${D.length ? `<details class="pv-got"><summary>Débitées (${D.length})</summary>${D.map(row).join('')}</details>` : ''}</section>`; })()}
@@ -2768,7 +2819,7 @@ function pvFrise() {
     if (x.k === 'now') { const c = featOn('cascade'), tag = c ? 'button' : 'div';
       return `<${tag} class="fz-r fz-now"${c ? ' data-a="ravOpen" aria-label="Reste à vivre : voir le calcul"' : ''} ${st(x)}><span class="fz-t">Aujourd'hui · reste à vivre</span><div class="l"><span class="num">${money(ravNow(s).v)}</span>${c ? '<span class="fz-how">Le calcul<i aria-hidden="true">›</i></span>' : ''}</div><div class="s"><span>${res ? 'voyages et projets déjà déduits : ' + money(res) : 'jusqu\'à la paie du ' + dm(s.pay.i)}</span></div></${tag}>`; }
     if (x.k === 'pay') return `<div class="fz-r fz-pay" ${st(x)}><span>Paie · ${dm(x.i)}</span></div>`;
-    if (x.k === 'pd') return `<button class="fz-r fz-pd" data-a="openPend" data-v="${x.p.id}" ${st(x)}><div class="l"><span>${esc(x.p.name)}</span><span>−${money(x.p.a)}</span></div>${sub('payée le ' + dm(x.p.i), pdIn ? 'déduit du reste à vivre' : 'rappel, non déduit', 'pd')}</button>`;
+    if (x.k === 'pd') return `<button class="fz-r fz-pd" data-a="openPend" data-v="${x.p.id}" ${st(x)}><div class="l"><span>${esc(x.p.name)}</span><span>−${money(x.p.a)}</span></div>${sub('payée le ' + dm(x.p.i), pdIn ? 'déduit du reste à vivre' : 'rappel, non déduit', 'rap')}</button>`;
     if (x.k === 'rv') return `<button class="fz-r" data-a="openRecv" data-v="${x.r.id}" ${st(x)}><div class="l"><span>${esc(x.r.name)}</span><span class="g">${rvAmt(x.r)}</span></div>${sub((x.late ? '<em>En retard</em> · ' : '') + due(x.r), 'ajouté à son arrivée', 'g')}</button>`;
     const tr = x.tr, on = tr.start <= t, rest = E.tripRest(S, tr);
     return `<button class="fz-r" data-a="openTrip" data-v="${tr.id}" ${st(x)}><div class="l"><span>${tripIco(tr)} ${esc(tr.name)}</span><span>${rest > 0 ? '−' : ''}${money(rest)}</span></div>${sub(on ? 'en cours → ' + dm(tr.end) : span(tr.start, tr.end), x.res > t ? 'déduit à la paie' : !on ? 'déduit dès aujourd\'hui' : rest > 0 ? 'reste déduit' : 'budget dépensé')}</button>`;
@@ -6260,6 +6311,7 @@ Object.assign(CHG, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.12', '22 déc.', ['Prévisionnel : la courbe du solde prévu en tête, vos projets et rentrées attendues dessous.', 'Prévisionnel : un doigt lit un jour, deux font défiler ; la frise et ses flèches restent.', 'Correctif : la date des dépenses à débiter ne s\'affichait plus dans la frise.']],
   ['4.3.11', '22 déc.', ['Livrets : les intérêts versés s\'ajoutent au solde d\'un toucher, avec leur période.', 'Bourse : dividendes proposés, ajoutés aux espèces d\'un toucher.', 'Widget : à dépenser cette semaine.', 'Accueil : deux doigts sur la courbe pour avancer ou reculer.', 'Accueil : « À venir » s\'arrête à la paie, la suite se déplie.', 'Voyages et projets : l\'émoji de votre choix.', 'Correctif : prélèvement forfaitaire à 31,4 % depuis 2026 (30 % avant).']],
   ['4.3.10', '22 déc.', ['Sauvegarde et export : anciens soldes, livrets et ordres de Bourse repris par Claude, depuis vos captures ou relevés.', 'Reprise : prix annoncé avant la lecture, soldes recoupés au centime, relecture avant d\'enregistrer.']],
   ['4.3.9', '22 déc.', ['Correctif : Patrimoine en blocs, les très petits montants ne débordent plus ; ils sont listés dessous.', 'Bourse, « + » : ordre, titre ou compte d\'un coup d\'œil ; Acheter et Vendre en couleur.']],
@@ -6543,7 +6595,7 @@ const FEATS = [
     ['Cycles de paie', 'Le bilan de chaque cycle, et leur comparaison', [
       ['bilan', 'Bilan', 'ce que le cycle a coûté et laissé, à la paie et dans Fins de cycle.'],
       ['compare', 'Comparaison', 'les courbes de vos cycles superposées, jour après jour.']]],
-    ['Frise du prévisionnel', 'Chaque somme en attente à sa date', [['frise', '', 'En tête de Réglages › Prévisionnel : les sommes attendues et à débiter, et le moment où chacune compte.']]]]],
+    ['Frise du prévisionnel', 'La courbe à venir, et chaque somme à sa date', [['frise', '', 'En tête de Réglages › Prévisionnel : la courbe du solde prévu, puis les sommes en attente et le moment où chacune compte.']]]]],
   ['Courbe de l\'accueil', [
     ['Semaines', 'Leur budget et leurs limites sur la courbe', [
       ['wkAmt', 'Budget', 'le budget de chaque semaine en bas de la courbe, celui en cours en gras.'],
@@ -7165,7 +7217,7 @@ const HELP_FEATS = [
   { k: 'daily', t: 'Dépenses du quotidien', p: ['Courses, repas, sorties : un montant par jour, plutôt que de tout saisir.', 'Ajusté automatiquement d\'après vos mises à jour de soldes, ou par Claude Haiku si l\'IA est active.', 'Le cycle : ‹ › pour passer au précédent ou aux suivants, et régler les prochains d\'avance.', 'Le ruban : chaque jour du cycle, son montant et ce qui en est parti. Glissez le doigt pour lire un jour ; touchez pour ouvrir sa semaine.', 'Semaine par semaine : grossissez une semaine (fêtes, vacances) ; l\'effet se lit avant d\'appliquer.', 'Total du cycle : prévu, dépensé, et ce qui n\'est pas encore dépensé.', 'Votre vrai quotidien : la dépense de chaque jour complet sur 28 jours, face à votre montant. Glissez le doigt pour lire un jour.', 'Avec Claude Haiku : l\'app calcule la dépense de chaque jour complet des 28 derniers jours (jours de rentrée probable écartés), puis Haiku choisit dans une fourchette autour de ce calcul et explique. Un calcul par jour au plus, sauf « Recalculer ».'], go: [['Dépenses du quotidien', 'sub:daily']] },
   { k: 'recv', t: 'À recevoir', p: ['Réglages, Prévisionnel : une somme due (remboursement, prime décalée), au montant sûr, approximatif ou en fourchette, avec une échéance floue ou inconnue.', 'Elle ne compte jamais dans le reste à vivre avant d\'arriver.', 'Quand votre solde monte sans opération prévue, l\'accueil demande « C\'était… ? » : un toucher la marque reçue, et l\'historique la compte comme opération passée.', 'Échéance dépassée : rappel dans la notification du jour, tous les 14 jours.'], go: [['Prévisionnel', 'sub:trips']] },
   { k: 'pend', t: 'À débiter', p: ['Réglages, Prévisionnel : une dépense déjà faite mais pas encore prélevée (carte à débit différé, chèque pas encaissé).', 'Simple rappel, comme les sommes à recevoir : elle n\'entre ni dans le reste à vivre ni dans l\'historique. Une fois débitée, la mise à jour suivante des soldes la contient.', 'L\'accueil réunit les deux sous « En attente ».'], go: [['Prévisionnel', 'sub:trips']] },
-  { k: 'trip', t: 'Dépenses ponctuelles, voyages et projets', p: ['Le bouton + ajoute une dépense ou une rentrée ponctuelle à une date. Aujourd\'hui aussi, même après une mise à jour du jour : elle sort tout de suite du reste à vivre, sans toucher au budget de la semaine, et la mise à jour suivante la propose comme passée. Pratique pour un achat choisi à part du quotidien (une collection, par exemple) : prévu, il ne passe pas pour un dépassement.', 'Déjà fait et déjà dans vos soldes ? En bas de la mise à jour, « ◇ Un achat à part ? » : son montant et un libellé. Il est enregistré avec la saisie comme une dépense exceptionnelle du jour, sans compter dans le quotidien, l\'écart ni le budget de la semaine.', 'Un voyage, Noël, une fête : un budget à part, avec l\'émoji de votre choix (✈️ d\'office ; « Autre » prend celui de votre clavier). Ce qui n\'est pas dépensé est retiré du reste à vivre jusqu\'à la fin du séjour.', 'Ce budget est mis de côté dans le cycle de paie où le voyage commence : un voyage après la prochaine paie ne pèse pas encore sur le reste à vivre.', 'Billets, hôtel, cadeaux payés avant : ajoutez-les au voyage, « Payé d\'avance » coché (la date peut alors précéder le premier jour). Ils sont pris dans le budget, pas en plus, et comptés comme une opération exceptionnelle : la mise à jour suivante les propose comme passés. Le reste se dépense sur place.', 'Réglages › Prévisionnel s\'ouvre sur une frise : en tête le reste à vivre d\'aujourd\'hui, puis chaque somme en attente à sa date, avec ce qu\'elle change. Une flèche bleue montre quand un voyage est déduit (aujourd\'hui, ou à la paie qui ouvre son cycle) ; une somme à recevoir reste en pointillés, ajoutée seulement à son arrivée ; une dépense déjà payée mais pas débitée est un rappel, non déduit. Touchez une ligne pour l\'ouvrir, « Le calcul » pour le détail du reste à vivre. Sous la frise : l\'ajout et ce qui est terminé.', 'Pendant le séjour, le quotidien est suspendu : le budget du voyage par jour le remplace dans le montant par jour, la semaine et l\'historique.', 'Voyage terminé : bilan dépensé contre budget, recoupé avec vos soldes quand vous en avez saisi pendant le séjour.'], go: [['Voyages', 'sub:trips']] },
+  { k: 'trip', t: 'Dépenses ponctuelles, voyages et projets', p: ['Le bouton + ajoute une dépense ou une rentrée ponctuelle à une date. Aujourd\'hui aussi, même après une mise à jour du jour : elle sort tout de suite du reste à vivre, sans toucher au budget de la semaine, et la mise à jour suivante la propose comme passée. Pratique pour un achat choisi à part du quotidien (une collection, par exemple) : prévu, il ne passe pas pour un dépassement.', 'Déjà fait et déjà dans vos soldes ? En bas de la mise à jour, « ◇ Un achat à part ? » : son montant et un libellé. Il est enregistré avec la saisie comme une dépense exceptionnelle du jour, sans compter dans le quotidien, l\'écart ni le budget de la semaine.', 'Un voyage, Noël, une fête : un budget à part, avec l\'émoji de votre choix (✈️ d\'office ; « Autre » prend celui de votre clavier). Ce qui n\'est pas dépensé est retiré du reste à vivre jusqu\'à la fin du séjour.', 'Ce budget est mis de côté dans le cycle de paie où le voyage commence : un voyage après la prochaine paie ne pèse pas encore sur le reste à vivre.', 'Billets, hôtel, cadeaux payés avant : ajoutez-les au voyage, « Payé d\'avance » coché (la date peut alors précéder le premier jour). Ils sont pris dans le budget, pas en plus, et comptés comme une opération exceptionnelle : la mise à jour suivante les propose comme passés. Le reste se dépense sur place.', 'Réglages › Prévisionnel s\'ouvre sur la courbe de votre solde prévu, un bleu par cycle de paie, avec le solde prévu la veille de la paie. Dessous, à leur date : vos voyages et projets, et en pointillés les sommes à recevoir, qui ne sont pas dans la courbe. Un doigt lit un jour, deux font défiler, un repère touché s\'ouvre.', 'Puis la frise : en tête le reste à vivre d\'aujourd\'hui, puis chaque somme en attente à sa date, avec ce qu\'elle change. Une flèche bleue montre quand un voyage est déduit (aujourd\'hui, ou à la paie qui ouvre son cycle) ; une somme à recevoir reste en pointillés, ajoutée seulement à son arrivée ; une dépense déjà payée mais pas débitée est un rappel, non déduit. Touchez une ligne pour l\'ouvrir, « Le calcul » pour le détail du reste à vivre. Sous la frise : l\'ajout et ce qui est terminé.', 'Pendant le séjour, le quotidien est suspendu : le budget du voyage par jour le remplace dans le montant par jour, la semaine et l\'historique.', 'Voyage terminé : bilan dépensé contre budget, recoupé avec vos soldes quand vous en avez saisi pendant le séjour.'], go: [['Voyages', 'sub:trips']] },
   { k: 'move', t: 'Virements entre comptes', p: ['Carte prépayée (Réglages › Comptes) : une carte de cantine ou de titres-resto, rechargée depuis une banque. Elle compte comme un compte courant. Rechargez-la avec « Recharger » : c\'est un virement, pas une dépense. Ce que vous y consommez compte quand son solde baisse : à la mise à jour, touchez sa pastille pour saisir son solde (facultatif). Hors budget (interrupteur « Compter dans le budget » coupé), elle n\'est qu\'un rappel de son solde, comme un chèque cadeau : elle sort du reste à vivre, et une recharge compte comme une dépense le jour où elle part de votre banque.', 'Du compte courant vers un livret ou un compte de Bourse, d\'un livret à l\'autre, ou retour vers le compte courant : immédiat ou programmé, jamais compté comme une dépense.', 'Le régulier reste une opération mensuelle avec une destination. Côté PEA, les versements et les espèces suivent tout seuls.', 'L\'app prévient : livret plein, retrait de PEA avant 5 ans, assurance vie de moins de 8 ans, PER bloqué.'], go: [['Faire un virement', 'move:']] },
   { k: 'prog', t: 'Épargne programmée', p: ['Un versement qui part chaque mois de votre compte courant vers un livret ou un compte de Bourse. Il se règle dans Réglages › Épargne programmée, à tout moment du mois (aussi depuis la carte « Épargne programmée » des onglets Épargne et Bourse, ou « Chaque mois plutôt ? » sous Mettre de côté) : le montant, où il va (pour la Bourse, la ligne visée si vous le souhaitez), le jour. « Après la paie » : le lendemain de chaque paie, à sa vraie date (calendrier de l\'État, jour ouvré, paie arrivée en avance), donc un versement par cycle ; un jour fixe peut tomber avant la paie certains mois. L\'effet s\'affiche avant de valider : ce qui reste libre sur un mois type, et le reste à vivre de ce cycle si le premier versement y tombe.', 'Le conseil : la moitié de ce qui reste libre sur un mois type (l\'autre moitié pour l\'imprévu), sans dépasser ce que votre compte a vraiment gardé, en médiane, sur vos trois derniers cycles complets. Arrondi aux 10 € inférieurs.', 'Solde le compte dès aujourd\'hui : il sort du reste à vivre comme une échéance, rejoint le livret (intérêts compris) ou les versements de la Bourse, et apparaît dans le cash flow, en épargne ou en investissement. Ce n\'est jamais une dépense : ni quotidien, ni écart ; le bilan du cycle le compte comme gardé.', 'Le jour venu, faites le virement depuis votre banque. La notification du jour le rappelle, l\'accueil et la page Épargne programmée le montrent « à valider » : « C\'est fait », « Demain » (il passe au lendemain, comme une opération pas encore passée) ou « Pas ce mois » (il ne compte plus, ni reste à vivre ni livret ; « Rétablir » le ramène). Un versement passé avant votre dernière mise à jour est déjà compté par elle. Validé puis soldes mis à jour le même jour : compté une seule fois.', 'Vers la Bourse, « C\'est fait » met l\'argent en espèces sur le compte ; un achat enregistré les diminue, une vente les augmente. La feuille de l\'ordre montre ce qu\'il reste. Pour partir d\'un montant exact, saisissez les espèces dans la fiche du compte.', 'La frise de la page montre le cycle, de la paie à la suivante : chaque versement à sa date, fait (plein), à valider (cerclé d\'orange), à venir (vide) ou sauté (barré).', 'Modifier le montant ou le jour vaut à partir de la prochaine échéance ; « Arrêter » garde celles déjà passées ou validées. « Toutes les options » ouvre l\'échéance complète (fréquence, périodes).'], go: [['Mettre de côté', 'prog']] },
   { k: 'int', t: 'Les intérêts de vos livrets', p: ['Une fois versés (le 31 décembre pour un livret réglementé), Solde propose de les ajouter au solde, livret par livret, avec le montant qu\'il a calculé. Un toucher suffit ; touchez une ligne pour corriger le montant ou dire qu\'ils y sont déjà.', 'Chaque versement garde sa période : l\'année, le trimestre, le mois, ou toute la durée d\'un compte à terme. Un livret bancaire se règle dans « Modifier le livret », Intérêts versés ; « Sur un autre compte » si votre banque les verse ailleurs.', 'À la main : fiche du livret, Ajouter, « Intérêts ». Ils entrent dans le solde, jamais dans vos versements : l\'effort d\'épargne et la variation nette les laissent à part.', 'Les intérêts imposables sont proposés nets : prélèvement forfaitaire de 31,4 % depuis 2026 (30 % pour un CEL ou un PEL), prélèvements sociaux de 17,2 % pour une assurance vie.'], go: [['Épargne', 'tab:savings']] },

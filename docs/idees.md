@@ -4,5 +4,3 @@ Notées avec l'auteur ; à reprendre quand il le demande. Une idée faite sort d
 
 - **Un « cash flow » à la Finary** (proposé le 13 déc. 2026) : **ébauche faite en 4.1.26, mois type en 4.1.27** (branche `cash-flow`, prerelease
   `test-cash-flow`), à revoir avec l'auteur avant de la garder : forme du diagramme, familles, export.
-- **Revoir le Prévisionnel** (demandé le 13 déc. 2026, sans plus de précision) : l'auteur veut revenir dessus plus tard, sa partie
-  visuelle notamment. À lui rappeler quand il reprend le dev.

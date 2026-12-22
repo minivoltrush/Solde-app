@@ -505,6 +505,20 @@ button.hc-cell.on{outline:2px solid #101114;outline-offset:1px}
 @keyframes csIn{from{opacity:0;transform:translateY(5px)}}
 @keyframes csGrow{from{transform:scaleX(0)}}
 /* La règle du prévisionnel en frise (previsionnel/page.js) : rail, ronds et flèches dessinés sur des lignes de hauteur fixe */
+.pv-ch{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;height:132px}
+.pv-ch svg{display:block;width:100%;height:132px}.pv-ch span,.pv-ch i,.pv-tip{position:absolute;pointer-events:none}
+.pv-pay{top:0;transform:translateX(-50%);font-size:11px;line-height:14px;color:#575A63;white-space:nowrap}
+.pv-ev{bottom:5px;margin-left:7px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pv-ev.d{color:#101114}.pv-ev.ng{color:#C8261B;background:#FDFDFC;border-radius:6px;padding:0 5px}
+.pv-cur{top:16px;bottom:0;width:1.5px;margin-left:-.75px;background:#101114}.pv-dot{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;box-sizing:border-box;border-radius:50%;background:#fff;border:2.5px solid #101114}
+.pv-tip{top:-4px;transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;background:#101114;color:#fff;border-radius:12px;padding:4px 10px;white-space:nowrap;font-size:12px}.pv-tip .num{font-size:17px;line-height:1.1}.pv-ch .pv-tip span{position:static;opacity:.75}
+.pv-ms{position:relative;margin-top:6px;overflow:hidden}
+.pv-m{position:absolute;height:26px;border:0;padding:0;background:none;font:600 12px Archivo,sans-serif;display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.pv-m::after{content:"";position:absolute;inset:-3px -2px}
+.pv-m i{font-style:normal}.pv-m.tr{justify-content:center;border-radius:13px;background:#DDE1FA;font-size:16px;line-height:1}
+.pv-m.rv{gap:6px;color:#0F7A36}.pv-m.rv i{flex:none;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:2px dashed currentColor}.pv-m.rv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pv-m.rv.late{color:#C8261B}
+.pv-ax{position:relative;height:18px;margin-top:4px;border-top:1px solid #E3E4E8;font-size:11px;line-height:20px;color:#575A63}.pv-ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}.pv-ax .s{left:0;transform:none}
+.pv-tp{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:8px;min-height:36px;font-size:12.5px;line-height:18px;color:#575A63}
+.pv-now{flex:none;position:relative;border:0;border-radius:14px;background:#F4F5F7;color:#2236D9;font:650 12px Archivo,sans-serif;min-height:28px;padding:0 12px}.pv-now::after{content:"";position:absolute;inset:-8px}
+.pv-fz{margin-top:10px}
 .fz-h{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#8A8D96;font-weight:650;margin:2px 0 4px}
 .fz{position:relative}
 .fz svg{position:absolute;left:0;top:0;width:46px;overflow:visible;pointer-events:none}
@@ -519,7 +533,7 @@ button.hc-cell.on{outline:2px solid #101114;outline-offset:1px}
 .fz-r .g{color:#0F7A36}
 .fz-r .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:#575A63}
 .fz-r .s span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fz-r .s em{font-style:normal;color:#C8261B}
-.fz-r .s b{flex:none;white-space:nowrap;font-weight:650;color:#2236D9}.fz-r .s b.g{color:#0F7A36}.fz-r .s b.pd{color:#8A8D96;font-weight:600}
+.fz-r .s b{flex:none;white-space:nowrap;font-weight:650;color:#2236D9}.fz-r .s b.g{color:#0F7A36}.fz-r .s b.rap{color:#8A8D96;font-weight:600}
 .fz-r[data-a]{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px;transition:background .15s}.fz-r[data-a]:active{background:#F4F5F7}
 .fz-now{gap:1px}.fz-t{font-size:12.5px;color:#575A63;font-weight:600}
 .fz-now .l{align-items:center}.fz-now .l>span.num{font-size:30px;line-height:1.05;font-weight:800;overflow:visible}

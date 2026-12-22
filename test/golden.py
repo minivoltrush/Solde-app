@@ -115,6 +115,8 @@ def PAIE_RECUE(st):
     st['pay']['list'] = sorted([p for p in st['pay']['list'] if abs(p['i'] - 20792) > 12] + [{'i': 20792, 'amount': 152000}], key=lambda p: p['i']); st['cycles'] = {'20792': 60000}
 # Prévisionnel chargé, pour la frise : deux voyages dans des cycles à venir (mis de côté à la paie du 22 déc. et du 27 janv.),
 # une somme à recevoir sans échéance, deux dépenses à débiter (réunies sur la ligne d'aujourd'hui).
+# doigts posés sur la courbe du prévisionnel (abscisses depuis son bord gauche)
+FINGERS = "(() => { const g = () => document.getElementById('pv-ch'), l = g().getBoundingClientRect(), f = (t, id, x, p) => g().dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: id, isPrimary: p, clientX: l.left + x, clientY: l.top + 60, pointerType: 'touch' })); %s; })()"
 def FRISE(st):
     from datetime import date
     D = lambda d: (d - date(1970, 1, 1)).days
@@ -183,7 +185,7 @@ SCENES = [
   ('reglages-daily-anticiper', SET('daily') + [A('envStep', '20801:100'), A('envStep', '20801:100')]), ('reglages-daily-cycle-suivant', SET('daily') + [A('cycNav', '1'), A('envStep', '20829:100')]), ('reglages-pc-appairage', SET('pc') + [A('mirPair', '1')]), ('reglages-pc-oublie', SET('pc') + [A('mirForget')]),
   ('reglages-notif-low', SET('notif') + [A('kindOpt', 'low')]), ('reglages-notif-saisie', SET('notif') + [A('replyTog')]), ('reglages-notif-tuile', SET('notif') + [A('addTile')]), ('feuille-hist-banque', SET('hist') + [A('histBank', 'LCL')]), ('feuille-hist-banque-tout', SET('hist') + [A('histBank', 'BoursoBank'), A('hbRange', 'all')]), ('feuille-banque-historique', SET('banks') + [A('editBank', 'b1'), A('histBank', 'LCL')]), ('reglages-hist-stats', SET('hist') + [A('histView', 'stats')]),
   ('feuille-rav', [A('ravOpen')]), ('feuille-rav-masque', [A('hide'), A('ravOpen')]), ('feuille-rav-riche', [('etat', RICHE), A('ravOpen')]),
-  ('feuille-rav-saisi-auj', [('etat', SAISI_AUJ), A('ravOpen')]), ('feuille-mix', [A('mixOpen')]), ('feuille-mix-masque', [A('hide'), A('mixOpen')]), ('reglages-trips-frise', [('etat', FRISE)] + SET('trips')),
+  ('feuille-rav-saisi-auj', [('etat', SAISI_AUJ), A('ravOpen')]), ('feuille-mix', [A('mixOpen')]), ('feuille-mix-masque', [A('hide'), A('mixOpen')]), ('reglages-trips-frise', [('etat', FRISE)] + SET('trips')), ('reglages-trips-lecture', [('etat', FRISE)] + SET('trips') + [('js', FINGERS % "f('pointerdown',1,130,true);f('pointerup',1,130,true)")]), ('reglages-trips-decale', [('etat', FRISE)] + SET('trips') + [('js', FINGERS % "f('pointerdown',1,200,true);f('pointerdown',2,300,false);f('pointermove',1,20,true);f('pointermove',2,120,false);f('pointerup',1,20,true);f('pointerup',2,120,false)")]),
   ('reglages-hist-tout', SET('hist') + [A('histRange', 'all')]), ('reglages-hist-jour', SET('hist') + [A('hDayT', '20790')]),
   ('reglages-hist-jour-zoom', SET('hist') + [A('hDayT', '20790'), A('histSel', '3')]),
   ('reglages-help-guides', SET('help') + [A('helpOpen', 'guides')]),
