@@ -5,7 +5,7 @@
 import base64, os, shutil
 CALC = ['engine', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'programme', 'bourse-semaine', 'annee', 'age', 'xray', 'rapport', 'demo', 'history', 'previsionnel', 'pdf']
 UI = [  # (dossier de src/ui, fichiers dans l'ordre)
-  ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'mode-test']),
+  ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'replis', 'mode-test']),
   ('solde', ['accueil', 'operations', 'mise-a-jour', 'semaine', 'etsi', 'quotidien', 'cycles', 'bilan', 'cascade', 'composer', 'abonnements', 'flux', 'de-cote', 'ticket']),
   ('historique', ['stats', 'detail', 'historique', 'banque', 'comparer', 'age', 'reconstitution', 'inspection']),
   ('previsionnel', ['recevoir', 'debiter', 'voyages', 'page']),

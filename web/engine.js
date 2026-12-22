@@ -200,7 +200,8 @@ function cycleProg(st, t, s) {
    Sert au fantôme de l'accueil, au bilan d'un cycle, à l'argent qui dort et au voyage mis de côté (tripReserve). */
 function lastPay(st, t) {
   normPay(st); const L = st.pay.list.map(p => p.i), k = mkey(t), own = m => (j => nearPay(L, j) ? [] : [j])(payOn(st, Math.floor(m / 12), m % 12));
-  return Math.max(...[...own(k), ...own(k - 1), ...L].filter(i => i <= t));
+  /* k − 2 : si la paie habituelle du mois d'avant a été remplacée par une paie de la liste, venue après t */
+  return Math.max(...[...own(k), ...own(k - 1), ...own(k - 2), ...L].filter(i => i <= t));
 }
 /* Comparaison de cycles : le solde jour par jour des n derniers cycles de paie (le cycle en cours d'abord), alignés sur le jour du cycle
    (d = 0 le jour de paie). Réel : la dernière saisie de chaque jour (st.log), reportée les jours sans saisie, à partir de la première saisie

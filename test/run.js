@@ -111,6 +111,7 @@ const h2={qty:0,pruCur:'EUR',orders:[{i:10,side:'buy',qty:2,price:50}]};eq('prix
 { const P=E.copy(S);P.pay.day=27;P.pay.list=[];P.settings.workdays=false;eq('dernière paie, mois précédent',E.iso(E.lastPay(P,E.toDay('2026-12-08'))),'2026-11-27');
   eq('dernière paie, le jour même',E.iso(E.lastPay(P,E.toDay('2026-12-27'))),'2026-12-27');
   P.pay.list=[{i:E.toDay('2026-12-05'),amount:1}];eq('dernière paie, liste',E.iso(E.lastPay(P,E.toDay('2026-12-08'))),'2026-12-05');
+  eq('paie très en retard : la veille, le cycle part de la paie d\'avant',E.iso(E.lastPay(P,E.toDay('2026-12-04'))),'2026-10-27');
   /* une paie de la liste remplace le jour habituel de son mois : paie avancée au 22 déc., pas de seconde paie le 27 */
   P.pay.list=[{i:E.toDay('2026-12-22'),amount:1}];eq('paie avancée : après le jour habituel',E.iso(E.lastPay(P,E.toDay('2026-12-28'))),'2026-12-22');
   eq('paie avancée : avant elle, la paie du mois précédent',E.iso(E.lastPay(P,E.toDay('2026-12-10'))),'2026-11-27');

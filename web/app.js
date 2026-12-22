@@ -304,6 +304,38 @@ const A = {
 };
 /* cas du gestionnaire « change » (data-ch), remplis par chaque écran ; voir socle/evenements.js */
 const CHG = {};
+/* Socle · les briques des écrans d'analyse : ligne dépliable (fold), tableau de chiffres (numTable), info-bulle (info).
+   Dépend de : ui, esc. Utilisé par le bilan du cycle, les fins de cycle, les fonctions optionnelles.
+   Règle : replié, un écran se lit d'un coup d'œil (un sujet, un chiffre) ; déplié, il est complet (phrase, graphique, tableau). */
+/* fold('bl-j', 'Le quotidien', '14,20 €', 'prévu 12,00 €', corps) : l'état reste le temps de la session (ui.fold) */
+const foldOn = id => !!(ui.fold || {})[id];
+function fold(id, title, val, sub, body, col) {
+  const on = foldOn(id);
+  return `<section class="fo${on ? ' on' : ''}"><button class="fo-h" data-a="fold" data-v="${id}" aria-expanded="${on}"><span class="fo-t">${title}${sub ? `<span class="sub">${sub}</span>` : ''}</span><span class="fo-v ${col || ''}">${val}</span><i class="fo-c" aria-hidden="true"></i></button>${on ? `<div class="fo-b">${typeof body === 'function' ? body() : body}</div>` : ''}</section>`;
+}
+/* titre d'une suite de lignes dépliables, avec « Tout déplier » */
+function foldHead(title, ids) { const all = ids.every(foldOn); return `<div class="fo-top"><span class="bl-h" style="margin:0">${title}</span>${ids.length > 1 ? `<button class="link" data-a="foldAll" data-v="${ids.join(',')}" data-k="${all ? '' : '1'}">${all ? 'Tout replier' : 'Tout déplier'}</button>` : ''}</div>`; }
+/* tableau de chiffres : première colonne à gauche, les autres à droite ; une ligne { c: [...], a, v } se touche ; cellules déjà échappées */
+function numTable(cols, rows, tot) {
+  const tr = (r, cl) => { const c = r.c || r; return `<tr${r.a ? ` class="go" data-a="${r.a}" data-v="${r.v}" role="button" tabindex="0"` : cl ? ` class="${cl}"` : ''}>${c.map(x => `<td>${x}</td>`).join('')}</tr>`; };
+  return `<table class="nt"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => tr(r)).join('')}${tot ? tr(tot, 'tot') : ''}</tbody></table>`;
+}
+/* Info-bulle : un « i » discret ; la bulle se pose près de lui, au-dessus de tout, et part au toucher suivant ou au défilement. Texte simple. */
+const info = txt => `<button class="ib" type="button" data-a="info" data-v="${esc(txt)}" aria-label="En savoir plus">i</button>`;
+let infoEl = null, infoFor = null;
+function infoOff() { if (infoEl) { infoEl.remove(); infoEl = null; } }
+document.addEventListener('pointerdown', ev => { infoFor = infoEl && ev.target.closest && ev.target.closest('.ib') === infoEl.from ? infoEl.from : null; infoOff(); }, true);
+window.addEventListener('scroll', infoOff, { passive: true, capture: true });
+/* actions communes (data-a) */
+Object.assign(A, {
+  fold: v => { ui.fold = Object.assign({}, ui.fold, { [v]: !foldOn(v) }); },
+  foldAll: (v, el) => { const on = !!el.dataset.k; ui.fold = Object.assign({}, ui.fold); v.split(',').forEach(k => { ui.fold[k] = on; }); },
+  info: (v, el) => {
+    if (infoFor === el) { infoFor = null; return true; } infoOff();
+    const b = document.createElement('div'), r = el.getBoundingClientRect(), W = document.documentElement.clientWidth; b.className = 'ib-b'; b.setAttribute('role', 'tooltip'); b.textContent = v; document.body.appendChild(b); b.from = el; infoEl = b;
+    const w = b.offsetWidth, h = b.offsetHeight, x = Math.max(12, Math.min(W - w - 12, r.left + r.width / 2 - w / 2)), up = r.top - h - 10 > 8; b.style.left = x + 'px'; b.style.top = (up ? r.top - h - 10 : r.bottom + 10) + 'px'; b.classList.add(up ? 'up' : 'dn'); b.style.setProperty('--ax', (r.left + r.width / 2 - x) + 'px'); return true;
+  }
+});
 /* Socle · mode test : l'app sur des données fictives (E.demo, calc/demo.js), pour tout essayer sans ses vraies finances.
    Dépend de : demo, DEMO_ON, DEMO_KEY (socle/etat.js), E.demo. Ouvert depuis le premier lancement et l'Aide.
    Règle : les données fictives ont leur propre clé (DEMO_KEY) ; les vraies (KEY) ne sont jamais lues ni écrites pendant le test.
@@ -403,7 +435,7 @@ function home() {
   { const c = hChain().filter(z => z.tot != null && !z.err && !z.rec).pop(); if (c && !c.l.rq && c.l.i >= T() - 7) { const q = rvAsk(c, true); if (q) alerts.push(q); } }
   { const d = progDueHTML(true); if (d) alerts.push(d); }
   const lastPay = E.paydays(S, T()).filter(p => p.i <= T() && p.i > T() - 6).pop(), cyc = lastPay ? E.cycleEnd(S, lastPay.i) : null;
-  if (cyc) { const sp = S.settings.surplus && cyc.diff >= 1000 && !(S.surplusDone || {})[lastPay.i] ? Math.floor(cyc.diff / 1000) * 1000 : 0, best = sp ? bestLivret(sp) : null; alerts.push(`<div style="border-left:3px solid ${cyc.diff === null || cyc.diff >= 0 ? '#0F7A36' : '#C8261B'};padding:6px 10px;background:${cyc.diff === null || cyc.diff >= 0 ? '#E7F4EA' : '#FCEDEB'};font-size:13px">Cycle terminé le ${dm(lastPay.i - 1)} avec environ <strong>${money(cyc.v)}</strong>${cyc.diff !== null ? `, <span class="${tone(cyc.diff)}">${signed(cyc.diff)}</span> par rapport à la prévision du début` : ''}. ${featOn('bilan') ? `<button class="link" data-a="bilanOpen" data-v="${lastPay.i}" style="font-size:13px">Lire le bilan ›</button>` : ''}${best ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><button class="btn" data-a="surplusGo" data-v="${lastPay.i}" style="min-height:34px;font-size:13px">Mettre ${money(sp)} sur ${esc(addrName('s:' + best.id))}</button><button class="link" data-a="surplusNo" data-v="${lastPay.i}" style="font-size:13px">Non merci</button></div>` : ''}</div>`); }
+  if (cyc && S.cycSeen !== lastPay.i) { const sp = cycSurplus(lastPay.i, cyc), best = sp ? bestLivret(sp) : null; alerts.push(cycHome(lastPay.i, cyc, `${best ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><button class="btn" data-a="surplusGo" data-v="${lastPay.i}" style="min-height:34px;font-size:13px">Mettre ${money(sp)} sur ${esc(addrName('s:' + best.id))}</button><button class="link" data-a="surplusNo" data-v="${lastPay.i}" style="font-size:13px">Non merci</button></div>` : ''}`)); }
   /* les jours qui suivent la paie : ce que le cycle n'utilisera pas peut rejoindre un livret (épargne/dort.js) */
   { const lp = E.lastPay(S, T()); if (!featOn('aside') && T() - lp <= 6) { const h = dortHome(lp); if (h) alerts.push(h); } }
   return `<main class="page" style="gap:0">${alerts.join('')}
@@ -1093,7 +1125,7 @@ Object.assign(CHG, {
   dailyAmt: (el, k) => { const n = E.copy(S); const m = parse(el.value); if (m >= 0) { n.daily.amount = m; return commit(n, plain(m) + ' € par jour'); } return false; /* valeur refusée : on redessine seulement */ }
 });
 /* Solde · fins de cycle : dernier solde connu avant chaque paie, comparé à la prévision.
-   Dépend de : E.cycleEnd, S.history, S.cycles. */
+   Dépend de : E.cycleEnd, S.history, S.cycles, scrubWrap (socle/graphe-doigt.js), numTable, info (socle/replis.js). */
 /* ---------- historique des fins de cycle : dernier solde connu avant chaque paie ----------
    Points : saisies (src 'saisi'), soldes reconstitués depuis des relevés ('rec', écartés sauf si all), jours de l'ancien historique sans saisie ('imp'). */
 function cyclePts(all) {
@@ -1113,125 +1145,135 @@ function cycleRows(all) {
   });
   return { rows, skip };
 }
+/* L'accueil, les jours qui suivent la paie : une ligne sobre, le solde de fin et l'écart à la prévision. Elle part avec × ou une fois le
+   bilan ouvert (S.cycSeen, jour de la paie), et ne revient qu'à la paie suivante. */
+const cycSurplus = (p, c) => S.settings.surplus && c && c.diff >= 1000 && !(S.surplusDone || {})[p] ? Math.floor(c.diff / 1000) * 1000 : 0;
+function cycHome(p, c, more) {
+  const d = c.diff, bl = featOn('bilan'), txt = d == null ? 'en fin de cycle' : Math.abs(d) < 100 ? 'comme prévu' : `<span class="${tone(d)}">${signed(d)}</span> sur la prévision`;
+  return `<div class="cy"><div class="cy-r"><${bl ? `button class="cy-m" data-a="bilanOpen" data-v="${p}"` : 'div class="cy-m"'}><span class="bl-h" style="margin:0">Cycle terminé le ${dm(p - 1)}</span><span class="cy-l"><b class="num">${money(c.v)}</b><span>${txt}</span>${bl ? '<u>Bilan</u>' : ''}</span></${bl ? 'button' : 'div'}><button class="cy-x" data-a="cycHide" data-v="${p}" aria-label="Masquer la fin de cycle">×</button></div>${more || ''}</div>`;
+}
 function cyclesView() {
-  const { rows, skip } = cycleRows(), bl = featOn('bilan');
-  const R = rows.slice(-12), mx = Math.max(1, ...R.map(r => Math.abs(r.v)), ...R.filter(r => r.f !== null).map(r => Math.abs(r.f))), W = 340, H = 150, bw = W / Math.max(R.length, 1);
-  const zero = R.some(r => r.v < 0 || (r.f || 0) < 0) ? H / 2 : H - 16, Y = v => zero - v / mx * (zero - 8);
-  const bars = R.map((r, k) => `<rect x="${(k * bw + bw * .2).toFixed(1)}" y="${Math.min(Y(r.v), zero).toFixed(1)}" width="${(bw * .6).toFixed(1)}" height="${Math.abs(Y(r.v) - zero).toFixed(1)}" rx="3" fill="${r.v >= 0 ? '#2236D9' : '#C8261B'}"/>${r.f !== null ? `<path d="M${(k * bw + bw * .1).toFixed(1)} ${Y(r.f).toFixed(1)}h${(bw * .8).toFixed(1)}" stroke="#101114" stroke-width="2.5" stroke-dasharray="4 2"/>` : ''}<text x="${(k * bw + bw / 2).toFixed(1)}" y="${H - 2}" font-size="10" fill="#575A63" text-anchor="middle">${MOIS[E.parts(r.p).m]}</text>`).join('');
-  return `<main class="page"><button class="link" data-a="view" data-v="" style="align-self:flex-start">‹ Solde</button><h1>Fins de cycle</h1>${featOn('compare') ? '<button class="row" data-a="view" data-v="cmp" style="min-height:52px"><span class="grow">Comparer les cycles<span class="sub">Les courbes superposées, jour après jour</span></span><span class="mut">›</span></button>' : ''}
-${R.length ? `<section><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block" role="img" aria-label="Solde à la fin de chaque cycle"><path d="M0 ${zero}H${W}" stroke="#D9DBE1"/>${bars}</svg>
-<div class="mut" style="font-size:12px;display:flex;gap:14px;margin-top:6px"><span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#2236D9;margin-right:4px"></span>solde saisi avant la paie</span><span>- - - prévu au début du cycle</span></div></section>
-<div>${R.slice().reverse().map(r => `<${bl ? `button class="row" data-a="bilanOpen" data-v="${r.p}"` : 'div class="row"'} style="min-height:58px;gap:10px"${bl ? ` aria-label="Bilan du cycle qui finit le ${dm(r.p - 1)}"` : ''}><span class="grow">Paie du ${dm(r.p)} ${E.parts(r.p).y}<span class="sub">saisi le ${dm(r.at)}${r.gap > 0 ? ', ' + days(r.gap) + ' avant la veille de paie' : ', la veille de paie'}${r.f !== null ? ' · prévu ' + money(r.f) : ' · pas de prévision notée'}</span></span><span style="text-align:right"><strong class="${tone(r.v)}">${money(r.v)}</strong>${r.f !== null ? `<span class="sub ${tone(r.v - r.f)}">${signed(r.v - r.f)}</span>` : ''}</span>${bl ? '<span class="mut" aria-hidden="true">›</span></button>' : '</div>'}`).join('')}</div>${bl ? '<div class="mut" style="font-size:12px">Touchez un cycle pour son bilan.</div>' : ''}` : '<div class="mut">Pas encore de fin de cycle avec un solde saisi.</div>'}
-<div class="mut" style="font-size:12px">Seuls vos soldes réellement saisis sont montrés, jamais d'estimation. La prévision est celle notée par l'app au début de chaque cycle.${skip ? ' ' + skip + ' cycle' + (skip > 1 ? 's' : '') + ' sans saisie, non affiché' + (skip > 1 ? 's' : '') + '.' : ''} Pour un chiffre plus juste, mettez vos soldes à jour la veille de la paie.</div></main>`;
+  const { rows, skip } = cycleRows(), bl = featOn('bilan'), R = rows.slice(-12), n = R.length;
+  const why = 'Seuls vos soldes réellement saisis sont montrés, jamais d\'estimation. Le prévu est celui noté par l\'app au début de chaque cycle. Pour un chiffre plus juste, mettez vos soldes à jour la veille de la paie.' + (skip ? ' ' + skip + ' cycle' + (skip > 1 ? 's' : '') + ' sans saisie, non affiché' + (skip > 1 ? 's' : '') + '.' : '');
+  const top = `<main class="page"><button class="link" data-a="view" data-v="" style="align-self:flex-start">‹ Solde</button><h1>Fins de cycle</h1>`;
+  if (!n) return `${top}<div class="mut">Pas encore de fin de cycle avec un solde saisi.</div></main>`;
+  /* barres : le solde de fin ; trait : le prévu. Au doigt, le cycle se lit au-dessus ; un toucher bref ouvre son bilan */
+  const H = 120, all = R.flatMap(r => [r.v, r.f || 0]).concat(0), hi = Math.max(...all, 1), lo = Math.min(...all, 0), Y = v => 6 + (hi - v) / (hi - lo) * (H - 12), slot = 1 / Math.max(n, 6), x = k => (k + .5) * slot;
+  const bars = R.map((r, k) => { const y0 = Y(0), y = Y(r.v), a = k * slot * 340, w = slot * 340; return `<rect x="${(a + w * .18).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${(w * .64).toFixed(1)}" height="${Math.max(1.5, Math.abs(y - y0)).toFixed(1)}" fill="${r.v >= 0 ? '#2236D9' : '#C8261B'}" fill-opacity="${k === n - 1 ? 1 : .42}"/>${r.f !== null ? `<path d="M${(a + w * .08).toFixed(1)} ${Y(r.f).toFixed(1)}h${(w * .84).toFixed(1)}" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke"/>` : ''}`; }).join('');
+  const rd = k => { const r = R[k]; return `<span>Paie du ${dm(r.p)} ${E.parts(r.p).y}${r.f !== null ? ' · prévu ' + money(r.f) : ''}</span><span><b>${money(r.v)}</b>${r.f !== null ? ` <span class="${tone(r.v - r.f)}">${signed(r.v - r.f)}</span>` : ''}</span>`; };
+  const chart = scrubWrap('cyc', `<svg viewBox="0 0 340 ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block" role="img" aria-label="Solde à la fin de chaque cycle"><path d="M0 ${Y(0).toFixed(1)}H340" stroke="#D9DBE1" vector-effect="non-scaling-stroke"/>${bars}</svg>`, R.map(r => ({ t: r.p, v: r.v / 100 })), { fx: x, panel: 'cyc-rd', panelFn: rd, onPick: bl ? k => { A.bilanOpen(R[k].p); render(); } : null });
+  const ok = R.filter(r => r.f !== null), avg = Math.round(R.reduce((a, r) => a + r.v, 0) / n);
+  return `${top}<section><div id="cyc-rd" class="bl-rd" style="margin-top:0">${rd(n - 1)}</div>${chart}<div style="display:flex;font-size:11px;color:#8A8D96;margin-top:4px">${R.map(r => `<span style="width:${(slot * 100).toFixed(2)}%;text-align:center">${MOIS[E.parts(r.p).m]}</span>`).join('')}</div>
+<div class="bl-leg"><span><i style="background:#2236D9"></i>solde avant la paie</span>${ok.length ? '<span><i style="background:#101114;height:2px"></i>prévu au départ</span>' : ''}${info(why)}</div></section>
+<section>${numTable(['Paie du', 'Prévu', 'Fin', 'Écart'], R.slice().reverse().map(r => { const c = [`${dm(r.p)} ${E.parts(r.p).y}${r.gap > 0 ? `<span class="sub">saisi ${days(r.gap)} avant la veille</span>` : ''}`, r.f !== null ? money(r.f) : '–', `<strong class="${tone(r.v)}">${money(r.v)}</strong>`, r.f !== null ? `<span class="${tone(r.v - r.f)}">${signed(r.v - r.f)}</span>` : '–']; return bl ? { c, a: 'bilanOpen', v: r.p } : { c }; }), n > 1 ? ['Moyenne', ok.length ? money(Math.round(ok.reduce((a, r) => a + r.f, 0) / ok.length)) : '–', money(avg), ok.length ? signed(Math.round(ok.reduce((a, r) => a + r.v - r.f, 0) / ok.length)) : '–'] : null)}${bl ? '<div class="mut" style="font-size:12px;margin-top:8px">Touchez un cycle pour son bilan.</div>' : ''}</section>
+${featOn('compare') ? '<button class="row" data-a="view" data-v="cmp" style="min-height:52px"><span class="grow">Comparer les cycles<span class="sub">Les courbes superposées, jour après jour</span></span><span class="mut">›</span></button>' : ''}</main>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
+  cycHide: v => { const n = E.copy(S); n.cycSeen = Number(v); commit(n, 'Masqué. Le bilan reste dans Réglages › Historique › Fins de cycle'); return true; },
   surplusGo: v => { const L = E.cycleEnd(S, Number(v)), sp = L && L.diff ? Math.floor(L.diff / 1000) * 1000 : 0, best = bestLivret(sp), cc = (S.banks || [])[0]; ui.form = Object.assign(nf(), { from: cc ? 'cc:' + cc.id : '', to: best ? 's:' + best.id : '', amount: plain(sp), date: E.iso(T()), lab: 'Surplus du cycle', rule: false, seen: false, surplusFor: Number(v) }); ui.sheet = 'move'; },
   surplusNo: v => { S.surplusDone = Object.assign({}, S.surplusDone, { [v]: true }); save(); }
 });
-/* Solde · le bilan d'un cycle (vue ui.view = 'bilan', ui.bilan = jour de la paie qui le clôt) : le cycle raconté, de la fin au détail.
-   Dépend de : E.cycleBook, E.cycleCurves, E.summary (calc/engine.js), hCycleStats (calc/history.js), Fins de cycle (cycles.js).
-   Règles d'écriture (voir l'Aide) :
-   - un chapô d'abord (le chiffre et son verdict), puis une section par idée : un petit libellé, une phrase, un graphique à la taille d'un mot ;
-   - une section n'apparaît que si elle dit quelque chose ; peu de saisies, peu de sections ;
-   - des chiffres, jamais en toutes lettres ; arrondis à l'euro dans les phrases, au centime pour un montant par jour ;
-   - vouvoiement, phrases courtes et neutres : ni point d'exclamation, ni emoji, ni jugement ; un cycle difficile est « plus serré », sans reproche ;
-   - chaque section mène à l'outil qui l'approfondit (comparer, fiche d'une banque, saisie du journal) ; la fin regarde le cycle qui commence. */
+/* Solde · le bilan d'un cycle (vue ui.view = 'bilan', ui.bilan = jour de la paie qui le clôt).
+   Dépend de : E.cycleBook, E.cycleCurves, E.summary (calc/engine.js), hCycleStats, hChain (calc/history.js), Fins de cycle (cycles.js),
+   scrubWrap (socle/graphe-doigt.js), fold, numTable, info (socle/replis.js), dortBilan (epargne/dort.js).
+   Règles (voir l'Aide) :
+   - replié, le bilan tient sur un écran : le chiffre et son verdict, la courbe, puis une ligne par sujet avec son chiffre ;
+   - déplié d'un toucher, un sujet est complet : une phrase, un graphique qui se lit au doigt, le tableau de ce qui le compose ;
+   - un sujet n'apparaît que s'il dit quelque chose ; peu de saisies, peu de lignes ;
+   - arrondis à l'euro dans les phrases, au centime dans les tableaux et pour un montant par jour ;
+   - vouvoiement, phrases courtes et neutres : un cycle difficile est « plus serré », sans reproche ;
+   - la fin regarde le cycle qui commence. */
 const blE = v => S.settings.hidden ? '•• €' : fmt(Math.round(v / 100) * 100).replace(/,00(\s?€)$/, '$1');
 const blD = v => S.settings.hidden ? '•• €' : fmt(Math.round(v));
 const blDot = x => /\.$/.test(x) ? x : x + '.';
 const blW = (k, w) => `<section class="bl-sec"><div class="bl-h">${k}</div>${w}</section>`;
-/* graphiques à la taille d'un mot (largeur de la colonne, 40 à 56 px de haut) */
-function blCurve(P, f) {
-  if (P.length < 2) return '';
-  const W = 320, H = 52, vs = P.map(p => p.v).concat(f != null ? [f] : []), mn = Math.min(...vs), mx = Math.max(...vs), n = P[P.length - 1].d || 1, X = d => d / n * W, Y = v => 5 + (mx === mn ? .5 : (mx - v) / (mx - mn)) * (H - 10);
-  const d = P.map((p, k) => (k ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join(''), e = P[P.length - 1];
-  return `<svg class="bl-g" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${f != null ? `<line x1="0" x2="${W}" y1="${Y(f).toFixed(1)}" y2="${Y(f).toFixed(1)}" stroke="#8A8D96" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/>` : ''}<path d="${d}V${H}H0Z" fill="#2236D9" fill-opacity=".07"/><path d="${d}" fill="none" stroke="#2236D9" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><i class="bl-dot" style="left:${(X(e.d) / W * 100).toFixed(2)}%;top:${(Y(e.v) / H * 100).toFixed(2)}%"></i>`;
+/* un graphique du bilan : svg étiré sur la largeur, lu au doigt ; la lecture s'écrit dans la ligne posée au-dessus (id-rd) */
+function blChart(id, H, inner, P, fx, rd, rest) {
+  return `<div id="${id}-rd" class="bl-rd">${rest || rd(P.length - 1)}</div>` + scrubWrap(id, `<svg viewBox="0 0 320 ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block" aria-hidden="true">${inner}</svg>`, P, { fx, panel: id + '-rd', panelFn: rd, rest: rest ? () => rest : null });
 }
-function blWeeks(Wk, start) {
-  if (Wk.length < 2) return '';
-  const mx = Math.max(...Wk.map(w => Math.max(w.spent, w.prev)), 1), H = 46;
-  return `<div class="bl-wk" aria-hidden="true">${Wk.map(w => { const over = w.ord < -1000; return `<div><span class="bl-wb${over ? ' over' : ''}" style="height:${Math.max(3, w.spent / mx * H).toFixed(0)}px"></span><i style="bottom:${(w.prev / mx * H + 16).toFixed(0)}px"></i><em>${dm(Math.max(w.a, start))}</em></div>`; }).join('')}</div>`;
+const blLine = (d, col, w, more) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${more || ''}/>`;
+const blHor = (y, more) => `<line x1="0" x2="320" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#D9DBE1" vector-effect="non-scaling-stroke" ${more || ''}/>`;
+/* échelle verticale commune : rend Y(v) */
+const blY = (vs, H, p) => { const mn = Math.min(...vs), mx = Math.max(...vs); return v => p + (mx === mn ? .5 : (mx - v) / (mx - mn)) * (H - 2 * p); };
+const blAx = (a, b) => `<div class="bl-ax"><span>${dm(a)}</span><span>${dm(Math.round((a + b) / 2))}</span><span>${dm(b)}</span></div>`;
+/* la courbe du cycle, en marches ; ops : { jour: [opérations passées] } */
+function blCurve(P, f, ops, start, end) {
+  if (P.length < 2) return ''; const H = 128, n = Math.max(1, end - start + 1), vs = P.map(p => p.v).concat(f != null ? [f] : [], Math.min(...P.map(p => p.v)) < 0 ? [0] : []), Y = blY(vs, H, 8), X = d => d / n * 320;
+  const d = P.map((p, k) => (k ? `H${X(p.d).toFixed(1)}V` : 'M' + X(p.d).toFixed(1) + ' ') + Y(p.v).toFixed(1)).join('') + 'H' + X(P[P.length - 1].d + 1).toFixed(1);
+  const rd = k => { const p = P[k], L = (ops[p.i] || []).slice().sort((a, b) => Math.abs(b.a) - Math.abs(a.a)); return `<span>${dm(p.i)}${L.length ? ' · ' + esc(L[0].l.replace(' (date supposée)', '')) + ' ' + signed(L[0].a) + (L.length > 1 ? ' +' + (L.length - 1) : '') : ''}</span><b>${blD(p.v)}</b>`; };
+  const mn = P.reduce((a, p) => p.v < a.v ? p : a), mx = P.reduce((a, p) => p.v > a.v ? p : a);
+  return blChart('blc', H, `<path d="${d}V${H}H0Z" fill="#2236D9" fill-opacity=".07"/>${f != null ? blHor(Y(f), 'style="stroke:#8A8D96" stroke-dasharray="4 4"') : ''}${blLine(d, '#2236D9', 2.2)}`, P.map(p => ({ t: p.i, v: p.v / 100 })), k => (P[k].d + .5) / n, rd, `<span>Plus haut ${blE(mx.v)} · plus bas ${blE(mn.v)}, le ${dm(mn.i)}</span>`) + blAx(start, end) + (f != null ? '<div class="bl-leg"><span><i style="background:#2236D9"></i>votre solde</span><span><i class="dash"></i>fin prévue au départ</span></div>' : '');
 }
-function blGhost(G, start, end) {
-  if (G.length < 2) return '';
-  const W = 320, H = 44, P = [{ i: start, v: 0 }].concat(G), vs = P.map(p => p.v).concat(0), mn = Math.min(...vs), mx = Math.max(...vs), X = i => (i - start) / Math.max(1, end - start) * W, Y = v => 4 + (mx === mn ? .5 : (mx - v) / (mx - mn)) * (H - 8);
-  const d = P.map((p, k) => (k ? 'H' + X(p.i).toFixed(1) + 'V' : 'M' + X(p.i).toFixed(1) + ' ') + Y(p.v).toFixed(1)).join(''), last = P[P.length - 1].v, col = Math.abs(last) <= 1000 ? '#575A63' : last > 0 ? '#0F7A36' : '#C8261B';
-  return `<svg class="bl-g" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#D9DBE1" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="${d}H${W}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
-}
-function blRates(R, cur) {
-  if (R.filter(r => r.rate != null).length < 2) return '';
-  const mx = Math.max(...R.map(r => Math.abs(r.rate || 0)), .05), H = 40;
-  return `<div class="bl-rt" aria-hidden="true">${R.map(r => r.rate == null ? `<div><span class="bl-rb na"></span><em>${MOIS[E.parts(r.last).m]}</em></div>` : `<div><span class="bl-rb${r.start === cur ? ' on' : ''}${r.rate < 0 ? ' neg' : ''}" style="height:${Math.max(3, Math.abs(r.rate) / mx * H).toFixed(0)}px"></span><em>${MOIS[E.parts(r.last).m]}</em></div>`).join('')}</div>`;
-}
-function blVs(A0, B0) {
-  if (A0.length < 2 || B0.length < 2) return '';
-  const ev = P => P.map(p => ({ d: p.d, v: p.v - P[0].v })), A1 = ev(A0), B1 = ev(B0), vs = A1.concat(B1).map(p => p.v).concat(0), mn = Math.min(...vs), mx = Math.max(...vs), n = Math.max(A1[A1.length - 1].d, B1[B1.length - 1].d, 1);
-  const W = 320, H = 48, X = d => d / n * W, Y = v => 4 + (mx === mn ? .5 : (mx - v) / (mx - mn)) * (H - 8), ln = P => P.map((p, k) => (k ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
-  return `<svg class="bl-g" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${ln(B1)}" fill="none" stroke="#B9BBC2" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="${ln(A1)}" fill="none" stroke="#2236D9" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="bl-leg"><span><i style="background:#2236D9"></i>ce cycle</span><span><i style="background:#B9BBC2"></i>le cycle d'avant</span></div>`;
+/* barres : une par semaine ou par cycle ; B = [{ v, ref, on, neg, l }] */
+function blBars(id, B, rd, rest) {
+  const H = 72, n = B.length, hi = Math.max(...B.map(b => Math.max(b.v || 0, b.ref || 0)), 1), lo = Math.min(0, ...B.map(b => b.v || 0)), Y = v => 4 + (hi - v) / (hi - lo) * (H - 8), w = 320 / n, y0 = Y(0);
+  return blChart(id, H, blHor(y0) + B.map((b, k) => `${b.v == null ? '' : `<rect x="${(k * w + w * .16).toFixed(1)}" y="${Math.min(Y(b.v), y0).toFixed(1)}" width="${(w * .68).toFixed(1)}" height="${Math.max(1.5, Math.abs(Y(b.v) - y0)).toFixed(1)}" fill="${b.col}"/>`}${b.ref != null ? `<path d="M${(k * w + w * .08).toFixed(1)} ${Y(b.ref).toFixed(1)}h${(w * .84).toFixed(1)}" stroke="#101114" stroke-width="1.8" vector-effect="non-scaling-stroke"/>` : ''}`).join(''), B.map(b => ({ t: b.t, v: b.v || 0 })), k => (k + .5) / n, rd, rest) + `<div class="bl-ax">${B.map(b => `<span style="flex:1;text-align:center">${b.l}</span>`).join('')}</div>`;
 }
 function bilanView() {
   const t = T(), p = ui.bilan || E.lastPay(S, t), end = p - 1, start = E.lastPay(S, end), K = E.cycleCurves(S, t, 13), closes = K.slice(1).map(k => k.end + 1), ix = closes.indexOf(p);
-  const B = E.cycleBook(S, start, end), st = hCycleStats(start, end), f = S.cycles && S.cycles[p] !== undefined ? S.cycles[p] : null, b = s => `<b>${s}</b>`;
+  const B = E.cycleBook(S, start, end), CH = hChain(), st = hCycleStats(start, end, CH), f = S.cycles && S.cycles[p] !== undefined ? S.cycles[p] : null, b = s => `<b>${s}</b>`, sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + blE(Math.abs(v)), tn = v => Math.abs(v) < 1000 ? '' : tone(v);
   const nav = `<div class="bl-nav"><button class="bl-arr" data-a="bilanOpen" data-v="${start}" aria-label="Cycle d'avant" ${ix < 0 || ix >= closes.length - 1 ? 'disabled' : ''}>‹</button><span>Cycle du ${dm(start)} au ${dm(end)}${E.parts(end).y !== E.parts(t).y ? ' ' + E.parts(end).y : ''}</span><button class="bl-arr" data-a="bilanOpen" data-v="${ix > 0 ? closes[ix - 1] : ''}" aria-label="Cycle suivant" ${ix > 0 ? '' : 'disabled'}>›</button></div>`;
   const top = `<button class="link" data-a="view" data-v="cycles" style="align-self:flex-start">‹ Fins de cycle</button>${nav}`;
   if (B.end == null) return `<main class="page bl">${top}<h1 class="bl-t">Le bilan</h1><p class="bl-lede">Aucune mise à jour pendant ce cycle : il n'y a rien à raconter. Une saisie la veille de la paie suffit pour le prochain bilan.</p></main>`;
-  /* 1. le chiffre et son verdict */
+  const C = CH.filter(c => c.l && c.l.after != null && !c.err && c.l.i >= start && c.l.i <= end), OPS = C.flatMap(c => (c.pass || []).filter(o => o.a).map(o => ({ i: c.l.i, l: o.l, a: o.a, k: o.k }))), byDay = {}; OPS.forEach(o => { (byDay[o.i] = byDay[o.i] || []).push(o); });
+  /* le chiffre et son verdict, la courbe du cycle */
   const df = f != null ? B.end - f : null, late = B.endI < end - 1;
-  const lede = df == null ? 'en fin de cycle.' : Math.abs(df) <= 1000 ? 'en fin de cycle, pile ce qui était prévu au départ.' : df > 0 ? `en fin de cycle, ${b(blE(df) + ' de mieux')} que prévu au départ.` : `en fin de cycle, ${b(blE(-df) + ' de moins')} que prévu au départ : un cycle plus serré.`;
-  const cur = K.find(k => k.start === start), Pc = cur ? cur.pts.filter(x => !x.est) : [];
-  const head = `<div class="bl-hero"><div class="num bl-big ${B.end < 0 ? 'down' : ''}">${blE(B.end)}</div><p class="bl-lede">${lede}</p>${late ? `<div class="bl-sub">${blDot("D'après votre dernière mise à jour du cycle, le " + dm(B.endI))}</div>` : ''}<div class="bl-gw">${blCurve(Pc, f)}</div>${f != null && Pc.length > 1 ? '<div class="bl-leg"><span><i style="background:#2236D9"></i>votre solde</span><span><i class="dash"></i>la fin prévue au départ</span></div>' : ''}</div>`;
-  const thin = B.n < 3, S2 = [];
-  /* 2. le quotidien */
+  const lede = df == null ? 'en fin de cycle.' : Math.abs(df) <= 1000 ? 'en fin de cycle, comme prévu au départ.' : df > 0 ? `en fin de cycle, ${b(blE(df) + ' de mieux')} que prévu au départ.` : `en fin de cycle, ${b(blE(-df) + ' de moins')} que prévu au départ : un cycle plus serré.`;
+  const kk = K.findIndex(k => k.start === start), Pc = kk >= 0 ? K[kk].pts.filter(x => !x.est) : [], prev = kk >= 0 ? K[kk + 1] : null, Pp = prev ? prev.pts.filter(x => !x.est) : [];
+  const head = `<div class="bl-hero"><div class="num bl-big ${B.end < 0 ? 'down' : ''}">${blE(B.end)}</div><p class="bl-lede">${lede}</p>${late ? `<div class="bl-sub">${blDot("D'après votre dernière mise à jour du cycle, le " + dm(B.endI))}</div>` : ''}${blCurve(Pc, f, byDay, start, end)}</div>`;
+  const thin = B.n < 3, F = [], add = (id, ...a) => F.push([id, a]);
+  /* le quotidien, semaine par semaine */
   if (!thin && st.spend != null && st.plan) {
-    const d = st.spend - st.plan, s1 = Math.abs(d) < 50 ? `${b(blD(st.spend))} par jour en moyenne, comme prévu.` : `${b(blD(st.spend))} par jour en moyenne, ${b(blD(Math.abs(d)) + (d < 0 ? ' de moins' : ' de plus'))} que les ${blD(st.plan)} prévus.`;
-    const w1 = st.worst ? `La plus chère : la semaine du ${dm(st.worst.a)}, ${blE(st.worst.spent)} pour ${blE(st.worst.prev)} prévus.` : '', w2 = st.best ? `La plus légère : ${w1 ? 'celle' : 'la semaine'} du ${dm(st.best.a)}, ${blE(st.best.spent)} pour ${blE(st.best.prev)}.` : '';
-    S2.push(blW('Le quotidien', `<p class="bl-s">${s1}</p>${blWeeks(st.weeks, start)}${w1 || w2 ? `<div class="bl-sub">${[w1, w2].filter(Boolean).join(' ')}</div>` : ''}`));
+    const d = st.spend - st.plan, W = st.weeks, over = w => w.ord < -1000, wk = w => `<span>Semaine du ${dm(Math.max(w.a, start))} · prévu ${blE(w.prev)}</span><span><b>${blE(w.spent)}</b> <span class="${tn(w.ord)}">${sg(w.ord)}</span></span>`;
+    add('bl-j', 'Le quotidien', blD(st.spend) + '<small> / jour</small>', `prévu ${blD(st.plan)}`, () => `<p class="bl-s">${Math.abs(d) < 50 ? 'Comme prévu, en moyenne.' : `${b(blD(Math.abs(d)) + (d < 0 ? ' de moins' : ' de plus'))} par jour que prévu, en moyenne.`}</p>${W.length > 1 ? blBars('blw', W.map(w => ({ t: w.a, v: w.spent, ref: w.prev, col: over(w) ? '#C8261B' : '#2236D9', l: dm(Math.max(w.a, start)) })), k => wk(W[k]), st.worst ? wk(st.worst) : null) : ''}${W.length ? numTable(['Semaine du', 'Prévu', 'Dépensé', 'Écart'], W.map(w => [dm(Math.max(w.a, start)), blD(w.prev), blD(w.spent), `<span class="${tn(w.ord)}">${signed(w.ord)}</span>`]), W.length > 1 ? ['Total', blD(W.reduce((a, w) => a + w.prev, 0)), blD(W.reduce((a, w) => a + w.spent, 0)), signed(W.reduce((a, w) => a + w.ord, 0))] : null) : ''}`, d < -50 ? 'up' : d > 50 ? 'down' : '');
   }
-  /* 3. les écarts, cumulés au fil du cycle (le fantôme, s'il est activé) */
+  /* l'écart au prévu, cumulé au fil du cycle (le fantôme, s'il est activé) */
   if (!thin && st.ecart != null && st.G.length > 1) {
-    const w = ecartWord(st.ecart), s1 = w === 'dans le prévu' ? `Sur le cycle, vous restez ${b('dans le prévu')}, à 10 € près.` : `Sur le cycle, ${w === 'marge' ? 'une ' + b('marge de ' + blE(st.ecart)) : 'un ' + b('dépassement de ' + blE(-st.ecart))} sur le quotidien.`;
-    const g = S.settings.ghost ? (w === 'dans le prévu' ? ' Votre fantôme finit à votre hauteur.' : ` Votre fantôme finit ${blE(Math.abs(st.ecart))} ${st.ecart > 0 ? 'derrière' : 'devant'} vous.`) : '';
-    S2.push(blW('Au fil du cycle', `<p class="bl-s">${s1}${g}</p>${blGhost(st.G, start, end)}<div class="bl-sub">La ligne monte quand une mise à jour montre moins de dépenses que prévu.</div>`));
+    const w = ecartWord(st.ecart), G = [{ i: start, v: 0 }].concat(st.G);
+    add('bl-e', 'Écart au prévu', sg(st.ecart), st.big ? `le plus gros : ${sg(st.big.ord)} le ${dm(st.big.i)}` : 'cumulé sur le cycle', () => {
+      const H = 88, Y = blY(G.map(g => g.v).concat(0), H, 6), X = i => (i - start) / Math.max(1, end - start) * 320, d = G.map((g, k) => (k ? 'H' + X(g.i).toFixed(1) + 'V' : 'M' + X(g.i).toFixed(1) + ' ') + Y(g.v).toFixed(1)).join('') + 'H320', col = Math.abs(st.ecart) <= 1000 ? '#575A63' : st.ecart > 0 ? '#0F7A36' : '#C8261B';
+      const E5 = C.filter(c => c.ord != null && c.tot != null && Math.abs(c.ord) > 1000).sort((a, b) => Math.abs(b.ord) - Math.abs(a.ord)).slice(0, 5);
+      return `<p class="bl-s">${w === 'dans le prévu' ? `Vous restez ${b('dans le prévu')}, à 10 € près.` : w === 'marge' ? `Une ${b('marge de ' + blE(st.ecart))} sur le quotidien.` : `Un ${b('dépassement de ' + blE(-st.ecart))} sur le quotidien.`}${S.settings.ghost && w !== 'dans le prévu' ? ` Votre fantôme finit ${blE(Math.abs(st.ecart))} ${st.ecart > 0 ? 'derrière' : 'devant'} vous.` : ''}</p>${blChart('blg', H, blHor(Y(0)) + blLine(d, col, 2), G.map(g => ({ t: g.i, v: g.v / 100 })), k => X(G[k].i) / 320, k => `<span>${dm(G[k].i)}</span><b>${signed(G[k].v)}</b>`)}${blAx(start, end)}${E5.length ? numTable(['Plus gros écarts', 'Écart'], E5.map(c => ({ c: [dm(c.l.i) + (c.l.note ? ' · ' + esc(c.l.note) : ''), `<span class="${tn(c.ord)}">${signed(c.ord)}</span>`], a: 'bilanPick', v: c.k }))) : ''}`; }, tn(st.ecart));
   }
-  /* 4. ce que vous avez gardé de la paie (et sur les 6 derniers cycles) */
+  /* ce que vous avez gardé de la paie (et sur les 6 derniers cycles) */
   if (B.rate != null) {
-    const pc = Math.round(B.rate * 100), R0 = K.slice(1, 7).reverse().map(k => Object.assign(E.cycleBook(S, k.start, k.end), { start: k.start, last: k.end })), R = R0.slice(Math.max(0, R0.findIndex(r => r.rate != null))), ok = R.filter(r => r.rate != null), avg = ok.length >= 3 ? Math.round(ok.reduce((a, r) => a + r.rate, 0) / ok.length * 100) : null;
-    const s1 = B.kept > 0 ? `${b(pc + ' %')} de votre paie gardés, soit ${b(blE(B.kept))}${B.moved > 0 ? `, dont ${blE(B.moved)} mis de côté sur l'épargne` : ''}.` : `Ce cycle a dépensé ${b(blE(-B.kept) + ' de plus')} que la paie${B.moved > 0 ? `, en comptant ${blE(B.moved)} mis de côté sur l'épargne` : ''}.`;
-    S2.push(blW('Ce que vous avez gardé', `<p class="bl-s">${s1}</p>${blRates(R, start)}${avg != null ? `<div class="bl-sub">Sur ${ok.length} cycles : ${avg} % en moyenne.</div>` : ''}`));
+    const R0 = K.slice(Math.max(0, kk), Math.max(0, kk) + 6).reverse().map(k => Object.assign(E.cycleBook(S, k.start, k.end), { start: k.start, last: k.end })), R = R0.slice(Math.max(0, R0.findIndex(r => r.rate != null))), ok = R.filter(r => r.rate != null), avg = ok.length >= 3 ? Math.round(ok.reduce((a, r) => a + r.rate, 0) / ok.length * 100) : null, pct = r => Math.round(r.rate * 100) + ' %';
+    add('bl-k', 'Gardé de la paie', pct(B), blE(B.kept) + (avg != null ? ` · ${avg} % en moyenne` : ''), () => `<p class="bl-s">${B.kept > 0 ? `${b(blE(B.kept))} gardés${B.moved > 0 ? `, dont ${blE(B.moved)} mis de côté` : ''}.` : `Ce cycle a dépensé ${b(blE(-B.kept) + ' de plus')} que la paie${B.moved > 0 ? `, en comptant ${blE(B.moved)} mis de côté` : ''}.`}</p>${ok.length > 1 ? blBars('blr', R.map(r => ({ t: r.start, v: r.rate, col: r.rate < 0 ? '#C8261B' : r.start === start ? '#2236D9' : '#B9BDEB', l: MOIS[E.parts(r.last).m] })), k => `<span>Cycle du ${dm(R[k].start)} au ${dm(R[k].last)}</span><span>${R[k].rate == null ? 'pas de saisie' : `<b>${pct(R[k])}</b> · ${blE(R[k].kept)}`}</span>`, null) : ''}${numTable(['Le compte', 'Montant'], [['Solde avant la paie', blD(B.before)], ['Paie', blD(B.pay)], ['Solde en fin de cycle', blD(B.end)], ['Mis de côté', blD(B.moved)]], ['Gardé (fin + mis de côté − avant)', blD(B.kept)])}`, B.kept < 0 ? 'down' : '');
   }
-  /* 4 bis. l'argent qui dort : le plus bas du cycle, au regard du matelas (épargne/dort.js) */
-  if (!thin) { const d = dortBilan(Pc, p === E.lastPay(S, t)); if (d) S2.push(d); }
-  /* 5. contre le cycle d'avant, depuis la paie */
-  const kk = K.findIndex(k => k.start === start), prev = kk >= 0 ? K[kk + 1] : null, Pp = prev ? prev.pts.filter(x => !x.est) : [];
+  /* les opérations passées, telles que les mises à jour les ont comptées */
+  if (OPS.length) { const inn = OPS.filter(o => o.a > 0).reduce((a, o) => a + o.a, 0), out = OPS.filter(o => o.a < 0).reduce((a, o) => a + o.a, 0), L = OPS.slice().sort((a, b) => a.i - b.i || b.a - a.a);
+    add('bl-o', 'Opérations passées', sg(inn + out), `${OPS.length} opération${OPS.length > 1 ? 's' : ''} · entrées ${blE(inn)} · sorties ${blE(-out)}${st.late ? ` · ${st.late} en retard` : ''}`, () => numTable(['Comptées le', 'Montant'], L.map(o => [`${dm(o.i)} · ${esc(o.l.replace(' (date supposée)', ''))}`, `<span class="${tone(o.a)}">${signed(o.a)}</span>`]), ['Total', signed(inn + out)])); }
+  /* l'argent qui dort : le plus bas du cycle, au regard du matelas (epargne/dort.js) */
+  if (!thin) { const d = dortBilan(Pc, p === E.lastPay(S, t)); if (d) add('bl-d', 'L\'argent qui dort', d.val, d.sub, d.body); }
+  /* contre le cycle d'avant, depuis la paie */
   if (!thin && Pc.length > 1 && Pp.length > 1) {
-    const e1 = Pc[Pc.length - 1].v - Pc[0].v, e0 = Pp[Pp.length - 1].v - Pp[0].v, dv = e1 - e0;
-    const s1 = Math.abs(dv) <= 1000 ? 'Comme le cycle d\'avant, à 10 € près, depuis la paie.' : `${b(blE(Math.abs(dv)) + (dv > 0 ? ' de mieux' : ' de moins bien'))} que le cycle d'avant, depuis la paie.`;
-    S2.push(blW('Contre le cycle d\'avant', `<p class="bl-s">${s1}</p>${blVs(Pc, Pp)}${featOn('compare') ? '<button class="bl-go" data-a="view" data-v="cmp">Comparer les cycles <span aria-hidden="true">›</span></button>' : ''}`));
+    const ev = P => P.map(x => ({ d: x.d, v: x.v - P[0].v })), A1 = ev(Pc), B1 = ev(Pp), dv = A1[A1.length - 1].v - B1[B1.length - 1].v;
+    add('bl-v', 'Contre le cycle d\'avant', sg(dv), 'solde depuis la paie', () => {
+      const H = 100, n = Math.max(A1[A1.length - 1].d, B1[B1.length - 1].d, 1), Y = blY(A1.concat(B1).map(x => x.v).concat(0), H, 6), ln = P => P.map((x, k) => (k ? 'L' : 'M') + (x.d / n * 320).toFixed(1) + ' ' + Y(x.v).toFixed(1)).join(''), at = (P, d) => { const x = P.filter(q => q.d <= d).pop(); return x ? x.v : 0; }, D = [...Array(n + 1)].map((_, d) => d);
+      const B0 = E.cycleBook(S, prev.start, prev.end), s0 = hCycleStats(prev.start, prev.end, CH), rw = (l, x, y, u) => x == null || y == null ? null : [l, u(y), u(x), (z => `${z > 0 ? '+' : z < 0 ? '−' : ''}${u(Math.abs(z))}`)(x - y)], pc = v => Math.round(v * 100) + ' %';
+      return `<p class="bl-s">${Math.abs(dv) <= 1000 ? 'Comme le cycle d\'avant, à 10 € près.' : `${b(blE(Math.abs(dv)) + (dv > 0 ? ' de mieux' : ' de moins bien'))} que le cycle d'avant.`}</p>${blChart('blv', H, blHor(Y(0)) + blLine(ln(B1), '#9A9CA3', 1.6) + blLine(ln(A1), '#2236D9', 2), D.map(d => ({ t: start + d, v: at(A1, d) / 100 })), k => k / n, d => `<span>Jour ${d + 1} · avant ${signed(at(B1, d))}</span><b>${signed(at(A1, d))}</b>`)}<div class="bl-leg"><span><i style="background:#2236D9"></i>ce cycle</span><span><i style="background:#9A9CA3"></i>le cycle d'avant</span></div>${numTable(['', 'Avant', 'Ce cycle', 'Écart'], [rw('Fin de cycle', B.end, B0.end, blE), rw('Par jour', st.spend, s0.spend, blD), rw('Gardé de la paie', B.rate, B0.rate, pc), rw('Écart au prévu', st.ecart, s0.ecart, v => (v < 0 ? '−' : '') + blE(Math.abs(v)))].filter(Boolean))}${featOn('compare') ? '<button class="bl-go" data-a="view" data-v="cmp">Comparer tous les cycles <span aria-hidden="true">›</span></button>' : ''}`; }, tn(dv));
   }
-  /* 6. à retenir */
-  const M = [];
-  if (!thin && st.big) M.push(`<button class="bl-m" data-a="bilanPick" data-v="${st.big.k}"><span class="grow">Le plus gros écart : ${b(blE(st.big.ord))} le ${dm(st.big.i)}${st.big.note ? ` · « ${esc(st.big.note)} »` : ''}</span><span class="mut" aria-hidden="true">›</span></button>`);
-  if (st.late) M.push(`<div class="bl-m"><span class="grow">${st.late} opération${st.late > 1 ? 's' : ''} passée${st.late > 1 ? 's' : ''} plus tard que prévu.</span></div>`);
-  if (B.n >= 2) M.push((x => `<div class="bl-m"><span class="grow">${B.n} mises à jour, une tous les ${num(x, 1).replace(',0', '')} jour${x >= 2 ? 's' : ''}.</span></div>`)((end - start + 1) / B.n));
-  if (M.length) S2.push(blW('À retenir', M.join('')));
-  /* 7. les banques : de la veille de la paie à la fin du cycle */
+  /* les banques : de la veille de la paie à la fin du cycle */
   const L = (S.log || []).filter(l => !l.err && l.after != null), names = [...new Set(L.filter(l => l.i >= start && l.i <= end).flatMap(l => (l.banks || []).filter(x => !x.same).map(x => x.name)))];
-  const bk = names.map(n => { const val = l => { const x = (l.banks || []).find(y => y.name === n); return x ? x.after : null; }, pre = L.filter(l => l.i < start && val(l) != null).pop(), inC = L.filter(l => l.i >= start && l.i <= end && val(l) != null), a0 = pre ? val(pre) : val(inC[0]), a1 = val(inC[inC.length - 1]), dv = a1 - a0;
-    return `<button class="row bl-bk" data-a="histBank" data-v="${esc(n)}">${bankBadge(n, 24)}<span class="grow">${esc(n)}<span class="sub">${blE(a0)} → ${blE(a1)}</span></span>${inC.length > 1 ? hSpark(inC.map(l => ({ t: l.i, v: val(l) })), dv < 0 ? '#C8261B' : '#0F7A36') : ''}<span class="badge ${Math.abs(dv) < 1000 ? '' : dv > 0 ? 'up' : 'down'}" style="${Math.abs(dv) < 1000 ? 'background:#EEEFF2;color:#575A63' : ''}">${dv > 0 ? '+' : dv < 0 ? '−' : ''}${blE(Math.abs(dv))}</span></button>`; }).join('');
-  if (bk) S2.push(blW('Vos banques', bk));
-  /* 8. le cycle qui commence (seulement pour le dernier cycle terminé) */
+  const bk = names.map(n => { const val = l => { const x = (l.banks || []).find(y => y.name === n); return x ? x.after : null; }, pre = L.filter(l => l.i < start && val(l) != null).pop(), inC = L.filter(l => l.i >= start && l.i <= end && val(l) != null), a0 = pre ? val(pre) : val(inC[0]), a1 = val(inC[inC.length - 1]); return { n, a0, a1, dv: a1 - a0, inC, val }; });
+  if (bk.length) { const dv = bk.reduce((a, x) => a + x.dv, 0); add('bl-b', 'Vos banques', sg(dv), bk.length > 1 ? bk.length + ' comptes' : esc(bk[0].n), () => bk.map(x => `<button class="row bl-bk" data-a="histBank" data-v="${esc(x.n)}">${bankBadge(x.n, 24)}<span class="grow">${esc(x.n)}<span class="sub">${blE(x.a0)} → ${blE(x.a1)}</span></span>${x.inC.length > 1 ? hSpark(x.inC.map(l => ({ t: l.i, v: x.val(l) })), x.dv < 0 ? '#C8261B' : '#0F7A36') : ''}<strong class="${tn(x.dv)}">${sg(x.dv)}</strong></button>`).join(''), tn(dv)); }
+  /* les mises à jour du cycle, chacune mène à l'historique */
+  if (C.length) add('bl-m', 'Mises à jour', String(C.length), C.length > 1 ? (x => `une tous les ${num(x, 1).replace(',0', '')} jour${x >= 2 ? 's' : ''}`)((end - start + 1) / C.length) : '', () => numTable(['Le', 'Solde', 'Écart'], C.slice().reverse().map(c => ({ c: [dm(c.l.i) + (hHm(c.l) ? ' ' + hHm(c.l) : ''), blD(c.l.after), c.ord != null ? `<span class="${tn(c.ord)}">${signed(c.ord)}</span>` : '–'], a: 'bilanPick', v: c.k }))));
+  const ids = F.map(x => x[0]), folds = F.length ? foldHead('Le détail', ids) + F.map(([id, a]) => fold(id, ...a)).join('') : '';
+  /* le cycle qui commence (seulement pour le dernier cycle terminé) */
+  let nxt = '';
   if (p === E.lastPay(S, t)) {
     const s = E.summary(S, t), big = E.ops(S, Math.max(t, S.anchor), s.pay.i).find(o => o.amount <= -10000 && o.kind !== 'voyage'), mon = E.weekMon(t);
     const X = ravNow(s), s1 = X.perDay != null ? `${b(blE(X.v))} à vivre jusqu'au ${dm(s.pay.i)}, soit ${b(blD(X.perDay) + ' par jour')}${X.parts.q.on ? ' en plus du quotidien' : ''}.` : `${b(blE(X.v))} à vivre jusqu'au ${dm(s.pay.i)}.`;
     const s2 = [s.low ? blDot(`Point bas prévu : ${blE(s.low.v)} le ${dm(s.low.i)}`) : '', big ? blDot(`Prochaine grosse opération : ${esc(big.label.replace(' (date supposée)', ''))} (${blE(big.amount)}), le ${dm(big.i)}`) : ''].filter(Boolean).join(' ');
-    S2.push(blW('Le cycle qui commence', `<p class="bl-s">${s1}</p>${s2 ? `<div class="bl-sub">${s2}</div>` : ''}<div class="bl-act">${S.daily && S.daily.on ? `<button class="btn pri" data-a="weekOpen" data-v="${mon}">Fixer la semaine</button>` : ''}<button class="btn" data-a="view" data-v="">Voir l'accueil</button></div>`));
+    nxt = `<section class="bl-nx"><div class="bl-h">Le cycle qui commence</div><p class="bl-s">${s1}</p>${s2 ? `<div class="bl-sub">${s2}</div>` : ''}<div class="bl-act">${S.daily && S.daily.on ? `<button class="btn pri" data-a="weekOpen" data-v="${mon}">Fixer la semaine</button>` : ''}<button class="btn" data-a="view" data-v="">Voir l'accueil</button></div></section>`;
   }
-  return `<main class="page bl">${top}${head}${thin ? '<div class="bl-sub">Peu de mises à jour pendant ce cycle : le bilan s\'en tient à l\'essentiel.</div>' : ''}${S2.join('')}</main>`;
+  return `<main class="page bl">${top}${head}${thin ? '<div class="bl-sub" style="margin-bottom:6px">Peu de mises à jour pendant ce cycle : le bilan s\'en tient à l\'essentiel.</div>' : ''}${folds}${nxt}</main>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  bilanOpen: v => { if (!v) return true; ui.bilan = Number(v); ui.view = 'bilan'; ui.tab = 'home'; ui.sheet = null; window.scrollTo(0, 0); },
+  bilanOpen: v => { if (!v) return true; { const p = Number(v), lp = E.lastPay(S, T()); if (p === lp && S.cycSeen !== p && !cycSurplus(p, E.cycleEnd(S, p))) { S.cycSeen = p; save(); } } ui.bilan = Number(v); ui.view = 'bilan'; ui.tab = 'home'; ui.sheet = null; window.scrollTo(0, 0); },
   bilanPick: v => { ui.view = null; ui.tab = 'settings'; ui.sub = 'hist'; ui.hview = ''; A.histPick(v); return true; }
 });
 /* Solde · « D'où vient ce chiffre ? » : le reste à vivre en cascade, feuille ui.sheet = 'rav', ouverte en touchant le grand chiffre de l'accueil.
@@ -3316,10 +3358,11 @@ function dortHome(p) {
 }
 /* bilan d'un cycle : son plus bas, au regard du matelas */
 function dortBilan(Pc, latest) {
-  if (!featOn('dort') || Pc.length < 2) return '';
-  const sl = hSleep(3), mat = S.settings.mat != null ? S.settings.mat : sl ? E.matelas(sl.shock) : null; if (mat == null) return '';
-  const mn = Pc.reduce((a, p) => p.v < a.v ? p : a), D = latest ? dortData() : null, b = x => `<b>${x}</b>`;
-  return blW('L\'argent qui dort', `<p class="bl-s">${mn.v > mat ? `Au plus bas, le ${dm(mn.i)}, votre compte gardait ${b(blE(mn.v))} : ${b(blE(mn.v - mat))} au-delà du matelas de ${blE(mat)}.` : `Au plus bas, le ${dm(mn.i)}, il restait ${b(blE(mn.v))}, sous le matelas de ${blE(mat)}.`}</p>${D && D.amt ? `<button class="bl-go" data-a="dortOpen">Réveiller ${blE(D.amt)} <span aria-hidden="true">›</span></button>` : ''}`);
+  if (!featOn('dort') || Pc.length < 2) return null;
+  const sl = hSleep(3), mat = S.settings.mat != null ? S.settings.mat : sl ? E.matelas(sl.shock) : null; if (mat == null) return null;
+  const mn = Pc.reduce((a, p) => p.v < a.v ? p : a), D = latest ? dortData() : null, b = x => `<b>${x}</b>`, ov = mn.v - mat;
+  return { val: blE(Math.max(0, ov)), sub: ov > 0 ? `au-delà du matelas de ${blE(mat)}` : `sous le matelas de ${blE(mat)}`,
+    body: `<p class="bl-s">${ov > 0 ? `Au plus bas, le ${dm(mn.i)}, votre compte gardait ${b(blE(mn.v))} : ${b(blE(ov))} au-delà du matelas.` : `Au plus bas, le ${dm(mn.i)}, il restait ${b(blE(mn.v))}, sous le matelas.`}</p>${D && D.amt ? `<button class="bl-go" data-a="dortOpen">Réveiller ${blE(D.amt)} <span aria-hidden="true">›</span></button>` : ''}` };
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
@@ -5979,6 +6022,7 @@ Object.assign(CHG, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.6', '22 déc.', ['Accueil : la fin de cycle tient en une ligne, × pour la masquer.', 'Bilan du cycle : un sujet par ligne, le détail complet d\'un toucher.', 'Bilan et fins de cycle : graphiques lisibles au doigt, tableaux au centime.', 'Correctif : cycle introuvable quand la paie arrive très en retard.']],
   ['4.3.5', '22 déc.', ['Correctif : un virement validé, puis une mise à jour le même jour, n\'est plus retiré deux fois.', 'Bourse : un virement validé rejoint les espèces du compte ; un achat les diminue.', 'Ordre : espèces du compte, avant et après.', 'Retirés : livret à tampons et règles signées.']],
   ['4.3.4', '22 déc.', ['Correctif : export pour IA, la veille de la paie (« demain », pas « 0 j »).', 'Budget de la semaine : la part d\'un voyage est indiquée.']],
   ['4.3.3', '21 déc.', ['Synchro bancaire : en pause, option grisée.', 'Correctif : le « à confirmer » n\'est plus retiré du budget de la semaine.']],
@@ -6842,6 +6886,7 @@ const HELP_FEATS = [
   { k: 'move', t: 'Virements entre comptes', p: ['Carte prépayée (Réglages › Comptes) : une carte de cantine ou de titres-resto, rechargée depuis une banque. Elle compte comme un compte courant. Rechargez-la avec « Recharger » : c\'est un virement, pas une dépense. Ce que vous y consommez compte quand son solde baisse : à la mise à jour, touchez sa pastille pour saisir son solde (facultatif). Hors budget (interrupteur « Compter dans le budget » coupé), elle n\'est qu\'un rappel de son solde, comme un chèque cadeau : elle sort du reste à vivre, et une recharge compte comme une dépense le jour où elle part de votre banque.', 'Du compte courant vers un livret ou un compte de Bourse, d\'un livret à l\'autre, ou retour vers le compte courant : immédiat ou programmé, jamais compté comme une dépense.', 'Le régulier reste une opération mensuelle avec une destination. Côté PEA, les versements et les espèces suivent tout seuls.', 'L\'app prévient : livret plein, retrait de PEA avant 5 ans, assurance vie de moins de 8 ans, PER bloqué.'], go: [['Faire un virement', 'move:']] },
   { k: 'prog', t: 'Épargne programmée', p: ['Un versement qui part chaque mois de votre compte courant vers un livret ou un compte de Bourse. Il se règle dans Réglages › Épargne programmée, à tout moment du mois (aussi depuis la carte « Épargne programmée » des onglets Épargne et Bourse, ou « Chaque mois plutôt ? » sous Mettre de côté) : le montant, où il va (pour la Bourse, la ligne visée si vous le souhaitez), le jour. « Après la paie » : le lendemain de chaque paie, à sa vraie date (calendrier de l\'État, jour ouvré, paie arrivée en avance), donc un versement par cycle ; un jour fixe peut tomber avant la paie certains mois. L\'effet s\'affiche avant de valider : ce qui reste libre sur un mois type, et le reste à vivre de ce cycle si le premier versement y tombe.', 'Le conseil : la moitié de ce qui reste libre sur un mois type (l\'autre moitié pour l\'imprévu), sans dépasser ce que votre compte a vraiment gardé, en médiane, sur vos trois derniers cycles complets. Arrondi aux 10 € inférieurs.', 'Solde le compte dès aujourd\'hui : il sort du reste à vivre comme une échéance, rejoint le livret (intérêts compris) ou les versements de la Bourse, et apparaît dans le cash flow, en épargne ou en investissement. Ce n\'est jamais une dépense : ni quotidien, ni écart ; le bilan du cycle le compte comme gardé.', 'Le jour venu, faites le virement depuis votre banque. La notification du jour le rappelle, l\'accueil et la page Épargne programmée le montrent « à valider » : « C\'est fait », « Demain » (il passe au lendemain, comme une opération pas encore passée) ou « Pas ce mois » (il ne compte plus, ni reste à vivre ni livret ; « Rétablir » le ramène). Un versement passé avant votre dernière mise à jour est déjà compté par elle. Validé puis soldes mis à jour le même jour : compté une seule fois.', 'Vers la Bourse, « C\'est fait » met l\'argent en espèces sur le compte ; un achat enregistré les diminue, une vente les augmente. La feuille de l\'ordre montre ce qu\'il reste. Pour partir d\'un montant exact, saisissez les espèces dans la fiche du compte.', 'La frise de la page montre le cycle, de la paie à la suivante : chaque versement à sa date, fait (plein), à valider (cerclé d\'orange), à venir (vide) ou sauté (barré).', 'Modifier le montant ou le jour vaut à partir de la prochaine échéance ; « Arrêter » garde celles déjà passées ou validées. « Toutes les options » ouvre l\'échéance complète (fréquence, périodes).'], go: [['Mettre de côté', 'prog']] },
   { k: 'aside', t: 'Mettre de côté', p: ['Sous le montant par jour de l\'accueil : ce qui peut partir sur un livret aujourd\'hui, en une fois, versements programmés déjà comptés, choisi par ± 50 €, et la courbe jusqu\'à la fin du cycle suivant, avant (trait plein) et après le virement (tirets), le point bas marqué.', 'Un virement est définitif : il abaisse toute la courbe, ce cycle et le suivant. Le calcul regarde donc jusqu\'à la veille de la paie d\'après, quel que soit le profil, dans un cas défavorable mais plausible (la bande « si ça dérape »), tiré de la dispersion de vos écarts.', 'Trois profils. Prudent : le matelas reste sur le compte, même si vous dépensez nettement plus que prévu (9 fois sur 10). Équilibré : la moitié du matelas, et une dérive raisonnable (3 fois sur 4). Ambitieux : jusqu\'à presque 0 € au point bas, seule votre dérive habituelle est gardée ; en cas d\'imprévu, l\'argent se rapatrie du livret.', 'Le matelas suit vos derniers cycles : votre plus gros imprévu des 6 derniers. Sans imprévu, il baisse ; et des dépenses régulières resserrent la bande. Bien gérer donne donc des suggestions plus grosses, même en Prudent.', 'Le verdict : « Dans la marge » tant que le montant tient le profil, « Juste » s\'il entame la marge, « Trop » si la courbe prévue passe sous zéro.', 'Précautions : rien si votre dernière saisie a plus de 3 jours ou s\'il y a moins de 3 saisies sur 90 jours. Avec moins de 6 saisies comparables, la bande est remplacée par une marge forfaitaire (la moitié du quotidien par jour, plus l\'excès de votre rythme réel) et le montant est divisé par deux.', 'Des montants ronds de 50 €, jamais plus que la place du livret. « Pas ce mois » la réduit à une ligne jusqu\'à la paie : touchez-la pour la ramener. Si la carte ne peut rien calculer (soldes anciens, trop peu de saisies, livrets pleins), la même ligne dit pourquoi. Un profil trop strict ne la cache pas : elle affiche 0 € et le profil qui propose quelque chose. Le virement compte ensuite dans l\'argent réveillé de « L\'argent qui dort ».'], go: [['Solde', 'tab:home']] },
+  { k: 'bilan', t: 'Le bilan du cycle', p: ['Après la paie, une ligne sur l\'accueil : le solde de fin de cycle et l\'écart à la prévision du départ. Touchez-la pour le bilan, ou × pour la masquer ; elle revient à la paie suivante. Tous les bilans : Réglages › Historique des soldes › Fins de cycle.', 'Le bilan se lit d\'un coup d\'œil : le solde, sa courbe, puis un sujet par ligne avec son chiffre. Touchez une ligne, ou « Tout déplier », pour le détail complet : semaines, plus gros écarts, compte de ce qui est gardé, opérations passées, cycle d\'avant, banques, mises à jour.', 'Glissez le doigt sur un graphique : la valeur s\'écrit au-dessus. Sur la courbe, chaque jour montre aussi les opérations qu\'une mise à jour a comptées ce jour-là.', 'Gardé de la paie : solde de fin, plus ce qui est parti vers l\'épargne, moins le solde d\'avant la paie, rapporté à la paie.'] },
   { k: 'dort', t: 'L\'argent qui dort', p: ['Dans l\'onglet Épargne, la carte « L\'argent qui dort » : ce que votre compte n\'utilise jamais, et où le placer. Il faut 2 cycles de paie avec 3 mises à jour chacun.', 'La coupe du compte montre vos 3 derniers cycles en trois couches : ce qui sert (monte à la paie, redescend jusqu\'au point bas), ce qui dort (jamais touché, au-delà du matelas) et le matelas (à garder pour les imprévus).', 'Le matelas conseillé couvre votre plus gros imprévu de ces derniers cycles (le plus grand dépassement cumulé depuis une paie), arrondi aux 50 € supérieurs, 100 € au moins. − et + fixent le vôtre ; « Revenir au conseil » le rend automatique.', 'À réveiller : le plus petit entre le plus bas de ces cycles et le point bas prévu d\'ici la paie, moins le matelas, arrondi aux 50 € inférieurs ; rien sous 100 €. Solde vise votre meilleur livret qui a encore de la place et prépare le virement d\'un toucher.', 'Le bon moment : les livrets comptent les intérêts par quinzaine. Un versement rapporte à partir du 16 (versé du 1er au 15) ou du 1er du mois suivant (versé du 16 à la fin) : virer le 15 plutôt que le 16, c\'est une quinzaine d\'intérêts de plus. Un retrait pèse sur toute sa quinzaine : le faire le 1er ou le 16 ne coûte rien de plus. Entre deux banques, comptez un jour ouvré.', 'La réserve de sécurité : combien de mois vous tiendriez sans rentrée, avec vos livrets disponibles (PEL, compte à terme, parts sociales et assurance vie à part), à votre rythme réel de dépenses tout compris (la paie moins ce que vous avez gardé, sur vos derniers cycles). Trois mois pour un revenu stable, six pour un revenu irrégulier.', 'Les jours qui suivent la paie, l\'accueil dit ce dont le cycle a besoin et ce qui peut rejoindre un livret ; « Plus tard » l\'écarte jusqu\'à la paie suivante. Le bilan de cycle rappelle le plus bas du cycle. « Grâce à Solde » additionne les virements préparés ici et, à peu près, ce qu\'ils ont rapporté depuis leur quinzaine de départ.', 'Sur la page Épargne, cette carte et celle de l\'épargne programmée se partagent la même place : glissez de l\'une à l\'autre. Un versement à valider passe devant, puis l\'argent qui dort quand il propose un virement.'], go: [['Épargne', 'tab:savings']] },
   { k: 'proj', t: 'Projets d\'épargne', p: ['Dans l\'onglet Épargne : un objectif (ex. 5 000 € de côté) suivi sur la somme de livrets et, si vous voulez, de comptes de Bourse (PEA, compte-titres).', 'Un compte de Bourse compte au dernier cours, espèces comprises ; sa part est plus claire dans la barre. Projet atteint avec de la Bourse : l\'app dit quelle baisse de la Bourse il supporte avant de repasser sous l\'objectif. Pour l\'avenir, elle ne compte que vos versements programmés vers ces comptes, jamais un rendement supposé.', 'Avec une date cible, l\'app calcule ce qu\'il faut verser chaque mois (intérêts des livrets compris) ; sans date, elle dit quand vos versements prévus l\'atteindront. Une notification quand c\'est atteint.'], go: [['Créer un projet', 'proj']] },
   { k: 'inspect', t: 'Mode inspection', p: ['À activer dans Réglages › Fonctions optionnelles, pour comprendre un écart.', 'Dans chaque saisie de l\'historique : l\'écart par compte (solde précédent, virements connus, opérations passées et quotidien → attendu, puis saisi) et les soldes modifiés entre les deux saisies. Les opérations et le quotidien n\'ont pas de compte : ils sont comptés sur le compte saisi qui a le plus bougé, si bien que le total des écarts par compte est l\'écart de la saisie.', '« Rapprocher avec la banque » : tapez les montants que la banque affiche (les virements et opérations prévus s\'ajoutent d\'un toucher), l\'app dit ce qui reste inexpliqué.', 'Dans l\'historique : « Vérifier la cohérence » et le journal des modifications de soldes.'] },

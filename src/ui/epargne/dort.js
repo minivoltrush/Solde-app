@@ -108,10 +108,11 @@ function dortHome(p) {
 }
 /* bilan d'un cycle : son plus bas, au regard du matelas */
 function dortBilan(Pc, latest) {
-  if (!featOn('dort') || Pc.length < 2) return '';
-  const sl = hSleep(3), mat = S.settings.mat != null ? S.settings.mat : sl ? E.matelas(sl.shock) : null; if (mat == null) return '';
-  const mn = Pc.reduce((a, p) => p.v < a.v ? p : a), D = latest ? dortData() : null, b = x => `<b>${x}</b>`;
-  return blW('L\'argent qui dort', `<p class="bl-s">${mn.v > mat ? `Au plus bas, le ${dm(mn.i)}, votre compte gardait ${b(blE(mn.v))} : ${b(blE(mn.v - mat))} au-delà du matelas de ${blE(mat)}.` : `Au plus bas, le ${dm(mn.i)}, il restait ${b(blE(mn.v))}, sous le matelas de ${blE(mat)}.`}</p>${D && D.amt ? `<button class="bl-go" data-a="dortOpen">Réveiller ${blE(D.amt)} <span aria-hidden="true">›</span></button>` : ''}`);
+  if (!featOn('dort') || Pc.length < 2) return null;
+  const sl = hSleep(3), mat = S.settings.mat != null ? S.settings.mat : sl ? E.matelas(sl.shock) : null; if (mat == null) return null;
+  const mn = Pc.reduce((a, p) => p.v < a.v ? p : a), D = latest ? dortData() : null, b = x => `<b>${x}</b>`, ov = mn.v - mat;
+  return { val: blE(Math.max(0, ov)), sub: ov > 0 ? `au-delà du matelas de ${blE(mat)}` : `sous le matelas de ${blE(mat)}`,
+    body: `<p class="bl-s">${ov > 0 ? `Au plus bas, le ${dm(mn.i)}, votre compte gardait ${b(blE(mn.v))} : ${b(blE(ov))} au-delà du matelas.` : `Au plus bas, le ${dm(mn.i)}, il restait ${b(blE(mn.v))}, sous le matelas.`}</p>${D && D.amt ? `<button class="bl-go" data-a="dortOpen">Réveiller ${blE(D.amt)} <span aria-hidden="true">›</span></button>` : ''}` };
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
