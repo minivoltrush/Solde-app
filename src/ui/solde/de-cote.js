@@ -44,7 +44,7 @@ ${A.floor > 0 ? `<rect x="0" y="${Y(A.floor)}" width="${W}" height="${(H - 2 - Y
 ${A.pay <= end ? `<line x1="${X(A.pay)}" x2="${X(A.pay)}" y1="0" y2="${H - 2}" stroke="#fff" stroke-opacity=".45" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>` : ''}<path d="${step(p => p.v - x)}${back}Z" fill="#fff" fill-opacity=".16"/>
 <path d="${step(p => p.v)}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
 ${x > 0 ? `<path d="${step(p => p.v - x)}" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>` : ''}</svg>
-<i class="ad-pt" style="left:${(X(lw.i) / W * 100).toFixed(2)}%;top:${Y(lw.w - x)}px"></i>${A.floor > 0 ? `<span class="ad-fl" style="top:${(Number(Y(A.floor)) - 15).toFixed(1)}px">à garder · ${blE(A.floor)}</span>` : ''}${A.pay <= end ? `<span class="ad-pay" style="left:clamp(42px,${(X(A.pay) / W * 100).toFixed(2)}%,calc(100% - 42px))">paie · ${dm(A.pay)}</span>` : ''}</div>
+<i class="ad-pt" style="left:${(X(lw.i) / W * 100).toFixed(2)}%;top:${Y(lw.w - x)}px"></i>${A.pay <= end ? `<span class="ad-pay" style="left:clamp(42px,${(X(A.pay) / W * 100).toFixed(2)}%,calc(100% - 42px))">paie · ${dm(A.pay)}</span>` : ''}</div>
 <div class="ad-x"><span>Aujourd'hui</span><span>veille de paie · ${dm(end)}</span></div>`;
 }
 function asideHTML() {
@@ -59,7 +59,7 @@ function asideHTML() {
 <div class="ad-amt"><button class="ad-pm" data-a="asideStep" data-v="-5000" aria-label="50 € de moins">−</button><span class="num">${blE(x)}</span><button class="ad-pm" data-a="asideStep" data-v="5000" aria-label="50 € de plus">+</button></div>
 <div class="ad-v ${x ? v : 'nul'}" role="status">${verd}</div>
 ${adChart(D)}
-<div class="ad-k"><span><i class="l"></i>prévu</span><span><i class="d"></i>après virement</span><span><i class="b"></i>si ça dérape</span></div>
+<div class="ad-k"><span><i class="l"></i>prévu</span><span><i class="d"></i>après virement</span><span><i class="b"></i>si ça dérape</span>${D.A.floor > 0 ? `<span><i class="f"></i>à garder, ${blE(D.A.floor)}</span>` : ''}</div>
 <div class="segs ad-p">${AD_PROF.map(([k, l]) => `<button class="seg${A.prof === k ? ' on' : ''}" data-a="asideProf" data-v="${k}" aria-pressed="${A.prof === k}">${l}</button>`).join('')}</div>
 <div class="mut ad-s">${pr[2]}${A.conf === 'low' ? ' Estimation prudente : encore peu d\'historique, montant réduit de moitié.' : ''}</div>
 <div class="mut ad-s">${blDot(`Virez d'ici le ${dm(D.qs - 1)} : intérêts dès le ${dm(D.qs)}`)}</div>

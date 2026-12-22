@@ -19,7 +19,7 @@ function chartHTML(s) {
   /* cône d'incertitude (option) : autour du solde prévu, là où il sera 9 fois sur 10, d'après la dispersion des écarts (hSpread, hCone) */
   const sp = S.settings.cone ? hSpread() : null, cone = i => sp && i > a && val(i) != null ? hCone(sp, val(i), i - a) : null;
   const vals = [0]; for (let i = x0; i <= x1; i++) { const v = val(i); if (v != null) vals.push(v); const g = gv(i); if (g != null) vals.push(g); const c = cone(i); if (c) vals.push(c.lo, c.hi); }
-  const mn = Math.min(...vals), mx = Math.max(...vals) * 1.05 || 1, W = 390, H = 210;
+  const top = cropTop({ x0, val, pay: s.pay, pan }), mn = Math.min(...vals), mx = top || Math.max(...vals) * 1.05 || 1, W = 390, H = 210;
   const X = i => (i - x0) / (x1 - x0 + 1) * W, Y = v => H - 6 - (v - mn) / (mx - mn) * (H - 60);
   const steps = (u, w, f) => { let d = ''; for (let i = u; i <= w; i++) { const v = (f || val)(i); if (v == null) continue; d += (d ? 'V' : 'M' + X(i).toFixed(1) + ' ') + Y(v).toFixed(1) + 'H' + X(i + 1).toFixed(1); } return d; };
   const area = (u, w) => { if (w < u) return ''; const d = steps(u, w); return d ? d + 'V' + H + 'H' + X(u).toFixed(1) + 'Z' : ''; };
@@ -35,19 +35,22 @@ function chartHTML(s) {
   const day = shown > a ? (PJ.byDay[shown] || []) : [];
   /* options de la courbe (Réglages › Fonctions optionnelles) : séparation des semaines, budget de chaque semaine */
   const wAmt = S.settings.wkAmt !== false && S.daily && S.daily.on, wk = wAmt || S.settings.wkSep ? (() => { const L = [], M = [], cm = weekMon(t); for (let m = weekMon(x0); m <= x1; m += 7) { const u = Math.max(m, x0), w = Math.min(m + 6, x1), px = (X(w + 1) - X(u)) / W * 390; if (m > x0 && S.settings.wkSep) M.push(X(m).toFixed(1)); if (wAmt && px >= 40) L.push(`<span class="wk-b${m === cm ? ' on' : ''}" style="left:${((X(u) + X(w + 1)) / 2 / W * 100).toFixed(2)}%">${S.settings.hidden ? '••' : Math.round(weekBudget(m) / 100) + ' €'}</span>`); } return { M, L: L.join('') }; })() : null;
+  /* option « Accueil détaillé » (solde/courbe.js) : noms des marches, paie hors cadre ; ancienne courbe, juste après un changement */
+  const rest = low >= x0 ? low : t, rl = Math.max(6, Math.min(244, (X(rest) + X(rest + 1)) / 2 - 70)), sn = S.settings.names || top ? stepNames({ a, x0, x1, X, Y, val, byDay: PJ.byDay, k: (H - 60) / (mx - mn), lens: [rl - 4, rl + 144], names: S.settings.names, pay: top ? s.pay : null }) : '';
+  const mv0 = ui.mv && !pan ? steps(Math.max(x0, t), x1, i => mvVal(ui.mv, i)) : '', mv = mv0 === steps(Math.max(x0, t), x1) ? '' : mv0;
   const tip = ui.hover == null ? 'Un doigt lit un jour, deux font défiler.' : day.length ? day.map(e => e.label + ' ' + signed(e.amount)).join(', ') : 'Aucune opération prévue.';
   return `<div class="chart bleed" id="chart" data-x0="${x0}" data-x1="${x1}">
-<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img" aria-label="Solde du ${dm(x0)} au ${dm(x1)}"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--cyc,#2236D9)"/><rect width="2" height="6" style="fill:var(--cyc2,#5566E4)"/></pattern>${(wk && wk.M.length) || coneD ? `<clipPath id="c-in"><path d="${area(x0, x1)}"/></clipPath>` : ''}</defs>
+<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img" aria-label="Solde du ${dm(x0)} au ${dm(x1)}"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--cyc,#2236D9)"/><rect width="2" height="6" style="fill:var(--cyc2,#5566E4)"/></pattern>${(wk && wk.M.length) || coneD || mv ? `<clipPath id="c-in"><path d="${area(x0, x1)}"/></clipPath>` : ''}</defs>
 ${coneD ? `<path d="${coneD.band}" fill="#2236D9" fill-opacity=".1"/><path d="${coneD.hi}" fill="none" stroke="#2236D9" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''}
 ${wk ? wk.M.map(x => `<path d="M${x} 0V${H}" stroke="#101114" stroke-opacity=".2" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('') : ''}
 <path d="${area(x0, Math.min(a, x1))}" style="fill:var(--cyc,#2236D9)"/><path d="${area(Math.max(x0, a + 1), x1)}" fill="url(#hatch)"/>
 ${gh ? `<path d="${steps(Math.max(x0, gh.c0), x1, gv)}" fill="none" stroke="#101114" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : ''}
-<path d="${steps(x0, x1)}" fill="none" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<path d="${steps(x0, x1)}" fill="none" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke"/>${mv ? mvPath(mv) : ''}${top ? cropCut(X(s.pay.i)) : ''}
 ${coneD ? `<g clip-path="url(#c-in)"><path d="${coneD.band}" fill="#fff" fill-opacity=".2"/><path d="${coneD.lo}" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><path d="${coneD.hi}" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></g>` : ''}
 ${wk && wk.M.length ? `<g clip-path="url(#c-in)">${wk.M.map(x => `<path d="M${x} 0V${H}" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('')}</g>` : ''}
 <path d="M0 ${Y(0).toFixed(1)}H${W}" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
 <path d="M${cx.toFixed(1)} ${sv == null ? H : Y(sv).toFixed(1)}V${H}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
-${wk ? wk.L : ''}${sv == null ? '' : `<span class="mark" style="left:${pct.toFixed(2)}%;top:${(Y(sv) / H * 100).toFixed(2)}%"></span>`}
+${wk ? wk.L : ''}${sn}${sv == null ? '' : `<span class="mark" style="left:${pct.toFixed(2)}%;top:${((top ? Math.max(76, Y(sv)) : Y(sv)) / H * 100).toFixed(2)}%"></span>`}
 <div class="lens glass" style="left:clamp(6px,calc(${pct.toFixed(2)}% - 70px),calc(100% - 146px))"><div style="font-size:11.5px;font-weight:600">${dm(shown)}, ${shown === low && ui.hover == null ? 'point bas' : shown > a ? 'prévu' : 'saisi'}</div><div class="num" style="font-size:24px">${sv == null ? '–' : money(sv)}</div>${gh && shown >= gh.c0 ? ghostTag(gh.at(shown)) : ''}${cone(shown) ? coneTag(cone(shown)) : ''}</div></div>
 <div class="bleed blue" style="padding:6px 18px 0"><div class="mut c-ax"><span>${pan ? dmy(x0) : dm(x0)}</span>${pan ? `<button class="c-now" data-a="panNow">${pan > 0 ? '‹ ' : ''}Aujourd'hui${pan < 0 ? ' ›' : ''}</button>` : ''}<span>${pan ? dmy(x1) : dm(x1)}</span></div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:6px;min-height:18px"><span class="mut" aria-live="polite">${esc(tip)}</span><button class="wif-link" data-a="wifOpen">Et si… ?</button></div></div>`;
 }
@@ -76,7 +79,7 @@ function home() {
   if (ui.view === 'collect') { if (!colOn()) ui.view = null; else return collectView(); }
   if (ui.view === 'trip') return tripView();
   const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? S.daily.amount : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
-  const parts = fmt(X.v).split(',');
+  const fr = fresh(s.age);
   /* À venir : jusqu'à la paie comprise ; la suite est repliée (ui.upAll) */
   const all = E.ops(S, S.anchor, s.next.i), cut = all.filter(e => e.i <= s.pay.i).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;
   const wkl = weekLine();
@@ -96,9 +99,9 @@ function home() {
   { const lp = E.lastPay(S, T()); if (!featOn('aside') && T() - lp <= 6) { const h = dortHome(lp); if (h) alerts.push(h); } }
   return `<main class="page" style="gap:0">${alerts.join('')}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:${alerts.length ? 10 : 0}px">${(l => featOn('cascade') ? `<button class="cs-q" data-a="ravOpen">${l}<i aria-hidden="true">?</i></button>` : l)(`<span class="mut">Reste à vivre jusqu'au ${dm(s.pay.i)}${s.pay.assumed ? ' (supposé)' : ''}</span>`)}<button class="link" data-a="hide">${S.settings.hidden ? 'Afficher' : 'Masquer'}</button></div>
-<button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:${X.v < 0 ? '#C8261B' : '#101114'}${ui.live ? `;font-stretch:${ui.live.stretch}%;transition:font-stretch .6s` : ''}" ${ui.live ? `title="Cycle avancé à ${Math.round(ui.live.prog * 100)} %"` : ''}>${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : `<span style="font-size:86px">${parts[0]}</span><span style="font-size:38px">,${parts[1]}</span>`}</button>
-${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${ravQLine(X)}
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${money(s.nowOk)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>
+<button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:${X.v < 0 ? '#C8261B' : '#101114'}${ui.live ? `;font-stretch:${ui.live.stretch}%;transition:font-stretch .6s` : ''}" ${ui.live ? `title="Cycle avancé à ${Math.round(ui.live.prog * 100)} %"` : ''}>${ravBig(X.v, fr)}</button>
+${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${ravQLine(X, fr)}
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${moneyF(s.nowOk, fr)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>
 ${wkl}
 <div style="margin-top:6px">${chartHTML(s)}</div>
 <div class="bleed blue" style="padding:10px 18px 22px">

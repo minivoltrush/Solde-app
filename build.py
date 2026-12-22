@@ -6,7 +6,7 @@ import base64, os, shutil
 CALC = ['engine', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'programme', 'fiscal', 'bourse-semaine', 'mosaique', 'annee', 'age', 'xray', 'rapport', 'reprise', 'demo', 'history', 'previsionnel', 'pdf']
 UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'replis', 'mode-test']),
-  ('solde', ['accueil', 'alertes', 'operations', 'mise-a-jour', 'semaine', 'etsi', 'quotidien', 'cycles', 'bilan', 'cascade', 'composer', 'abonnements', 'flux', 'de-cote', 'ticket']),
+  ('solde', ['accueil', 'courbe', 'alertes', 'operations', 'mise-a-jour', 'semaine', 'etsi', 'quotidien', 'cycles', 'bilan', 'cascade', 'composer', 'abonnements', 'flux', 'de-cote', 'ticket']),
   ('historique', ['stats', 'detail', 'historique', 'banque', 'comparer', 'age', 'reconstitution', 'inspection']),
   ('previsionnel', ['recevoir', 'debiter', 'voyages', 'courbe', 'page']),
   ('epargne', ['epargne', 'graphiques', 'livret', 'interets', 'projets', 'reprise', 'parts-sociales', 'assurance-vie', 'rendement-reel', 'dort', 'programme', 'synchro']),

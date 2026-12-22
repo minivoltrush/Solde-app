@@ -1,6 +1,6 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.13.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.14.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.

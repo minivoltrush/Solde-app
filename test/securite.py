@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OU = ['']
 ETAT = json.load(open(os.path.join(ROOT, 'test', 'golden', 'etat.json'), encoding='utf-8'))
-ETAT['settings'].update(age=True, xray=True, sync=True)  # fonctions en test (BETA), coupées d'office : leurs écrans sont visités aussi
+ETAT['settings'].update(age=True, xray=True, sync=True, names=True, crop=True, frais=True)  # fonctions en test (BETA), coupées d'office : leurs écrans sont visités aussi
 # synchro bancaire (version de test) : textes venus de la banque (nom, libellés) piégés comme les autres ; le nom de la banque reprend
 # celui d'un compte, piégé avec lui (« bank » ailleurs est un identifiant, pas un texte)
 _B = ETAT['banks'][0]['name']

@@ -75,9 +75,9 @@ const pkWhen = i => i === T() ? 'ce matin' : i === T() + 1 ? 'demain matin' : ['
 /* le budget dans le reste à vivre : une barre (budget disponible, réserve des jours suivants, marge ou manque) et ce que devient le reste
    à vivre si le budget est dépensé. Semaine en cours, saisie d'aujourd'hui ou d'hier, hors voyage. */
 /* sous le reste à vivre de l'accueil : le chiffre sans le quotidien d'ici la paie (part q de E.ravMix), tant qu'il le compte encore ; ouvre Composer */
-function ravQLine(X) {
+function ravQLine(X, f) {
   const q = X.parts.q; if (q.on || !(q.a > 0) || !S.daily || !S.daily.on) return ''; const H = v => S.settings.hidden ? '••' : money(v);
-  return `<button class="rv-bud" data-a="mixOpen">Sans le quotidien (${H(q.a)}) : <b class="${X.v - q.a < 0 ? 'down' : ''}">${H(X.v - q.a)}</b></button>`;
+  return `<button class="rv-bud" data-a="mixOpen">Sans le quotidien (${H(q.a)}) : <b class="${X.v - q.a < 0 ? 'down' : ''}">${S.settings.hidden ? '••' : moneyF(X.v - q.a, f)}</b></button>`;
 }
 function pkRavBlock(CH) {
   const R = pkRav(CH), hid = S.settings.hidden, H = v => hid ? '••' : money(v), box = t => `<div class="pr"><div class="pr-h">Dans votre reste à vivre</div><div class="pr-t mut">${t}</div></div>`;

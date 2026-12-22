@@ -54,7 +54,7 @@ function noteCycle() {
   if (!S) return; S.cycles = S.cycles || {};
   const s = E.summary(S, T()); if (S.cycles[s.pay.i] === undefined) S.cycles[s.pay.i] = s.eve.v;
 }
-function commit(next, msg) { prev = S; S = next; auditSrc = auditSrc || msg || ''; save(); ui.flash = msg || ''; ui.sheet = null; render(); }
+function commit(next, msg) { ui.mv = mvArm(); prev = S; S = next; auditSrc = auditSrc || msg || ''; save(); ui.flash = msg || ''; ui.sheet = null; render(); mvRun(); }
 /* Socle · formats : aujourd'hui (T), montants (centimes → texte), dates courtes, saisie des montants, noms des mois.
    Dépend de : E (jours), S.settings.hidden (montants masqués).
    Règle : montants en centimes partout ; T() est le jour local de l'appareil, en jours depuis 1970. */
@@ -406,7 +406,7 @@ function chartHTML(s) {
   /* cône d'incertitude (option) : autour du solde prévu, là où il sera 9 fois sur 10, d'après la dispersion des écarts (hSpread, hCone) */
   const sp = S.settings.cone ? hSpread() : null, cone = i => sp && i > a && val(i) != null ? hCone(sp, val(i), i - a) : null;
   const vals = [0]; for (let i = x0; i <= x1; i++) { const v = val(i); if (v != null) vals.push(v); const g = gv(i); if (g != null) vals.push(g); const c = cone(i); if (c) vals.push(c.lo, c.hi); }
-  const mn = Math.min(...vals), mx = Math.max(...vals) * 1.05 || 1, W = 390, H = 210;
+  const top = cropTop({ x0, val, pay: s.pay, pan }), mn = Math.min(...vals), mx = top || Math.max(...vals) * 1.05 || 1, W = 390, H = 210;
   const X = i => (i - x0) / (x1 - x0 + 1) * W, Y = v => H - 6 - (v - mn) / (mx - mn) * (H - 60);
   const steps = (u, w, f) => { let d = ''; for (let i = u; i <= w; i++) { const v = (f || val)(i); if (v == null) continue; d += (d ? 'V' : 'M' + X(i).toFixed(1) + ' ') + Y(v).toFixed(1) + 'H' + X(i + 1).toFixed(1); } return d; };
   const area = (u, w) => { if (w < u) return ''; const d = steps(u, w); return d ? d + 'V' + H + 'H' + X(u).toFixed(1) + 'Z' : ''; };
@@ -422,19 +422,22 @@ function chartHTML(s) {
   const day = shown > a ? (PJ.byDay[shown] || []) : [];
   /* options de la courbe (Réglages › Fonctions optionnelles) : séparation des semaines, budget de chaque semaine */
   const wAmt = S.settings.wkAmt !== false && S.daily && S.daily.on, wk = wAmt || S.settings.wkSep ? (() => { const L = [], M = [], cm = weekMon(t); for (let m = weekMon(x0); m <= x1; m += 7) { const u = Math.max(m, x0), w = Math.min(m + 6, x1), px = (X(w + 1) - X(u)) / W * 390; if (m > x0 && S.settings.wkSep) M.push(X(m).toFixed(1)); if (wAmt && px >= 40) L.push(`<span class="wk-b${m === cm ? ' on' : ''}" style="left:${((X(u) + X(w + 1)) / 2 / W * 100).toFixed(2)}%">${S.settings.hidden ? '••' : Math.round(weekBudget(m) / 100) + ' €'}</span>`); } return { M, L: L.join('') }; })() : null;
+  /* option « Accueil détaillé » (solde/courbe.js) : noms des marches, paie hors cadre ; ancienne courbe, juste après un changement */
+  const rest = low >= x0 ? low : t, rl = Math.max(6, Math.min(244, (X(rest) + X(rest + 1)) / 2 - 70)), sn = S.settings.names || top ? stepNames({ a, x0, x1, X, Y, val, byDay: PJ.byDay, k: (H - 60) / (mx - mn), lens: [rl - 4, rl + 144], names: S.settings.names, pay: top ? s.pay : null }) : '';
+  const mv0 = ui.mv && !pan ? steps(Math.max(x0, t), x1, i => mvVal(ui.mv, i)) : '', mv = mv0 === steps(Math.max(x0, t), x1) ? '' : mv0;
   const tip = ui.hover == null ? 'Un doigt lit un jour, deux font défiler.' : day.length ? day.map(e => e.label + ' ' + signed(e.amount)).join(', ') : 'Aucune opération prévue.';
   return `<div class="chart bleed" id="chart" data-x0="${x0}" data-x1="${x1}">
-<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img" aria-label="Solde du ${dm(x0)} au ${dm(x1)}"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--cyc,#2236D9)"/><rect width="2" height="6" style="fill:var(--cyc2,#5566E4)"/></pattern>${(wk && wk.M.length) || coneD ? `<clipPath id="c-in"><path d="${area(x0, x1)}"/></clipPath>` : ''}</defs>
+<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img" aria-label="Solde du ${dm(x0)} au ${dm(x1)}"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--cyc,#2236D9)"/><rect width="2" height="6" style="fill:var(--cyc2,#5566E4)"/></pattern>${(wk && wk.M.length) || coneD || mv ? `<clipPath id="c-in"><path d="${area(x0, x1)}"/></clipPath>` : ''}</defs>
 ${coneD ? `<path d="${coneD.band}" fill="#2236D9" fill-opacity=".1"/><path d="${coneD.hi}" fill="none" stroke="#2236D9" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''}
 ${wk ? wk.M.map(x => `<path d="M${x} 0V${H}" stroke="#101114" stroke-opacity=".2" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('') : ''}
 <path d="${area(x0, Math.min(a, x1))}" style="fill:var(--cyc,#2236D9)"/><path d="${area(Math.max(x0, a + 1), x1)}" fill="url(#hatch)"/>
 ${gh ? `<path d="${steps(Math.max(x0, gh.c0), x1, gv)}" fill="none" stroke="#101114" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : ''}
-<path d="${steps(x0, x1)}" fill="none" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<path d="${steps(x0, x1)}" fill="none" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke"/>${mv ? mvPath(mv) : ''}${top ? cropCut(X(s.pay.i)) : ''}
 ${coneD ? `<g clip-path="url(#c-in)"><path d="${coneD.band}" fill="#fff" fill-opacity=".2"/><path d="${coneD.lo}" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><path d="${coneD.hi}" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></g>` : ''}
 ${wk && wk.M.length ? `<g clip-path="url(#c-in)">${wk.M.map(x => `<path d="M${x} 0V${H}" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('')}</g>` : ''}
 <path d="M0 ${Y(0).toFixed(1)}H${W}" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
 <path d="M${cx.toFixed(1)} ${sv == null ? H : Y(sv).toFixed(1)}V${H}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
-${wk ? wk.L : ''}${sv == null ? '' : `<span class="mark" style="left:${pct.toFixed(2)}%;top:${(Y(sv) / H * 100).toFixed(2)}%"></span>`}
+${wk ? wk.L : ''}${sn}${sv == null ? '' : `<span class="mark" style="left:${pct.toFixed(2)}%;top:${((top ? Math.max(76, Y(sv)) : Y(sv)) / H * 100).toFixed(2)}%"></span>`}
 <div class="lens glass" style="left:clamp(6px,calc(${pct.toFixed(2)}% - 70px),calc(100% - 146px))"><div style="font-size:11.5px;font-weight:600">${dm(shown)}, ${shown === low && ui.hover == null ? 'point bas' : shown > a ? 'prévu' : 'saisi'}</div><div class="num" style="font-size:24px">${sv == null ? '–' : money(sv)}</div>${gh && shown >= gh.c0 ? ghostTag(gh.at(shown)) : ''}${cone(shown) ? coneTag(cone(shown)) : ''}</div></div>
 <div class="bleed blue" style="padding:6px 18px 0"><div class="mut c-ax"><span>${pan ? dmy(x0) : dm(x0)}</span>${pan ? `<button class="c-now" data-a="panNow">${pan > 0 ? '‹ ' : ''}Aujourd'hui${pan < 0 ? ' ›' : ''}</button>` : ''}<span>${pan ? dmy(x1) : dm(x1)}</span></div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:6px;min-height:18px"><span class="mut" aria-live="polite">${esc(tip)}</span><button class="wif-link" data-a="wifOpen">Et si… ?</button></div></div>`;
 }
@@ -463,7 +466,7 @@ function home() {
   if (ui.view === 'collect') { if (!colOn()) ui.view = null; else return collectView(); }
   if (ui.view === 'trip') return tripView();
   const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? S.daily.amount : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
-  const parts = fmt(X.v).split(',');
+  const fr = fresh(s.age);
   /* À venir : jusqu'à la paie comprise ; la suite est repliée (ui.upAll) */
   const all = E.ops(S, S.anchor, s.next.i), cut = all.filter(e => e.i <= s.pay.i).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;
   const wkl = weekLine();
@@ -483,9 +486,9 @@ function home() {
   { const lp = E.lastPay(S, T()); if (!featOn('aside') && T() - lp <= 6) { const h = dortHome(lp); if (h) alerts.push(h); } }
   return `<main class="page" style="gap:0">${alerts.join('')}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:${alerts.length ? 10 : 0}px">${(l => featOn('cascade') ? `<button class="cs-q" data-a="ravOpen">${l}<i aria-hidden="true">?</i></button>` : l)(`<span class="mut">Reste à vivre jusqu'au ${dm(s.pay.i)}${s.pay.assumed ? ' (supposé)' : ''}</span>`)}<button class="link" data-a="hide">${S.settings.hidden ? 'Afficher' : 'Masquer'}</button></div>
-<button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:${X.v < 0 ? '#C8261B' : '#101114'}${ui.live ? `;font-stretch:${ui.live.stretch}%;transition:font-stretch .6s` : ''}" ${ui.live ? `title="Cycle avancé à ${Math.round(ui.live.prog * 100)} %"` : ''}>${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : `<span style="font-size:86px">${parts[0]}</span><span style="font-size:38px">,${parts[1]}</span>`}</button>
-${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${ravQLine(X)}
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${money(s.nowOk)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>
+<button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:${X.v < 0 ? '#C8261B' : '#101114'}${ui.live ? `;font-stretch:${ui.live.stretch}%;transition:font-stretch .6s` : ''}" ${ui.live ? `title="Cycle avancé à ${Math.round(ui.live.prog * 100)} %"` : ''}>${ravBig(X.v, fr)}</button>
+${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${ravQLine(X, fr)}
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${moneyF(s.nowOk, fr)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>
 ${wkl}
 <div style="margin-top:6px">${chartHTML(s)}</div>
 <div class="bleed blue" style="padding:10px 18px 22px">
@@ -525,6 +528,83 @@ Object.assign(A, {
   panNow: () => { ui.pan = 0; ui.hover = null; },
   upMore: () => { ui.upAll = !ui.upAll; }
 });
+/* Solde · l'apparence de l'accueil : option « Accueil détaillé » (Fonctions optionnelles) et la transition après un changement.
+   settings.names : les plus grosses marches à venir portent leur nom, dans le blanc au-dessus de la courbe ;
+   settings.crop : la paie sort du cadre quand elle écrase la courbe ; settings.frais : le grand chiffre dit l'âge des soldes.
+   Dépend de : E.summary (calc/engine.js), ravNow (solde/composer.js), chartHTML (solde/accueil.js), commit (socle/etat.js).
+   Règle : aucun montant nouveau ; on ne change que la façon de montrer ceux de l'accueil. */
+/* un montant à l'euro près */
+const eur0 = v => fmt(Math.round(v / 100) * 100).replace(',00', '');
+/* o : la courbe en cours de dessin (a dernière saisie, x0 à x1, X, Y, val, byDay, k points par centime, lens [gauche, droite] de la bulle
+   au repos, pay {i, amount} si la paie sort du cadre). Un nom se pose au ras de sa marche, sans toucher la courbe, la bulle ni un autre nom. */
+function stepNames(o) {
+  const R = [], hid = S.settings.hidden, out = [], N = [];
+  const free = (l, r, y) => l >= 4 && r <= 386 && y >= 4 && !(y < 58 && r > o.lens[0] && l < o.lens[1]) && !R.some(b => l < b[1] + 6 && r > b[0] - 6 && y < b[2] + 28 && y + 28 > b[2]);
+  const roof = (l, r) => { let m = 1e9; for (let i = o.x0; i <= o.x1; i++) if (o.X(i + 1) > l && o.X(i) < r && o.val(i) != null) m = Math.min(m, o.Y(o.val(i))); return m; };
+  const put = (n, amt, l, w, y, right) => { R.push([l, l + w, y]); out.push(`<span class="sn${right ? ' r' : ''}" aria-hidden="true" style="${right ? 'right:' + (100 - (l + w) / 3.9).toFixed(2) : 'left:' + (l / 3.9).toFixed(2)}%;top:${y.toFixed(1)}px"><b>${esc(n)}</b>${amt}</span>`); };
+  const eur = v => (v < 0 ? '−' : '+') + (hid ? '••' : eur0(Math.abs(v))), wide = (n, a) => Math.max(n.length * 6.3, a.length * 6.2) + 2;
+  if (o.pay) { const a = eur(o.pay.amount), w = wide('Paie', a), r = o.X(o.pay.i) - 10; if (roof(r - w, r) > 88 && free(r - w, r, 60)) put('Paie', a, r - w, w, 60, true); }
+  if (!o.names) return out.join('');
+  for (let i = Math.max(o.x0, o.a + 1); i <= o.x1; i++) {
+    const L = (o.byDay[i] || []).filter(e => e.kind !== 'paie'); if (!L.length) continue;
+    const v = L.reduce((t, e) => t + e.amount, 0); if (Math.abs(v) * o.k < 1.2) continue;
+    const big = L.slice().sort((x, y) => Math.abs(y.amount) - Math.abs(x.amount))[0], s = big.label.split(' : ')[0], more = L.length > 1 ? ' +' + (L.length - 1) : '';
+    N.push({ i, v, n: (s.length > 15 ? s.slice(0, 14).trim() + '…' : s) + more });
+  }
+  N.sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 3).forEach(c => {
+    const a = eur(c.v), w = wide(c.n, a), at = Math.min(o.Y(o.val(c.i)), c.i > o.x0 && o.val(c.i - 1) != null ? o.Y(o.val(c.i - 1)) : 1e9);
+    /* à droite de sa marche, sinon à gauche ; la place la plus proche de la courbe */
+    const P = [[o.X(c.i) + 4, false], [o.X(c.i + 1) - 4 - w, true]].map(([l, r]) => ({ l, r, y: roof(l, l + w) - 32 })).filter(p => free(p.l, p.l + w, p.y) && at - p.y < 62).sort((p, q) => q.y - p.y);
+    if (P.length) put(c.n, a, P[0].l, w, P[0].y, P[0].r);
+  });
+  return out.join('');
+}
+/* la paie sort du cadre (option) : seulement si elle dépasse d'au moins moitié le reste de la courbe ; rend la nouvelle échelle, sinon null */
+function cropTop(o) {
+  if (!S.settings.crop || ui.range !== 'cycle' || o.pan) return null;
+  let m = 0; for (let i = o.x0; i < o.pay.i; i++) { const v = o.val(i); if (v != null && v > m) m = v; }
+  const p = o.val(o.pay.i); return m > 0 && p != null && p > m * 1.5 ? m * 1.12 : null;
+}
+/* le trait de coupe, en travers de la paie */
+const cropCut = x => `<path d="M${(x - 7).toFixed(1)} 78L392 66V73L${(x - 7).toFixed(1)} 85Z" class="cut-f"/><path d="M${(x - 7).toFixed(1)} 78L392 66M${(x - 7).toFixed(1)} 85L392 73" class="cut-l" stroke-width="1.8" fill="none" vector-effect="non-scaling-stroke"/>`;
+
+/* âge des soldes (option) : 0 exact ; 1 après plus de 3 jours (au-delà, « Mettre de côté » ne conseille plus rien non plus) ; 2 à partir de 7 jours, comme l'alerte */
+const fresh = age => !S.settings.frais ? 0 : age >= 7 ? 2 : age > 3 ? 1 : 0;
+const moneyF = (v, f) => f && !S.settings.hidden ? '≈ ' + eur0(v) : money(v);
+/* le grand chiffre de l'accueil */
+function ravBig(v, f) {
+  if (S.settings.hidden) return '<span style="font-size:86px">••••</span>';
+  const p = fmt(v).split(',');
+  if (!f) return `<span style="font-size:86px">${p[0]}</span><span style="font-size:38px">,${p[1]}</span>`;
+  const e = eur0(v).replace(/\s?€$/, '');
+  return `<span class="rv-a">≈</span><span class="rv-n${f > 1 ? ' old' : ''}"><span style="font-size:86px">${e}</span><span style="font-size:38px"> €</span></span>`;
+}
+
+/* Voir ce qui change : après une saisie ou une opération enregistrée depuis l'accueil, le grand chiffre va de l'ancien au nouveau et
+   l'ancienne courbe s'efface. Rien si les montants sont masqués ou si le téléphone réduit les animations. */
+const MV_N = 900, MV_C = 1700;
+function mvArm() {
+  try {
+    if (!S || S.settings.hidden || ui.tab !== 'home' || ui.view || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    const s = E.summary(S, T()); return { v: ravNow(s).v, P: s.P.v, a: S.anchor, H: S.history, t0: 0 };
+  } catch (e) { return null; }
+}
+/* solde d'avant, un jour donné : prévu, ou saisi */
+const mvVal = (m, i) => { if (i >= m.a) return m.P[i]; let v = null; for (const h of m.H) { if (h.i <= i) v = h.v; else break; } return v; };
+/* l'ancienne courbe, sombre au-dessus de la nouvelle et blanche dedans ; un nouveau rendu reprend l'effacement où il en est */
+const mvPath = d => { const c = `class="mv-old" style="animation-delay:-${ui.mv.t0 ? Date.now() - ui.mv.t0 : 0}ms" fill="none" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"`; return `<path d="${d}" stroke="var(--mv)" ${c}/><g clip-path="url(#c-in)"><path d="${d}" stroke="#fff" ${c}/></g>`; };
+function mvRun() {
+  const m = ui.mv; if (!m) return; let v; try { const s = E.summary(S, T()); v = ravNow(s).v; m.f = fresh(s.age); } catch (e) { ui.mv = null; return; }
+  m.t0 = Date.now();
+  const end = () => { if (ui.mv === m) { ui.mv = null; document.querySelectorAll('.mv-old').forEach(x => x.remove()); } };
+  setTimeout(end, MV_C);
+  if (Math.abs(v - m.v) < 100) return;
+  const step = () => {
+    if (ui.mv !== m) return; const p = Math.min(1, (Date.now() - m.t0) / MV_N), x = p < 1 ? Math.round(m.v + (v - m.v) * (1 - Math.pow(1 - p, 3))) : v, b = document.getElementById('c-rav'); if (!b) return;
+    if (S.settings.hidden) return; b.innerHTML = ravBig(x, m.f); if (p < 1) requestAnimationFrame(step);
+  };
+  step();
+}
 /* Solde · les alertes de l'accueil : passage sous zéro, soldes pas mis à jour, sauvegarde impossible. Des blocs de la page, avec leur dessin
    et leur geste, pas des bandeaux.
    Dépend de : E.summary (s), E.savingAt, E.savingOps, moveNew (patrimoine/virements.js), blE et blDot (solde/bilan.js).
@@ -894,9 +974,9 @@ const pkWhen = i => i === T() ? 'ce matin' : i === T() + 1 ? 'demain matin' : ['
 /* le budget dans le reste à vivre : une barre (budget disponible, réserve des jours suivants, marge ou manque) et ce que devient le reste
    à vivre si le budget est dépensé. Semaine en cours, saisie d'aujourd'hui ou d'hier, hors voyage. */
 /* sous le reste à vivre de l'accueil : le chiffre sans le quotidien d'ici la paie (part q de E.ravMix), tant qu'il le compte encore ; ouvre Composer */
-function ravQLine(X) {
+function ravQLine(X, f) {
   const q = X.parts.q; if (q.on || !(q.a > 0) || !S.daily || !S.daily.on) return ''; const H = v => S.settings.hidden ? '••' : money(v);
-  return `<button class="rv-bud" data-a="mixOpen">Sans le quotidien (${H(q.a)}) : <b class="${X.v - q.a < 0 ? 'down' : ''}">${H(X.v - q.a)}</b></button>`;
+  return `<button class="rv-bud" data-a="mixOpen">Sans le quotidien (${H(q.a)}) : <b class="${X.v - q.a < 0 ? 'down' : ''}">${S.settings.hidden ? '••' : moneyF(X.v - q.a, f)}</b></button>`;
 }
 function pkRavBlock(CH) {
   const R = pkRav(CH), hid = S.settings.hidden, H = v => hid ? '••' : money(v), box = t => `<div class="pr"><div class="pr-h">Dans votre reste à vivre</div><div class="pr-t mut">${t}</div></div>`;
@@ -1812,7 +1892,7 @@ ${A.floor > 0 ? `<rect x="0" y="${Y(A.floor)}" width="${W}" height="${(H - 2 - Y
 ${A.pay <= end ? `<line x1="${X(A.pay)}" x2="${X(A.pay)}" y1="0" y2="${H - 2}" stroke="#fff" stroke-opacity=".45" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>` : ''}<path d="${step(p => p.v - x)}${back}Z" fill="#fff" fill-opacity=".16"/>
 <path d="${step(p => p.v)}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
 ${x > 0 ? `<path d="${step(p => p.v - x)}" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>` : ''}</svg>
-<i class="ad-pt" style="left:${(X(lw.i) / W * 100).toFixed(2)}%;top:${Y(lw.w - x)}px"></i>${A.floor > 0 ? `<span class="ad-fl" style="top:${(Number(Y(A.floor)) - 15).toFixed(1)}px">à garder · ${blE(A.floor)}</span>` : ''}${A.pay <= end ? `<span class="ad-pay" style="left:clamp(42px,${(X(A.pay) / W * 100).toFixed(2)}%,calc(100% - 42px))">paie · ${dm(A.pay)}</span>` : ''}</div>
+<i class="ad-pt" style="left:${(X(lw.i) / W * 100).toFixed(2)}%;top:${Y(lw.w - x)}px"></i>${A.pay <= end ? `<span class="ad-pay" style="left:clamp(42px,${(X(A.pay) / W * 100).toFixed(2)}%,calc(100% - 42px))">paie · ${dm(A.pay)}</span>` : ''}</div>
 <div class="ad-x"><span>Aujourd'hui</span><span>veille de paie · ${dm(end)}</span></div>`;
 }
 function asideHTML() {
@@ -1827,7 +1907,7 @@ function asideHTML() {
 <div class="ad-amt"><button class="ad-pm" data-a="asideStep" data-v="-5000" aria-label="50 € de moins">−</button><span class="num">${blE(x)}</span><button class="ad-pm" data-a="asideStep" data-v="5000" aria-label="50 € de plus">+</button></div>
 <div class="ad-v ${x ? v : 'nul'}" role="status">${verd}</div>
 ${adChart(D)}
-<div class="ad-k"><span><i class="l"></i>prévu</span><span><i class="d"></i>après virement</span><span><i class="b"></i>si ça dérape</span></div>
+<div class="ad-k"><span><i class="l"></i>prévu</span><span><i class="d"></i>après virement</span><span><i class="b"></i>si ça dérape</span>${D.A.floor > 0 ? `<span><i class="f"></i>à garder, ${blE(D.A.floor)}</span>` : ''}</div>
 <div class="segs ad-p">${AD_PROF.map(([k, l]) => `<button class="seg${A.prof === k ? ' on' : ''}" data-a="asideProf" data-v="${k}" aria-pressed="${A.prof === k}">${l}</button>`).join('')}</div>
 <div class="mut ad-s">${pr[2]}${A.conf === 'low' ? ' Estimation prudente : encore peu d\'historique, montant réduit de moitié.' : ''}</div>
 <div class="mut ad-s">${blDot(`Virez d'ici le ${dm(D.qs - 1)} : intérêts dès le ${dm(D.qs)}`)}</div>
@@ -4030,7 +4110,7 @@ function invest() {
   const gain = value - cost - (cost && CI && !CG ? CV : 0);
   const live = rows.filter(r => E.position(r.h, T()).qty > 0), sold = rows.filter(r => !(E.position(r.h, T()).qty > 0));
   const ago = oldest ? Math.max(0, Math.round((Date.now() - oldest) / 60000)) : null;
-  const lineRow = r => `<button class="row" data-a="openDetail" data-v="${r.k}"><span class="grow">${esc(shortName(r.h))}<span class="sub">${envTag(envOf(r.h))}${isUnlisted(r.h) ? 'non coté' : esc(r.h.sym)} · ${num(r.h.qty, r.h.qty % 1 ? 3 : 0)} × ${r.q ? num(r.q.price) + ' ' + esc(r.q.cur) : '–'}</span></span>${r.q ? sparkline(r.q.series, r.q.price >= r.q.series[0]) : ''}<span style="text-align:right;min-width:92px">${r.q ? `<strong>${S.settings.hidden ? '••••' : num(r.v) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur)}</strong>${r.q.cur !== 'EUR' && r.ve != null ? `<span class="sub">≈ ${money(Math.round(r.ve * 100))}</span>` : ''}<span class="sub ${tone(r.pct)}">${r.pct >= 0 ? '+' : '−'}${num(Math.abs(r.pct))} % jour</span>${r.ge != null ? `<span class="sub ${tone(r.ge)}">${r.ge >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : num(Math.abs(r.ge))} € · ${num(Math.abs(r.gp), 1)} %</span>` : ''}` : '<span class="sub">pas de cours</span>'}</span></button>`;
+  const lineRow = r => `<button class="row" data-a="openDetail" data-v="${r.k}"><span class="grow">${esc(shortName(r.h))}<span class="sub">${envTag(envOf(r.h))}${isUnlisted(r.h) ? 'non coté' : esc(r.h.sym)} · ${num(r.h.qty, r.h.qty % 1 ? 3 : 0)} × ${r.q ? num(r.q.price) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur) : '–'}</span></span>${r.q ? sparkline(r.q.series, r.q.price >= r.q.series[0]) : ''}<span style="text-align:right;min-width:92px">${r.q ? `<strong>${S.settings.hidden ? '••••' : num(r.v) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur)}</strong>${r.q.cur !== 'EUR' && r.ve != null ? `<span class="sub">≈ ${money(Math.round(r.ve * 100))}</span>` : ''}<span class="sub ${tone(r.pct)}">${r.pct >= 0 ? '+' : '−'}${num(Math.abs(r.pct))} % jour</span>${r.ge != null ? `<span class="sub ${tone(r.ge)}">${r.ge >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : num(Math.abs(r.ge))} € · ${num(Math.abs(r.gp), 1)} %</span>` : ''}` : '<span class="sub">pas de cours</span>'}</span></button>`;
   return `<main class="page"><h1>Investissement</h1>
 <div class="bleed blue" style="padding:18px"><div class="mut">Valeur du portefeuille</div><div class="num" style="font-size:64px;margin:4px 0 8px">${money(Math.round(value * 100))}</div>
 ${cost ? `<span class="badge ${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(gain * 100)))} · ${num(gain / (cost - cashT) * 100, 1)} %</span> ` : ''}${H.length && value ? `<span class="badge ${dayCh >= 0 ? 'up' : 'down'}">Jour ${dayCh >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dayCh * 100)))}</span>` : ''}
@@ -6493,6 +6573,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.14', '22 déc.', ['Accueil : après une saisie, le chiffre et la courbe passent de l\'ancien au nouveau.', 'Option « Accueil détaillé » : noms sur la courbe, zoom avant la paie, fraîcheur du chiffre.', 'Correctif : Mettre de côté, « à garder » n\'est plus barré par la courbe.', 'Correctif : Bourse, la devise ne passe plus seule à la ligne.']],
   ['4.3.13', '22 déc.', ['Fiscalité : une page toute l\'année, vos cases à déclarer, chaque enveloppe, les frais payés.', 'Accueil : la fiscalité à portée de main, dépliée au printemps.', 'Accueil : alertes redessinées, passage sous zéro et soldes anciens.', 'Alerte sous zéro : la courbe, et le virement prêt depuis un livret.']],
   ['4.3.12', '22 déc.', ['Prévisionnel : la courbe du solde prévu en tête, vos projets et rentrées attendues dessous.', 'Prévisionnel : un doigt lit un jour, deux font défiler ; la frise et ses flèches restent.', 'Correctif : la date des dépenses à débiter ne s\'affichait plus dans la frise.']],
   ['4.3.11', '22 déc.', ['Livrets : les intérêts versés s\'ajoutent au solde d\'un toucher, avec leur période.', 'Bourse : dividendes proposés, ajoutés aux espèces d\'un toucher.', 'Widget : à dépenser cette semaine.', 'Accueil : deux doigts sur la courbe pour avancer ou reculer.', 'Accueil : « À venir » s\'arrête à la paie, la suite se déplie.', 'Voyages et projets : l\'émoji de votre choix.', 'Correctif : prélèvement forfaitaire à 31,4 % depuis 2026 (30 % avant).']],
@@ -6716,7 +6797,7 @@ function settings() {
     ['trips', 'Prévisionnel', (() => { const n = (S.trips || []).length, r = rvTot(), a = [n ? n + ' voyage' + (n > 1 ? 's' : '') : '', r.n ? (r.approx ? '≈ ' : '') + money(r.v) + ' à recevoir' : '', pdPend().length ? money(pdTot()) + ' à débiter' : '']; return a.filter(Boolean).join(' · ') || 'Voyages et sommes en attente'; })()],
     ...(colOn() ? [['collect', 'Collections · BETA', S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine']] : []),
     ['ai', 'Intelligence artificielle', aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android'],
-    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc'].map(featOn), S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()], n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
+    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()], n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
     ['display', 'Affichage', S.settings.hidden ? 'Montants masqués' : 'Montants visibles'],
     ['data', 'Sauvegarde et export', 'Exporter, importer, export pour une IA'],
     ...(mirAvail() ? [['pc', 'PC', mirRowSub()]] : []),
@@ -6798,6 +6879,10 @@ const FEATS = [
       ['wrapPop', 'Ouverture automatique', 'le récap de la semaine s\'ouvre seul une fois, du vendredi soir au lundi.', 'wrap'],
       ['annee', 'Année', 'en décembre et janvier, en tête de Patrimoine et d\'Épargne ; hors comptes courants.']]]]],
   ['Apparence et outils', [
+    ['Accueil détaillé', 'La courbe et le chiffre en disent plus', [
+      ['names', 'Noms', 'les plus grosses opérations à venir, nommées au-dessus de la courbe.'],
+      ['crop', 'Zoom', 'la paie sort du cadre quand elle écrase la courbe : les derniers jours du cycle redeviennent lisibles.'],
+      ['frais', 'Fraîcheur', 'quatre jours après la dernière saisie, le reste à vivre perd ses centimes ; après une semaine, il devient hachuré.']], 'Sur l\'accueil.'],
     ['Mode sombre OLED', 'Fond noir intégral', [['oled', '', 'Économise la batterie des écrans OLED et repose les yeux le soir.']]],
     ['Chiffre vivant', 'Il s\'affine au fil du cycle', [['live', '', 'Le reste à vivre est large après la paie, puis s\'affine jusqu\'à la suivante ; le bleu de l\'app se ternit et vire à l\'orage au point bas.']]],
     ['Mode inspection', 'Pour comprendre un écart', [['inspect', '', 'Écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement avec les opérations de la banque.']]],
@@ -6806,7 +6891,7 @@ const FEATS = [
     ['Âge de votre argent <span class="beta">BETA</span>', 'Combien de jours il reste avant d\'être dépensé', [['age', '', 'D\'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l\'historique des soldes.']]],
     ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]]]]
 ];
-const FEAT_OFF = ['wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const FEAT_OFF = ['names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : featOn(k);
 /* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
 function featRow([l, sub, P, where], gi) {
@@ -6825,6 +6910,9 @@ Object.assign(CHG, {
   featGrp: el => { const [a, b] = el.dataset.v.split('.'), P = FEATS[a][1][b][2].map(p => p[0]), def = P.filter(k => !FEAT_OFF.includes(k)), up = def.length ? def : P; P.forEach(k => { S.settings[k] = el.checked && up.includes(k); }); if (!featOn('flux') && ui.view === 'flux') ui.view = null; save(); syncWidgets(); return render(); },
   live: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   surplus: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  names: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  crop: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  frais: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   ghost: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   cone: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wkAmt: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
@@ -7389,7 +7477,7 @@ Object.assign(A, {
 });
 /* Aide · fiches par fonctionnalité (HELP_FEATS). Données seulement : les explications de l'app vivent ici, pas dans le journal des versions. */
 const HELP_FEATS = [
-  { k: 'rav', t: 'Reste à vivre et courbe', p: ['Le grand chiffre de l\'accueil : ce qu\'il reste jusqu\'à la paie, opérations prévues et dépense du quotidien déduites. En dessous, le montant par jour.', 'Touchez-le (ou le « ? » à côté) : « D\'où vient ce chiffre ? » refait le calcul pas à pas. D\'abord votre solde : celui que vous avez saisi, ou, quelques jours après, le solde estimé ce matin (le quotidien et les opérations attendues depuis la saisie). Puis chaque opération d\'ici la paie, la mise de côté et le reste à vivre. Chaque barre montre ce qui reste (en gris) et ce que l\'étape retire (en rouge) ou ajoute (en vert).', 'Dessous, une case par jour jusqu\'à la paie : le reste à vivre divisé par les jours comptés. Un jour de voyage n\'en prend pas, le voyage a son budget ; le jour d\'une saisie, le partage commence demain.', 'Glissez le doigt sur la courbe pour lire le solde prévu à chaque date ; le point bas est signalé. Glissez deux doigts pour avancer ou reculer dans le temps, jusqu\'à cinq mois devant ; « Aujourd\'hui » ramène au présent.', '« À venir » s\'arrête à la prochaine paie ; la suite se déplie d\'un toucher.', 'Réglages › Fonctions optionnelles, Courbe de l\'accueil : le budget de chaque semaine en bas de la courbe (en gras, la semaine en cours), activé au premier lancement ; en option, un trait pointillé vertical à chaque lundi (gris au-dessus de la courbe, blanc dans le bleu) pour voir où commence chaque semaine, et le fantôme.', 'Le fantôme, c\'est vous, si chaque jour depuis la paie avait coûté exactement le montant prévu : une ligne en pointillés gris. Il part de vos saisies : à chaque mise à jour, l\'écart avec le prévu l\'éloigne ou le rapproche de votre courbe. La loupe de la courbe dit votre avance (en vert) ou votre retard (en rouge) ce jour-là ; à 10 € près, vous êtes à égalité. Les rentrées non prévues ne comptent pas.', 'Le cône d\'incertitude (même réglage) : la partie à venir de la courbe s\'entoure d\'une bande, là où votre solde sera 9 fois sur 10. L\'app la tire de vos écarts des 90 derniers jours : leur moyenne par jour (si vous dépassez souvent, la bande descend sous la courbe prévue) et leur dispersion (plus vous êtes régulier, plus elle est fine). Elle part de votre dernière saisie et s\'élargit avec les jours : une mise à jour la resserre. Il faut au moins 6 mises à jour ; dépenses exceptionnelles et rentrées non prévues écartées. La loupe donne la fourchette du jour touché.'], go: [['Revoir la visite guidée', 'tour']] },
+  { k: 'rav', t: 'Reste à vivre et courbe', p: ['Le grand chiffre de l\'accueil : ce qu\'il reste jusqu\'à la paie, opérations prévues et dépense du quotidien déduites. En dessous, le montant par jour.', 'Touchez-le (ou le « ? » à côté) : « D\'où vient ce chiffre ? » refait le calcul pas à pas. D\'abord votre solde : celui que vous avez saisi, ou, quelques jours après, le solde estimé ce matin (le quotidien et les opérations attendues depuis la saisie). Puis chaque opération d\'ici la paie, la mise de côté et le reste à vivre. Chaque barre montre ce qui reste (en gris) et ce que l\'étape retire (en rouge) ou ajoute (en vert).', 'Dessous, une case par jour jusqu\'à la paie : le reste à vivre divisé par les jours comptés. Un jour de voyage n\'en prend pas, le voyage a son budget ; le jour d\'une saisie, le partage commence demain.', 'Glissez le doigt sur la courbe pour lire le solde prévu à chaque date ; le point bas est signalé. Glissez deux doigts pour avancer ou reculer dans le temps, jusqu\'à cinq mois devant ; « Aujourd\'hui » ramène au présent.', '« À venir » s\'arrête à la prochaine paie ; la suite se déplie d\'un toucher.', 'Réglages › Fonctions optionnelles, Courbe de l\'accueil : le budget de chaque semaine en bas de la courbe (en gras, la semaine en cours), activé au premier lancement ; en option, un trait pointillé vertical à chaque lundi (gris au-dessus de la courbe, blanc dans le bleu) pour voir où commence chaque semaine, et le fantôme.', '« Accueil détaillé » (Réglages › Fonctions optionnelles, Apparence et outils) réunit trois options. Noms : les trois plus grosses opérations à venir sont écrites au-dessus de la courbe, quand il y a la place ; les autres se lisent au doigt. Zoom : quand la paie à venir écrase la courbe, elle sort du cadre, avec un trait de coupe, et son montant est écrit à côté. Fraîcheur : au-delà de trois jours sans saisie, le reste à vivre s\'arrondit à l\'euro (≈) ; à partir de sept, il devient hachuré, comme tout ce qui n\'est pas confirmé. Une mise à jour le rend net.', 'Après une mise à jour ou une opération ajoutée depuis l\'accueil, le chiffre va de l\'ancien au nouveau et l\'ancienne courbe s\'efface, en pointillés.', 'Le fantôme, c\'est vous, si chaque jour depuis la paie avait coûté exactement le montant prévu : une ligne en pointillés gris. Il part de vos saisies : à chaque mise à jour, l\'écart avec le prévu l\'éloigne ou le rapproche de votre courbe. La loupe de la courbe dit votre avance (en vert) ou votre retard (en rouge) ce jour-là ; à 10 € près, vous êtes à égalité. Les rentrées non prévues ne comptent pas.', 'Le cône d\'incertitude (même réglage) : la partie à venir de la courbe s\'entoure d\'une bande, là où votre solde sera 9 fois sur 10. L\'app la tire de vos écarts des 90 derniers jours : leur moyenne par jour (si vous dépassez souvent, la bande descend sous la courbe prévue) et leur dispersion (plus vous êtes régulier, plus elle est fine). Elle part de votre dernière saisie et s\'élargit avec les jours : une mise à jour la resserre. Il faut au moins 6 mises à jour ; dépenses exceptionnelles et rentrées non prévues écartées. La loupe donne la fourchette du jour touché.'], go: [['Revoir la visite guidée', 'tour']] },
   { k: 'wif', t: 'Et si… ?', p: ['Sous la courbe de l\'accueil : ajoutez une dépense ou une rentrée possible, ponctuelle ou chaque mois, et voyez le reste à vivre, le montant par jour et le point bas changer.', 'Rien n\'est enregistré, sauf si vous touchez « Garder comme opération ».'], go: [['Essayer', 'wif']] },
   { k: 'upd', t: 'Mettre à jour ses soldes', p: ['Si le total saisi s\'écarte de l\'estimation de plus de 10 % (et de 50 € au moins), compte tenu des opérations cochées, l\'app demande de confirmer le solde avant d\'enregistrer : une faute de frappe ne finit pas dans l\'historique.', 'Recopiez vos soldes bancaires : l\'écart avec l\'estimation s\'affiche, et vous indiquez les opérations pas encore passées.', 'Dans la ligne grise d\'un compte, une fois son solde tapé : « avant », puis la variation nette et brute. Brut : tout ce qui a bougé sur le compte. Net : la même chose sans les opérations cochées (loyer, abonnements, virements…), calculée comme dans l\'historique ; elle suit les cases cochées. Les opérations n\'ont pas de compte : elles sont retirées du compte qui a le plus bougé. Sans opération cochée, net et brut sont égaux : seule la variation s\'affiche.', 'Ces mises à jour servent aussi à estimer votre vraie dépense par jour.', 'Une hausse du solde sans opération prévue, de plus de 5 € par jour (remboursement, caution…), est une rentrée probable : elle n\'est pas comptée comme une dépense négative dans la dépense réelle par jour, la semaine type et le bilan par mois.', 'Historique des soldes, courbe « Réel et attendu » : en €, ou en % pour lire l\'écart de chaque mise à jour rapporté au solde attendu ; une paie ou un loyer, prévus, ne l\'écrasent plus.', 'Une opération pas encore passée garde sa date prévue, avec ses jours de retard en rouge, jusqu\'à ce qu\'elle passe. Le calcul, lui, la compte au plus tôt le lendemain de la mise à jour.', 'Saisie rapide, sans ouvrir Solde : dans l\'app de votre banque, tirez le volet et touchez la tuile Solde. Une carte s\'ouvre par-dessus, un champ par compte : recopiez le chiffre affiché derrière, puis Enregistrer. Un appui long sur l\'icône de Solde propose aussi « Saisir » pour chaque banque (trois au plus) et « Fixer la semaine ». C\'est une vraie mise à jour, enregistrée à l\'ouverture suivante de Solde, comme depuis la notification ; « Tout dans Solde » ouvre la feuille complète. Si l\'app masque ses montants ou se verrouille, la carte ne montre pas les soldes d\'avant. Pour ajouter la tuile : Réglages › Notifications, Saisie rapide.', 'Le bilan du cycle : le jour de paie, la notification l\'ouvre ; l\'accueil propose « Lire le bilan » pendant 6 jours ; Fins de cycle garde celui de chaque cycle (les flèches passent d\'un cycle à l\'autre). En tête, le solde de fin de cycle et l\'écart avec la fin prévue au départ, puis une idée par section, chacune seulement si elle a quelque chose à dire : le quotidien (dépense réelle par jour contre le prévu, la semaine la plus chère et la plus légère), les écarts cumulés au fil du cycle (et le fantôme, s\'il est activé), ce que vous avez gardé de la paie, le cycle d\'avant, ce qu\'il faut retenir, vos banques, puis le cycle qui commence. « Gardé » : le solde de fin de cycle, moins celui d\'avant la paie, plus ce que vous avez viré sur l\'épargne pendant le cycle ; rapporté à la paie, c\'est la part que vous n\'avez pas dépensée (les autres rentrées y comptent aussi). Tout vient de vos mises à jour : peu de saisies, bilan court.', 'Comparer les cycles (Historique des soldes, ou Fins de cycle) : le cycle en cours et les précédents superposés, alignés sur le jour du cycle (le jour de paie à gauche, la veille de la paie suivante à droite). Ajoutez ou retirez des courbes d\'un toucher : cycle précédent, il y a 2 ou 3 cycles, il y a un an. « Depuis la paie » fait partir chaque courbe de 0 à la première mise à jour du cycle : on compare ce qui a été dépensé ou reçu depuis ; « Solde » compare les soldes eux-mêmes. Le cycle en cours est réel jusqu\'à la dernière mise à jour, prévu ensuite en pointillés ; un trait vertical marque aujourd\'hui. Glissez le doigt pour lire un jour ; dessous, l\'écart avec chaque cycle au même jour, et en fin de cycle.', 'Historique des soldes, Par banque, ou Réglages › Comptes, puis une banque et « Historique du solde » : sa fiche. Son solde jour par jour (glissez le doigt sur la courbe ; un jour sans mise à jour garde le dernier solde connu), la variation, le plus haut et le plus bas de la période, puis toutes ses mises à jour : touchez-en une pour l\'ouvrir dans le journal.'], go: [['Historique des soldes', 'sub:hist'], ['Saisie rapide', 'sub:notif']] },
   { k: 'month', t: 'Opérations mensuelles et paies', p: ['Une échéance déjà passée puis annulée (payée, puis rendue pour être repayée plus tard) : ouvrez-la, « Annulée ou rendue ? ». Elle est retirée de vos calculs, épargne comprise ; l\'argent rendu compte à sa date (s\'il arrive après votre dernière mise à jour) et le nouveau paiement rejoint les opérations à venir. Une échéance pas encore passée se décale ou s\'annule depuis « À venir ».', 'Une échéance qui s\'arrête (abonnement résilié) : ouvrez-la, touchez Arrêter et choisissez sa dernière échéance. Les échéances d\'avant restent comptées, versements vers l\'épargne compris ; elle rejoint « Terminées », d\'où on la reprend à une échéance choisie (les mois arrêtés restent vides). L\'interrupteur de la liste fait de même en un toucher. Un nouveau jour ou une nouvelle fréquence vaut aussi à partir d\'une échéance choisie. Supprimer complètement efface aussi le passé : l\'app le dit avant, chiffres à l\'appui.', 'Un loyer ou un abonnement change de prix ? Ouvrez l\'échéance, tapez le nouveau montant et choisissez à partir de quelle échéance il vaut. Les échéances d\'avant gardent leur montant : l\'historique, les bilans et les virements vers l\'épargne ne sont pas recalculés. La fiche garde la liste des montants successifs.', 'Agent de l\'État (Réglages › Paies, « Votre paie ») : la paie suit le calendrier publié chaque année par l\'administration, le 3e jour ouvré avant la fin du mois (hors week-ends et jours fériés), et le 22 décembre ou le jour ouvré d\'avant. Solde l\'applique de lui-même pour toutes les années à venir et montre les 12 prochaines paies : touchez-en une pour changer son montant (prime, rappel). Ce sont des dates prévisionnelles, comme celles du calendrier officiel ; une paie confirmée l\'emporte toujours. En passant à ce statut, les paies à venir déjà confirmées sont recalées sur la date officielle de leur mois, montants gardés. Fonction publique territoriale ou hospitalière : la date dépend de l\'employeur, gardez « Jour fixe ».', 'Loyer, abonnements, remboursements : une fois saisies, elles reviennent chaque mois, ou tous les 2, 3, 12 mois.', 'Chaque paie a sa date et son montant ; au-delà, Solde suppose le jour habituel.', 'Paie arrivée en avance : à la mise à jour, cochez-la dans « Passées en avance ? ». Elle clôt le cycle ce jour-là, et la feuille demande la prochaine paie, déjà remplie. Une paie confirmée à quelques jours près remplace la paie supposée de son mois.'], go: [['Opérations mensuelles', 'sub:monthly'], ['Paies', 'sub:pay']] },
