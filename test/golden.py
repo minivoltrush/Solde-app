@@ -4,8 +4,9 @@
    Boîte noire : rien n'est lu dans le code de l'app. Les actions sont déclenchées comme un toucher (bouton data-a), les sorties lues
    par le faux AndroidBridge (setPlan, setWidgets, setAlerts, shareFile, saveFile), window.soldeSnap() et localStorage.
    Déterminisme : heure figée (8 déc. 2026, 14 h 30, Paris), Math.random tiré d'une suite fixe, minuteries accélérées 20 fois
-   (l'ordre des minuteries est gardé), cours Yahoo et réponses réseau fictifs et constants."""
-import difflib, json, os, re, shutil, sys, tempfile
+   (l'ordre des minuteries est gardé), cours Yahoo et réponses réseau fictifs et constants ; une capture attend que l'écran et l'état ne bougent plus.
+   Durée : environ 2 min, en quatre parts parallèles (PARTS)."""
+import difflib, json, os, re, shutil, subprocess, sys, tempfile
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
@@ -191,7 +192,7 @@ SCENES = [
   ('feuille-livret-nouveau', [A('tab', 'savings'), A('newSaving')]), ('feuille-livret-op', [A('tab', 'savings'), A('openSaving', '0'), A('newSop')]),
   ('feuille-livret-depart', [A('tab', 'savings'), A('openSaving', '0'), A('editStart')]), ('feuille-livret-taux', [A('tab', 'savings'), A('openSaving', '3'), A('newRate')]),
   ('feuille-livret-modifier', [A('tab', 'savings'), A('openSaving', '1'), A('editSaving')]),
-  ('reglages-synchro', [PRE, ('etat', SYNCHRO)] + SET('sync')), ('reglages-options-test', [PRE, ('etat', SYNCHRO)] + SET('options')), ('epargne-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings')]),
+  ('reglages-options-bulle', SET('options') + [('c', '.ft .ib')]), ('reglages-synchro', [PRE, ('etat', SYNCHRO)] + SET('sync')), ('reglages-options-test', [PRE, ('etat', SYNCHRO)] + SET('options')), ('epargne-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings')]),
   ('feuille-livret-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3')]), ('feuille-livret-synchro-op', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3'), A('editSop', 'yA')]),
   ('feuille-synchro-banques', [PRE, ('etat', SYNCHRO), A('syLinkOpen')]), ('feuille-synchro-accord', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple')]),
   ('feuille-synchro-comptes', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple'), ('f', '#sy-ret', 'https://localhost/solde?code=c0de1234'), A('syCode')]),
@@ -226,7 +227,7 @@ CHANGES = [
   ('alert', [A('tab', 'invest'), A('openDetail', '0'), CH('alert', 'above', val='700')]),
   ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
   ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
-  ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('tripPre', [A('newTripOp', 't1'), CH('tripPre', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
+  ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('tripPre', [A('newTripOp', 't1'), CH('tripPre', chk=False)]), ('featGrp', SET('options') + [CH('featGrp', v='0.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
   ('virement-champ', [A('moveNew'), ('chs-in', 'lab', 'Essai')]),
   ('obDaily', [CH('obDaily', chk=False)]), ('obNotif', [CH('obNotif', chk=False)]),
   ('bgOpen', [A('tab', 'invest'), A('bgOpenNew'), CH('bgOpen', val='2025-01-01')]), ('bgRetire', [A('tab', 'invest'), A('bgOpenNew'), CH('bgRetire', val='a2040')]),
@@ -259,22 +260,48 @@ JOURNEYS = [
                               ('c', '.wl-chip'), ('f', '#u-b1', '1890'), ('f', '[id^=u-b17]', '27,50'), A('saveUpdate'), A('updOk')]),
 ]
 
+# Quatre parts en parallèle (une scène sur quatre chacune, dans son propre navigateur) : chaque scène repart de l'état fixe, elles sont indépendantes.
+PARTS = 4
+PART = next((int(a[7:]) for a in sys.argv if a.startswith('--part=')), None)
+def mine(L): return [x for i, x in enumerate(L) if PART is None or i % PARTS == PART]
+
+def run_all(out):
+    os.makedirs(out, exist_ok=True)
+    P = [subprocess.Popen([sys.executable, os.path.abspath(__file__), '--part=%d' % k, '--out=' + out]) for k in range(PARTS)]
+    if any([p.wait() for p in P]): sys.exit('GOLDEN : une part a échoué, rien à comparer')
+    E = [os.path.join(out, 'erreurs-%d.txt' % k) for k in range(PARTS)]
+    open(os.path.join(out, 'erreurs.txt'), 'w', encoding='utf-8').write(''.join(open(f, encoding='utf-8').read() for f in E))
+    for f in E: os.remove(f)
+
 def run(out):
     os.makedirs(out, exist_ok=True); errs = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR', timezone_id='Europe/Paris', has_touch=True, reduced_motion='reduce')  # sans le décompte animé des chiffres du récap
-        ctx.add_init_script(MOCK)
-        pg = ctx.new_page(); pg.clock.set_fixed_time(NOW)
+        ctx.clock.set_fixed_time(NOW); ctx.add_init_script(MOCK)  # dans cet ordre : l'horloge figée remplace setTimeout, le faux pont l'accélère ensuite
+        pg = ctx.new_page()
         pg.on('pageerror', lambda e: errs.append(cur[0] + ' : ' + str(e).split('\n')[0]))
         cur = ['chargement']
         URL = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
 
+        def settle():  # avant une capture : trois lectures égales de suite (écran et état), pour que cours, avis IA et inflation soient toujours arrivés
+            for _ in range(40):
+                pg.wait_for_timeout(40)
+                if pg.evaluate("() => { const x = document.body.innerHTML + JSON.stringify(localStorage); window.__same = x === window.__last ? window.__same + 1 : 0; window.__last = x; return window.__same >= 3; }"): return
+
+        VIDE = 'file://' + os.path.join(ROOT, 'test', 'vide.html')
+
+        def ready():  # travail de démarrage de l'app fini (inflation, projets, récaps : demarrage.js) : toujours avant le premier geste
+            pg.wait_for_load_state('load')
+            try: pg.wait_for_function("() => Object.keys(localStorage).some(k => { try { return JSON.parse(localStorage[k]).settings.inflAuto } catch (e) { return false } })", timeout=3000)
+            except Exception: errs.append(cur[0] + ' : démarrage inachevé')
+            settle()
+
         def load(state=STATE):
             for essai in range(3):  # l'état doit être en place au chargement ; sinon on recharge
-                pg.goto('about:blank'); pg.goto(URL)
+                pg.goto(VIDE)  # page vide, même origine : l'état se pose sans charger l'app
                 pg.evaluate("s => { localStorage.clear(); sessionStorage.clear(); if (s) localStorage.setItem('solde.v2', s); }", state)
-                pg.goto(URL); pg.wait_for_load_state('load'); pg.wait_for_timeout(250)
+                pg.goto(URL); ready() if state else pg.wait_for_timeout(250)
                 if (state is None) == (pg.locator('nav.tabs').count() == 0): return
             raise RuntimeError('état non chargé')
 
@@ -290,10 +317,10 @@ def run(out):
                 else: el.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }", s[2])
             elif k == 'fichier': pg.set_input_files(s[1], s[2])
             elif k == 'js': pg.evaluate(s[1])
-            elif k == 'recharge': pg.wait_for_timeout(250); pg.wait_for_load_state('load'); pg.wait_for_timeout(400)  # la page s'est rechargée (mode test)
+            elif k == 'recharge': pg.wait_for_timeout(250); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)  # la page s'est rechargée (mode test)
             elif k == 'etat':  # remplace l'état chargé par une variante (s[1] modifie une copie de l'état fixe), puis recharge
                 st = json.loads(STATE); s[1](st)
-                pg.evaluate("s => localStorage.setItem('solde.v2', s)", json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(250)
+                pg.evaluate("s => localStorage.setItem('solde.v2', s)", json.dumps(st)); pg.reload(); ready()
             elif k in ('chs', 'chs-in'):  # champ éphémère : data-ch (ou data-in=form pour un virement), valeur ou case, puis « change »
                 pg.evaluate("""([k, ch, v, val, chk]) => { const x = document.createElement('input'); if (k === 'chs-in') { x.dataset.in = 'form'; x.dataset.v = ch; x.value = v; }
                   else { x.dataset.ch = ch; if (v) x.dataset.v = v; if (chk === null) x.value = val; else { x.type = 'checkbox'; x.checked = chk; } }
@@ -302,6 +329,7 @@ def run(out):
 
         def html():
             h = pg.evaluate("() => { const c = document.body.cloneNode(true); c.querySelectorAll('script').forEach(x => x.remove()); return c.innerHTML; }")
+            h = re.sub(r'(class="(?:scrim|sheet)[^"]*?) enter"', r'\1"', h).replace('<div id="wiz" style="animation:none"', '<div id="wiz" style=""')  # animations d'entrée : selon l'instant, sans intérêt
             return re.sub(r'>\s*<', '>\n<', h).strip() + '\n'
 
         def write(name, text):
@@ -310,62 +338,65 @@ def run(out):
         def outputs(): return pg.evaluate("window.__out")
         def state(): return pg.evaluate("[localStorage.getItem('solde.v2'), localStorage.getItem('solde.audit')]")
 
-        # ce qui part vers Android au lancement
-        load(); cur[0] = 'lancement'; pg.wait_for_timeout(200)
-        O = outputs(); last = O['plans'][-1] if O['plans'] else None
-        write('android-plan.json', json.dumps(last, ensure_ascii=False, indent=1) + '\n')
-        write('android-widgets.json', json.dumps(pg.evaluate("JSON.parse(window.soldeSnap())"), ensure_ascii=False, indent=1) + '\n')
-        write('android-alertes.json', json.dumps(O['alerts'][-1:] , ensure_ascii=False, indent=1) + '\n')
-        write('android-appels.json', json.dumps({'plans': len(O['plans']), 'widgets': len(O['widgets']), 'notifs': O['notifs'], 'reply': O.get('reply'), 'quick': O.get('quick'), 'urls': sorted(set(O['urls']))}, ensure_ascii=False, indent=1) + '\n')
-        write('etat-lancement.json', json.dumps(json.loads(state()[0]), ensure_ascii=False, indent=1) + '\n')
-        step(A('hide')); pg.wait_for_timeout(100)
-        write('android-plan-masque.json', json.dumps(outputs()['plans'][-1], ensure_ascii=False, indent=1) + '\n')
-        # export Markdown pour une IA
-        load(); cur[0] = 'export IA'; step(A('exportAi')); pg.wait_for_timeout(400)
-        F = [f for f in outputs()['files'] if f[0].endswith('.md')]
-        write('export-ia.md', F[-1][1] if F else '(aucun export)\n')
+        if not PART:
+            # ce qui part vers Android au lancement
+            load(); cur[0] = 'lancement'; pg.wait_for_timeout(200)
+            O = outputs(); last = O['plans'][-1] if O['plans'] else None
+            write('android-plan.json', json.dumps(last, ensure_ascii=False, indent=1) + '\n')
+            write('android-widgets.json', json.dumps(pg.evaluate("JSON.parse(window.soldeSnap())"), ensure_ascii=False, indent=1) + '\n')
+            write('android-alertes.json', json.dumps(O['alerts'][-1:] , ensure_ascii=False, indent=1) + '\n')
+            write('android-appels.json', json.dumps({'plans': len(O['plans']), 'widgets': len(O['widgets']), 'notifs': O['notifs'], 'reply': O.get('reply'), 'quick': O.get('quick'), 'urls': sorted(set(O['urls']))}, ensure_ascii=False, indent=1) + '\n')
+            write('etat-lancement.json', json.dumps(json.loads(state()[0]), ensure_ascii=False, indent=1) + '\n')
+            step(A('hide')); pg.wait_for_timeout(100)
+            write('android-plan-masque.json', json.dumps(outputs()['plans'][-1], ensure_ascii=False, indent=1) + '\n')
+            # export Markdown pour une IA
+            load(); cur[0] = 'export IA'; step(A('exportAi')); pg.wait_for_timeout(400)
+            F = [f for f in outputs()['files'] if f[0].endswith('.md')]
+            write('export-ia.md', F[-1][1] if F else '(aucun export)\n')
         # écrans, sous-pages et feuilles
-        for name, steps in SCENES:
+        for name, steps in mine(SCENES):
             if ONLY and not re.search(ONLY, name): continue
             load(); cur[0] = name
             try:
                 for s in steps: step(s)
-                pg.wait_for_timeout(120); write('ecran-' + name + '.html', html())
+                settle(); write('ecran-' + name + '.html', html())
             except Exception as e: write('ecran-' + name + '.html', 'ERREUR DU GOLDEN : ' + str(e).split('\n')[0] + '\n')
         # parcours : écran et état après
-        for name, steps in JOURNEYS:
+        for name, steps in mine(JOURNEYS):
             if ONLY and not re.search(ONLY, name): continue
             load(); cur[0] = name
             try:
                 for s in steps: step(s)
-                pg.wait_for_timeout(150); st, au = state()
+                settle(); st, au = state()
                 write(name + '.html', html()); write(name + '-etat.json', json.dumps(json.loads(st), ensure_ascii=False, indent=1) + '\n')
                 write(name + '-audit.json', json.dumps(json.loads(au or '[]'), ensure_ascii=False, indent=1) + '\n')
             except Exception as e: write(name + '.html', 'ERREUR DU GOLDEN : ' + str(e).split('\n')[0] + '\n')
         # gestionnaire « change » : écran et état après chaque cas
-        for name, steps in CHANGES:
+        for name, steps in mine(CHANGES):
             if ONLY and not re.search(ONLY, 'change-' + name): continue
             load(); cur[0] = 'change-' + name
             try:
                 for s in steps: step(s)
-                pg.wait_for_timeout(120); st, au = state()
+                settle(); st, au = state()
                 write('change-' + name + '.html', html() + '\n<!-- ÉTAT -->\n' + json.dumps(json.loads(st), ensure_ascii=False, indent=1) + '\n')
             except Exception as e: write('change-' + name + '.html', 'ERREUR DU GOLDEN : ' + str(e).split('\n')[0] + '\n')
-        # premier lancement : visite d'accueil, puis import d'un fichier
-        load(None); cur[0] = 'premier lancement'; write('ecran-premier-lancement.html', html())
-        step(A('start')); write('ecran-premier-lancement-2.html', html())
-        load(None); step(('fichier', 'input[type=file]', os.path.join(ROOT, 'test', 'fixture.json'))); pg.wait_for_timeout(200); write('ecran-import.html', html())
+        if not PART:
+            # premier lancement : visite d'accueil, puis import d'un fichier
+            load(None); cur[0] = 'premier lancement'; write('ecran-premier-lancement.html', html())
+            step(A('start')); write('ecran-premier-lancement-2.html', html())
+            load(None); step(('fichier', 'input[type=file]', os.path.join(ROOT, 'test', 'fixture.json'))); pg.wait_for_timeout(200); write('ecran-import.html', html())
         b.close()
-    write('erreurs.txt', '\n'.join(errs) + ('\n' if errs else ''))
+    write('erreurs.txt' if PART is None else 'erreurs-%d.txt' % PART, '\n'.join(errs) + ('\n' if errs else ''))
 
 ONLY = next((a[7:] for a in sys.argv if a.startswith('--only=')), None)
 if __name__ == '__main__':
+    if PART is not None: run(next(a[6:] for a in sys.argv if a.startswith('--out='))); sys.exit(0)
     if ONLY:  # mise au point : quelques scènes, dans un dossier temporaire
         tmp = tempfile.mkdtemp(); run(tmp); print('GOLDEN (--only) : ' + tmp); sys.exit(0)
     if '--check' not in sys.argv:
         if os.path.exists(REF): shutil.rmtree(REF)
-        run(REF); print('GOLDEN : références écrites dans test/golden/ref/ (%d fichiers)' % len(os.listdir(REF))); sys.exit(0)
-    tmp = tempfile.mkdtemp(); run(tmp)
+        run_all(REF); print('GOLDEN : références écrites dans test/golden/ref/ (%d fichiers)' % len(os.listdir(REF))); sys.exit(0)
+    tmp = tempfile.mkdtemp(); run_all(tmp)
     a, b = set(os.listdir(REF)), set(os.listdir(tmp)); bad = sorted(a ^ b)
     for f in sorted(a & b):
         x, y = open(os.path.join(REF, f), encoding='utf-8').read(), open(os.path.join(tmp, f), encoding='utf-8').read()

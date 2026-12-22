@@ -13,7 +13,7 @@ function render() {
   if (S && !auditBal) auditBal = audSnap();
   document.documentElement.classList.toggle('oled', !!(S && S.settings && S.settings.oled)); document.documentElement.classList.toggle('demo', demo);
   { const L = (() => { try { return liveState(); } catch (e) { return null; } })(), R = document.documentElement.style; ui.live = L; if (L) { R.setProperty('--cyc', L.col); R.setProperty('--cyc2', L.col2); } else { R.removeProperty('--cyc'); R.removeProperty('--cyc2'); } }
-  const app = $('#app'), f = document.activeElement, fid = f && f.id, pos = f && f.selectionStart;
+  const app = $('#app'), f = document.activeElement, fid = f && f !== document.body && app.contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) ? (f.id ? '#' + CSS.escape(f.id) : f.dataset.in ? `[data-in="${CSS.escape(f.dataset.in)}"][data-v="${CSS.escape(f.dataset.v || '')}"]${f.dataset.k ? `[data-k="${CSS.escape(f.dataset.k)}"]` : ''}` : '') : f && f.id ? '#' + CSS.escape(f.id) : '', pos = f && f.selectionStart; /* le champ en cours de saisie garde le curseur, avec ou sans id */
   const sh = document.querySelector('.sheet'), top = sh ? sh.scrollTop : 0;
   if (!S) app.innerHTML = onboarding() + sheetHTML();
   else {
@@ -28,6 +28,6 @@ function render() {
   const auto = !ui.guide && document.querySelector('.sheet.enter [data-auto]'); if (auto) setTimeout(() => auto.focus(), 60); /* pas de clavier pendant un guide */
   try { segsFix(); } catch (e) {}
   try { carFix(); } catch (e) {}
-  if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); try { if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } catch (e) {} } }
+  if (fid) { const el = document.querySelector(fid); if (el) { el.focus({ preventScroll: true }); try { if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } catch (e) {} } }
 }
 const icon = k => k === 'ai' && typeof claudeLogo === 'function' && claudeLogo() ? `<img class="ico" src="${claudeLogo()}" alt="" aria-hidden="true" style="object-fit:cover;background:#fff;box-shadow:0 0 0 1px #E3E4E8">` : `<span class="ico" style="background:${ICOL[k]}" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg></span>`;

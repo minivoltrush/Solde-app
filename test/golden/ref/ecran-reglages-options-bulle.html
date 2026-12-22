@@ -1,0 +1,319 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#101114" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 9a3 3 0 1 0 0 -6a3 3 0 0 0 0 6">
+</path>
+<path d="M11 6h9">
+</path>
+<path d="M16 21a3 3 0 1 0 0 -6a3 3 0 0 0 0 6">
+</path>
+<path d="M4 18h9">
+</path>
+</svg>
+</span>
+<h1>Fonctions optionnelles</h1>
+</div>
+<section>
+<h2>Modèle<button class="ib" type="button" data-a="info" data-v="Un modèle allume ou coupe les fonctions d'un seul geste ; chacune se règle ensuite ci-dessous. L'apparence, les collections et les fonctions en test ne changent pas. Une fonction coupée disparaît entièrement de l'app." aria-label="En savoir plus">i</button>
+</h2>
+<div class="segs" role="group" aria-label="Modèle de fonctions">
+<button class="seg" data-a="featModel" data-v="simple" aria-pressed="false">Simplifié</button>
+<button class="seg" data-a="featModel" data-v="std" aria-pressed="false">Standard</button>
+<button class="seg" data-a="featModel" data-v="adv" aria-pressed="false">Avancé</button>
+</div>
+<div class="mut" style="font-size:13px;margin-top:8px">Personnalisé, d'après vos choix ci-dessous.</div>
+</section>
+<section>
+<h2>Analyses</h2>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Calcul du reste à vivre<button class="ib" type="button" data-a="info" data-v="Le « ? » à côté du reste à vivre ouvre le calcul en cascade, puis une case par jour jusqu'à la paie." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Le « ? » de l'accueil, pas à pas</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Calcul du reste à vivre" data-ch="cascade" checked="">
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Dépenses fixes<button class="ib" type="button" data-a="info" data-v="Abonnements : ce que chacun coûte sur un an, et ce que changerait son absence. Loyer et charges écartés.
+Cash flow : de la paie au quotidien en un diagramme : mois type, ce cycle ou mois moyen.
+En tête de Réglages › Chaque mois." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Vos abonnements et où va l'argent</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Dépenses fixes" data-ch="featGrp" data-v="0.1" checked="">
+</label>
+</div>
+<div class="ft-p">
+<label class="ft-c on">
+<input type="checkbox" data-ch="abos" checked="">
+<span>Abonnements</span>
+</label>
+<label class="ft-c on">
+<input type="checkbox" data-ch="flux" checked="">
+<span>Cash flow</span>
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Cycles de paie<button class="ib" type="button" data-a="info" data-v="Bilan : ce que le cycle a coûté et laissé, à la paie et dans Fins de cycle.
+Comparaison : les courbes de vos cycles superposées, jour après jour." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Le bilan de chaque cycle, et leur comparaison</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Cycles de paie" data-ch="featGrp" data-v="0.2" checked="">
+</label>
+</div>
+<div class="ft-p">
+<label class="ft-c on">
+<input type="checkbox" data-ch="bilan" checked="">
+<span>Bilan</span>
+</label>
+<label class="ft-c on">
+<input type="checkbox" data-ch="compare" checked="">
+<span>Comparaison</span>
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Frise du prévisionnel<button class="ib" type="button" data-a="info" data-v="En tête de Réglages › Prévisionnel : les sommes attendues et à débiter, et le moment où chacune compte." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Chaque somme en attente à sa date</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Frise du prévisionnel" data-ch="frise" checked="">
+</label>
+</div>
+</div>
+</section>
+<section>
+<h2>Courbe de l'accueil</h2>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Semaines<button class="ib" type="button" data-a="info" data-v="Budget : le budget de chaque semaine en bas de la courbe, celui en cours en gras.
+Séparations : un pointillé à chaque lundi." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Leur budget et leurs limites sur la courbe</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Semaines" data-ch="featGrp" data-v="1.0" checked="">
+</label>
+</div>
+<div class="ft-p">
+<label class="ft-c on">
+<input type="checkbox" data-ch="wkAmt" checked="">
+<span>Budget</span>
+</label>
+<label class="ft-c">
+<input type="checkbox" data-ch="wkSep">
+<span>Séparations</span>
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Repères<button class="ib" type="button" data-a="info" data-v="Fantôme : votre courbe si chaque jour depuis la paie avait coûté le montant prévu ; l'étiquette dit votre avance ou votre retard.
+Cône : la bande où votre solde sera 9 fois sur 10, d'après vos écarts passés. Il faut 6 mises à jour." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Votre avance, et la marge d'erreur</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Repères" data-ch="featGrp" data-v="1.1">
+</label>
+</div>
+</div>
+</section>
+<section>
+<h2>Épargne et Bourse</h2>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Conseils d'épargne<button class="ib" type="button" data-a="info" data-v="Mettre de côté : sur l'accueil, ce qui peut partir sur un livret sans descendre trop bas d'ici la paie suivante.
+Argent qui dort : ce que votre compte n'utilise jamais, et où le placer.
+Surplus : un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Combien mettre de côté, et quand</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Conseils d'épargne" data-ch="featGrp" data-v="2.0" checked="">
+</label>
+</div>
+<div class="ft-p">
+<label class="ft-c on">
+<input type="checkbox" data-ch="aside" checked="">
+<span>Mettre de côté</span>
+</label>
+<label class="ft-c on">
+<input type="checkbox" data-ch="dort" checked="">
+<span>Argent qui dort</span>
+</label>
+<label class="ft-c on">
+<input type="checkbox" data-ch="surplus" checked="">
+<span>Surplus <span class="beta">BETA</span>
+</span>
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Épargne programmée<button class="ib" type="button" data-a="info" data-v="Vers un livret ou la Bourse. Réglé dans Réglages, compté dès aujourd'hui, rappelé dans la notification le jour venu." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Un versement par mois, validé d'un toucher</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Épargne programmée" data-ch="prog" checked="">
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Récaps en cartes<button class="ib" type="button" data-a="info" data-v="Semaine : le vendredi après la clôture de Paris, en tête de Bourse.
+Ouverture automatique : le récap de la semaine s'ouvre seul une fois, du vendredi soir au lundi.
+Année : en décembre et janvier, en tête de Patrimoine et d'Épargne ; hors comptes courants." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Votre semaine en Bourse, votre année</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Récaps en cartes" data-ch="featGrp" data-v="2.2" checked="">
+</label>
+</div>
+<div class="ft-p">
+<label class="ft-c on">
+<input type="checkbox" data-ch="wrap" checked="">
+<span>Semaine</span>
+</label>
+<label class="ft-c on">
+<input type="checkbox" data-ch="wrapPop" checked="">
+<span>Ouverture automatique</span>
+</label>
+<label class="ft-c on">
+<input type="checkbox" data-ch="annee" checked="">
+<span>Année</span>
+</label>
+</div>
+</div>
+</section>
+<section>
+<h2>Apparence et outils</h2>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Mode sombre OLED<button class="ib" type="button" data-a="info" data-v="Économise la batterie des écrans OLED et repose les yeux le soir." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Fond noir intégral</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Mode sombre OLED" data-ch="oled">
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Chiffre vivant<button class="ib" type="button" data-a="info" data-v="Le reste à vivre est large après la paie, puis s'affine jusqu'à la suivante ; le bleu de l'app se ternit et vire à l'orage au point bas." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Il s'affine au fil du cycle</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Chiffre vivant" data-ch="live">
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Mode inspection<button class="ib" type="button" data-a="info" data-v="Écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement avec les opérations de la banque." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Pour comprendre un écart</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Mode inspection" data-ch="inspect" checked="">
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Collections Pokémon<button class="ib" type="button" data-a="info" data-v="La valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Cartes et scellés, depuis ZebraDex</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Collections Pokémon" data-ch="featCol" checked="">
+</label>
+</div>
+</div>
+</section>
+<section>
+<h2>En test<button class="ib" type="button" data-a="info" data-v="Des fonctions encore en rodage, hors des modèles : leurs chiffres peuvent changer d'une version à l'autre." aria-label="En savoir plus">i</button>
+</h2>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Âge de votre argent <span class="beta">BETA</span>
+<button class="ib" type="button" data-a="info" data-v="D'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l'historique des soldes." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Combien de jours il reste avant d'être dépensé</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Âge de votre argent" data-ch="age">
+</label>
+</div>
+</div>
+<div class="ft">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Contenu de vos ETF <span class="beta">BETA</span>
+<button class="ib" type="button" data-a="info" data-v="D'après une table des grands indices embarquée dans l'app : des ordres de grandeur. Sur la page Bourse." aria-label="En savoir plus">i</button>
+</span>
+<span class="sub">Entreprises, pays et secteurs, en euros</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Contenu de vos ETF" data-ch="xray">
+</label>
+</div>
+</div>
+<div class="ft" style="opacity:.5">
+<div class="ft-r">
+<span class="grow">
+<span class="ft-t">Synchro bancaire <span class="beta">BETA</span>
+</span>
+<span class="sub">En pause</span>
+</span>
+<label class="ft-s">
+<input class="sw" type="checkbox" role="switch" aria-label="Synchro bancaire" disabled="">
+</label>
+</div>
+</div>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>
+<div class="ib-b up" role="tooltip" style="left: 13.9219px; top: 188.5px; --ax: 160px;">Le « ? » à côté du reste à vivre ouvre le calcul en cascade, puis une case par jour jusqu'à la paie.</div>

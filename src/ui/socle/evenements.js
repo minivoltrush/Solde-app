@@ -30,7 +30,7 @@ document.addEventListener('input', ev => {
   else if (k === 'ob') ui.ob[el.dataset.v] = el.value;
   else if (k === 'obBank') ui.ob.banks[Number(el.dataset.k)][el.dataset.v] = el.value;
 });
-document.addEventListener('focusin', ev => { const el = ev.target; if (el.matches && el.matches('input[inputmode=decimal]')) setTimeout(() => { try { el.select(); } catch (e) {} }, 0); });
+document.addEventListener('focusin', ev => { const el = ev.target; if (el.matches && el.matches('input[inputmode=decimal]')) setTimeout(() => { if (document.activeElement !== el) return; /* select() reprendrait le curseur à un autre champ */ try { el.select(); } catch (e) {} }, 0); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'q') { ev.preventDefault(); search(); } });
 /* Gestionnaire « change » (data-ch) : chaque écran déclare ses cas dans la table CHG (socle/actions.js), clé exacte ou préfixe « xxx: ».
    Un cas qui renvoie false (valeur refusée) laisse l'écran se redessiner ; une clé inconnue aussi. */

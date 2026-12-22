@@ -436,7 +436,13 @@
   "featCol": true,
   "live": false,
   "workdays": false,
-  "lastBackup": 1796736600000
+  "lastBackup": 1796736600000,
+  "inflAuto": {
+   "v": 1.1,
+   "y": 2026,
+   "m": 9,
+   "t": 1796736600000
+  }
  },
  "dailyHist": [
   {
@@ -747,7 +753,8 @@
     "l1",
     "l2"
    ],
-   "date": 21183
+   "date": 21183,
+   "hit": 20795
   }
  ],
  "collect": {
@@ -767,5 +774,12 @@
   "on": true,
   "src": "manuel",
   "cat": ""
+ },
+ "caps": {
+  "s:l1": 10,
+  "s:l2": 9,
+  "s:l3": 4,
+  "s:l4": 7,
+  "patri": 14
  }
 }

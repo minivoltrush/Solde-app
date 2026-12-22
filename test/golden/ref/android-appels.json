@@ -1,7 +1,12 @@
 {
  "plans": 1,
  "widgets": 1,
- "notifs": [],
+ "notifs": [
+  [
+   "Projet « Voiture » atteint",
+   "Objectif de 12 000 € atteint."
+  ]
+ ],
  "reply": [
   {
    "id": "b1",
@@ -28,6 +33,7 @@
   "hid": false
  },
  "urls": [
-  "https://api.github.com/repos/minivoltrush/Solde-app/releases/latest"
+  "https://api.github.com/repos/minivoltrush/Solde-app/releases/latest",
+  "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/011814133"
  ]
 }

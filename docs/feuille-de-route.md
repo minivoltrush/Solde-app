@@ -12,7 +12,7 @@ Pour reprendre sans contexte : prendre le premier lot non coché, le livrer en e
   - Bandeau rouge « Cycle terminé » de l'accueil (`solde/accueil.js`, `alerts`) : le masquer facilement, le redessiner, moins « typé IA » (ni filet coloré à gauche ni fond rose).
   - Bilan du cycle (`solde/bilan.js`) : revoir le visuel, lire les graphiques au doigt (`scrubChart`, `socle/graphe-doigt.js`), rester court par défaut et très complet à la demande.
 - [ ] **Lot 3 : avancer et reculer sur la courbe de l'accueil.** L'auteur demande une **idée d'abord** (il pensait à deux doigts, sans certitude) : proposer, attendre son accord, puis coder.
-- [ ] **Lot 4 : Fonctions optionnelles** (`pageOptions`, `reglages/reglages.js`). Textes réduits et plus clairs ; fonctions liées réunies ; une phrase concise visible, le détail dans une info-bulle.
+- [x] **Lot 4 : Fonctions optionnelles** (4.3.7) (`pageOptions`, `reglages/reglages.js`). Textes réduits et plus clairs ; fonctions liées réunies ; une phrase concise visible, le détail dans une info-bulle.
 - [ ] **Lot 5 : refonte des analyses.** Structure semblable d'un écran à l'autre, condensée partout, d'allure professionnelle. À préciser avec l'auteur : quels écrans (bilan, fins de cycle, comparer, cash flow, abonnements, argent qui dort ?), téléphone, PC ou les deux.
 
 ## PC (Solde-desktop, dépôt privé)

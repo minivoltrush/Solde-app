@@ -1,6 +1,6 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.6.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.7.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.
@@ -147,7 +147,7 @@ Bilan du jour : une période à cheval sur deux jours est partagée au prorata d
 | Livret boosté | BoursoBank | 3 000,00 € | 2026-06-01 | 2,00 % | 50,00 € | – |
 | PEL | LCL | 1 840,00 € | 2026-03-15 | 2,25 % | 39,99 € | 61 200,00 € (3 %) |
 Solde au jour = dernière saisie + virements programmés passés depuis (calculés, non vérifiés).
-Inflation sur un an : 3,4 % (Insee, octobre 2026).
+Inflation sur un an : 1,1 % (Insee, octobre 2026).
 
 ### Projets d'épargne
 

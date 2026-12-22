@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.7', '22 déc.', ['Fonctions optionnelles : une phrase par fonction, le détail derrière le « i ».', 'Fonctions optionnelles : les fonctions liées réunies, chacune sur sa pastille.', 'Correctif : deux champs de montant pouvaient se disputer le curseur.']],
   ['4.3.6', '22 déc.', ['Accueil : la fin de cycle tient en une ligne, × pour la masquer.', 'Bilan du cycle : un sujet par ligne, le détail complet d\'un toucher.', 'Bilan et fins de cycle : graphiques lisibles au doigt, tableaux au centime.', 'Correctif : cycle introuvable quand la paie arrive très en retard.']],
   ['4.3.5', '22 déc.', ['Correctif : un virement validé, puis une mise à jour le même jour, n\'est plus retiré deux fois.', 'Bourse : un virement validé rejoint les espèces du compte ; un achat les diminue.', 'Ordre : espèces du compte, avant et après.', 'Retirés : livret à tampons et règles signées.']],
   ['4.3.4', '22 déc.', ['Correctif : export pour IA, la veille de la paie (« demain », pas « 0 j »).', 'Budget de la semaine : la part d\'un voyage est indiquée.']],

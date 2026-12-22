@@ -45,16 +45,16 @@ function pageDisplay() {
    ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible. */
 const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'wrap', 'annee', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
 const FEAT_MODELS = [
-  ['simple', 'Simplifié', 'L\'essentiel : le reste à vivre et son calcul, la courbe, les opérations, l\'épargne et la Bourse. Analyses et conseils coupés.'],
-  ['std', 'Standard', 'Les réglages d\'origine : analyses et conseils en plus, sans les outils de pointe.'],
-  ['adv', 'Avancé', 'Tout : en plus, le fantôme, le cône d\'incertitude, la séparation des semaines et le mode inspection.']];
+  ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
+  ['std', 'Standard', 'Analyses et conseils compris.'],
+  ['adv', 'Avancé', 'Tout, avec les repères de la courbe et l\'inspection.']];
 const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : []);
 const featIsOn = k => FEAT_STD.includes(k) ? featOn(k) : !!S.settings[k];
 const featModel = () => (FEAT_MODELS.find(([m]) => { const on = featModelOn(m); return FEAT_STD.concat(FEAT_ADV).every(k => featIsOn(k) === on.includes(k)); }) || [null])[0];
 function featModelsHTML() {
   const cur = featModel(), M = FEAT_MODELS.find(([m]) => m === cur);
-  const d = M ? M[2] + (cur === 'simple' && featIsOn('prog') ? ' Votre épargne programmée reste.' : '') : 'Personnalisé : vos choix ci-dessous ne suivent aucun modèle.';
-  return `<section><h2>Modèle</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)} L'apparence et les collections ne changent pas.</div></section>`;
+  const d = M ? M[2] + (cur === 'simple' && featIsOn('prog') ? ' Votre épargne programmée reste.' : '') : 'Personnalisé, d\'après vos choix ci-dessous.';
+  return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les collections et les fonctions en test ne changent pas. Une fonction coupée disparaît entièrement de l\'app.')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
 }
 Object.assign(A, {
   /* applique un modèle : chaque fonction d'usage allumée ou coupée, d'un seul geste (Annuler dans le bandeau) */
@@ -67,23 +67,61 @@ Object.assign(A, {
     commit(n, `Modèle ${M[1]} : ${c} fonction${c > 1 ? 's' : ''} changée${c > 1 ? 's' : ''}`); return true;
   }
 });
+/* Les fonctions, réunies quand elles vont ensemble : une ligne, une phrase, le détail dans l'info-bulle ; p : [clé, nom court, détail].
+   Plusieurs clés : l'interrupteur coupe ou remet le groupe (CHG.featGrp), les pastilles règlent chacune. */
+const FEATS = [
+  ['Analyses', [
+    ['Calcul du reste à vivre', 'Le « ? » de l\'accueil, pas à pas', [['cascade', '', 'Le « ? » à côté du reste à vivre ouvre le calcul en cascade, puis une case par jour jusqu\'à la paie.']]],
+    ['Dépenses fixes', 'Vos abonnements et où va l\'argent', [
+      ['abos', 'Abonnements', 'ce que chacun coûte sur un an, et ce que changerait son absence. Loyer et charges écartés.'],
+      ['flux', 'Cash flow', 'de la paie au quotidien en un diagramme : mois type, ce cycle ou mois moyen.']], 'En tête de Réglages › Chaque mois.'],
+    ['Cycles de paie', 'Le bilan de chaque cycle, et leur comparaison', [
+      ['bilan', 'Bilan', 'ce que le cycle a coûté et laissé, à la paie et dans Fins de cycle.'],
+      ['compare', 'Comparaison', 'les courbes de vos cycles superposées, jour après jour.']]],
+    ['Frise du prévisionnel', 'Chaque somme en attente à sa date', [['frise', '', 'En tête de Réglages › Prévisionnel : les sommes attendues et à débiter, et le moment où chacune compte.']]]]],
+  ['Courbe de l\'accueil', [
+    ['Semaines', 'Leur budget et leurs limites sur la courbe', [
+      ['wkAmt', 'Budget', 'le budget de chaque semaine en bas de la courbe, celui en cours en gras.'],
+      ['wkSep', 'Séparations', 'un pointillé à chaque lundi.']]],
+    ['Repères', 'Votre avance, et la marge d\'erreur', [
+      ['ghost', 'Fantôme', 'votre courbe si chaque jour depuis la paie avait coûté le montant prévu ; l\'étiquette dit votre avance ou votre retard.'],
+      ['cone', 'Cône', 'la bande où votre solde sera 9 fois sur 10, d\'après vos écarts passés. Il faut 6 mises à jour.']]]]],
+  ['Épargne et Bourse', [
+    ['Conseils d\'épargne', 'Combien mettre de côté, et quand', [
+      ['aside', 'Mettre de côté', 'sur l\'accueil, ce qui peut partir sur un livret sans descendre trop bas d\'ici la paie suivante.'],
+      ['dort', 'Argent qui dort', 'ce que votre compte n\'utilise jamais, et où le placer.'],
+      ['surplus', 'Surplus <span class="beta">BETA</span>', 'un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret.']]],
+    ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Réglages, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
+    ['Récaps en cartes', 'Votre semaine en Bourse, votre année', [
+      ['wrap', 'Semaine', 'le vendredi après la clôture de Paris, en tête de Bourse.'],
+      ['wrapPop', 'Ouverture automatique', 'le récap de la semaine s\'ouvre seul une fois, du vendredi soir au lundi.', 'wrap'],
+      ['annee', 'Année', 'en décembre et janvier, en tête de Patrimoine et d\'Épargne ; hors comptes courants.']]]]],
+  ['Apparence et outils', [
+    ['Mode sombre OLED', 'Fond noir intégral', [['oled', '', 'Économise la batterie des écrans OLED et repose les yeux le soir.']]],
+    ['Chiffre vivant', 'Il s\'affine au fil du cycle', [['live', '', 'Le reste à vivre est large après la paie, puis s\'affine jusqu\'à la suivante ; le bleu de l\'app se ternit et vire à l\'orage au point bas.']]],
+    ['Mode inspection', 'Pour comprendre un écart', [['inspect', '', 'Écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement avec les opérations de la banque.']]],
+    ['Collections Pokémon', 'Cartes et scellés, depuis ZebraDex', [['featCol', '', 'La valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.']]]]],
+  ['En test', [
+    ['Âge de votre argent <span class="beta">BETA</span>', 'Combien de jours il reste avant d\'être dépensé', [['age', '', 'D\'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l\'historique des soldes.']]],
+    ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]]]]
+];
+const FEAT_OFF = ['wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : featOn(k);
+/* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
+function featRow([l, sub, P, where], gi) {
+  const one = P.length === 1, on = P.some(([k]) => featVal(k)), txt = one ? P[0][2] : P.map(([, n, d]) => n.replace(/ <.*/, '') + ' : ' + d).join('\n') + (where ? '\n' + where : '');
+  const sw = `<input class="sw" type="checkbox" role="switch" aria-label="${l.replace(/ <.*/, '')}" ${one ? `data-ch="${P[0][0]}"` : `data-ch="featGrp" data-v="${gi}"`} ${on ? 'checked' : ''}>`;
+  return `<div class="ft"><div class="ft-r"><span class="grow"><span class="ft-t">${l}${info(txt)}</span><span class="sub">${sub}</span></span><label class="ft-s">${sw}</label></div>${!one && on ? `<div class="ft-p">${P.filter(p => !p[3] || featVal(p[3])).map(([k, n]) => `<label class="ft-c${featVal(k) ? ' on' : ''}"><input type="checkbox" data-ch="${k}" ${featVal(k) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>` : ''}</div>`;
+}
 function pageOptions() {
-  const opt = (k, l, sub, on) => `<label class="row" style="gap:10px;min-height:64px"><span class="grow">${l}<span class="sub">${sub}</span></span><input class="sw" type="checkbox" role="switch" data-ch="${k}" ${on ? 'checked' : ''}></label>`;
-    return `<div class="mut">Gardez ce qui vous sert, coupez ce qui vous encombre : une fonction coupée disparaît entièrement de l'app. Les plus utiles sont activées d'office.</div>
-${featModelsHTML()}
-<section><h2>Comprendre les chiffres</h2>${opt('cascade', 'D\'où vient ce chiffre ?', 'Touchez le reste à vivre de l\'accueil : le calcul pas à pas, en cascade, puis une case par jour jusqu\'à la paie. Activé d\'office.', featOn('cascade'))}${opt('abos', 'Analyse des abonnements', 'En tête de Réglages › Chaque mois : vos abonnements comparés entre eux (loyer et charges écartés), ce que chacun coûte sur un an et ce que changerait son absence. Avec l\'IA, l\'avis de Claude. Activée d\'office.', featOn('abos'))}${opt('flux', 'Cash flow', 'En tête de Réglages › Chaque mois : où va l\'argent, du salaire au quotidien, en un diagramme de flux à toucher. Le mois type, ce cycle ou le mois moyen ; l\'image se partage. Activé d\'office.', featOn('flux'))}${opt('frise', 'La frise du prévisionnel', 'En tête de Réglages › Prévisionnel : chaque somme en attente à sa date, et le moment où elle compte. Activée d\'office.', featOn('frise'))}</section>
-<section><h2>Cycles de paie</h2>${opt('bilan', 'Le bilan du cycle', 'À la paie : ce que le cycle a coûté, semaine par semaine, et ce qu\'il a laissé. Ouvert depuis l\'accueil, la notification du jour de paie et les fins de cycle. Activé d\'office.', featOn('bilan'))}${opt('compare', 'Comparer les cycles', 'Ce cycle contre les précédents, courbes superposées jour après jour, depuis l\'historique, les fins de cycle et le bilan. Activé d\'office.', featOn('compare'))}</section>
-<section><h2>Apparence</h2>${opt('oled', 'Mode sombre OLED', 'Fond noir intégral : économise la batterie des écrans OLED, confortable le soir.', S.settings.oled)}${opt('live', 'Chiffre vivant', 'Le reste à vivre s\'affiche large après la paie et s\'affine jusqu\'à la suivante ; le bleu de l\'app se ternit au fil du cycle et vire à l\'orage au point bas.', S.settings.live)}</section>
-<section><h2>Courbe de l'accueil</h2>${opt('ghost', 'Le fantôme', 'Une ligne en pointillés : vous, si chaque jour depuis la paie avait coûté exactement le montant prévu. L\'étiquette de la courbe dit votre avance ou votre retard, d\'après vos saisies.', S.settings.ghost)}${opt('cone', 'Le cône d\'incertitude', 'La partie à venir de la courbe s\'entoure d\'une bande : là où votre solde sera 9 fois sur 10, d\'après vos écarts passés. Plus vous êtes régulier, plus elle est fine. Il faut au moins 6 mises à jour.', S.settings.cone)}${opt('wkAmt', 'Budget de chaque semaine', 'En bas de la courbe, le budget de chaque semaine ; celui de la semaine en cours en gras. Activé d\'office.', S.settings.wkAmt !== false)}${opt('wkSep', 'Séparation des semaines', 'Un trait pointillé vertical à chaque lundi : gris au-dessus de la courbe, blanc dans le bleu. On voit d\'un coup d\'œil où commence chaque semaine.', S.settings.wkSep)}</section>
-<section><h2>Épargne</h2>${opt('aside', 'Mettre de côté', 'Sous le montant par jour de l\'accueil : ce qui peut partir sur un livret, une fois, sans que le compte descende trop bas d\'ici la paie suivante, la courbe avant et après, un profil prudent, équilibré ou ambitieux. Activé d\'office.', featOn('aside'))}${opt('prog', 'Épargne programmée', 'Un versement chaque mois vers un livret ou la Bourse, réglé dans Réglages (ou depuis Épargne et Bourse), compté dès aujourd\'hui et validé d\'un toucher le jour venu, rappelé dans la notification. Activé d\'office.', featOn('prog'))}${opt('dort', 'L\'argent qui dort', 'Ce que votre compte n\'utilise jamais, et où le placer : une carte dans l\'onglet Épargne, une ligne sur l\'accueil après la paie, une section du bilan. Activé d\'office.', featOn('dort'))}${opt('surplus', 'Épargner le surplus · BETA', 'Quand un cycle se termine au-dessus de la prévision, l\'app propose de virer la différence vers votre livret le mieux rémunéré qui n\'est pas plein.', S.settings.surplus)}</section>
-<section><h2>Outils</h2>${opt('inspect', 'Mode inspection', 'Pour comprendre un écart : écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement d\'un compte avec les opérations de la banque.', S.settings.inspect)}</section>
-<section><h2>Patrimoine</h2>${opt('annee', 'Votre année', 'En décembre et en janvier : le récap de l\'année en cartes, votre patrimoine rejoué mois par mois en mosaïque, ce qui a le plus bougé, ce que votre argent a rapporté, hors comptes courants. Une carte en tête de Patrimoine et d\'Épargne. Activé d\'office.', featOn('annee'))}</section>
-<section><h2>Investissement</h2>${opt('wrap', 'Votre semaine en Bourse', 'Le vendredi après la clôture de Paris : le récap de la semaine en cartes, jour par jour, vos lignes, le marché, 52 semaines de recul. Une carte en tête de Bourse. Activé d\'office.', featOn('wrap'))}${featOn('wrap') ? opt('wrapPop', 'Ouvrir le récap tout seul', 'Une fois par semaine, à la première ouverture de l\'app du vendredi soir au lundi.', S.settings.wrapPop !== false) : ''}</section>
-<section><h2>En test</h2><div class="mut" style="font-size:13px;margin-bottom:4px">Des fonctions encore en rodage, coupées d'office et hors des modèles : leurs chiffres peuvent changer d'une version à l'autre.</div>${opt('age', 'L\'âge de votre argent <span class="beta">BETA</span>', 'Combien de jours votre argent reste sur vos comptes avant d\'être dépensé, d\'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l\'historique des soldes.', S.settings.age === true)}${opt('xray', 'Ce que vous possédez vraiment <span class="beta">BETA</span>', 'À travers vos ETF : les entreprises, les pays et les secteurs que vous détenez, en euros, d\'après une table des grands indices embarquée dans l\'app (ordres de grandeur). Sur la page Bourse.', S.settings.xray === true)}${SY_ON ? (syPre() ? opt('sync', 'Synchro bancaire <span class="beta">BETA</span>', 'Versions de test seulement. Vos livrets mis à jour depuis la banque par Enable Banking : opérations importées et signalées, solde de la banque. Vos saisies à la main restent. Réglages › Synchro bancaire.', S.settings.sync === true) : '') : `<label class="row" style="gap:10px;min-height:64px;opacity:.5"><span class="grow">Synchro bancaire <span class="beta">BETA</span><span class="sub">En pause : vos livrets mis à jour depuis la banque, plus tard.</span></span><input class="sw" type="checkbox" role="switch" disabled aria-disabled="true"></label>`}</section>
-<section><h2>Collections</h2>${opt('featCol', 'Collections Pokémon · ZebraDex', 'Valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.', colOn())}</section>`;
+  const sync = SY_ON ? (syPre() ? featRow(['Synchro bancaire <span class="beta">BETA</span>', 'Vos livrets mis à jour depuis la banque', [['sync', '', 'Versions de test seulement, par Enable Banking : opérations importées et signalées, solde de la banque. Vos saisies à la main restent. Réglages › Synchro bancaire.']]], '') : '')
+    : '<div class="ft" style="opacity:.5"><div class="ft-r"><span class="grow"><span class="ft-t">Synchro bancaire <span class="beta">BETA</span></span><span class="sub">En pause</span></span><label class="ft-s"><input class="sw" type="checkbox" role="switch" aria-label="Synchro bancaire" disabled></label></div></div>';
+  return `${featModelsHTML()}${FEATS.map(([t, L], a) => `<section><h2>${t}${t === 'En test' ? info('Des fonctions encore en rodage, hors des modèles : leurs chiffres peuvent changer d\'une version à l\'autre.') : ''}</h2>${L.map((g, b) => featRow(g, a + '.' + b)).join('')}${t === 'En test' ? sync : ''}</section>`).join('')}`;
 }
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
+  /* un groupe entier : coupé, tout s'éteint ; remis, ses fonctions d'office (toutes s'il n'en a pas) */
+  featGrp: el => { const [a, b] = el.dataset.v.split('.'), P = FEATS[a][1][b][2].map(p => p[0]), def = P.filter(k => !FEAT_OFF.includes(k)), up = def.length ? def : P; P.forEach(k => { S.settings[k] = el.checked && up.includes(k); }); if (!featOn('flux') && ui.view === 'flux') ui.view = null; save(); syncWidgets(); return render(); },
   live: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   surplus: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   ghost: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
