@@ -66,10 +66,10 @@ const coneTag = c => { const e = v => S.settings.hidden ? '••' : fmt(Math.ro
 /* Par jour : le prévu, votre rythme réel et le possible sur une même règle. Rien sans dépense du quotidien, ou s'il ne reste rien par jour.
    Le plein va jusqu'au prévu ; au-delà du possible, le prévu est hachuré : il ne tient pas jusqu'à la paie. */
 const paceLine = (P, own) => `<button class="pace" data-a="paceOpen"><span class="grow">${own ? `À votre rythme réel (${S.settings.hidden ? '••' : fmt(P.v)}/jour)` : 'À ce rythme'}, il restera <b${P.proj < 0 ? ' class="neg"' : ''}>${S.settings.hidden ? '••' : eur0(P.proj)}</b> la veille de paie</span><span aria-hidden="true">›</span></button>`;
-function dayRule(can, P) {
+function dayRule(can, P, all) {
   if (!S.daily.on || !(S.daily.amount > 0) || !(can > 0)) return ''; const plan = S.daily.amount, M = Math.max(plan, can, P ? P.v : 0), x = v => (v / M * 100).toFixed(2), H = v => S.settings.hidden ? '••' : fmt(v).replace(',00', '');
   const L = [['budget prévu', plan], ['à ne pas dépasser', can]].sort((a, b) => a[1] - b[1]), far = Math.max(62, L[1][1] / M * 100);
-  return `<div class="dr-t">Vos dépenses, par jour</div><div class="dr"><div class="dr-b"><i class="can" style="width:${x(can)}%"></i><i class="ok" style="width:${x(Math.min(plan, can))}%"></i>${plan > can ? `<i class="over" style="left:${x(can)}%;width:${x(plan - can)}%"></i>` : ''}</div><span class="dr-l" style="left:0">${L[0][0]} <b>${H(L[0][1])}</b></span><span class="dr-l" style="right:${(100 - far).toFixed(2)}%">${L[1][0]} <b>${H(L[1][1])}</b></span>${P ? `<i class="dr-p" style="left:${x(P.v)}%"></i><span class="dr-r" style="left:clamp(96px,${x(P.v)}%,calc(100% - 96px))">vous dépensez en vrai <b>${H(P.v)}</b></span>` : ''}</div>${P ? paceLine(P) : ''}`;
+  return `<div class="dr-t">Vos dépenses, par jour${all ? ', quotidien compris' : ''}</div><div class="dr"><div class="dr-b"><i class="can" style="width:${x(can)}%"></i><i class="ok" style="width:${x(Math.min(plan, can))}%"></i>${plan > can ? `<i class="over" style="left:${x(can)}%;width:${x(plan - can)}%"></i>` : ''}</div><span class="dr-l" style="left:0">${L[0][0]} <b>${H(L[0][1])}</b></span><span class="dr-l" style="right:${(100 - far).toFixed(2)}%">${L[1][0]} <b>${H(L[1][1])}</b></span>${P ? `<i class="dr-p" style="left:${x(P.v)}%"></i><span class="dr-r" style="left:clamp(96px,${x(P.v)}%,calc(100% - 96px))">vous dépensez en vrai <b>${H(P.v)}</b></span>` : ''}</div>${P ? paceLine(P) : ''}`;
 }
 function home() {
   if (ui.view === 'patri') return patri();
@@ -87,7 +87,8 @@ function home() {
   if (ui.view === 'collect') { if (!colOn()) ui.view = null; else return collectView(); }
   if (ui.view === 'trip') return tripView();
   const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? S.daily.amount : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
-  const PC = realPace(), RL = qOn ? '' : dayRule(X.perDay, PC);
+  /* la règle compte tout ce qui se dépense : quand le quotidien est retiré du reste à vivre (Composer), sa part revient dans la limite */
+  const PC = realPace(), RL = X.perDay === null ? '' : dayRule(qOn ? Math.round((X.v + X.parts.q.a) / Math.max(1, s.days - s.tripD)) : X.perDay, PC, qOn);
   const fr = fresh(s.age);
   /* À venir : jusqu'à la paie comprise ; la suite est repliée (ui.upAll) */
   const all = E.ops(S, S.anchor, s.next.i), cut = all.filter(e => e.i <= s.pay.i).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;
@@ -115,9 +116,9 @@ ${wkl}
 <div style="margin-top:6px">${chartHTML(s)}</div>
 <div class="bleed blue" style="padding:10px 18px 22px">
 <div class="segs" style="margin-bottom:14px">${[['cycle', "Jusqu'à la paie"], ['deux', 'Deux paies']].map(([k, l]) => `<button class="seg${ui.range === k ? ' on' : ''}" data-a="range" data-v="${k}" aria-pressed="${ui.range === k}">${l}</button>`).join('')}</div>
-<div id="c-day"><div class="mut">Par jour${qOn ? ' en plus du quotidien' : s.age === 0 ? ', à partir de demain' : ', aujourd\'hui compris'} · paie dans ${days(s.pay.i - s.today)}</div>
+<div id="c-day"><div class="mut">Par jour${qOn ? ' en plus du quotidien' + (s.age === 0 ? ', à partir de demain' : '') : s.age === 0 ? ', à partir de demain' : ', aujourd\'hui compris'} · paie dans ${days(s.pay.i - s.today)}</div>
 <div class="num" style="font-size:60px;margin:2px 0 8px">${X.perDay === null ? 'Paie demain' : money(X.perDay)}</div>
-${X.perDay === null ? '' : qOn ? `<span class="badge" style="color:#101114;font-weight:600">${s.age === 0 ? 'Dès demain' : 'Aujourd\'hui compris'} · quotidien de ${S.settings.hidden ? '••' : plain(ref)} €/jour à part</span>` : RL || `<span class="badge ${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : fmt(Math.abs(diff)).replace(' €', ' €')} par rapport à ${plain(ref)} €/jour</span>`}
+${X.perDay === null ? '' : RL ? RL : qOn ? `<span class="badge" style="color:#101114;font-weight:600">${s.age === 0 ? 'Dès demain' : 'Aujourd\'hui compris'} · quotidien de ${S.settings.hidden ? '••' : plain(ref)} €/jour à part</span>` : `<span class="badge ${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : fmt(Math.abs(diff)).replace(' €', ' €')} par rapport à ${plain(ref)} €/jour</span>`}
 </div>${!wkl && X.perDay !== null && s.weekDays > 1 ? `<div style="margin-top:12px;font-size:15px">Jusqu'à dimanche : <strong>${money(X.perDay * s.weekDays)}</strong> <span class="mut">sur ${days(s.weekDays)}</span></div>` : ''}
 <div class="two" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.35);padding-top:12px"><div><div class="mut">Au plus bas, ${dm(s.low.i)}</div><div class="num" style="font-size:28px;margin-top:4px;color:${s.low.v < 0 ? '#FFC2BA' : '#fff'}">${money(s.low.v)}</div></div><div><div class="mut">Veille de paie</div><div class="num" style="font-size:28px;margin-top:4px">${money(s.eve.v)}</div></div></div>
 ${RL ? '' : PC ? paceLine(PC, true) : `<div class="mut" style="margin-top:12px;font-size:12px">${S.daily.on ? 'Dépenses du quotidien estimées à ' + plain(S.daily.amount) + ' € par jour.' : 'Dépenses du quotidien non estimées : mettez vos soldes à jour souvent.'}</div>`}${asideHTML()}</div>

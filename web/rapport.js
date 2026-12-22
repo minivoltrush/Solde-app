@@ -26,6 +26,16 @@ function baseDay(B) {
   const n = B.length ? B[0].V.length : 0; for (let k = 0; k < n - 1; k++) if (B.every(b => b.v <= 0 || b.V[k] > 0)) return k;
   return null;
 }
-const api = { baseDay, seriesStats, monthSteps, stepAt };
+/* Premier jour (indice dans days) où tout ce qui compte est suivi, pour ne pas montrer « 0 € » là où l'app ne savait pas.
+   B : [{ l, from : jour où le suivi commence, V : valeurs, sure }]. sure : absent avant = pas suivi (comptes courants). Un livret apparu
+   sans que le total bouge a été ouvert avec de l'argent déjà compté : il ne cache rien. Rend { k, who : libellés pas suivis au départ }. */
+function trackDay(days, tot, B) {
+  let k = 0; const who = [];
+  B.forEach(b => { if (b.from == null || b.from <= days[0]) return; let f = days.findIndex(d => d >= b.from); if (f < 1) f = days.length - 1;
+    const v = b.V[f]; if (!b.sure && (v < tot[f] * .05 || tot[f] - tot[f - 1] < v / 2)) return;
+    who.push(b.l); k = Math.max(k, f); });
+  return { k, who };
+}
+const api = { baseDay, trackDay, seriesStats, monthSteps, stepAt };
 if (typeof module !== 'undefined') module.exports = api; else Object.assign(root.Engine, api);
 })(this);

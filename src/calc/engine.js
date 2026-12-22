@@ -223,6 +223,19 @@ function cycleCurves(st, t, n) {
   }
   return out;
 }
+/* Écart entre deux courbes jour par jour (points { d, v, est }, comme ceux de cycleCurves) : des bandes [{ up, est, pts: [[d, a, b]] }],
+   coupées à chaque croisement et au passage du réel au prévu ; up : la courbe A est au-dessus. Les jours sans les deux valeurs sont écartés. */
+function curveGap(A, B) {
+  const M = {}, out = []; B.forEach(p => { M[p.d] = p.v; }); let last = null;
+  const add = (up, est, p, q) => { if (last && last.up === up && last.est === est && last.pts[last.pts.length - 1][0] === p[0]) last.pts.push(q); else out.push(last = { up, est, pts: [p, q] }); };
+  for (let k = 1; k < A.length; k++) {
+    const p = A[k - 1], q = A[k]; if (q.d !== p.d + 1 || M[p.d] == null || M[q.d] == null) continue;
+    const g0 = p.v - M[p.d], g1 = q.v - M[q.d], P = [p.d, p.v, M[p.d]], Q = [q.d, q.v, M[q.d]], est = !!q.est; if (!g0 && !g1) continue;
+    if (g0 * g1 < 0) { const f = g0 / (g0 - g1), v = p.v + (q.v - p.v) * f, X = [p.d + f, v, v]; add(g0 > 0, est, P, X); add(g1 > 0, est, X, Q); }
+    else add((g0 || g1) > 0, est, P, Q);
+  }
+  return out;
+}
 /* Bilan d'un cycle (start = jour de paie, end = veille de la suivante) : solde d'avant la paie (dernière saisie avant start), solde de fin
    (dernière saisie du cycle, et son jour), virements nets vers l'épargne ou les placements dans le cycle, paie du cycle.
    Gardé = fin − avant + virés : la part de la paie (et des autres rentrées) qui n'a pas été dépensée ; rate = gardé / paie.
@@ -385,7 +398,7 @@ function monthState(st, t) {
   });
   return { by, left };
 }
-const api = { monthState, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+const api = { monthState, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, curveGap, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js) et les abonnements (calc/abonnements.js) complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./programme.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./mosaique.js'), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

@@ -127,6 +127,10 @@ def FRISE(st):
 # Soldes saisis le jour même (8 déc.) : la cascade part du solde saisi, le partage par jour commence demain.
 def MATELAS(st):  # matelas choisi très haut : rien sans risque en Prudent, la carte reste et propose un autre profil
     st['settings']['mat'] = 180000
+def PROJETS(st):  # un projet en retard sur sa date, un sans date, un déjà atteint
+    jour = lambda y, m, d: (datetime(y, m, d) - datetime(1970, 1, 1)).days
+    st['monthly'].append({'id': 'pj', 'day': 10, 'amount': -25000, 'label': 'Épargne LEP', 'on': True, 'from': jour(2026, 8, 1), 'dest': st['savings'][1]['id']})
+    st['projects'] = [{'id': 'p1', 'name': 'Voiture', 'goal': 2000000, 'accts': ['l1', 'l2'], 'date': jour(2027, 1, 31)}, {'id': 'p2', 'name': 'Travaux', 'goal': 900000, 'accts': ['l2'], 'date': None}, {'id': 'p3', 'name': 'Vélo', 'goal': 100000, 'accts': ['l1'], 'date': None}]
 def A_VALIDER(st):  # le versement vers le LEP tombe le 6, après la dernière saisie (le 5) : à valider
     for m in st['monthly']:
         if m['id'] == 'mv': m['day'] = 6
@@ -188,6 +192,8 @@ SCENES = [
   ('fisc', [A('fiscOpen')]), ('fisc-detail', [A('fiscOpen', 'stats'), A('fiBox', '2TR'), A('fiTmi', '11'), ('c', '[data-a=foldAll]')]), ('fisc-2025', [A('fiscOpen'), A('fiY', '2025')]), ('fisc-rien', [('etat', FISC_NUL), A('fiscOpen')]), ('fisc-masque', [A('hide'), A('fiscOpen')]),
   ('accueil-detaille-masque', [('etat', lambda s: s['settings'].update(names=True, crop=True, frais=True)), A('hide')]), ('accueil-detaille-deux-paies', [('etat', lambda s: s['settings'].update(names=True, crop=True)), A('range', 'deux')]), ('accueil-detaille-ancien', [('etat', lambda s: (s['settings'].update(names=True, crop=True, frais=True), s.update(anchor=s['anchor'] - 8)))]),
   ('accueil-regle-depasse', [('etat', lambda s: s['daily'].update(amount=9000))]), ('accueil-regle-masque', [A('hide')]),
+  ('vue-comparer-cycles', [('etat', RICHE), A('view', 'cmp')]), ('vue-comparer-soldes', [('etat', RICHE), A('view', 'cmp'), A('cmpMode', 'bal'), A('cmpTog', '2')]),
+  ('accueil-mix-quotidien', [('etat', lambda s: s['settings'].update(mix={'q': True}, names=True))]), ('epargne-projets-dates', [('etat', PROJETS), A('tab', 'savings')]),
   ('accueil-printemps', [('jour', 2027, 4, 28)]), ('accueil-printemps-replie', [('jour', 2027, 4, 28), A('fiscFold')]), ('fisc-printemps', [('jour', 2027, 4, 28), A('fiscOpen')]),
   ('accueil-sous-zero', [('etat', SOUS_ZERO)]), ('accueil-sous-zero-voir', [('etat', SOUS_ZERO), ('c', '[data-a=alSee]')]), ('feuille-sous-zero-virer', [('etat', SOUS_ZERO), ('c', '[data-a=alMove]')]), ('accueil-soldes-anciens', [('etat', SOLDES_ANCIENS)]),
   ('epargne', [A('tab', 'savings')]), ('epargne-tout', [A('tab', 'savings'), A('svPeriod', 'all')]), ('epargne-2025', [A('tab', 'savings'), A('svYear', '2025')]),

@@ -1,0 +1,114 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="goHist" style="align-self:flex-start">‹ Historique des soldes</button>
+<h1>Comparer les cycles</h1>
+<div class="cmp-h">Au 12e jour, ce cycle est <strong class="up">473 €</strong> au-dessus du précédent.</div>
+<div class="segs">
+<button class="seg" data-a="cmpMode" data-v="evo" aria-pressed="false">Depuis la paie</button>
+<button class="seg on" data-a="cmpMode" data-v="bal" aria-pressed="true">Solde</button>
+</div>
+<div class="cmp-chips">
+<button class="hf cmp-c on" data-a="cmpTog" data-v="0" aria-pressed="true" disabled="">
+<i style="background:#2236D9">
+</i>Ce cycle</button>
+<button class="hf cmp-c on" data-a="cmpTog" data-v="1" aria-pressed="true">
+<i style="background:#101114">
+</i>Cycle précédent</button>
+<button class="hf cmp-c on" data-a="cmpTog" data-v="2" aria-pressed="true">
+<i style="background:#8A8D96">
+</i>Il y a 2 cycles</button>
+<button class="hf cmp-c" data-a="cmpTog" data-v="3" aria-pressed="false">
+<i style="background:#B9BBC2">
+</i>Il y a 3 cycles</button>
+</div>
+<section>
+<div class="scrub" data-sc="cmp" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
+<div style="position:relative">
+<svg viewBox="0 0 340 200" preserveAspectRatio="none" style="width:100%;height:200px;display:block" role="img" aria-label="Solde des cycles superposés, jour après jour">
+<line x1="0" x2="340" y1="180.0" y2="180.0" stroke="#EEEFF2" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="98.3" y2="98.3" stroke="#EEEFF2" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="0" x2="340" y1="16.6" y2="16.6" stroke="#EEEFF2" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+</line>
+<line x1="124.7" x2="124.7" y1="0" y2="200" stroke="#2236D9" stroke-opacity=".25" stroke-dasharray="2 3" vector-effect="non-scaling-stroke">
+</line>
+<path d="M0.0 19.0L11.3 19.0L22.7 22.8L34.0 23.8L45.3 25.1L56.7 25.1L68.0 28.7L79.3 29.6L89.6 67.9L89.6 67.9L79.3 67.9L68.0 67.1L56.7 65.3L45.3 62.6L34.0 62.6L22.7 61.7L11.3 59.8L0.0 58.1Z" fill="#0F7A36" fill-opacity="0.28">
+</path>
+<path d="M89.6 67.9L90.7 71.7L91.7 71.7L91.7 71.7L90.7 67.9L89.6 67.9Z" fill="#C8261B" fill-opacity="0.28">
+</path>
+<path d="M91.7 71.7L102.0 71.7L113.3 75.1L113.3 112.9L102.0 111.2L91.7 71.7Z" fill="#0F7A36" fill-opacity="0.28">
+</path>
+<path d="M113.3 75.1L124.7 76.3L136.0 77.5L147.3 82.8L158.7 84.2L170.0 95.3L181.3 96.5L192.7 97.6L204.0 106.1L215.3 108.2L226.7 109.3L233.1 127.8L233.1 127.8L226.7 126.0L215.3 126.0L204.0 124.2L192.7 122.7L181.3 120.7L170.0 120.7L158.7 118.8L147.3 117.2L136.0 115.0L124.7 115.0L113.3 112.9Z" fill="#0F7A36" fill-opacity="0.11">
+</path>
+<path d="M233.1 127.8L238.0 142.0L249.3 144.0L260.7 144.0L272.0 144.0L272.0 132.2L260.7 132.2L249.3 130.5L238.0 129.2L233.1 127.8Z" fill="#C8261B" fill-opacity="0.11">
+</path>
+<path d="M0.0 81.5L11.3 83.3L22.7 83.3L34.0 85.1L45.3 86.5L56.7 88.2L68.0 88.2L79.3 91.2L90.7 133.3L102.0 134.9L113.3 134.9L124.7 137.6L136.0 138.8L147.3 140.3L158.7 140.3L170.0 161.3L181.3 162.3L192.7 163.7L204.0 163.7L215.3 167.3L226.7 168.2L238.0 169.5L249.3 169.5L260.7 172.9L272.0 173.7L283.3 174.8L294.7 174.8L306.0 178.0L317.3 180.0L328.7 181.0" fill="none" stroke="#8A8D96" stroke-width="1.5" stroke-opacity="1" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+</path>
+<path d="M0.0 58.1L11.3 59.8L22.7 61.7L34.0 62.6L45.3 62.6L56.7 65.3L68.0 67.1L79.3 67.9L90.7 67.9L102.0 111.2L113.3 112.9L124.7 115.0L136.0 115.0L147.3 117.2L158.7 118.8L170.0 120.7L181.3 120.7L192.7 122.7L204.0 124.2L215.3 126.0L226.7 126.0L238.0 129.2L249.3 130.5L260.7 132.2L272.0 132.2L283.3 135.1L294.7 136.4L306.0 137.9L317.3 137.9L328.7 140.6L340.0 141.7" fill="none" stroke="#101114" stroke-width="1.8" stroke-opacity="0.8" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+</path>
+<path d="M113.3 75.1L124.7 76.3L136.0 77.5L147.3 82.8L158.7 84.2L170.0 95.3L181.3 96.5L192.7 97.6L204.0 106.1L215.3 108.2L226.7 109.3L238.0 142.0L249.3 144.0L260.7 144.0L272.0 144.0" fill="none" stroke="#2236D9" stroke-width="2" stroke-dasharray="3 4" stroke-opacity=".75" vector-effect="non-scaling-stroke">
+</path>
+<path d="M0.0 19.0L11.3 19.0L22.7 22.8L34.0 23.8L45.3 25.1L56.7 25.1L68.0 28.7L79.3 29.6L90.7 71.7L102.0 71.7L113.3 75.1" fill="none" stroke="#2236D9" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+</path>
+<circle cx="113.3" cy="75.1" r="3.5" fill="#2236D9">
+</circle>
+</svg>
+<span aria-hidden="true" class="cmp-ax" style="top:165px">2 000 €</span>
+<span aria-hidden="true" class="cmp-ax" style="top:83px">3 000 €</span>
+<span aria-hidden="true" class="cmp-ax" style="top:2px">4 000 €</span>
+</div>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
+</div>
+</div>
+<div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px">
+<span>jour de paie</span>
+<span>16e jour</span>
+<span>veille de paie</span>
+</div>
+<div class="cmp-k">
+<span>
+<i style="background:rgba(15,122,54,.38)">
+</i>au-dessus du cycle précédent</span>
+<span>
+<i style="background:rgba(200,38,27,.38)">
+</i>en dessous</span>
+<span>plus pâle : prévu</span>
+</div>
+<div class="sub" style="margin-top:6px">Le solde de chaque cycle, jour par jour. Ce cycle est en bleu, réel jusqu'à la dernière mise à jour, prévu ensuite en pointillés. Glissez le doigt pour lire un jour.</div>
+</section>
+<section>
+<h2>Au même jour, le 12e</h2>
+<div class="row cmp-r">
+<i style="background:#101114">
+</i>
+<span class="grow">Cycle précédent<span class="sub">27&nbsp;oct. – 26&nbsp;nov. · fin du cycle 2 468,81&nbsp;€, ce cycle derrière de 28,18&nbsp;€ à la fin (prévu)</span>
+</span>
+<span class="badge up" style="">+473,35&nbsp;€</span>
+</div>
+<div class="row cmp-r">
+<i style="background:#8A8D96">
+</i>
+<span class="grow">Il y a 2 cycles<span class="sub">27&nbsp;sept. – 26&nbsp;oct. · fin du cycle 1 987,83&nbsp;€, ce cycle devant de 452,80&nbsp;€ à la fin (prévu)</span>
+</span>
+<span class="badge up" style="">+750,70&nbsp;€</span>
+</div>
+</section>
+</main>
+<div class="flash glass" role="status">
+<span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">Projet « Voiture » atteint</span>
+<button class="btn" data-a="noflash" aria-label="Fermer">×</button>
+</div>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+</nav>
+</div>

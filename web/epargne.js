@@ -50,6 +50,15 @@ function savingAt(acc, i, list) {
   let v = acc.start.v; const L = (list || acc.ops || []).filter(o => o.i <= i && o.i >= acc.start.i).sort((a, b) => a.i - b.i || (a.bal != null) - (b.bal != null));
   for (const o of L) v = o.bal != null ? o.bal : v + o.amount; return v; // un relevé fixe le solde du jour
 }
+/* Objectif à atteindre depuis cur (centimes) avec les mouvements à venir M = [{ i, amount }], hors intérêts : le jour exact, et les versements
+   comptés jusque-là (part = largeur de chacun dans ce qui reste, retraits compris). null si ces mouvements n'y mènent pas. */
+function reachBy(cur, goal, M) {
+  const L = M.filter(o => o.amount).sort((a, b) => a.i - b.i), left = goal - cur, S = []; let v = cur;
+  if (left <= 0) return null;
+  for (const o of L) { v += o.amount; if (o.amount > 0) S.push({ i: o.i, a: o.amount, w: v > goal ? o.amount - (v - goal) : o.amount });
+    if (v >= goal) { const sum = S.reduce((t, x) => t + x.w, 0); return { i: o.i, steps: S.map(x => ({ i: x.i, a: x.a, part: x.w / sum })) }; } }
+  return null;
+}
 /* Règle des quinzaines : chaque quinzaine rapporte 1/24 du taux annuel sur le plus petit solde de la quinzaine
    (un versement compte à la quinzaine suivante, un retrait dès le début de la sienne). Versement le 31 décembre. */
 function interest(acc, year, today, list) {
@@ -172,7 +181,7 @@ function savFlows(list, from, to) {
 }
 /* verdict d'un montant choisi : dans la marge du profil, juste (au-dessus de zéro, pas de la marge), ou trop (la courbe passe sous zéro) */
 const asideVerdict = (A, x) => x <= A.raw ? 'ok' : x <= A.hard ? 'juste' : 'trop';
-return { SAVING_TYPES, pelRate, rateList, rateAt, savingOps, savingAt, interest, qStart, qOut, wakeGain, migrateSaving, aside, asideVerdict, ASIDE, savFlows, isInt, intFreq, INT_FREE, intPer, intOf, intCalc, intDue, intPaid, intIn, taxAt };
+return { SAVING_TYPES, pelRate, rateList, rateAt, savingOps, savingAt, reachBy, interest, qStart, qOut, wakeGain, migrateSaving, aside, asideVerdict, ASIDE, savFlows, isInt, intFreq, INT_FREE, intPer, intOf, intCalc, intDue, intPaid, intIn, taxAt };
 }
 if (typeof module !== 'undefined') module.exports = makeEpargne; else Object.assign(root.Engine, makeEpargne(root.Engine));
 })(this);

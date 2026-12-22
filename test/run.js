@@ -135,6 +135,27 @@ const h2={qty:0,pruCur:'EUR',orders:[{i:10,side:'buy',qty:2,price:50}]};eq('prix
   eq('cycles : dernière saisie du jour, reportée',K[1].pts.find(p=>p.d===7).v+' '+K[1].pts.find(p=>p.d===10).v,'170000 170000');
   eq('cycles : saisi puis prévu',K[0].pts.filter(p=>!p.est).length+' '+K[0].pts.filter(p=>p.est).length,'1 28');
   eq('cycles : une seule saisie, un point',K[2].pts.length,1); }
+// écart entre deux cycles : bandes au-dessus, en dessous, réel puis prévu
+{ const P=(v,e)=>v.map((x,d)=>({d,v:x,est:e!=null&&d>=e}));
+  const G=E.curveGap(P([0,-100,-100,-300]),P([0,-200,-200,-200]));
+  eq('écart : au-dessus puis en dessous',G.map(g=>(g.up?'+':'−')+g.pts[0][0]+'>'+g.pts[g.pts.length-1][0]).join(' '),'+0>2.5 −2.5>3');
+  eq('écart : au croisement, les deux courbes se touchent',G[0].pts[G[0].pts.length-1].slice(1).join(),'-200,-200');
+  const H=E.curveGap(P([10,10,10,10],2),P([0,0,0,0]));
+  eq('écart : le réel et le prévu séparés',H.map(g=>g.est+':'+g.pts[0][0]+'>'+g.pts[g.pts.length-1][0]).join(' '),'false:0>1 true:1>3');
+  eq('écart : courbes confondues',E.curveGap(P([5,5,5]),P([5,5,5])).length,0);
+  eq('écart : un cycle plus court s\'arrête',E.curveGap(P([9,9,9,9]),P([0,0])).map(g=>g.pts[g.pts.length-1][0]).join(),'1');
+  eq('écart : départ plus tard',E.curveGap(P([9,9,9,9]),[{d:2,v:0},{d:3,v:0}]).map(g=>g.pts[0][0]).join(),'2');
+  eq('écart : rien à comparer',E.curveGap(P([9,9]),[]).length,0); }
+// projet : le jour exact où l'objectif tombe, et la part de chaque versement
+{ const M=(...a)=>a.map(([i,amount])=>({i,amount}));
+  const R=E.reachBy(510000,600000,Array.from({length:12},(_,k)=>({i:100+30*k,amount:10000})));
+  eq('projet : neuf versements de 100 €',R.steps.length+' '+R.i,'9 340');
+  const C=E.reachBy(0,25000,M([5,10000],[9,10000],[12,10000]));
+  eq('projet : le dernier versement compte pour ce qui manquait',C.steps.map(s=>s.part.toFixed(2)).join()+' '+C.steps[2].a,'0.40,0.40,0.20 10000');
+  const W=E.reachBy(0,20000,M([5,10000],[7,-5000],[9,10000],[12,10000]));
+  eq('projet : un retrait repousse la date',W.i+' '+W.steps.length+' '+W.steps.reduce((t,s)=>t+s.part,0).toFixed(3),'12 3 1.000');
+  eq('projet : ordre des dates',E.reachBy(0,15000,M([30,10000],[10,10000])).i,30);
+  eq('projet : déjà atteint',E.reachBy(600000,600000,M([5,100])),null);eq('projet : pas assez de versements',E.reachBy(0,600000,M([5,100])),null); }
 // bilan d'un cycle : avant la paie, fin, virements vers l'épargne, part de la paie gardée
 { const C=E.copy(S);C.pay.list=[{i:E.toDay('2026-10-27'),amount:150000}];
   C.log=[{i:E.toDay('2026-10-26'),after:20000},{i:E.toDay('2026-10-28'),after:165000},{i:E.toDay('2026-11-20'),after:9,err:true},{i:E.toDay('2026-11-25'),after:40000}];

@@ -1,6 +1,6 @@
 /* Historique · comparer les cycles (vue ui.view = 'cmp') : le cycle en cours et les précédents superposés, alignés sur le jour du cycle.
-   Courbes cumulables (pastilles), en évolution depuis la paie ou en solde ; lecture au doigt ; bilan « au même jour ».
-   Dépend de : E.cycleCurves (calc/engine.js), scrubWrap (socle/graphe-doigt.js). Ouverte depuis l'historique des soldes et les fins de cycle.
+   Courbes cumulables (pastilles), en évolution depuis la paie ou en solde ; avance en vert et retard en rouge sur le premier cycle choisi (E.curveGap) ; lecture au doigt ; bilan « au même jour ».
+   Dépend de : E.cycleCurves, E.curveGap (calc/engine.js), scrubWrap (socle/graphe-doigt.js). Ouverte depuis l'historique des soldes et les fins de cycle.
    Règle : le cycle en cours est réel jusqu'à la dernière saisie, prévu ensuite (pointillés) ; un cycle sans saisie n'est pas proposé. */
 const CMP_S = [[0, 'Ce cycle', '#2236D9'], [1, 'Cycle précédent', '#101114'], [2, 'Il y a 2 cycles', '#8A8D96'], [3, 'Il y a 3 cycles', '#B9BBC2'], [12, 'Il y a un an', '#0F7A36']];
 function cmpView() {
@@ -20,9 +20,13 @@ function cmpView() {
   const paths = sel.slice().reverse().map(([k, , col]) => { if (k) return `<path d="${line(K[k].pts, k)}" fill="none" stroke="${col}" stroke-width="${k === 1 ? 1.8 : 1.5}" stroke-opacity="${k === 1 ? .8 : 1}" ${k === 12 ? 'stroke-dasharray="5 3"' : ''} stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
     const R = cur.pts.filter(p => !p.est), F = cur.pts.filter(p => p.est), F2 = R.length && F.length ? [R[R.length - 1]].concat(F) : F;
     return `${F2.length > 1 ? `<path d="${line(F2, 0)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="3 4" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>` : ''}${R.length > 1 ? `<path d="${line(R, 0)}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : ''}${R.length ? `<circle cx="${X(R[R.length - 1].d).toFixed(1)}" cy="${Y(val(0, R[R.length - 1])).toFixed(1)}" r="3.5" fill="${col}"/>` : ''}`; }).join('');
+  /* avance ou retard sur le premier cycle choisi : la surface entre les deux courbes, plus pâle dans la partie prévue */
+  const ref = sel.find(([k]) => k), gap = ref ? E.curveGap(cur.pts.map(p => ({ d: p.d, v: val(0, p), est: p.est })), K[ref[0]].pts.map(p => ({ d: p.d, v: val(ref[0], p) }))) : [];
+  const xy = (d, v) => X(d).toFixed(1) + ' ' + Y(v).toFixed(1), fills = gap.map(g => `<path d="M${g.pts.map(q => xy(q[0], q[1])).join('L')}L${g.pts.slice().reverse().map(q => xy(q[0], q[2])).join('L')}Z" fill="${g.up ? '#0F7A36' : '#C8261B'}" fill-opacity="${g.est ? .11 : .28}"/>`).join('');
+  const key = (c, l) => `<span><i style="background:${c}"></i>${l}</span>`, legend = gap.length ? `<div class="cmp-k">${key('rgba(15,122,54,.38)', 'au-dessus ' + ({ 1: 'du cycle précédent', 12: 'd\'il y a un an' }[ref[0]] || 'd\'il y a ' + ref[0] + ' cycles'))}${key('rgba(200,38,27,.38)', 'en dessous')}${gap.some(g => g.est) ? '<span>plus pâle : prévu</span>' : ''}</div>` : '';
   const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block" role="img" aria-label="Solde des cycles superposés, jour après jour">
 ${ticks.map(v => `<line x1="0" x2="${W}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${evo && Math.abs(v) < step / 2 ? '#C9CBD2' : '#EEEFF2'}" stroke-width="1" ${evo && Math.abs(v) < step / 2 ? '' : 'stroke-dasharray="3 4"'} vector-effect="non-scaling-stroke"/>`).join('')}
-${dT >= 0 && dT <= maxD ? `<line x1="${X(dT).toFixed(1)}" x2="${X(dT).toFixed(1)}" y1="0" y2="${H}" stroke="#2236D9" stroke-opacity=".25" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>` : ''}${paths}</svg>
+${dT >= 0 && dT <= maxD ? `<line x1="${X(dT).toFixed(1)}" x2="${X(dT).toFixed(1)}" y1="0" y2="${H}" stroke="#2236D9" stroke-opacity=".25" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>` : ''}${fills}${paths}</svg>
 ${ticks.map(v => `<span aria-hidden="true" class="cmp-ax" style="top:${(Y(v) - 15).toFixed(0)}px">${evo && v > 0 ? '+' : v < 0 ? '−' : ''}${S.settings.hidden ? '••' : Math.abs(Math.round(v / 100) || 0).toLocaleString('fr-FR') + ' €'}</span>`).join('')}`;
   /* lecture au doigt : un point par jour du cycle ; la bulle donne chaque cycle choisi ce jour-là et son écart au cycle en cours */
   const PD = Array.from({ length: maxD + 1 }, (_, d) => ({ t: cur.start + d, v: 0 }));
@@ -41,7 +45,7 @@ ${ticks.map(v => `<span aria-hidden="true" class="cmp-ax" style="top:${(Y(v) - 1
 ${head1 ? `<div class="cmp-h">${head1}</div>` : ''}
 ${segs}<div class="cmp-chips">${chips}</div>
 <section>${chart}<div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px"><span>jour de paie</span><span>${Math.round(maxD / 2) + 1}e jour</span><span>veille de paie</span></div>
-<div class="sub" style="margin-top:6px">${evo ? 'Chaque courbe part de 0 à la première mise à jour du cycle : on compare ce qui a été dépensé ou reçu depuis.' : 'Le solde de chaque cycle, jour par jour.'} Ce cycle est en bleu, réel jusqu'à la dernière mise à jour, prévu ensuite en pointillés. Glissez le doigt pour lire un jour.</div></section>
+${legend}<div class="sub" style="margin-top:6px">${evo ? 'Chaque courbe part de 0 à la première mise à jour du cycle : on compare ce qui a été dépensé ou reçu depuis.' : 'Le solde de chaque cycle, jour par jour.'} Ce cycle est en bleu, réel jusqu'à la dernière mise à jour, prévu ensuite en pointillés. Glissez le doigt pour lire un jour.</div></section>
 ${rows ? `<section><h2>Au même jour, le ${dT + 1}${dT ? 'e' : 'er'}</h2>${rows}</section>` : ''}
 </main>`;
 }

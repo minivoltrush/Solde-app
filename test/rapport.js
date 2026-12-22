@@ -52,6 +52,16 @@ module.exports = function (E, eq) {
   eq('gain : un bloc vide aujourd\'hui ne compte pas', E.baseDay([{ v: 0, V: [0, 0, 0, 0] }, { v: 10, V: [9, 9, 9, 10] }]), 0);
   eq('gain : cours pas chargés', E.baseDay([{ v: 50, V: [0, 0, 0, 50] }, { v: 10, V: [9, 9, 9, 10] }]), null);
   eq('gain : rien', E.baseDay([]), null);
+  /* début du suivi : « pas suivi » n'est pas « 0 € » */
+  { const D7 = [10, 20, 30, 40, 50], T = (...a) => { const r = E.trackDay(D7, ...a); return r.k + ' ' + r.who.join(); };
+    eq('suivi : comptes saisis plus tard', T([500, 500, 700, 710, 720], [{ l: 'cpt', from: 25, V: [0, 0, 200, 210, 220], sure: true }]), '2 cpt');
+    eq('suivi : depuis le début', T([500, 500, 700, 710, 720], [{ l: 'cpt', from: 10, V: [1, 1, 1, 1, 1], sure: true }]), '0 ');
+    eq('suivi : livret ajouté, le total saute', T([500, 500, 500, 900, 900], [{ l: 'liv:0', from: 40, V: [0, 0, 0, 400, 400] }]), '3 liv:0');
+    eq('suivi : livret ouvert avec l\'argent du compte, rien de caché', T([500, 500, 500, 505, 505], [{ l: 'liv:0', from: 40, V: [0, 0, 0, 400, 400] }]), '0 ');
+    eq('suivi : petit livret, sans effet sur la courbe', T([50000, 50000, 50000, 50400, 50400], [{ l: 'liv:0', from: 40, V: [0, 0, 0, 400, 400] }]), '0 ');
+    eq('suivi : le plus tardif donne la limite', T([0, 300, 300, 700, 700], [{ l: 'cpt', from: 20, V: [0, 300, 300, 300, 300], sure: true }, { l: 'liv:0', from: 35, V: [0, 0, 0, 400, 400] }]), '3 cpt,liv:0');
+    eq('suivi : première saisie aujourd\'hui', T([0, 0, 0, 0, 90], [{ l: 'cpt', from: 50, V: [0, 0, 0, 0, 90], sure: true }]), '4 cpt');
+    eq('suivi : aucune date', T([1, 1, 1, 1, 1], [{ l: 'liv:0', from: null, V: [0, 0, 0, 0, 0] }]), '0 '); }
   /* mouvements d'un livret : un relevé n'est pas un versement */
   const fl = E.savFlows([{ i: 10, amount: 5000 }, { i: 12, amount: -2000 }, { i: 13, bal: 90000 }, { i: 30, amount: 1000 }], 10, 20);
   eq('livret : mouvements', JSON.stringify(fl), JSON.stringify({ in: 5000, out: 2000, net: 3000, n: 2, int: 0 }));
