@@ -9,7 +9,7 @@ function segsFix() {
     if (!x._init) { x._init = true; x.addEventListener('scroll', upd, { passive: true }); } upd(); });
 }
 function render() {
-  HX.clear();
+  HX.clear(); wiMm = null;
   if (S && !auditBal) auditBal = audSnap();
   document.documentElement.classList.toggle('oled', !!(S && S.settings && S.settings.oled)); document.documentElement.classList.toggle('demo', demo);
   { const L = (() => { try { return liveState(); } catch (e) { return null; } })(), R = document.documentElement.style; ui.live = L; if (L) { R.setProperty('--cyc', L.col); R.setProperty('--cyc2', L.col2); } else { R.removeProperty('--cyc'); R.removeProperty('--cyc2'); } }

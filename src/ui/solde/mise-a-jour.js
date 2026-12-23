@@ -92,7 +92,7 @@ Object.assign(A, {
     let np = null;
     if (f.np && updPay(f, E.due(S, T()), T())) { const m = parse(f.np.amount), i = f.np.date ? E.toDay(f.np.date) : NaN; if (!(m >= 0) || !(i > T())) { f.error = 'Vérifiez la prochaine paie.'; return; } np = { i, amount: m }; }
     const { st, sm, passed, late } = updDraft(f);
-    commit(E.update(st, T(), bal, late, passed, np, Date.now()), sm ? 'Soldes mis à jour, ' + money(sm) + ' à part' : 'Soldes mis à jour'); dailyAfterUpdate('Soldes mis à jour'); return true;
+    commit(E.update(st, T(), bal, late, passed, np, Date.now()), sm ? 'Soldes mis à jour, ' + money(sm) + ' à part' : 'Soldes mis à jour'); if (ui.wiPart) { ui.flash = wiSaid(ui.flash); render(); } dailyAfterUpdate('Soldes mis à jour'); return true;
   }
 });
 /* changements de cet écran (data-ch) */

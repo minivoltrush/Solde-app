@@ -1,0 +1,186 @@
+<div id="app">
+<main class="page wi" style="gap:0">
+<button class="link" data-a="wiBack" style="align-self:flex-start">‹ Solde</button>
+<div class="wi-h1">
+<h1>Mes envies</h1>
+</div>
+<p class="wi-say">Une machine à café, un vélo : un achat qui peut attendre. L'app dit à quelle paie il passe sans risque, et met de côté une part à chaque paie, sans rien virer.</p>
+<button class="btn pri big" data-a="wiNew" style="width:100%;margin-top:4px">Ajouter une envie</button>
+<div class="fz-h" style="margin-top:26px">À date fixe</div>
+<label class="wi-r fx">
+<span class="wi-ri" aria-hidden="true">🛡️</span>
+<span class="grow">
+<span class="wi-rt">
+<span>Assurance auto</span>
+<b>135&nbsp;€</b>
+</span>
+<span class="sub">le 18&nbsp;janv. · étaler : 67&nbsp;€ par paie</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wiFix:m11" aria-label="Étaler Assurance auto">
+</label>
+<div class="mut wi-ft">Étalée, une dépense se réserve un peu à chaque paie au lieu de peser d'un coup sur la dernière.</div>
+<div style="margin-top:22px">
+<section class="fo">
+<button class="fo-h" data-a="fold" data-v="wi-c" aria-expanded="false">
+<span class="fo-t">Ce qui est compté<span class="sub">équilibré, 18&nbsp;€ par jour</span>
+</span>
+<span class="fo-v ">
+</span>
+<i class="fo-c" aria-hidden="true">
+</i>
+</button>
+</section>
+</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+</nav>
+<div class="scrim" data-a="close">
+</div>
+<div class="sheet" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:18px">Une envie</strong>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<div class="wi-top">
+<button class="wi-ico" id="wi-i" data-a="wiGrid" aria-label="Changer l'émoji" aria-expanded="false">
+<span>☕</span>
+</button>
+<div class="grow">
+<input id="wi-n" class="wi-n" type="text" maxlength="40" autocomplete="off" placeholder="Machine à café" aria-label="Quoi" value="" data-in="form" data-v="name" data-auto="">
+<span class="mut" style="font-size:12.5px">un achat qui peut attendre</span>
+</div>
+<label class="wi-pr">
+<input id="wi-a" class="num" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Prix" size="1" style="width: 3.01ch;" value="" data-in="form" data-v="a">
+<span class="num" aria-hidden="true">€</span>
+</label>
+</div>
+<div id="wi-w" class="wi-w">
+<button class="wi-cn" data-a="wiWhy" aria-expanded="false">
+<b>Pris en compte</b>
+<span>18&nbsp;€ par jour</span>
+<span>virements 250&nbsp;€</span>
+<span>garder 100&nbsp;€</span>
+<span>échéances</span>
+<i class="fo-c" aria-hidden="true">
+</i>
+</button>
+<p class="wi-now">Acheté aujourd'hui, il resterait <b>11&nbsp;€</b> par jour jusqu'au 28&nbsp;déc. ; au plus bas, <b class="neg">−167&nbsp;€</b> le 25&nbsp;déc.</p>
+<div class="wi-tt">
+<span>Trois façons d'y arriver</span>
+<span class="mut">par jour, à chaque paie</span>
+</div>
+<div role="radiogroup" aria-label="Façons d'y arriver" class="wi-fs">
+<div class="wi-f on" role="radio" aria-checked="true" tabindex="0" data-a="wiWay" data-v="vers">
+<div class="wi-fr">
+<div class="grow">
+<b class="wi-f1">Épargne Livret A à 80&nbsp;€, deux fois</b>
+<span class="sub">au lieu de 100&nbsp;€ ; le quotidien ne bouge pas</span>
+<span class="wi-ad">conseillé</span>
+<span class="wi-why">la date la plus proche, sans toucher au quotidien</span>
+</div>
+<div class="wi-d">
+<b>28&nbsp;janv.</b>
+<span class="wi-mb" aria-hidden="true">
+<i style="height:23px" class="on">
+</i>
+<i style="height:20px" class="on">
+</i>
+<i style="height:23px" class="on">
+</i>
+<i style="height:29px" class="">
+</i>
+<i style="height:30px" class="">
+</i>
+</span>
+</div>
+</div>
+<div class="wi-x">
+<div class="wi-3">
+<div>
+<span class="sub">Réservé aujourd'hui</span>
+<b>0&nbsp;€</b>
+</div>
+<div>
+<span class="sub">Puis, à chaque paie</span>
+<b>109 à 140&nbsp;€</b>
+</div>
+<div>
+<span class="sub">Par jour ce cycle</span>
+<b>25&nbsp;€</b>
+</div>
+</div>
+<div class="wi-st">
+<span class="grow">Montant viré<span class="sub">29&nbsp;déc., 29&nbsp;janv. · 40&nbsp;€ de moins au total</span>
+</span>
+<button class="wi-pm" data-a="wiCut" data-v="-1" aria-label="Moins">−</button>
+<b>80&nbsp;€</b>
+<button class="wi-pm" data-a="wiCut" data-v="1" aria-label="Plus">+</button>
+</div>
+<div class="segs wi-alt">
+<button class="seg on" data-a="wiAlt" data-v="m12">Épargne Livret A</button>
+<button class="seg" data-a="wiAlt" data-v="m13">Investissement PEA</button>
+</div>
+</div>
+</div>
+<div class="wi-f" role="radio" aria-checked="false" tabindex="0" data-a="wiWay" data-v="jour">
+<div class="wi-fr">
+<div class="grow">
+<b class="wi-f1">Montant par jour à 17&nbsp;€</b>
+<span class="sub">au lieu de 18&nbsp;€, dès lundi et jusqu'au 28&nbsp;janv.</span>
+</div>
+<div class="wi-d">
+<b>28&nbsp;janv.</b>
+<span class="wi-mb" aria-hidden="true">
+<i style="height:23px" class="on">
+</i>
+<i style="height:20px" class="on">
+</i>
+<i style="height:23px" class="on">
+</i>
+<i style="height:29px" class="">
+</i>
+<i style="height:30px" class="">
+</i>
+</span>
+</div>
+</div>
+</div>
+<div class="wi-f" role="radio" aria-checked="false" tabindex="0" data-a="wiWay" data-v="rien">
+<div class="wi-fr">
+<div class="grow">
+<b class="wi-f1">Sans rien changer</b>
+<span class="sub">avec ce que vos budgets laissent déjà</span>
+</div>
+<div class="wi-d">
+<b>28&nbsp;févr.</b>
+<span class="wi-mb" aria-hidden="true">
+<i style="height:23px" class="on">
+</i>
+<i style="height:21px" class="on">
+</i>
+<i style="height:24px" class="on">
+</i>
+<i style="height:29px" class="on">
+</i>
+<i style="height:30px" class="">
+</i>
+</span>
+</div>
+</div>
+</div>
+</div>
+<button class="btn pri wi-go" data-a="wiSave">Commencer à mettre de côté</button>
+<div class="mut wi-ft">Si ce virement est automatique, changez-le aussi à votre banque. Ensuite, il retrouve 100&nbsp;€.</div>
+</div>
+</div>
+</div>

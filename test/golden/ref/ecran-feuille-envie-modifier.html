@@ -1,0 +1,227 @@
+<div id="app">
+<main class="page wi" style="gap:0">
+<div class="wi-nav">
+<button class="link" data-a="view" data-v="envies">‹ Mes envies</button>
+<button class="link" data-a="wiEdit" data-v="emxeqkxc0">Modifier</button>
+</div>
+<h2 class="wi-h2">Machine à café</h2>
+<div class="mut">Réserve de 249&nbsp;€, une part à chaque paie · Épargne Livret A à 80&nbsp;€, deux fois</div>
+<div class="wi-cols">
+<div>
+<span class="sub">Réservé</span>
+<b class="num">0&nbsp;€</b>
+</div>
+<div>
+<span class="sub">Reste à réserver</span>
+<b class="num">249&nbsp;€</b>
+</div>
+<div>
+<span class="sub">Achat</span>
+<b class="num">28&nbsp;janv.</b>
+</div>
+</div>
+<div class="fz-h" style="margin-top:20px">Mouvements de la réserve</div>
+<table class="wi-tb">
+<thead>
+<tr>
+<th>Date</th>
+<th>Origine</th>
+<th>Montant</th>
+<th>Réservé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="n">
+<td>28&nbsp;déc.</td>
+<td>Part prévue<span class="sub">dont 20&nbsp;€ pris sur Épargne Livret A</span>
+</td>
+<td>+109&nbsp;€</td>
+<td>
+<b>109&nbsp;€</b>
+</td>
+</tr>
+<tr class="n">
+<td>28&nbsp;janv.</td>
+<td>Part prévue<span class="sub">dont 20&nbsp;€ pris sur Épargne Livret A</span>
+</td>
+<td>+140&nbsp;€</td>
+<td>
+<b>249&nbsp;€</b>
+</td>
+</tr>
+<tr class="n">
+<td>28&nbsp;janv.</td>
+<td>Achat prévu</td>
+<td>−249&nbsp;€</td>
+<td>
+<b>0&nbsp;€</b>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="wi-acts">
+<button class="btn" data-a="wiMv" data-v="emxeqkxc0">Ajuster la réserve</button>
+<button class="btn" data-a="wiBuy" data-v="emxeqkxc0">C'est acheté</button>
+</div>
+<div class="mut wi-ft">« C'est acheté » inscrit la dépense et libère la réserve. Le versement Épargne Livret A retrouve 100&nbsp;€. La réserve reste sur votre compte : elle sort seulement du reste à vivre.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+</nav>
+<div class="scrim" data-a="close">
+</div>
+<div class="sheet" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:18px">Modifier l'envie</strong>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<div class="wi-top">
+<button class="wi-ico" id="wi-i" data-a="wiGrid" aria-label="Changer l'émoji" aria-expanded="false">
+<span>☕</span>
+</button>
+<div class="grow">
+<input id="wi-n" class="wi-n" type="text" maxlength="40" autocomplete="off" placeholder="Machine à café" aria-label="Quoi" value="Machine à café" data-in="form" data-v="name">
+<span class="mut" style="font-size:12.5px">un achat qui peut attendre</span>
+</div>
+<label class="wi-pr">
+<input id="wi-a" class="num" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Prix" size="1" style="width:3.0100000000000002ch" value="249" data-in="form" data-v="a">
+<span class="num" aria-hidden="true">€</span>
+</label>
+</div>
+<div id="wi-w" class="wi-w">
+<button class="wi-cn" data-a="wiWhy" aria-expanded="false">
+<b>Pris en compte</b>
+<span>18&nbsp;€ par jour</span>
+<span>virements 250&nbsp;€</span>
+<span>garder 100&nbsp;€</span>
+<span>échéances</span>
+<i class="fo-c" aria-hidden="true">
+</i>
+</button>
+<p class="wi-now">Acheté aujourd'hui, il resterait <b>11&nbsp;€</b> par jour jusqu'au 28&nbsp;déc. ; au plus bas, <b class="neg">−167&nbsp;€</b> le 25&nbsp;déc.</p>
+<div class="wi-tt">
+<span>Trois façons d'y arriver</span>
+<span class="mut">par jour, à chaque paie</span>
+</div>
+<div role="radiogroup" aria-label="Façons d'y arriver" class="wi-fs">
+<div class="wi-f on" role="radio" aria-checked="true" tabindex="0" data-a="wiWay" data-v="vers">
+<div class="wi-fr">
+<div class="grow">
+<b class="wi-f1">Épargne Livret A à 80&nbsp;€, deux fois</b>
+<span class="sub">au lieu de 100&nbsp;€ ; le quotidien ne bouge pas</span>
+<span class="wi-ad">conseillé</span>
+<span class="wi-why">la date la plus proche, sans toucher au quotidien</span>
+</div>
+<div class="wi-d">
+<b>28&nbsp;janv.</b>
+<span class="wi-mb" aria-hidden="true">
+<i style="height:23px" class="on">
+</i>
+<i style="height:20px" class="on">
+</i>
+<i style="height:23px" class="on">
+</i>
+<i style="height:29px" class="">
+</i>
+<i style="height:30px" class="">
+</i>
+</span>
+</div>
+</div>
+<div class="wi-x">
+<div class="wi-3">
+<div>
+<span class="sub">Réservé aujourd'hui</span>
+<b>0&nbsp;€</b>
+</div>
+<div>
+<span class="sub">Puis, à chaque paie</span>
+<b>109 à 140&nbsp;€</b>
+</div>
+<div>
+<span class="sub">Par jour ce cycle</span>
+<b>25&nbsp;€</b>
+</div>
+</div>
+<div class="wi-st">
+<span class="grow">Montant viré<span class="sub">29&nbsp;déc., 29&nbsp;janv. · 40&nbsp;€ de moins au total</span>
+</span>
+<button class="wi-pm" data-a="wiCut" data-v="-1" aria-label="Moins">−</button>
+<b>80&nbsp;€</b>
+<button class="wi-pm" data-a="wiCut" data-v="1" aria-label="Plus">+</button>
+</div>
+<div class="segs wi-alt">
+<button class="seg on" data-a="wiAlt" data-v="m12">Épargne Livret A</button>
+<button class="seg" data-a="wiAlt" data-v="m13">Investissement PEA</button>
+</div>
+</div>
+</div>
+<div class="wi-f" role="radio" aria-checked="false" tabindex="0" data-a="wiWay" data-v="jour">
+<div class="wi-fr">
+<div class="grow">
+<b class="wi-f1">Montant par jour à 17&nbsp;€</b>
+<span class="sub">au lieu de 18&nbsp;€, dès lundi et jusqu'au 28&nbsp;janv.</span>
+</div>
+<div class="wi-d">
+<b>28&nbsp;janv.</b>
+<span class="wi-mb" aria-hidden="true">
+<i style="height:23px" class="on">
+</i>
+<i style="height:20px" class="on">
+</i>
+<i style="height:23px" class="on">
+</i>
+<i style="height:29px" class="">
+</i>
+<i style="height:30px" class="">
+</i>
+</span>
+</div>
+</div>
+</div>
+<div class="wi-f" role="radio" aria-checked="false" tabindex="0" data-a="wiWay" data-v="rien">
+<div class="wi-fr">
+<div class="grow">
+<b class="wi-f1">Sans rien changer</b>
+<span class="sub">avec ce que vos budgets laissent déjà</span>
+</div>
+<div class="wi-d">
+<b>28&nbsp;févr.</b>
+<span class="wi-mb" aria-hidden="true">
+<i style="height:23px" class="on">
+</i>
+<i style="height:21px" class="on">
+</i>
+<i style="height:24px" class="on">
+</i>
+<i style="height:29px" class="on">
+</i>
+<i style="height:30px" class="">
+</i>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div class="wi-rk">
+<span class="mut">Rang dans la file</span>
+<div class="segs">
+<button class="seg on" data-a="wiPos" data-v="0" aria-pressed="true">1re</button>
+<button class="seg" data-a="wiPos" data-v="1" aria-pressed="false">2e</button>
+</div>
+</div>
+<button class="btn pri wi-go" data-a="wiSave">Enregistrer</button>
+<div class="mut wi-ft">Si ce virement est automatique, changez-le aussi à votre banque. Ensuite, il retrouve 100&nbsp;€.</div>
+<button class="link wi-del" data-a="wiDrop">Abandonner cette envie</button>
+</div>
+</div>
+</div>

@@ -12,7 +12,7 @@ const dtRate = r => num(r, 2).replace(/,?0+$/, '');
 function dortData() {
   const t = T(), sl = hSleep(3); if (!sl) return null;
   const s = E.summary(S, t), auto = E.matelas(sl.shock), mat = S.settings.mat != null ? S.settings.mat : auto, low = s.low ? s.low.v : sl.floor;
-  const pre = bestLivret(Math.max(0, Math.min(sl.floor, low) - mat)), amt = E.wakeAmount(sl.floor, low, mat, pre ? pre.room : null), best = amt ? bestLivret(amt) : pre;
+  const pre = bestLivret(Math.max(0, Math.min(sl.floor, low) - s.res - mat)), res = s.res, amt = E.wakeAmount(sl.floor - res, low - res, mat, pre ? pre.room : null), best = amt ? bestLivret(amt) : pre;
   const acc = best ? (S.savings || []).find(a => a.id === best.id) : null, from = S.banks.filter(b => !isWallet(b) && E.counted(b)).sort((a, b) => b.balance - a.balance)[0] || null;
   const liqA = (S.savings || []).filter(a => !DT_ILLIQ.includes(a.type)), liq = liqA.reduce((v, a) => v + accInfo(a).v, 0);
   return { t, sl, s, low, lowI: s.low ? s.low.i : null, auto, mat, manual: S.settings.mat != null, amt, best, acc, from, qs: E.qStart(t), ms: E.monthlySpend(S, t), liq, nLiq: liqA.length,

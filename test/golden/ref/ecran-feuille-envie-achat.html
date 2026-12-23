@@ -1,0 +1,119 @@
+<div id="app">
+<main class="page wi" style="gap:0">
+<div class="wi-nav">
+<button class="link" data-a="view" data-v="envies">‹ Mes envies</button>
+<button class="link" data-a="wiEdit" data-v="emxeqkxc0">Modifier</button>
+</div>
+<h2 class="wi-h2">Machine à café</h2>
+<div class="mut">Réserve de 249&nbsp;€, une part à chaque paie · Épargne Livret A à 80&nbsp;€, deux fois</div>
+<div class="wi-cols">
+<div>
+<span class="sub">Réservé</span>
+<b class="num">0&nbsp;€</b>
+</div>
+<div>
+<span class="sub">Reste à réserver</span>
+<b class="num">249&nbsp;€</b>
+</div>
+<div>
+<span class="sub">Achat</span>
+<b class="num">28&nbsp;janv.</b>
+</div>
+</div>
+<div class="fz-h" style="margin-top:20px">Mouvements de la réserve</div>
+<table class="wi-tb">
+<thead>
+<tr>
+<th>Date</th>
+<th>Origine</th>
+<th>Montant</th>
+<th>Réservé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="n">
+<td>28&nbsp;déc.</td>
+<td>Part prévue<span class="sub">dont 20&nbsp;€ pris sur Épargne Livret A</span>
+</td>
+<td>+109&nbsp;€</td>
+<td>
+<b>109&nbsp;€</b>
+</td>
+</tr>
+<tr class="n">
+<td>28&nbsp;janv.</td>
+<td>Part prévue<span class="sub">dont 20&nbsp;€ pris sur Épargne Livret A</span>
+</td>
+<td>+140&nbsp;€</td>
+<td>
+<b>249&nbsp;€</b>
+</td>
+</tr>
+<tr class="n">
+<td>28&nbsp;janv.</td>
+<td>Achat prévu</td>
+<td>−249&nbsp;€</td>
+<td>
+<b>0&nbsp;€</b>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="wi-acts">
+<button class="btn" data-a="wiMv" data-v="emxeqkxc0">Ajuster la réserve</button>
+<button class="btn" data-a="wiBuy" data-v="emxeqkxc0">C'est acheté</button>
+</div>
+<div class="mut wi-ft">« C'est acheté » inscrit la dépense et libère la réserve. Le versement Épargne Livret A retrouve 100&nbsp;€. La réserve reste sur votre compte : elle sort seulement du reste à vivre.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+</nav>
+<div class="scrim" data-a="close">
+</div>
+<div class="sheet" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:18px">☕ Machine à café</strong>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<div class="mut">Prix payé</div>
+<div class="amount slim">
+<input id="wb-a" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="249" data-in="form" data-v="a" aria-label="Prix payé">
+<span class="num" style="font-size:24px">€</span>
+</div>
+<label class="lab" for="wb-d">Acheté le<input id="wb-d" class="in" type="date" value="2026-12-08" data-in="form" data-v="date" max="2026-12-08" data-ch="wbDate">
+</label>
+<div id="wb-e">
+<div class="wi-li ef">
+<div>
+<span class="grow">Par jour, jusqu'au 28&nbsp;déc.</span>
+<span class="mut">25,30&nbsp;€</span>
+<i aria-hidden="true">→</i>
+<b>10,65&nbsp;€</b>
+</div>
+<div>
+<span class="grow">Au plus bas, le 25&nbsp;déc.</span>
+<span class="mut">124&nbsp;€</span>
+<i aria-hidden="true">→</i>
+<b class="neg">−125&nbsp;€</b>
+</div>
+<div>
+<span class="grow">Réserve</span>
+<span class="mut">0&nbsp;€</span>
+<i aria-hidden="true">→</i>
+<b>0&nbsp;€</b>
+</div>
+</div>
+<div class="mut" style="font-size:12.5px;line-height:1.45">Le versement Épargne Livret A reste à 80&nbsp;€ jusqu'au 29&nbsp;janv. : l'achat arrive avant la date prévue.</div>
+</div>
+<button class="btn pri wi-go" data-a="wiBuyGo">Enregistrer l'achat</button>
+</div>
+</div>

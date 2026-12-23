@@ -50,5 +50,18 @@ with sync_playwright() as p:
     print('blocs :', r); pg.screenshot(path='shots/blocs.png',full_page=True)
     if r['out'] or r['hit'] or not r['petits']: errs.append('blocs : '+str(r))
     ctx.close()
+    # envies (4.3.19) : petit écran, grand prix ; rien ne déborde, et le reste à vivre baisse de ce qui est réservé, rien d'autre
+    import sys; sys.path.insert(0,'test'); import golden as G
+    ctx=b.new_context(viewport={'width':320,'height':640},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('envies: '+str(e))); st=json.loads(G.STATE); G.ENVIE(G.AISE,248000,9000)(st); st['envies']['log']=[]
+    pg.goto(url); pg.evaluate("s=>localStorage.setItem('solde.v2',s)",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(400)
+    act=lambda a,v='':(pg.evaluate("([a,v])=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v;document.body.appendChild(x);x.click();x.remove()}",[a,v]),pg.wait_for_timeout(120))
+    large=lambda n:(lambda w:errs.append('envies : %s déborde (%d px)'%(n,w)) if w>320 else None)(pg.evaluate("()=>Math.max(document.documentElement.scrollWidth,...[...document.querySelectorAll('.wi *, .sheet *, .wi-al2 *')].filter(e=>!e.closest('svg')&&!e.closest('.segs')&&!e.closest('.rv-chips')).map(e=>Math.ceil(e.getBoundingClientRect().right)))"))
+    rav=lambda:pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('solde.v2')),n=Engine.summary(s,Engine.toDay('2026-12-08'));return [n.rav,n.now,n.low.v,Engine.held(s,Engine.toDay('2026-12-08'))]}")
+    r0=rav(); act('wiMv','v1'); large('ajuster'); act('wiMvStep','5000'); act('wiMvGo'); r1=rav(); print('envies : 50 € réservés,', r0, '->', r1)
+    if [r1[0],r1[1],r1[2],r1[3]]!=[r0[0]-5000,r0[1],r0[2],5000]: errs.append('envies : réserve '+str([r0,r1]))
+    for n,L in [('accueil',[('tab','home')]),('page',[('wiView','')]),('fiche',[('wiOpen','v1')]),('feuille',[('wiEdit','v1')]),('détail',[('wiWhy','')]),('versement',[('wiWay','vers')]),('par jour',[('wiWay','jour')]),('achat',[('close',''),('wiBuy','v1')]),('nouvelle',[('close',''),('wiNew','')])]:
+        for x in L: act(*x)
+        large(n)
+    ctx.close()
     b.close()
 print('ERREURS:', errs or 'aucune')

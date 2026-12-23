@@ -13,6 +13,7 @@ function pageNotif() {
       ['pk', 'Chaque jour', S.daily && S.daily.on && (S.log || []).length ? pkNotif() : 'Budget de la semaine : disponible maintenant'],
       ['soon', 'La veille', nxt ? 'Demain : ' + nxt.label.replace(' (date supposée)', '') + ' ' + sg(nxt.amount) : 'Demain : prélèvements et rentrées'],
       ['prog', 'Le jour venu', (pl => pl ? 'Virement à faire : ' + pl.label + ' ' + money(pl.a) : 'Virement à faire : votre épargne programmée')(featOn('prog') ? E.progPlans(S, T())[0] : null)],
+      ...(wiOn() ? [['env', 'Jour de paie', 'Possible aujourd\'hui : ' + (wiList().length ? wiList()[0].name : 'l\'envie dont la somme est réunie')]] : []),
       ['low', 'Si besoin', sm ? 'Point bas ' + money(sm.low.v) + ' le ' + dm(sm.low.i) : 'Point bas ou passage sous zéro', 'sous ' + money(n.low || 0), () => `${amountBox('nlow', plain(n.low), 'data-ch="notifLow" aria-label="Seuil du point bas"', 'slim')}<div class="mut">Prévenir quand le solde prévu passe sous ce montant.</div>`],
       ['stale', 'Si besoin', 'Soldes saisis il y a ' + (n.staleDays || 7) + ' jours : à mettre à jour', 'après ' + (n.staleDays || 7) + ' j', () => segs([[3, '3 jours'], [7, '7 jours'], [14, '14 jours']], n.staleDays || 7, 'staleDays')],
       ['cycle', 'Jour de paie', sm ? 'Fin de cycle estimée à ' + money(sm.eve.v) : 'Fin de cycle : prévu contre réel'],

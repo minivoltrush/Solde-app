@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- aperçu dans la liste des widgets (Android 12 et plus) : une image faite d'un exemple fictif -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/widget_preview" android:contentDescription="@string/widget_desc"/>
+</FrameLayout>

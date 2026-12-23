@@ -143,6 +143,8 @@ public final class WidgetKit {
   static final Typeface COND = Typeface.create("sans-serif-condensed", Typeface.BOLD), BODY = Typeface.create("sans-serif", Typeface.NORMAL), BOLD = Typeface.create("sans-serif-medium", Typeface.NORMAL);
   static TextPaint tp(float sp, int col, Typeface tf) { TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG); p.setTextSize(sp * D); p.setColor(col); p.setTypeface(tf); return p; }
   static String fit(String s, TextPaint p, float w) { return TextUtils.ellipsize(s == null ? "" : s, p, Math.max(10, w), TextUtils.TruncateAt.END).toString(); }
+  /* un montant n'est jamais coupé par des points de suspension : il rapetisse jusqu'à tenir */
+  static String whole(String s, TextPaint p, float w) { while (p.getTextSize() > 13 * D && p.measureText(s) > w) p.setTextSize(p.getTextSize() - D / 2); return s; }
   static String eur(long cents, boolean hide) { if (hide) return "•••• €"; NumberFormat f = NumberFormat.getNumberInstance(Locale.FRANCE); f.setMinimumFractionDigits(2); f.setMaximumFractionDigits(2); return f.format(cents / 100.0).replace(' ', ' ').replace(' ', ' ') + " €"; }
   static String eur0(long cents, boolean hide) { if (hide) return "•••• €"; NumberFormat f = NumberFormat.getNumberInstance(Locale.FRANCE); f.setMaximumFractionDigits(0); return f.format(Math.round(cents / 100.0)).replace(' ', ' ').replace(' ', ' ') + " €"; }
   static String num(double v, int d) { NumberFormat f = NumberFormat.getNumberInstance(Locale.FRANCE); f.setMinimumFractionDigits(d); f.setMaximumFractionDigits(d); return f.format(v).replace(' ', ' ').replace(' ', ' '); }
@@ -193,21 +195,29 @@ public final class WidgetKit {
 
   static void empty(Canvas cv, float w, float h, String msg) { card(cv, w, h, BG, true); TextPaint t = tp(13, MUT, BODY); cv.drawText(fit(msg, t, w - 28 * D), 14 * D, h / 2 + 5 * D, t); }
 
+  /* « Reste à vivre » : le montant prend la hauteur qu'il a ; très bas, il est seul ; haut, chaque jour du cycle a sa case, pleine une fois passée */
   static void drawRav(Canvas cv, int W, int H, JSONObject s, boolean hide) {
     JSONObject r = s.optJSONObject("rav"); card(cv, W, H, BLUE, false);
     if (r == null) { TextPaint t = tp(13, 0xFFDCE0FF, BODY); cv.drawText("Ouvrez Solde", 16 * D, H / 2f, t); return; }
-    float pad = 16 * D; boolean wide = W > 230 * D, tall = H > 95 * D;
-    TextPaint lab = tp(12.5f, 0xFFDCE0FF, BODY); cv.drawText("Reste à vivre · paie le " + r.optString("pay"), pad, pad + 10 * D, lab);
-    long v = r.optLong("v"); float big = Math.min(tall ? 44 : 32, (H - 50 * D) / D); TextPaint bn = tp(big, v < 0 ? 0xFFFFB4AC : Color.WHITE, COND);
-    String amt = eur(v, hide); cv.drawText(fit(amt, bn, W - 2 * pad), pad, pad + 14 * D + big * D * 0.95f, bn);
-    if (wide && !r.isNull("perDay")) { TextPaint sub = tp(13, Color.WHITE, BOLD); sub.setTextAlign(Paint.Align.RIGHT); String pd = hide ? "•• €/jour" : "≈ " + eur0(r.optLong("perDay"), false) + " par jour"; cv.drawText(pd, W - pad, pad + 10 * D, sub); }
-    if (wide) { TextPaint sub = tp(12, 0xFFDCE0FF, BODY); sub.setTextAlign(Paint.Align.RIGHT); cv.drawText("J-" + r.optInt("days"), W - pad, pad + 14 * D + big * D * 0.95f, sub); }
-    double prog = r.optDouble("prog", -1);
-    if (prog >= 0) { float y = H - pad - 3 * D; Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setColor(0x40FFFFFF); RectF tr = new RectF(pad, y, W - pad, y + 6 * D); cv.drawRoundRect(tr, 3 * D, 3 * D, p); p.setColor(Color.WHITE); cv.drawRoundRect(new RectF(pad, y, pad + (W - 2 * pad) * (float) prog, y + 6 * D), 3 * D, 3 * D, p); }
+    double prog = r.optDouble("prog", -1); int left = r.optInt("days"); boolean wide = W > 230 * D, bar = prog >= 0 && H >= 78 * D, tall = H > 150 * D; float pad = (H < 78 * D ? 11 : 15) * D;
+    long v = r.optLong("v"); String amt = eur(v, hide), pd = r.isNull("perDay") ? "" : hide ? "•• € par jour" : "≈ " + eur0(r.optLong("perDay"), false) + " par jour";
+    TextPaint lab = tp(12.5f, 0xFFDCE0FF, BODY), sub = tp(13, Color.WHITE, BOLD), sr = tp(12, 0xFFDCE0FF, BODY); sub.setTextAlign(Paint.Align.RIGHT); sr.setTextAlign(Paint.Align.RIGHT);
+    float rw = wide && !pd.isEmpty() ? sub.measureText(pd) + 10 * D : 0; String full = "Reste à vivre · paie le " + r.optString("pay"); if (lab.measureText(full) > W - 2 * pad - rw) full = "Reste à vivre";
+    cv.drawText(fit(full, lab, W - 2 * pad - rw), pad, pad + 10 * D, lab); if (rw > 0) cv.drawText(pd, W - pad, pad + 10 * D, sub);
+    float foot = tall ? 62 * D : bar ? 15 * D : 0, room = H - 2 * pad - 14 * D - foot; TextPaint bn = tp(Math.max(18, Math.min(tall ? 72 : 46, room / D * 1.22f)), v < 0 ? 0xFFFFB4AC : Color.WHITE, COND);
+    String jj = "J-" + left; float jw = wide && !tall ? sr.measureText(jj) + 10 * D : 0; while (bn.getTextSize() > 16 * D && bn.measureText(amt) > W - 2 * pad - jw) bn.setTextSize(bn.getTextSize() - D);
+    float yb = pad + 15 * D + bn.getTextSize() * 0.82f; cv.drawText(amt, pad, yb, bn); if (jw > 0) cv.drawText(jj, W - pad, yb, sr);
+    if (!bar) return; Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    int n = tall && prog < 1 ? (int) Math.round(left / (1 - prog)) : 0;
+    if (n < 5 || n > 62) { float y = H - pad - 3 * D; p.setColor(0x40FFFFFF); cv.drawRoundRect(new RectF(pad, y, W - pad, y + 6 * D), 3 * D, 3 * D, p); p.setColor(Color.WHITE); cv.drawRoundRect(new RectF(pad, y, pad + (W - 2 * pad) * (float) prog, y + 6 * D), 3 * D, 3 * D, p); return; }
+    float b = H - pad - 14 * D, gap = 2 * D, cw = (W - 2 * pad - (n - 1) * gap) / n, h = Math.min(b - yb - 14 * D, 54 * D);
+    for (int k = 0; k < n; k++) { float x = pad + k * (cw + gap); p.setColor(k < n - left ? Color.WHITE : 0x47FFFFFF); cv.drawRoundRect(new RectF(x, b - h, x + cw, b), 2 * D, 2 * D, p); }
+    TextPaint ft = tp(12, 0xFFDCE0FF, BODY); cv.drawText(left > 1 ? left + " jours avant la paie" : "paie demain", pad, H - pad + 2 * D, ft);
   }
 
   /* « À dépenser cette semaine » : l'app a calculé la suite des montants (weekSnap, src/ui/android/widgets.js) ; ici on prend l'étape en cours.
-     Barre : un jour par case, bleu = dépensé, rouge = au-delà du montant du jour, pointillés = à venir. */
+     Une case par jour : bleu = dépensé, rouge = au-delà du montant du jour, pointillés = à venir. Quand la hauteur le permet, les cases deviennent
+     des colonnes, à l'échelle du montant de chaque jour, avec ce qui a été dépensé ou ce qui est prévu au-dessus. */
   static void drawWeek(Canvas cv, int W, int H, JSONObject s, boolean hide, long now) {
     JSONObject k = s.optJSONObject("week"), e = null; JSONArray tl = k == null ? null : k.optJSONArray("tl");
     if (tl == null) { empty(cv, W, H, s.has("rav") ? "Montant par jour non réglé dans Solde" : "Ouvrez Solde"); return; }
@@ -224,19 +234,23 @@ public final class WidgetKit {
     }
     TextPaint lab = tp(12, MUT, BODY); String full = v < 0 ? "Budget de la semaine dépassé" : "À dépenser cette semaine"; float room = W - 2 * pad - nw;
     cv.drawText(fit(lab.measureText(full) <= room ? full : v < 0 ? "Budget dépassé" : "Cette semaine", lab, room), pad, pad + 10 * D, lab);
-    boolean bar = H > 80 * D; float foot = tall ? 46 * D : bar ? 12 * D : 0, size = Math.min(H > 160 * D ? 64 : 44, Math.max(20, (H - 2 * pad - 14 * D - foot) / D * 0.95f)); TextPaint bn = tp(size, v < 0 ? DOWN : INK, COND);
+    boolean bar = H > 80 * D; float foot = tall ? 46 * D : bar ? 12 * D : 0, size = Math.min(H > 250 * D ? 76 : H > 160 * D ? 62 : 44, Math.max(20, (H - 2 * pad - 14 * D - foot) / D * 0.95f)); TextPaint bn = tp(size, v < 0 ? DOWN : INK, COND);
     while (bn.getTextSize() > 18 * D && bn.measureText(eur(Math.abs(v), hide)) > W - 2 * pad) bn.setTextSize(bn.getTextSize() - D);
     float yb = pad + 16 * D + bn.getTextSize() * 0.86f; cv.drawText(eur(Math.abs(v), hide), pad, yb, bn);
     if (!bar) return;
-    /* barre des sept jours */
-    float gp = 4 * D, cw = (W - 2 * pad - 6 * gp) / 7, bh = tall ? 10 * D : 6 * D, by = tall ? H - pad - 33 * D : H - pad - 3 * D; Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    float gp = 4 * D, cw = (W - 2 * pad - 6 * gp) / 7, lb = tall ? H - pad - 23 * D : H - pad + 3 * D, free = lb - yb - 15 * D; boolean col = tall && free >= 30 * D, tag = col && !hide && free >= 50 * D && cw >= 24 * D;
+    float bh = col ? free - (tag ? 13 * D : 0) : tall ? 10 * D : 6 * D; Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); long cap = 0, top = 1; for (int i = 0; i < 7; i++) cap = Math.max(cap, 2 * c.optJSONArray(i).optLong(0));
+    for (int i = 0; i < 7; i++) top = Math.max(top, Math.max(c.optJSONArray(i).optLong(0), Math.min(cap, c.optJSONArray(i).optLong(1))));
     long mon = k.optLong("mon") + (w == 1 ? 7 * 86400000L : 0); int today = (int) Math.floor((now - mon + 3600000L) / 86400000.0); String[] ld = { "L", "M", "M", "J", "V", "S", "D" };
     for (int i = 0; i < 7; i++) {
-      JSONArray d = c.optJSONArray(i); long cr = d.optLong(0), sp = d.optLong(1); float x = pad + i * (cw + gp); RectF r = new RectF(x + .6f * D, by + .6f * D, x + cw - .6f * D, by + bh - .6f * D); boolean fut = i > today && sp == 0;
-      if (sp > 0) { Path clip = new Path(); clip.addRoundRect(r, 3 * D, 3 * D, Path.Direction.CW); cv.save(); cv.clipPath(clip); long mx = Math.max(cr, sp); float xb = r.left + r.width() * Math.min(cr, sp) / mx;
-        p.setStyle(Paint.Style.FILL); p.setColor(BLUE); cv.drawRect(r.left, r.top, xb, r.bottom, p); if (sp > cr) { p.setColor(DOWN); cv.drawRect(xb, r.top, r.right, r.bottom, p); } cv.restore(); }
+      JSONArray d = c.optJSONArray(i); long cr = d.optLong(0), sp = d.optLong(1); float x = pad + i * (cw + gp), hc = col ? Math.max(5 * D, bh * cr / top) : bh, hs = col ? bh * Math.min(sp, cap) / top : 0, h = Math.max(hc, hs);
+      RectF r = new RectF(x + .6f * D, lb - h + .6f * D, x + cw - .6f * D, lb - .6f * D); boolean fut = i > today && sp == 0;
+      if (sp > 0) { Path clip = new Path(); clip.addRoundRect(r, 3 * D, 3 * D, Path.Direction.CW); cv.save(); cv.clipPath(clip); p.setStyle(Paint.Style.FILL); p.setColor(BLUE);
+        if (col) { cv.drawRect(r.left, lb - Math.min(hc, hs), r.right, lb, p); if (sp > cr) { p.setColor(DOWN); cv.drawRect(r.left, lb - hs, r.right, lb - hc, p); } }
+        else { float xb = r.left + r.width() * Math.min(cr, sp) / Math.max(cr, sp); cv.drawRect(r.left, r.top, xb, r.bottom, p); if (sp > cr) { p.setColor(DOWN); cv.drawRect(xb, r.top, r.right, r.bottom, p); } } cv.restore(); }
       p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f * D); p.setColor(0xFFC9CBD2); p.setPathEffect(fut ? new android.graphics.DashPathEffect(new float[]{ 3 * D, 2.5f * D }, 0) : null); cv.drawRoundRect(r, 3 * D, 3 * D, p); p.setPathEffect(null);
-      if (tall) { TextPaint l = tp(10, i == today ? INK : 0xFF8A8D96, i == today ? BOLD : BODY); l.setTextAlign(Paint.Align.CENTER); cv.drawText(ld[i], x + cw / 2, by + bh + 11 * D, l); }
+      if (tag && (sp > 0 || fut && cr > 0)) { TextPaint l = tp(10, sp > cr ? DOWN : sp > 0 ? INK : 0xFF8A8D96, sp > 0 ? BOLD : BODY); l.setTextAlign(Paint.Align.CENTER); cv.drawText(eur0(sp > 0 ? sp : cr, false), x + cw / 2, lb - h - 4 * D, l); }
+      if (tall) { TextPaint l = tp(10, i == today ? INK : 0xFF8A8D96, i == today ? BOLD : BODY); l.setTextAlign(Paint.Align.CENTER); cv.drawText(ld[i], x + cw / 2, lb + 11 * D, l); }
     }
     if (tall) {
       TextPaint t = tp(11.5f, MUT, BODY); String old = now - k.optLong("svT") > 36 * 3600000L ? "soldes du " + k.optString("sv") : ""; float ow = old.isEmpty() ? 0 : t.measureText(old) + 8 * D;
@@ -260,50 +274,67 @@ public final class WidgetKit {
     TextPaint mt = tp(11, MUT, BODY); cv.drawText(fit(l.optString("env") + (l.optString("bank").isEmpty() ? "" : " · " + l.optString("bank")), mt, W - 2 * pad), pad + 10 * D, pad + 26 * D, mt);
     double price = l.optDouble("price"), prev = l.optDouble("prev", price), ch = prev != 0 ? (price / prev - 1) * 100 : 0; String cur = l.optString("cur", "EUR");
     float big = Math.min(30, (H - 90 * D) / D + 18); TextPaint bp = tp(Math.max(20, big), INK, COND);
-    cv.drawText(fit(num(price, 2) + ("EUR".equals(cur) ? " €" : " " + cur), bp, W - 2 * pad), pad, pad + 32 * D + bp.getTextSize() * 0.95f, bp);
-    float y2 = pad + 32 * D + bp.getTextSize() * 0.95f + 16 * D;
-    TextPaint cp = tp(12, ch >= 0 ? UP : DOWN, BOLD); cv.drawText((ch >= 0 ? "+" : "−") + num(Math.abs(ch), 2) + " % jour", pad, y2, cp);
-    if (!l.isNull("ce") && !l.isNull("ve")) { long g = Math.round((l.optDouble("ve") - l.optDouble("ce")) * 100); TextPaint gp = tp(12, g >= 0 ? UP : DOWN, BODY); gp.setTextAlign(Paint.Align.RIGHT); cv.drawText(signed(g, hide), W - pad, y2, gp); }
-    if (H > 120 * D) spark(cv, l.optJSONArray("series"), new RectF(pad, y2 + 10 * D, W - pad, H - pad - 4 * D), ch >= 0 ? UP : DOWN, true);
+    String amt = whole(num(price, 2) + ("EUR".equals(cur) ? " €" : " " + cur), bp, W - 2 * pad); cv.drawText(amt, pad, pad + 32 * D + bp.getTextSize() * 0.95f, bp);
+    float y2 = pad + 32 * D + bp.getTextSize() * 0.95f + 16 * D, top = y2 + 10 * D; boolean aside = W > 260 * D && H < 150 * D; /* large et bas : la courbe passe à droite */
+    TextPaint cp = tp(12, ch >= 0 ? UP : DOWN, BOLD); String day = (ch >= 0 ? "+" : "−") + num(Math.abs(ch), 2) + " % jour"; cv.drawText(day, pad, y2, cp);
+    if (!l.isNull("ce") && !l.isNull("ve")) { long g = Math.round((l.optDouble("ve") - l.optDouble("ce")) * 100); TextPaint gp = tp(12, g >= 0 ? UP : DOWN, BODY); if (!aside) gp.setTextAlign(Paint.Align.RIGHT); cv.drawText(signed(g, hide), aside ? pad + cp.measureText(day) + 8 * D : W - pad, y2, gp); }
+    if (aside) spark(cv, l.optJSONArray("series"), new RectF(W * .56f, pad + 32 * D, W - pad, H - pad - 4 * D), ch >= 0 ? UP : DOWN, true);
+    else if (H - pad - 4 * D - top > 16 * D) spark(cv, l.optJSONArray("series"), new RectF(pad, top, W - pad, H - pad - 4 * D), ch >= 0 ? UP : DOWN, true);
     return "line:" + l.optString("id");
   }
 
+  /* un compte : son nom, sa valeur, son gain, la courbe du mois. Sans courbe (un livret), la valeur prend la place, posée en bas, avec la part du plafond déjà remplie. */
   static String drawAcct(Context ctx, Canvas cv, int W, int H, JSONObject s, boolean hide, int id) {
     JSONObject a = pick(ctx, s.optJSONArray("accts"), id); if (a == null) { empty(cv, W, H, "Aucun compte dans Solde"); return ""; }
-    card(cv, W, H, BG, true); float pad = 14 * D; int ec = col(a.optString("col"), MUT);
-    Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG); bar.setColor(ec); cv.drawRoundRect(new RectF(pad, pad, pad + 4 * D, pad + 30 * D), 2 * D, 2 * D, bar);
+    card(cv, W, H, BG, true); float pad = 14 * D; int ec = col(a.optString("col"), MUT); String extra = a.optString("extra"); float head = (extra.isEmpty() ? 16 : 30) * D;
+    Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG); bar.setColor(ec); cv.drawRoundRect(new RectF(pad, pad, pad + 4 * D, pad + head), 2 * D, 2 * D, bar);
     TextPaint nm = tp(13.5f, INK, BOLD); cv.drawText(fit(a.optString("name"), nm, W - 2 * pad - 10 * D), pad + 12 * D, pad + 12 * D, nm);
-    TextPaint ex = tp(11.5f, MUT, BODY); cv.drawText(fit(a.optString("extra"), ex, W - 2 * pad - 12 * D), pad + 12 * D, pad + 28 * D, ex);
-    long v = a.optLong("v"); TextPaint bp = tp(Math.min(36, Math.max(22, (H - 70 * D) / D * 0.5f)), INK, COND);
-    float yb = pad + 40 * D + bp.getTextSize() * 0.9f; cv.drawText(fit(eur(v, hide), bp, W * 0.6f), pad, yb, bp);
-    if (!a.isNull("b")) { long g = v - a.optLong("b"); double pc = a.optLong("b") != 0 ? (double) g / a.optLong("b") * 100 : 0; TextPaint gp = tp(12.5f, g >= 0 ? UP : DOWN, BOLD); cv.drawText(signed(g, hide) + " · " + (pc >= 0 ? "+" : "−") + num(Math.abs(pc), 1) + " %", pad, yb + 18 * D, gp); }
-    /* courbe du mois : somme des cours de chaque ligne × quantité */
-    JSONArray al = a.optJSONArray("lines"), L = s.optJSONArray("lines");
-    if (al != null && al.length() > 0 && H > 100 * D) {
-      int n = Integer.MAX_VALUE; for (int k = 0; k < al.length(); k++) { JSONObject l = findLine(L, al.optJSONObject(k).optString("id")); JSONArray sr = l == null ? null : l.optJSONArray("series"); n = Math.min(n, sr == null ? 0 : sr.length()); }
-      if (n >= 2 && n != Integer.MAX_VALUE) { JSONArray sum = new JSONArray(); try { for (int i = 0; i < n; i++) { double t = 0; for (int k = 0; k < al.length(); k++) { JSONObject x = al.getJSONObject(k), l = findLine(L, x.getString("id")); JSONArray sr = l.getJSONArray("series"); t += sr.getDouble(sr.length() - n + i) * x.getDouble("qty") * l.optDouble("fx", 1); } sum.put(t); } } catch (Exception e) { }
-        boolean up = sum.length() > 1 && sum.optDouble(sum.length() - 1) >= sum.optDouble(0); float left = W > 260 * D ? W * 0.52f : pad; float top = W > 260 * D ? pad + 36 * D : yb + 28 * D; spark(cv, sum, new RectF(left, top, W - pad, H - pad - 6 * D), up ? UP : DOWN, true); }
-    }
+    TextPaint ex = tp(11.5f, MUT, BODY); cv.drawText(fit(extra, ex, W - 2 * pad - 12 * D), pad + 12 * D, pad + 28 * D, ex);
+    JSONArray sum = H > 100 * D ? monthOf(a, s.optJSONArray("lines")) : null; double fill = a.optDouble("fill", -1); boolean gain = !a.isNull("b"), low = sum == null && H > 100 * D, aside = sum != null && W > 260 * D && H < 165 * D, gauge = low && fill >= 0;
+    float under = gain ? 22 * D : gauge ? 20 * D : 4 * D; TextPaint bp = tp(low ? Math.min(64, (H - 2 * pad - head - under - 4 * D) / D * .95f) : Math.min(36, Math.max(22, (H - 70 * D) / D * 0.5f)), INK, COND);
+    long v = a.optLong("v"); String amt = whole(eur(v, hide), bp, aside ? W * 0.52f - pad - 8 * D : W - 2 * pad);
+    float yb = low ? H - pad - under : pad + head + 10 * D + bp.getTextSize() * 0.9f; cv.drawText(amt, pad, yb, bp);
+    if (gauge) { RectF g = new RectF(pad, H - pad - 7 * D, W - pad, H - pad); bar.setColor(0xFFE3E4E8); cv.drawRoundRect(g, 3.5f * D, 3.5f * D, bar); g.right = g.left + Math.max(7 * D, g.width() * (float) Math.min(1, fill)); bar.setColor(ec); cv.drawRoundRect(g, 3.5f * D, 3.5f * D, bar); }
+    if (gain) { long g = v - a.optLong("b"); double pc = a.optLong("b") != 0 ? (double) g / a.optLong("b") * 100 : 0; TextPaint gp = tp(12.5f, g >= 0 ? UP : DOWN, BOLD); cv.drawText(signed(g, hide) + " · " + (pc >= 0 ? "+" : "−") + num(Math.abs(pc), 1) + " %", pad, yb + 18 * D, gp); }
+    if (sum != null) { boolean up = sum.optDouble(sum.length() - 1) >= sum.optDouble(0); float left = aside ? W * 0.52f : pad, top = aside ? pad + 36 * D : yb + 30 * D; if (H - pad - 6 * D - top > 16 * D) spark(cv, sum, new RectF(left, top, W - pad, H - pad - 6 * D), up ? UP : DOWN, true); }
     return a.optString("id").startsWith("s:") ? "savings" : "invest";
   }
 
+  /* la valeur du compte sur un mois : somme des cours de chaque ligne × quantité ; null sans ligne cotée ou s'il manque des cours */
+  static JSONArray monthOf(JSONObject a, JSONArray L) {
+    JSONArray al = a.optJSONArray("lines"); if (al == null || al.length() == 0) return null; int n = Integer.MAX_VALUE;
+    for (int k = 0; k < al.length(); k++) { JSONObject l = findLine(L, al.optJSONObject(k).optString("id")); JSONArray sr = l == null ? null : l.optJSONArray("series"); n = Math.min(n, sr == null ? 0 : sr.length()); }
+    if (n < 2) return null; JSONArray sum = new JSONArray();
+    try { for (int i = 0; i < n; i++) { double t = 0; for (int k = 0; k < al.length(); k++) { JSONObject x = al.getJSONObject(k), l = findLine(L, x.getString("id")); JSONArray sr = l.getJSONArray("series"); t += sr.getDouble(sr.length() - n + i) * x.getDouble("qty") * l.optDouble("fx", 1); } sum.put(t); } } catch (Exception e) { return null; }
+    return sum;
+  }
+
+  /* patrimoine : de la mise en page la plus aérée à la plus serrée, on prend la première où chaque famille a sa ligne et son montant,
+     sinon la première où toutes tiennent sur deux colonnes, avec leur part seule */
   static void drawPatri(Canvas cv, int W, int H, JSONObject s, boolean hide) {
     JSONObject p = s.optJSONObject("patri"); if (p == null) { empty(cv, W, H, "Ouvrez Solde"); return; }
-    card(cv, W, H, BG, true); float pad = 14 * D;
-    TextPaint lab = tp(12, MUT, BODY); cv.drawText("Patrimoine", pad, pad + 10 * D, lab);
-    TextPaint bp = tp(Math.min(36, Math.max(22, (H - 80 * D) / D * 0.6f)), INK, COND); float yb = pad + 14 * D + bp.getTextSize() * 0.9f; cv.drawText(fit(eur0(p.optLong("v"), hide), bp, W - 2 * pad), pad, yb, bp);
-    JSONArray parts = p.optJSONArray("parts"); long tot = Math.max(1, p.optLong("v")); if (parts == null) return;
-    float by = yb + 12 * D, x = pad, bw = W - 2 * pad; Paint pp = new Paint(Paint.ANTI_ALIAS_FLAG);
-    cv.save(); Path clip = new Path(); clip.addRoundRect(new RectF(pad, by, W - pad, by + 12 * D), 6 * D, 6 * D, Path.Direction.CW); cv.clipPath(clip);
-    for (int i = 0; i < parts.length(); i++) { JSONObject q = parts.optJSONObject(i); float pw = bw * q.optLong("v") / tot; pp.setColor(col(q.optString("c"), MUT)); cv.drawRect(x, by, x + pw - (i < parts.length() - 1 ? 2 * D : 0), by + 12 * D, pp); x += pw; }
+    card(cv, W, H, BG, true); float pad = 14 * D, bw = W - 2 * pad; JSONArray parts = p.optJSONArray("parts"); long tot = Math.max(1, p.optLong("v")); int n = parts == null ? 0 : parts.length();
+    String amt = eur0(p.optLong("v"), hide); TextPaint lab = tp(12, MUT, BODY), bp = tp(46, INK, COND); whole(amt, bp, bw); float full = bp.getTextSize() / D, lw = lab.measureText("Patrimoine");
+    float[][] L = { { 46, 14, 12, 18, 8 }, { 36, 14, 12, 12, 8 }, { 26, 0, 9, 10, 6 } }; /* montant, place du libellé (0 : sur la même ligne), écart, bande, écart */
+    int k = -1; boolean two = W > 230 * D; for (int pass = 0; pass < 2 && k < 0; pass++) for (int i = 0; i < 3 && k < 0; i++) { float fr = left(L[i], full, H, pad), rows = pass == 0 ? n : (n + 1) / 2; if ((pass == 0 || two) && fr >= rows * (pass == 0 ? 18 : 17) * D) k = i; }
+    if (k < 0) k = 2; float[] q = L[k]; boolean line = q[1] == 0; int rows = left(q, full, H, pad) >= n * 18 * D || !two ? n : (n + 1) / 2;
+    /* la mise en page serrée rend au montant la hauteur que les lignes ne prennent pas */
+    float size = Math.min(q[0], full); if (line) size = Math.min(Math.min(36, full), size + Math.max(0, left(q, full, H, pad) - rows * 20 * D) / D); bp.setTextSize(size * D); if (line) whole(amt, bp, bw - lw - 12 * D);
+    float yb = pad + q[1] * D + bp.getTextSize() * (line ? .8f : .9f); cv.drawText(amt, pad, yb, bp); if (line) { lab.setTextAlign(Paint.Align.RIGHT); cv.drawText("Patrimoine", W - pad, yb, lab); } else cv.drawText("Patrimoine", pad, pad + 10 * D, lab);
+    if (n == 0) return; float th = q[3] * D, by = yb + q[2] * D, x = pad; Paint pp = new Paint(Paint.ANTI_ALIAS_FLAG);
+    cv.save(); Path clip = new Path(); clip.addRoundRect(new RectF(pad, by, W - pad, by + th), Math.min(6 * D, th / 2), Math.min(6 * D, th / 2), Path.Direction.CW); cv.clipPath(clip);
+    for (int i = 0; i < n; i++) { JSONObject o = parts.optJSONObject(i); float pw = bw * o.optLong("v") / tot; pp.setColor(col(o.optString("c"), MUT)); cv.drawRect(x, by, x + pw - (i < n - 1 ? 2 * D : 0), by + th, pp); x += pw; }
     cv.restore();
-    float ly = by + 30 * D; int cols = W > 260 * D ? 2 : 1; float cw = (W - 2 * pad) / cols; int row = 0;
-    TextPaint lt = tp(11.5f, INK, BODY), lv = tp(11.5f, MUT, BODY); lv.setTextAlign(Paint.Align.RIGHT);
-    for (int i = 0; i < parts.length(); i++) { int cI = i % cols; if (cI == 0 && i > 0) row++; float yy = ly + row * 18 * D; if (yy > H - pad) break; float x0 = pad + cI * cw; JSONObject q = parts.optJSONObject(i);
-      pp.setColor(col(q.optString("c"), MUT)); cv.drawRoundRect(new RectF(x0, yy - 8 * D, x0 + 8 * D, yy), 2 * D, 2 * D, pp);
-      String val = hide ? "••" : Math.round(q.optLong("v") * 100.0 / tot) + " %"; cv.drawText(val, x0 + cw - (cI == cols - 1 ? 0 : 10 * D), yy, lv);
-      cv.drawText(fit(q.optString("l"), lt, cw - 60 * D), x0 + 13 * D, yy, lt); }
+    float y0 = by + th + q[4] * D, free = H - pad - y0; boolean one = rows == n && n * 18 * D <= free + D; int cols = rows == n ? 1 : 2; float rh = Math.max(17 * D, Math.min(46 * D, free / rows)), cw = bw / cols, ts = one && rh > 24 * D ? 13 : 11.5f;
+    TextPaint lt = tp(ts, INK, BODY), lv = tp(ts, MUT, BODY), lm = tp(ts, INK, BOLD); lv.setTextAlign(Paint.Align.RIGHT); lm.setTextAlign(Paint.Align.RIGHT);
+    for (int i = 0; i < n; i++) { int cI = i % cols; float yy = y0 + i / cols * rh + rh / 2 + ts * D * .36f; if (yy > H - pad + 3 * D) break; float x0 = pad + cI * cw; JSONObject o = parts.optJSONObject(i);
+      pp.setColor(col(o.optString("c"), MUT)); cv.drawRoundRect(new RectF(x0, yy - 8 * D, x0 + 8 * D, yy), 2 * D, 2 * D, pp);
+      float xr = x0 + cw - (cI == cols - 1 ? 0 : 14 * D), used = 38 * D; cv.drawText(hide ? "••" : Math.round(o.optLong("v") * 100.0 / tot) + " %", xr, yy, lv);
+      if (one && !hide && W > 200 * D) { String m = eur0(o.optLong("v"), false); cv.drawText(m, xr - used, yy, lm); used += lm.measureText(m) + 8 * D; }
+      cv.drawText(fit(o.optString("l"), lt, cw - used - 22 * D), x0 + 13 * D, yy, lt); }
   }
+  /* la hauteur qui reste aux lignes, une fois posés le libellé, le montant et la bande */
+  static float left(float[] q, float full, int H, float pad) { return H - 2 * pad - (q[1] + Math.min(q[0], full) * (q[1] == 0 ? .8f : .9f) + q[2] + q[3] + q[4]) * D; }
 
   /* « La courbe » : le solde de chaque jour jusqu'à la veille de la paie, plein jusqu'à aujourd'hui, hachuré ensuite ; les points viennent de
      l'app (curveSnap, src/ui/android/widgets.js), ici seul « aujourd'hui » avance. Même dessin du petit au grand, selon la place. */
@@ -316,19 +347,19 @@ public final class WidgetKit {
     long rest = r.optLong("v"); int days = (int) Math.max(0, Math.ceil((k.optLong("end") - now) / 86400000.0));
     /* en tête : le reste à vivre ; en large, le montant par jour et les jours qui restent */
     cv.drawText("Reste à vivre", pad, pad + 9 * D, tp(12, 0xFFDCE0FF, BODY));
-    String amt = wide ? eur(rest, hide) : eur0(rest, hide); TextPaint big = tp(side ? 24 : wide ? (tall ? 36 : 30) : 28, rest < 0 ? 0xFFFFC2BA : Color.WHITE, COND);
-    float room = side ? W * 0.46f - pad : wide ? W * 0.6f - pad : W - 2 * pad; while (big.getTextSize() > 15 * D && big.measureText(amt) > room) big.setTextSize(big.getTextSize() - D);
+    String amt = wide ? eur(rest, hide) : eur0(rest, hide), day = !wide || side || r.isNull("perDay") ? "" : hide ? "•• €" : eur(r.optLong("perDay"), false), when = "par jour · paie dans " + days + " j"; TextPaint big = tp(side ? 24 : wide ? (tall ? 36 : 30) : 28, rest < 0 ? 0xFFFFC2BA : Color.WHITE, COND);
+    TextPaint pd = tp(21, Color.WHITE, COND), sub = tp(11.5f, 0xFFDCE0FF, BODY); pd.setTextAlign(Paint.Align.RIGHT); sub.setTextAlign(Paint.Align.RIGHT);
+    /* le montant et le bloc de droite ne se touchent jamais : le texte de droite se raccourcit d'abord, le montant ensuite */
+    if (!day.isEmpty()) for (String x : new String[]{ "par jour · J-" + days, "par jour" }) if (big.measureText(amt) + sub.measureText(when) > W - 2 * pad - 12 * D) when = x;
+    float rw = day.isEmpty() ? 0 : Math.max(pd.measureText(day), sub.measureText(when)) + 12 * D, room = side ? W * 0.46f - pad : W - 2 * pad - rw; while (big.getTextSize() > 15 * D && big.measureText(amt) > room) big.setTextSize(big.getTextSize() - D);
     float yb = pad + 12 * D + big.getTextSize() * 0.86f; cv.drawText(amt, pad, yb, big);
-    if (wide && !side && !r.isNull("perDay")) {
-      TextPaint pd = tp(21, Color.WHITE, COND); pd.setTextAlign(Paint.Align.RIGHT); cv.drawText(hide ? "•• €" : eur(r.optLong("perDay"), false), W - pad, pad + 15 * D, pd);
-      TextPaint sub = tp(11.5f, 0xFFDCE0FF, BODY); sub.setTextAlign(Paint.Align.RIGHT); cv.drawText("par jour · paie dans " + days + " j", W - pad, pad + 31 * D, sub);
-    }
+    if (!day.isEmpty()) { cv.drawText(day, W - pad, pad + 15 * D, pd); cv.drawText(when, W - pad, pad + 31 * D, sub); }
     /* la courbe : à droite du montant si le widget est très bas, sinon dessous ; l'échelle part de zéro (ou du plus bas sous zéro) */
     float left = side ? W * 0.48f : pad, right = W - pad, top = side ? pad : yb + 10 * D, bot = H - pad - (wide && tall ? 15 * D : 0); if (bot - top < 12 * D) return;
     double lo = 0, hi = 1; for (int i = 0; i < n; i++) if (!p.isNull(i)) { double v = p.optDouble(i); lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    hi = hi * 1.06 + 1; float w = right - left, hh = bot - top; Path line = new Path(); float first = -1;
+    hi = hi * 1.06 + 1; float w = right - left, hh = bot - top; Path line = new Path(); float first = -1; float[] ys = new float[n]; java.util.Arrays.fill(ys, Float.NaN);
     for (int i = 0; i < n; i++) {
-      if (p.isNull(i)) continue; float x = left + w * i / n, y = (float) (bot - (p.optDouble(i) - lo) / (hi - lo) * hh);
+      if (p.isNull(i)) continue; float x = left + w * i / n, y = ys[i] = (float) (bot - (p.optDouble(i) - lo) / (hi - lo) * hh);
       if (first < 0) { line.moveTo(x, y); first = x; } else line.lineTo(x, y); line.lineTo(left + w * (i + 1) / n, y);
     }
     if (first < 0) return; Path area = new Path(line); area.lineTo(right, bot); area.lineTo(first, bot); area.close();
@@ -344,10 +375,26 @@ public final class WidgetKit {
     double lv = p.optDouble(low); float lx = left + w * (low + 0.5f) / n, ly = (float) (bot - (lv - lo) / (hi - lo) * hh);
     a.setStyle(Paint.Style.FILL); a.setColor(BLUE); cv.drawCircle(lx, ly, 4.5f * D, a); a.setStyle(Paint.Style.STROKE); a.setStrokeWidth(2.4f * D); a.setColor(k.optLong("lv") < 0 ? 0xFFFFC2BA : Color.WHITE); cv.drawCircle(lx, ly, 4.5f * D, a);
     if (wide && tall) {
-      TextPaint tag = tp(11.5f, Color.WHITE, BOLD); boolean before = lx > W / 2f; tag.setTextAlign(before ? Paint.Align.RIGHT : Paint.Align.LEFT);
-      cv.drawText("au plus bas " + (hide ? "" : eur0(k.optLong("lv"), false) + " ") + "le " + k.optString("ld"), before ? lx - 8 * D : lx + 8 * D, Math.max(top + 10 * D, ly - 16 * D), tag);
-      TextPaint ax = tp(10.5f, 0xC8FFFFFF, BODY); cv.drawText(k.optString("from"), left, H - pad + 2 * D, ax); ax.setTextAlign(Paint.Align.RIGHT); cv.drawText("veille de paie, " + k.optString("to"), right, H - pad + 2 * D, ax);
+      String lt = hide ? "" : eur0(k.optLong("lv"), false); boolean on = tagLow(cv, "au plus bas, " + k.optString("ld"), lt, ys, new RectF(left, top, right, bot), lx, ly, cut, pad + big.measureText(amt) + 8 * D, yb + 5 * D, W - pad - rw, pad + 42 * D);
+      TextPaint ax = tp(10.5f, 0xC8FFFFFF, BODY); cv.drawText(k.optString("from"), left, H - pad + 2 * D, ax); ax.setTextAlign(Paint.Align.RIGHT); if (!on) ax.setColor(Color.WHITE);
+      cv.drawText(on ? "veille de paie, " + k.optString("to") : "au plus bas " + (hide ? "" : lt + " ") + "le " + k.optString("ld"), right, H - pad + 2 * D, ax);
     }
+  }
+  /* L'étiquette du point bas, sur deux lignes : la place libre la plus proche de lui, dans le ciel au-dessus de la courbe ; sinon dans l'aire, sur un
+     fond bleu. Ni la courbe, ni l'en-tête (montant à gauche jusqu'à xl et yl, par jour à droite depuis xr et jusqu'à yr) ne la touchent.
+     ys : la hauteur de chaque jour, NaN sans donnée ; r : le cadre de la courbe. Rend false si rien ne convient : le texte va sous la courbe. */
+  static boolean tagLow(Canvas cv, String a, String b, float[] ys, RectF r, float lx, float ly, float cut, float xl, float yl, float xr, float yr) {
+    TextPaint ta = tp(11, 0xF2FFFFFF, BODY), tb = tp(18, Color.WHITE, COND); ta.setTextAlign(Paint.Align.CENTER); tb.setTextAlign(Paint.Align.CENTER);
+    int n = ys.length; float tw = Math.max(ta.measureText(a), tb.measureText(b)), th = (b.isEmpty() ? 9 : 26) * D, best = Float.MAX_VALUE, bx = 0, by = 0; boolean plate = false;
+    for (float x = r.left; x <= r.right - tw + 1; x += 2 * D) {
+      float up = r.bottom, dn = r.top, c = x + tw / 2; for (int i = 0; i < n; i++) if (!Float.isNaN(ys[i]) && r.left + r.width() * (i + 1) / n > x - 6 * D && r.left + r.width() * i / n < x + tw + 6 * D) { up = Math.min(up, ys[i]); dn = Math.max(dn, ys[i]); }
+      boolean near = Math.abs(c - lx) < tw / 2 + 10 * D, crosses = cut > x - 4 * D && cut < x + tw + 4 * D; float roof = Math.max(x < xl ? yl : 0, x + tw > xr ? yr : r.top - 30 * D), side = Math.abs(c - lx) + (crosses ? 30 * D : 0);
+      float y = Math.min(up - 8 * D, near ? ly - 13 * D : ly), d = side + 1.3f * (ly - y); if (y - th >= Math.max(roof, 14 * D) && d < best) { best = d; bx = c; by = y; plate = crosses; }
+      y = Math.max(dn + 9 * D, near ? ly + 12 * D : 0) + th; d = side + 1.3f * Math.abs(y - th - ly) + 40 * D; if (y <= r.bottom - 5 * D && d < best) { best = d; bx = c; by = y; plate = true; }
+    }
+    if (best == Float.MAX_VALUE) return false;
+    if (plate) { Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setColor(BLUE); cv.drawRoundRect(new RectF(bx - tw / 2 - 5 * D, by - th - 4 * D, bx + tw / 2 + 5 * D, by + 4 * D), 6 * D, 6 * D, p); }
+    cv.drawText(a, bx, b.isEmpty() ? by : by - 17 * D, ta); if (!b.isEmpty()) cv.drawText(b, bx, by, tb); return true;
   }
 
   /* passée et pas encore pointée : jour de l'échéance avant aujourd'hui (recalculé même sans ouvrir l'app) */

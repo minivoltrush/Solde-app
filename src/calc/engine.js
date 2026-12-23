@@ -134,30 +134,38 @@ function project(st, until) {
   return { v, byDay };
 }
 
+/* La réserve des envies (calc/envies.js) au jour i : ce qui est réservé (log), les parts des paies atteintes ce jour-là (plan), et les dépenses à
+   date fixe étalées, jusqu'à la paie qui ouvre leur cycle (rel) : ensuite, l'opération elle-même est comptée. 0 si la fonction est coupée. */
+function held(st, i) {
+  const V = st.envies; if (!V || (st.settings || {}).envies === false) return 0;
+  const all = L => sum((L || []).map(x => x.a)), due = L => sum((L || []).map(x => x.i <= i ? x.a : 0));
+  return Math.max(0, all(V.log) + due(V.plan)) + sum((V.fix || []).map(f => f.rel > i ? all(f.log) + due(f.plan) : 0));
+}
+
 /* Reste à vivre au jour « today » (aujourd'hui compris, jour de paie exclu) */
 function summary(st, today) {
   const t = Math.max(today, st.anchor), pays = paydays(st, t + 40).filter(p => p.i > t);
   const pay = pays[0], next = pays[1], P = project(st, next.i);
   const first = t === st.anchor ? t + 1 : t, base = P.v[first - 1];
-  const raw = base + sum(ops(st, first - 1, pay.i - 1).map(e => e.amount)), saving = st.saving || 0, rav = raw - saving;
+  const raw = base + sum(ops(st, first - 1, pay.i - 1).map(e => e.amount)), saving = st.saving || 0, res = held(st, t), rav = raw - saving - res;
   const days = pay.i - first, tripD = days > 0 ? [...Array(days)].filter((_, k) => tripAt(st, first + k)).length : 0, perDay = days > 0 ? Math.round(rav / Math.max(1, days - tripD)) : null;
   const weekDays = Math.min(7 - parts(first).wd, days);
   let low = null; for (let i = first - 1; i < pay.i; i++) if (!low || P.v[i] < low.v) low = { i, v: P.v[i] };
   let neg = null; for (let i = t; i <= next.i; i++) if (P.v[i] < 0) { neg = i; break; }
   /* nowOk : le solde estimé, moins ce qui a été validé aujourd'hui (« C'est fait ») */
   const nowOk = base + sum(ops(st, first - 1, t).filter(e => isOk(st, e.id)).map(e => e.amount));
-  return { today: t, age: t - st.anchor, now: base, nowOk, raw, saving, rav, days, tripD, perDay, week: perDay === null ? null : perDay * weekDays, weekDays, pay, next, low, eve: { i: pay.i - 1, v: P.v[pay.i - 1] }, neg, P };
+  return { today: t, age: t - st.anchor, now: base, nowOk, raw, saving, res, rav, days, tripD, perDay, week: perDay === null ? null : perDay * weekDays, weekDays, pay, next, low, eve: { i: pay.i - 1, v: P.v[pay.i - 1] }, neg, P };
 }
 
 /* Le reste à vivre pas à pas (« D'où vient ce chiffre ? ») : le solde saisi, le quotidien estimé et les opérations attendues depuis la saisie
    (jusqu'à la veille du premier jour compté) donnent le solde estimé ; puis chaque opération jusqu'à la veille de la paie, la mise de côté,
-   le reste à vivre et les jours qui le partagent (un jour de voyage n'en prend pas). Deux égalités tenues au centime (testées) :
-   saisi + Σ avant − quotidien = estimé ; estimé + Σ opérations − mise de côté = reste à vivre. */
+   la réserve des envies (res), le reste à vivre et les jours qui le partagent (un jour de voyage n'en prend pas). Deux égalités tenues au
+   centime (testées) : saisi + Σ avant − quotidien = estimé ; estimé + Σ opérations − mise de côté − réserve = reste à vivre. */
 function ravSteps(st, today) {
   const s = summary(st, today), first = s.today === st.anchor ? s.today + 1 : s.today;
   let dly = 0; for (let i = st.anchor + 1; i <= first - 1; i++) dly += dailyOf(st, i);
   const days = []; for (let i = first; i < s.pay.i; i++) days.push({ i, trip: !!tripAt(st, i) });
-  return { saisi: total(st), anchor: st.anchor, before: ops(st, st.anchor, first - 1), dly, base: s.now, first, ops: ops(st, first - 1, s.pay.i - 1), saving: s.saving, rav: s.rav, pay: s.pay, days, perDay: s.perDay };
+  return { saisi: total(st), anchor: st.anchor, before: ops(st, st.anchor, first - 1), dly, base: s.now, first, ops: ops(st, first - 1, s.pay.i - 1), saving: s.saving, res: s.res, rav: s.rav, pay: s.pay, days, perDay: s.perDay };
 }
 /* Composer le reste à vivre (feuille Composer, ouverte en touchant le grand chiffre) : le reste à vivre du moteur (summary), moins ce que
    l'utilisateur choisit d'y compter, st.settings.mix = { q, pd, mat } (rien par défaut) ; jamais un montant saisi, chaque part est calculée :
@@ -338,7 +346,7 @@ function cycleEnd(st, payI) {
    Contenus (S.notif.kinds) : rav (reste à vivre), soon (opérations du lendemain), low (point bas), cycle (bilan à la paie), stale (soldes anciens),
    recap (ticket du dimanche) ici ; pk (budget de la semaine), wk (semaine à fixer) et recv (relance à recevoir) sont ajoutés par l'interface (fullPlan).
    Le soir (heure de notification après 15 h), on parle du lendemain. */
-const KINDS = { rav: true, pk: true, soon: true, low: true, cycle: true, stale: true, recap: true, wk: true, recv: true, prog: true };
+const KINDS = { rav: true, pk: true, soon: true, low: true, cycle: true, stale: true, recap: true, wk: true, recv: true, prog: true, env: true };
 function plan(st, today, money, dm, o) {
   const out = [], n = st.notif || {}, k = Object.assign({}, KINDS, n.kinds), evening = (n.hour === undefined ? 20 : n.hour) >= 15, mo = { mat: (o || {}).mat };
   const sg = c => (c > 0 ? '+' : '') + money(c);
@@ -354,6 +362,9 @@ function plan(st, today, money, dm, o) {
       const c = cycleEnd(st, ref);
       if (c) { t = (ref === d ? 'Paie aujourd\'hui' : 'Paie demain') + ' : fin de cycle'; lines.push('Fin de cycle estimée à ' + money(c.v) + (c.diff !== null ? ', ' + sg(c.diff) + ' par rapport à la prévision.' : '.')); }
     }
+    /* une envie dont la somme est réunie avec la paie du jour (envies.js) ; la mise à jour des soldes le confirme */
+    if (k.env && (st.settings || {}).envies !== false && d > st.anchor) { const L = ((st.envies || {}).list || []).filter(e => e.due === d && e.ok == null);
+      if (L.length) { const nm = L.map(e => e.name).join(', '); if (!t) t = 'Possible aujourd\'hui : ' + nm; else lines.push('Possible aujourd\'hui : ' + nm + '.'); lines.push('Mettez vos soldes à jour pour le confirmer.'); } }
     /* versement programmé du jour (épargne, Bourse) : à faire, puis à valider dans l'app (programme.js) ; une fois validé, plus rien */
     if (k.prog && (st.settings || {}).prog !== false && d > st.anchor) { const pv = ops(st, d - 1, d).filter(x => x.kind === 'mensuel' && x.dest && x.amount < 0 && ((st.over || {})[x.id] || {}).ok == null);
       if (pv.length) { const txt = pv.map(x => x.label + ' ' + money(-x.amount)).join(', '); if (!t) t = 'Virement à faire : ' + txt; else lines.push('Virement à faire aujourd\'hui : ' + txt + '.'); lines.push('Validez-le dans Solde une fois fait.'); } }
@@ -405,7 +416,7 @@ function monthState(st, t) {
   });
   return { by, left };
 }
-const api = { monthState, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
-/* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js) et les abonnements (calc/abonnements.js) complètent E : sous Node ici, dans la page par leur propre <script> */
-if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./programme.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./mosaique.js'), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
+const api = { monthState, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripPre, updDue, verNewer, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
+/* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les envies (calc/envies.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
+if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./programme.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./mosaique.js'), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

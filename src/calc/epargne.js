@@ -100,7 +100,8 @@ function migrateSaving(acc) {
    Profils : prudent (z 1,28, 9 fois sur 10 ; plancher = matelas), equi (z 0,67, 3 fois sur 4 ; demi-matelas), ambi (z 0, dérive seule ; plancher 0).
    Confiance faible (sp null : moins de 6 saisies comparables) : marge forfaitaire, 50 % du quotidien de référence par jour plus l'excès du rythme
    réel, et le montant divisé par deux. Rien si la saisie a plus de 3 jours ou s'il y a moins de 3 saisies sur 90 jours. Toujours : la courbe
-   prévue reste ≥ 0 après virement (hard). Montants ronds de 50 €, 50 € au moins, place du livret comprise.
+   prévue reste ≥ 0 après virement (hard). La réserve des envies (E.held) n'est jamais proposée. Montants ronds de 50 €, 50 € au moins, place du
+   livret comprise.
    o = { sp: {mu, sd} | null, mat, prof, pace (centimes par jour) | null, room (centimes) | null, n : saisies sur 90 jours }.
    Rend { why } si rien, sinon { amt, raw, hard, floor, conf, prof, lowI, from, to, pts: [{ i, v, w }] } (w : pire cas du jour). Centimes. */
 const ASIDE = { prudent: { z: 1.2816, f: 1 }, equi: { z: 0.6745, f: 0.5 }, ambi: { z: 0, f: 0 } };
@@ -111,7 +112,7 @@ function aside(st, t, o) {
   const first = s.today === a ? s.today + 1 : s.today, from = first - 1, to = s.next.i - 1, sp = o.sp, conf = sp ? 'ok' : 'low';
   const floor = Math.round((o.mat || 0) * P.f / 1000) * 1000, pts = [];
   for (let i = from; i <= to; i++) {
-    const v = s.P.v[i], d = Math.max(0, i - a); if (v == null) continue;
+    const v = s.P.v[i] - E.held(st, i), d = Math.max(0, i - a); if (s.P.v[i] == null) continue;
     let w;
     if (sp) w = v + Math.min(0, sp.mu) * d - P.z * sp.sd * Math.sqrt(d);
     else { let k = 0; for (let j = a + 1; j <= i; j++) { const dl = E.dailyOf(st, j); k += 0.5 * Math.max(dl, o.pace || 0) * (pr === 'ambi' ? 0 : 1) + Math.max(0, (o.pace || 0) - dl); } w = v - k; }

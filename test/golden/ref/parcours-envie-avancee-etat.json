@@ -1,0 +1,3093 @@
+{
+ "app": "solde",
+ "v": 2,
+ "anchor": 20795,
+ "banks": [
+  {
+   "id": "b1",
+   "name": "Crédit Mutuel",
+   "balance": 61249
+  },
+  {
+   "id": "b2",
+   "name": "BoursoBank",
+   "balance": 64101
+  },
+  {
+   "id": "b3",
+   "name": "Carte resto",
+   "kind": "wallet",
+   "out": true,
+   "balance": 33303
+  }
+ ],
+ "monthly": [
+  {
+   "id": "m1",
+   "day": 5,
+   "amount": -74000,
+   "label": "Loyer",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m2",
+   "day": 10,
+   "amount": -5400,
+   "label": "Électricité",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m3",
+   "day": 12,
+   "amount": -2999,
+   "label": "Box internet",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m4",
+   "day": 15,
+   "amount": -1299,
+   "label": "Forfait mobile",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m5",
+   "day": 20,
+   "amount": -1099,
+   "label": "Musique en ligne",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m6",
+   "day": 8,
+   "amount": -1349,
+   "label": "Vidéo à la demande",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m7",
+   "day": 3,
+   "amount": -1420,
+   "label": "Assurance habitation",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m8",
+   "day": 7,
+   "amount": -3800,
+   "label": "Mutuelle",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m9",
+   "day": 2,
+   "amount": -8640,
+   "label": "Transports",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m10",
+   "day": 1,
+   "amount": -2990,
+   "label": "Salle de sport",
+   "on": true,
+   "from": 20213
+  },
+  {
+   "id": "m11",
+   "day": 18,
+   "amount": -13500,
+   "label": "Assurance auto",
+   "on": true,
+   "from": 20213,
+   "every": 3,
+   "mk": 24324
+  },
+  {
+   "id": "m12",
+   "day": 29,
+   "amount": -10000,
+   "label": "Épargne Livret A",
+   "on": true,
+   "from": 20613,
+   "ap": true,
+   "dest": "l1",
+   "destFrom": 20613
+  },
+  {
+   "id": "m13",
+   "day": 6,
+   "amount": -15000,
+   "label": "Investissement PEA",
+   "on": true,
+   "from": 20613,
+   "dest": "bourse",
+   "sym": "WPEA.PA",
+   "destFrom": 20613
+  }
+ ],
+ "extras": [
+  {
+   "id": "x1",
+   "i": 20653,
+   "amount": -4500,
+   "label": "Cadeau d'anniversaire"
+  },
+  {
+   "id": "x2",
+   "i": 20757,
+   "amount": -6500,
+   "label": "Révision du vélo"
+  },
+  {
+   "id": "x3",
+   "i": 20804,
+   "amount": -5200,
+   "label": "Concert"
+  },
+  {
+   "id": "x4",
+   "i": 20721,
+   "amount": -14000,
+   "label": "Gîte",
+   "trip": "t1"
+  }
+ ],
+ "over": {
+  "m6@24323": {
+   "i": 20796,
+   "late": 20795
+  }
+ },
+ "history": [
+  {
+   "i": 20614,
+   "v": 63738
+  },
+  {
+   "i": 20618,
+   "v": 50281
+  },
+  {
+   "i": 20621,
+   "v": 47655
+  },
+  {
+   "i": 20625,
+   "v": 40570
+  },
+  {
+   "i": 20631,
+   "v": 30447
+  },
+  {
+   "i": 20632,
+   "v": 237394
+  },
+  {
+   "i": 20633,
+   "v": 227113
+  },
+  {
+   "i": 20635,
+   "v": 222306
+  },
+  {
+   "i": 20636,
+   "v": 212809
+  },
+  {
+   "i": 20638,
+   "v": 205998
+  },
+  {
+   "i": 20639,
+   "v": 129591
+  },
+  {
+   "i": 20640,
+   "v": 113812
+  },
+  {
+   "i": 20642,
+   "v": 105769
+  },
+  {
+   "i": 20649,
+   "v": 80290
+  },
+  {
+   "i": 20652,
+   "v": 61089
+  },
+  {
+   "i": 20653,
+   "v": 56589
+  },
+  {
+   "i": 20655,
+   "v": 50342
+  },
+  {
+   "i": 20660,
+   "v": 38667
+  },
+  {
+   "i": 20664,
+   "v": 232752
+  },
+  {
+   "i": 20667,
+   "v": 211653
+  },
+  {
+   "i": 20671,
+   "v": 116946
+  },
+  {
+   "i": 20673,
+   "v": 106205
+  },
+  {
+   "i": 20674,
+   "v": 103284
+  },
+  {
+   "i": 20675,
+   "v": 99789
+  },
+  {
+   "i": 20679,
+   "v": 93092
+  },
+  {
+   "i": 20681,
+   "v": 86972
+  },
+  {
+   "i": 20683,
+   "v": 85399
+  },
+  {
+   "i": 20684,
+   "v": 85078
+  },
+  {
+   "i": 20689,
+   "v": 74728
+  },
+  {
+   "i": 20691,
+   "v": 73306
+  },
+  {
+   "i": 20701,
+   "v": 136602
+  },
+  {
+   "i": 20704,
+   "v": 109103
+  },
+  {
+   "i": 20706,
+   "v": 100175
+  },
+  {
+   "i": 20707,
+   "v": 98581
+  },
+  {
+   "i": 20708,
+   "v": 90364
+  },
+  {
+   "i": 20710,
+   "v": 89321
+  },
+  {
+   "i": 20713,
+   "v": 83476
+  },
+  {
+   "i": 20717,
+   "v": 72477
+  },
+  {
+   "i": 20718,
+   "v": 71005
+  },
+  {
+   "i": 20719,
+   "v": 70497
+  },
+  {
+   "i": 20724,
+   "v": 246900
+  },
+  {
+   "i": 20727,
+   "v": 229897
+  },
+  {
+   "i": 20728,
+   "v": 220548
+  },
+  {
+   "i": 20730,
+   "v": 213647
+  },
+  {
+   "i": 20732,
+   "v": 121888
+  },
+  {
+   "i": 20737,
+   "v": 99540
+  },
+  {
+   "i": 20741,
+   "v": 72581
+  },
+  {
+   "i": 20747,
+   "v": 48905
+  },
+  {
+   "i": 20750,
+   "v": 40188
+  },
+  {
+   "i": 20754,
+   "v": 243342
+  },
+  {
+   "i": 20759,
+   "v": 204292
+  },
+  {
+   "i": 20762,
+   "v": 103966
+  },
+  {
+   "i": 20763,
+   "v": 86248
+  },
+  {
+   "i": 20774,
+   "v": 61233
+  },
+  {
+   "i": 20778,
+   "v": 52616
+  },
+  {
+   "i": 20779,
+   "v": 51739
+  },
+  {
+   "i": 20782,
+   "v": 48343
+  },
+  {
+   "i": 20785,
+   "v": 250407
+  },
+  {
+   "i": 20789,
+   "v": 226109
+  },
+  {
+   "i": 20792,
+   "v": 144150
+  },
+  {
+   "i": 20793,
+   "v": 129150
+  },
+  {
+   "i": 20794,
+   "v": 125350
+  },
+  {
+   "i": 20795,
+   "v": 125350
+  }
+ ],
+ "pay": {
+  "day": 28,
+  "salary": 208000,
+  "list": [
+   {
+    "i": 20632,
+    "amount": 208000
+   }
+  ]
+ },
+ "daily": {
+  "on": true,
+  "amount": 1800,
+  "auto": false,
+  "ai": false
+ },
+ "notif": {
+  "on": true,
+  "hour": 20,
+  "minute": 0,
+  "weekly": false,
+  "low": 20000,
+  "staleDays": 4,
+  "wkDay": 6,
+  "kinds": {
+   "rav": true,
+   "pk": true,
+   "soon": true,
+   "low": true,
+   "cycle": true,
+   "stale": true,
+   "recap": true,
+   "wk": true,
+   "recv": true,
+   "prog": true,
+   "env": true
+  }
+ },
+ "invest": {
+  "remindDay": 7,
+  "accounts": [
+   {
+    "id": "amxeqkxc00",
+    "env": "PEA",
+    "bank": "BoursoBank"
+   },
+   {
+    "id": "amxeqkxc01",
+    "env": "Compte-titres",
+    "bank": "BoursoBank"
+   }
+  ],
+  "holdings": [
+   {
+    "sym": "WPEA.PA",
+    "name": "iShares MSCI World Swap PEA UCITS ETF",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "qty": 563,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o1",
+      "i": 20413,
+      "side": "buy",
+      "qty": 400,
+      "price": 5.08,
+      "fees": 2
+     },
+     {
+      "id": "o2",
+      "i": 20641,
+      "side": "buy",
+      "qty": 28,
+      "price": 5.32,
+      "fees": 1
+     },
+     {
+      "id": "o3",
+      "i": 20672,
+      "side": "buy",
+      "qty": 28,
+      "price": 5.33,
+      "fees": 1
+     },
+     {
+      "id": "o4",
+      "i": 20703,
+      "side": "buy",
+      "qty": 27,
+      "price": 5.4,
+      "fees": 1
+     },
+     {
+      "id": "o5",
+      "i": 20733,
+      "side": "buy",
+      "qty": 27,
+      "price": 5.5,
+      "fees": 1
+     },
+     {
+      "id": "o6",
+      "i": 20764,
+      "side": "buy",
+      "qty": 27,
+      "price": 5.53,
+      "fees": 1
+     },
+     {
+      "id": "o7",
+      "i": 20794,
+      "side": "buy",
+      "qty": 26,
+      "price": 5.62,
+      "fees": 1
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "PAEEM.PA",
+    "name": "Amundi PEA Emergent ESG Transition",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "qty": 60,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "p1",
+      "i": 20463,
+      "side": "buy",
+      "qty": 60,
+      "price": 23.4,
+      "fees": 2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "AI.PA",
+    "name": "Air Liquide",
+    "env": "Compte-titres",
+    "bank": "BoursoBank",
+    "qty": 4,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "a1",
+      "i": 20523,
+      "side": "buy",
+      "qty": 4,
+      "price": 166.2,
+      "fees": 1
+     }
+    ],
+    "acc": "amxeqkxc01"
+   }
+  ],
+  "cache": {
+   "WPEA.PA": {
+    "price": 5.62,
+    "prev": 5.59,
+    "cur": "EUR",
+    "name": "iShares MSCI World Swap PEA UCITS ETF",
+    "series": [
+     5.02,
+     5.05,
+     5.11,
+     5.17,
+     5.21,
+     5.32,
+     5.31,
+     5.41,
+     5.46,
+     5.48,
+     5.59,
+     5.57
+    ],
+    "t": 0
+   },
+   "PAEEM.PA": {
+    "price": 25.1,
+    "prev": 25.22,
+    "cur": "EUR",
+    "name": "Amundi PEA Emergent ESG Transition",
+    "series": [
+     22.82,
+     23.21,
+     23.35,
+     23.6,
+     23.8,
+     24.02,
+     24.3,
+     24.39,
+     24.68,
+     24.58,
+     24.68,
+     25.13
+    ],
+    "t": 0
+   },
+   "AI.PA": {
+    "price": 176.2,
+    "prev": 175.4,
+    "cur": "EUR",
+    "name": "Air Liquide",
+    "series": [
+     164.28,
+     162.81,
+     163.91,
+     165.05,
+     169.02,
+     169.99,
+     171.82,
+     172.44,
+     172.13,
+     174.63,
+     174.84,
+     177.6
+    ],
+    "t": 0
+   }
+  }
+ },
+ "savings": [
+  {
+   "id": "l1",
+   "type": "livretA",
+   "name": "Livret A",
+   "bank": "Crédit Mutuel",
+   "start": {
+    "i": 20213,
+    "v": 420000
+   },
+   "ops": []
+  },
+  {
+   "id": "l2",
+   "type": "lep",
+   "name": "LEP",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20363,
+    "v": 260000
+   },
+   "ops": []
+  }
+ ],
+ "saving": 0,
+ "cycles": {
+  "20632": 31141,
+  "20662": 44998,
+  "20693": 69956,
+  "20724": 45256,
+  "20754": 54804,
+  "20785": 54846,
+  "20815": 45411
+ },
+ "settings": {
+  "hidden": false,
+  "tour": 1,
+  "guide": false,
+  "hAct": [
+   8,
+   22
+  ],
+  "workdays": false,
+  "lastBackup": 1796736600000,
+  "inflAuto": {
+   "v": 1.1,
+   "y": 2026,
+   "m": 9,
+   "t": 1796736600000
+  }
+ },
+ "dailyHist": [
+  {
+   "i": 20613,
+   "a": 1600
+  },
+  {
+   "i": 20725,
+   "a": 1800
+  }
+ ],
+ "trips": [
+  {
+   "id": "t1",
+   "name": "Week-end en Bretagne",
+   "start": 20721,
+   "end": 20723,
+   "budget": 30000
+  },
+  {
+   "id": "t2",
+   "name": "Lyon",
+   "start": 20812,
+   "end": 20814,
+   "budget": 25000
+  }
+ ],
+ "weekDly": {
+  "20731": {
+   "m": "perso",
+   "a": 2200,
+   "at": 20731
+  }
+ },
+ "moves": [
+  {
+   "id": "v1",
+   "from": "cc:b1",
+   "to": "s:l1",
+   "amount": 30000,
+   "i": 20700,
+   "lab": "Virement vers Livret A",
+   "t": 1788523800000
+  },
+  {
+   "id": "v2",
+   "from": "cc:b1",
+   "to": "s:l2",
+   "amount": 20000,
+   "i": 20760,
+   "lab": "Virement vers LEP",
+   "t": 1793711400000
+  }
+ ],
+ "log": [
+  {
+   "i": 20614,
+   "at": 1781121240000,
+   "est": 69597,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 39597,
+     "after": 33738
+    },
+    {
+     "name": "BoursoBank",
+     "before": 30000,
+     "after": 30000
+    }
+   ],
+   "done": [
+    "Électricité"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -5400,
+   "pass": [
+    {
+     "l": "Électricité",
+     "a": -5400,
+     "k": "mensuel"
+    }
+   ],
+   "after": 63738
+  },
+  {
+   "i": 20618,
+   "at": 1781463900000,
+   "est": 55939,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 33738,
+     "after": 21214
+    },
+    {
+     "name": "BoursoBank",
+     "before": 30000,
+     "after": 29067
+    }
+   ],
+   "done": [
+    "Box internet"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Box internet",
+     "a": -2999,
+     "k": "mensuel"
+    }
+   ],
+   "after": 50281
+  },
+  {
+   "i": 20621,
+   "at": 1781725140000,
+   "est": 45782,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 21214,
+     "after": 19598
+    },
+    {
+     "name": "BoursoBank",
+     "before": 29067,
+     "after": 28057
+    }
+   ],
+   "done": [
+    "Forfait mobile"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    }
+   ],
+   "after": 47655
+  },
+  {
+   "i": 20625,
+   "at": 1782064920000,
+   "est": 41756,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 19598,
+     "after": 13843
+    },
+    {
+     "name": "BoursoBank",
+     "before": 28057,
+     "after": 26727
+    }
+   ],
+   "done": [
+    "Musique en ligne"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Musique en ligne",
+     "a": -1099,
+     "k": "mensuel"
+    }
+   ],
+   "after": 40570
+  },
+  {
+   "i": 20631,
+   "at": 1782551700000,
+   "est": 32570,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 13843,
+     "after": 8906
+    },
+    {
+     "name": "BoursoBank",
+     "before": 26727,
+     "after": 21541
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 30447
+  },
+  {
+   "i": 20632,
+   "at": 1782667260000,
+   "est": 30447,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 8906,
+     "after": 215853
+    },
+    {
+     "name": "BoursoBank",
+     "before": 21541,
+     "after": 21541
+    }
+   ],
+   "done": [
+    "Salaire (date supposée)"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 208000,
+   "pass": [
+    {
+     "l": "Salaire (date supposée)",
+     "a": 208000,
+     "k": "paie"
+    }
+   ],
+   "after": 237394
+  },
+  {
+   "i": 20633,
+   "at": 1782763980000,
+   "est": 237394,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 215853,
+     "after": 205853
+    },
+    {
+     "name": "BoursoBank",
+     "before": 21541,
+     "after": 21260
+    }
+   ],
+   "done": [
+    "Épargne Livret A"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -10000,
+   "pass": [
+    {
+     "l": "Épargne Livret A",
+     "a": -10000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 227113
+  },
+  {
+   "i": 20635,
+   "at": 1782888180000,
+   "est": 225513,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 205853,
+     "after": 201844
+    },
+    {
+     "name": "BoursoBank",
+     "before": 21260,
+     "after": 21260
+    }
+   ],
+   "done": [
+    "Salle de sport"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -2990,
+   "pass": [
+    {
+     "l": "Salle de sport",
+     "a": -2990,
+     "k": "mensuel"
+    }
+   ],
+   "after": 223104
+  },
+  {
+   "i": 20635,
+   "at": 1782928440000,
+   "est": 223104,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 201844,
+     "after": 201046
+    },
+    {
+     "name": "BoursoBank",
+     "before": 21260,
+     "after": 21260
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 222306
+  },
+  {
+   "i": 20636,
+   "at": 1783018980000,
+   "est": 222306,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 201046,
+     "after": 192406
+    },
+    {
+     "name": "BoursoBank",
+     "before": 21260,
+     "after": 20403
+    }
+   ],
+   "done": [
+    "Transports"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -8640,
+   "pass": [
+    {
+     "l": "Transports",
+     "a": -8640,
+     "k": "mensuel"
+    }
+   ],
+   "after": 212809
+  },
+  {
+   "i": 20638,
+   "at": 1783172520000,
+   "est": 209789,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 192406,
+     "after": 165595
+    },
+    {
+     "name": "BoursoBank",
+     "before": 20403,
+     "after": 40403
+    }
+   ],
+   "done": [
+    "Assurance habitation"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Assurance habitation",
+     "a": -1420,
+     "k": "mensuel"
+    }
+   ],
+   "after": 205998
+  },
+  {
+   "i": 20639,
+   "at": 1783276740000,
+   "est": 205998,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 165595,
+     "after": 90809
+    },
+    {
+     "name": "BoursoBank",
+     "before": 40403,
+     "after": 38782
+    }
+   ],
+   "done": [
+    "Loyer"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -74000,
+   "pass": [
+    {
+     "l": "Loyer",
+     "a": -74000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 129591
+  },
+  {
+   "i": 20640,
+   "at": 1783319580000,
+   "est": 129591,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 90809,
+     "after": 75809
+    },
+    {
+     "name": "BoursoBank",
+     "before": 38782,
+     "after": 38782
+    }
+   ],
+   "done": [
+    "Investissement PEA"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -15000,
+   "pass": [
+    {
+     "l": "Investissement PEA",
+     "a": -15000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 114591
+  },
+  {
+   "i": 20640,
+   "at": 1783365900000,
+   "est": 114591,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 75809,
+     "after": 75030
+    },
+    {
+     "name": "BoursoBank",
+     "before": 38782,
+     "after": 38782
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 113812
+  },
+  {
+   "i": 20642,
+   "at": 1783491480000,
+   "est": 108412,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 75030,
+     "after": 70794
+    },
+    {
+     "name": "BoursoBank",
+     "before": 38782,
+     "after": 37433
+    }
+   ],
+   "done": [
+    "Mutuelle",
+    "Vidéo à la demande"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -1349,
+   "pass": [
+    {
+     "l": "Mutuelle",
+     "a": -3800,
+     "k": "mensuel"
+    },
+    {
+     "l": "Vidéo à la demande",
+     "a": -1349,
+     "k": "mensuel"
+    }
+   ],
+   "after": 108227
+  },
+  {
+   "i": 20642,
+   "at": 1783542060000,
+   "est": 108227,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 70794,
+     "after": 68336
+    },
+    {
+     "name": "BoursoBank",
+     "before": 37433,
+     "after": 37433
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 105769
+  },
+  {
+   "i": 20649,
+   "at": 1784135460000,
+   "est": 87770,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 68336,
+     "after": 51350
+    },
+    {
+     "name": "BoursoBank",
+     "before": 37433,
+     "after": 28940
+    }
+   ],
+   "done": [
+    "Électricité",
+    "Box internet",
+    "Forfait mobile"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -1299,
+   "pass": [
+    {
+     "l": "Électricité",
+     "a": -5400,
+     "k": "mensuel"
+    },
+    {
+     "l": "Box internet",
+     "a": -2999,
+     "k": "mensuel"
+    },
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    }
+   ],
+   "after": 80290
+  },
+  {
+   "i": 20652,
+   "at": 1784366700000,
+   "est": 77090,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 51350,
+     "after": 36731
+    },
+    {
+     "name": "BoursoBank",
+     "before": 28940,
+     "after": 24358
+    }
+   ],
+   "done": [
+    "Assurance auto"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -13500,
+   "pass": [
+    {
+     "l": "Assurance auto",
+     "a": -13500,
+     "k": "mensuel"
+    }
+   ],
+   "after": 61089
+  },
+  {
+   "i": 20653,
+   "at": 1784453760000,
+   "est": 61089,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 36731,
+     "after": 32231
+    },
+    {
+     "name": "BoursoBank",
+     "before": 24358,
+     "after": 24358
+    }
+   ],
+   "done": [
+    "Cadeau d'anniversaire"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -4500,
+   "pass": [
+    {
+     "l": "Cadeau d'anniversaire",
+     "a": -4500,
+     "k": "exceptionnel"
+    }
+   ],
+   "after": 56589
+  },
+  {
+   "i": 20655,
+   "at": 1784661420000,
+   "est": 53890,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 32231,
+     "after": 27083
+    },
+    {
+     "name": "BoursoBank",
+     "before": 24358,
+     "after": 23259
+    }
+   ],
+   "done": [
+    "Musique en ligne"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Musique en ligne",
+     "a": -1099,
+     "k": "mensuel"
+    }
+   ],
+   "after": 50342
+  },
+  {
+   "i": 20660,
+   "at": 1785077160000,
+   "est": 43942,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 27083,
+     "after": 17989
+    },
+    {
+     "name": "BoursoBank",
+     "before": 23259,
+     "after": 20678
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 38667
+  },
+  {
+   "i": 20664,
+   "at": 1785438660000,
+   "est": 231867,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 17989,
+     "after": 214080
+    },
+    {
+     "name": "BoursoBank",
+     "before": 20678,
+     "after": 18672
+    }
+   ],
+   "done": [
+    "Salaire (date supposée)",
+    "Épargne Livret A"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Salaire (date supposée)",
+     "a": 208000,
+     "k": "paie"
+    },
+    {
+     "l": "Épargne Livret A",
+     "a": -10000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 232752
+  },
+  {
+   "i": 20667,
+   "at": 1785666600000,
+   "est": 226562,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 214080,
+     "after": 192981
+    },
+    {
+     "name": "BoursoBank",
+     "before": 18672,
+     "after": 18672
+    }
+   ],
+   "done": [
+    "Salle de sport",
+    "Transports"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -8640,
+   "pass": [
+    {
+     "l": "Salle de sport",
+     "a": -2990,
+     "k": "mensuel"
+    },
+    {
+     "l": "Transports",
+     "a": -8640,
+     "k": "mensuel"
+    }
+   ],
+   "after": 211653
+  },
+  {
+   "i": 20671,
+   "at": 1786047720000,
+   "est": 131433,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 192981,
+     "after": 79760
+    },
+    {
+     "name": "BoursoBank",
+     "before": 18672,
+     "after": 37186
+    }
+   ],
+   "done": [
+    "Assurance habitation",
+    "Loyer",
+    "Investissement PEA"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -15000,
+   "pass": [
+    {
+     "l": "Assurance habitation",
+     "a": -1420,
+     "k": "mensuel"
+    },
+    {
+     "l": "Loyer",
+     "a": -74000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Investissement PEA",
+     "a": -15000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 116946
+  },
+  {
+   "i": 20673,
+   "at": 1786201320000,
+   "est": 111546,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 79760,
+     "after": 70368
+    },
+    {
+     "name": "BoursoBank",
+     "before": 37186,
+     "after": 35837
+    }
+   ],
+   "done": [
+    "Mutuelle",
+    "Vidéo à la demande"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -1349,
+   "pass": [
+    {
+     "l": "Mutuelle",
+     "a": -3800,
+     "k": "mensuel"
+    },
+    {
+     "l": "Vidéo à la demande",
+     "a": -1349,
+     "k": "mensuel"
+    }
+   ],
+   "after": 106205
+  },
+  {
+   "i": 20674,
+   "at": 1786272180000,
+   "est": 106205,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 70368,
+     "after": 69547
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35837,
+     "after": 33737
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 103284
+  },
+  {
+   "i": 20675,
+   "at": 1786384800000,
+   "est": 103284,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 69547,
+     "after": 63552
+    },
+    {
+     "name": "BoursoBank",
+     "before": 33737,
+     "after": 36237
+    }
+   ],
+   "done": [
+    "Électricité"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -5400,
+   "pass": [
+    {
+     "l": "Électricité",
+     "a": -5400,
+     "k": "mensuel"
+    }
+   ],
+   "after": 99789
+  },
+  {
+   "i": 20679,
+   "at": 1786732440000,
+   "est": 91990,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 63552,
+     "after": 58225
+    },
+    {
+     "name": "BoursoBank",
+     "before": 36237,
+     "after": 34867
+    }
+   ],
+   "done": [
+    "Box internet"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Box internet",
+     "a": -2999,
+     "k": "mensuel"
+    }
+   ],
+   "after": 93092
+  },
+  {
+   "i": 20681,
+   "at": 1786891980000,
+   "est": 90193,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 58225,
+     "after": 56926
+    },
+    {
+     "name": "BoursoBank",
+     "before": 34867,
+     "after": 30046
+    }
+   ],
+   "done": [
+    "Forfait mobile"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    }
+   ],
+   "after": 86972
+  },
+  {
+   "i": 20683,
+   "at": 1787084880000,
+   "est": 85372,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 56926,
+     "after": 55698
+    },
+    {
+     "name": "BoursoBank",
+     "before": 30046,
+     "after": 29701
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 85399
+  },
+  {
+   "i": 20684,
+   "at": 1787165640000,
+   "est": 85399,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 55698,
+     "after": 55698
+    },
+    {
+     "name": "BoursoBank",
+     "before": 29701,
+     "after": 29380
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 85078
+  },
+  {
+   "i": 20689,
+   "at": 1787601240000,
+   "est": 77579,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 55698,
+     "after": 48836
+    },
+    {
+     "name": "BoursoBank",
+     "before": 29380,
+     "after": 25892
+    }
+   ],
+   "done": [
+    "Musique en ligne"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Musique en ligne",
+     "a": -1099,
+     "k": "mensuel"
+    }
+   ],
+   "after": 74728
+  },
+  {
+   "i": 20691,
+   "at": 1787774760000,
+   "est": 73128,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 48836,
+     "after": 47845
+    },
+    {
+     "name": "BoursoBank",
+     "before": 25892,
+     "after": 25461
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 73306
+  },
+  {
+   "i": 20701,
+   "at": 1788596220000,
+   "est": 243856,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 47845,
+     "after": 98238
+    },
+    {
+     "name": "BoursoBank",
+     "before": 25461,
+     "after": 38364
+    }
+   ],
+   "done": [
+    "Salaire (date supposée)",
+    "Épargne Livret A",
+    "Salle de sport",
+    "Transports",
+    "Assurance habitation",
+    "Loyer"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -74000,
+   "pass": [
+    {
+     "l": "Salaire (date supposée)",
+     "a": 208000,
+     "k": "paie"
+    },
+    {
+     "l": "Épargne Livret A",
+     "a": -10000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Salle de sport",
+     "a": -2990,
+     "k": "mensuel"
+    },
+    {
+     "l": "Transports",
+     "a": -8640,
+     "k": "mensuel"
+    },
+    {
+     "l": "Assurance habitation",
+     "a": -1420,
+     "k": "mensuel"
+    },
+    {
+     "l": "Loyer",
+     "a": -74000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 136602
+  },
+  {
+   "i": 20704,
+   "at": 1788847860000,
+   "est": 114602,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 98238,
+     "after": 74510
+    },
+    {
+     "name": "BoursoBank",
+     "before": 38364,
+     "after": 35949
+    }
+   ],
+   "done": [
+    "Investissement PEA",
+    "Mutuelle",
+    "Vidéo à la demande"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -1349,
+   "pass": [
+    {
+     "l": "Investissement PEA",
+     "a": -15000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Mutuelle",
+     "a": -3800,
+     "k": "mensuel"
+    },
+    {
+     "l": "Vidéo à la demande",
+     "a": -1349,
+     "k": "mensuel"
+    }
+   ],
+   "after": 110459
+  },
+  {
+   "i": 20704,
+   "at": 1788895500000,
+   "est": 110459,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 74510,
+     "after": 73154
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35949,
+     "after": 35949
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 109103
+  },
+  {
+   "i": 20706,
+   "at": 1789066740000,
+   "est": 107503,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 73154,
+     "after": 67277
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35949,
+     "after": 32898
+    }
+   ],
+   "done": [
+    "Électricité"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -5400,
+   "pass": [
+    {
+     "l": "Électricité",
+     "a": -5400,
+     "k": "mensuel"
+    }
+   ],
+   "after": 100175
+  },
+  {
+   "i": 20707,
+   "at": 1789157580000,
+   "est": 100175,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 67277,
+     "after": 67277
+    },
+    {
+     "name": "BoursoBank",
+     "before": 32898,
+     "after": 31304
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 98581
+  },
+  {
+   "i": 20708,
+   "at": 1789208760000,
+   "est": 98581,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 67277,
+     "after": 59060
+    },
+    {
+     "name": "BoursoBank",
+     "before": 31304,
+     "after": 31304
+    }
+   ],
+   "done": [
+    "Box internet"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -2999,
+   "pass": [
+    {
+     "l": "Box internet",
+     "a": -2999,
+     "k": "mensuel"
+    }
+   ],
+   "after": 90364
+  },
+  {
+   "i": 20710,
+   "at": 1789407960000,
+   "est": 88764,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 59060,
+     "after": 59060
+    },
+    {
+     "name": "BoursoBank",
+     "before": 31304,
+     "after": 30261
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 89321
+  },
+  {
+   "i": 20713,
+   "at": 1789670940000,
+   "est": 84822,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 59060,
+     "after": 54272
+    },
+    {
+     "name": "BoursoBank",
+     "before": 30261,
+     "after": 29204
+    }
+   ],
+   "done": [
+    "Forfait mobile"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    }
+   ],
+   "after": 83476
+  },
+  {
+   "i": 20717,
+   "at": 1790011260000,
+   "est": 77577,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 54272,
+     "after": 45181
+    },
+    {
+     "name": "BoursoBank",
+     "before": 29204,
+     "after": 27296
+    }
+   ],
+   "done": [
+    "Musique en ligne"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Musique en ligne",
+     "a": -1099,
+     "k": "mensuel"
+    }
+   ],
+   "after": 72477
+  },
+  {
+   "i": 20718,
+   "at": 1790103060000,
+   "est": 72477,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 45181,
+     "after": 44617
+    },
+    {
+     "name": "BoursoBank",
+     "before": 27296,
+     "after": 26388
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 71005
+  },
+  {
+   "i": 20719,
+   "at": 1790190480000,
+   "est": 71005,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 44617,
+     "after": 44109
+    },
+    {
+     "name": "BoursoBank",
+     "before": 26388,
+     "after": 26388
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 70497
+  },
+  {
+   "i": 20724,
+   "at": 1790619600000,
+   "est": 38897,
+   "dly": 1600,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 44109,
+     "after": 222338
+    },
+    {
+     "name": "BoursoBank",
+     "before": 26388,
+     "after": 24562
+    }
+   ],
+   "done": [
+    "Gîte",
+    "Week-end en Bretagne : reste du budget",
+    "Salaire (date supposée)"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 208000,
+   "pass": [
+    {
+     "l": "Gîte",
+     "a": -14000,
+     "k": "exceptionnel",
+     "t": "t1"
+    },
+    {
+     "l": "Week-end en Bretagne : reste du budget",
+     "a": -16000,
+     "k": "voyage",
+     "t": "t1"
+    },
+    {
+     "l": "Salaire (date supposée)",
+     "a": 208000,
+     "k": "paie"
+    }
+   ],
+   "after": 246900
+  },
+  {
+   "i": 20727,
+   "at": 1790881800000,
+   "est": 233300,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 222338,
+     "after": 205335
+    },
+    {
+     "name": "BoursoBank",
+     "before": 24562,
+     "after": 24562
+    }
+   ],
+   "done": [
+    "Épargne Livret A",
+    "Salle de sport"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -2990,
+   "pass": [
+    {
+     "l": "Épargne Livret A",
+     "a": -10000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Salle de sport",
+     "a": -2990,
+     "k": "mensuel"
+    }
+   ],
+   "after": 229897
+  },
+  {
+   "i": 20728,
+   "at": 1790971740000,
+   "est": 229897,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 205335,
+     "after": 195986
+    },
+    {
+     "name": "BoursoBank",
+     "before": 24562,
+     "after": 24562
+    }
+   ],
+   "done": [
+    "Transports"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -8640,
+   "pass": [
+    {
+     "l": "Transports",
+     "a": -8640,
+     "k": "mensuel"
+    }
+   ],
+   "after": 220548
+  },
+  {
+   "i": 20730,
+   "at": 1791132600000,
+   "est": 217328,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 195986,
+     "after": 169085
+    },
+    {
+     "name": "BoursoBank",
+     "before": 24562,
+     "after": 44562
+    }
+   ],
+   "done": [
+    "Assurance habitation"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Assurance habitation",
+     "a": -1420,
+     "k": "mensuel"
+    }
+   ],
+   "after": 213647
+  },
+  {
+   "i": 20732,
+   "at": 1791308040000,
+   "est": 137447,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 169085,
+     "after": 79101
+    },
+    {
+     "name": "BoursoBank",
+     "before": 44562,
+     "after": 42787
+    }
+   ],
+   "done": [
+    "Loyer",
+    "Investissement PEA"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -15000,
+   "pass": [
+    {
+     "l": "Loyer",
+     "a": -74000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Investissement PEA",
+     "a": -15000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 121888
+  },
+  {
+   "i": 20737,
+   "at": 1791706620000,
+   "est": 102539,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 79101,
+     "after": 58714
+    },
+    {
+     "name": "BoursoBank",
+     "before": 42787,
+     "after": 40826
+    }
+   ],
+   "done": [
+    "Mutuelle",
+    "Vidéo à la demande",
+    "Électricité"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Mutuelle",
+     "a": -3800,
+     "k": "mensuel"
+    },
+    {
+     "l": "Vidéo à la demande",
+     "a": -1349,
+     "k": "mensuel"
+    },
+    {
+     "l": "Électricité",
+     "a": -5400,
+     "k": "mensuel"
+    }
+   ],
+   "after": 99540
+  },
+  {
+   "i": 20741,
+   "at": 1792095060000,
+   "est": 91141,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 58714,
+     "after": 33584
+    },
+    {
+     "name": "BoursoBank",
+     "before": 40826,
+     "after": 38997
+    }
+   ],
+   "done": [
+    "Box internet",
+    "Forfait mobile"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -1299,
+   "pass": [
+    {
+     "l": "Box internet",
+     "a": -2999,
+     "k": "mensuel"
+    },
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    }
+   ],
+   "after": 72581,
+   "note": "Garage : plaquettes de frein"
+  },
+  {
+   "i": 20747,
+   "at": 1792611600000,
+   "est": 48982,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 33584,
+     "after": 12213
+    },
+    {
+     "name": "BoursoBank",
+     "before": 38997,
+     "after": 36692
+    }
+   ],
+   "done": [
+    "Assurance auto",
+    "Musique en ligne"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Assurance auto",
+     "a": -13500,
+     "k": "mensuel"
+    },
+    {
+     "l": "Musique en ligne",
+     "a": -1099,
+     "k": "mensuel"
+    }
+   ],
+   "after": 48905
+  },
+  {
+   "i": 20750,
+   "at": 1792842360000,
+   "est": 45305,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 12213,
+     "after": 6872
+    },
+    {
+     "name": "BoursoBank",
+     "before": 36692,
+     "after": 33316
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 40188
+  },
+  {
+   "i": 20754,
+   "at": 1793220840000,
+   "est": 34788,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 6872,
+     "after": 210604
+    },
+    {
+     "name": "BoursoBank",
+     "before": 33316,
+     "after": 32738
+    }
+   ],
+   "done": [
+    "Salaire (date supposée)"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 208000,
+   "pass": [
+    {
+     "l": "Salaire (date supposée)",
+     "a": 208000,
+     "k": "paie"
+    }
+   ],
+   "after": 243342
+  },
+  {
+   "i": 20759,
+   "at": 1793655780000,
+   "est": 216652,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 210604,
+     "after": 178701
+    },
+    {
+     "name": "BoursoBank",
+     "before": 32738,
+     "after": 25591
+    }
+   ],
+   "done": [
+    "Épargne Livret A",
+    "Révision du vélo",
+    "Salle de sport",
+    "Transports"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -8640,
+   "pass": [
+    {
+     "l": "Épargne Livret A",
+     "a": -10000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Révision du vélo",
+     "a": -6500,
+     "k": "exceptionnel"
+    },
+    {
+     "l": "Salle de sport",
+     "a": -2990,
+     "k": "mensuel"
+    },
+    {
+     "l": "Transports",
+     "a": -8640,
+     "k": "mensuel"
+    }
+   ],
+   "after": 204292
+  },
+  {
+   "i": 20762,
+   "at": 1793863320000,
+   "est": 199272,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 178701,
+     "after": 60356
+    },
+    {
+     "name": "BoursoBank",
+     "before": 25591,
+     "after": 44710
+    }
+   ],
+   "done": [
+    "Assurance habitation",
+    "Loyer"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -74000,
+   "pass": [
+    {
+     "l": "Assurance habitation",
+     "a": -1420,
+     "k": "mensuel"
+    },
+    {
+     "l": "Loyer",
+     "a": -74000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 105066
+  },
+  {
+   "i": 20762,
+   "at": 1793911080000,
+   "est": 105066,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 60356,
+     "after": 60356
+    },
+    {
+     "name": "BoursoBank",
+     "before": 44710,
+     "after": 43610
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 103966
+  },
+  {
+   "i": 20763,
+   "at": 1793998440000,
+   "est": 103966,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 60356,
+     "after": 44269
+    },
+    {
+     "name": "BoursoBank",
+     "before": 43610,
+     "after": 41979
+    }
+   ],
+   "done": [
+    "Investissement PEA"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -15000,
+   "pass": [
+    {
+     "l": "Investissement PEA",
+     "a": -15000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 86248
+  },
+  {
+   "i": 20774,
+   "at": 1794941340000,
+   "est": 53401,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 44269,
+     "after": 11203
+    },
+    {
+     "name": "BoursoBank",
+     "before": 41979,
+     "after": 50030
+    }
+   ],
+   "done": [
+    "Mutuelle",
+    "Vidéo à la demande",
+    "Électricité",
+    "Box internet",
+    "Forfait mobile"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Mutuelle",
+     "a": -3800,
+     "k": "mensuel"
+    },
+    {
+     "l": "Vidéo à la demande",
+     "a": -1349,
+     "k": "mensuel"
+    },
+    {
+     "l": "Électricité",
+     "a": -5400,
+     "k": "mensuel"
+    },
+    {
+     "l": "Box internet",
+     "a": -2999,
+     "k": "mensuel"
+    },
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    }
+   ],
+   "after": 61233
+  },
+  {
+   "i": 20778,
+   "at": 1795268460000,
+   "est": 54734,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 11203,
+     "after": 3685
+    },
+    {
+     "name": "BoursoBank",
+     "before": 50030,
+     "after": 48931
+    }
+   ],
+   "done": [
+    "Musique en ligne"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [
+    {
+     "l": "Musique en ligne",
+     "a": -1099,
+     "k": "mensuel"
+    }
+   ],
+   "after": 52616
+  },
+  {
+   "i": 20779,
+   "at": 1795379520000,
+   "est": 52616,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 3685,
+     "after": 2808
+    },
+    {
+     "name": "BoursoBank",
+     "before": 48931,
+     "after": 48931
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 51739
+  },
+  {
+   "i": 20782,
+   "at": 1795638360000,
+   "est": 48139,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 2808,
+     "after": 494
+    },
+    {
+     "name": "BoursoBank",
+     "before": 48931,
+     "after": 47849
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 48343
+  },
+  {
+   "i": 20785,
+   "at": 1795893840000,
+   "est": 44743,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 494,
+     "after": 202878
+    },
+    {
+     "name": "BoursoBank",
+     "before": 47849,
+     "after": 47529
+    }
+   ],
+   "done": [
+    "Salaire (date supposée)"
+   ],
+   "late": [],
+   "early": [],
+   "adj": 208000,
+   "pass": [
+    {
+     "l": "Salaire (date supposée)",
+     "a": 208000,
+     "k": "paie"
+    }
+   ],
+   "after": 250407
+  },
+  {
+   "i": 20789,
+   "at": 1796248500000,
+   "est": 232017,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 202878,
+     "after": 180281
+    },
+    {
+     "name": "BoursoBank",
+     "before": 47529,
+     "after": 45828
+    }
+   ],
+   "done": [
+    "Épargne Livret A",
+    "Salle de sport",
+    "Transports"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -8640,
+   "pass": [
+    {
+     "l": "Épargne Livret A",
+     "a": -10000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Salle de sport",
+     "a": -2990,
+     "k": "mensuel"
+    },
+    {
+     "l": "Transports",
+     "a": -8640,
+     "k": "mensuel"
+    }
+   ],
+   "after": 226109
+  },
+  {
+   "i": 20792,
+   "at": 1796479020000,
+   "est": 221089,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 180281,
+     "after": 80049
+    },
+    {
+     "name": "BoursoBank",
+     "before": 45828,
+     "after": 64101
+    }
+   ],
+   "done": [
+    "Assurance habitation",
+    "Loyer"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -74000,
+   "pass": [
+    {
+     "l": "Assurance habitation",
+     "a": -1420,
+     "k": "mensuel"
+    },
+    {
+     "l": "Loyer",
+     "a": -74000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 144150,
+   "note": "Courses de la semaine"
+  },
+  {
+   "i": 20793,
+   "at": 1796551740000,
+   "est": 144150,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 80049,
+     "after": 65049
+    },
+    {
+     "name": "BoursoBank",
+     "before": 64101,
+     "after": 64101
+    }
+   ],
+   "done": [
+    "Investissement PEA"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -15000,
+   "pass": [
+    {
+     "l": "Investissement PEA",
+     "a": -15000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 129150
+  },
+  {
+   "i": 20794,
+   "at": 1796672400000,
+   "est": 129150,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 65049,
+     "after": 61249
+    },
+    {
+     "name": "BoursoBank",
+     "before": 64101,
+     "after": 64101
+    }
+   ],
+   "done": [
+    "Mutuelle"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -3800,
+   "pass": [
+    {
+     "l": "Mutuelle",
+     "a": -3800,
+     "k": "mensuel"
+    }
+   ],
+   "after": 125350,
+   "rq": 1
+  },
+  {
+   "i": 20795,
+   "at": 1796736600000,
+   "est": 125350,
+   "dly": 1800,
+   "banks": [
+    {
+     "name": "Crédit Mutuel",
+     "before": 61249,
+     "after": 61249
+    },
+    {
+     "name": "BoursoBank",
+     "before": 64101,
+     "after": 64101
+    }
+   ],
+   "done": [],
+   "late": [
+    "Vidéo à la demande -13.49"
+   ],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 125350
+  }
+ ],
+ "recv": [
+  {
+   "id": "r1",
+   "name": "Remboursement mutuelle",
+   "mode": "about",
+   "a": 2500,
+   "due": "month",
+   "dueI": 20805,
+   "bank": "b1",
+   "got": null
+  },
+  {
+   "id": "r2",
+   "name": "Prime de fin d'année",
+   "mode": "range",
+   "a": 0,
+   "lo": 30000,
+   "hi": 60000,
+   "due": "year",
+   "dueI": 20818,
+   "bank": "",
+   "got": null
+  },
+  {
+   "id": "r3",
+   "name": "Vente d'un vélo",
+   "mode": "sure",
+   "a": 12000,
+   "due": "none",
+   "dueI": null,
+   "bank": "b2",
+   "got": {
+    "t": 1794141900000,
+    "a": 12000,
+    "i": 20765
+   }
+  }
+ ],
+ "pend": [
+  {
+   "id": "p1",
+   "name": "Restaurant",
+   "a": 4200,
+   "i": 20793,
+   "bank": "b1",
+   "done": null
+  }
+ ],
+ "projects": [
+  {
+   "name": "Voyage au Japon",
+   "goal": 600000,
+   "accts": [
+    "l1"
+   ],
+   "date": 21115
+  }
+ ],
+ "envies": {
+  "list": [
+   {
+    "id": "v1",
+    "name": "Machine à café",
+    "ico": "",
+    "a": 12000,
+    "at": 20760,
+    "was": 20846,
+    "say": 20795,
+    "due": 20795,
+    "ok": 20795
+   }
+  ],
+  "log": [
+   {
+    "i": 20785,
+    "a": 4000,
+    "k": "dep"
+   },
+   {
+    "i": 20785,
+    "a": 2600,
+    "k": "part"
+   },
+   {
+    "i": 20795,
+    "a": 5400,
+    "k": "av"
+   }
+  ],
+  "plan": [],
+  "fix": [],
+  "past": [],
+  "cyc": 20785
+ },
+ "caps": {
+  "s:l1": 9,
+  "s:l2": 6,
+  "b:PEA|BoursoBank": 8,
+  "b:Compte-titres|BoursoBank": 2,
+  "bourse": 9,
+  "patri": 12
+ }
+}

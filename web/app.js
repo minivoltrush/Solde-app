@@ -3,13 +3,13 @@
 'use strict';
 /* Socle · état de l'app : S (données), ui (état d'interface), chargement, sauvegarde (save), validation (commit), journal d'audit des soldes.
    Dépend de : E (calc/engine.js), makeHistory (calc/history.js). Fragment de l'IIFE assemblée par build.py.
-   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour l'historique du montant par jour, la semaine figée, les fins de cycle, les comptes, les paliers, les projets, puis Android.
+   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour l'historique du montant par jour, la semaine figée, la réserve des envies (wiKeep), les fins de cycle, les comptes, les paliers, les projets, puis Android.
    S s'écrit par keep() : dans le WebView (localStorage) et, Miroir vers le PC actif, au serveur du téléphone (BR.mirrorPut, reglages/miroir.js).
    Mode test (socle/mode-test.js) : S vient de E.demo et s'écrit sous DEMO_KEY, jamais sous KEY ni vers le PC. */
 const E = window.Engine, KEY = 'solde.v2', BR = window.AndroidBridge || null;
 const PV = window.Previsionnel; /* calc/previsionnel.js : à recevoir, à débiter */
 /* Fonction optionnelle activée d'office (Réglages › Fonctions optionnelles) : coupée seulement par S.settings[k] === false.
-   Clés : cascade (« D'où vient ce chiffre ? »), abos (analyse des abonnements), frise (prévisionnel), bilan (bilan d'un cycle), compare (comparer les cycles), dort (l'argent qui dort). */
+   Clés : cascade (« D'où vient ce chiffre ? »), abos (analyse des abonnements), frise (prévisionnel), bilan (bilan d'un cycle), compare (comparer les cycles), dort (l'argent qui dort), envies (un achat qui peut attendre, et sa réserve). */
 const featOn = k => !S || !S.settings || S.settings[k] !== false;
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const $ = s => document.querySelector(s);
@@ -45,7 +45,7 @@ function dailyHistTrack() { if (!S || !S.daily) return; const H = S.dailyHist ||
 function save() {
   HX.clear();
   try { audTrack(); } catch (e) {}
-  try { dailyHistTrack(); weekAutoFreeze(); } catch (e) {}
+  try { dailyHistTrack(); weekAutoFreeze(); } catch (e) {} try { wiKeep(); } catch (e) {}
   noteCycle(); try { syncAccounts(S); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {}
   try { keep(); storageOk = true; } catch (e) { storageOk = false; }
   syncNotif();
@@ -119,7 +119,7 @@ function segsFix() {
     if (!x._init) { x._init = true; x.addEventListener('scroll', upd, { passive: true }); } upd(); });
 }
 function render() {
-  HX.clear();
+  HX.clear(); wiMm = null;
   if (S && !auditBal) auditBal = audSnap();
   document.documentElement.classList.toggle('oled', !!(S && S.settings && S.settings.oled)); document.documentElement.classList.toggle('demo', demo);
   { const L = (() => { try { return liveState(); } catch (e) { return null; } })(), R = document.documentElement.style; ui.live = L; if (L) { R.setProperty('--cyc', L.col); R.setProperty('--cyc2', L.col2); } else { R.removeProperty('--cyc'); R.removeProperty('--cyc2'); } }
@@ -150,7 +150,7 @@ function amountBox(id, value, attrs, cls, pre) {
 function sheetHTML() {
   if (!ui.sheet) { shownSheet = null; return ''; }
   const enter = shownSheet !== ui.sheet ? ' enter' : ''; shownSheet = ui.sheet;
-  const inner = { pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, syLink: syLinkSheet }[ui.sheet]();
+  const inner = { envie: wishSheet, enviemv: wiMvSheet, envieachat: wiBuySheet, enviecut: wiCutSheet, enviedrop: wiDropSheet, pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, syLink: syLinkSheet }[ui.sheet]();
   return `<div class="scrim${enter}" data-a="close"></div><div class="sheet${enter}" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div>`;
 }
 const head = t => `<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:18px">${t}</strong><button class="link" data-a="close">Fermer</button></div>`;
@@ -420,8 +420,10 @@ function chartHTML(s) {
   const low = pan ? lowIn() : s.low.i, shown = ui.hover != null && ui.hover >= x0 && ui.hover <= x1 ? ui.hover : (low >= x0 ? low : t);
   const sv = val(shown), cx = (X(shown) + X(shown + 1)) / 2, pct = cx / W * 100;
   const day = shown > a ? (PJ.byDay[shown] || []) : [];
-  /* options de la courbe (Réglages › Fonctions optionnelles) : séparation des semaines, budget de chaque semaine */
-  const wAmt = S.settings.wkAmt !== false && S.daily && S.daily.on, wk = wAmt || S.settings.wkSep ? (() => { const L = [], M = [], cm = weekMon(t); for (let m = weekMon(x0); m <= x1; m += 7) { const u = Math.max(m, x0), w = Math.min(m + 6, x1), px = (X(w + 1) - X(u)) / W * 390; if (m > x0 && S.settings.wkSep) M.push(X(m).toFixed(1)); if (wAmt && px >= 40) L.push(`<span class="wk-b${m === cm ? ' on' : ''}" style="left:${((X(u) + X(w + 1)) / 2 / W * 100).toFixed(2)}%">${S.settings.hidden ? '••' : Math.round(weekBudget(m) / 100) + ' €'}</span>`); } return { M, L: L.join('') }; })() : null;
+  /* options de la courbe (Réglages › Fonctions optionnelles) : séparation des semaines, budget de chaque semaine. Le budget s'écrit dans le bleu ;
+     trop mince pour le contenir, il passe juste au-dessus de la courbe ; sur une marche haute, il se tait plutôt que d'être barré. */
+  const wkAt = c => { const E1 = []; for (let i = Math.floor(x0 + (c - 17) / W * (x1 - x0 + 1)); i <= x0 + (c + 17) / W * (x1 - x0 + 1); i++) { const v = i < x0 || i > x1 ? null : val(i); if (v != null) E1.push(H - Y(v)); } if (!E1.length) return null; const lo = Math.min(...E1), hi = Math.max(...E1); return lo >= 27 ? 0 : hi - lo > 26 ? null : Math.round(hi + 4); };
+  const wAmt = S.settings.wkAmt !== false && S.daily && S.daily.on, wk = wAmt || S.settings.wkSep ? (() => { const L = [], M = [], cm = weekMon(t); for (let m = weekMon(x0); m <= x1; m += 7) { const u = Math.max(m, x0), w = Math.min(m + 6, x1), px = (X(w + 1) - X(u)) / W * 390; if (m > x0 && S.settings.wkSep) M.push(X(m).toFixed(1)); const c = (X(u) + X(w + 1)) / 2, k = wAmt && px >= 40 ? wkAt(c) : null; if (k != null) L.push(`<span class="wk-b${m === cm ? ' on' : ''}${k ? ' up' : ''}" style="left:${(c / W * 100).toFixed(2)}%${k ? ';bottom:' + k + 'px' : ''}">${S.settings.hidden ? '••' : Math.round(weekBudget(m) / 100) + ' €'}</span>`); } return { M, L: L.join('') }; })() : null;
   /* option « Accueil détaillé » (solde/courbe.js) : noms des marches, paie hors cadre ; ancienne courbe, juste après un changement */
   const rest = low >= x0 ? low : t, rl = Math.max(6, Math.min(244, (X(rest) + X(rest + 1)) / 2 - 70)), sn = S.settings.names || top ? stepNames({ a, x0, x1, X, Y, val, byDay: PJ.byDay, k: (H - 60) / (mx - mn), lens: [rl - 4, rl + 144], names: S.settings.names, pay: top ? s.pay : null }) : '';
   const mv0 = ui.mv && !pan ? steps(Math.max(x0, t), x1, i => mvVal(ui.mv, i)) : '', mv = mv0 === steps(Math.max(x0, t), x1) ? '' : mv0;
@@ -435,10 +437,10 @@ ${gh ? `<path d="${steps(Math.max(x0, gh.c0), x1, gv)}" fill="none" stroke="#101
 <path d="${steps(x0, x1)}" fill="none" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke"/>${mv ? mvPath(mv) : ''}${top ? cropCut(X(s.pay.i)) : ''}
 ${coneD ? `<g clip-path="url(#c-in)"><path d="${coneD.band}" fill="#fff" fill-opacity=".2"/><path d="${coneD.lo}" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><path d="${coneD.hi}" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></g>` : ''}
 ${wk && wk.M.length ? `<g clip-path="url(#c-in)">${wk.M.map(x => `<path d="M${x} 0V${H}" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('')}</g>` : ''}
-<path d="M0 ${Y(0).toFixed(1)}H${W}" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
+${wiBand(t, x0, x1, val, X, Y)}<path d="M0 ${Y(0).toFixed(1)}H${W}" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
 <path d="M${cx.toFixed(1)} ${sv == null ? H : Y(sv).toFixed(1)}V${H}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
 ${wk ? wk.L : ''}${sn}${sv == null ? '' : `<span class="mark" style="left:${pct.toFixed(2)}%;top:${((top ? Math.max(76, Y(sv)) : Y(sv)) / H * 100).toFixed(2)}%"></span>`}
-<div class="lens glass" style="left:clamp(6px,calc(${pct.toFixed(2)}% - 70px),calc(100% - 146px))"><div style="font-size:11.5px;font-weight:600">${dm(shown)}, ${shown === low && ui.hover == null ? 'point bas' : shown > a ? 'prévu' : 'saisi'}</div><div class="num" style="font-size:24px">${sv == null ? '–' : money(sv)}</div>${gh && shown >= gh.c0 ? ghostTag(gh.at(shown)) : ''}${cone(shown) ? coneTag(cone(shown)) : ''}</div></div>
+<div class="lens glass" style="left:clamp(6px,calc(${pct.toFixed(2)}% - 70px),calc(100% - 146px))"><div style="font-size:11.5px;font-weight:600">${dm(shown)}, ${shown === low && ui.hover == null ? 'point bas' : shown > a ? 'prévu' : 'saisi'}</div><div class="num" style="font-size:24px">${sv == null ? '–' : money(sv)}</div>${gh && shown >= gh.c0 ? ghostTag(gh.at(shown)) : ''}${cone(shown) ? coneTag(cone(shown)) : ''}${wiTag(shown, t)}</div></div>
 <div class="bleed blue" style="padding:6px 18px 0"><div class="mut c-ax"><span>${pan ? dmy(x0) : dm(x0)}</span>${pan ? `<button class="c-now" data-a="panNow">${pan > 0 ? '‹ ' : ''}Aujourd'hui${pan < 0 ? ' ›' : ''}</button>` : ''}<span>${pan ? dmy(x1) : dm(x1)}</span></div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:6px;min-height:18px"><span class="mut" aria-live="polite">${esc(tip)}</span><button class="wif-link" data-a="wifOpen">Et si… ?</button></div></div>`;
 }
 
@@ -451,12 +453,13 @@ function ghostOf(t, a) {
 const ghostTag = v => `<div class="gh-tag"><i aria-hidden="true"></i>${Math.abs(v) <= 1000 ? 'à égalité' : `<span class="${v > 0 ? 'up' : 'down'}">${S.settings.hidden ? '••' : fmt(Math.abs(Math.round(v / 100) * 100)).replace(',00', '')}</span> ${v > 0 ? 'd\'avance' : 'de retard'}`}</div>`;
 const coneTag = c => { const e = v => S.settings.hidden ? '••' : fmt(Math.round(v / 100) * 100).replace(/,00\s?€$/, ''); return `<div class="cn-tag" title="9 fois sur 10, d'après vos écarts passés"><i aria-hidden="true"></i>${e(c.lo)} – ${e(c.hi)} €</div>`; };
 /* Par jour : le prévu, votre rythme réel et le possible sur une même règle. Rien sans dépense du quotidien, ou s'il ne reste rien par jour.
-   Le plein va jusqu'au prévu ; au-delà du possible, le prévu est hachuré : il ne tient pas jusqu'à la paie. */
+   Le plein va jusqu'au prévu ; au-delà du possible, le prévu est hachuré : il ne tient pas jusqu'à la paie. Les deux étiquettes du haut gardent
+   288 px à elles deux : proches, elles ne se chevauchent pas. */
 const paceLine = (P, own) => `<button class="pace" data-a="paceOpen"><span class="grow">${own ? `À votre rythme réel (${S.settings.hidden ? '••' : fmt(P.v)}/jour)` : 'À ce rythme'}, il restera <b${P.proj < 0 ? ' class="neg"' : ''}>${S.settings.hidden ? '••' : eur0(P.proj)}</b> la veille de paie</span><span aria-hidden="true">›</span></button>`;
 function dayRule(can, P, all) {
   if (!S.daily.on || !(S.daily.amount > 0) || !(can > 0)) return ''; const plan = S.daily.amount, M = Math.max(plan, can, P ? P.v : 0), x = v => (v / M * 100).toFixed(2), H = v => S.settings.hidden ? '••' : fmt(v).replace(',00', '');
   const L = [['budget prévu', plan], ['à ne pas dépasser', can]].sort((a, b) => a[1] - b[1]), far = Math.max(62, L[1][1] / M * 100);
-  return `<div class="dr-t">Vos dépenses, par jour${all ? ', quotidien compris' : ''}</div><div class="dr"><div class="dr-b"><i class="can" style="width:${x(can)}%"></i><i class="ok" style="width:${x(Math.min(plan, can))}%"></i>${plan > can ? `<i class="over" style="left:${x(can)}%;width:${x(plan - can)}%"></i>` : ''}</div><span class="dr-l" style="left:0">${L[0][0]} <b>${H(L[0][1])}</b></span><span class="dr-l" style="right:${(100 - far).toFixed(2)}%">${L[1][0]} <b>${H(L[1][1])}</b></span>${P ? `<i class="dr-p" style="left:${x(P.v)}%"></i><span class="dr-r" style="left:clamp(96px,${x(P.v)}%,calc(100% - 96px))">vous dépensez en vrai <b>${H(P.v)}</b></span>` : ''}</div>${P ? paceLine(P) : ''}`;
+  return `<div class="dr-t">Vos dépenses, par jour${all ? ', quotidien compris' : ''}</div><div class="dr"><div class="dr-b"><i class="can" style="width:${x(can)}%"></i><i class="ok" style="width:${x(Math.min(plan, can))}%"></i>${plan > can ? `<i class="over" style="left:${x(can)}%;width:${x(plan - can)}%"></i>` : ''}</div><span class="dr-l" style="left:0">${L[0][0]} <b>${H(L[0][1])}</b></span><span class="dr-l" style="right:min(${(100 - far).toFixed(2)}%,calc(100% - 288px))">${L[1][0]} <b>${H(L[1][1])}</b></span>${P ? `<i class="dr-p" style="left:${x(P.v)}%"></i><span class="dr-r" style="left:clamp(96px,${x(P.v)}%,calc(100% - 96px))">vous dépensez en vrai <b>${H(P.v)}</b></span>` : ''}</div>${P ? paceLine(P) : ''}`;
 }
 function home() {
   if (ui.view === 'patri') return patri();
@@ -471,6 +474,7 @@ function home() {
   if (ui.view === 'age') { if (!ageOn()) ui.view = null; else return ageView(); }
   if (ui.view === 'dort') { if (!featOn('dort')) ui.view = null; else return dortView(); }
   if (ui.view === 'fisc') { if (!featOn('fisc')) ui.view = null; else return fiscView(); }
+  if (ui.view === 'envies' || ui.view === 'envie') { if (!wiOn()) ui.view = null; else return ui.view === 'envie' ? envieView() : enviesView(); }
   if (ui.view === 'collect') { if (!colOn()) ui.view = null; else return collectView(); }
   if (ui.view === 'trip') return tripView();
   const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? S.daily.amount : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
@@ -490,6 +494,8 @@ function home() {
   const guide = S.settings.guide === false ? '' : `<section id="c-guide" style="margin-top:20px;border:1.5px solid #101114;border-radius:18px;padding:12px 14px 6px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Pour bien démarrer</h2><button class="link" data-a="guideOff">Masquer</button></div>${steps.map(([done, l, sub, a, v], n) => `<button class="row" data-a="${a}" data-v="${v}"><span class="num ${done ? 'up' : 'pos'}" style="width:22px;font-size:20px">${done ? '✓' : n + 1}</span><span class="grow"${done ? ' style="color:#575A63"' : ''}>${l}<span class="sub">${sub}</span></span></button>`).join('')}</section>`;
   { const c = hChain().filter(z => z.tot != null && !z.err && !z.rec).pop(); if (c && !c.l.rq && c.l.i >= T() - 7) { const q = rvAsk(c, true); if (q) alerts.push(q); } }
   { const d = progDueHTML(true); if (d) alerts.push(d); }
+  /* une question à la fois : celle des envies attend les autres */
+  if (!alerts.length) { const w = wiHomeCard(); if (w) alerts.push(w); }
   const lastPay = E.paydays(S, T()).filter(p => p.i <= T() && p.i > T() - 6).pop(), cyc = lastPay ? E.cycleEnd(S, lastPay.i) : null;
   if (cyc && S.cycSeen !== lastPay.i) { const sp = cycSurplus(lastPay.i, cyc), best = sp ? bestLivret(sp) : null; alerts.push(cycHome(lastPay.i, cyc, `${best ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><button class="btn" data-a="surplusGo" data-v="${lastPay.i}" style="min-height:34px;font-size:13px">Mettre ${money(sp)} sur ${esc(addrName('s:' + best.id))}</button><button class="link" data-a="surplusNo" data-v="${lastPay.i}" style="font-size:13px">Non merci</button></div>` : ''}`)); }
   /* les jours qui suivent la paie : ce que le cycle n'utilisera pas peut rejoindre un livret (épargne/dort.js) */
@@ -497,7 +503,7 @@ function home() {
   return `<main class="page" style="gap:0">${alerts.join('')}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:${alerts.length ? 10 : 0}px">${(l => featOn('cascade') ? `<button class="cs-q" data-a="ravOpen">${l}<i aria-hidden="true">?</i></button>` : l)(`<span class="mut">Reste à vivre jusqu'au ${dm(s.pay.i)}${s.pay.assumed ? ' (supposé)' : ''}</span>`)}<button class="link" data-a="hide">${S.settings.hidden ? 'Afficher' : 'Masquer'}</button></div>
 <button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:${X.v < 0 ? '#C8261B' : '#101114'}${ui.live ? `;font-stretch:${ui.live.stretch}%;transition:font-stretch .6s` : ''}" ${ui.live ? `title="Cycle avancé à ${Math.round(ui.live.prog * 100)} %"` : ''}>${ravBig(X.v, fr)}</button>
-${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${ravQLine(X, fr)}
+${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${wiHomeLine(s)}${ravQLine(X, fr)}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${moneyF(s.nowOk, fr)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>
 ${wkl}
 <div style="margin-top:6px">${chartHTML(s)}</div>
@@ -523,6 +529,7 @@ function homeLinks() {
   if ((S.savings || []).length || S.invest.holdings.length || (colOn() && S.collect && S.collect.v)) { const D = patriData(), tot = D.cpt + D.liv.reduce((t, x) => t + x.v, 0) + D.pea.v + D.col; out.push(`<button class="row" data-a="view" data-v="patri" style="min-height:52px"><span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">comptes, livrets et Bourse</span></span><strong>${money(tot)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); }
   { const r = rvTot(), dn = pdPend().length, dv = pdTot(), inV = (r.approx ? '≈ ' : '') + (dn ? '+' : '') + money(r.v), outV = '−' + money(dv);
     if (r.n || dn) out.push(`<button class="row" data-a="goRecv" style="min-height:56px"><span class="grow" style="font-weight:650">En attente<span class="sub" style="font-weight:400">${[r.n ? r.n + ' à recevoir' : '', r.late ? '<span class="rv-late">' + r.late + ' en retard</span>' : '', dn ? dn + ' à débiter' + ((S.settings.mix || {}).pd ? ' (déduit)' : '') : ''].filter(Boolean).join(' · ')}${(S.settings.mix || {}).pd && dn ? '' : ' · hors reste à vivre'}</span></span><span style="font-weight:650;text-align:right">${r.n ? inV : outV}${r.n && dn ? `<span class="sub" style="font-weight:400">${outV}</span>` : ''}</span><span class="mut" aria-hidden="true" style="font-size:18px;margin-left:6px">›</span></button>`); }
+  { const w = wiHomeRow(); if (w) out.push(w); }
   (S.trips || []).filter(tr => T() >= tr.start - 14 && T() <= tr.end).forEach(tr => { const rest = E.tripRest(S, tr), on = T() >= tr.start, left = tr.end - Math.max(T(), tr.start) + 1; out.push(`<button class="row" data-a="openTrip" data-v="${tr.id}" style="min-height:56px"><span class="grow" style="font-weight:650">${tripIco(tr)} ${esc(tr.name)}<span class="sub" style="font-weight:400">${on ? money(Math.round(rest / left)) + ' par jour, ' + days(left) + ' restant' + (left > 1 ? 's' : '') : 'dans ' + days(tr.start - T())}</span></span><strong class="${rest < 0 ? 'down' : ''}">${money(rest)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); });
   if (fi && !spring) out.push(fi);
   if (colOn() && S.collect && S.collect.v && !S.collect.cat) out.push(colCard(S.collect));
@@ -659,6 +666,7 @@ function opSheet() {
     (f.mode !== 'occ' && f.sign === 'out' ? `<label class="lab" for="f-dest">Destination<select id="f-dest" class="in" style="flex:0 1 210px;text-align:right;font-size:14px" data-in="form" data-v="dest"><option value="">Dépense</option>${(S.savings || []).map(a => `<option value="${a.id}" ${f.dest === a.id ? 'selected' : ''}>Vers ${esc(a.name || (E.SAVING_TYPES[a.type] || {}).label || 'livret')}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}${(S.invest.accounts || []).filter(x => x.env !== 'Assurance vie').map(x => `<option value="i:${x.id}" ${f.dest === 'i:' + x.id ? 'selected' : ''}>Vers ${esc(envName(x.env) || 'Bourse')}${x.bank ? ' · ' + esc(x.bank) : ''}</option>`).join('')}${f.dest === 'bourse' ? '<option value="bourse" selected>Vers la Bourse (sans compte)</option>' : ''}</select></label>${f.dest && f.dest.startsWith('i:') ? '<div class="mut">Compté dans les versements et les espèces du compte, à sa date.</div>' : f.dest && f.dest !== 'bourse' ? '<div class="mut">Ajoutée automatiquement aux opérations du livret, à la même date.</div>' : f.dest === 'bourse' ? '<div class="mut">Choisissez le compte de Bourse pour compter ce versement.</div>' : ''}` : '') +
     (f.mode === 'rule' && f.id && !f.act ? ruleAmtBlock(f) : '') +
     (f.mode === 'rule' && !f.id ? `<div class="mut" style="margin-top:4px">Modèles</div><div style="display:flex;flex-wrap:wrap;gap:6px">${[['Loyer', 5, 'out'], ['Électricité', 1, 'out'], ['Internet', 19, 'out'], ['Mobile', 30, 'out'], ['Assurance', 5, 'out'], ['Mutuelle', 3, 'out'], ['Streaming', 16, 'out'], ['Transport', 1, 'out'], ['Remboursement coloc', 4, 'in'], ['Aide CAF', 5, 'in']].map(([l, d, sg]) => `<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="${l}" data-d="${d}" data-s="${sg}">${l}</button>`).join('')}</div>` : '') +
+    (f.mode === 'extra' && !f.id && wiOn() && f.sign === 'out' ? '<button class="row" data-a="wiNew" style="min-height:48px"><span class="grow">Un achat qui peut attendre ?<span class="sub">L\'app dit à quelle paie il passe, et le met de côté peu à peu</span></span><span class="mut">›</span></button>' : '') +
     (f.mode === 'extra' && !f.id ? '<button class="row" data-a="moveNew" data-v="" style="min-height:48px"><span class="grow">C\'est un virement vers un livret ou un compte ?<span class="sub">Immédiat, et jamais compté comme une dépense</span></span><span class="mut">›</span></button><div class="mut">Pour les montants qui sortent de l\'ordinaire, prévus ou à venir. Pas les petits achats : ils sont dans les dépenses du quotidien.</div>' : '') +
     (f.mode === 'occ' ? `<div class="mut">Change seulement l'échéance du ${dm(f.origin)}. Pour tous les mois : Réglages.</div>` : '') +
     (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') +
@@ -904,7 +912,7 @@ Object.assign(A, {
     let np = null;
     if (f.np && updPay(f, E.due(S, T()), T())) { const m = parse(f.np.amount), i = f.np.date ? E.toDay(f.np.date) : NaN; if (!(m >= 0) || !(i > T())) { f.error = 'Vérifiez la prochaine paie.'; return; } np = { i, amount: m }; }
     const { st, sm, passed, late } = updDraft(f);
-    commit(E.update(st, T(), bal, late, passed, np, Date.now()), sm ? 'Soldes mis à jour, ' + money(sm) + ' à part' : 'Soldes mis à jour'); dailyAfterUpdate('Soldes mis à jour'); return true;
+    commit(E.update(st, T(), bal, late, passed, np, Date.now()), sm ? 'Soldes mis à jour, ' + money(sm) + ' à part' : 'Soldes mis à jour'); if (ui.wiPart) { ui.flash = wiSaid(ui.flash); render(); } dailyAfterUpdate('Soldes mis à jour'); return true;
   }
 });
 /* changements de cet écran (data-ch) */
@@ -1530,6 +1538,7 @@ function ravSheet() {
   run = R.base; rows.push({ hd: 'D\'ici la paie du ' + dm(R.pay.i) + (R.pay.assumed ? ' (supposée)' : '') });
   if (R.ops.length) R.ops.forEach(op); else rows.push({ none: 'Aucune opération prévue d\'ici là.' });
   if (R.saving) step(-R.saving, 'Mis de côté<em>fin du cycle</em>', '', 'm');
+  if (R.res) step(-R.res, 'Réservé<em>' + (wiList().length ? 'vos envies' : 'à date fixe') + '</em>', '', 'm');
   /* les parts choisies dans Composer (E.ravMix) : le chiffre affiché, pas seulement celui du moteur */
   const X = ravNow(), Q = X.parts;
   if (X.any) { rows.push({ tot: 's', v: R.rav, label: 'Reste à vivre de base' }, { hd: 'Retiré au choix' });
@@ -1578,7 +1587,7 @@ function mixSheet() {
   const line = (l, v, sub, c) => `<div class="mx-l${c ? ' ' + c : ''}"><span class="mx-op">${v < 0 ? '−' : '+'}</span><span class="mx-n">${l}${sub ? `<span class="sub">${sub}</span>` : ''}</span><b>${H(Math.abs(v))}</b></div>`;
   const nOps = R.ops.length, pay = dm(s.pay.i) + (s.pay.assumed ? ' (supposée)' : '');
   const base = `<div class="mx-l first"><span class="mx-op"></span><span class="mx-n">Solde estimé<span class="sub">${s.age === 0 ? 'saisi aujourd\'hui' : 'ce matin, saisi il y a ' + days(s.age)}</span></span><b>${H(R.base)}</b></div>
-${line('Échéances d\'ici la paie', ops, nOps ? nOps + ' opération' + (nOps > 1 ? 's' : '') + ', jusqu\'au ' + dm(s.pay.i - 1) : 'aucune d\'ici là')}${R.saving ? line('Mis de côté', -R.saving, 'pour la fin du cycle') : ''}
+${line('Échéances d\'ici la paie', ops, nOps ? nOps + ' opération' + (nOps > 1 ? 's' : '') + ', jusqu\'au ' + dm(s.pay.i - 1) : 'aucune d\'ici là')}${R.saving ? line('Mis de côté', -R.saving, 'pour la fin du cycle') : ''}${R.res ? line('Réservé', -R.res, wiList().length ? 'pour vos envies' : 'pour vos dépenses à date fixe') : ''}
 <div class="mx-l sum"><span class="mx-op"></span><span class="mx-n">Reste à vivre de base</span><b>${H(X.base)}</b></div>`;
   /* les parts au choix : interrupteur à gauche, montant dans la colonne des chiffres */
   const chip = c => `<i class="mx-c ${c}" aria-hidden="true"></i>`;
@@ -2936,10 +2945,10 @@ Object.assign(CHG, {
   tripPre: el => { const f = ui.form, tr = tripOf(f.tid), t = T(), i = f.date ? E.toDay(f.date) : NaN; f.pre = el.checked; f.error = '';
     if (f.pre ? !(i <= tr.start) : !(i >= tr.start && i <= tr.end)) f.date = E.iso(f.pre ? Math.min(t, tr.start) : Math.min(Math.max(t, tr.start), tr.end)); return render(); }
 });
-/* Prévisionnel · la courbe en tête de Réglages › Prévisionnel : le solde prévu cycle par cycle, et dessous, à leur date, les voyages et projets
-   puis les sommes attendues. Un doigt lit un jour, deux font défiler (panChart, socle/graphe-doigt.js). Un repère touché ouvre sa feuille.
-   Dépend de : E.project, E.paydays (calc/engine.js), rvPend, rvLate (recevoir.js), tripIco (voyages.js).
-   Règle : le solde vient du moteur ; une somme à recevoir se place sous la courbe, jamais dedans. */
+/* Prévisionnel · la courbe en tête de Réglages › Prévisionnel : le solde prévu cycle par cycle, et dessous, à leur date, les voyages et projets,
+   les envies (l'achat prévu) puis les sommes attendues. Un doigt lit un jour, deux font défiler (panChart, socle/graphe-doigt.js). Un repère touché ouvre sa feuille.
+   Dépend de : E.project, E.paydays (calc/engine.js), rvPend, rvLate (recevoir.js), tripIco (voyages.js), wiOn, wiList, wiIco (envies/envies.js).
+   Règle : le solde vient du moteur ; une somme à recevoir et une envie se placent sous la courbe, jamais dedans. */
 /* fenêtre : d'aujourd'hui à la fin du dernier voyage connu (62 à 100 jours), décalée de ui.pvPan jours, vers l'avant seulement */
 const PV_PAN = 180;
 function pvWin(t) {
@@ -2964,10 +2973,11 @@ function pvCourbeIn() {
   /* repères sous la courbe : placés d'après leur date et rangés sur la première ligne libre, tous ensemble, pour que rien ne saute en défilant */
   const M = [], DX = W / N;
   (S.trips || []).filter(tr => tr.end >= t).sort((a, b) => a.start - b.start).forEach(tr => { const u = Math.max(tr.start, t); M.push({ x: (u - t) * DX, w: Math.max(30, (tr.end - u + 1) * DX), tr }); });
+  if (wiOn()) wiList().filter(e => e.due != null && e.due >= t).forEach(e => M.push({ x: (e.due - t) * DX, w: 30, tr: { wi: e } })); M.sort((a, b) => a.x - b.x);
   rvPend().filter(r => r.dueI != null).map(r => ({ r, i: Math.max(r.dueI, t) })).sort((a, b) => a.i - b.i).forEach(({ r, i }) => M.push({ x: (i - t) * DX, w: Math.min(190, 26 + 7 * r.name.length), r }));
   const lanes = kind => { const E1 = []; M.filter(m => m[kind] && m.x < (N + PV_PAN) * DX).forEach(m => { let l = E1.findIndex(e => e + 4 <= m.x); if (l < 0) l = E1.length; E1[l] = m.x + m.w; m.l = l; }); return E1.length; };
   const nT = lanes('tr'), nR = lanes('r'), LH = 30, off = pan * DX, box = m => `left:${((m.x - off) / W * 100).toFixed(2)}%;width:${(m.w / W * 100).toFixed(2)}%;top:${(m.r ? nT + m.l : m.l) * LH}px`;
-  const marks = M.filter(m => m.l != null && m.x + m.w > off && m.x < off + W).map(m => m.tr ? `<button class="pv-m tr" data-a="openTrip" data-v="${m.tr.id}" style="${box(m)}" aria-label="${esc(m.tr.name)}, du ${dm(m.tr.start)} au ${dm(m.tr.end)}"><i aria-hidden="true">${tripIco(m.tr)}</i></button>`
+  const marks = M.filter(m => m.l != null && m.x + m.w > off && m.x < off + W).map(m => m.tr && m.tr.wi ? `<button class="pv-m tr wi" data-a="wiOpen" data-v="${esc(m.tr.wi.id)}" style="${box(m)}" aria-label="${esc(m.tr.wi.name)}, le ${dm(m.tr.wi.due)}"><i aria-hidden="true">${wiIco(m.tr.wi)}</i></button>` : m.tr ? `<button class="pv-m tr" data-a="openTrip" data-v="${m.tr.id}" style="${box(m)}" aria-label="${esc(m.tr.name)}, du ${dm(m.tr.start)} au ${dm(m.tr.end)}"><i aria-hidden="true">${tripIco(m.tr)}</i></button>`
     : `<button class="pv-m rv${rvLate(m.r) ? ' late' : ''}" data-a="openRecv" data-v="${m.r.id}" style="${box(m)}"><i aria-hidden="true"></i><span>${esc(m.r.name)}</span></button>`).join('');
   /* mois : au premier du mois, sauf trop près des bords */
   const mo = []; for (let i = x0 + 1; i <= x1; i++) { const p = E.parts(i); if (p.d === 1 && X(i) > (pan ? 104 : 84) && X(i) < W - 24) mo.push(`<span style="left:${pc(i)}%">${MOIS_L[p.m]}</span>`); }
@@ -2996,7 +3006,7 @@ function pageTrips() {
 <section><div class="pv-h"><h2>À recevoir</h2><button class="btn" data-a="newRecv">Ajouter</button></div>${P.length ? `<div class="pv-tot"><span class="num">${rt.approx ? '≈ ' : ''}${money(rt.v)}</span><span class="mut">${rt.n} somme${rt.n > 1 ? 's' : ''} attendue${rt.n > 1 ? 's' : ''}${rt.late ? ' · ' + rt.late + ' en retard' : ''} · hors reste à vivre</span></div><div>${P.map(rvRow).join('')}</div>` : '<div class="pv-empty">Un remboursement, une prime décalée : une somme due, sans date ni montant exacts. Elle ne compte qu\'une fois arrivée ; quand votre solde monte sans raison, l\'app vous demande si c\'était elle.</div>'}${G.length ? `<details class="pv-got"><summary>Reçues (${G.length})</summary>${G.map(rvRow).join('')}</details>` : ''}</section>
 ${(() => { const L = pdPend().slice().sort((a, b) => a.i - b.i), D = (S.pend || []).filter(x => x.done).sort((a, b) => b.done.i - a.done.i).slice(0, 10), row = x => `<button class="row rv-row" data-a="openPend" data-v="${x.id}"><span class="grow">${esc(x.name)}<span class="sub">${x.done ? 'Débitée le ' + dm(x.done.i) : 'Payée le ' + dm(x.i)}${x.bank && !x.done ? ' · ' + esc(x.bank) : ''}</span></span><span class="rv-amt">−${money(x.a)}</span></button>`;
   return `<section><div class="pv-h"><h2>À débiter</h2><button class="btn" data-a="newPend">Ajouter</button></div>${L.length ? `<div class="pv-tot"><span class="num">−${money(pdTot())}</span><span class="mut">${L.length} dépense${L.length > 1 ? 's' : ''} pas encore prélevée${L.length > 1 ? 's' : ''} · ${(S.settings.mix || {}).pd ? 'déduite' + (L.length > 1 ? 's' : '') + ' du' : 'hors'} reste à vivre</span></div><div>${L.map(row).join('')}</div>` : '<div class="pv-empty">Une dépense déjà faite mais pas encore sur le compte : carte à débit différé, chèque pas encaissé. Simple rappel : elle comptera quand elle sera débitée.</div>'}${D.length ? `<details class="pv-got"><summary>Débitées (${D.length})</summary>${D.map(row).join('')}</details>` : ''}</section>`; })()}
-<section><div class="pv-h"><h2>Voyages et projets</h2><button class="btn" data-a="newTrip">Ajouter</button></div>${TR.length ? `<div>${TR.map(tr => `<button class="row" data-a="openTrip" data-v="${tr.id}"><span class="grow">${tripIco(tr)} ${esc(tr.name)}<span class="sub">du ${dm(tr.start)} au ${dm(tr.end)} ${E.parts(tr.end).y}</span></span><span style="text-align:right">${money(tr.budget)}<span class="sub">reste ${money(E.tripRest(S, tr))}</span></span></button>`).join('')}</div>` : '<div class="pv-empty">Un budget réservé pour un séjour, Noël, une fête : ses dépenses sont suivies à part, le quotidien est suspendu pendant ces jours-là.</div>'}</section>`;
+<section><div class="pv-h"><h2>Voyages et projets</h2><button class="btn" data-a="newTrip">Ajouter</button></div>${TR.length ? `<div>${TR.map(tr => `<button class="row" data-a="openTrip" data-v="${tr.id}"><span class="grow">${tripIco(tr)} ${esc(tr.name)}<span class="sub">du ${dm(tr.start)} au ${dm(tr.end)} ${E.parts(tr.end).y}</span></span><span style="text-align:right">${money(tr.budget)}<span class="sub">reste ${money(E.tripRest(S, tr))}</span></span></button>`).join('')}</div>` : '<div class="pv-empty">Un budget réservé pour un séjour, Noël, une fête : ses dépenses sont suivies à part, le quotidien est suspendu pendant ces jours-là.</div>'}</section>${wiPrev()}`;
 }
 /* La règle du prévisionnel en frise : chaque somme en attente à sa date, et le moment où elle compte.
    Un voyage est mis de côté tout de suite : flèche vers aujourd'hui, ou vers la paie qui ouvre son cycle (E.tripReserve).
@@ -3042,9 +3052,418 @@ function pvRest(G) {
   const t = T(), D = (S.pend || []).filter(x => x.done).sort((a, b) => b.done.i - a.done.i).slice(0, 10), V = (S.trips || []).filter(tr => tr.end < t).sort((a, b) => b.start - a.start);
   const r = (a, v, n, s, m) => `<button class="row rv-row" data-a="${a}" data-v="${v}"><span class="grow">${n}<span class="sub">${s}</span></span><span class="rv-amt">${m}</span></button>`;
   const fold = (l, L) => L.length ? `<details class="pv-got"><summary>${l} (${L.length})</summary>${L.join('')}</details>` : '';
-  return `<section><div class="fz-h">Ajouter</div><div class="pv-add"><button class="btn" data-a="newRecv">+ À recevoir</button><button class="btn" data-a="newPend">+ Déjà payé</button><button class="btn" data-a="newTrip">+ Voyage, projet</button></div></section>
+  return `<section><div class="fz-h">Ajouter</div><div class="pv-add"><button class="btn" data-a="newRecv">+ À recevoir</button><button class="btn" data-a="newPend">+ Déjà payé</button><button class="btn" data-a="newTrip">+ Voyage, projet</button>${wiOn() ? '<button class="btn" data-a="wiNew">+ Envie</button>' : ''}</div></section>${wiPrev()}
 ${G.length || D.length || V.length ? `<section><div class="fz-h">Terminé</div>${fold('Reçues', G.map(x => r('openRecv', x.id, esc(x.name), 'Reçue le ' + dm(x.got.i), '+' + money(x.got.a))))}${fold('Débitées', D.map(x => r('openPend', x.id, esc(x.name), 'Débitée le ' + dm(x.done.i), '−' + money(x.a))))}${fold('Voyages et projets', V.map(tr => r('openTrip', tr.id, tripIco(tr) + ' ' + esc(tr.name), 'du ' + dm(tr.start) + ' au ' + dm(tr.end) + ' ' + E.parts(tr.end).y, money(tr.budget))))}</section>` : ''}`;
 }
+/* Envies · un achat qui peut attendre : la file (vue ui.view = 'envies'), le par jour de chaque paie avec et sans les envies, l'ordre, les dépenses
+   à date fixe étalées, ce qui est compté. Ouverte depuis Réglages › Prévisionnel et l'accueil.
+   Dépend de : calc/envies.js (tout le calcul), realPace, hSpread, hRate (calc/history.js), matNow (solde/composer.js), pdTot (previsionnel/debiter.js),
+   blE et blD (solde/bilan.js), fold (socle/replis.js), scrubWrap (socle/graphe-doigt.js), envies/feuille.js et fiche.js.
+   Règle : l'écran n'invente aucun montant. Les options du calcul viennent toutes de wiO, la réserve se tient à jour dans save() (wiKeep), et le
+   par jour du cycle en cours est celui de l'accueil. Rien n'est viré : la réserve sort seulement du reste à vivre.
+   Fonction optionnelle « envies » : coupée, la réserve n'est plus retirée et rien ne s'affiche ; elle revient telle quelle. */
+const wiOn = () => featOn('envies'), wiList = () => (S.envies || {}).list || [];
+/* l'émoji : choisi, sinon deviné d'après le nom */
+const WI_ICOS = ['🛍️', '☕', '🚲', '🎧', '📱', '💻', '🎮', '📷', '👟', '👗', '🧥', '⌚', '🛋️', '🛏️', '🧹', '🍳', '🎸', '📚', '🎁', '🧳', '🎟️', '💄', '🌿', '🔧'];
+const WI_RE = [[/caf[ée]|expresso|bouilloire/i, '☕'], [/v[ée]lo|trottinette/i, '🚲'], [/casque|[ée]couteur|enceinte|hi-?fi/i, '🎧'], [/t[ée]l[ée]phone|smartphone|tablette/i, '📱'], [/ordi|\bpc\b|[ée]cran|clavier|imprimante/i, '💻'], [/console|\bjeux?\b|manette/i, '🎮'], [/photo|cam[ée]ra|objectif/i, '📷'], [/chaussure|basket|running/i, '👟'], [/robe\b|costume|chemise|v[êe]tement/i, '👗'], [/manteau|veste|doudoune/i, '🧥'], [/montre\b/i, '⌚'], [/canap|fauteuil|\btable\b|chaise|meuble|bureau|lampe/i, '🛋️'], [/\blit\b|matelas|couette/i, '🛏️'], [/aspirateur|lave-|s[èe]che-|m[ée]nage/i, '🧹'], [/\bfour\b|cuisine|robot|cocotte|frigo|po[êe]le/i, '🍳'], [/guitare|piano|musique|instrument/i, '🎸'], [/livre|liseuse|\bbd\b/i, '📚'], [/cadeau|anniversaire|no[ëe]l/i, '🎁'], [/valise|\bsac\b|bagage|week-?end/i, '🧳'], [/concert|billet|festival|spectacle/i, '🎟️'], [/parfum|soin|beaut[ée]/i, '💄'], [/plante|jardin|balcon/i, '🌿'], [/outil|perceuse|r[ée]paration/i, '🔧']];
+const WI_FX = [[/assur|mutuelle/i, '🛡️'], [/imp[ôo]t|taxe|foncier/i, '🏛️'], [/contr[ôo]le|garage|r[ée]vision|pneu|voiture|moto/i, '🚗'], [/charge|copro|syndic|loyer/i, '🏠'], [/[ée]cole|cantine|scolaire|inscription/i, '🎓'], [/no[ëe]l|cadeau/i, '🎁'], [/vacance|train|avion|billet/i, '🧳']];
+const wiGuess = (n, L, d) => (L.find(r => r[0].test(n || '')) || [0, d])[1];
+const wiIco = e => esc(e.ico || wiGuess(e.name, WI_RE, WI_ICOS[0]));
+/* une dépense à date fixe : le voyage garde son nom et son émoji */
+const wiFx = f => { const tr = f.trip && f.kind === 'voyage' ? (S.trips || []).find(x => x.id === f.trip) : null; return { ico: tr ? tripIco(tr) : wiGuess(f.label, WI_FX, '📅'), name: esc(tr ? tr.name : f.label) }; };
+/* montant au centime près, sans « ,00 » ; date, avec l'année si elle est loin */
+const wiE = v => S.settings.hidden ? '•• €' : fmt(v).replace(/,00(\s?€)$/, '$1');
+const wiD = i => dm(i) + (i - T() > 300 ? ' ' + E.parts(i).y : '');
+/* un versement réduit pour une envie : par échéance (id) ou, pour la règle, d'ici sa fin ; ce qu'il devait être, et pour qui. null sinon */
+const wiProg = id => { if (!wiOn()) return null; const e = wiList().find(x => x.way && x.way.w === 'vers' && (x.way.set || {})[id] !== undefined); return e ? { a: e.way.a, name: e.name } : null; };
+const wiRule = id => { if (!wiOn()) return null; const e = wiList().find(x => x.way && x.way.w === 'vers' && x.way.rule === id && x.way.end >= T()); return e ? { to: e.way.to, end: e.way.end, name: e.name } : null; };
+/* option coupée : les versements et montants par jour réduits pour une envie retrouvent leur valeur (sur une copie de S) */
+function wiOff(n) { ((n.envies || {}).list || []).forEach(e => E.enUndo(n, T(), e)); return n; }
+const wiTimes = n => ['', 'une fois', 'deux fois', 'trois fois'][n] || n + ' fois';
+
+/* ---------- Ce que le calcul reçoit ---------- */
+/* rythme : le plus cher du budget et du vrai rythme ; à garder et marge : le profil de « Mettre de côté » (partagé) */
+function wiO() {
+  const t = T(), CH = hChain(), dly = S.daily && S.daily.on ? S.daily.amount : 0, rp = realPace(), sp = hSpread(CH), prof = E.ASIDE[S.settings.asideP] ? S.settings.asideP : 'equi', P = E.ASIDE[prof], m = matNow(), mat = m == null ? 10000 : m;
+  const pace = Math.max(dly, rp ? rp.v : 0), I = CH.filter(c => c.tot != null && c.H > 0), len = hActLen();
+  return { pace, real: rp ? rp.v : null, dly, prof, mat, z: P.z, sd: sp ? sp.sd : Math.round(pace * .72), pend: pdTot(),
+    /* un matelas retiré du reste à vivre (Composer) se garde en entier : le chiffre de l'accueil ne passe pas sous zéro à l'achat */
+    floor: (S.settings.mix || {}).mat && m != null ? mat : Math.round(mat * P.f / 1000) * 1000,
+    rate: i => { const r = hRate(I, i, t); return r ? { v: r.v, n: r.H / len } : null; } };
+}
+/* la file et sa comparaison « sans », gardées le temps d'un rendu */
+let wiMm = null;
+function wiX() { const t = T(); if (!wiMm || wiMm.s !== S || wiMm.t !== t) { const o = wiO(); wiMm = { s: S, t, o, X: E.enPlan(S, t, o) }; } return wiMm; }
+/* dans save() : la part de la paie est prise, les dates refaites. Ce qui vient de se passer est gardé pour le message (wiSaid). */
+function wiKeep() {
+  wiMm = null; if (!S || !S.envies || !wiOn()) return; const V = S.envies;
+  if (!(V.list || []).length && !(V.fix || []).length && !(V.past || []).length) { delete S.envies; return; }
+  const ev = E.enKeep(S, T(), wiO()); if (ev && ev.part > 0 && ['saveUpdate', 'updOk'].includes(ui.lastAct)) ui.wiPart = ev.part;
+}
+const wiSaid = msg => { const p = ui.wiPart; ui.wiPart = 0; return p > 0 && !S.settings.hidden ? msg + ' · ' + wiE(p) + ' réservés' : msg; };
+
+/* ---------- La file ---------- */
+/* le par jour de chaque paie : avec les envies, sans elles, et ce qui arrive ce cycle-là. Le cycle en cours : les chiffres de l'accueil. */
+function wiRows() {
+  const { X, o } = wiX(), t = T(), bare = E.enBare(S, t), PB = E.enPlace(bare, t, o), s = E.summary(S, t), sb = E.summary(bare, t), lastK = Math.max(4, ...X.Q.filter(q => q.k != null).map(q => q.k), ...X.PL.fix.filter(z => z.op).map(z => z.m)), n = Math.min(X.C.length, lastK + 2);
+  return X.C.slice(0, n).map((c, k) => { const had = k ? X.R[k - 1] : X.H; return { k, i: c.i, x1: c.x1, a: k ? E.enDay(X.PL, X.C, k, X.R[k]) : s.perDay, b: k ? E.enDay(PB, PB.C, k, 0) : sb.perDay, r: X.R[k], part: k ? X.R[k] - had : 0, got: X.Q.filter(q => q.k === k && !q.full).map(q => q.e), full: k ? [] : X.Q.filter(q => q.full).map(q => q.e), fix: X.PL.fix.filter(z => z.op && z.m === k).map(z => z.f.key) }; });
+}
+function wiChart(R, o, F) {
+  const W = 357, H = 150, top0 = 30, n = R.length, st = W / n, bw = Math.min(42, st * .74), ok = R.filter(r => r.a != null), mx = Math.max(o.pace, ...ok.map(r => Math.max(r.a, r.b == null ? 0 : r.b))) * 1.02 || 1, y = v => H + top0 - Math.max(0, v) / mx * H, big = st >= 44, base = H + top0;
+  const ic = r => r.full.concat(r.got).map(wiIco).concat(r.fix.map(k => { const f = F.find(x => x.key === k); return f ? wiFx(f).ico : ''; })).filter(Boolean);
+  const svg = `<svg viewBox="0 0 ${W} ${base + 22}" class="wi-svg" role="img" aria-label="Par jour à chaque paie, avec et sans les envies"><defs><pattern id="wi-h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#C8261B" fill-opacity=".28"/></pattern></defs>
+<rect x="0" y="${y(o.pace).toFixed(1)}" width="${W}" height="${(base - y(o.pace)).toFixed(1)}" fill="url(#wi-h)"/>${R.map((r, k) => {
+    const x = k * st + (st - bw) / 2, m = x + bw / 2, a = r.a, b = r.b, low = a != null && a < 0, L = ic(r), lab = a == null ? 'paie' : S.settings.hidden ? '••' : Math.round(a / 100) + (big ? ' €' : ''), yt = Math.min(y(a || 0), b != null && b > (a || 0) ? y(b) : 1e9), inB = a != null && !low && base - y(a) > 24;
+    return `${b != null && a != null && b > a + 20 ? `<rect x="${x.toFixed(1)}" y="${y(b).toFixed(1)}" width="${bw.toFixed(1)}" height="${(base - y(b)).toFixed(1)}" rx="5" fill="#FDFDFC" stroke="#B9BBC2" stroke-dasharray="3 3"/>` : ''}${a != null ? `<rect x="${x.toFixed(1)}" y="${y(a).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, base - y(a)).toFixed(1)}" rx="${low ? 1 : 5}" fill="${low ? '#C8261B' : '#2236D9'}"/>` : ''}<text x="${m.toFixed(1)}" y="${(inB ? y(a) + 17 : yt - 6).toFixed(1)}" text-anchor="middle" font-size="${big ? 12.5 : 11.5}" font-weight="700" fill="${inB ? '#fff' : low ? '#C8261B' : '#575A63'}">${lab}</text>${L.length ? `<text x="${m.toFixed(1)}" y="${(yt - (inB ? 7 : 22)).toFixed(1)}" text-anchor="middle" font-size="${L.length > 1 ? 14 : 19}" class="wi-e">${L.slice(0, 2).join('')}</text>` : ''}<text x="${m.toFixed(1)}" y="${base + 16}" text-anchor="middle" font-size="11.5" fill="#575A63">${k ? MOIS[E.parts(r.i).m] : 'auj.'}</text>`;
+  }).join('')}</svg>`;
+  return scrubWrap('wi', svg, R.map(r => ({ t: r.i, v: r.a || 0 })), { fx: k => (k + .5) / n, panel: 'wi-pn', panelFn: k => wiPanel(R[k], F), rest: () => wiSay(R, wiX()) })
+    + `<div class="wi-k"><span><i class="a"></i>par jour, avec les envies</span>${ok.some(r => r.b != null && r.b > r.a + 20) ? '<span><i class="b"></i>sans elles</span>' : ''}<span><i class="c"></i>sous ${o.real != null && o.real >= o.dly ? 'votre rythme réel' : 'votre budget'}, ${wiE(o.pace)}</span></div>`;
+}
+/* lecture au doigt : un cycle, à la place de la phrase */
+function wiPanel(r, F) {
+  const ev = r.got.concat(r.full).map(e => `${wiIco(e)} ${esc(e.name)}`).concat(r.fix.map(k => { const f = F.find(x => x.key === k); return f ? `${wiFx(f).ico} ${wiFx(f).name}` : ''; })).filter(Boolean);
+  return `<span class="wi-pd">${r.k ? dm(r.i) : 'Aujourd\'hui'} → ${dm(r.x1)}</span> <b>${r.a == null ? 'paie demain' : blE(r.a) + ' par jour'}</b>${r.b != null && r.a != null && r.b > r.a + 20 ? ', ' + blE(r.b) + ' sans' : ''}<br><span class="wi-ps">${[r.part > 0 ? wiE(r.part) + ' mis de côté à cette paie' : '', r.r > 0 && !ev.length ? wiE(r.r) + ' réservés' : '', ev.length ? ev.join(', ') : ''].filter(Boolean).join(' · ') || 'rien à réserver'}</span>`;
+}
+/* la phrase au-dessus du graphique : ce que la file laisse par jour, au plus serré */
+function wiSay(R, M) {
+  const { X, o } = M, b = x => `<b>${x}</b>`, no = X.Q.find(q => q.k == null), ok = R.filter(r => r.a != null), lo = ok.reduce((m, r) => !m || r.a < m.a ? r : m, null), who = o.real != null && o.real >= o.dly ? 'ce que vous dépensez vraiment' : 'votre budget';
+  if (no) return `Au rythme actuel, ${b(esc(no.e.name))} ne passe pas dans l'année. Touchez-la pour voir comment y arriver.`;
+  if (!lo) return 'La paie arrive demain.';
+  if (lo.a >= o.pace) return `Tout tient : par jour, vous restez à ${b(blE(lo.a))} au moins, au-dessus de ${who}.`;
+  return `Le plus serré : ${b(blE(lo.a))} par jour ${lo.k ? 'à partir du ' + dm(lo.i) : 'd\'ici la paie'}, moins que ${who} (${wiE(o.pace)}).`;
+}
+/* ce que la façon choisie change, en trois mots */
+function wiWayTxt(e) { const w = e.way; if (!w || (w.end != null && w.end < T())) return ''; const n = w.w === 'vers' ? Object.keys(w.set || {}).length : 0; return w.w === 'vers' ? `${esc(w.label)} à ${wiE(w.to)}, ${wiTimes(n)}` : w.w === 'jour' ? `${wiE(w.to)} par jour jusqu'au ${dm(w.end + 1)}` : `${wiE(w.to)} par jour tenus`; }
+const wiWhen = q => q.full ? 'la somme est là' : q.k == null ? 'pas à ce rythme' : 'le ' + wiD(q.e.due != null ? q.e.due : wiX().X.C[q.k].i);
+function wiRow(q, j, n) {
+  const e = q.e, prevE = j ? wiX().X.Q[j - 1].e : null, sub = [wiWhen(q), q.got ? wiE(q.got) + ' de côté' : prevE && q.k != null ? 'après ' + esc(prevE.name) : '', wiWayTxt(e)].filter(Boolean).join(' · ');
+  return `<div class="wi-r" data-id="${esc(e.id)}">${n > 1 ? `<button class="wi-gr" aria-label="Déplacer ${esc(e.name)}" data-a="wiNop"><i></i><i></i><i></i></button>` : ''}<button class="wi-rb" data-a="wiOpen" data-v="${esc(e.id)}"><span class="wi-ri" aria-hidden="true">${wiIco(e)}</span><span class="grow"><span class="wi-rt"><span>${esc(e.name)}</span><b>${wiE(e.a)}</b></span><span class="wi-bar"><i style="width:${(q.got / e.a * 100).toFixed(1)}%"></i></span><span class="sub">${sub}</span></span></button></div>`;
+}
+/* une dépense à date fixe, étalée ou pas d'un toucher */
+function wiFixRow(f) {
+  const x = wiFx(f), every = { 2: 'tous les deux mois', 3: 'chaque trimestre', 6: 'chaque semestre', 12: 'chaque année' }[f.every];
+  return `<label class="wi-r fx"><span class="wi-ri" aria-hidden="true">${x.ico}</span><span class="grow"><span class="wi-rt"><span>${x.name}</span><b>${wiE(f.a)}</b></span>${f.on ? `<span class="wi-bar g"><i style="width:${Math.min(100, f.got / f.a * 100).toFixed(1)}%"></i></span>` : ''}<span class="sub">le ${wiD(f.i)}${f.on && every ? ', ' + every : ''} · ${f.on ? (f.got ? wiE(f.got) + ' de côté' : 'étalée') : 'étaler : ' + wiE(f.share) + ' par paie'}</span></span><input class="sw" type="checkbox" role="switch" data-ch="wiFix:${esc(f.key)}" aria-label="Étaler ${x.name}" ${f.on ? 'checked' : ''}></label>`;
+}
+/* ce qui entre dans le calcul, avec les vrais chiffres ; le profil règle ce qui reste sur le compte et la marge */
+function wiCount(o, PL) {
+  const V = E.progPlans(S, T()), last = Math.min(4, PL.C.length - 1), mg = k => eurUp(PL.mg[k]), H = wiE, prof = AD_PROF.map(p => `<button class="seg${o.prof === p[0] ? ' on' : ''}" data-a="wiProf" data-v="${p[0]}" aria-pressed="${o.prof === p[0]}">${p[1]}</button>`).join('');
+  const L = [['Dépense par jour', H(o.pace), o.real == null ? 'votre budget : pas encore assez de saisies pour votre vrai rythme' : o.real >= o.dly ? `votre vrai rythme sur 30 jours${o.dly ? ' ; budget ' + H(o.dly) : ''}` : `votre budget ; en vrai ${H(o.real)}`],
+    ['À garder sur le compte', H(Math.max(o.floor, S.saving || 0)), o.floor < o.mat ? (o.floor ? 'une part du matelas de ' + H(o.mat) : 'rien avec ce profil') : 'le matelas entier'],
+    ['Marge pour l\'imprévu', o.z ? H(mg(1)) : H(0), o.z ? `à la prochaine paie, ${H(mg(last))} à la ${last + 1}e : plus c'est loin, plus la date est prudente` : 'aucune avec ce profil : la date peut reculer'],
+    ['Virements programmés', V.length ? H(V.reduce((x, p) => x + p.month, 0)) : 'aucun', V.length ? V.map(p => esc(p.label) + ' ' + H(p.a)).join(', ') : ''],
+    ['Échéances et voyages', 'à leur date', 'tout ce que l\'app connaît sur douze mois']];
+  if (o.pend) L.push(['Déjà payé, pas débité', H(o.pend), 'retiré tout de suite']);
+  return `<div class="wi-ct">${L.map(([l, v, s]) => `<div><span class="grow">${l}${s ? `<span class="sub">${s}</span>` : ''}</span><b>${v}</b></div>`).join('')}</div><div class="segs" style="margin-top:12px">${prof}</div><div class="mut" style="font-size:12.5px;line-height:1.4;margin-top:8px">${AD_PROF.find(p => p[0] === o.prof)[2]} Le même réglage que « Mettre de côté ».</div>`;
+}
+const eurUp = v => Math.ceil(v / 100) * 100;
+/* rien ne se date sans dépense par jour ni salaire : dire quoi régler */
+function wiNeed() {
+  if (!S.daily || !S.daily.on || !(S.daily.amount > 0)) return ['Sans montant par jour, l\'app ne peut pas dire quand un achat passe.', 'Le régler', 'daily'];
+  if (!(S.pay.salary > 0) && !(S.pay.list || []).some(p => p.amount > 0)) return ['Sans votre salaire, l\'app ne peut pas dire quand un achat passe.', 'L\'indiquer', 'pay'];
+  return null;
+}
+const wiNeedHTML = N => `<div class="warn" style="display:flex;align-items:center;gap:10px"><span class="grow">${N[0]}</span><button class="btn" data-a="wiSet" data-v="${N[2]}">${N[1]}</button></div>`;
+function enviesView() {
+  const t = T(), V = S.envies || {}, L = wiList(), M = wiX(), { X, o } = M, F = E.enFixes(S, t, X.PL), past = (V.past || []).slice().reverse(), need = wiNeed(), on = L.length || F.some(f => f.on), back = `<button class="link" data-a="wiBack" style="align-self:flex-start">‹ ${ui.wiFrom && ui.wiFrom.tab === 'settings' ? 'Prévisionnel' : 'Solde'}</button>`;
+  const total = E.held(S, t), R = on && !need ? wiRows() : null;
+  const add = `<button class="btn${L.length ? '' : ' pri big'}" data-a="wiNew"${L.length ? '' : ' style="width:100%;margin-top:4px"'}>${L.length ? 'Ajouter' : 'Ajouter une envie'}</button>`;
+  return `<main class="page wi" style="gap:0">${back}<div class="wi-h1"><h1>Mes envies</h1>${L.length ? add : ''}</div>
+${need ? wiNeedHTML(need) : ''}${on && R ? `<p class="wi-say" id="wi-pn">${wiSay(R, M)}</p>${t - S.anchor > 3 ? `<button class="wi-old" data-a="openUpdate">Soldes saisis il y a ${days(t - S.anchor)} : mettez-les à jour pour des dates justes.</button>` : ''}${wiChart(R, o, F)}` : ''}
+${L.length ? `<div class="wi-q">${X.Q.map((q, j) => wiRow(q, j, L.length)).join('')}</div><div class="mut wi-ft">${L.length > 1 ? 'Glissez ≡ pour changer l\'ordre : les dates se recalculent. ' : ''}${total ? `${wiE(total)} réservés en tout, toujours sur votre compte : rien n'est viré.` : ''}</div>`
+    : `<p class="wi-say">Une machine à café, un vélo : un achat qui peut attendre. L'app dit à quelle paie il passe sans risque, et met de côté une part à chaque paie, sans rien virer.</p>${add}`}
+${F.length ? `<div class="fz-h" style="margin-top:26px">À date fixe</div>${F.map(wiFixRow).join('')}<div class="mut wi-ft">Étalée, une dépense se réserve un peu à chaque paie au lieu de peser d'un coup sur la dernière.</div>` : ''}
+<div style="margin-top:22px">${fold('wi-c', 'Ce qui est compté', '', AD_PROF.find(p => p[0] === o.prof)[1].toLowerCase() + ', ' + wiE(o.pace) + ' par jour', () => wiCount(o, X.PL))}
+${past.length ? fold('wi-p', 'Achetées', String(past.length), '', () => numTable(['Achat', 'Prix', 'Le'], past.map(e => [`${wiIco(e)} ${esc(e.name)}`, wiE(e.paid), wiD(e.i) + (E.parts(e.i).y !== E.parts(t).y ? ' ' + E.parts(e.i).y : '')]))) : ''}</div></main>`;
+}
+
+/* changer l'ordre : la poignée ≡ suit le doigt, les autres lignes s'écartent ; au lâcher, la file est recalculée */
+let wiDrag = null;
+document.addEventListener('pointerdown', ev => {
+  const g = ev.target.closest && ev.target.closest('.wi-gr'); if (!g) return; const row = g.closest('.wi-r'), L = [...document.querySelectorAll('.wi-q .wi-r')], k = L.indexOf(row); if (L.length < 2 || k < 0) return;
+  ev.preventDefault(); try { g.setPointerCapture(ev.pointerId); } catch (e) {} wiDrag = { L, k, to: k, y: ev.clientY, h: row.offsetHeight, row }; row.classList.add('mv');
+});
+document.addEventListener('pointermove', ev => {
+  const D = wiDrag; if (!D) return; const dy = ev.clientY - D.y; D.row.style.transform = `translateY(${dy}px)`; D.to = Math.max(0, Math.min(D.L.length - 1, D.k + Math.round(dy / D.h)));
+  D.L.forEach((r, j) => { if (r !== D.row) r.style.transform = j > D.k && j <= D.to ? `translateY(${-D.h}px)` : j < D.k && j >= D.to ? `translateY(${D.h}px)` : ''; });
+});
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => {
+  const D = wiDrag; if (!D) return; wiDrag = null; if (k === 'pointercancel' || D.to === D.k) { D.L.forEach(r => { r.style.transform = ''; r.classList.remove('mv'); }); return; }
+  const ids = D.L.map(r => r.dataset.id), x = ids.splice(D.k, 1)[0]; ids.splice(D.to, 0, x); wiSort(ids);
+}));
+function wiSort(ids) { const n = E.copy(S); E.enOrder(n, T(), ids, wiO()); commit(n, 'Ordre changé, dates recalculées'); }
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  wiView: () => { ui.wiFrom = { tab: ui.tab, sub: ui.sub, view: ui.view && !['envies', 'envie'].includes(ui.view) ? ui.view : null }; ui.view = 'envies'; ui.tab = 'home'; ui.sheet = null; window.scrollTo(0, 0); },
+  wiBack: () => { const f = ui.wiFrom || {}; ui.wiFrom = null; ui.view = f.view || null; ui.tab = f.tab || 'home'; ui.sub = f.sub || ''; window.scrollTo(0, 0); },
+  wiNop: () => true,
+  wiSet: v => { ui.sheet = null; ui.view = null; ui.tab = 'settings'; ui.sub = v; window.scrollTo(0, 0); },
+  wiProf: v => { S.settings.asideP = AD_PROF.some(p => p[0] === v) ? v : 'equi'; ui.asideAmt = null; save(); if (ui.sheet === 'envie') { ui.form.cut = null; ui.form.to = null; } }
+});
+/* changements de cet écran (data-ch) */
+Object.assign(CHG, {
+  'wiFix:': (el, k) => { const n = E.copy(S); E.enFix(n, T(), k.slice(6), el.checked, wiO()); commit(n, el.checked ? 'Dépense étalée' : 'Dépense comptée d\'un coup'); }
+});
+/* Envies · la feuille « Une envie » (ui.sheet = 'envie') : un nom, un prix, et jusqu'à trois façons d'y arriver, recalculées à chaque chiffre.
+   ui.form = { id (modification), name, a, ico, grid (émojis ouverts), w (façon choisie, sinon la conseillée), cut : { rule, x } baisse choisie d'un
+   versement, to : montant par jour choisi, pos : rang dans la file }.
+   Dépend de : E.enWays, E.enAdd (calc/envies.js), envies/envies.js (wiO, wiIco, wiCount…), oneIco (previsionnel/voyages.js).
+   Règle : rien n'est enregistré avant le bouton ; chaque façon est essayée sur une copie de S, d'où viennent les chiffres montrés. */
+const WI_DAY = ['tenir', 'jour'];
+/* tout ce que la feuille montre : les façons (W), la choisie (w), l'état une fois appliquée (sim) */
+function wiTry() {
+  const f = ui.form, t = T(), a = parse(f.a), o = wiO(); if (!(a > 0)) return { o, a: 0 };
+  const q = { id: f.id || null, pos: f.pos != null ? f.pos : null }, W0 = E.enWays(S, t, a, o, q), W = f.cut || f.to != null ? E.enWays(S, t, a, o, Object.assign({ cut: f.cut, to: f.to }, q)) : W0;
+  const best = W0.best >= 0 ? W0.L[W0.best].w : null, same = (x, k) => x.w === k || (WI_DAY.includes(k) && WI_DAY.includes(x.w)), w = W.L.find(x => same(x, f.w || best)) || W.L[0];
+  const id = f.id || 'essai', sim = E.copy(S); E.enAdd(sim, t, { id, name: String(f.name || '').trim() || 'Achat', ico: f.ico || '', a }, w, o, f.pos != null ? f.pos : undefined);
+  const e = sim.envies.list.find(x => x.id === id), s0 = E.summary(S, t), s1 = E.summary(sim, t), was = {}; wiList().forEach(x => { was[x.id] = x.due; });
+  const moved = sim.envies.list.filter(x => x.id !== id && was[x.id] !== undefined && (x.due == null ? was[x.id] != null : was[x.id] == null || x.due > was[x.id] + 5)).map(x => ({ e: x, from: was[x.id], to: x.due }));
+  /* acheté aujourd'hui, sans rien attendre : le par jour et le plus bas d'ici la paie, la part déjà réservée pour elle rendue */
+  const mine = f.id ? (wiX().X.Q.find(z => z.e.id === f.id) || {}).got || 0 : 0, n = Math.max(1, s0.days - s0.tripD), C0 = W.C[0], buy = { per: s0.perDay == null ? null : Math.round((s0.rav - a + mine) / n), rav: s0.rav - a + mine, low: C0.low - a, li: C0.li, pay: s0.pay.i };
+  /* « conseillé » : la façon telle que l'app l'a réglée ; changée au ±, elle ne l'est plus */
+  const b0 = W0.best >= 0 ? W0.L[W0.best] : null, adv = x => !!b0 && x.w === b0.w && x.k != null && (x.w === 'vers' ? x.rule === b0.rule && x.x === b0.x : x.w === 'rien' || x.to === b0.to);
+  return { o, a, W, best, adv, w, e, sim, s0, s1, moved, buy, mine };
+}
+function wishSheet() {
+  const f = ui.form, own = f.ico && !WI_ICOS.includes(f.ico);
+  return head(f.id ? 'Modifier l\'envie' : 'Une envie') + `<div class="wi-top"><button class="wi-ico" id="wi-i" data-a="wiGrid" aria-label="Changer l'émoji" aria-expanded="${!!f.grid}"><span>${wiIco(f)}</span></button><div class="grow"><input id="wi-n" class="wi-n" type="text" maxlength="40" autocomplete="off" placeholder="Machine à café" aria-label="Quoi" value="${esc(f.name || '')}" data-in="form" data-v="name"${f.id ? '' : ' data-auto'}><span class="mut" style="font-size:12.5px">un achat qui peut attendre</span></div><label class="wi-pr"><input id="wi-a" class="num" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Prix" size="1" style="width:${wiCh(f.a)}ch" value="${esc(f.a || '')}" data-in="form" data-v="a"><span class="num" aria-hidden="true">€</span></label></div>
+${f.grid ? `<div class="ic-g" role="group" aria-label="Émoji">${WI_ICOS.map(e => `<button class="ic-b${e === f.ico ? ' on' : ''}" data-a="wiIcon" data-v="${e}" aria-pressed="${e === f.ico}">${e}</button>`).join('')}<input class="ic-b ic-in${own ? ' on' : ''}" aria-label="Un autre émoji" placeholder="autre" value="${own ? esc(f.ico) : ''}" data-ch="wiIco"></div>` : ''}<div id="wi-w" class="wi-w">${wishBody()}</div>`;
+}
+/* la largeur du champ du prix suit ce qui est tapé */
+const wiCh = v => Math.max(1, Math.min(8, String(v || '').length || 1)) * .92 + .25;
+function wishBody() {
+  const f = ui.form, need = wiNeed(), D = wiTry(), o = D.o, V = E.progPlans(S, T()), vm = V.reduce((x, p) => x + p.month, 0);
+  const count = `<button class="wi-cn" data-a="wiWhy" aria-expanded="${!!f.why}"><b>Pris en compte</b><span>${wiE(o.pace)} par jour</span>${vm ? `<span>virements ${wiE(vm)}</span>` : ''}<span>${o.floor ? 'garder ' + wiE(o.floor) : 'rien à garder'}</span><span>échéances</span><i class="fo-c${f.why ? ' up' : ''}" aria-hidden="true"></i></button>${f.why ? wiCount(o, (D.W || wiX().X).PL) : ''}`;
+  if (need) return wiNeedHTML(need);
+  if (!D.a) return count + `<p class="mut wi-hint">Le prix suffit : l'app cherche à quelle paie l'achat passe sans risque, et comment y arriver.</p>`;
+  const { W, w, best, buy, s0, s1, moved } = D, old = T() - S.anchor, nb = W.L.filter(x => x.k != null).length;
+  /* maintenant ? */
+  const neg = v => `<b${v < 0 ? ' class="neg"' : ''}>${blE(v)}</b>`, lowT = `au plus bas, ${neg(buy.low)} le ${dm(buy.li)}`;
+  const now = W.H >= W.g1 && f.id ? '' : W.now ? `<p class="wi-now ok"><b>Possible dès aujourd'hui.</b> Il resterait ${neg(buy.per == null ? buy.rav : buy.per)}${buy.per == null ? '' : ' par jour'} jusqu'au ${dm(buy.pay)} ; ${blDot(lowT)}</p>`
+    : `<p class="wi-now">Acheté aujourd'hui, ${buy.rav < 0 ? `il manquerait ${neg(-buy.rav).replace('<b>', '<b class="neg">')} avant la paie du ${dm(buy.pay)}` : `il resterait ${buy.per == null ? neg(buy.rav) : neg(buy.per) + ' par jour'} jusqu'au ${dm(buy.pay)}`} ; ${blDot(lowT)}</p>`;
+  const title = W.now ? '' : `<div class="wi-tt"><span>${nb > 1 ? ['', '', 'Deux', 'Trois'][nb] + ' façons d\'y arriver' : nb ? 'Une façon d\'y arriver' : 'Pas dans l\'année à ce rythme'}</span><span class="mut">par jour, à chaque paie</span></div>`;
+  const kmax = Math.max(1, ...W.L.filter(x => x.k != null).map(x => x.k)), rk = x => x.w === best ? 0 : x.w === 'rien' ? 2 : 1, cards = W.L.slice().sort((x, y) => rk(x) - rk(y)).map(x => wiCard(x, D, kmax)).join('');
+  const far = !W.now && (nb === 0 || Math.min(...W.L.filter(x => x.k != null).map(x => x.k)) > 6) ? `<button class="wi-old" data-a="wiProj">C'est loin : ${featOn('envies') && (S.savings || []).length ? 'un projet d\'épargne sur un livret rapporterait des intérêts d\'ici là' : 'un projet d\'épargne serait plus adapté'} ›</button>` : '';
+  const others = moved.map(m => `<div class="wi-mvd">${esc(m.e.name)} : ${m.to == null ? 'plus possible dans l\'année' : blDot(`du ${m.from == null ? '–' : wiD(m.from)} au ${wiD(m.to)}`)}</div>`).join('');
+  const N = wiList().filter(e => e.id !== f.id).length, cur = f.pos != null ? f.pos : f.id ? wiList().findIndex(e => e.id === f.id) : N;
+  const rank = N ? `<div class="wi-rk"><span class="mut">Rang dans la file</span><div class="segs">${Array.from({ length: N + 1 }, (_, k) => `<button class="seg${k === cur ? ' on' : ''}" data-a="wiPos" data-v="${k}" aria-pressed="${k === cur}">${k ? (k + 1) + 'e' : '1re'}</button>`).join('')}</div></div>` : '';
+  const go = w.k == null ? 'Garder dans la liste, sans date' : f.id ? 'Enregistrer' : w.k === 0 ? 'Réserver ' + wiE(D.a) : 'Commencer à mettre de côté';
+  const foot = w.k == null ? 'Rien n\'est réservé tant qu\'aucune paie n\'y suffit.' : w.w === 'vers' ? `Si ce virement est automatique, changez-le aussi à votre banque. Ensuite, il retrouve ${wiE(w.a)}.` : w.w === 'jour' ? 'Les semaines concernées passent à ce montant ; ensuite, votre budget habituel revient.' : 'Rien à virer : la somme reste sur votre compte et sort seulement du reste à vivre.';
+  return count + (old > 3 ? `<button class="wi-old" data-a="openUpdate">Soldes saisis il y a ${days(old)} : mettez-les à jour pour une date juste.</button>` : '') + now + title + `<div role="radiogroup" aria-label="Façons d'y arriver" class="wi-fs">${cards}</div>${far}${others}${rank}
+<button class="btn pri wi-go" data-a="wiSave">${go}</button>${W.now && !f.id ? '<button class="link wi-al" data-a="wiSave" data-v="buy">Je l\'achète tout de suite</button>' : ''}<div class="mut wi-ft">${foot}</div>${f.id ? '<button class="link wi-del" data-a="wiDrop">Abandonner cette envie</button>' : ''}`;
+}
+/* Une façon : ce qu'elle demande à gauche, sa date et ses paies à droite (une barre par paie : le par jour qu'elle laisse, gris après l'achat).
+   Choisie, elle montre ses chiffres et se règle au ± */
+function wiCard(x, D, kmax) {
+  const { W, w, adv, s0, s1, o, mine } = D, on = x === w, no = x.k == null, H = wiE, n = Math.min(8, kmax + 2), C = W.C;
+  const T1 = { rien: no ? 'Sans rien changer' : W.now ? 'Réserver la somme' : 'Sans rien changer', vers: `${esc(x.label)} à ${H(x.to)}, ${x.n ? wiTimes(x.n) : 'pas assez'}`, tenir: `Tenir vos ${H(x.to)} par jour`, jour: `Montant par jour à ${H(x.to)}` }[x.w];
+  const T2 = { rien: no ? 'aucune paie de l\'année n\'y suffit' : W.now ? 'en attendant de l\'acheter' : 'avec ce que vos budgets laissent déjà', vers: `au lieu de ${H(x.a)} ; le quotidien ne bouge pas`, tenir: `votre budget${no ? '' : ', jusqu\'au ' + wiD(x.i)}`, jour: `au lieu de ${H(x.from)}, dès lundi${no ? '' : ' et jusqu\'au ' + wiD(x.i)}` }[x.w];
+  const over = o.real != null && o.real > o.dly + 20, why = adv(x) ? { vers: over ? 'votre quotidien dépasse déjà son budget : mieux vaut ne pas compter dessus' : 'la date la plus proche, sans toucher au quotidien', tenir: 'plus tôt, sans toucher à votre épargne', jour: 'la seule façon d\'y arriver dans l\'année', rien: W.L.some(y => y.k != null && y.k < x.k) ? 'presque aussi vite, sans rien toucher' : 'la date la plus proche, sans rien toucher' }[x.w] : '', lone = W.L.length < 2;
+  const warn = WI_DAY.includes(x.w) && over ? `vous dépensez en vrai ${H(o.real)} par jour` : '';
+  /* barres : le par jour de chaque paie, à l'échelle de la plus haute */
+  const P = Array.from({ length: Math.min(n, C.length) }, (_, k) => { const r = no ? W.H : k > x.k || !x.S.length ? W.g1 : (x.S.find(z => z.k === k) || { r: W.H }).r; return Math.max(0, E.enDay(W.PL, x.C, k, r) || 0); }), top = Math.max(1, ...P);
+  const bars = P.map((v, k) => `<i style="height:${(8 + 22 * v / top).toFixed(0)}px" class="${!no && k <= x.k ? 'on' : ''}"></i>`).join('');
+  const S1 = x.S || [], first = S1.length && S1[0].k === 0 ? S1[0].a : 0, rest = S1.filter(z => z.k > 0).map(z => z.a), rs = rest.length ? [Math.min(...rest), Math.max(...rest)] : null;
+  const step = (k, v, lo, hi, l, s) => `<div class="wi-st"><span class="grow">${l}${s ? `<span class="sub">${s}</span>` : ''}</span><button class="wi-pm" data-a="${k}" data-v="-1" aria-label="Moins"${v <= lo ? ' disabled' : ''}>−</button><b>${H(v)}</b><button class="wi-pm" data-a="${k}" data-v="1" aria-label="Plus"${v >= hi ? ' disabled' : ''}>+</button></div>`;
+  let more = '';
+  if (on) {
+    const cell = (l, v, s) => `<div><span class="sub">${l}</span><b>${v}</b>${s ? `<span class="sub">${s}</span>` : ''}</div>`;
+    const nums = no || !S1.length ? '' : `<div class="wi-3">${mine ? cell('Déjà réservé', H(mine), first ? '+' + H(first) + ' aujourd\'hui' : '') : cell('Réservé aujourd\'hui', H(first), '')}${rs ? cell('Puis, à chaque paie', rs[0] === rs[1] ? H(rs[0]) : S.settings.hidden ? '•• €' : `${plain(rs[0]).replace(',00', '')} à ${H(rs[1])}`, '') : ''}${s1.perDay == null ? '' : cell('Par jour ce cycle', blE(s1.perDay), s0.perDay != null && Math.abs(s0.perDay - s1.perDay) >= 50 ? 'au lieu de ' + blE(s0.perDay) : '')}</div>`;
+    const adj = x.w === 'vers' ? step('wiCut', x.to, x.a - x.lim, x.a - 500, 'Montant viré', x.dates.length ? `${x.dates.slice(0, 3).map(dm).join(', ')}${x.dates.length > 3 ? '…' : ''} · ${H(x.cost)} de moins au total` : 'trop peu pour y arriver plus tôt') + (x.alt && x.alt.length ? `<div class="segs wi-alt">${[{ rule: x.rule, label: x.label }].concat(x.alt).map(z => `<button class="seg${z.rule === x.rule ? ' on' : ''}" data-a="wiAlt" data-v="${esc(z.rule)}">${esc(z.label)}</button>`).join('')}</div>` : '')
+      : WI_DAY.includes(x.w) ? step('wiTo', x.to, x.min, x.from, 'Par jour', x.w === 'tenir' ? 'votre budget habituel' : x.weeks.length ? `${x.weeks.length} semaine${x.weeks.length > 1 ? 's' : ''}, ${H(x.cost)} de moins au total` : 'pas assez pour y arriver plus tôt') : '';
+    more = nums || adj ? `<div class="wi-x">${nums}${adj}</div>` : '';
+  }
+  return `<div class="wi-f${on ? ' on' : ''}${no ? ' no' : ''}" role="radio" aria-checked="${on}" tabindex="0" data-a="wiWay" data-v="${x.w}"><div class="wi-fr"><div class="grow"><b class="wi-f1">${T1}</b><span class="sub">${T2}</span>${adv(x) && !W.now && !lone ? '<span class="wi-ad">conseillé</span>' : ''}${why && !W.now && !lone ? `<span class="wi-why">${why}</span>` : ''}${warn ? `<span class="wi-warn">${warn}</span>` : ''}</div><div class="wi-d"><b>${no ? 'pas de date' : x.k ? wiD(x.i) : 'aujourd\'hui'}</b><span class="wi-mb" aria-hidden="true">${bars}</span></div></div>${more}</div>`;
+}
+/* à la frappe : l'émoji suit le nom, les façons suivent le prix ; les champs ne sont pas redessinés (le clavier reste) */
+function wiLive(k) {
+  const f = ui.form; if (k === 'name') { const i = document.querySelector('#wi-i span'); if (i && !f.ico) i.textContent = wiGuess(f.name, WI_RE, WI_ICOS[0]); return; }
+  if (k === 'a') { const el = document.getElementById('wi-a'); if (el) el.style.width = wiCh(f.a) + 'ch'; f.cut = null; f.to = null; } const w = document.getElementById('wi-w'); if (w) w.innerHTML = wishBody();
+}
+const wiRe = () => { const w = document.getElementById('wi-w'); if (w) w.innerHTML = wishBody(); return true; };
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  wiNew: () => { const f = ui.sheet === 'op' && ui.form.mode === 'extra' ? ui.form : {}; ui.form = Object.assign(nf(), { id: null, name: f.label || '', a: f.amount || '', ico: '' }); ui.sheet = 'envie'; },
+  wiEdit: v => { const e = wiList().find(x => x.id === v); if (!e) return; const w = e.way; ui.form = Object.assign(nf(), { id: e.id, name: e.name, a: plain(e.a).replace(',00', ''), ico: e.ico || '', w: w ? w.w : 'rien', cut: w && w.w === 'vers' ? { rule: w.rule, x: w.a - w.to } : null, to: w && w.w === 'jour' ? w.to : null }); ui.sheet = 'envie'; },
+  wiGrid: () => { ui.form.grid = !ui.form.grid; },
+  wiIcon: v => { ui.form.ico = ui.form.ico === v ? '' : v; ui.form.grid = false; },
+  wiWhy: () => { ui.form.why = !ui.form.why; return wiRe(); },
+  wiWay: v => { ui.form.w = v; return wiRe(); },
+  wiPos: v => { ui.form.pos = Number(v); ui.form.cut = null; ui.form.to = null; return wiRe(); },
+  wiAlt: v => { ui.form.w = 'vers'; ui.form.cut = { rule: v }; return wiRe(); },
+  wiCut: v => { const x = wiTry().w; if (!x || x.w !== 'vers') return true; ui.form.w = 'vers'; ui.form.cut = { rule: x.rule, x: Math.max(500, Math.min(x.lim, x.x - Number(v) * 500)) }; return wiRe(); },
+  wiTo: v => { const x = wiTry().w; if (!x || !WI_DAY.includes(x.w)) return true; ui.form.w = x.w; ui.form.to = Math.max(x.min, Math.min(x.from, x.to + Number(v) * 50)); return wiRe(); },
+  wiProj: () => { const f = ui.form, a = f.a, n = f.name; ui.sheet = null; ui.view = null; ui.tab = 'savings'; A.projNew(''); if (ui.form) { ui.form.name = n || ui.form.name; ui.form.goal = a; } },
+  wiSave: v => {
+    const f = ui.form, name = String(f.name || '').trim(), D = wiTry(); if (!name) { ui.flash = ''; const el = document.getElementById('wi-n'); if (el) { el.focus(); el.classList.add('miss'); } return true; } if (!D.a) return true;
+    const id = f.id || (b => { let k = 0; while (wiList().some(x => x.id === b + (k || ''))) k++; return b + (k || ''); })('e' + Date.now().toString(36)), n = E.copy(S), t = T(); E.enAdd(n, t, { id, name, ico: f.ico || '', a: D.a }, D.w, D.o, f.pos != null ? f.pos : undefined); const e = n.envies.list.find(x => x.id === id);
+    if (!f.id && !['envies', 'envie'].includes(ui.view)) A.wiView(); else if (!f.id) ui.view = 'envies'; ui.wiId = id;
+    commit(n, f.id ? 'Envie modifiée' : e.due == null ? 'Gardée dans la liste' : D.w.k === 0 ? wiE(D.a) + ' réservés' : 'Prévue le ' + wiD(e.due)); if (v === 'buy') { A.wiBuy(id); return; } return true;
+  },
+  wiDrop: () => { const e = wiList().find(x => x.id === ui.form.id); if (!e) return; const M = wiX(), q = M.X.Q.find(z => z.e.id === e.id); ui.form = Object.assign(nf(), { id: e.id, got: q ? q.got : 0, n: wiList().length }); ui.sheet = 'enviedrop'; }
+});
+Object.assign(CHG, {
+  wiIco: el => { ui.form.ico = oneIco(el.value); ui.form.grid = false; return render(); }
+});
+/* Envies · le relevé d'une envie (vue ui.view = 'envie', ui.wiId) : réservé, reste à réserver, date d'achat, puis chaque mouvement de la réserve,
+   passé et prévu, comme un relevé de compte. Et ses feuilles : ajuster la réserve (enviemv), l'achat (envieachat), un cycle qui dérape
+   (enviecut), abandonner (enviedrop).
+   Dépend de : E.enLedger, E.enFast, E.enLack, E.enMove, E.enBuy, E.enDrop (calc/envies.js), envies/envies.js, head, amountBox, field.
+   Règle : un relevé se lit comme celui d'une banque, sans couleur ni commentaire inutile ; chaque choix montre ses effets avant le toucher,
+   calculés sur une copie de S. */
+/* Paie, avance… ; sub : ce qui vient du versement réduit */
+const WI_K = { dep: 'Première part', part: 'Part de la paie', av: 'Avance', main: 'À la main', rep: 'Dépassement repris', achat: 'Achat prévu' };
+function wiLedger(q) {
+  const { X } = wiX(), R = E.enLedger(S, X, q.e.id), w = q.e.way && q.e.way.w === 'vers' ? q.e.way : null, fast = (S.envies.early || {}).id === q.e.id ? E.enFast(S, T(), wiO()) : null;
+  /* ce que le versement réduit a laissé, cycle par cycle */
+  const occ = w ? E.progOcc(S, T(), q.e.at - 1, T() + 440).filter(o => o.rule === w.rule && w.set[o.id] !== undefined).map(o => ({ i: o.i, a: w.a + w.set[o.id] })) : [], ends = E.paydays(S, T() + 440).map(p => p.i), upTo = i => ends.find(p => p > i) || 1e9;
+  const from = r => { if (!w || r.a <= 0 || !['dep', 'part'].includes(r.k)) return 0; const z = upTo(r.i); return Math.min(r.a, occ.filter(o => o.i >= r.i && o.i < z).reduce((x, o) => x + o.a, 0)); };
+  /* le premier mouvement d'une envie : toute la somme, ou une première part */
+  const lab = r => r === R[0] && r.st === 'past' && ['dep', 'av'].includes(r.k) ? (r.a >= q.e.a ? 'Somme réservée' : 'Première part') : r.st === 'next' && r.k === 'part' ? 'Part prévue' : r.k === 'dep' ? 'Avance' : WI_K[r.k] || r.k;
+  const row = (r, c) => { const v = from(r); return `<tr class="${c}"><td>${dm(r.i)}</td><td>${lab(r)}${v ? `<span class="sub">dont ${wiE(v)} pris sur ${esc(w.label)}</span>` : ''}</td><td>${(r.a > 0 ? '+' : '') + wiE(r.a)}</td><td><b>${wiE(r.r)}</b></td></tr>`; };
+  const past = R.filter(r => r.st === 'past'), next = R.filter(r => r.st === 'next'), last = past.length ? past[past.length - 1].r : 0;
+  return `<table class="wi-tb"><thead><tr><th>Date</th><th>Origine</th><th>Montant</th><th>Réservé</th></tr></thead><tbody>${past.map(r => row(r, '')).join('')}${fast && fast.more > 0 ? `<tr class="p"><td>${dm(T())}</td><td>Avance, proposée</td><td>+${wiE(fast.more)}</td><td><b>${wiE(last + Math.min(fast.more, q.e.a - last))}</b></td></tr>` : ''}${next.map(r => row(r, 'n')).join('')}</tbody></table>`;
+}
+/* ce que l'achat laisse : par jour et plus bas d'ici la paie, l'opération comprise */
+function wiAfter(id, price, date, inn) { const n = E.copy(S), t = T(), x = inn ? null : { id: 'essai', i: Math.max(date, S.anchor + 1) }; const r = E.enBuy(n, t, id, price, x, wiO()), s = E.summary(n, t); return { r, s, n }; }
+function envieView() {
+  const q = wiX().X.Q.find(z => z.e.id === ui.wiId); if (!q) { ui.view = 'envies'; return enviesView(); }
+  const e = q.e, t = T(), left = Math.max(0, e.a - q.got), way = wiWayTxt(e), M = wiX(), wait = M.X.wait && q.full;
+  const cell = (l, v, s) => `<div><span class="sub">${l}</span><b class="num">${v}</b>${s ? `<span class="sub">${s}</span>` : ''}</div>`;
+  const shift = !q.full && e.was != null && e.due != null && Math.abs(e.due - e.was) > 5 ? 'le ' + wiD(e.was) + ' au départ' : '';
+  const box = wiBox(q, wait);
+  const back = e.way && e.way.w === 'vers' ? ` Le versement ${esc(e.way.label)} retrouve ${wiE(e.way.a)}.` : e.way && e.way.w === 'jour' ? ` Votre budget retrouve ${wiE(e.way.from)} par jour.` : '';
+  return `<main class="page wi" style="gap:0"><div class="wi-nav"><button class="link" data-a="view" data-v="envies">‹ Mes envies</button><button class="link" data-a="wiEdit" data-v="${esc(e.id)}">Modifier</button></div>
+<h2 class="wi-h2">${esc(e.name)}</h2><div class="mut">Réserve de ${wiE(e.a)}, une part à chaque paie${way ? ' · ' + way : ''}</div>
+<div class="wi-cols">${cell('Réservé', wiE(q.got))}${cell('Reste à réserver', wiE(left))}${cell('Achat', q.full ? 'possible' : q.k == null ? '–' : wiD(e.due != null ? e.due : M.X.C[q.k].i), shift || (q.k == null && !q.full ? 'pas à ce rythme' : ''))}</div>
+<div class="fz-h" style="margin-top:20px">Mouvements de la réserve</div>${wiLedger(q)}${wiSoon(q)}${box}
+<div class="wi-acts"><button class="btn" data-a="wiMv" data-v="${esc(e.id)}">Ajuster la réserve</button><button class="btn" data-a="wiBuy" data-v="${esc(e.id)}">C'est acheté</button></div>
+<div class="mut wi-ft">« C'est acheté » inscrit la dépense et libère la réserve.${back} La réserve reste sur votre compte : elle sort seulement du reste à vivre.</div></main>`;
+}
+/* deux envies à la même paie : la première est réservée en entier avant sa date ; celle-ci garde une marge, et le dit */
+function wiSoon(q) {
+  if (q.full || q.k == null) return ''; const X = wiX().X, r = E.enLedger(S, X, q.e.id).find(z => z.st === 'next' && z.k === 'part' && z.r >= q.e.a);
+  return r && r.i < X.C[q.k].i ? `<div class="mut wi-ft">Réservée en entier dès le ${blDot(wiD(r.i))} La date d'achat, plus prudente, garde une marge pour l'imprévu.</div>` : '';
+}
+/* une question à la fois : la somme est là, le cycle dérape, ou la date peut avancer */
+function wiBox(q, wait) {
+  const e = q.e, wrap = (txt, b) => `<div class="wi-box"><p>${txt}</p><div class="wi-bb">${b}</div></div>`, b = x => `<b>${x}</b>`;
+  if (wait) return wrap(`La paie est passée : la somme devrait être là. ${b('Mettez vos soldes à jour')} pour le confirmer.`, '<button class="btn pri" data-a="openUpdate">Mettre à jour</button>');
+  if (q.full) { const A = wiAfter(e.id, e.a, T(), false), s = A.s; return wrap(`${b('La somme est là.')} Après l'achat, il resterait ${s.perDay == null ? b(blE(s.rav)) : b(blE(s.perDay)) + ' par jour'} jusqu'au ${dm(s.pay.i)} ; au plus bas, ${blE(s.low.v)} le ${blDot(dm(s.low.i))}`, `<button class="btn pri" data-a="wiBuy" data-v="${esc(e.id)}">C'est acheté</button>`); }
+  const k = wiLackNow(); if (k && k.id === e.id) return wrap(wiGone(k) ? `Dépassement ce cycle : les ${b(wiE(k.H))} réservés ne sont plus couverts d'ici la paie.` : `Dépassement ce cycle : il manque ${b(wiE(k.m))} pour que la réserve reste couverte d'ici la paie.`, '<button class="btn pri" data-a="wiCutOpen">Choisir</button>');
+  const f = (S.envies.early || {}).id === e.id ? E.enFast(S, T(), wiO()) : null; if (f) return wrap(`Possible dès ${b(f.i <= T() ? 'aujourd\'hui' : 'le ' + wiD(f.i))} au lieu du ${wiD(f.was)}${f.more > 0 ? `, en réservant ${b(wiE(f.more))} de plus aujourd'hui` : ''}. Il resterait ${b(blE(f.per))} par jour ce cycle.`, `<button class="btn pri" data-a="wiFast">Avancer</button><button class="btn" data-a="wiStay">Garder la date</button>`);
+  return '';
+}
+/* un cycle qui dérape, seulement sur des soldes récents */
+const wiLackNow = () => wiOn() && S.envies && T() - S.anchor <= 3 ? E.enLack(S, T(), wiO()) : null;
+/* le manque dépasse la réserve : elle n'est plus couverte du tout, et c'est elle qu'on montre (le reste du manque ne vient pas d'elle) */
+const wiGone = k => k.m >= k.H;
+
+/* ---------- Un cycle dérape ---------- */
+function wiCutSheet() {
+  const k = wiLackNow(), f = ui.form; if (!k) return head('La réserve est couverte') + '<div class="mut">Vos derniers soldes suffisent : rien à changer.</div>';
+  const e = wiList().find(x => x.id === k.id), o = wiO(), own = o.real != null && k.b.per >= o.real, best = own || (o.dly > 0 && k.b.per >= o.dly) ? 'b' : 'a', on = f.c || best, X = wiX().X, F = E.enFixes(S, T(), X.PL).filter(x => x.on);
+  const due = v => v == null ? 'pas à ce rythme' : v <= T() ? 'possible' : wiD(v), opt = (c, t1, A, dis) => `<button class="wi-op${on === c ? ' on' : ''}" role="radio" aria-checked="${on === c}" data-a="formSet" data-k="c" data-v="${c}"${dis ? ' disabled' : ''}><i aria-hidden="true"></i><span class="grow"><b>${t1}</b><span class="wi-o2"><span><span class="sub">Par jour d'ici la paie</span><strong>${blE(A.per)}</strong></span><span><span class="sub">${esc(e.name)}</span><strong>${due(A.i)}</strong></span></span>${c === best ? `<span class="wi-why">Conseillé : ${c === 'a' ? k.a.per >= (o.real == null ? k.real : o.real) ? 'de quoi garder votre rythme jusqu\'à la paie' : 'au plus près de ce que vous dépensez vraiment' : own ? `votre rythme réel, ${wiE(o.real)} par jour, y suffit` : `tenir votre budget de ${wiE(o.dly)} y suffit`}.</span>` : ''}</span></button>`;
+  const li = (a, b, c) => `<div><span class="mut">${a}</span><span class="grow">${b}</span><b>${c}</b></div>`;
+  return head('Un cycle dérape') + `<p class="wi-say" style="min-height:0">${wiGone(k) ? `<b class="neg">${wiE(k.H)} réservés</b> ne sont plus couverts jusqu'au ${blDot(dm(k.pay))}` : `<b class="neg">Il manque ${wiE(k.m)}</b> pour garder la réserve jusqu'au ${blDot(dm(k.pay))}`}</p><div class="mut" style="font-size:13.5px;line-height:1.5">Rien n'est touché sans vous. Avec la réserve entière, il resterait ${blE(k.b.per)} par jour jusqu'à la paie${o.pend > 0 ? `, et ${wiE(o.pend)} déjà payés vont encore sortir` : ''} ; ${o.real != null && o.real >= o.dly ? `vous dépensez ${blE(k.real)} par jour` : `votre budget est de ${blE(k.real)} par jour`}.</div>
+<div role="radiogroup" aria-label="Que faire" class="wi-fs">${opt('a', `Reprendre ${wiE(k.take)} dans la réserve`, k.a)}${opt('b', 'Garder la réserve', k.b, k.b.per <= 0)}</div><button class="btn pri wi-go" data-a="wiCutGo" data-v="${on}">Appliquer</button>
+<div class="fz-h" style="margin-top:14px">Ce que l'app ne touche pas</div><div class="wi-li">${F.map(x => li('À date fixe', wiFx(x).name + ', le ' + dm(x.i), wiE(x.got) + ' gardés')).join('')}${o.floor ? li('Matelas', 'à garder sur le compte', wiE(o.floor)) : ''}${li('Échéances', 'à leur date', 'inchangées')}</div>`;
+}
+
+/* ---------- Ajuster la réserve ---------- */
+function wiMvSheet() {
+  const f = ui.form, t = T(), o = wiO(), M = wiX().X, G = M.Q.length ? M.Q[M.Q.length - 1].g1 : 0, H = M.H, q0 = M.Q.find(z => z.e.id === f.id), e = q0.e, v = Math.max(-H, Math.min(G - H, f.v || 0)); f.v = v;
+  const n = E.copy(S); if (v) E.enMove(n, t, v, o); const s = E.summary(n, t), z = n.envies.list.find(x => x.id === e.id), H1 = H + v, cell = (l, x, s2) => `<div><span class="sub">${l}</span><b class="num">${x}</b>${s2 ? `<span class="sub">${s2}</span>` : ''}</div>`;
+  return head('Ajuster la réserve') + `<div class="wi-am"><button class="wi-pm big" data-a="wiMvStep" data-v="-1000" aria-label="10 € de moins"${H + v <= 0 ? ' disabled' : ''}>−</button><div><span class="num">${v > 0 ? '+' : ''}${wiE(v)}</span><span class="sub">${v > 0 ? 'mis de côté en plus' : v < 0 ? 'repris dans le reste à vivre' : 'touchez − ou +'}</span></div><button class="wi-pm big" data-a="wiMvStep" data-v="1000" aria-label="10 € de plus"${H + v >= G ? ' disabled' : ''}>+</button></div>
+<div class="wi-cols">${cell('Réservé en tout', wiE(H1))}${cell('Par jour ce cycle', s.perDay == null ? '–' : blE(s.perDay))}${cell(esc(e.name), z.ok != null ? 'possible' : z.due == null ? '–' : wiD(z.due))}</div>
+<button class="btn pri wi-go" data-a="wiMvGo"${v ? '' : ' disabled'}>${v < 0 ? 'Reprendre ' + wiE(-v) : 'Réserver ' + wiE(v)}</button><div class="mut wi-ft">Aucun virement : seul le reste à vivre change. Les parts suivantes et la date se recalculent.</div>`;
+}
+
+/* ---------- C'est acheté ---------- */
+/* déjà dans les soldes ? sans réponse : oui si l'achat a trois jours de plus que la dernière saisie (le temps qu'il soit débité), non sinon */
+const wiInn = (f, d) => d <= S.anchor && (f.inn ? f.inn === 'y' : S.anchor - d >= 3);
+function wiBuySheet() {
+  const f = ui.form, q = wiX().X.Q.find(z => z.e.id === f.id); if (!q) return head('Achat'); const e = q.e, a = parse(f.a), d = f.date ? E.toDay(f.date) : T(), old = d <= S.anchor, inn = wiInn(f, d);
+  const s0 = E.summary(S, T()), A = a > 0 ? wiAfter(e.id, a, d, inn) : null, s = A && A.s, row = (l, x, y, c) => `<div><span class="grow">${l}</span><span class="mut">${x}</span><i aria-hidden="true">→</i><b${c ? ' class="neg"' : ''}>${y}</b></div>`;
+  const eff = !A ? '' : `<div class="wi-li ef">${s.perDay == null || s0.perDay == null ? row('Reste à vivre', blE(s0.rav), blE(s.rav), s.rav < 0) : row('Par jour, jusqu\'au ' + dm(s.pay.i), wiE(s0.perDay), wiE(s.perDay), s.perDay < 0)}${row('Au plus bas, le ' + dm(s.low.i), blE(s0.low.v), blE(s.low.v), s.low.v < 0)}${row('Réserve', wiE(E.held(S, T())), wiE(s.res))}</div>${e.way && e.way.w === 'vers' ? `<div class="mut" style="font-size:12.5px;line-height:1.45">${A.r.back ? `Le versement ${esc(e.way.label)} retrouve ${wiE(e.way.a)} dès la prochaine échéance.` : `Le versement ${esc(e.way.label)} reste à ${wiE(e.way.to)} jusqu'au ${dm(e.way.end)} : l'achat arrive avant la date prévue.`}</div>` : ''}`;
+  return head(`${wiIco(e)} ${esc(e.name)}`) + `<div class="mut">Prix payé</div>${amountBox('wb-a', f.a, 'data-in="form" data-v="a" aria-label="Prix payé"', 'slim')}${field('Acheté le', 'wb-d', 'date', 'date', `max="${E.iso(T())}" data-ch="wbDate"`)}
+${old ? `<div class="mut">Vos soldes du ${dm(S.anchor)} comptent-ils déjà cet achat ?</div><div class="segs">${[['n', 'Pas encore'], ['y', 'Déjà compté']].map(([k, l]) => `<button class="seg${inn === (k === 'y') ? ' on' : ''}" data-a="formSet" data-k="inn" data-v="${k}" aria-pressed="${inn === (k === 'y')}">${l}</button>`).join('')}</div>` : ''}<div id="wb-e">${eff}</div>
+<button class="btn pri wi-go" data-a="wiBuyGo">Enregistrer l'achat</button>`;
+}
+/* le prix à la frappe : seuls les effets se redessinent */
+function wiBuyLive() { const b = document.getElementById('wb-e'); if (!b) return; const d = document.createElement('div'); d.innerHTML = wiBuySheet(); const n = d.querySelector('#wb-e'); if (n) b.innerHTML = n.innerHTML; }
+function wiDropSheet() {
+  const f = ui.form, e = wiList().find(x => x.id === f.id); if (!e) return head('Envie');
+  return head('Abandonner cette envie ?') + `<div style="font-size:14px;line-height:1.5">${wiIco(e)} ${esc(e.name)}, ${wiE(e.a)}. ${f.got ? `${wiE(f.got)} étaient réservés.` : 'Rien n\'était encore réservé.'}${e.way && e.way.w !== 'tenir' ? ' Ce qui avait été réduit pour elle revient comme avant.' : ''}</div>
+<div class="wi-dr"><button class="btn danger" data-a="wiDropGo" data-v="">${f.got ? 'Rendre ' + wiE(f.got) + ' au reste à vivre' : 'Abandonner'}</button>${f.got && f.n > 1 ? '<button class="btn" data-a="wiDropGo" data-v="keep">Garder pour la suivante</button>' : ''}</div>`;
+}
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  wiOpen: v => { if (!['envies', 'envie'].includes(ui.view)) ui.wiFrom = { tab: ui.tab, sub: ui.sub, view: ui.view }; ui.wiId = v; ui.view = 'envie'; ui.tab = 'home'; ui.sheet = null; window.scrollTo(0, 0); },
+  wiFast: () => { const n = E.copy(S), f = E.enAdvance(n, T(), wiO()); if (!f) return; commit(n, (f.i <= T() ? 'Possible dès aujourd\'hui' : 'Avancée au ' + wiD(f.i)) + (f.more > 0 ? ' · ' + wiE(f.more) + ' réservés' : '')); return true; },
+  wiStay: () => { const n = E.copy(S); delete n.envies.early; commit(n, 'Date gardée'); return true; },
+  wiCutOpen: () => { ui.form = nf(); ui.sheet = 'enviecut'; },
+  wiCutGo: v => { const k = wiLackNow(); if (!k) { ui.sheet = null; return; } const n = E.copy(S); if (v === 'b') n.envies.hold = k.hold; else E.enMove(n, T(), -k.take, wiO(), 'rep'); commit(n, v === 'b' ? 'Réserve gardée : ' + blE(k.b.per) + ' par jour jusqu\'à la paie' : wiE(k.take) + ' repris dans la réserve'); return true; },
+  wiMv: v => { ui.form = Object.assign(nf(), { id: v, v: 0 }); ui.sheet = 'enviemv'; },
+  wiMvStep: v => { ui.form.v = (ui.form.v || 0) + Number(v); },
+  wiMvGo: () => { const v = ui.form.v; if (!v) return; const n = E.copy(S); E.enMove(n, T(), v, wiO()); commit(n, v > 0 ? wiE(v) + ' réservés' : wiE(-v) + ' repris'); return true; },
+  wiBuy: v => { const e = wiList().find(x => x.id === v); if (!e) return; ui.form = Object.assign(nf(), { id: v, a: plain(e.a).replace(',00', ''), date: E.iso(T()), inn: '' }); ui.sheet = 'envieachat'; },
+  wiBuyGo: () => {
+    const f = ui.form, e = wiList().find(x => x.id === f.id), a = parse(f.a), d = f.date ? E.toDay(f.date) : T(); if (!e || !(a > 0) || !(d <= T())) return;
+    const inn = wiInn(f, d), n = E.copy(S); E.enBuy(n, T(), e.id, a, inn ? null : { id: 'x' + Date.now().toString(36), i: Math.max(d, S.anchor + 1) }, wiO(), d);
+    if (ui.view === 'envie') ui.view = 'envies'; commit(n, `${e.name} : ${wiE(a)}, réserve libérée`); return true;
+  },
+  wiDropGo: v => { const e = wiList().find(x => x.id === ui.form.id); if (!e) return; const n = E.copy(S), b = E.enDrop(n, T(), e.id, v === 'keep', wiO()); if (ui.view === 'envie') ui.view = 'envies'; commit(n, b > 0 ? wiE(b) + ' rendus au reste à vivre' : 'Envie abandonnée'); return true; }
+});
+Object.assign(CHG, {
+  wbDate: el => { ui.form.date = el.value; return render(); }
+});
+/* Envies · sur l'accueil : la ligne sous le reste à vivre, la réserve au bas de la courbe, la première de la file, et une carte quand il y a un
+   choix à faire (c'était l'achat ?, un cycle qui dérape, la somme est là, plus tôt possible). Et ses lignes dans Prévisionnel.
+   Dépend de : envies/envies.js, envies/fiche.js, E.held, hChain. Règle : une carte à la fois, un toucher suffit ; « Plus tard » la tait
+   jusqu'à la paie suivante. */
+/* « après 83 € réservés pour vos envies » */
+const wiHomeLine = s => !s.res ? '' : `<button class="wi-hl" data-a="wiView">après ${wiE(s.res)} réservés pour ${wiList().length ? 'vos envies' : 'vos dépenses à date fixe'}<span aria-hidden="true"> ›</span></button>`;
+/* la réserve au bas de la courbe, d'aujourd'hui à la fin : une bande claire, qui monte à chaque paie */
+function wiBand(t, x0, x1, val, X, Y) {
+  if (!wiOn() || !S.envies) return ''; const u = Math.max(x0, t); let d = '', any = false;
+  for (let i = u; i <= x1; i++) { const h = Math.min(E.held(S, i), Math.max(0, val(i) || 0)); if (h > 0) any = true; d += (d ? 'V' : 'M' + X(i).toFixed(1) + ' ') + Y(h).toFixed(1) + 'H' + X(i + 1).toFixed(1); }
+  return any ? `<path d="${d}V${Y(0).toFixed(1)}H${X(u).toFixed(1)}Z" fill="#fff" fill-opacity=".26"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1" vector-effect="non-scaling-stroke"/>` : '';
+}
+const wiTag = (i, t) => { const h = i >= t ? E.held(S, i) : 0; return h ? `<div class="wi-tag"><i aria-hidden="true"></i>dont ${wiE(h)} réservés</div>` : ''; };
+/* la première de la file, dans les liens de l'accueil */
+function wiHomeRow() {
+  if (!wiOn() || !wiList().length) return ''; const Q = wiX().X.Q, q = Q[0], e = q.e, n = Q.length - 1;
+  return `<button class="row wi-hr" data-a="${n ? 'wiView' : 'wiOpen'}" data-v="${esc(e.id)}"><span class="wi-ri" aria-hidden="true">${wiIco(e)}</span><span class="grow"><span class="wi-rt"><span>${esc(e.name)}${n ? ` <em>et ${n} autre${n > 1 ? 's' : ''}</em>` : ''}</span></span><span class="wi-bar"><i style="width:${(q.got / e.a * 100).toFixed(1)}%"></i></span><span class="sub">${wiWhen(q)} · ${wiE(q.got)} sur ${wiE(e.a)}</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`;
+}
+/* dépensé sans explication, au prix d'une envie : c'était elle ? (l'écart de la dernière mise à jour, à 15 % près, 15 € au moins) */
+function wiAsk() {
+  if (!wiOn() || !wiList().length) return ''; const c = hChain().filter(z => z.tot != null && !z.err && !z.rec).pop(); if (!c || !c.prev || c.exc || c.l.wq || c.l.i < T() - 7) return '';
+  const x = -Math.round(c.ord), L = wiList().filter(e => e.a >= 3000 && Math.abs(x - e.a) <= Math.max(1500, e.a * .15) && e.at <= c.l.i).sort((a, b) => Math.abs(x - a.a) - Math.abs(x - b.a)); if (!L.length) return '';
+  return `<div class="rv-ask home"><div class="rv-q"><strong>${money(x)} de plus que prévu</strong> dépensés depuis la saisie du ${blDot(dm(c.prev.l.i))} C'était…</div><div class="rv-chips">${L.map(e => `<button class="rv-chip fit" data-a="wiWas" data-v="${esc(e.id)}:${c.k}"><span>${wiIco(e)} ${esc(e.name)}</span><span class="rv-chip-a">${wiE(e.a)}</span></button>`).join('')}<button class="rv-chip no" data-a="wiWasNot" data-v="${c.k}">Rien de tout ça</button></div></div>`;
+}
+/* la carte du moment ; une seule */
+function wiHomeCard() {
+  if (!wiOn() || !S.envies || !wiList().length) return ''; const ask = wiAsk(); if (ask) return ask;
+  const lp = E.lastPay(S, T()), Q = wiX().X.Q, card = (ico, k, n, txt, b, low) => `<section class="al wi-al2${low ? ' low' : ''}" role="status"><div class="al-r"><div class="grow"><div class="al-k">${k}</div><div class="num al-n">${n}</div></div><span class="wi-em" aria-hidden="true">${ico}</span></div><p class="al-t">${txt}</p><div class="al-b">${b}</div></section>`;
+  const k = wiLackNow(); if (k) { const e = wiList().find(x => x.id === k.id); return card(wiIco(e), wiGone(k) ? 'Réserve plus couverte' : 'Il manque, pour garder la réserve', wiE(wiGone(k) ? k.H : k.m), `À ${blE(k.real)} par jour, le compte ${wiGone(k) ? 'n\'en garde plus rien' : 'ne la couvre plus'} jusqu'au ${blDot(dm(k.pay))} Rien n'est touché sans vous.`, '<button class="btn" data-a="wiCutOpen">Choisir</button>', true); }
+  if (wiX().X.wait) return ''; const r = Q.find(q => q.full && q.e.mute !== lp);
+  if (r) { const A = wiAfter(r.e.id, r.e.a, T(), false), s = A.s; return card(wiIco(r.e), 'La somme est là', wiE(r.e.a), `${esc(r.e.name)}. Après l'achat, il resterait ${s.perDay == null ? blE(s.rav) : blE(s.perDay) + ' par jour'} jusqu'au ${blDot(dm(s.pay.i))}`, `<button class="btn pri" data-a="wiBuy" data-v="${esc(r.e.id)}">C'est acheté</button><button class="link" data-a="wiMute" data-v="${esc(r.e.id)}">Plus tard</button>`); }
+  const f = S.envies.early ? E.enFast(S, T(), wiO()) : null, e = f && wiList().find(x => x.id === f.id);
+  return e ? card(wiIco(e), 'Possible plus tôt', f.i <= T() ? 'Aujourd\'hui' : wiD(f.i), `${esc(e.name)}, au lieu du ${wiD(f.was)}${f.more > 0 ? ` : ${wiE(f.more)} de plus à réserver aujourd'hui` : ''}. Il resterait ${blE(f.per)} par jour ce cycle.`, '<button class="btn pri" data-a="wiFast">Avancer</button><button class="link" data-a="wiStay">Garder la date</button>') : '';
+}
+/* dans Prévisionnel : la file en une ligne, ou l'invitation */
+function wiPrev() {
+  if (!wiOn()) return ''; const L = wiList(), H = E.held(S, T()), Q = L.length ? wiX().X.Q : [];
+  return `<section><div class="fz-h">Mes envies</div>${L.length ? `<button class="row wi-hr" data-a="wiView"><span class="wi-ri" aria-hidden="true">${wiIco(L[0])}</span><span class="grow"><b>${L.length} envie${L.length > 1 ? 's' : ''}</b><span class="sub">${Q[0].full ? esc(L[0].name) + ' : la somme est là' : Q[0].k == null ? esc(L[0].name) + ' : pas à ce rythme' : esc(L[0].name) + ' ' + wiWhen(Q[0])}${H ? ' · ' + wiE(H) + ' réservés' : ''}</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`
+    : `<button class="row wi-hr" data-a="wiView"><span class="wi-ri" aria-hidden="true">${WI_ICOS[0]}</span><span class="grow"><b>Un achat qui peut attendre</b><span class="sub">à quelle paie il passe, et comment y arriver</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`}</section>`;
+}
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  /* l'achat déjà dans les soldes : la dépense devient exceptionnelle (elle n'apprend rien au quotidien), la réserve est libérée */
+  wiWas: v => { const j = v.lastIndexOf(':'), id = v.slice(0, j), k = Number(v.slice(j + 1)), n = E.copy(S), e = ((n.envies || {}).list || []).find(x => x.id === id), l = (n.log || [])[k]; if (!e || !l) return; l.exc = e.a; l.wq = 1; E.enBuy(n, T(), id, e.a, null, wiO(), l.i); commit(n, `${e.name} : achat reconnu, réserve libérée`); return true; },
+  wiWasNot: v => { const l = (S.log || [])[Number(v)]; if (l) { l.wq = 1; save(); } },
+  wiMute: v => { const e = wiList().find(x => x.id === v); if (e) { e.mute = E.lastPay(S, T()); save(); } }
+});
 /* Épargne · écran principal : livrets de l'année, plusieurs années, totaux, barres et tableau des intérêts.
    Dépend de : E.savingOps, E.savingAt, E.interest, E.rateAt (calc/engine.js).
    Règle : l'épargne n'entre jamais dans le reste à vivre. */
@@ -3632,7 +4051,7 @@ const dtRate = r => num(r, 2).replace(/,?0+$/, '');
 function dortData() {
   const t = T(), sl = hSleep(3); if (!sl) return null;
   const s = E.summary(S, t), auto = E.matelas(sl.shock), mat = S.settings.mat != null ? S.settings.mat : auto, low = s.low ? s.low.v : sl.floor;
-  const pre = bestLivret(Math.max(0, Math.min(sl.floor, low) - mat)), amt = E.wakeAmount(sl.floor, low, mat, pre ? pre.room : null), best = amt ? bestLivret(amt) : pre;
+  const pre = bestLivret(Math.max(0, Math.min(sl.floor, low) - s.res - mat)), res = s.res, amt = E.wakeAmount(sl.floor - res, low - res, mat, pre ? pre.room : null), best = amt ? bestLivret(amt) : pre;
   const acc = best ? (S.savings || []).find(a => a.id === best.id) : null, from = S.banks.filter(b => !isWallet(b) && E.counted(b)).sort((a, b) => b.balance - a.balance)[0] || null;
   const liqA = (S.savings || []).filter(a => !DT_ILLIQ.includes(a.type)), liq = liqA.reduce((v, a) => v + accInfo(a).v, 0);
   return { t, sl, s, low, lowI: s.low ? s.low.i : null, auto, mat, manual: S.settings.mat != null, amt, best, acc, from, qs: E.qStart(t), ms: E.monthlySpend(S, t), liq, nLiq: liqA.length,
@@ -3764,10 +4183,12 @@ function pgCols(P) { const k = { sav: 0, inv: 0 }; return P.map(p => { const n =
 function pgCycle() { const t = T(), s = E.summary(S, t), lp = E.lastPay(S, t), nx = s.pay.i; return { t, from: isFinite(lp) && lp < nx && nx - lp <= 62 ? lp : nx - 31, to: nx - 1, pay: nx }; }
 const pgWhen = (i, t) => i === t ? 'aujourd\'hui' : i === t - 1 ? 'hier' : i === t + 1 ? 'demain' : 'le ' + dm(i);
 
+/* réduit pour une envie (envies/envies.js) : le montant d'habitude, et pour laquelle */
+const pgLess = id => { const x = wiProg(id); return x ? `<span class="sub pg-ls">au lieu de ${blE(x.a)}, pour ${esc(x.name)}</span>` : ''; };
 /* À valider : une carte par échéance passée depuis la dernière saisie ; compacte sur l'accueil */
 function progDueHTML(home) {
   if (!featOn('prog')) return ''; const t = T(), D = E.progDue(S, t); if (!D.length) return '';
-  const card = o => `<div class="pg-dc${home ? ' home' : ''}"><div class="pg-dt"><i class="pg-ic" style="--c:${PG_COL[o.kind]}"></i><span class="grow"><span class="pg-k">Virement programmé · ${pgWhen(o.i, t)}${o.late != null ? ', prévu le ' + dm(o.late) : ''}</span><b>${blE(o.a)} vers ${esc(pgName(o.dest))}</b><span class="sub">Faites-le depuis votre banque, puis validez : Solde le compte déjà.</span></span></div>
+  const card = o => `<div class="pg-dc${home ? ' home' : ''}"><div class="pg-dt"><i class="pg-ic" style="--c:${PG_COL[o.kind]}"></i><span class="grow"><span class="pg-k">Virement programmé · ${pgWhen(o.i, t)}${o.late != null ? ', prévu le ' + dm(o.late) : ''}</span><b>${blE(o.a)} vers ${esc(pgName(o.dest))}</b>${pgLess(o.id)}<span class="sub">Faites-le depuis votre banque, puis validez : Solde le compte déjà.</span></span></div>
 <div class="pg-db"><button class="btn pri" data-a="progOk" data-v="${esc(o.id)}">C'est fait</button><button class="btn" data-a="progLater" data-v="${esc(o.id)}">Demain</button><button class="link" data-a="progSkip" data-v="${esc(o.id)}">Pas ce mois</button></div></div>`;
   return home ? D.slice(0, 2).map(card).join('') + (D.length > 2 ? `<button class="link" data-a="progOpen" data-v="home" style="align-self:flex-start">${D.length - 2} autre${D.length > 3 ? 's' : ''} à valider ›</button>` : '') : `<section class="bl-sec pg-sec"><div class="bl-h">À valider</div>${D.map(card).join('')}</section>`;
 }
@@ -3791,7 +4212,7 @@ const PG_ST = { done: 'fait', ok: 'fait', due: 'à valider', next: 'à venir', s
 function pgCycleHTML() {
   const C = pgCycle(), O = E.progOcc(S, C.t, C.from - 1, C.to); if (!O.length) return '';
   const act = o => o.state === 'next' ? `<button class="link pg-a" data-a="progSkip" data-v="${esc(o.id)}">Pas ce mois</button>` : o.state === 'skip' ? `<button class="link pg-a" data-a="progUndo" data-v="${esc(o.id)}">Rétablir</button>` : o.state === 'ok' ? `<button class="link pg-a" data-a="progUndo" data-v="${esc(o.id)}">Annuler</button>` : '';
-  const row = o => `<div class="pg-r ${o.state}"><span class="d">${dm(o.i)}</span><span class="grow">${esc(pgName(o.dest))}<span class="sub"><i class="pg-st ${o.state}">${PG_ST[o.state]}</i>${o.state === 'ok' && o.okI != null ? ' le ' + dm(o.okI) : o.state === 'done' ? ' · mise à jour' : ''}${o.late != null && o.late !== o.i ? ' · prévu le ' + dm(o.late) : ''}</span></span><span class="amt">${blE(o.a)}</span>${act(o)}</div>`;
+  const row = o => `<div class="pg-r ${o.state}"><span class="d">${dm(o.i)}</span><span class="grow">${esc(pgName(o.dest))}<span class="sub"><i class="pg-st ${o.state}">${PG_ST[o.state]}</i>${o.state === 'ok' && o.okI != null ? ' le ' + dm(o.okI) : o.state === 'done' ? ' · mise à jour' : ''}${o.late != null && o.late !== o.i ? ' · prévu le ' + dm(o.late) : ''}</span>${pgLess(o.id)}</span><span class="amt">${blE(o.a)}</span>${act(o)}</div>`;
   const sum = st => O.filter(o => st.includes(o.state)).reduce((s, o) => s + o.a, 0), gone = sum(['done', 'ok']), todo = sum(['due', 'next']);
   return `<section class="bl-sec pg-sec"><div class="bl-h">Ce cycle</div><p class="pg-l">${gone ? `<b>${blE(gone)}</b> déjà partis` : 'Rien de parti pour l\'instant'}${todo ? `, <b>${blE(todo)}</b> encore prévus d'ici la paie` : ''}.</p>${pgFrise(C, O)}${O.map(row).join('')}</section>`;
 }
@@ -3802,7 +4223,7 @@ function pgPlansHTML(P) {
     if (p.kind === 'sav') { const a = sav(p.dest); if (a) { const x = accInfo(a), cap = x.ty && x.ty.cap, m = P.filter(q => q.dest === p.dest).reduce((s, q) => s + q.month, 0); parts.push(dtRate(x.r) + ' %'); if (cap) { const left = cap - x.v, n = m > 0 ? Math.ceil(left / m) : null; if (left <= 0) parts.push('livret plein'); else if (n != null && n <= 120) { const pp = E.parts(t), k = pp.y * 12 + pp.m + n; parts.push('plein vers ' + MOIS[k % 12] + ' ' + Math.floor(k / 12)); } } } }
     else { if (p.sym && pgLine(p.sym)) parts.push('pour ' + pgLine(p.sym)); parts.push(blE(p.month * 12) + ' sur un an'); }
     return parts.join(' · '); };
-  const row = (p, j) => `<button class="pg-p" data-a="progEdit" data-v="${esc(p.id)}"><i class="pg-sw" style="background:${cols[j].c};opacity:${cols[j].o}"></i><span class="grow">${esc(p.label)}<span class="sub">${esc(sub(p))}</span></span><span class="amt">${blE(p.a)}<small>${p.every > 1 ? FREQ[p.every] : 'par mois'}</small></span></button>`;
+  const row = (p, j) => `<button class="pg-p" data-a="progEdit" data-v="${esc(p.id)}"><i class="pg-sw" style="background:${cols[j].c};opacity:${cols[j].o}"></i><span class="grow">${esc(p.label)}<span class="sub">${esc(sub(p))}</span>${(x => x ? `<span class="sub pg-ls">${blE(x.to)} jusqu'au ${dm(x.end)}, pour ${esc(x.name)}</span>` : '')(wiRule(p.id))}</span><span class="amt">${blE(p.a)}<small>${p.every > 1 ? FREQ[p.every] : 'par mois'}</small></span></button>`;
   const grp = k => { const L = P.map((p, j) => [p, j]).filter(([p]) => p.kind === k); return L.length ? `<div class="pg-g">${PG_KIND[k]}</div>${L.map(([p, j]) => row(p, j)).join('')}` : ''; };
   return `<section class="bl-sec pg-sec"><div class="bl-h">Chaque mois</div>${grp('sav')}${grp('inv')}<button class="btn pri pg-new" data-a="progNew">Programmer un versement</button></section>`;
 }
@@ -6690,6 +7111,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.19', '23 déc.', ['Envies : un achat qui peut attendre, à quelle paie il passe et comment y arriver.', 'Envies : une part réservée à chaque paie, retirée du reste à vivre, jamais virée.', 'Envies : la file à réordonner, le relevé de la réserve, les dépenses à date fixe étalées.', 'Widgets : un aperçu pour chacun dans la liste d\'Android.', 'Widgets : tous remplissent leur place, un montant n\'est plus jamais coupé.', 'Correctif : widget de la courbe, le point bas n\'est plus barré.', 'Correctif : accueil, le budget d\'une semaine n\'est plus barré par la courbe.']],
   ['4.3.18', '22 déc.', ['Widget : la courbe jusqu\'à la paie, en grand ou en petit, avec son aperçu.']],
   ['4.3.17', '22 déc.', ['En test : une capture de votre banque partagée à Solde prépare la mise à jour (coupée d\'office).']],
   ['4.3.16', '22 déc.', ['Patrimoine : la période pas encore suivie est hachurée, pas à zéro.', 'Comparer les cycles : l\'avance en vert, le retard en rouge.', 'Projets : la date d\'arrivée, l\'avance ou le retard, un segment par versement.', 'Correctif : « Vos dépenses, par jour » reste quand le quotidien est retiré du reste à vivre.', 'Correctif : noms sur la courbe, le montant est celui de l\'opération nommée.']],
@@ -6918,7 +7340,7 @@ function settings() {
     ['trips', 'Prévisionnel', (() => { const n = (S.trips || []).length, r = rvTot(), a = [n ? n + ' voyage' + (n > 1 ? 's' : '') : '', r.n ? (r.approx ? '≈ ' : '') + money(r.v) + ' à recevoir' : '', pdPend().length ? money(pdTot()) + ' à débiter' : '']; return a.filter(Boolean).join(' · ') || 'Voyages et sommes en attente'; })()],
     ...(colOn() ? [['collect', 'Collections · BETA', S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine']] : []),
     ['ai', 'Intelligence artificielle', aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android'],
-    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
+    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
     ['display', 'Affichage', S.settings.hidden ? 'Montants masqués' : 'Montants visibles'],
     ['data', 'Sauvegarde et export', 'Exporter, importer, export pour une IA'],
     ...(mirAvail() ? [['pc', 'PC', mirRowSub()]] : []),
@@ -6944,18 +7366,19 @@ function pageDisplay() {
 /* sous-page Réglages › Fonctions optionnelles */
 /* Modèles de fonctions : Simplifié (l'essentiel), Standard (les réglages d'origine), Avancé (tout, outils compris).
    Ils ne règlent que les fonctions d'usage : ni l'apparence (OLED, chiffre vivant), ni les collections, ni le miroir,
-   ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible. */
-const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc', 'wrap', 'annee', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
+   ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible,
+   et les envies s'il y en a : leur réserve ne disparaît pas d'un changement de modèle. */
+const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'fisc', 'wrap', 'annee', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
 const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
   ['std', 'Standard', 'Analyses et conseils compris.'],
   ['adv', 'Avancé', 'Tout, avec les repères de la courbe et l\'inspection.']];
-const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : []);
+const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : [], featOn('envies') && (wiList().length || ((S.envies || {}).fix || []).length) ? ['envies'] : []);
 const featIsOn = k => FEAT_STD.includes(k) ? featOn(k) : !!S.settings[k];
 const featModel = () => (FEAT_MODELS.find(([m]) => { const on = featModelOn(m); return FEAT_STD.concat(FEAT_ADV).every(k => featIsOn(k) === on.includes(k)); }) || [null])[0];
 function featModelsHTML() {
   const cur = featModel(), M = FEAT_MODELS.find(([m]) => m === cur);
-  const d = M ? M[2] + (cur === 'simple' && featIsOn('prog') ? ' Votre épargne programmée reste.' : '') : 'Personnalisé, d\'après vos choix ci-dessous.';
+  const d = M ? M[2] + (cur !== 'simple' ? '' : featIsOn('prog') && featIsOn('envies') ? ' Votre épargne programmée et vos envies restent.' : featIsOn('prog') ? ' Votre épargne programmée reste.' : featIsOn('envies') ? ' Vos envies restent.' : '') : 'Personnalisé, d\'après vos choix ci-dessous.';
   return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les collections et les fonctions en test ne changent pas. Une fonction coupée disparaît entièrement de l\'app.')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
 }
 Object.assign(A, {
@@ -6995,6 +7418,7 @@ const FEATS = [
       ['dort', 'Argent qui dort', 'ce que votre compte n\'utilise jamais, et où le placer.'],
       ['surplus', 'Surplus <span class="beta">BETA</span>', 'un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret.']]],
     ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Réglages, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
+    ['Envies', 'Un achat qui peut attendre, réservé peu à peu', [['envies', '', 'À quelle paie l\'achat passe sans risque, et comment y arriver. Une part est réservée à chaque paie : elle sort du reste à vivre, jamais du compte. Dans Réglages › Prévisionnel.']]],
     ['Récaps en cartes', 'Votre semaine en Bourse, votre année', [
       ['wrap', 'Semaine', 'le vendredi après la clôture de Paris, en tête de Bourse.'],
       ['wrapPop', 'Ouverture automatique', 'le récap de la semaine s\'ouvre seul une fois, du vendredi soir au lundi.', 'wrap'],
@@ -7057,6 +7481,8 @@ Object.assign(CHG, {
   annee: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wrapN: (el, k) => { S.settings[k] = el.checked; save(); syncWidgets(); return render(); },
   prog: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.sub === 'prog') ui.sub = ''; save(); return render(); },
+  /* coupée : rien ne reste en douce, les versements et montants par jour réduits reviennent ; la liste et la réserve sont gardées */
+  envies: (el, k) => { const n = E.copy(S); n.settings.envies = el.checked; if (!el.checked) { wiOff(n); if (['envies', 'envie'].includes(ui.view)) ui.view = null; } if (!wiList().length) { S.settings.envies = el.checked; save(); return render(); } return commit(n, el.checked ? 'Envies affichées, réserve reprise' : 'Envies coupées : tout revient au reste à vivre'); },
   abos: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   flux: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'flux') ui.view = null; save(); return render(); },
   oled: (el, k) => { S.settings.oled = el.checked; save(); return render(); },
@@ -7082,6 +7508,7 @@ function pageNotif() {
       ['pk', 'Chaque jour', S.daily && S.daily.on && (S.log || []).length ? pkNotif() : 'Budget de la semaine : disponible maintenant'],
       ['soon', 'La veille', nxt ? 'Demain : ' + nxt.label.replace(' (date supposée)', '') + ' ' + sg(nxt.amount) : 'Demain : prélèvements et rentrées'],
       ['prog', 'Le jour venu', (pl => pl ? 'Virement à faire : ' + pl.label + ' ' + money(pl.a) : 'Virement à faire : votre épargne programmée')(featOn('prog') ? E.progPlans(S, T())[0] : null)],
+      ...(wiOn() ? [['env', 'Jour de paie', 'Possible aujourd\'hui : ' + (wiList().length ? wiList()[0].name : 'l\'envie dont la somme est réunie')]] : []),
       ['low', 'Si besoin', sm ? 'Point bas ' + money(sm.low.v) + ' le ' + dm(sm.low.i) : 'Point bas ou passage sous zéro', 'sous ' + money(n.low || 0), () => `${amountBox('nlow', plain(n.low), 'data-ch="notifLow" aria-label="Seuil du point bas"', 'slim')}<div class="mut">Prévenir quand le solde prévu passe sous ce montant.</div>`],
       ['stale', 'Si besoin', 'Soldes saisis il y a ' + (n.staleDays || 7) + ' jours : à mettre à jour', 'après ' + (n.staleDays || 7) + ' j', () => segs([[3, '3 jours'], [7, '7 jours'], [14, '14 jours']], n.staleDays || 7, 'staleDays')],
       ['cycle', 'Jour de paie', sm ? 'Fin de cycle estimée à ' + money(sm.eve.v) : 'Fin de cycle : prévu contre réel'],
@@ -7614,7 +8041,8 @@ const HELP_FEATS = [
   { k: 'daily', t: 'Dépenses du quotidien', p: ['Courses, repas, sorties : un montant par jour, plutôt que de tout saisir.', 'Ajusté automatiquement d\'après vos mises à jour de soldes, ou par Claude Haiku si l\'IA est active.', 'Le cycle : ‹ › pour passer au précédent ou aux suivants, et régler les prochains d\'avance.', 'Le ruban : chaque jour du cycle, son montant et ce qui en est parti. Glissez le doigt pour lire un jour ; touchez pour ouvrir sa semaine.', 'Semaine par semaine : grossissez une semaine (fêtes, vacances) ; l\'effet se lit avant d\'appliquer.', 'Total du cycle : prévu, dépensé, et ce qui n\'est pas encore dépensé.', 'Votre vrai quotidien : la dépense de chaque jour complet sur 28 jours, face à votre montant. Glissez le doigt pour lire un jour.', 'Avec Claude Haiku : l\'app calcule la dépense de chaque jour complet des 28 derniers jours (jours de rentrée probable écartés), puis Haiku choisit dans une fourchette autour de ce calcul et explique. Un calcul par jour au plus, sauf « Recalculer ».'], go: [['Dépenses du quotidien', 'sub:daily']] },
   { k: 'recv', t: 'À recevoir', p: ['Réglages, Prévisionnel : une somme due (remboursement, prime décalée), au montant sûr, approximatif ou en fourchette, avec une échéance floue ou inconnue.', 'Elle ne compte jamais dans le reste à vivre avant d\'arriver.', 'Quand votre solde monte sans opération prévue, l\'accueil demande « C\'était… ? » : un toucher la marque reçue, et l\'historique la compte comme opération passée.', 'Échéance dépassée : rappel dans la notification du jour, tous les 14 jours.'], go: [['Prévisionnel', 'sub:trips']] },
   { k: 'pend', t: 'À débiter', p: ['Réglages, Prévisionnel : une dépense déjà faite mais pas encore prélevée (carte à débit différé, chèque pas encaissé).', 'Simple rappel, comme les sommes à recevoir : elle n\'entre ni dans le reste à vivre ni dans l\'historique. Une fois débitée, la mise à jour suivante des soldes la contient.', 'L\'accueil réunit les deux sous « En attente ».'], go: [['Prévisionnel', 'sub:trips']] },
-  { k: 'trip', t: 'Dépenses ponctuelles, voyages et projets', p: ['Le bouton + ajoute une dépense ou une rentrée ponctuelle à une date. Aujourd\'hui aussi, même après une mise à jour du jour : elle sort tout de suite du reste à vivre, sans toucher au budget de la semaine, et la mise à jour suivante la propose comme passée. Pratique pour un achat choisi à part du quotidien (une collection, par exemple) : prévu, il ne passe pas pour un dépassement.', 'Déjà fait et déjà dans vos soldes ? En bas de la mise à jour, « ◇ Un achat à part ? » : son montant et un libellé. Il est enregistré avec la saisie comme une dépense exceptionnelle du jour, sans compter dans le quotidien, l\'écart ni le budget de la semaine.', 'Un voyage, Noël, une fête : un budget à part, avec l\'émoji de votre choix (✈️ d\'office ; « Autre » prend celui de votre clavier). Ce qui n\'est pas dépensé est retiré du reste à vivre jusqu\'à la fin du séjour.', 'Ce budget est mis de côté dans le cycle de paie où le voyage commence : un voyage après la prochaine paie ne pèse pas encore sur le reste à vivre.', 'Billets, hôtel, cadeaux payés avant : ajoutez-les au voyage, « Payé d\'avance » coché (la date peut alors précéder le premier jour). Ils sont pris dans le budget, pas en plus, et comptés comme une opération exceptionnelle : la mise à jour suivante les propose comme passés. Le reste se dépense sur place.', 'Réglages › Prévisionnel s\'ouvre sur la courbe de votre solde prévu, un bleu par cycle de paie, avec le solde prévu la veille de la paie. Dessous, à leur date : vos voyages et projets, et en pointillés les sommes à recevoir, qui ne sont pas dans la courbe. Un doigt lit un jour, deux font défiler, un repère touché s\'ouvre.', 'Puis la frise : en tête le reste à vivre d\'aujourd\'hui, puis chaque somme en attente à sa date, avec ce qu\'elle change. Une flèche bleue montre quand un voyage est déduit (aujourd\'hui, ou à la paie qui ouvre son cycle) ; une somme à recevoir reste en pointillés, ajoutée seulement à son arrivée ; une dépense déjà payée mais pas débitée est un rappel, non déduit. Touchez une ligne pour l\'ouvrir, « Le calcul » pour le détail du reste à vivre. Sous la frise : l\'ajout et ce qui est terminé.', 'Pendant le séjour, le quotidien est suspendu : le budget du voyage par jour le remplace dans le montant par jour, la semaine et l\'historique.', 'Voyage terminé : bilan dépensé contre budget, recoupé avec vos soldes quand vous en avez saisi pendant le séjour.'], go: [['Voyages', 'sub:trips']] },
+  { k: 'trip', t: 'Dépenses ponctuelles, voyages et projets', p: ['Le bouton + ajoute une dépense ou une rentrée ponctuelle à une date. Aujourd\'hui aussi, même après une mise à jour du jour : elle sort tout de suite du reste à vivre, sans toucher au budget de la semaine, et la mise à jour suivante la propose comme passée. Pratique pour un achat choisi à part du quotidien (une collection, par exemple) : prévu, il ne passe pas pour un dépassement.', 'Déjà fait et déjà dans vos soldes ? En bas de la mise à jour, « ◇ Un achat à part ? » : son montant et un libellé. Il est enregistré avec la saisie comme une dépense exceptionnelle du jour, sans compter dans le quotidien, l\'écart ni le budget de la semaine.', 'Un voyage, Noël, une fête : un budget à part, avec l\'émoji de votre choix (✈️ d\'office ; « Autre » prend celui de votre clavier). Ce qui n\'est pas dépensé est retiré du reste à vivre jusqu\'à la fin du séjour.', 'Ce budget est mis de côté dans le cycle de paie où le voyage commence : un voyage après la prochaine paie ne pèse pas encore sur le reste à vivre.', 'Billets, hôtel, cadeaux payés avant : ajoutez-les au voyage, « Payé d\'avance » coché (la date peut alors précéder le premier jour). Ils sont pris dans le budget, pas en plus, et comptés comme une opération exceptionnelle : la mise à jour suivante les propose comme passés. Le reste se dépense sur place.', 'Réglages › Prévisionnel s\'ouvre sur la courbe de votre solde prévu, un bleu par cycle de paie, avec le solde prévu la veille de la paie. Dessous, à leur date : vos voyages et projets, vos envies le jour où l\'achat devient possible, et en pointillés les sommes à recevoir ; ni les envies ni ces sommes ne sont dans la courbe. Un doigt lit un jour, deux font défiler, un repère touché s\'ouvre.', 'Puis la frise : en tête le reste à vivre d\'aujourd\'hui, puis chaque somme en attente à sa date, avec ce qu\'elle change. Une flèche bleue montre quand un voyage est déduit (aujourd\'hui, ou à la paie qui ouvre son cycle) ; une somme à recevoir reste en pointillés, ajoutée seulement à son arrivée ; une dépense déjà payée mais pas débitée est un rappel, non déduit. Touchez une ligne pour l\'ouvrir, « Le calcul » pour le détail du reste à vivre. Sous la frise : l\'ajout et ce qui est terminé.', 'Pendant le séjour, le quotidien est suspendu : le budget du voyage par jour le remplace dans le montant par jour, la semaine et l\'historique.', 'Voyage terminé : bilan dépensé contre budget, recoupé avec vos soldes quand vous en avez saisi pendant le séjour.'], go: [['Voyages', 'sub:trips']] },
+  { k: 'envies', t: 'Vos envies', p: ['Un achat qui peut attendre : une machine à café, un vélo. Donnez un nom et un prix : l\'app dit à quelle paie il passe sans risque, et réserve une part à chaque paie. Dans Réglages › Prévisionnel, ou avec le bouton +, « Un achat qui peut attendre ? ».', 'La réserve ne quitte pas votre compte : aucun virement. Elle sort seulement du reste à vivre, donc du montant par jour, de la notification et des widgets. Votre solde, l\'historique et le patrimoine ne changent pas. Sur la courbe de l\'accueil, la bande claire tout en bas, c\'est elle.', 'Jusqu\'à trois façons d\'y arriver. Réduire un versement programmé quelques mois : il garde au moins un tiers de son montant. Tenir votre budget par jour si vous le dépassez, sinon le baisser un peu, de 15 % au plus. Ou ne rien changer. Chacune donne sa date, et le montant par jour qu\'elle laisse à chaque paie ; − et + la règlent.', 'Un versement réduit retrouve son montant après l\'achat. S\'il est automatique, changez-le aussi à votre banque.', 'Le calcul regarde douze paies : vos échéances, vos voyages, vos versements programmés, et ce que vous dépensez vraiment par jour si c\'est plus que votre budget. Il garde un montant sur le compte et une marge pour l\'imprévu, plus large quand la date est loin, selon le profil de Mettre de côté. « Ce qui est compté » donne chaque chiffre.', 'À chaque paie, la part est prise à la première mise à jour de vos soldes, recalculée sur le vrai solde. Une date annoncée ne recule que si le compte ne suit plus. Si elle peut avancer, l\'app le propose.', 'Vous dépensez plus que prévu et il manque plus de 50 € : l\'app demande. Reprendre ce manque dans la réserve, ou la garder et dépenser moins jusqu\'à la paie. Rien n\'est touché sans vous.', 'Plusieurs envies : la première de la liste est servie d\'abord. Glissez ≡ pour changer l\'ordre, les dates se recalculent.', 'Touchez une envie pour son relevé : chaque mouvement de la réserve à sa date, puis les parts prévues. « Ajuster la réserve » en ajoute ou en reprend.', '« C\'est acheté » inscrit la dépense et libère la réserve. Si une dépense inexpliquée a le prix d\'une envie, l\'app demande si c\'était elle.', 'À date fixe : une assurance annuelle, une taxe, un voyage peuvent s\'étaler de la même façon, une part à chaque paie au lieu d\'un mois difficile.'], go: [['Mes envies', 'view:envies'], ['Fonctions optionnelles', 'sub:options']] },
   { k: 'move', t: 'Virements entre comptes', p: ['Carte prépayée (Réglages › Comptes) : une carte de cantine ou de titres-resto, rechargée depuis une banque. Elle compte comme un compte courant. Rechargez-la avec « Recharger » : c\'est un virement, pas une dépense. Ce que vous y consommez compte quand son solde baisse : à la mise à jour, touchez sa pastille pour saisir son solde (facultatif). Hors budget (interrupteur « Compter dans le budget » coupé), elle n\'est qu\'un rappel de son solde, comme un chèque cadeau : elle sort du reste à vivre, et une recharge compte comme une dépense le jour où elle part de votre banque.', 'Du compte courant vers un livret ou un compte de Bourse, d\'un livret à l\'autre, ou retour vers le compte courant : immédiat ou programmé, jamais compté comme une dépense.', 'Le régulier reste une opération mensuelle avec une destination. Côté PEA, les versements et les espèces suivent tout seuls.', 'L\'app prévient : livret plein, retrait de PEA avant 5 ans, assurance vie de moins de 8 ans, PER bloqué.'], go: [['Faire un virement', 'move:']] },
   { k: 'prog', t: 'Épargne programmée', p: ['Un versement qui part chaque mois de votre compte courant vers un livret ou un compte de Bourse. Il se règle dans Réglages › Épargne programmée, à tout moment du mois (aussi depuis la carte « Épargne programmée » des onglets Épargne et Bourse, ou « Chaque mois plutôt ? » sous Mettre de côté) : le montant, où il va (pour la Bourse, la ligne visée si vous le souhaitez), le jour. « Après la paie » : le lendemain de chaque paie, à sa vraie date (calendrier de l\'État, jour ouvré, paie arrivée en avance), donc un versement par cycle ; un jour fixe peut tomber avant la paie certains mois. L\'effet s\'affiche avant de valider : ce qui reste libre sur un mois type, et le reste à vivre de ce cycle si le premier versement y tombe.', 'Le conseil : la moitié de ce qui reste libre sur un mois type (l\'autre moitié pour l\'imprévu), sans dépasser ce que votre compte a vraiment gardé, en médiane, sur vos trois derniers cycles complets. Arrondi aux 10 € inférieurs.', 'Solde le compte dès aujourd\'hui : il sort du reste à vivre comme une échéance, rejoint le livret (intérêts compris) ou les versements de la Bourse, et apparaît dans le cash flow, en épargne ou en investissement. Ce n\'est jamais une dépense : ni quotidien, ni écart ; le bilan du cycle le compte comme gardé.', 'Le jour venu, faites le virement depuis votre banque. La notification du jour le rappelle, l\'accueil et la page Épargne programmée le montrent « à valider » : « C\'est fait », « Demain » (il passe au lendemain, comme une opération pas encore passée) ou « Pas ce mois » (il ne compte plus, ni reste à vivre ni livret ; « Rétablir » le ramène). Un versement passé avant votre dernière mise à jour est déjà compté par elle. Validé puis soldes mis à jour le même jour : compté une seule fois.', 'Vers la Bourse, « C\'est fait » met l\'argent en espèces sur le compte ; un achat enregistré les diminue, une vente les augmente. La feuille de l\'ordre montre ce qu\'il reste. Pour partir d\'un montant exact, saisissez les espèces dans la fiche du compte.', 'La frise de la page montre le cycle, de la paie à la suivante : chaque versement à sa date, fait (plein), à valider (cerclé d\'orange), à venir (vide) ou sauté (barré).', 'Modifier le montant ou le jour vaut à partir de la prochaine échéance ; « Arrêter » garde celles déjà passées ou validées. « Toutes les options » ouvre l\'échéance complète (fréquence, périodes).'], go: [['Mettre de côté', 'prog']] },
   { k: 'int', t: 'Les intérêts de vos livrets', p: ['Une fois versés (le 31 décembre pour un livret réglementé), Solde propose de les ajouter au solde, livret par livret, avec le montant qu\'il a calculé. Un toucher suffit ; touchez une ligne pour corriger le montant ou dire qu\'ils y sont déjà.', 'Chaque versement garde sa période : l\'année, le trimestre, le mois, ou toute la durée d\'un compte à terme. Un livret bancaire se règle dans « Modifier le livret », Intérêts versés ; « Sur un autre compte » si votre banque les verse ailleurs.', 'À la main : fiche du livret, Ajouter, « Intérêts ». Ils entrent dans le solde, jamais dans vos versements : l\'effort d\'épargne et la variation nette les laissent à part.', 'Les intérêts imposables sont proposés nets : prélèvement forfaitaire de 31,4 % depuis 2026 (30 % pour un CEL ou un PEL), prélèvements sociaux de 17,2 % pour une assurance vie.'], go: [['Épargne', 'tab:savings']] },
@@ -8154,7 +8582,8 @@ function aiMarkdown() {
   L.push('## Budget jusqu\'à la prochaine paie', '', tab(['Indicateur', 'Valeur'], [
     ['Solde des comptes courants, estimé aujourd\'hui', e(s.nowOk)], ['Reste à vivre jusqu\'à la paie (projection)', e(s.rav)], ['Prochaine paie', iso(s.pay.i) + (s.pay.assumed ? ' (date supposée)' : '') + ', ' + (s.pay.i - t === 1 ? 'demain' : 'dans ' + (s.pay.i - t) + ' j')], [s.age === 0 ? 'Reste à vivre par jour, à partir de demain (soldes saisis aujourd\'hui)' : 'Reste à vivre par jour, aujourd\'hui compris', s.perDay == null ? 'sans objet : paie demain, plus de jour à couvrir' : e(s.perDay)],
     ['Dépense quotidienne prévue', S.daily.on ? e(S.daily.amount) + ' par jour' : 'désactivée'], ['Montant de la prochaine paie', np ? e(np.amount) + (np.assumed ? ' (montant supposé)' : '') : '–'],
-    ['Point bas prévu avant la paie', s.low ? e(s.low.v) + ' le ' + iso(s.low.i) : '–'], ['Passage sous zéro prévu avant la paie', s.neg != null ? 'oui, le ' + iso(s.neg) : 'non'], ['Mis de côté, retiré du reste à vivre', e(s.saving)]]), '');
+    ['Point bas prévu avant la paie', s.low ? e(s.low.v) + ' le ' + iso(s.low.i) : '–'], ['Passage sous zéro prévu avant la paie', s.neg != null ? 'oui, le ' + iso(s.neg) : 'non'], ['Mis de côté, retiré du reste à vivre', e(s.saving)]].concat(s.res ? [['Réservé pour des achats prévus (envies), retiré du reste à vivre, toujours sur le compte', e(s.res)]] : [])), '');
+  if (wiOn() && wiList().length) L.push('### Achats prévus (envies)', '', tab(['Rang', 'Achat', 'Prix', 'Déjà réservé', 'Possible le', 'Ce qui change pour y arriver'], wiX().X.Q.map((q, k) => [k + 1, q.e.name, e(q.e.a), e(q.got), q.full ? 'la somme est là' : q.e.due == null ? 'pas dans l\'année' : iso(q.e.due), !q.e.way ? 'rien' : q.e.way.w === 'vers' ? q.e.way.label + ' à ' + e(q.e.way.to) + ' au lieu de ' + e(q.e.way.a) + ' jusqu\'au ' + iso(q.e.way.end) : e(q.e.way.to) + ' par jour jusqu\'au ' + iso(q.e.way.end)])), 'La réserve est calculée par l\'app, une part à chaque paie ; aucun virement.', '');
   if (pk && ws) L.push('### Semaine en cours (' + iso(E.weekMon(t)) + ' au ' + iso(E.weekMon(t) + 6) + ')', '', tab(['Indicateur', 'Valeur'], [['Budget de la semaine', e(weekBudget(E.weekMon(t)))], ['Dont', weekParts(E.weekMon(t)).map(p => p.n + ' j × ' + e(p.a) + (p.trip ? ' (budget « ' + p.trip + ' »)' : ' (quotidien)')).join(' + ')], ['Dépensé, d\'après les saisies', e(ws.spent)], ['Prévu sur la même période', e(ws.prev)], ['Écart (prévu − dépensé)', e(ws.ord)], ['Disponible maintenant (crédité chaque matin, moins le dépensé)', e(pk.now)]].concat(pk.carry ? [['Dont report de la semaine précédente', e(pk.carry)]] : [])), '');
   L.push('### Comptes courants', '', tab(['Banque', 'Solde saisi'], (S.banks || []).map(b => [b.name, e(b.balance)])), `Soldes saisis le ${iso(S.anchor)}.`, '');
   const M = (S.monthly || []).filter(m => m.on !== false);
@@ -8321,7 +8750,7 @@ function widgetSnap() {
     let extra = ''; if (m && m.open && (e === 'PEA' || e === 'PER')) { const y = (t - m.open) / 365.25; extra = e === 'PEA' ? (y >= 5 ? 'Plus de 5 ans' : '5 ans le ' + dm(m.open) + ' ' + (E.parts(m.open).y + 5)) : m.retire ? 'Bloqué jusqu\'en ' + m.retire : ''; }
     if (av && av.av && av.av.open) { const y = (t - av.av.open) / 365.25; extra = y >= 8 ? 'Contrat de plus de 8 ans' : '8 ans le ' + dm(av.av.open) + ' ' + (E.parts(av.av.open).y + 8); }
     accts.push({ id: 'b:' + k, name: (envName(e) || 'Bourse') + (b ? ' · ' + b : ''), col: ENVCOL[e] || '#9A9CA3', kind: 'bourse', v: Math.round((L.reduce((x, l) => x + (l.ve || 0), 0) + euro + cashOfEnv(e, b)) * 100), b: L.every(l => l.ce != null) ? Math.round((L.reduce((x, l) => x + l.ce, 0) + euro + cashOfEnv(e, b)) * 100) : null, fixed: Math.round((L.filter(l => l.manual).reduce((x, l) => x + (l.ve || 0), 0) + euro) * 100), lines: L.filter(l => !l.manual).map(l => ({ id: l.id, qty: l.qty, cur: l.cur })), extra }); });
-  (S.savings || []).forEach(a => { const x = accInfo(a); accts.push({ id: 's:' + a.id, name: x.label + (a.bank ? ' · ' + a.bank : ''), col: '#0F7A36', kind: 'livret', v: x.v, b: null, fixed: x.v, lines: [], extra: x.ty.cap ? 'Plafond ' + fmt(x.ty.cap).replace(',00', '') + ' · ' + Math.round(x.v / x.ty.cap * 100) + ' %' : num(x.r) + ' % · +' + fmt(x.it.total) + ' en ' + YEAR() }); });
+  (S.savings || []).forEach(a => { const x = accInfo(a); accts.push({ id: 's:' + a.id, name: x.label + (a.bank ? ' · ' + a.bank : ''), col: '#0F7A36', kind: 'livret', v: x.v, b: null, fixed: x.v, lines: [], fill: x.ty.cap ? Math.round(x.v / x.ty.cap * 1000) / 1000 : undefined, extra: x.ty.cap ? 'Plafond ' + fmt(x.ty.cap).replace(',00', '') + ' · ' + Math.round(x.v / x.ty.cap * 100) + ' %' : num(x.r) + ' % · +' + fmt(x.it.total) + ' en ' + YEAR() }); });
   const parts = [['Comptes', D.cpt, '#9A9CA3']].concat(D.liv.map(x => [x.label, x.v, x.col]), [['Bourse', D.pea.v, '#2236D9'], ['Collection', D.col, '#C2428A']]).filter(p => p[1] > 0).map(([l, v, c]) => ({ l, v, c }));
   return { wk: wrapSnap(), week: weekSnap(), curve: curveSnap(s), hide: !!S.settings.wHide, t: Date.now(), rav: { v: X.v, perDay: X.perDay, days: s.days, pay: dm(s.pay.i), prog: E.cycleProg(S, t, s), neg: s.neg != null }, lines, accts, patri: { v: parts.reduce((x, p) => x + p.v, 0), parts }, fees: Math.round(feesYear().tot * 100) };
 }
@@ -8348,7 +8777,7 @@ document.addEventListener('input', ev => {
   if (k === 'bg') { ui.bg[el.dataset.v] = el.value; return; }
   if (k === 'av') { const v = el.dataset.v, W = ui.av; if (v.startsWith('uc:')) { const [, i, f] = v.split(':'); W.uc[Number(i)][f] = el.value; } else W[v] = el.value; avLive(); return; }
   if (k === 'pw') { const v = el.dataset.v, W = ui.pw; if (v.startsWith('lot:')) { const [, i, f] = v.split(':'); W.lots[Number(i)][f] = el.value; } else if (v.startsWith('rate:')) W.rates[v.slice(5)] = el.value; else W[v] = el.value; pwTotal(); return; }
-  if (k === 'form') { ui.form[el.dataset.v] = el.value; if (ui.sheet === 'sop' && el.dataset.v === 'amount') ui.form.own = true; if (ui.sheet === 'week' && el.dataset.v === 'a') wkLive(); if ((ui.sheet === 'order' || ui.sheet === 'holding') && ui.form.nat) cfLive(); if (ui.sheet === 'op' && ui.form.mode === 'rule' && ui.form.id && (el.dataset.v === 'day' || el.dataset.v === 'next')) { const w = document.getElementById('rule-eff'); if (w) w.innerHTML = ruleEffHTML(); } if (ui.sheet === 'order' && !ui.form.id) { const w = document.getElementById('ord-cash'); if (w) w.innerHTML = ordCashHTML(); } }
+  if (k === 'form') { ui.form[el.dataset.v] = el.value; if (ui.sheet === 'sop' && el.dataset.v === 'amount') ui.form.own = true; if (ui.sheet === 'week' && el.dataset.v === 'a') wkLive(); if (ui.sheet === 'envie') wiLive(el.dataset.v); if (ui.sheet === 'envieachat') wiBuyLive(); if ((ui.sheet === 'order' || ui.sheet === 'holding') && ui.form.nat) cfLive(); if (ui.sheet === 'op' && ui.form.mode === 'rule' && ui.form.id && (el.dataset.v === 'day' || el.dataset.v === 'next')) { const w = document.getElementById('rule-eff'); if (w) w.innerHTML = ruleEffHTML(); } if (ui.sheet === 'order' && !ui.form.id) { const w = document.getElementById('ord-cash'); if (w) w.innerHTML = ordCashHTML(); } }
   else if (k === 'bal') {
     ui.form.bal[el.dataset.v] = el.value;
     updLines();
@@ -8380,7 +8809,7 @@ window.soldeInsets = (top, bot, kb) => {
   if (kb > 0) setTimeout(() => { const el = document.activeElement; if (el && el.matches('input')) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
 };
 window.soldeAction = a => { if (demo) { ui.flash = 'Mode test : quittez-le pour retrouver vos données.'; return render(); } if (S && a === 'bilan') { if (featOn('bilan')) A.bilanOpen(String(E.lastPay(S, T()))); else { ui.tab = 'home'; ui.view = null; ui.sheet = null; } render(); return; } if (S && a === 'invest') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'wrap') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); if (featOn('wrap')) wrapOpen(null); return; } if (S && a === 'savings') { ui.tab = 'savings'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'patri') { ui.tab = 'home'; ui.sheet = null; ui.view = 'patri'; render(); return; } if (S && a && a.startsWith('line:')) { const k = S.invest.holdings.findIndex(h => h.sym === a.slice(5)); ui.tab = 'invest'; ui.view = null; render(); if (k >= 0) { A.openDetail(String(k)); render(); } return; } if (S && a === 'update') { ui.tab = 'home'; ui.view = null; ui.coach = null; A.openUpdate(); render(); } if (S && a === 'week') { const t = T(), mon = E.weekMon(t); ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; A.weekOpen(t - mon >= 4 ? mon + 7 : mon); render(); return; } if (S && a === 'recap') { ui.tab = 'home'; ui.sheet = null; ui.coach = null; ui.view = 'recap'; render(); } };
-window.soldeBack = () => { if (ui.wrap) { A.wrapClose(); return true; } if (ui.bg) { ui.bg = null; render(); return true; } if (ui.av) { ui.av = null; render(); return true; } if (ui.pw) { ui.pw = null; render(); return true; } if (ui.picker) { ui.picker = null; render(); return true; } if (ui.wiz) { ui.wiz = null; render(); return true; } if (ui.sheet) { ui.sheet = null; render(); return true; } if (ui.view === 'dort') { A.dortBack(); render(); return true; } if (ui.view === 'blocs') { ui.view = 'patri'; render(); return true; } if (ui.view === 'flux' && ui.fxPast) { A.fluxBack(); render(); return true; } if (ui.view) { ui.view = null; render(); return true; } if (ui.ri && ui.tab === 'settings' && ui.sub === 'data') { ui.ri = null; render(); return true; } if (S && ui.tab !== 'home') { ui.tab = 'home'; render(); return true; } return false; };
+window.soldeBack = () => { if (ui.wrap) { A.wrapClose(); return true; } if (ui.bg) { ui.bg = null; render(); return true; } if (ui.av) { ui.av = null; render(); return true; } if (ui.pw) { ui.pw = null; render(); return true; } if (ui.picker) { ui.picker = null; render(); return true; } if (ui.wiz) { ui.wiz = null; render(); return true; } if (ui.sheet) { ui.sheet = null; render(); return true; } if (ui.view === 'dort') { A.dortBack(); render(); return true; } if (ui.view === 'envie') { ui.view = 'envies'; render(); return true; } if (ui.view === 'envies') { A.wiBack(); render(); return true; } if (ui.view === 'blocs') { ui.view = 'patri'; render(); return true; } if (ui.view === 'flux' && ui.fxPast) { A.fluxBack(); render(); return true; } if (ui.view) { ui.view = null; render(); return true; } if (ui.ri && ui.tab === 'settings' && ui.sub === 'data') { ui.ri = null; render(); return true; } if (S && ui.tab !== 'home') { ui.tab = 'home'; render(); return true; } return false; };
 window.soldeResume = () => { if (ui.picking && Date.now() - ui.picking < 300000) return; if (S) { try { replyPull(); } catch (e) {} syncNotif(); syncShare(); try { sharePull(); } catch (e) {} if (colOn() && S.collect && S.collect.src === 'ZebraDex' && S.collect.ctx && Date.now() - (S.collect.t || 0) > 864e5 && BR && BR.zbRefresh && !ui.zbBusy) { ui.zbBusy = true; BR.zbRefresh(); } render(); if (ui.tab === 'invest') refresh(false); wrapCheck(); } };
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'wz-in' && ui.wiz) { ev.preventDefault(); A.wizNext(); render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) window.soldeResume(); });

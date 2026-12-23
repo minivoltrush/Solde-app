@@ -16,7 +16,7 @@ function settings() {
     ['trips', 'Prévisionnel', (() => { const n = (S.trips || []).length, r = rvTot(), a = [n ? n + ' voyage' + (n > 1 ? 's' : '') : '', r.n ? (r.approx ? '≈ ' : '') + money(r.v) + ' à recevoir' : '', pdPend().length ? money(pdTot()) + ' à débiter' : '']; return a.filter(Boolean).join(' · ') || 'Voyages et sommes en attente'; })()],
     ...(colOn() ? [['collect', 'Collections · BETA', S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine']] : []),
     ['ai', 'Intelligence artificielle', aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android'],
-    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
+    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
     ['display', 'Affichage', S.settings.hidden ? 'Montants masqués' : 'Montants visibles'],
     ['data', 'Sauvegarde et export', 'Exporter, importer, export pour une IA'],
     ...(mirAvail() ? [['pc', 'PC', mirRowSub()]] : []),
@@ -42,18 +42,19 @@ function pageDisplay() {
 /* sous-page Réglages › Fonctions optionnelles */
 /* Modèles de fonctions : Simplifié (l'essentiel), Standard (les réglages d'origine), Avancé (tout, outils compris).
    Ils ne règlent que les fonctions d'usage : ni l'apparence (OLED, chiffre vivant), ni les collections, ni le miroir,
-   ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible. */
-const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'fisc', 'wrap', 'annee', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
+   ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible,
+   et les envies s'il y en a : leur réserve ne disparaît pas d'un changement de modèle. */
+const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'fisc', 'wrap', 'annee', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
 const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
   ['std', 'Standard', 'Analyses et conseils compris.'],
   ['adv', 'Avancé', 'Tout, avec les repères de la courbe et l\'inspection.']];
-const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : []);
+const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : [], featOn('envies') && (wiList().length || ((S.envies || {}).fix || []).length) ? ['envies'] : []);
 const featIsOn = k => FEAT_STD.includes(k) ? featOn(k) : !!S.settings[k];
 const featModel = () => (FEAT_MODELS.find(([m]) => { const on = featModelOn(m); return FEAT_STD.concat(FEAT_ADV).every(k => featIsOn(k) === on.includes(k)); }) || [null])[0];
 function featModelsHTML() {
   const cur = featModel(), M = FEAT_MODELS.find(([m]) => m === cur);
-  const d = M ? M[2] + (cur === 'simple' && featIsOn('prog') ? ' Votre épargne programmée reste.' : '') : 'Personnalisé, d\'après vos choix ci-dessous.';
+  const d = M ? M[2] + (cur !== 'simple' ? '' : featIsOn('prog') && featIsOn('envies') ? ' Votre épargne programmée et vos envies restent.' : featIsOn('prog') ? ' Votre épargne programmée reste.' : featIsOn('envies') ? ' Vos envies restent.' : '') : 'Personnalisé, d\'après vos choix ci-dessous.';
   return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les collections et les fonctions en test ne changent pas. Une fonction coupée disparaît entièrement de l\'app.')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
 }
 Object.assign(A, {
@@ -93,6 +94,7 @@ const FEATS = [
       ['dort', 'Argent qui dort', 'ce que votre compte n\'utilise jamais, et où le placer.'],
       ['surplus', 'Surplus <span class="beta">BETA</span>', 'un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret.']]],
     ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Réglages, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
+    ['Envies', 'Un achat qui peut attendre, réservé peu à peu', [['envies', '', 'À quelle paie l\'achat passe sans risque, et comment y arriver. Une part est réservée à chaque paie : elle sort du reste à vivre, jamais du compte. Dans Réglages › Prévisionnel.']]],
     ['Récaps en cartes', 'Votre semaine en Bourse, votre année', [
       ['wrap', 'Semaine', 'le vendredi après la clôture de Paris, en tête de Bourse.'],
       ['wrapPop', 'Ouverture automatique', 'le récap de la semaine s\'ouvre seul une fois, du vendredi soir au lundi.', 'wrap'],
@@ -155,6 +157,8 @@ Object.assign(CHG, {
   annee: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wrapN: (el, k) => { S.settings[k] = el.checked; save(); syncWidgets(); return render(); },
   prog: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.sub === 'prog') ui.sub = ''; save(); return render(); },
+  /* coupée : rien ne reste en douce, les versements et montants par jour réduits reviennent ; la liste et la réserve sont gardées */
+  envies: (el, k) => { const n = E.copy(S); n.settings.envies = el.checked; if (!el.checked) { wiOff(n); if (['envies', 'envie'].includes(ui.view)) ui.view = null; } if (!wiList().length) { S.settings.envies = el.checked; save(); return render(); } return commit(n, el.checked ? 'Envies affichées, réserve reprise' : 'Envies coupées : tout revient au reste à vivre'); },
   abos: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   flux: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'flux') ui.view = null; save(); return render(); },
   oled: (el, k) => { S.settings.oled = el.checked; save(); return render(); },

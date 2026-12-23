@@ -1,7 +1,7 @@
-/* Prévisionnel · la courbe en tête de Réglages › Prévisionnel : le solde prévu cycle par cycle, et dessous, à leur date, les voyages et projets
-   puis les sommes attendues. Un doigt lit un jour, deux font défiler (panChart, socle/graphe-doigt.js). Un repère touché ouvre sa feuille.
-   Dépend de : E.project, E.paydays (calc/engine.js), rvPend, rvLate (recevoir.js), tripIco (voyages.js).
-   Règle : le solde vient du moteur ; une somme à recevoir se place sous la courbe, jamais dedans. */
+/* Prévisionnel · la courbe en tête de Réglages › Prévisionnel : le solde prévu cycle par cycle, et dessous, à leur date, les voyages et projets,
+   les envies (l'achat prévu) puis les sommes attendues. Un doigt lit un jour, deux font défiler (panChart, socle/graphe-doigt.js). Un repère touché ouvre sa feuille.
+   Dépend de : E.project, E.paydays (calc/engine.js), rvPend, rvLate (recevoir.js), tripIco (voyages.js), wiOn, wiList, wiIco (envies/envies.js).
+   Règle : le solde vient du moteur ; une somme à recevoir et une envie se placent sous la courbe, jamais dedans. */
 /* fenêtre : d'aujourd'hui à la fin du dernier voyage connu (62 à 100 jours), décalée de ui.pvPan jours, vers l'avant seulement */
 const PV_PAN = 180;
 function pvWin(t) {
@@ -26,10 +26,11 @@ function pvCourbeIn() {
   /* repères sous la courbe : placés d'après leur date et rangés sur la première ligne libre, tous ensemble, pour que rien ne saute en défilant */
   const M = [], DX = W / N;
   (S.trips || []).filter(tr => tr.end >= t).sort((a, b) => a.start - b.start).forEach(tr => { const u = Math.max(tr.start, t); M.push({ x: (u - t) * DX, w: Math.max(30, (tr.end - u + 1) * DX), tr }); });
+  if (wiOn()) wiList().filter(e => e.due != null && e.due >= t).forEach(e => M.push({ x: (e.due - t) * DX, w: 30, tr: { wi: e } })); M.sort((a, b) => a.x - b.x);
   rvPend().filter(r => r.dueI != null).map(r => ({ r, i: Math.max(r.dueI, t) })).sort((a, b) => a.i - b.i).forEach(({ r, i }) => M.push({ x: (i - t) * DX, w: Math.min(190, 26 + 7 * r.name.length), r }));
   const lanes = kind => { const E1 = []; M.filter(m => m[kind] && m.x < (N + PV_PAN) * DX).forEach(m => { let l = E1.findIndex(e => e + 4 <= m.x); if (l < 0) l = E1.length; E1[l] = m.x + m.w; m.l = l; }); return E1.length; };
   const nT = lanes('tr'), nR = lanes('r'), LH = 30, off = pan * DX, box = m => `left:${((m.x - off) / W * 100).toFixed(2)}%;width:${(m.w / W * 100).toFixed(2)}%;top:${(m.r ? nT + m.l : m.l) * LH}px`;
-  const marks = M.filter(m => m.l != null && m.x + m.w > off && m.x < off + W).map(m => m.tr ? `<button class="pv-m tr" data-a="openTrip" data-v="${m.tr.id}" style="${box(m)}" aria-label="${esc(m.tr.name)}, du ${dm(m.tr.start)} au ${dm(m.tr.end)}"><i aria-hidden="true">${tripIco(m.tr)}</i></button>`
+  const marks = M.filter(m => m.l != null && m.x + m.w > off && m.x < off + W).map(m => m.tr && m.tr.wi ? `<button class="pv-m tr wi" data-a="wiOpen" data-v="${esc(m.tr.wi.id)}" style="${box(m)}" aria-label="${esc(m.tr.wi.name)}, le ${dm(m.tr.wi.due)}"><i aria-hidden="true">${wiIco(m.tr.wi)}</i></button>` : m.tr ? `<button class="pv-m tr" data-a="openTrip" data-v="${m.tr.id}" style="${box(m)}" aria-label="${esc(m.tr.name)}, du ${dm(m.tr.start)} au ${dm(m.tr.end)}"><i aria-hidden="true">${tripIco(m.tr)}</i></button>`
     : `<button class="pv-m rv${rvLate(m.r) ? ' late' : ''}" data-a="openRecv" data-v="${m.r.id}" style="${box(m)}"><i aria-hidden="true"></i><span>${esc(m.r.name)}</span></button>`).join('');
   /* mois : au premier du mois, sauf trop près des bords */
   const mo = []; for (let i = x0 + 1; i <= x1; i++) { const p = E.parts(i); if (p.d === 1 && X(i) > (pan ? 104 : 84) && X(i) < W - 24) mo.push(`<span style="left:${pc(i)}%">${MOIS_L[p.m]}</span>`); }
