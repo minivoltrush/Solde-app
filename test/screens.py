@@ -8,6 +8,7 @@ OUT = os.path.join(ROOT, 'docs')
 os.makedirs(OUT, exist_ok=True)
 # cours fictifs : le faux AndroidBridge répond aux requêtes Yahoo par une série calculée
 MOCK = r"""(() => {
+  try { localStorage.getItem('solde.news') || localStorage.setItem('solde.news', '999'); } catch (e) {}
   const N = { 'DEMO-MONDE.PA': ['ETF Monde', 560], 'DEMO-US.PA': ['ETF États-Unis', 45], 'DEMO-EM.PA': ['ETF Pays émergents', 24] };
   const px = (s, d) => { const [, b] = N[s] || ['', 50]; return +(b * (1 + d * 0.0003) * (1 + 0.03 * Math.sin(d / 37 + b) + 0.01 * Math.sin(d / 5))).toFixed(2); };
   const chart = u => { const s = decodeURIComponent((u.match(/chart\/([^?]+)/) || [])[1] || ''), r = (u.match(/range=([^&]+)/) || [])[1] || '1mo', wk = /interval=1wk/.test(u);

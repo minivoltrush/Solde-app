@@ -10,6 +10,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     for mode in ['web','android']:
         ctx=b.new_context(viewport={'width':375,'height':812},device_scale_factor=2,has_touch=True)
+        ctx.add_init_script("try { localStorage.getItem('solde.news') || localStorage.setItem('solde.news', '999'); } catch (e) {}")  # installation à jour : pas de feuille « Nouveautés »
         if mode=='android': ctx.add_init_script(MOCK)
         pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append(mode+': '+str(e)))
         pg.goto(url)
@@ -39,6 +40,7 @@ with sync_playwright() as p:
     # mosaïque du patrimoine : de très petits montants à côté de gros, aucun bloc ne déborde ni n'en couvre un autre (4.3.9)
     ctx=b.new_context(viewport={'width':375,'height':812},has_touch=True); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('blocs: '+str(e))); pg.goto(url)
     pg.set_input_files('input[type=file]','test/fixture.json'); pg.click('.sheet >> text=Commencer'); pg.wait_for_timeout(300)
+    pg.evaluate("localStorage.setItem('solde.news','999')")
     st=json.loads(pg.evaluate("localStorage.getItem('solde.v2')")); st['banks']=[{'name':n,'balance':v} for n,v in [('Banque A',170000),('Banque B',900),('Banque C',500)]]
     st['savings']=[{'id':'z%d'%k,'type':t,'rate':1.7,'bank':'Banque A','start':{'i':st['anchor']-30,'v':v},'ops':[]} for k,(t,v) in enumerate([('lep',180000),('jeune',150000),('a',1200)])]
     ctx.add_init_script("localStorage.setItem('solde.v2',"+json.dumps(json.dumps(st))+")"); pg.goto(url); pg.wait_for_timeout(500)

@@ -1,6 +1,6 @@
 # Le golden (étape 3)
 
-`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (469 fichiers) » ou les différences. Environ 3 min 30.
+`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (471 fichiers) » ou les différences. Environ 3 min 30.
 Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement voulu, expliqué dans le commit).
 `--only=<motif>` : quelques scènes seulement, dans un dossier temporaire (mise au point).
 
@@ -13,7 +13,7 @@ Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement
 - **Synchro bancaire** (`SYNCHRO`, après l'étape `PRE` qui fait passer la page pour une version de test) : une banque reliée, le livret boosté synchronisé il y a 2 h, une opération importée et une saisie vue à la banque ; Enable Banking répond par `ebAns` (banques, accord, session à trois comptes, solde, opérations fictives).
 - **Date et heure** : mardi 8 décembre 2026, 14 h 30, heure de Paris. `Math.random` tiré d'une suite fixe ; minuteries accélérées 20 fois (ordre gardé).
 - **Réseau** : cours Yahoo, change, recherche, inflation et réponse de Claude fictifs et constants ; GitHub répond 404.
-- **Sorties** (469 fichiers) :
+- **Sorties** (471 fichiers) :
   - HTML normalisé (une balise par ligne) de 4 onglets, 10 vues de l'accueil (dont « Mettre de côté » : ambitieux au-delà de la marge, prudent, rien en prudent, masqué, ramené), 17 sous-pages de Réglages et leurs variantes, 51 feuilles, 6 guides, la visite, le premier lancement et l'import ;
   - vers Android : le plan des notifications (`android-plan.json`, et masqué), le résumé des widgets (`soldeSnap`), les alertes de cours, le nombre d'appels et les adresses demandées ;
   - l'export Markdown pour une IA ;

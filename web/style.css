@@ -957,6 +957,8 @@ html.oled #wrap.wr-blue,html.oled #wrap.wr-dark,html.oled #wrap.wr-cl{filter:inv
 .tt-l{font-size:13px;color:#575A63}
 /* feuille « Nouvelle version » : ses nouveautés */
 .am-n{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.45;color:#101114}.am-n li{margin:2px 0}
+/* feuille « Nouveautés », après une mise à jour : un domaine, ses lignes */
+.nw{margin-top:4px}.nw h3{margin:0 0 3px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#8A8D96;font-weight:600}.nw p{margin:0 0 4px;font-size:14.5px;line-height:1.4}
 /* synchro bancaire (epargne/synchro.js) : état d'un livret relié, marque « banque » des opérations importées, étapes de l'accord */
 .sy-st { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #F4F5F7; font-size: 14px; }
 .sy-st .sub { display: block; }

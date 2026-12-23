@@ -370,4 +370,9 @@ eq('rel : plus-value de 10 % sur le versé',E.relPct(1100,1000),10);
   Sm.over['c@'+E.mkey(t)]={cancel:true,done:true};eq('mois : passée en avance',E.monthState(Sm,t).by.c.done+' '+E.monthState(Sm,t).left,'true 1000');
   Sm.over['a@'+E.mkey(t)]={i:t+1,late:E.toDay('2026-11-05')};eq('mois : en retard, pas passée',E.monthState(Sm,t).by.a.done+' '+E.monthState(Sm,t).left,'false 75000');
   Sm.monthly[0].day=31;Sm.over={};eq('mois : le 31 en novembre',E.iso(E.monthState(Sm,t).by.a.i),'2026-11-30'); }
+/* Nouveautés après une mise à jour */
+{ const L=[['4.4.1','x',['Envies : un.','Correctif : deux.','◇ Cartes : trois.','Sans domaine.']],['4.4.0','y',['Envies : quatre.']],['4.3.9','z',['Bourse : cinq.']]];
+  eq('nouveautés : par domaine, dans l\'ordre d\'arrivée, correctifs à la fin',JSON.stringify(E.newsSince(L,'4.3.9')),'[["Envies",["Quatre.","Un."]],["",["Sans domaine."]],["Correctifs",["Deux."]]]');
+  eq('nouveautés : collections seulement si activées',[E.newsSince(L,'4.4.0',true),E.newsSince(L,'4.4.0')].map(G=>G.some(g=>g[0]==='Cartes')).join(),'true,false');
+  eq('nouveautés : rien pour la version déjà vue ou plus récente',E.newsSince(L,'4.4.1').length+E.newsSince(L,'9').length,0); }
 console.log(ok+' réussis, '+ko+' échecs');process.exit(ko?1:0);

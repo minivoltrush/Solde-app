@@ -72,7 +72,7 @@ def pieger(st):
 
 def visite(pg, url, etat, verifie, moitie):
     """Ouvre chaque onglet, chaque sous-page des réglages, chaque vue et les feuilles qu'ouvrent leurs lignes ; moitie : 0 ou 1, un écran sur deux."""
-    pg.goto('about:blank'); pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(etat))
+    pg.goto('about:blank'); pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(etat))
     pg.goto(url); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
     def act(a, v=''):
         pg.evaluate("""([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v;
@@ -115,7 +115,7 @@ def mode_test(b, err):
     pg = b.new_page(viewport={'width': 412, 'height': 900})
     pg.add_init_script(BRIDGE_LOG)
     pg.on('pageerror', lambda e: err.append('page (mode test), ' + OU[0] + ' : ' + str(e)))
-    pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(ETAT))
+    pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(ETAT))
     pg.goto(url); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
     vrai = pg.evaluate("() => localStorage.getItem('solde.v2')"); cours = pg.evaluate("() => localStorage.getItem('solde.cours')")
     def act(a, v=''):
@@ -172,7 +172,7 @@ def reprise(b, err):
         nonlocal n; n += 1
         if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par un document lu : ' + nom)
     for k in ['cpt', 'liv', 'inv']:
-        pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(ETAT)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
+        pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(ETAT)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
         act('tab', 'settings'); act('sub', 'data'); act('riOpen'); act('riKind', k); pg.locator('#ri-t').fill('Document fictif' + PIEGE); vu('reprise ' + k)
         pg.locator('[data-a=riGo]').click(); pg.wait_for_timeout(500); vu('reprise ' + k + ', relecture')
         if 'onerror=' not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('reprise ' + k + ' : le texte lu n\'est pas affiché tel quel')
@@ -191,7 +191,7 @@ def capture(b, err):
     pg.on('pageerror', lambda e: err.append('page (capture) : ' + str(e)))
     pg.goto('file://' + os.path.join(ROOT, 'dist', 'solde.html')); n = 0
     etat = pieger(ETAT)[0]; etat['settings']['share'] = True
-    pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(etat)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
+    pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(etat)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
     def vu(nom):
         nonlocal n; n += 1
         if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par une capture : ' + nom)
@@ -218,7 +218,7 @@ def envies(b, err):
     def depart(nom, f):
         st = json.loads(G.STATE); f(st); st = pieger(st)[0]
         for e in st['envies']['list']: e['ico'] = PIEGE
-        OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
+        OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
     geste = lambda nom, L: [(act(*x[:2]), vu(nom + ' › ' + x[0], x[2] if len(x) > 2 else '')) for x in L]
     depart('prête', G.ENVIE(G.AISE, 9000, 9000)); vu('prête', 'La somme est là')
     geste('prête', [('wiOpen', 'v1', 'Aujourd\'hui'), ('wiBuy', 'v1', 'Prix payé'), ('wiBuyGo', '', 'achat enregistré')])

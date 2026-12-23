@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.22', '23 déc.', ['Mises à jour : après l\'installation, un écran montre les nouveautés.']],
   ['4.3.21', '23 déc.', ['Patrimoine et Épargne : le total en premier.', 'Patrimoine : « Votre année » et « En blocs » d\'un glissement.', 'Chaque mois : cash flow et abonnements d\'un glissement.', 'Épargne : le choix de l\'année à côté de sa courbe.']],
   ['4.3.20', '23 déc.', ['Envies : bien plus simples, un nom, un prix, et l\'app donne la date.', 'Envies : à leur date dans la frise et sur la courbe de Prévisionnel.', 'Composer le reste à vivre : un interrupteur pour y laisser la part des envies.', 'Envies : les explications passent dans des info-bulles.', 'Retirés : les façons d\'y arriver, la file, le relevé et l\'étalement des dépenses.']],
   ['4.3.19', '23 déc.', ['Envies : un achat qui peut attendre, et à quelle paie il passe.', 'Widgets : un aperçu pour chacun dans la liste d\'Android.', 'Widgets : tous remplissent leur place, un montant n\'est plus jamais coupé.', 'Correctif : widget de la courbe, le point bas n\'est plus barré.', 'Correctif : widgets « par jour » et « prochaines opérations », le montant est celui d\'aujourd\'hui, plus celui de demain.', 'Correctif : accueil, le budget d\'une semaine n\'est plus barré par la courbe.']],

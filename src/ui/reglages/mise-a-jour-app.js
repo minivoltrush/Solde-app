@@ -1,5 +1,6 @@
-/* Réglages · vérification d'une nouvelle version de l'app (release GitHub) et authenticité de la copie installée.
-   Dépend de : get (socle/reseau.js), LOG, BR.signer (MainActivity.SIGNER).
+/* Réglages · vérification d'une nouvelle version de l'app (release GitHub), les nouveautés après une mise à jour et authenticité
+   de la copie installée.
+   Dépend de : get (socle/reseau.js), LOG, E.newsSince, BR.signer (MainActivity.SIGNER).
    Règle : le lien de téléchargement ne mène qu'aux releases du dépôt officiel ; l'empreinte affichée est celle que la CI
    vérifie et que le README publie. */
 const REPO = 'minivoltrush/Solde-app', REPO_URL = 'https://github.com/' + REPO;
@@ -41,6 +42,28 @@ function appMajSheet() {
     `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="btn" data-a="close">Plus tard</button><button class="btn pri" data-a="appMajGo">Installer</button></div>` +
     (ui.updN ? `<div class="mut" style="font-size:12px">${ui.updN < 2 ? 'Plus tard : un seul rappel, dans 3 jours.' : 'Dernier rappel. Elle reste dans Réglages › Journal des versions.'}</div>` : '');
 }
+/* Après une mise à jour : la feuille « Nouveautés », une fois, avec tout ce qui a changé depuis la version d'avant. La dernière version
+   annoncée est gardée hors des données, sous NEWS_KEY (une sauvegarde reprise ne rejoue rien ; les tests la remplissent d'avance).
+   Sans elle mais avec des données, l'app vient d'une version d'avant cette feuille : elle reprend depuis NEWS_AVANT. */
+const NEWS_KEY = 'solde.news', NEWS_AVANT = '4.3.18', NEWS_MAX = 6;
+/* au démarrage (demarrage.js). Première installation : rien à annoncer. Une autre fenêtre ou un autre écran déjà ouvert (widget,
+   notification, nouvelle version) : à la prochaine ouverture. */
+function newsCheck() {
+  if (demo) return;
+  const v = LOG[0][0]; let seen; try { seen = localStorage.getItem(NEWS_KEY); } catch (e) { return; }
+  const note = () => { try { localStorage.setItem(NEWS_KEY, v); } catch (e) {} };
+  if (!S) return note();
+  const groups = E.newsSince(LOG.slice(0, NEWS_MAX), seen || NEWS_AVANT, colOn());
+  if (!groups.length) { if (!seen || E.verNewer(v, seen)) note(); return; }
+  if (ui.tab !== 'home' || ui.view || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide || ui.coach) return;
+  ui.news = { seen: seen || '', groups }; ui.sheet = 'news'; note(); render();
+}
+function newsSheet() {
+  const N = ui.news || { seen: '', groups: [] };
+  return head('Nouveautés') + `<div><div class="num" style="font-size:56px;line-height:1">${esc(LOG[0][0])}</div>${N.seen ? `<div class="mut">Depuis la ${esc(N.seen)}.</div>` : ''}</div>` +
+    N.groups.map(([d, L]) => `<section class="nw">${d ? `<h3>${esc(d)}</h3>` : ''}${L.map(t => `<p>${esc(t)}</p>`).join('')}</section>`).join('') +
+    `<button class="btn pri big" data-a="close">C'est noté</button><button class="link" data-a="newsLog">Journal des versions</button>`;
+}
 /* sous-page Réglages › Journal des versions */
 function pageLog() {
   return signHTML() + `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" data-a="checkUpd">Vérifier les mises à jour</button>${ui.upd && ui.upd.v ? `<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(ui.upd.url)}">Télécharger la ${esc(ui.upd.v)}</a>` : ''}</div>${typeof ui.upd === 'string' && ui.upd ? `<div class="mut">${esc(ui.upd)}</div>` : ''}` + `` + LOG.map(([v, d, items]) => [items.every(t => t.startsWith('◇')) ? v + 'P' : v, d, items.filter(t => colOn() || !t.startsWith('◇'))]).filter(x => x[2].length).map(([v, d, items], k) => `<section style="border-top:1px solid #E3E4E8;padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0">Version ${v}${k ? '' : ' <span class="badge up" style="border:1px solid #0F7A36">installée</span>'}</h2><span class="mut">${d}</span></div><ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5">${items.map(t => `<li>${esc(t.replace(/^◇/, ''))}</li>`).join('')}</ul></section>`).join('');
@@ -48,6 +71,7 @@ function pageLog() {
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   checkUpd: () => { checkUpdate(true); return true; },
+  newsLog: () => { ui.sheet = null; ui.tab = 'settings'; ui.sub = 'log'; ui.view = null; window.scrollTo(0, 0); },
   /* la page de la version, ouverte par le navigateur (lien ordinaire : MainActivity le confie au système) */
   appMajGo: () => { const u = ui.upd && ui.upd.v ? ui.upd : null; ui.sheet = null; render(); if (!u) return true;
     const a = document.createElement('a'); a.href = repoLink(u.page); a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); return true; }

@@ -243,7 +243,7 @@ SCENES = [
   ('reglages-hist-jour-zoom', SET('hist') + [A('hDayT', '20790'), A('histSel', '3')]),
   ('reglages-help-guides', SET('help') + [A('helpOpen', 'guides')]),
   ('feuille-op-nouvelle', [A('newExtra')]), ('feuille-op-x9', [A('editOp', 'x9')]), ('feuille-regle-nouvelle', [A('newRule')]), ('feuille-regle-mq', SET('monthly') + [A('editRule', 'mq')]),
-  ('feuille-nouvelle-version', SET('log') + [A('checkUpd')]), ('feuille-maj', [A('openUpdate')]), ('feuille-maj-a-part', [A('openUpdate'), A('updSep')]), ('feuille-maj-verif', [A('openUpdate'), ('f', '#u-b1', '192'), A('saveUpdate')]),
+  ('feuille-nouvelle-version', SET('log') + [A('checkUpd')]), ('feuille-nouveautes', [('js', "localStorage.setItem('solde.news', '4.3.20')"), ('etat', lambda st: None)]), ('reglages-log-nouveautes', [('js', "localStorage.setItem('solde.news', '4.3.20')"), ('etat', lambda st: None), A('newsLog')]), ('feuille-maj', [A('openUpdate')]), ('feuille-maj-a-part', [A('openUpdate'), A('updSep')]), ('feuille-maj-verif', [A('openUpdate'), ('f', '#u-b1', '192'), A('saveUpdate')]),
   ('feuille-maj-net', [A('openUpdate'), ('f', '#u-b1', '1850,40')]), ('feuille-maj-net-decoche', [A('openUpdate'), ('f', '#u-b1', '1850,40'), ('ch', '[data-ch=late]', None)]),
   ('feuille-regle-arreter', SET('monthly') + [A('editRule', 'mv'), A('formSet', 'stop', k='act')]), ('feuille-regle-rendue', SET('monthly') + [A('editRule', 'm6'), A('ruleRefund')]), ('feuille-regle-supprimer', SET('monthly') + [A('editRule', 'mv'), A('formSet', 'del', k='act')]), ('feuille-porte-monnaie', SET('banks') + [A('addWallet')]), ('feuille-banque', SET('banks') + [A('editBank', 'b1')]), ('feuille-paie', SET('pay') + [('c', '[data-a=editPay]')]),
   ('feuille-paie-passee', SET('pay') + [A('addPastPay')]), ('reglages-pay-etat', SET('pay') + [A('payStatus', 'etat')]),
@@ -378,9 +378,10 @@ def run(out):
 
         def load(state=STATE):
             ctx.clock.set_fixed_time(NOW)
+            # solde.news : installation à jour, pas de feuille « Nouveautés » (posé avec l'état, jamais dans MOCK : une écriture au chargement écrase parfois l'état)
             for essai in range(3):  # l'état doit être en place au chargement ; sinon on recharge
                 pg.goto(VIDE)  # page vide, même origine : l'état se pose sans charger l'app
-                pg.evaluate("s => { localStorage.clear(); sessionStorage.clear(); if (s) localStorage.setItem('solde.v2', s); }", state)
+                pg.evaluate("s => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('solde.news', '999'); if (s) localStorage.setItem('solde.v2', s); }", state)
                 pg.goto(URL); ready() if state else pg.wait_for_timeout(250)
                 if (state is None) == (pg.locator('nav.tabs').count() == 0): return
             raise RuntimeError('état non chargé')
