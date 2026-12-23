@@ -110,7 +110,7 @@
 </svg>
 <span class="wk-b" style="left:22.00%">116 €</span>
 <span class="wk-b on" style="left:50.00%">105 €</span>
-<span class="wk-b" style="left:78.00%">394 €</span>
+<span class="wk-b" style="left:78.00%">244 €</span>
 <span class="mark" style="left:90.00%;top:60.35%">
 </span>
 <div class="lens glass" style="left:clamp(6px,calc(90.00% - 70px),calc(100% - 146px))">
@@ -331,7 +331,7 @@
 </button>
 <button class="row" data-a="openTrip" data-v="t1">
 <span class="d">18&nbsp;déc.</span>
-<span class="grow">Hôtel<span class="sub">voyage</span>
+<span class="grow">Hôtel<span class="sub">✈️ Lisbonne</span>
 </span>
 <span style="text-align:right">
 <span class="down">−150,00&nbsp;€</span>
@@ -341,7 +341,7 @@
 <button class="row" data-a="openTrip" data-v="t1">
 <span class="d">
 </span>
-<span class="grow">Lisbonne : reste du budget<span class="sub">budget voyage</span>
+<span class="grow">Lisbonne : reste du budget<span class="sub">mis de côté</span>
 </span>
 <span style="text-align:right">
 <span class="down">−250,00&nbsp;€</span>
@@ -432,13 +432,22 @@
 <label class="lab" for="t-end">Au<input id="t-end" class="in" type="date" value="2026-12-18" data-in="form" data-v="end">
 </label>
 </div>
+<div id="t-mode">
+<div class="tr-m">
+<div class="tr-ms" role="group" aria-label="Pendant ces jours">
+<button class="" data-a="formSet" data-k="home" data-v="0" aria-pressed="false">Je pars</button>
+<button class="on" data-a="formSet" data-k="home" data-v="1" aria-pressed="true">Je reste</button>
+</div>
+<span class="mut">Le quotidien continue comme d'habitude : ce budget est à part, en plus.</span>
+</div>
+</div>
 <div class="mut">Budget total</div>
 <div class="amount minus">
 <span class="num" style="font-size:36px">−</span>
 <input id="t-budget" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="budget" aria-label="Budget">
 <span class="num" style="font-size:24px">€</span>
 </div>
-<div class="mut">Tout compris. Ce qui est déjà payé s'ajoute ensuite, « payé d'avance ». Pendant ces jours, ce budget remplace le quotidien.</div>
+<div class="mut">Tout compris, même ce qui est déjà payé : vous le noterez ensuite.</div>
 <div style="display:flex;justify-content:space-between;align-items:center">
 <span>
 </span>
@@ -1225,6 +1234,7 @@
   "src": "manuel",
   "cat": ""
  },
+ "tripV": 1,
  "caps": {
   "s:l1": 10,
   "s:l2": 9,

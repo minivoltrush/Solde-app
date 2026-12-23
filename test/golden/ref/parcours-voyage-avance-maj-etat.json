@@ -155,8 +155,7 @@
    "amount": -12000,
    "label": "Billets",
    "trip": "t1",
-   "dest": "",
-   "pre": 1
+   "dest": ""
   }
  ],
  "over": {
@@ -790,6 +789,7 @@
   "src": "manuel",
   "cat": ""
  },
+ "tripV": 1,
  "caps": {
   "s:l1": 10,
   "s:l2": 9,

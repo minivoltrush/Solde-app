@@ -17,17 +17,15 @@ function cycMin() {
 function cycDays(M, CH) {
   const t = T(), end = M.nx ? M.nx.to : M.m1, D = weekDays(M.m0, end - M.m0 + 1, CH), last = (S.log || []).reduce((m, l) => l.err ? m : Math.max(m, l.i), -1);
   const U = {}; if (M.m0 <= t && end >= last) for (let a = weekMon(Math.max(M.m0, last)); a <= weekMon(t); a += 7) Object.assign(U, pkUnk(a).by);
-  return D.map(d => { const cr = pkCred(d.i), kn = d.cov > 0 && d.i <= last, sp = kn ? Math.max(0, d.spent) : 0, un = Math.min(Math.round(U[d.i] || 0), Math.max(0, cr - sp)); return { i: d.i, cr, sp, un, lump: pkLump(d.i, CH), fut: !kn && !un, nx: d.i > M.m1 }; });
+  return D.map(d => { const cr = pkCred(d.i), kn = d.cov > 0 && d.i <= last, sp = kn ? Math.max(0, d.spent) : 0, un = Math.min(Math.round(U[d.i] || 0), Math.max(0, cr - sp)); return { i: d.i, cr, sp, un, fut: !kn && !un, nx: d.i > M.m1 }; });
 }
 /* Le ruban : un jour par barre, de la paie à la veille de la suivante, puis la première semaine du cycle d'après. Comme les barres des jours
    de la semaine (pkDays) : la case = montant du jour, bleu = dépensé, rouge = au-delà, hachuré = à confirmer, pointillés = à venir.
    Glisser le doigt lit un jour dans le bandeau au-dessus (scrubWrap, panneau ru-pn) ; toucher une barre ouvre sa semaine. */
 function dlRibbon(M, days) {
-  /* échelle : le plus haut jour ; une grosse dépense notée en voyage monte au plafond sans écraser les autres jours (au plus 2 fois le reste) */
-  const t = T(), hid = S.settings.hidden, H = v => hid ? '••' : money(v), top = f => Math.max(1, ...days.map(f)), mx = Math.min(top(d => Math.max(d.cr, d.sp)), 2 * top(d => Math.max(d.cr, d.sp) - d.lump));
-  const cl = v => Math.min(v, mx), px = v => (v / mx * 44).toFixed(1) + 'px';
-  const bar = d => { const blue = Math.min(d.sp, d.cr), red = Math.max(0, d.sp - d.cr), low = px(cl(blue)), up = v => px(cl(blue + v) - cl(blue));
-    return `<button class="ru-d${d.i === t ? ' now' : ''}${d.nx ? ' nx' : ''}${E.parts(d.i).wd === 0 && d.i > M.m0 ? ' mon' : ''}" data-a="weekOpen" data-v="${weekMon(d.i)}" aria-label="${dm(d.i)} : ${d.fut ? 'à venir, ' + H(d.cr) : H(d.sp) + ' dépensés sur ' + H(d.cr)}">${d.cr > 0 ? `<i class="ru-b${d.fut ? ' fut' : ''}" style="height:${px(cl(d.cr))}"></i>` : ''}${blue > 0 ? `<i class="ru-s" style="height:${low}"></i>` : ''}${d.un > 50 ? `<i class="ru-u" style="bottom:${low};height:${up(d.un)}"></i>` : ''}${red > 50 ? `<i class="ru-o" style="bottom:${low};height:${up(red)}"></i>` : ''}</button>`; };
+  const t = T(), hid = S.settings.hidden, H = v => hid ? '••' : money(v), mx = Math.max(1, ...days.map(d => Math.max(d.cr, d.sp))), px = v => (v / mx * 44).toFixed(1) + 'px';
+  const bar = d => { const blue = Math.min(d.sp, d.cr), red = Math.max(0, d.sp - d.cr);
+    return `<button class="ru-d${d.i === t ? ' now' : ''}${d.nx ? ' nx' : ''}${E.parts(d.i).wd === 0 && d.i > M.m0 ? ' mon' : ''}" data-a="weekOpen" data-v="${weekMon(d.i)}" aria-label="${dm(d.i)} : ${d.fut ? 'à venir, ' + H(d.cr) : H(d.sp) + ' dépensés sur ' + H(d.cr)}">${d.cr > 0 ? `<i class="ru-b${d.fut ? ' fut' : ''}" style="height:${px(d.cr)}"></i>` : ''}${blue > 0 ? `<i class="ru-s" style="height:${px(blue)}"></i>` : ''}${d.un > 50 ? `<i class="ru-u" style="bottom:${px(blue)};height:${px(d.un)}"></i>` : ''}${red > 50 ? `<i class="ru-o" style="bottom:${px(blue)};height:${px(red)}"></i>` : ''}</button>`; };
   const cur = days.filter(d => !d.nx), nx = days.filter(d => d.nx), tIdx = cur.findIndex(d => d.i === t), pos = tIdx < 0 ? null : (tIdx + .5) / (cur.length + (nx.length ? nx.length + 1.2 : 0)) * 100;
   const line = d => { const w = (d.i === t ? 'Aujourd\'hui' : dmw(d.i)) + (d.nx ? ' · cycle suivant' : '') + ' : ';
     if (!d.cr && !d.sp) return w + 'avant votre première saisie';

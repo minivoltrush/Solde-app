@@ -1,6 +1,6 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.26.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.27.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.
@@ -120,11 +120,11 @@ Aucune projection. « Du » = jour du solde, strictement avant le jour de paie. 
 | à débiter | Restaurant | −38,00 € | payée le 2026-12-06 |
 À recevoir : compté une fois arrivé. À débiter : dépense faite, pas encore prélevée des comptes, donc pas encore dans les soldes saisis.
 
-### Budgets de voyage
+### Budgets de voyage et de projet
 
-| Nom | Du | Au | Budget |
-| --- | --- | --- | --- |
-| Lisbonne | 2026-12-18 | 2026-12-21 | 400,00 € |
+| Nom | Du | Au | Budget | Reste | Pendant ces jours |
+| --- | --- | --- | --- | --- | --- |
+| Lisbonne | 2026-12-18 | 2026-12-21 | 400,00 € | 250,00 € | le budget remplace le quotidien |
 
 ### Historique des mises à jour de soldes (30 dernières)
 

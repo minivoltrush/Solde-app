@@ -55,7 +55,7 @@ function pageData() {
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   confirmImport: () => {
-    const n = ui.importing, pc = ui.impPC; ui.importing = null; ui.impPC = null;
+    const n = tripUp(ui.importing), pc = ui.impPC; ui.importing = null; ui.impPC = null;
     /* données du PC : une copie de celles du téléphone d'abord, dans Téléchargements */
     if (pc && S && BR) try { BR.saveFile('solde-avant-pc-' + E.iso(T()) + '.json', JSON.stringify(S, null, 1)); } catch (e) {}
     if (S) commit(n, pc ? 'Données du PC en place' : 'Données importées'); else { S = n; save(); ui.sheet = null; render(); } return true;

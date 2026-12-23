@@ -168,6 +168,7 @@
    "late": 20795
   }
  },
+ "tripV": 1,
  "history": [
   {
    "i": 20614,
@@ -2157,7 +2158,6 @@
    ],
    "done": [
     "Gîte",
-    "Week-end en Bretagne : reste du budget",
     "Salaire (date supposée)"
    ],
    "late": [],
@@ -2168,13 +2168,7 @@
      "l": "Gîte",
      "a": -14000,
      "k": "exceptionnel",
-     "t": "t1"
-    },
-    {
-     "l": "Week-end en Bretagne : reste du budget",
-     "a": -16000,
-     "k": "voyage",
-     "t": "t1"
+     "x": "x4"
     },
     {
      "l": "Salaire (date supposée)",

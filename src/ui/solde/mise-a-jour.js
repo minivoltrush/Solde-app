@@ -1,12 +1,11 @@
 /* Solde · mise à jour des soldes : soldes saisis, opérations passées ou reportées, prochaine paie.
-   Dépend de : E.due, E.paydays ; l'enregistrement est E.update (calc/engine.js).
-   Règle : une opération décochée est reportée au lendemain ; son retard ne s'affiche qu'après. */
+   Dépend de : E.due, E.paydays, E.updGap, E.tripSeen ; l'enregistrement est E.update (calc/engine.js).
+   Règle : une opération décochée est reportée au lendemain ; son retard ne s'affiche qu'après. Une dépense de voyage ou de projet se coche seule
+   quand le solde tapé la montre (updAuto) ; un toucher a toujours le dernier mot. */
 /* Garde-fou d'une mauvaise saisie : si le total saisi s'écarte de l'estimation de plus de 10 % (50 € au moins), compte tenu des
    opérations cochées, la feuille demande de confirmer avant d'enregistrer. Une faute de frappe ne finit plus en saisie « erreur » dans l'historique. */
 function updCheck(f, bal) {
-  const t = T(), s = E.summary(S, t); let exp = s.now - sepAmt(f);
-  E.due(S, t).filter(e => e.kind !== 'move').forEach(e => { const lt = f.late[e.id]; if (e.i < t) { if (lt) exp -= e.amount; } else if (e.i === t) { if (!lt) exp += e.amount; } else if (f.passed[e.id]) exp += e.amount; });
-  const typed = S.banks.filter(E.counted).reduce((a, b) => a + (bal[b.id] !== undefined ? bal[b.id] : b.balance), 0), gap = typed - exp;
+  const { exp, typed, gap } = E.updGap(S, T(), bal, f.late, f.passed, true, sepAmt(f));
   if (Math.abs(gap) < Math.max(5000, Math.abs(exp) * .1)) return null;
   const B = S.banks.filter(b => bal[b.id] !== undefined && bal[b.id] !== b.balance).sort((x, y) => Math.abs(bal[y.id] - y.balance) - Math.abs(bal[x.id] - x.balance)).slice(0, 2).map(b => ({ id: b.id, n: b.name, was: b.balance, now: bal[b.id] }));
   return { exp, typed, gap, B };
@@ -35,16 +34,13 @@ function updDraft(f) {
 }
 /* Ligne grise d'un compte, une fois son solde tapé : la variation et, si des opérations prévues sont comptées, la variation nette
    (sans elles) puis brute (tout ce qui a bougé).
-   Même calcul que l'historique : E.update sur l'état que la saisie produirait, puis hChain d'une seconde instance (opérations passées,
+   Même calcul que l'historique : E.update sur l'état que la saisie produirait, puis son historique, chainOf (opérations passées,
    virements, rentrées, salaire reconnu). Les opérations n'ont pas de compte : elles sont retirées du compte saisi qui a le plus bougé,
    comme dans l'inspection ; la somme des lignes est la variation réelle moins les opérations passées. */
-let updPrevS = null;
-const HXU = makeHistory(E, () => updPrevS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
 function updOps(f, bal) {
   const d = updDraft(f), t = T(), m = f.np ? parse(f.np.amount) : NaN, i = f.np && f.np.date ? E.toDay(f.np.date) : NaN;
   const np = f.np && updPay(f, E.due(S, t), t) && m >= 0 && i > t ? { i, amount: m } : null;
-  updPrevS = E.update(d.st, t, bal, d.late, d.passed, np, Date.now());
-  const C = HXU.hChain(), c = C[C.length - 1]; updPrevS = null;
+  const C = chainOf(E.update(d.st, t, bal, d.late, d.passed, np, Date.now())), c = C[C.length - 1];
   return c && c.prev && !c.first && !c.err && !c.gap && !c.rec ? c.ops : 0;
 }
 /* par compte saisi : d (nouveau solde − avant) et, sur le compte qui a le plus bougé, hp (d − opérations passées) */
@@ -57,14 +53,24 @@ function updDiff(f) {
   return out;
 }
 const updDiffHTML = x => !x ? '' : '· ' + (x.hp != null ? `<span class="upd-hp">${signed(x.hp)} net</span> · <span class="upd-hp ${tone(x.d)}">${signed(x.d)} brut</span>` : `<span class="${tone(x.d)}">${signed(x.d)}</span>`);
-const updLines = () => { if (ui.sheet !== 'update') return; const D = updDiff(ui.form); S.banks.forEach(b => { const el = document.getElementById('d-' + b.id); if (el) el.innerHTML = updDiffHTML(D[b.id]); }); };
+/* Dépenses de voyage ou de projet déjà faites : cochées quand les soldes tapés les montrent (E.tripSeen), sauf celles touchées à la main (f.hand) */
+function updAuto(f) {
+  const t = T(), L = E.tripBuy(S, t); if (!L.length) return L; const B = updBal(f), h = f.hand || {}, K = {};
+  L.forEach(e => { if (h[e.id]) K[e.id] = e.i <= t ? !f.late[e.id] : !!f.passed[e.id]; });
+  const seen = B.error ? {} : E.tripSeen(S, t, B.bal, f.late, f.passed, sepAmt(f), K);
+  L.forEach(e => { if (h[e.id]) return; const on = !!seen[e.id]; if (e.i <= t) f.late[e.id] = !on; else f.passed[e.id] = on; });
+  return L;
+}
+/* sous une dépense de projet : le projet, le jour d'achat, et où elle en est */
+const updBuySub = (e, f, on) => { const tr = tripOf(e.trip); return `${tripIco(tr)} ${esc(tr ? tr.name : 'projet')}, ${dm(e.late != null ? e.late : e.i)} · ${on ? (f.hand || {})[e.id] ? 'déjà sur le compte' : '<span class="tr-s">vu dans votre solde</span>' : 'pas encore sur le compte'}`; };
+const updLines = () => { if (ui.sheet !== 'update') return; const f = ui.form; updAuto(f).forEach(e => { const on = e.i <= T() ? !f.late[e.id] : !!f.passed[e.id], c = document.getElementById('uo-' + e.id), s = document.getElementById('us-' + e.id); if (c) c.checked = on; if (s) s.innerHTML = updBuySub(e, f, on); }); const D = updDiff(ui.form); S.banks.forEach(b => { const el = document.getElementById('d-' + b.id); if (el) el.innerHTML = updDiffHTML(D[b.id]); }); };
 function updChkHTML(c) {
   return `<div class="upd-chk" role="alert"><strong>Ce solde est-il le bon ?</strong>${c.B.map(b => `<div>${esc(b.n)} : <b>${money(b.now)}</b>, avant ${money(b.was)}.</div>`).join('')}<div class="mut">L'app attendait environ ${money(c.exp)} en tout ; avec ${c.B.length > 1 ? 'ces soldes' : 'ce solde'}, ${money(c.typed)} : ${money(Math.abs(c.gap))} de ${c.gap < 0 ? 'moins' : 'plus'}. Une faute de frappe resterait dans l'historique.</div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="btn" data-a="updFix">Corriger</button><button class="btn pri" data-a="updOk">Oui, c'est bien ça</button></div></div>`;
 }
 function updateSheet() {
-  const f = ui.form, t = T(), list = E.due(S, t).filter(e => e.kind !== 'move'), past = list.filter(e => e.i <= t), soon = list.filter(e => e.i > t);
-  const opRow = e => { const late = e.i <= t; const on = late ? !f.late[e.id] : !!f.passed[e.id]; return `<label class="row"><input type="checkbox" style="width:20px;height:20px;accent-color:#2236D9;flex:none" data-ch="${late ? 'late' : 'passed'}" data-v="${esc(e.id)}" ${on ? 'checked' : ''}><span class="grow">${esc(e.label)}<span class="sub">${e.pre ? tripIco(tripOf(e.trip)) + ' ' + esc((tripOf(e.trip) || {}).name || 'voyage') + ', payé le ' + dm(e.late != null ? e.late : e.i) : 'prévu le ' + dm(e.late != null ? e.late : e.i)}${e.late != null && t > e.late && !e.pre ? ` · <span class="late">${lateTxt(e, t)}</span>` : ''}${late ? '' : ', déjà passé ?'}${late && !on ? ' · reporté à demain' : ''}</span></span><span class="${tone(e.amount)}">${signed(e.amount)}</span></label>`; };
+  const f = ui.form, t = T(), buy = new Set(updAuto(f).map(e => e.id)), list = E.due(S, t).filter(e => e.kind !== 'move'), past = list.filter(e => e.i <= t && !buy.has(e.id)), bought = list.filter(e => buy.has(e.id)), soon = list.filter(e => e.i > t && !buy.has(e.id));
+  const opRow = e => { const late = e.i <= t; const on = late ? !f.late[e.id] : !!f.passed[e.id]; return `<label class="row"><input type="checkbox" style="width:20px;height:20px;accent-color:#2236D9;flex:none" data-ch="${late ? 'late' : 'passed'}" id="uo-${esc(e.id)}" data-v="${esc(e.id)}" ${on ? 'checked' : ''}><span class="grow">${esc(e.label)}<span class="sub" id="us-${esc(e.id)}">${buy.has(e.id) ? updBuySub(e, f, on) : `${e.trip ? tripIco(tripOf(e.trip)) + ' ' : ''}prévu le ${dm(e.late != null ? e.late : e.i)}${e.late != null && t > e.late ? ` · <span class="late">${lateTxt(e, t)}</span>` : ''}${late ? '' : ', déjà passé ?'}${late && !on ? ' · reporté à demain' : ''}`}</span></span><span class="${tone(e.amount)}">${signed(e.amount)}</span></label>`; };
   const pay = updPay(f, list, t), nextP = pay ? E.paydays(S, t + 70).find(p => p.i > Math.max(t, pay.i)) : null;
   if (pay && !f.np) f.np = { date: E.iso(nextP.i), amount: plain(nextP.amount) };
   const W = S.banks.filter(isWallet), D = updDiff(f);
@@ -74,6 +80,7 @@ function updateSheet() {
     S.banks.filter(b => !isWallet(b)).map((b, k) => balRow(b, k, '')).join('') +
     /* cartes prépayées : une pastille chacune, sur une seule ligne ; toucher ouvre son champ (facultatif) */
     (W.length ? `<div class="wl-chips">${W.map(b => { const m = f.bal[b.id] ? parse(f.bal[b.id]) : NaN, on = !!(f.wOpen || {})[b.id]; return `<button class="wl-chip${on ? ' on' : ''}" data-a="walletOpen" data-v="${b.id}" aria-expanded="${on}" aria-label="${esc(b.name)}, ${WALLET.l.toLowerCase()} : modifier le solde">${cardIco(16)}<span>${esc(b.name)}</span><strong>${money(isFinite(m) ? m : b.balance)}</strong>${b.out ? '<small>hors budget</small>' : ''}<span aria-hidden="true">✎</span></button>`; }).join('')}</div>${W.filter(b => (f.wOpen || {})[b.id]).map(b => balRow(b, 1, ` <span class="mut">· ${WALLET.l.toLowerCase()}${b.out ? ', hors budget' : ''}</span>`)).join('')}` : '') +
+    (bought.length ? `<strong style="font-size:15px;margin-top:6px">Voyages et projets</strong><div class="mut">Cochés tout seuls quand votre solde les montre.</div>${bought.map(opRow).join('')}` : '') +
     (past.length ? `<strong style="font-size:15px;margin-top:6px">Ces opérations sont-elles passées ?</strong><div class="mut">Les dates bancaires varient : décochez ce qui n'apparaît pas encore sur vos comptes.</div>${past.map(opRow).join('')}` : '') +
     (soon.length ? `<strong style="font-size:15px;margin-top:6px">Passées en avance ?</strong><div class="mut">Cochez ce qui est déjà débité ou reçu, pour ne pas le compter deux fois.</div>${soon.map(opRow).join('')}` : '') +
     (pay ? `<strong style="font-size:15px;margin-top:6px">Prochaine paie</strong><div class="mut">Même montant par défaut. Corrigez si besoin.</div>${amountBox('np-amt', f.np.amount, 'data-in="np" data-v="amount" aria-label="Montant de la prochaine paie"', 'plus slim', '+')}<label class="lab" for="np-date">Date<input id="np-date" class="in" type="date" min="${E.iso(t + 1)}" value="${esc(f.np.date)}" data-in="np" data-v="date"></label>` : '') +
@@ -82,12 +89,12 @@ function updateSheet() {
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   walletOpen: v => { const o = ui.form.wOpen = ui.form.wOpen || {}; o[v] = !o[v]; if (o[v]) setTimeout(() => { const el = document.getElementById('u-' + v); if (el) el.focus(); }, 30); },
-  openUpdate: () => { ui.form = Object.assign(nf(), { bal: {}, late: {}, passed: {} }); E.due(S, T()).forEach(e => { if (e.i === T() && !E.isOk(S, e.id) && !(e.pre && e.late != null && e.late < T())) ui.form.late[e.id] = true; }); ui.sheet = 'update'; ui.flash = ''; },
+  openUpdate: () => { ui.form = Object.assign(nf(), { bal: {}, late: {}, passed: {}, hand: {} }); E.due(S, T()).forEach(e => { if (e.i === T() && !E.isOk(S, e.id)) ui.form.late[e.id] = true; }); ui.sheet = 'update'; ui.flash = ''; },
   updSep: v => { if (v === 'off') { ui.form.sep = null; return; } ui.form.sep = { amount: '', label: '' }; setTimeout(() => { const el = document.getElementById('sep-amt'); if (el) el.focus(); }, 30); },
   updOk: () => { ui.form.okKey = ui.form.chkKey; ui.form.chk = null; return A.saveUpdate(); },
   updFix: () => { const c = ui.form.chk; ui.form.chk = null; const id = c && c.B[0] ? c.B[0].id : null; setTimeout(() => { const el = id && document.getElementById('u-' + id); if (el) { el.focus(); el.select(); } }, 30); },
   saveUpdate: () => {
-    const f = ui.form, B = updBal(f); if (B.error) { f.error = B.error; return; } const bal = B.bal;
+    const f = ui.form, B = updBal(f); if (B.error) { f.error = B.error; return; } const bal = B.bal; updAuto(f);
     f.error = ''; const key = updKey(f, bal); if (f.okKey !== key) { const c = updCheck(f, bal); if (c) { f.chk = c; f.chkKey = key; return; } } f.chk = null;
     let np = null;
     if (f.np && updPay(f, E.due(S, T()), T())) { const m = parse(f.np.amount), i = f.np.date ? E.toDay(f.np.date) : NaN; if (!(m >= 0) || !(i > T())) { f.error = 'Vérifiez la prochaine paie.'; return; } np = { i, amount: m }; }
@@ -97,6 +104,6 @@ Object.assign(A, {
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
-  late: (el, k) => { ui.form.late[el.dataset.v] = !el.checked; return render(); },
-  passed: (el, k) => { ui.form.passed[el.dataset.v] = el.checked; if (/^pay@/.test(el.dataset.v)) return render(); updLines(); }
+  late: (el, k) => { (ui.form.hand = ui.form.hand || {})[el.dataset.v] = true; ui.form.late[el.dataset.v] = !el.checked; return render(); },
+  passed: (el, k) => { (ui.form.hand = ui.form.hand || {})[el.dataset.v] = true; ui.form.passed[el.dataset.v] = el.checked; if (/^pay@/.test(el.dataset.v)) return render(); updLines(); }
 });

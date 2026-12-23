@@ -3,8 +3,8 @@
 function isoWeek(i) { const d = new Date(i * 864e5), w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w + 3); const f = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return 1 + Math.round(((d - f) / 864e5 - 3 + (f.getUTCDay() + 6) % 7) / 7); }
 function recap() {
   const t = T(), we = t - (t + 4) % 7, ws = we - 6, s = E.summary(S, t), wk = isoWeek(we);
-  const past = E.ops(S, ws - 1, we, true), spend = past.filter(e => e.kind === 'exceptionnel' && e.amount < 0), fixed = past.filter(e => e.kind !== 'exceptionnel');
-  const next = E.ops(S, we, we + 7).filter(e => e.kind !== 'exceptionnel' || e.i > t);
+  const past = E.ops(S, ws - 1, we, true).filter(e => e.kind !== 'voyage'), spend = past.filter(e => e.kind === 'exceptionnel' && e.amount < 0), fixed = past.filter(e => e.kind !== 'exceptionnel');
+  const next = E.ops(S, we, we + 7).filter(e => E.tripOpens(S, e)).filter(e => e.kind !== 'exceptionnel' || e.i > t);
   const mono = "font-family:ui-monospace,'Roboto Mono',Menlo,monospace";
   const L = (a, b, bold) => `<div style="display:flex;justify-content:space-between;gap:8px${bold ? ';font-weight:700' : ''}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a}</span><span style="white-space:nowrap">${b}</span></div>`;
   const dash = '<div style="border-top:1.5px dashed #9A9CA3;margin:10px 0"></div>', cap = x => `<div style="color:#575A63;font-size:11px">${x}</div>`;

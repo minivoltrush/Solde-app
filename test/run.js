@@ -204,7 +204,7 @@ const h2={qty:0,pruCur:'EUR',orders:[{i:10,side:'buy',qty:2,price:50}]};eq('prix
   eq('payé avant, pas encore dans les soldes : reste à vivre inchangé',E.summary(Pn,d0).rav,E.summary(Tr,d0).rav);
   const Pr=E.copy(Tr);Pr.extras.push({id:'xr',i:Pr.anchor-5,amount:-20000,label:'Billets',trip:'v2',dest:'',pre:1});Pr.over.xr={i:Pr.anchor+1,late:Pr.anchor-5};
   eq('payé avant un voyage du cycle suivant : sort de ce cycle',E.summary(Pr,d0).rav,E.summary(Tr,d0).rav-20000);
-  const Pu=E.update(Pq,d0,{},[],[],null).log.slice(-1)[0].pass;eq('payé en avance : opération ordinaire à la saisie',JSON.stringify(Pu.find(o=>o.l==='Hôtel')),JSON.stringify({l:'Hôtel',a:-15000,k:'exceptionnel'})); }
+  const Pu=E.update(Pq,d0,{},[],[],null).log.slice(-1)[0].pass;eq('payé en avance : opération ordinaire à la saisie',JSON.stringify(Pu.find(o=>o.l==='Hôtel')),JSON.stringify({l:'Hôtel',a:-15000,k:'exceptionnel',x:'xq'})); }
 // nouvelle version : proposée une fois, puis une seconde 3 jours plus tard au plus tôt, puis plus ; une version plus récente repart de zéro
 { const h=36e5,a=E.updDue(null,'4.2.32',1000);eq('maj : première fois',JSON.stringify(a),JSON.stringify({v:'4.2.32',n:1,at:1000}));
   eq('maj : pas avant 3 jours',E.updDue(a,'4.2.32',1000+71*h),null);const b=E.updDue(a,'4.2.32',1000+72*h);eq('maj : seconde fois',b&&b.n,2);
@@ -308,6 +308,7 @@ require('./history.js')(E, eq);
 require('./previsionnel.js')(eq);
 require('./flux.js')(E, eq);
 require('./programme.js')(E, eq);
+require('./voyages.js')(E, eq);
 require('./ordre.js')(E, eq);
 require('./biens.js')(E, eq);
 require('./situation.js')(E, eq);

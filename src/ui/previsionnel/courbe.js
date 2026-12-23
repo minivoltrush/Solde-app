@@ -11,7 +11,7 @@ function pvWin(t) {
 }
 function pvCourbe() { return S.banks.length ? `<div class="fz-h">Solde prévu</div><div class="pv-cw">${pvCourbeIn()}</div>` : ''; }
 function pvCourbeIn() {
-  const t = Math.max(T(), S.anchor), { x0, x1, pan } = pvWin(t), PJ = E.project(S, x1 + 45), P0 = PJ.v, WB = wiBuys(t), P = {}, W = 354, H = 132, N = x1 - x0 + 1;
+  const t = Math.max(T(), S.anchor), { x0, x1, pan } = pvWin(t), PJ = E.project(S, x1 + 45, t), P0 = PJ.v, WB = wiBuys(t), P = {}, W = 354, H = 132, N = x1 - x0 + 1;
   const pays = E.paydays(S, x1 + 45).filter(p => p.i > t).map(p => p.i), X = i => (i - x0) / N * W, pc = i => ((i - x0) / N * 100).toFixed(2);
   Object.keys(P0).forEach(i => { P[i] = P0[i] - WB.reduce((s, x) => s + (x.i <= i ? x.a : 0), 0); }); const w0 = WB.length ? Math.max(Math.min(...WB.map(x => x.i)), x0) : null, less = w0 != null && w0 <= x1;
   const vals = [0]; for (let i = x0; i <= x1; i++) vals.push(P[i], P0[i]);

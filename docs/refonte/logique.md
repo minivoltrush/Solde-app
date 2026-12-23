@@ -16,7 +16,7 @@ Pour chaque fonctionnalité : la règle en une phrase, ses invariants et le test
 | | quotidien attendu au prorata des heures actives | nuit sans quotidien ; minuit sans heure active ; heure d'été et d'hiver : 14 h par journée | history.js « h: nuit… », « i: minuit… », « i: heure d'été », « h: heure d'hiver » |
 | | les parts d'une journée font la journée | somme des parts par jour = dépense des intervalles | history.js « i: parts des jours… » |
 | | salaire non coché reconnu à 4 jours près | | history.js « h: salaire reconnu », « h: paie trop loin » |
-| Voyage | quotidien suspendu, budget réparti par jour, réserve exclue des opérations attendues | `dailyOf` = 0 pendant le séjour ; quotidien du voyage = budget / jours | invariants.js « voyage : quotidien suspendu » ; history.js « h: quotidien du voyage » |
+| Voyage (« Je pars ») | quotidien suspendu, budget réparti par jour, réserve exclue des opérations attendues ; une dépense notée est une opération (« Je reste » : le quotidien continue) | `dailyOf` = 0 pendant le séjour ; quotidien du voyage = budget / jours | invariants.js « voyage : quotidien suspendu » ; history.js « h: quotidien du voyage » |
 | Semaine | budget crédité chaque matin, dépense réelle retirée ; rien avant la première saisie | | history.js « b: … », « i: sans saisie… » |
 | | maximum = par jour sans le montant fixé de la semaine | | run.js « semaine : … » |
 | À recevoir / à débiter | montant retenu, rapprochement d'une hausse, retard | | previsionnel.js (18 tests) |

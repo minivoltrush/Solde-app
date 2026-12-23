@@ -219,6 +219,14 @@ def BIENS(*k):
         if 'etud' in k: st['loans'].append({'id': 'l4', 'kind': 'etud', 'name': '', 'good': '', 'part': 100, 'rule': '', 'ins': 600, 'lines': [{'a': 1500000, 'r': 2.4, 'n': 60, 'i': D(2027, 10, 5), 'df': 24, 'dt': 'tot'}]})
         if 'ev' in k: st['loans'][0]['ev'] = [{'i': D(2025, 5, 20), 'a': 1000000, 'how': 'pay'}]; st['goods'][0]['est'] = [{'i': D(2025, 9, 1), 'v': 19500000}]
     return f
+# projet chez soi : Noël en cours, et une saisie de ce midi où 160 € sont sortis (un cadeau pas encore noté)
+def NOEL(s):
+  L = s['log'][-1]; n = json.loads(json.dumps(L)); d = 20795
+  for k in ('exc', 'ex', 'note', 'ok'): n.pop(k, None)
+  for b in n['banks']: b['before'] = b['after']
+  n['banks'][0]['after'] -= 16000; n.update(i=d, at=1796727600000, before=L['after'], after=L['after'] - 16000, done=[], late=[], early=[]); n['pass'] = []
+  s['log'].append(n); s['banks'][0]['balance'] = n['banks'][0]['after']; s['anchor'] = d
+  s['trips'] = [{'id': 'tn', 'name': 'Noël', 'ico': '🎄', 'start': d - 7, 'end': d + 18, 'budget': 25000}]; s['extras'] = [e for e in s['extras'] if not e.get('trip')]
 BD = lambda *k: [('etat', BIENS(*k)), A('tab', 'savings')]
 BW = lambda t: [A('tab', 'savings'), A('bwOpen'), A('bwPick', t)]
 BWG = BW('home') + [('f', '#bw-G-v', '186000'), ('f', '#bw-G-i', '2021-06-14'), ('f', '#bw-G-fee', '14600'), ('ch', '#bw-zone', 'ara'), ('js', 'new Promise(r => setTimeout(r, 300))')]
@@ -350,7 +358,7 @@ CHANGES = [
   ('alert', [A('tab', 'invest'), A('openDetail', '0'), CH('alert', 'above', val='700')]),
   ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
   ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
-  ('tripIco', [A('newTrip'), CH('tripIco', val='🎄🎁')]), ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('tripPre', [A('newTripOp', 't1'), CH('tripPre', chk=False)]), ('featGrp', SET('options') + [CH('featGrp', v='0.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
+  ('tripIco', [A('newTrip'), CH('tripIco', val='🎄🎁')]), ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('featGrp', SET('options') + [CH('featGrp', v='0.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
   ('virement-champ', [A('moveNew'), ('chs-in', 'lab', 'Essai')]),
   ('obDaily', [CH('obDaily', chk=False)]), ('obNotif', [CH('obNotif', chk=False)]),
   ('bgOpen', [A('tab', 'invest'), A('bgOpenNew'), CH('bgOpen', val='2025-01-01')]), ('bgRetire', [A('tab', 'invest'), A('bgOpenNew'), CH('bgRetire', val='a2040')]),
@@ -379,7 +387,12 @@ JOURNEYS = [
   ('parcours-interets-ecartes', [('etat', INTERETS), A('tab', 'savings'), A('openSaving', '3'), ('c', '.sheet [data-a=intOpen]'), A('intNo')]),
   ('parcours-dividendes', [A('tab', 'invest'), ('w', '[data-a=divAll]'), A('divAll'), A('openStats')]),
   ('parcours-dividende-ecarte', [A('tab', 'invest'), ('c', '[data-a=divOpen]'), A('divNo')]),
-  ('parcours-voyage-op', [A('newTripOp', 't1'), CH('tripPre', chk=False), ('f', '#f-amount', '80'), ('f', '#f-label', 'Musée'), A('saveTripOp')]),
+  ('parcours-voyage-op', [A('newTripOp', 't1'), ('f', '#f-amount', '80'), ('f', '#f-label', 'Musée'), ('f', '#f-date', '2026-12-19'), A('saveTripOp')]),
+  ('parcours-projet-reste', [A('openTrip', 't1'), A('tripMode', '1')]),
+  ('parcours-projet-noel', [A('newTrip'), ('f', '#t-name', 'Noël')]),
+  ('parcours-projet-retrouvee', [('etat', NOEL), A('openTrip', 'tn'), A('newTripOp', 'tn'), ('f', '#f-amount', '140')]),
+  ('parcours-projet-retrouvee-histo', [('etat', NOEL), A('newTripOp', 'tn'), ('f', '#f-amount', '140'), ('f', '#f-label', 'Cadeau'), A('saveTripOp')] + SET('hist')),
+  ('parcours-projet-maj', [('etat', NOEL), A('newTripOp', 'tn'), ('f', '#f-amount', '60'), ('f', '#f-label', 'Repas'), A('formSet', 'wait', k='st'), A('saveTripOp'), A('openUpdate'), ('f', '#u-b1', '1700')]),
   ('parcours-voyage-avance', [A('openTrip', 't1'), A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), A('saveTripOp')]),
   ('parcours-voyage-avance-maj', [A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), ('f', '#f-date', '2026-12-01'), A('saveTripOp'), A('openUpdate')]),
   ('parcours-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3'), A('syRun', 'l4')]),

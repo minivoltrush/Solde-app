@@ -41,17 +41,17 @@ module.exports = function (E, eq) {
   V2.extras = (V2.extras || []).concat([{ id: 'xb', i: E.toDay('2026-11-20'), amount: -4000, label: 'Billets', trip: 't', dest: '', pre: 1 }, { id: 'xr', i: E.toDay('2026-12-01'), amount: -2000, label: 'Resto', trip: 't', dest: '' }]);
   c = last(V2); eq('h: payé en avance, quotidien du voyage', c.daily, -5000);
   eq('h: payé en avance, opération prévue', run(V2, () => [H.hPlanned({ l: 'Billets', a: -4000, k: 'exceptionnel' }), H.hPlanned({ l: 'Resto', a: -2000, k: 'exceptionnel' })].join()), 'true,false');
-  /* dépense notée sur place : elle sort du budget du voyage et les jours restants se partagent ce qui reste (le cas de la 4.3.26) */
-  const noted = (x, log) => { const S = base(log || [mk('2026-11-30', 22, 100000), mk('2026-12-01', 22, 100000 - x)]); S.trips = [{ id: 't', name: 'Noël', start: E.toDay('2026-12-01'), end: E.toDay('2026-12-10'), budget: 10000 }]; S.extras = [{ id: 'xg', i: E.toDay('2026-12-01'), amount: -x, label: 'Cadeau', trip: 't', dest: '' }]; return S; };
+  /* dépense notée sur place : une opération, hors des vues du budget ; les jours restants se partagent ce qui reste */
+  const noted = (x, log) => { const S = base(log || [mk('2026-11-30', 22, 100000), mk('2026-12-01', 22, 100000 - x, { pass: [{ l: 'Cadeau', a: -x, k: 'exceptionnel', x: 'xg' }] })]); S.trips = [{ id: 't', name: 'Noël', start: E.toDay('2026-12-01'), end: E.toDay('2026-12-10'), budget: 10000 }]; S.extras = [{ id: 'xg', i: E.toDay('2026-12-01'), amount: -x, label: 'Cadeau', trip: 't', dest: '' }]; return S; };
   const Gn = noted(6000), d0 = E.toDay('2026-12-01'), trip = () => [...Array(10)].map((_, k) => H.pkCred(d0 + k));
   eq('t: cadeau noté, jours restants', run(Gn, () => trip().slice(4).join()), '667,667,667,667,667,667');
-  eq('t: cadeau noté, total du voyage = budget', Math.abs(run(Gn, () => trip().reduce((a, v) => a + v, 0)) - 10000) <= 10, true);
-  c = last(Gn); eq('t: cadeau noté, pas un dépassement', [c.tot, c.abs, c.abx].join(), '0,6000,5000');
-  eq('t: cadeau noté, semaine prévue', run(Gn, () => Math.round(H.weekStat(E.weekMon(d0)).prev)), 6000);
+  eq('t: cadeau noté, budget des jours + cadeau = budget du voyage', Math.abs(run(Gn, () => trip().reduce((a, v) => a + v, 0)) + 6000 - 10000) <= 10, true);
+  c = last(Gn); eq('t: cadeau noté, pas un dépassement', [c.tot, c.ops, c.daily, c.nx].join(), '0,-6000,0,1000');
+  eq('t: cadeau noté, semaine prévue', run(Gn, () => Math.round(H.weekStat(E.weekMon(d0)).prev)), 0);
   eq('t: cadeau noté, à confirmer : aujourd\'hui seul', run(Gn, () => Object.keys(H.pkUnk(E.weekMon(d0)).by).filter(k => H.pkUnk(E.weekMon(d0)).by[k]).join()), String(E.toDay('2026-12-05')));
   eq('t: pas encore dans les soldes, déjà retiré des jours suivants', run(noted(6000, [mk('2026-11-30', 22, 100000)]), () => H.pkCred(E.toDay('2026-12-07'))), 667);
   const Sm = noted(600), sm = run(Sm, () => [...Array(10)].map((_, k) => H.pkCred(d0 + k))); c = last(Sm);
-  eq('t: petite dépense, le reste entre les jours restants, comme sur la page', [c.daily, c.abx, sm[6], Math.abs(sm.reduce((a, v) => a + v, 0) - 10000) <= 10].join(), '-1000,0,1567,true');
+  eq('t: petite dépense, le reste entre les jours restants, comme sur la page', [c.ops, c.daily, sm[6], Math.abs(sm.reduce((a, v) => a + v, 0) + 600 - 10000) <= 10].join(), '-600,-400,1567,true');
   eq('t: budget dépassé, plus rien', run(noted(12000), () => H.pkCred(E.toDay('2026-12-07'))), 0);
   const N0 = noted(6000); N0.extras = []; eq('t: sans dépense notée, le prévu', run(N0, () => trip().join()), Array(10).fill(1000).join());
   /* passage à l'heure d'hiver (25/10) : toujours 14 heures actives par jour */

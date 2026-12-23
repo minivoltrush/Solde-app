@@ -168,6 +168,7 @@
    "late": 20816
   }
  },
+ "tripV": 1,
  "history": [
   {
    "i": 20614,
@@ -2162,7 +2163,6 @@
    ],
    "done": [
     "Gîte",
-    "Week-end en Bretagne : reste du budget",
     "Salaire (date supposée)"
    ],
    "late": [],
@@ -2173,13 +2173,7 @@
      "l": "Gîte",
      "a": -14000,
      "k": "exceptionnel",
-     "t": "t1"
-    },
-    {
-     "l": "Week-end en Bretagne : reste du budget",
-     "a": -16000,
-     "k": "voyage",
-     "t": "t1"
+     "x": "x4"
     },
     {
      "l": "Salaire (date supposée)",
@@ -2990,7 +2984,6 @@
     "Forfait mobile",
     "Concert",
     "Musique en ligne",
-    "Lyon : reste du budget",
     "Salaire (date supposée)"
    ],
    "late": [
@@ -3028,12 +3021,6 @@
      "l": "Musique en ligne",
      "a": -1099,
      "k": "mensuel"
-    },
-    {
-     "l": "Lyon : reste du budget",
-     "a": -25000,
-     "k": "voyage",
-     "t": "t2"
     },
     {
      "l": "Salaire (date supposée)",
