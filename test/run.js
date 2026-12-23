@@ -28,6 +28,8 @@ const pays=E.paydays(S,E.toDay('2027-03-30'));eq('paie supposée',E.iso(pays.fin
 // plan de notifications
 S.notif.hour=8;const pl=E.plan(S,T,c=>eur(c),i=>E.iso(i));eq('plan',pl.length,60);eq('notif titre',pl[0].t,"49.95 par jour jusqu'au 2026-12-22");
 S.notif.hour=20;eq('soir',E.plan(S,T,c=>eur(c),i=>E.iso(i))[0].t,"Demain : 51.49 par jour jusqu'au 2026-12-22");
+// les widgets « par jour » et « prochaines opérations » donnent le jour même, comme l'accueil, que la notification soit du matin ou du soir
+for(const h of [8,20]){const Sw=E.copy(S);Sw.notif.hour=h;const P=E.plan(Sw,T,c=>eur(c),i=>E.iso(i));eq('widget : par jour et paie du jour même (notification à '+h+' h)',P.findIndex((x,k)=>{const s=E.summary(Sw,T+k);return x.w!==(s.perDay===null?'Paie demain':eur(s.perDay)+' / jour')||x.p!=='paie le '+E.iso(s.pay.i);}),-1);}
 const Sk=E.copy(S);Sk.notif.kinds={rav:false,soon:true,low:false,cycle:false,recap:false};const pk=E.plan(Sk,T,c=>eur(c),i=>E.iso(i));
 eq('rien demain : silence',pk[0].t,'');eq('veille Forfait mobile',pk[2].t,'Demain : Forfait mobile -12.99');eq('widget prochaines',pk[0].n.slice(0,3).map(x=>x.l).join(','),'Forfait mobile,Entretien chaudière,Électricité');eq('huit',pk[0].n.length,8);
 {const Sr=E.copy(S);Sr.notif.kinds={rav:false,soon:false,low:false,cycle:false,stale:false,recap:true};const pr=E.plan(Sr,T,c=>eur(c),i=>E.iso(i));const su=pr.filter(x=>x.t);eq('ticket seulement le dimanche',su.every(x=>new Date(x.d+'T12:00Z').getUTCDay()===0)&&su.length>=8,true);eq('ticket titre',su[0].t,'Votre ticket de la semaine est prêt');}

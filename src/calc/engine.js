@@ -349,11 +349,13 @@ function cycleEnd(st, payI) {
 const KINDS = { rav: true, pk: true, soon: true, low: true, cycle: true, stale: true, recap: true, wk: true, recv: true, prog: true, env: true };
 function plan(st, today, money, dm, o) {
   const out = [], n = st.notif || {}, k = Object.assign({}, KINDS, n.kinds), evening = (n.hour === undefined ? 20 : n.hour) >= 15, mo = { mat: (o || {}).mat };
-  const sg = c => (c > 0 ? '+' : '') + money(c);
+  const sg = c => (c > 0 ? '+' : '') + money(c); let eve = null;
   for (let d = today; d < today + 60; d++) {
     const ref = evening ? d + 1 : d, s = summary(st, ref), X = ravMix(st, s, mo), qd = X.parts.q.on ? ' en plus du quotidien' : '', lines = [];
     let t = '';
-    const w = X.perDay === null ? 'Paie demain' : money(X.perDay) + ' / jour';
+    /* w et p, les widgets « par jour » et « prochaines opérations » (Widget.java) : affichés toute la journée, ils donnent le jour même, comme
+       l'accueil, alors qu'une notification du soir parle du lendemain (déjà calculé au tour d'avant, eve) */
+    const D = !evening ? { s, X } : eve || (z => ({ s: z, X: ravMix(st, z, mo) }))(summary(st, d)), w = D.X.perDay === null ? 'Paie demain' : money(D.X.perDay) + ' / jour'; eve = { s, X };
     /* widget « prochaines opérations » (Widget.java) : à pointer (p = 1) une opération passée depuis la dernière mise à jour, ou décochée
        (alors montrée à sa date attendue) ; c'est la seule règle du retard côté widget */
     const next = ops(st, st.anchor, d + 62).slice(0, 8).map(x => ({ l: x.label.replace(' (date supposée)', ''), a: sg(x.amount), d: dm(x.late != null ? x.late : x.i), c: x.amount > 0 ? 1 : -1, p: x.i < d || x.late != null ? 1 : 0 }));
@@ -380,7 +382,7 @@ function plan(st, today, money, dm, o) {
       lines.unshift((wk ? wk + ' prélèvement' + (wk > 1 ? 's' : '') + ' passé' + (wk > 1 ? 's' : '') + ' cette semaine' : 'Aucun prélèvement cette semaine') + ', reste à vivre ' + money(X.v) + '.' + (t ? ' ' + t + (/\.$/.test(t) ? '' : '.') : ''));
       t = 'Votre ticket de la semaine est prêt';
     }
-    out.push({ d: iso(d), t, b: lines.join(' '), w, p: s.pay.i ? 'paie le ' + dm(s.pay.i) : '', n: next });
+    out.push({ d: iso(d), t, b: lines.join(' '), w, p: D.s.pay.i ? 'paie le ' + dm(D.s.pay.i) : '', n: next });
   }
   return out;
 }
