@@ -1,0 +1,118 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#0E8A9A" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7">
+</path>
+</svg>
+</span>
+<h1>Prévisionnel</h1>
+</div>
+<div class="pv-rule">
+<span>Ce qui doit sortir est mis de côté tout de suite.</span>
+<span>Ce qui doit rentrer ne compte qu'une fois arrivé.</span>
+</div>
+<section>
+<div class="pv-h">
+<h2>À recevoir</h2>
+<button class="btn" data-a="newRecv">Ajouter</button>
+</div>
+<div class="pv-tot">
+<span class="num">≈ 475,00&nbsp;€</span>
+<span class="mut">2 sommes attendues · hors reste à vivre</span>
+</div>
+<div>
+<button class="row rv-row" data-a="openRecv" data-v="r1">
+<span class="grow">Remboursement mutuelle<span class="sub">D'ici fin décembre · b1</span>
+</span>
+<span class="rv-amt">≈ 25,00&nbsp;€<span class="sub">environ</span>
+</span>
+</button>
+<button class="row rv-row" data-a="openRecv" data-v="r2">
+<span class="grow">Prime de fin d'année<span class="sub">D'ici la fin de l'année</span>
+</span>
+<span class="rv-amt">300,00&nbsp;€ à 600,00&nbsp;€<span class="sub">fourchette</span>
+</span>
+</button>
+</div>
+<details class="pv-got">
+<summary>Reçues (1)</summary>
+<button class="row rv-row" data-a="openRecv" data-v="r3">
+<span class="grow">Vente d'un vélo<span class="sub">Reçue le 8&nbsp;nov.</span>
+</span>
+<span class="rv-amt got">+120,00&nbsp;€<span class="sub">reçue</span>
+</span>
+</button>
+</details>
+</section>
+<section>
+<div class="pv-h">
+<h2>À débiter</h2>
+<button class="btn" data-a="newPend">Ajouter</button>
+</div>
+<div class="pv-tot">
+<span class="num">−42,00&nbsp;€</span>
+<span class="mut">1 dépense pas encore prélevée · hors reste à vivre</span>
+</div>
+<div>
+<button class="row rv-row" data-a="openPend" data-v="p1">
+<span class="grow">Restaurant<span class="sub">Payée le 6&nbsp;déc. · b1</span>
+</span>
+<span class="rv-amt">−42,00&nbsp;€</span>
+</button>
+</div>
+</section>
+<section>
+<div class="pv-h">
+<h2>Voyages et projets</h2>
+<button class="btn" data-a="newTrip">Ajouter</button>
+</div>
+<div>
+<button class="row" data-a="openTrip" data-v="t2">
+<span class="grow">✈️ Lyon<span class="sub">du 25&nbsp;déc. au 27&nbsp;déc. 2026</span>
+</span>
+<span style="text-align:right">250,00&nbsp;€<span class="sub">reste 250,00&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="openTrip" data-v="t1">
+<span class="grow">✈️ Week-end en Bretagne<span class="sub">du 25&nbsp;sept. au 27&nbsp;sept. 2026</span>
+</span>
+<span style="text-align:right">300,00&nbsp;€<span class="sub">reste 160,00&nbsp;€</span>
+</span>
+</button>
+</div>
+</section>
+<section>
+<div class="pv-h">
+<h2>Envies</h2>
+<button class="btn" data-a="wiNew">Ajouter</button>
+</div>
+<div>
+<button class="row" data-a="wiOpen" data-v="emxeqkxc0">
+<span class="grow">☕ Machine à café<span class="sub">le 28&nbsp;févr.</span>
+</span>
+<span style="text-align:right">249&nbsp;€<span class="sub">non déduit</span>
+</span>
+</button>
+<button class="row" data-a="wiOpen" data-v="emxeqkxc01">
+<span class="grow">🚲 Vélo<span class="sub">le 28&nbsp;févr.</span>
+</span>
+<span style="text-align:right">180&nbsp;€<span class="sub">non déduit</span>
+</span>
+</button>
+</div>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>

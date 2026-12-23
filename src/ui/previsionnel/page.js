@@ -15,17 +15,19 @@ ${(() => { const L = pdPend().slice().sort((a, b) => a.i - b.i), D = (S.pend || 
 /* La règle du prévisionnel en frise : chaque somme en attente à sa date, et le moment où elle compte.
    Un voyage est mis de côté tout de suite : flèche vers aujourd'hui, ou vers la paie qui ouvre son cycle (E.tripReserve).
    Une somme à recevoir ne compte qu'à son arrivée : rond en pointillés à son échéance (aujourd'hui si elle est dépassée, à la fin sans échéance).
+   Une envie se place le jour où l'achat devient possible (la paie de ce jour-là est montrée), ou à la fin si ce n'est pas d'ici un an.
    À débiter : simple rappel, hors calcul, une ligne par dépense sous celle d'aujourd'hui. Lignes de hauteur fixe : le dessin (rail, ronds, flèches) se cale dessus. */
 function pvFrise() {
-  const t = T(), R = rvPend(), PD = pdPend(), TR = (S.trips || []).filter(tr => tr.end >= t);
-  if (!R.length && !TR.length && !PD.length) return '';
+  const t = T(), WI = wiNow(), R = rvPend(), PD = pdPend(), TR = (S.trips || []).filter(tr => tr.end >= t);
+  if (!R.length && !TR.length && !PD.length && !WI.length) return '';
   const s = E.summary(S, t), it = [{ k: 'now', i: t, o: 0 }], END = 1e9, res = TR.filter(tr => E.tripReserve(S, tr, t) <= t).reduce((a, tr) => a + Math.max(0, E.tripRest(S, tr)), 0);
   PD.slice().sort((a, b) => a.i - b.i).forEach(p => it.push({ k: 'pd', p, i: t, o: 1 }));
   R.forEach(r => it.push({ k: 'rv', r, i: r.dueI == null ? END : Math.max(r.dueI, t), o: 2, late: rvLate(r) }));
   TR.forEach(tr => it.push({ k: 'trip', tr, i: Math.max(tr.start, t), o: 3, res: E.tripReserve(S, tr, t) }));
-  new Set([s.pay.i, ...it.filter(x => x.k === 'trip' && x.res > t).map(x => x.res)]).forEach(i => it.push({ k: 'pay', i, o: -1 }));
+  WI.forEach(w => it.push({ k: 'wi', w, i: w.due == null ? END : w.due, o: 4 }));
+  new Set([s.pay.i, ...WI.map(e => e.due).filter(i => i > t), ...it.filter(x => x.k === 'trip' && x.res > t).map(x => x.res)]).forEach(i => it.push({ k: 'pay', i, o: -1 }));
   it.sort((a, b) => a.i - b.i || a.o - b.o);
-  const H = { now: 78, pd: 58, rv: 58, trip: 58, pay: 36 }; let y = 0;
+  const H = { now: 78, pd: 58, rv: 58, trip: 58, wi: 58, pay: 36 }; let y = 0;
   it.forEach(x => { x.h = H[x.k]; x.y = y + x.h / 2; y += x.h; });
   /* deuxième ligne : à gauche la date ou l'échéance (coupée si besoin), à droite comment la somme compte (jamais coupé) */
   const st = x => `style="height:${x.h}px"`, sub = (l, r, c) => `<div class="s"><span>${l}</span><b${c ? ` class="${c}"` : ''}>${r}</b></div>`;
@@ -33,10 +35,11 @@ function pvFrise() {
   const span = (a, b) => { const p = E.parts(a), q = E.parts(b); return (p.m === q.m && p.y === q.y ? (p.d === 1 ? '1er' : p.d) : dm(a)) + ' → ' + dm(b); };
   const pdIn = !!(S.settings.mix || {}).pd, row = x => {
     if (x.k === 'now') { const c = featOn('cascade'), tag = c ? 'button' : 'div';
-      return `<${tag} class="fz-r fz-now"${c ? ' data-a="ravOpen" aria-label="Reste à vivre : voir le calcul"' : ''} ${st(x)}><span class="fz-t">Aujourd'hui · reste à vivre</span><div class="l"><span class="num">${money(ravNow(s).v)}</span>${c ? '<span class="fz-how">Le calcul<i aria-hidden="true">›</i></span>' : ''}</div><div class="s"><span>${res ? 'voyages et projets déjà déduits : ' + money(res) : 'jusqu\'à la paie du ' + dm(s.pay.i)}</span></div></${tag}>`; }
+      return `<${tag} class="fz-r fz-now"${c ? ' data-a="ravOpen" aria-label="Reste à vivre : voir le calcul"' : ''} ${st(x)}><span class="fz-t">Aujourd'hui · reste à vivre</span><div class="l"><span class="num">${money(ravNow(s).v)}</span>${c ? '<span class="fz-how">Le calcul<i aria-hidden="true">›</i></span>' : ''}</div><div class="s"><span>${res && s.res ? `voyages ${money(res)}, envies ${money(s.res)} déjà déduits` : s.res ? 'envies, déjà déduit : ' + money(s.res) : res ? 'voyages et projets déjà déduits : ' + money(res) : 'jusqu\'à la paie du ' + dm(s.pay.i)}</span></div></${tag}>`; }
     if (x.k === 'pay') return `<div class="fz-r fz-pay" ${st(x)}><span>Paie · ${dm(x.i)}</span></div>`;
     if (x.k === 'pd') return `<button class="fz-r fz-pd" data-a="openPend" data-v="${x.p.id}" ${st(x)}><div class="l"><span>${esc(x.p.name)}</span><span>−${money(x.p.a)}</span></div>${sub('payée le ' + dm(x.p.i), pdIn ? 'déduit du reste à vivre' : 'rappel, non déduit', 'rap')}</button>`;
     if (x.k === 'rv') return `<button class="fz-r" data-a="openRecv" data-v="${x.r.id}" ${st(x)}><div class="l"><span>${esc(x.r.name)}</span><span class="g">${rvAmt(x.r)}</span></div>${sub((x.late ? '<em>En retard</em> · ' : '') + due(x.r), 'ajouté à son arrivée', 'g')}</button>`;
+    if (x.k === 'wi') { const z = wiFz(x.w), e = x.w.e; return `<button class="fz-r" data-a="wiOpen" data-v="${esc(e.id)}" ${st(x)}><div class="l"><span>${wiIco(e)} ${esc(e.name)}</span><span>−${money(e.a)}</span></div>${sub('envie, ' + z.l, z.r, z.on ? '' : 'rap')}</button>`; }
     const tr = x.tr, on = tr.start <= t, rest = E.tripRest(S, tr);
     return `<button class="fz-r" data-a="openTrip" data-v="${tr.id}" ${st(x)}><div class="l"><span>${tripIco(tr)} ${esc(tr.name)}</span><span>${rest > 0 ? '−' : ''}${money(rest)}</span></div>${sub(on ? 'en cours → ' + dm(tr.end) : span(tr.start, tr.end), x.res > t ? 'déduit à la paie' : !on ? 'déduit dès aujourd\'hui' : rest > 0 ? 'reste déduit' : 'budget dépensé')}</button>`;
   };
@@ -53,9 +56,9 @@ function pvFrise() {
 }
 /* Sous la frise : elle liste déjà tout ce qui est en attente. Restent l'ajout, en une rangée, et ce qui est terminé, replié. */
 function pvRest(G) {
-  const t = T(), D = (S.pend || []).filter(x => x.done).sort((a, b) => b.done.i - a.done.i).slice(0, 10), V = (S.trips || []).filter(tr => tr.end < t).sort((a, b) => b.start - a.start);
+  const t = T(), D = (S.pend || []).filter(x => x.done).sort((a, b) => b.done.i - a.done.i).slice(0, 10), V = (S.trips || []).filter(tr => tr.end < t).sort((a, b) => b.start - a.start), WP = wiOn() ? ((S.envies || {}).past || []).slice().reverse().slice(0, 10) : [];
   const r = (a, v, n, s, m) => `<button class="row rv-row" data-a="${a}" data-v="${v}"><span class="grow">${n}<span class="sub">${s}</span></span><span class="rv-amt">${m}</span></button>`;
   const fold = (l, L) => L.length ? `<details class="pv-got"><summary>${l} (${L.length})</summary>${L.join('')}</details>` : '';
-  return `<section><div class="fz-h">Ajouter</div><div class="pv-add"><button class="btn" data-a="newRecv">+ À recevoir</button><button class="btn" data-a="newPend">+ Déjà payé</button><button class="btn" data-a="newTrip">+ Voyage, projet</button>${wiOn() ? '<button class="btn" data-a="wiNew">+ Envie</button>' : ''}</div></section>${wiPrev()}
-${G.length || D.length || V.length ? `<section><div class="fz-h">Terminé</div>${fold('Reçues', G.map(x => r('openRecv', x.id, esc(x.name), 'Reçue le ' + dm(x.got.i), '+' + money(x.got.a))))}${fold('Débitées', D.map(x => r('openPend', x.id, esc(x.name), 'Débitée le ' + dm(x.done.i), '−' + money(x.a))))}${fold('Voyages et projets', V.map(tr => r('openTrip', tr.id, tripIco(tr) + ' ' + esc(tr.name), 'du ' + dm(tr.start) + ' au ' + dm(tr.end) + ' ' + E.parts(tr.end).y, money(tr.budget))))}</section>` : ''}`;
+  return `<section><div class="fz-h">Ajouter</div><div class="pv-add"><button class="btn" data-a="newRecv">+ À recevoir</button><button class="btn" data-a="newPend">+ Déjà payé</button><button class="btn" data-a="newTrip">+ Voyage, projet</button>${wiOn() ? '<button class="btn" data-a="wiNew">+ Envie</button>' : ''}</div></section>
+${G.length || D.length || V.length || WP.length ? `<section><div class="fz-h">Terminé</div>${fold('Reçues', G.map(x => r('openRecv', x.id, esc(x.name), 'Reçue le ' + dm(x.got.i), '+' + money(x.got.a))))}${fold('Débitées', D.map(x => r('openPend', x.id, esc(x.name), 'Débitée le ' + dm(x.done.i), '−' + money(x.a))))}${fold('Voyages et projets', V.map(tr => r('openTrip', tr.id, tripIco(tr) + ' ' + esc(tr.name), 'du ' + dm(tr.start) + ' au ' + dm(tr.end) + ' ' + E.parts(tr.end).y, money(tr.budget))))}${fold('Envies achetées', WP.map(e => `<div class="row rv-row"><span class="grow">${wiIco(e)} ${esc(e.name)}<span class="sub">Achetée le ${dm(e.i)}</span></span><span class="rv-amt">−${money(e.paid)}</span></div>`))}</section>` : ''}`;
 }

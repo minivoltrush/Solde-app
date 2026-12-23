@@ -134,12 +134,11 @@ function project(st, until) {
   return { v, byDay };
 }
 
-/* La réserve des envies (calc/envies.js) au jour i : ce qui est réservé (log), les parts des paies atteintes ce jour-là (plan), et les dépenses à
-   date fixe étalées, jusqu'à la paie qui ouvre leur cycle (rel) : ensuite, l'opération elle-même est comptée. 0 si la fonction est coupée. */
-function held(st, i) {
-  const V = st.envies; if (!V || (st.settings || {}).envies === false) return 0;
-  const all = L => sum((L || []).map(x => x.a)), due = L => sum((L || []).map(x => x.i <= i ? x.a : 0));
-  return Math.max(0, all(V.log) + due(V.plan)) + sum((V.fix || []).map(f => f.rel > i ? all(f.log) + due(f.plan) : 0));
+/* La réserve des envies (calc/envies.js) au jour i : ce qui est réservé (log) et les parts des paies atteintes ce jour-là (plan). 0 si la fonction
+   est coupée, ou si l'utilisateur ne la retire pas de son reste à vivre (settings.mix.env, Composer) ; all : la réserve même dans ce cas. */
+function held(st, i, all) {
+  const V = st.envies, c = st.settings || {}; if (!V || c.envies === false || (!all && (c.mix || {}).env === false)) return 0;
+  return Math.max(0, sum((V.log || []).map(x => x.a)) + sum((V.plan || []).map(x => x.i <= i ? x.a : 0)));
 }
 
 /* Reste à vivre au jour « today » (aujourd'hui compris, jour de paie exclu) */

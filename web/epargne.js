@@ -112,7 +112,7 @@ function aside(st, t, o) {
   const first = s.today === a ? s.today + 1 : s.today, from = first - 1, to = s.next.i - 1, sp = o.sp, conf = sp ? 'ok' : 'low';
   const floor = Math.round((o.mat || 0) * P.f / 1000) * 1000, pts = [];
   for (let i = from; i <= to; i++) {
-    const v = s.P.v[i] - E.held(st, i), d = Math.max(0, i - a); if (s.P.v[i] == null) continue;
+    const v = s.P.v[i] - E.held(st, i, true), d = Math.max(0, i - a); if (s.P.v[i] == null) continue;
     let w;
     if (sp) w = v + Math.min(0, sp.mu) * d - P.z * sp.sd * Math.sqrt(d);
     else { let k = 0; for (let j = a + 1; j <= i; j++) { const dl = E.dailyOf(st, j); k += 0.5 * Math.max(dl, o.pace || 0) * (pr === 'ambi' ? 0 : 1) + Math.max(0, (o.pace || 0) - dl); } w = v - k; }

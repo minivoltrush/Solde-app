@@ -11,7 +11,7 @@
    part vers Android (notifications, widgets, saisie depuis la notification, sauvegardes, Miroir, verrou), chaque écran
    s'ouvre sous la CSP, et « Tout effacer » ramène aux vraies données au lieu de les effacer.
 4. Reprise par IA : un document piégé, relu puis enregistré, n'exécute rien.
-5. Envies (ui/envies/), à date figée : nom, émoji, versement et dépenses à date fixe piégés, chaque feuille, chaque geste et chaque carte de l'accueil.
+5. Envies (ui/envies/), à date figée : nom et émoji piégés, chaque feuille, chaque geste et chaque carte de l'accueil.
 Les cinq parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
 """
 import json, os, sys
@@ -31,13 +31,13 @@ _l.setdefault('ops', []).append({'id': 'yA', 'i': 20780, 'amount': 5000, 'label'
 _l['ops'].append({'id': 'yB', 'i': 20781, 'amount': -1000, 'label': 'RETRAIT', 'src': 'eb', 'ext': 'r-b', 'ed': 1})
 _l['sync'] = {'p': 'eb', 'uid': 'acc-livret-1', 'ses': 'ses-0001', 'bank': _B, 'name': 'LIVRET', 'iban': '…1234', 'until': 20800, 'at': 0,
               'err': {'at': 0, 'm': _B}, 'rep': {'add': 1, 'match': 0, 'same': 0, 'old': 0, 'pend': 0, 'bal': 0, 'gap': 0}, 'del': [], 'm': {}}
-# les envies : une file, un versement réduit pour l'une d'elles, une dépense étalée, un achat fait
+# les envies : deux, dont une avec les restes de la 4.3.19 (façon, dépense étalée), et un achat fait
 ETAT['envies'] = {'list': [{'id': 'v1', 'name': 'Machine à café', 'ico': '', 'a': 24900, 'at': 20760, 'was': 20845, 'say': 20845, 'due': 20845, 'way': {'w': 'vers', 'rule': 'mv', 'label': 'Épargne LEP', 'dest': 'l2', 'a': 5000, 'to': 4000, 'set': {}, 'end': 20850}},
-                           {'id': 'v2', 'name': 'Vélo', 'ico': '🚲', 'a': 18000, 'at': 20770, 'was': 20876, 'say': 20876, 'due': 20876}], 'log': [{'i': 20760, 'a': 9000, 'k': 'dep'}], 'plan': [],
-                  'fix': [{'key': 'mq', 'id': '', 'log': [], 'plan': [], 'rel': 0}], 'past': [{'id': 'v0', 'name': 'Casque', 'ico': '🎧', 'a': 8000, 'paid': 7900, 'i': 20750, 'at': 20700, 'got': 8000, 'log': []}], 'cyc': 20784}
+                           {'id': 'v2', 'name': 'Vélo', 'ico': '🚲', 'a': 18000, 'at': 20770, 'due': 20876}], 'log': [{'i': 20760, 'a': 9000, 'k': 'dep'}], 'plan': [],
+                  'fix': [{'key': 'mq', 'id': '', 'log': [], 'plan': [], 'rel': 0}], 'past': [{'id': 'v0', 'name': 'Casque', 'ico': '🎧', 'a': 8000, 'paid': 7900, 'i': 20750}], 'cyc': 20784}
 PIEGE = '<img src=x onerror="window.__x=1"><svg onload="window.__x=1"></svg>"\'><b>'
 TEXTES = {'name', 'label', 'l', 'note', 'lab'}
-VUES = ['abos', 'age', 'bilan', 'blocs', 'cmp', 'collect', 'cycles', 'dort', 'envies', 'fisc', 'flux', 'patri', 'rapport', 'recap', 'trip']
+VUES = ['abos', 'age', 'bilan', 'blocs', 'cmp', 'collect', 'cycles', 'dort', 'fisc', 'flux', 'patri', 'rapport', 'recap', 'trip']
 LIGNES = r'/^(edit|open)|Open$|Edit$|^hist|^day/'
 
 BRIDGE = """(() => {
@@ -97,8 +97,8 @@ def visite(pg, url, etat, verifie, moitie):
         lieu(t, lambda t=t: act('tab', t))
     for v in VUES:
         lieu('vue ' + v, lambda v=v: (act('tab', 'home'), act('view', v)))
-    for a in ['', 'wiEdit', 'wiMv', 'wiBuy']:
-        lieu('envie › ' + a, lambda a=a: (act('tab', 'home'), act('wiOpen', 'v1'), a and act(a, 'v1')))
+    for a in ['wiOpen', 'wiBuy', 'mixOpen']:
+        lieu('envie › ' + a, lambda a=a: (act('tab', 'home'), act(a, 'v1')))
     for s in subs:
         lieu('réglages › ' + s, lambda s=s: (act('tab', 'settings'), act('sub', s)))
     return n
@@ -221,15 +221,12 @@ def envies(b, err):
         OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
     geste = lambda nom, L: [(act(*x[:2]), vu(nom + ' › ' + x[0], x[2] if len(x) > 2 else '')) for x in L]
     depart('prête', G.ENVIE(G.AISE, 9000, 9000)); vu('prête', 'La somme est là')
-    geste('prête', [('wiView', '', 'la somme est là'), ('wiOpen', 'v1', 'Mouvements de la réserve'), ('wiBuy', 'v1', 'Prix payé'), ('wiBuyGo', '', 'réserve libérée'), ('fold', 'wi-p')])
-    depart('dérape', G.ENVIE(G.AISE, 80000, 60000)); vu('dérape', 'Il manque, pour garder la réserve')
-    geste('dérape', [('wiOpen', 'v1', 'Dépassement ce cycle'), ('wiCutOpen', '', 'Ce que l\'app ne touche pas'), ('wiCutGo', 'a', 'repris dans la réserve')])
+    geste('prête', [('wiOpen', 'v1', 'Aujourd\'hui'), ('wiBuy', 'v1', 'Prix payé'), ('wiBuyGo', '', 'achat enregistré')])
     depart('reconnue', G.ENVIE(G.AISE, 18000, 6000, 21000)); vu('reconnue', 'C\'était…'); pg.locator('[data-a=wiWas]').first.click(); pg.wait_for_timeout(100); vu('reconnue › oui', 'achat reconnu')
-    depart('attente', G.ENVIE(G.SERRE, 24900, 0)); vu('attente')
-    geste('attente', [('wiOpen', 'v1'), ('wiEdit', 'v1', 'Modifier l\'envie'), ('wiWhy', '', 'Dépense par jour'), ('wiWay', 'jour', 'Par jour'), ('wiWay', 'vers', 'Montant viré'), ('wiSave', '', 'Envie modifiée'), ('wiMv', 'v1', 'Ajuster la réserve'), ('wiMvStep', '1000'), ('wiMvGo', '', 'réservés'), ('wiEdit', 'v1'), ('wiDrop', '', 'Abandonner cette envie'), ('close', '')])
-    act('wiView'); pg.locator('[data-ch^=wiFix]').first.evaluate("e => { e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); }"); pg.wait_for_timeout(100); vu('dépense étalée', 'Dépense étalée')
+    depart('attente', G.ENVIE(G.AISE, 24900, 9000)); vu('attente')
+    geste('attente', [('wiOpen', 'v1', 'Possible à la paie'), ('wiGrid', ''), ('wiSave', '', 'possible le'), ('mixOpen', '', 'Vos envies'), ('close', '')])
     for t, v in [('sub', 'trips'), ('sub', 'monthly'), ('sub', 'prog'), ('sub', 'notif'), ('sub', 'options'), ('sub', 'ai')]: act('tab', 'settings'); act(t, v); vu('réglages › ' + v)
-    act('tab', 'savings'); vu('épargne'); act('tab', 'home'); act('ravOpen'); vu('d\'où vient ce chiffre', 'Réservé')
+    act('tab', 'savings'); vu('épargne'); act('tab', 'home'); act('ravOpen'); vu('d\'où vient ce chiffre', 'vos envies')
     pg.close(); return n
 
 

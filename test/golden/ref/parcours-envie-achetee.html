@@ -1,125 +1,345 @@
 <div id="app">
-<main class="page wi" style="gap:0">
-<button class="link" data-a="wiBack" style="align-self:flex-start">‹ Solde</button>
-<div class="wi-h1">
-<h1>Mes envies</h1>
-<button class="btn" data-a="wiNew">Ajouter</button>
+<main class="page" style="gap:0">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:0px">
+<button class="cs-q" data-a="ravOpen">
+<span class="mut">Reste à vivre jusqu'au 28&nbsp;déc. (supposé)</span>
+<i aria-hidden="true">?</i>
+</button>
+<button class="link" data-a="hide">Masquer</button>
 </div>
-<p class="wi-say" id="wi-pn">Le plus serré : <b>12&nbsp;€</b> par jour d'ici la paie, moins que votre budget (18&nbsp;€).</p>
-<div class="scrub" data-sc="wi" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
-<svg viewBox="0 0 357 202" class="wi-svg" role="img" aria-label="Par jour à chaque paie, avec et sans les envies">
+<button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:#101114">
+<span style="font-size:86px">601</span>
+<span style="font-size:38px">,04&nbsp;€</span>
+</button>
+<button class="rv-bud" data-a="mixOpen">Sans le quotidien (324,00&nbsp;€) : <b class="">277,04&nbsp;€</b>
+</button>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">
+<span class="mut">Solde estimé 1 253,50&nbsp;€ · saisi il y a 1 jour</span>
+<button class="btn pri" data-a="openUpdate">Mettre à jour</button>
+</div>
+<button class="wb" data-a="weekOpen" data-v="20794" aria-label="À dépenser cette semaine : 36,00&nbsp;€. Ouvrir la semaine">
+<span class="wb-t">
+<span>À dépenser cette semaine</span>
+<span class="wb-nx">
+<b>+18,00&nbsp;€</b> demain</span>
+</span>
+<span class="wb-v num">36,00&nbsp;€</span>
+<span class="wb-bar" aria-hidden="true">
+<span class="wb-d">
+<span class="wb-c">
+<i class="un" style="width:9.5%">
+</i>
+<i class="av" style="width:90.5%">
+</i>
+</span>
+<span class="wb-l">L</span>
+</span>
+<span class="wb-d now">
+<span class="wb-c">
+<i class="un" style="width:46.4%">
+</i>
+<i class="av" style="width:53.6%">
+</i>
+</span>
+<span class="wb-l">M</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+</span>
+<span class="wb-l">M</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+</span>
+<span class="wb-l">J</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+</span>
+<span class="wb-l">V</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+</span>
+<span class="wb-l">S</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+</span>
+<span class="wb-l">D</span>
+</span>
+</span>
+<span class="wb-s">0,00&nbsp;€ dépensés sur 126,00&nbsp;€ · <i class="wb-k" aria-hidden="true">
+</i>10,07&nbsp;€ à confirmer</span>
+</button>
+<div style="margin-top:6px">
+<div class="chart bleed" id="chart" data-x0="20785" data-x1="20815">
+<svg viewBox="0 0 390 210" preserveAspectRatio="none" style="height:210px" role="img" aria-label="Solde du 28&nbsp;nov. au 28&nbsp;déc.">
 <defs>
-<pattern id="wi-h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-<rect width="2" height="6" fill="#C8261B" fill-opacity=".28">
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="6" height="6" style="fill:var(--cyc,#2236D9)">
+</rect>
+<rect width="2" height="6" style="fill:var(--cyc2,#5566E4)">
 </rect>
 </pattern>
 </defs>
-<rect x="0" y="125.0" width="357" height="55.0" fill="url(#wi-h)">
-</rect>
-<rect x="8.8" y="143.9" width="42.0" height="36.1" rx="5" fill="#2236D9">
-</rect>
-<text x="29.8" y="160.9" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">12 €</text>
-<text x="29.8" y="196" text-anchor="middle" font-size="11.5" fill="#575A63">auj.</text>
-<rect x="68.3" y="127.0" width="42.0" height="53.0" rx="5" fill="#2236D9">
-</rect>
-<text x="89.3" y="144.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">17 €</text>
-<text x="89.3" y="196" text-anchor="middle" font-size="11.5" fill="#575A63">déc.</text>
-<rect x="127.8" y="101.2" width="42.0" height="78.8" rx="5" fill="#FDFDFC" stroke="#B9BBC2" stroke-dasharray="3 3">
-</rect>
-<rect x="127.8" y="110.1" width="42.0" height="69.9" rx="5" fill="#2236D9">
-</rect>
-<text x="148.8" y="127.1" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">23 €</text>
-<text x="148.8" y="196" text-anchor="middle" font-size="11.5" fill="#575A63">janv.</text>
-<rect x="187.3" y="66.4" width="42.0" height="113.6" rx="5" fill="#FDFDFC" stroke="#B9BBC2" stroke-dasharray="3 3">
-</rect>
-<rect x="187.3" y="86.0" width="42.0" height="94.0" rx="5" fill="#2236D9">
-</rect>
-<text x="208.3" y="103.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">31 €</text>
-<text x="208.3" y="59.4" text-anchor="middle" font-size="19" class="wi-e">🚲</text>
-<text x="208.3" y="196" text-anchor="middle" font-size="11.5" fill="#575A63">févr.</text>
-<rect x="246.8" y="61.5" width="42.0" height="118.5" rx="5" fill="#FDFDFC" stroke="#B9BBC2" stroke-dasharray="3 3">
-</rect>
-<rect x="246.8" y="79.2" width="42.0" height="100.8" rx="5" fill="#2236D9">
-</rect>
-<text x="267.8" y="96.2" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">33 €</text>
-<text x="267.8" y="196" text-anchor="middle" font-size="11.5" fill="#575A63">mars</text>
-<rect x="306.3" y="32.9" width="42.0" height="147.1" rx="5" fill="#FDFDFC" stroke="#B9BBC2" stroke-dasharray="3 3">
-</rect>
-<rect x="306.3" y="51.3" width="42.0" height="128.7" rx="5" fill="#2236D9">
-</rect>
-<text x="327.3" y="68.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">42 €</text>
-<text x="327.3" y="196" text-anchor="middle" font-size="11.5" fill="#575A63">avr.</text>
+<path d="M0.0 61.1H12.6V61.1H25.2V61.1H37.7V61.1H50.3V75.0H62.9V75.0H75.5V75.0H88.1V121.8H100.6V130.3H113.2V132.5H125.8V210H0.0Z" style="fill:var(--cyc,#2236D9)">
+</path>
+<path d="M125.8 147.3H138.4V148.4H151.0V152.5H163.5V153.5H176.1V156.2H188.7V157.3H201.3V158.3H213.9V160.1H226.5V161.1H239.0V165.1H251.6V166.1H264.2V167.1H276.8V168.8H289.4V169.8H301.9V170.9H314.5V171.9H327.1V172.9H339.7V187.2H352.3V187.2H364.8V187.2H377.4V69.5H390.0V210H125.8Z" fill="url(#hatch)">
+</path>
+<path d="M0.0 61.1H12.6V61.1H25.2V61.1H37.7V61.1H50.3V75.0H62.9V75.0H75.5V75.0H88.1V121.8H100.6V130.3H113.2V132.5H125.8V147.3H138.4V148.4H151.0V152.5H163.5V153.5H176.1V156.2H188.7V157.3H201.3V158.3H213.9V160.1H226.5V161.1H239.0V165.1H251.6V166.1H264.2V167.1H276.8V168.8H289.4V169.8H301.9V170.9H314.5V171.9H327.1V172.9H339.7V187.2H352.3V187.2H364.8V187.2H377.4V69.5H390.0" fill="none" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke">
+</path>
+<path d="M0 204.0H390" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 4" vector-effect="non-scaling-stroke">
+</path>
+<path d="M346.0 187.2V210" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke">
+</path>
 </svg>
-<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+<span class="wk-b" style="left:17.74%">126 €</span>
+<span class="wk-b on" style="left:40.32%">126 €</span>
+<span class="wk-b" style="left:62.90%">126 €</span>
+<span class="wk-b up" style="left:85.48%;bottom:42px">322 €</span>
+<span class="mark" style="left:88.71%;top:89.13%">
+</span>
+<div class="lens glass" style="left:clamp(6px,calc(88.71% - 70px),calc(100% - 146px))">
+<div style="font-size:11.5px;font-weight:600">25&nbsp;déc., point bas</div>
+<div class="num" style="font-size:24px">295,04&nbsp;€</div>
+</div>
+</div>
+<div class="bleed blue" style="padding:6px 18px 0">
+<div class="mut c-ax">
+<span>28&nbsp;nov.</span>
+<span>28&nbsp;déc.</span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:6px;min-height:18px">
+<span class="mut" aria-live="polite">Un doigt lit un jour, deux font défiler.</span>
+<button class="wif-link" data-a="wifOpen">Et si… ?</button>
+</div>
+</div>
+</div>
+<div class="bleed blue" style="padding:10px 18px 22px">
+<div class="segs" style="margin-bottom:14px">
+<button class="seg on" data-a="range" data-v="cycle" aria-pressed="true">Jusqu'à la paie</button>
+<button class="seg" data-a="range" data-v="deux" aria-pressed="false">Deux paies</button>
+</div>
+<div id="c-day">
+<div class="mut">Par jour, aujourd'hui compris · paie dans 20 jours</div>
+<div class="num" style="font-size:60px;margin:2px 0 8px">35,36&nbsp;€</div>
+<div class="dr-t">Vos dépenses, par jour</div>
+<div class="dr">
+<div class="dr-b">
+<i class="can" style="width:100.00%">
+</i>
+<i class="ok" style="width:50.90%">
 </i>
 </div>
-<div class="wi-k">
+<span class="dr-l" style="left:0">budget prévu <b>18&nbsp;€</b>
+</span>
+<span class="dr-l" style="right:min(0.00%,calc(100% - 288px))">à ne pas dépasser <b>35,36&nbsp;€</b>
+</span>
+<i class="dr-p" style="left:44.03%">
+</i>
+<span class="dr-r" style="left:clamp(96px,44.03%,calc(100% - 96px))">vous dépensez en vrai <b>15,57&nbsp;€</b>
+</span>
+</div>
+<button class="pace" data-a="paceOpen">
+<span class="grow">À ce rythme, il restera <b>344&nbsp;€</b> la veille de paie</span>
+<span aria-hidden="true">›</span>
+</button>
+</div>
+<div class="two" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.35);padding-top:12px">
+<div>
+<div class="mut">Au plus bas, 25&nbsp;déc.</div>
+<div class="num" style="font-size:28px;margin-top:4px;color:#fff">295,04&nbsp;€</div>
+</div>
+<div>
+<div class="mut">Veille de paie</div>
+<div class="num" style="font-size:28px;margin-top:4px">295,04&nbsp;€</div>
+</div>
+</div>
+<section class="ad" aria-label="Mettre de côté">
+<div class="ad-h">
+<span class="mut">Mettre de côté</span>
+<span class="mut">vers votre LEP · 2,5 %</span>
+</div>
+<div class="ad-amt">
+<button class="ad-pm" data-a="asideStep" data-v="-5000" aria-label="50 € de moins">−</button>
+<span class="num">100&nbsp;€</span>
+<button class="ad-pm" data-a="asideStep" data-v="5000" aria-label="50 € de plus">+</button>
+</div>
+<div class="ad-v ok" role="status">Dans la marge · au pire 112&nbsp;€ le 27&nbsp;déc.</div>
+<div class="ad-ch">
+<svg viewBox="0 0 320 118" preserveAspectRatio="none" role="img" aria-label="Solde prévu jusqu'au 27&nbsp;janv., avant et après un virement de 100&nbsp;€">
+<defs>
+<pattern id="ad-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="1.3" height="5" fill="#fff" fill-opacity=".55">
+</rect>
+</pattern>
+</defs>
+<rect x="0" y="111.6" width="320" height="4.4" fill="url(#ad-h)">
+</rect>
+<line x1="0" x2="320" y1="116" y2="116" stroke="#fff" stroke-opacity=".5" vector-effect="non-scaling-stroke">
+</line>
+<line x1="129.2" x2="129.2" y1="0" y2="116" stroke="#fff" stroke-opacity=".45" stroke-dasharray="2 3" vector-effect="non-scaling-stroke">
+</line>
+<path d="M0.0 65.2H6.2V76.7H12.3V77.5H18.5V80.6H24.6V81.4H30.8V83.6H36.9V84.3H43.1V85.1H49.2V86.5H55.4V87.3H61.5V90.4H67.7V91.2H73.8V92.0H80.0V93.2H86.2V94.0H92.3V94.8H98.5V95.6H104.6V96.4H110.8V107.4H116.9V107.4H123.1V107.4H129.2V16.6H135.4V21.8H141.5V22.6H147.7V23.4H153.8V25.5H160.0V30.1H166.2V31.5H172.3V32.3H178.5V65.7H184.6V73.1H190.8V75.6H196.9V76.9H203.1V77.7H209.2V80.9H215.4V81.7H221.5V83.8H227.7V84.6H233.8V85.4H240.0V86.8H246.2V87.6H252.3V88.3H258.5V95.1H264.6V95.9H270.8V97.2H276.9V97.9H283.1V98.7H289.2V99.5H295.4V100.3H301.5V101.1H307.7V101.9H313.8V102.7H320V109.6H313.8V108.7H307.7V107.8H301.5V106.9H295.4V106.0H289.2V105.1H283.1V104.2H276.9V103.3H270.8V102.0H264.6V101.1H258.5V94.2H252.3V93.4H246.2V92.5H240.0V91.0H233.8V90.1H227.7V89.2H221.5V87.0H215.4V86.1H209.2V82.8H203.1V81.9H196.9V80.4H190.8V77.9H184.6V70.4H178.5V36.9H172.3V36.0H166.2V34.4H160.0V29.7H153.8V27.5H147.7V26.6H141.5V25.7H135.4V20.4H129.2V111.1H123.1V110.9H116.9V110.8H110.8V99.7H104.6V98.8H98.5V97.8H92.3V96.9H86.2V96.0H80.0V94.6H73.8V93.7H67.7V92.7H61.5V89.5H55.4V88.5H49.2V87.0H43.1V86.1H36.9V85.1H30.8V82.8H24.6V81.8H18.5V78.4H12.3V77.3H6.2V65.2H0.0Z" fill="#fff" fill-opacity=".16">
+</path>
+<path d="M0.0 60.8H6.2V72.3H12.3V73.1H18.5V76.2H24.6V77.0H30.8V79.1H36.9V79.9H43.1V80.7H49.2V82.1H55.4V82.9H61.5V86.0H67.7V86.8H73.8V87.6H80.0V88.8H86.2V89.6H92.3V90.4H98.5V91.2H104.6V92.0H110.8V103.0H116.9V103.0H123.1V103.0H129.2V12.2H135.4V17.4H141.5V18.2H147.7V19.0H153.8V21.1H160.0V25.7H166.2V27.1H172.3V27.9H178.5V61.3H184.6V68.7H190.8V71.2H196.9V72.5H203.1V73.3H209.2V76.5H215.4V77.3H221.5V79.4H227.7V80.2H233.8V81.0H240.0V82.4H246.2V83.2H252.3V83.9H258.5V90.7H264.6V91.5H270.8V92.8H276.9V93.5H283.1V94.3H289.2V95.1H295.4V95.9H301.5V96.7H307.7V97.5H313.8V98.3H320" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+</path>
+<path d="M0.0 65.2H6.2V76.7H12.3V77.5H18.5V80.6H24.6V81.4H30.8V83.6H36.9V84.3H43.1V85.1H49.2V86.5H55.4V87.3H61.5V90.4H67.7V91.2H73.8V92.0H80.0V93.2H86.2V94.0H92.3V94.8H98.5V95.6H104.6V96.4H110.8V107.4H116.9V107.4H123.1V107.4H129.2V16.6H135.4V21.8H141.5V22.6H147.7V23.4H153.8V25.5H160.0V30.1H166.2V31.5H172.3V32.3H178.5V65.7H184.6V73.1H190.8V75.6H196.9V76.9H203.1V77.7H209.2V80.9H215.4V81.7H221.5V83.8H227.7V84.6H233.8V85.4H240.0V86.8H246.2V87.6H252.3V88.3H258.5V95.1H264.6V95.9H270.8V97.2H276.9V97.9H283.1V98.7H289.2V99.5H295.4V100.3H301.5V101.1H307.7V101.9H313.8V102.7H320" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 4" vector-effect="non-scaling-stroke">
+</path>
+</svg>
+<i class="ad-pt" style="left:38.47%;top:111.1px">
+</i>
+<span class="ad-pay" style="left:clamp(42px,40.37%,calc(100% - 42px))">paie · 28&nbsp;déc.</span>
+</div>
+<div class="ad-x">
+<span>Aujourd'hui</span>
+<span>veille de paie · 27&nbsp;janv.</span>
+</div>
+<div class="ad-k">
 <span>
-<i class="a">
-</i>par jour, avec les envies</span>
+<i class="l">
+</i>prévu</span>
+<span>
+<i class="d">
+</i>après virement</span>
 <span>
 <i class="b">
-</i>sans elles</span>
+</i>si ça dérape</span>
 <span>
-<i class="c">
-</i>sous votre budget, 18&nbsp;€</span>
+<i class="f">
+</i>à garder, 100&nbsp;€</span>
 </div>
-<div class="wi-q">
-<div class="wi-r" data-id="emxeqkxc01">
-<button class="wi-rb" data-a="wiOpen" data-v="emxeqkxc01">
-<span class="wi-ri" aria-hidden="true">🚲</span>
-<span class="grow">
-<span class="wi-rt">
-<span>Vélo</span>
-<b>180&nbsp;€</b>
+<div class="segs ad-p">
+<button class="seg" data-a="asideProf" data-v="prudent" aria-pressed="false">Prudent</button>
+<button class="seg on" data-a="asideProf" data-v="equi" aria-pressed="true">Équilibré</button>
+<button class="seg" data-a="asideProf" data-v="ambi" aria-pressed="false">Ambitieux</button>
+</div>
+<div class="mut ad-s">La moitié du matelas reste, avec une dérive raisonnable.</div>
+<div class="mut ad-s">Virez d'ici le 15&nbsp;déc. : intérêts dès le 16&nbsp;déc.</div>
+<div class="ad-b">
+<button class="btn pri" data-a="asideGo">Préparer le virement</button>
+<button class="link" data-a="asideNo" data-v="20785">Pas ce mois</button>
+</div>
+<button class="link ad-pg" data-a="progNew" data-k="l2">Chaque mois plutôt ? Programmer un versement ›</button>
+</section>
+</div>
+<section style="padding-top:14px">
+<button class="row" data-a="view" data-v="patri" style="min-height:52px">
+<span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">comptes, livrets et Bourse</span>
 </span>
-<span class="wi-bar">
-<i style="width:0.0%">
-</i>
+<strong>14 528,36&nbsp;€</strong>
+<span class="mut" aria-hidden="true" style="font-size:18px">›</span>
+</button>
+<button class="row" data-a="goRecv" style="min-height:56px">
+<span class="grow" style="font-weight:650">En attente<span class="sub" style="font-weight:400">2 à recevoir · 1 à débiter · hors reste à vivre</span>
 </span>
-<span class="sub">le 28&nbsp;févr.</span>
+<span style="font-weight:650;text-align:right">≈ +475,00&nbsp;€<span class="sub" style="font-weight:400">−42,00&nbsp;€</span>
+</span>
+<span class="mut" aria-hidden="true" style="font-size:18px;margin-left:6px">›</span>
+</button>
+<button class="row" data-a="fiscOpen" style="min-height:52px">
+<span class="grow" style="font-weight:650">Fiscalité<span class="sub" style="font-weight:400">placements 2026 · rien à déclarer</span>
+</span>
+<span class="mut" aria-hidden="true" style="font-size:18px">›</span>
+</button>
+</section>
+<section id="c-list" style="padding-top:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+<h2 style="margin:0">À venir</h2>
+</div>
+<button class="row" data-a="editOp" data-v="m6@24323">
+<span class="d">8&nbsp;déc.</span>
+<span class="grow">Vidéo à la demande<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−13,49&nbsp;€</span>
+<span class="sub">reste 993,01&nbsp;€</span>
 </span>
 </button>
-</div>
-</div>
-<div class="mut wi-ft">
-</div>
-<div class="fz-h" style="margin-top:26px">À date fixe</div>
-<label class="wi-r fx">
-<span class="wi-ri" aria-hidden="true">🛡️</span>
-<span class="grow">
-<span class="wi-rt">
-<span>Assurance auto</span>
-<b>135&nbsp;€</b>
+<button class="row" data-a="editOp" data-v="xmxeqkxc0">
+<span class="d">
 </span>
-<span class="sub">le 18&nbsp;janv. · étaler : 67&nbsp;€ par paie</span>
+<span class="grow">Machine à café<span class="sub">exceptionnel</span>
 </span>
-<input class="sw" type="checkbox" role="switch" data-ch="wiFix:m11" aria-label="Étaler Assurance auto">
-</label>
-<div class="mut wi-ft">Étalée, une dépense se réserve un peu à chaque paie au lieu de peser d'un coup sur la dernière.</div>
-<div style="margin-top:22px">
-<section class="fo">
-<button class="fo-h" data-a="fold" data-v="wi-c" aria-expanded="false">
-<span class="fo-t">Ce qui est compté<span class="sub">équilibré, 18&nbsp;€ par jour</span>
+<span style="text-align:right">
+<span class="down">−229,00&nbsp;€</span>
+<span class="sub">reste 993,01&nbsp;€</span>
 </span>
-<span class="fo-v ">
+</button>
+<button class="row" data-a="editOp" data-v="m2@24323">
+<span class="d">10&nbsp;déc.</span>
+<span class="grow">Électricité<span class="sub">chaque mois</span>
 </span>
-<i class="fo-c" aria-hidden="true">
+<span style="text-align:right">
+<span class="down">−54,00&nbsp;€</span>
+<span class="sub">reste 903,01&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="m3@24323">
+<span class="d">12&nbsp;déc.</span>
+<span class="grow">Box internet<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−29,99&nbsp;€</span>
+<span class="sub">reste 837,02&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="m4@24323">
+<span class="d">15&nbsp;déc.</span>
+<span class="grow">Forfait mobile<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−12,99&nbsp;€</span>
+<span class="sub">reste 770,03&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="x3">
+<span class="d">17&nbsp;déc.</span>
+<span class="grow">Concert<span class="sub">exceptionnel</span>
+</span>
+<span style="text-align:right">
+<span class="down">−52,00&nbsp;€</span>
+<span class="sub">reste 682,03&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="m5@24323">
+<span class="d">20&nbsp;déc.</span>
+<span class="grow">Musique en ligne<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−10,99&nbsp;€</span>
+<span class="sub">reste 617,04&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="openTrip" data-v="t2">
+<span class="d">25&nbsp;déc.</span>
+<span class="grow">Lyon : reste du budget<span class="sub">budget voyage</span>
+</span>
+<span style="text-align:right">
+<span class="down">−250,00&nbsp;€</span>
+<span class="sub">reste 295,04&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="pay@20815">
+<span class="d">28&nbsp;déc.</span>
+<span class="grow">Salaire (date supposée)<span class="sub">paie</span>
+</span>
+<span style="text-align:right">
+<span class="up">+2 080,00&nbsp;€</span>
+<span class="sub">reste 2 357,04&nbsp;€</span>
+</span>
+</button>
+<button class="up-more" data-a="upMore" aria-expanded="false">
+<span class="grow">Après la paie<span class="sub">14 opérations jusqu'au 28&nbsp;janv.</span>
+</span>
+<i class="" aria-hidden="true">
 </i>
 </button>
 </section>
-<section class="fo">
-<button class="fo-h" data-a="fold" data-v="wi-p" aria-expanded="false">
-<span class="fo-t">Achetées</span>
-<span class="fo-v ">1</span>
-<i class="fo-c" aria-hidden="true">
-</i>
-</button>
-</section>
-</div>
 </main>
 <div class="flash glass" role="status">
-<span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">Machine à café : 229&nbsp;€, réserve libérée</span>
+<span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">Machine à café : achat enregistré, 229&nbsp;€</span>
 <button class="btn pri" data-a="undo">Annuler</button>
 <button class="btn" data-a="noflash" aria-label="Fermer">×</button>
 </div>
@@ -132,5 +352,6 @@
 <button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
 <button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
 </div>
+<button class="fab glass" data-a="newExtra" aria-label="Ajouter une opération exceptionnelle">+</button>
 </nav>
 </div>

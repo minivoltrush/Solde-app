@@ -49,7 +49,7 @@ const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
   ['std', 'Standard', 'Analyses et conseils compris.'],
   ['adv', 'Avancé', 'Tout, avec les repères de la courbe et l\'inspection.']];
-const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : [], featOn('envies') && (wiList().length || ((S.envies || {}).fix || []).length) ? ['envies'] : []);
+const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : [], featOn('envies') && wiList().length ? ['envies'] : []);
 const featIsOn = k => FEAT_STD.includes(k) ? featOn(k) : !!S.settings[k];
 const featModel = () => (FEAT_MODELS.find(([m]) => { const on = featModelOn(m); return FEAT_STD.concat(FEAT_ADV).every(k => featIsOn(k) === on.includes(k)); }) || [null])[0];
 function featModelsHTML() {
@@ -94,7 +94,7 @@ const FEATS = [
       ['dort', 'Argent qui dort', 'ce que votre compte n\'utilise jamais, et où le placer.'],
       ['surplus', 'Surplus <span class="beta">BETA</span>', 'un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret.']]],
     ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Réglages, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
-    ['Envies', 'Un achat qui peut attendre, réservé peu à peu', [['envies', '', 'À quelle paie l\'achat passe sans risque, et comment y arriver. Une part est réservée à chaque paie : elle sort du reste à vivre, jamais du compte. Dans Réglages › Prévisionnel.']]],
+    ['Envies', 'Un achat qui peut attendre', [['envies', '', 'Un nom, un prix : l\'app dit à quelle paie l\'achat passe, et peut en mettre une part de côté d\'ici là. Dans Réglages › Prévisionnel.']]],
     ['Récaps en cartes', 'Votre semaine en Bourse, votre année', [
       ['wrap', 'Semaine', 'le vendredi après la clôture de Paris, en tête de Bourse.'],
       ['wrapPop', 'Ouverture automatique', 'le récap de la semaine s\'ouvre seul une fois, du vendredi soir au lundi.', 'wrap'],
@@ -157,8 +157,7 @@ Object.assign(CHG, {
   annee: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wrapN: (el, k) => { S.settings[k] = el.checked; save(); syncWidgets(); return render(); },
   prog: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.sub === 'prog') ui.sub = ''; save(); return render(); },
-  /* coupée : rien ne reste en douce, les versements et montants par jour réduits reviennent ; la liste et la réserve sont gardées */
-  envies: (el, k) => { const n = E.copy(S); n.settings.envies = el.checked; if (!el.checked) { wiOff(n); if (['envies', 'envie'].includes(ui.view)) ui.view = null; } if (!wiList().length) { S.settings.envies = el.checked; save(); return render(); } return commit(n, el.checked ? 'Envies affichées, réserve reprise' : 'Envies coupées : tout revient au reste à vivre'); },
+  envies: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   abos: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   flux: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'flux') ui.view = null; save(); return render(); },
   oled: (el, k) => { S.settings.oled = el.checked; save(); return render(); },

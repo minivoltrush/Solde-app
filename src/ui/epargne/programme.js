@@ -19,12 +19,10 @@ function pgCols(P) { const k = { sav: 0, inv: 0 }; return P.map(p => { const n =
 function pgCycle() { const t = T(), s = E.summary(S, t), lp = E.lastPay(S, t), nx = s.pay.i; return { t, from: isFinite(lp) && lp < nx && nx - lp <= 62 ? lp : nx - 31, to: nx - 1, pay: nx }; }
 const pgWhen = (i, t) => i === t ? 'aujourd\'hui' : i === t - 1 ? 'hier' : i === t + 1 ? 'demain' : 'le ' + dm(i);
 
-/* réduit pour une envie (envies/envies.js) : le montant d'habitude, et pour laquelle */
-const pgLess = id => { const x = wiProg(id); return x ? `<span class="sub pg-ls">au lieu de ${blE(x.a)}, pour ${esc(x.name)}</span>` : ''; };
 /* À valider : une carte par échéance passée depuis la dernière saisie ; compacte sur l'accueil */
 function progDueHTML(home) {
   if (!featOn('prog')) return ''; const t = T(), D = E.progDue(S, t); if (!D.length) return '';
-  const card = o => `<div class="pg-dc${home ? ' home' : ''}"><div class="pg-dt"><i class="pg-ic" style="--c:${PG_COL[o.kind]}"></i><span class="grow"><span class="pg-k">Virement programmé · ${pgWhen(o.i, t)}${o.late != null ? ', prévu le ' + dm(o.late) : ''}</span><b>${blE(o.a)} vers ${esc(pgName(o.dest))}</b>${pgLess(o.id)}<span class="sub">Faites-le depuis votre banque, puis validez : Solde le compte déjà.</span></span></div>
+  const card = o => `<div class="pg-dc${home ? ' home' : ''}"><div class="pg-dt"><i class="pg-ic" style="--c:${PG_COL[o.kind]}"></i><span class="grow"><span class="pg-k">Virement programmé · ${pgWhen(o.i, t)}${o.late != null ? ', prévu le ' + dm(o.late) : ''}</span><b>${blE(o.a)} vers ${esc(pgName(o.dest))}</b><span class="sub">Faites-le depuis votre banque, puis validez : Solde le compte déjà.</span></span></div>
 <div class="pg-db"><button class="btn pri" data-a="progOk" data-v="${esc(o.id)}">C'est fait</button><button class="btn" data-a="progLater" data-v="${esc(o.id)}">Demain</button><button class="link" data-a="progSkip" data-v="${esc(o.id)}">Pas ce mois</button></div></div>`;
   return home ? D.slice(0, 2).map(card).join('') + (D.length > 2 ? `<button class="link" data-a="progOpen" data-v="home" style="align-self:flex-start">${D.length - 2} autre${D.length > 3 ? 's' : ''} à valider ›</button>` : '') : `<section class="bl-sec pg-sec"><div class="bl-h">À valider</div>${D.map(card).join('')}</section>`;
 }
@@ -48,7 +46,7 @@ const PG_ST = { done: 'fait', ok: 'fait', due: 'à valider', next: 'à venir', s
 function pgCycleHTML() {
   const C = pgCycle(), O = E.progOcc(S, C.t, C.from - 1, C.to); if (!O.length) return '';
   const act = o => o.state === 'next' ? `<button class="link pg-a" data-a="progSkip" data-v="${esc(o.id)}">Pas ce mois</button>` : o.state === 'skip' ? `<button class="link pg-a" data-a="progUndo" data-v="${esc(o.id)}">Rétablir</button>` : o.state === 'ok' ? `<button class="link pg-a" data-a="progUndo" data-v="${esc(o.id)}">Annuler</button>` : '';
-  const row = o => `<div class="pg-r ${o.state}"><span class="d">${dm(o.i)}</span><span class="grow">${esc(pgName(o.dest))}<span class="sub"><i class="pg-st ${o.state}">${PG_ST[o.state]}</i>${o.state === 'ok' && o.okI != null ? ' le ' + dm(o.okI) : o.state === 'done' ? ' · mise à jour' : ''}${o.late != null && o.late !== o.i ? ' · prévu le ' + dm(o.late) : ''}</span>${pgLess(o.id)}</span><span class="amt">${blE(o.a)}</span>${act(o)}</div>`;
+  const row = o => `<div class="pg-r ${o.state}"><span class="d">${dm(o.i)}</span><span class="grow">${esc(pgName(o.dest))}<span class="sub"><i class="pg-st ${o.state}">${PG_ST[o.state]}</i>${o.state === 'ok' && o.okI != null ? ' le ' + dm(o.okI) : o.state === 'done' ? ' · mise à jour' : ''}${o.late != null && o.late !== o.i ? ' · prévu le ' + dm(o.late) : ''}</span></span><span class="amt">${blE(o.a)}</span>${act(o)}</div>`;
   const sum = st => O.filter(o => st.includes(o.state)).reduce((s, o) => s + o.a, 0), gone = sum(['done', 'ok']), todo = sum(['due', 'next']);
   return `<section class="bl-sec pg-sec"><div class="bl-h">Ce cycle</div><p class="pg-l">${gone ? `<b>${blE(gone)}</b> déjà partis` : 'Rien de parti pour l\'instant'}${todo ? `, <b>${blE(todo)}</b> encore prévus d'ici la paie` : ''}.</p>${pgFrise(C, O)}${O.map(row).join('')}</section>`;
 }
@@ -59,7 +57,7 @@ function pgPlansHTML(P) {
     if (p.kind === 'sav') { const a = sav(p.dest); if (a) { const x = accInfo(a), cap = x.ty && x.ty.cap, m = P.filter(q => q.dest === p.dest).reduce((s, q) => s + q.month, 0); parts.push(dtRate(x.r) + ' %'); if (cap) { const left = cap - x.v, n = m > 0 ? Math.ceil(left / m) : null; if (left <= 0) parts.push('livret plein'); else if (n != null && n <= 120) { const pp = E.parts(t), k = pp.y * 12 + pp.m + n; parts.push('plein vers ' + MOIS[k % 12] + ' ' + Math.floor(k / 12)); } } } }
     else { if (p.sym && pgLine(p.sym)) parts.push('pour ' + pgLine(p.sym)); parts.push(blE(p.month * 12) + ' sur un an'); }
     return parts.join(' · '); };
-  const row = (p, j) => `<button class="pg-p" data-a="progEdit" data-v="${esc(p.id)}"><i class="pg-sw" style="background:${cols[j].c};opacity:${cols[j].o}"></i><span class="grow">${esc(p.label)}<span class="sub">${esc(sub(p))}</span>${(x => x ? `<span class="sub pg-ls">${blE(x.to)} jusqu'au ${dm(x.end)}, pour ${esc(x.name)}</span>` : '')(wiRule(p.id))}</span><span class="amt">${blE(p.a)}<small>${p.every > 1 ? FREQ[p.every] : 'par mois'}</small></span></button>`;
+  const row = (p, j) => `<button class="pg-p" data-a="progEdit" data-v="${esc(p.id)}"><i class="pg-sw" style="background:${cols[j].c};opacity:${cols[j].o}"></i><span class="grow">${esc(p.label)}<span class="sub">${esc(sub(p))}</span></span><span class="amt">${blE(p.a)}<small>${p.every > 1 ? FREQ[p.every] : 'par mois'}</small></span></button>`;
   const grp = k => { const L = P.map((p, j) => [p, j]).filter(([p]) => p.kind === k); return L.length ? `<div class="pg-g">${PG_KIND[k]}</div>${L.map(([p, j]) => row(p, j)).join('')}` : ''; };
   return `<section class="bl-sec pg-sec"><div class="bl-h">Chaque mois</div>${grp('sav')}${grp('inv')}<button class="btn pri pg-new" data-a="progNew">Programmer un versement</button></section>`;
 }

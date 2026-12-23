@@ -175,22 +175,22 @@ def AISE(st, d=0):  # d : autant de moins sur le compte depuis la première sais
         for x in l['banks']:
             if x['name'] == b['name']: x['before'] -= d; x['after'] -= d
     for h in st.get('history') or []: h['v'] -= d
-def SERRE(st): AISE(st, 40000)  # il faut attendre une paie ou deux : les trois façons d'y arriver
+def SERRE(st): AISE(st, 40000)  # il faut attendre une paie ou deux : la date est plus loin
 def ENVIE(base, a, got, last=0, cyc=(2026, 11, 28)):  # une envie de a centimes, prévue le 28 janvier, dont got réservés le 28 novembre ; last : dépense en plus à la dernière saisie ; cyc : dernière paie servie
     def f(st):
         from datetime import date
         D = lambda *d: (date(*d) - date(1970, 1, 1)).days
-        base(st); j = D(2027, 1, 28); st['envies'] = {'list': [{'id': 'v1', 'name': 'Machine à café', 'ico': '', 'a': a, 'at': D(2026, 11, 3), 'was': j, 'say': j, 'due': j}], 'log': [{'i': D(2026, 11, 28), 'a': got, 'k': 'dep'}] if got else [], 'plan': [], 'fix': [], 'past': [], 'cyc': D(*cyc)}; st['log'][-1]['rq'] = 1  # « C'était… ? » déjà répondu
+        base(st); j = D(2027, 1, 28); st['envies'] = {'list': [{'id': 'v1', 'name': 'Machine à café', 'ico': '', 'a': a, 'at': D(2026, 11, 3), 'due': j}], 'log': [{'i': D(2026, 11, 28), 'a': got, 'k': 'dep'}] if got else [], 'plan': [], 'past': [], 'cyc': D(*cyc)}; st['log'][-1]['rq'] = 1  # « C'était… ? » déjà répondu
         if last:
             b, l = st['banks'][0], st['log'][-1]; b['balance'] -= last; l['after'] -= last
             for x in l['banks']:
                 if x['name'] == b['name']: x['after'] -= last
     return f
-WI = lambda base, prix='249', nom='Machine à café': [('etat', base), A('wiView'), A('wiNew'), ('f', '#wi-n', nom), ('f', '#wi-a', prix)]
+CH = lambda k, v='', val='', chk=None: ('chs', k, v, val, chk)
+WI = lambda base, prix='249', nom='Machine à café': [('etat', base), A('wiNew'), ('f', '#wi-n', nom), ('f', '#wi-a', prix)]
 WI0 = WI(SERRE)
 WI1 = WI0 + [A('wiSave')]
 WI2 = WI1 + [A('wiNew'), ('f', '#wi-n', 'Vélo'), ('f', '#wi-a', '180'), A('wiSave')]
-TOT = [('etat', ENVIE(AISE, 12000, 4000, cyc=(2026, 10, 28))), A('openUpdate'), ('f', '#u-b1', '612,49'), ('f', '#u-b2', '641,01'), A('saveUpdate')]  # la part de la paie est prise à cette mise à jour : la date peut avancer
 PRE = ('js', "sessionStorage.setItem('pre', '1'); sessionStorage.setItem('eb', '1')")
 
 def RI(k, lu=0):  # reprendre le passé : écran de choix, puis (lu) ce que le faux Claude a recopié
@@ -201,11 +201,10 @@ SCENES = [
   ('accueil-de-cote', [('etat', RICHE), A('asideProf', 'ambi'), A('asideStep', '5000')]), ('accueil-de-cote-prudent', [A('asideProf', 'prudent'), A('asideStep', '-5000')]), ('accueil-de-cote-rien', [('etat', MATELAS), A('asideProf', 'prudent')]), ('accueil-de-cote-masque', [('c', '[data-a="asideNo"]')]), ('accueil-de-cote-ramene', [('c', '[data-a="asideNo"]'), ('c', '[data-a="asideShow"]')]),
   ('reglages-prog-a-valider', [('etat', A_VALIDER), A('progOpen', 'savings')]), ('reglages-prog-fait', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progOk"]')]), ('reglages-prog-saute', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progSkip"]')]), ('reglages-prog-vide', [('etat', SANS_PROG), A('progOpen', '')]),
   ('feuille-prog-nouveau', [A('progNew')]), ('feuille-prog-modifier', [A('progEdit', 'mv')]),
-  ('envies-vide', [('etat', SERRE), A('wiView')]), ('feuille-envie-vide', [('etat', SERRE), A('wiNew')]), ('feuille-envie', WI0), ('feuille-envie-versement', WI0 + [A('wiWay', 'vers'), A('wiCut', '1'), A('wiWhy')]), ('feuille-envie-quotidien', WI0 + [A('wiWay', 'jour'), A('wiTo', '-1'), A('wiGrid')]), ('feuille-envie-attendre', WI0 + [A('wiWay', 'rien')]),
-  ('feuille-envie-loin', WI(SERRE, '9000')), ('feuille-envie-possible', WI(AISE)), ('feuille-envie-tenir', WI(RICHE)),
-  ('envies', WI2), ('envies-masque', WI2 + [A('hide')]), ('envies-compte', WI1 + [('c', '[data-a=fold][data-v=wi-c]'), A('wiProf', 'prudent')]), ('envies-attente', [('etat', ENVIE(AISE, 24900, 9000)), ('jour', 2026, 12, 29), A('wiView')]), ('vue-envie', WI2 + [('c', '.wi-rb')]), ('feuille-envie-modifier', WI2 + [('c', '.wi-rb'), ('c', '[data-a=wiEdit]')]), ('feuille-envie-ajuster', [('etat', ENVIE(AISE, 24900, 9000)), A('wiOpen', 'v1'), ('c', '[data-a=wiMv]'), A('wiMvStep', '1000')]),
-  ('feuille-envie-achat', WI2 + [('c', '.wi-rb'), ('c', '[data-a=wiBuy]')]), ('feuille-envie-abandon', WI2 + [('c', '.wi-rb'), ('c', '[data-a=wiEdit]'), A('wiDrop')]), ('accueil-envies', WI2 + [A('tab', 'home')]), ('accueil-envies-masque', WI2 + [A('tab', 'home'), A('hide')]), ('feuille-rav-envies', WI2 + [A('tab', 'home'), A('ravOpen')]), ('reglages-trips-envies', WI2 + SET('trips')),
-  ('accueil-envie-prete', [('etat', ENVIE(AISE, 9000, 9000))]), ('accueil-envie-plus-tot', TOT), ('accueil-envie-derape', [('etat', ENVIE(AISE, 80000, 60000))]), ('accueil-envie-plus-couverte', [('etat', ENVIE(lambda st: AISE(st, 51000), 24900, 9000))]), ('feuille-envie-derape', [('etat', ENVIE(AISE, 80000, 60000)), A('wiCutOpen')]), ('feuille-envie-plus-couverte', [('etat', ENVIE(lambda st: AISE(st, 51000), 24900, 9000)), A('wiCutOpen')]), ('accueil-envie-reconnue', [('etat', ENVIE(AISE, 18000, 6000, 21000))]),
+  ('feuille-envie-vide', [('etat', SERRE), A('wiNew')]), ('feuille-envie', WI0), ('feuille-envie-sans-part', WI0 + [CH('wiEnv', chk=False)]), ('feuille-envie-emoji', WI0 + [A('wiGrid')]), ('feuille-envie-loin', WI(SERRE, '9000')), ('feuille-envie-possible', WI(AISE)),
+  ('feuille-envie-modifier', [('etat', ENVIE(AISE, 24900, 9000)), A('wiOpen', 'v1')]), ('feuille-envie-prete', [('etat', ENVIE(AISE, 9000, 9000)), A('wiOpen', 'v1')]), ('feuille-envie-achat', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1')]),
+  ('accueil-envies', WI2 + [A('tab', 'home')]), ('accueil-envies-masque', WI2 + [A('tab', 'home'), A('hide')]), ('feuille-composer-envies', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen')]), ('feuille-composer-envies-coupe', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen'), CH('mixEnv', chk=False)]), ('feuille-rav-envies', WI2 + [A('tab', 'home'), A('ravOpen')]),
+  ('reglages-trips-envies', WI2 + SET('trips')), ('reglages-trips-envie', [('etat', ENVIE(AISE, 60000, 9000))] + SET('trips')), ('reglages-trips-envies-liste', WI2 + SET('options') + [CH('frise', chk=False)] + SET('trips')), ('accueil-envie-prete', [('etat', ENVIE(AISE, 9000, 9000))]), ('accueil-envie-reconnue', [('etat', ENVIE(AISE, 18000, 6000, 21000))]),
   ('recap-bourse-semaine-avant', [A('tab', 'invest'), A('wrapOpen'), A('wrapWeek', '-1')]),
 ] + [('recap-bourse-' + str(n), [A('tab', 'invest'), A('wrapOpen')] + [A('wrapGo', '1')] * n) for n in range(7)] + [
 ] + [('annee-' + str(n), [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * n) for n in range(5)] + [
@@ -275,9 +274,8 @@ SCENES = [
 ]
 # Parcours : l'état S (et le journal d'audit) est figé à la fin, en plus de l'écran.
 # Gestionnaire « change » (data-ch) : un cas par scène, sur un champ créé pour l'occasion (CH : clé, data-v, valeur ou case cochée)
-CH = lambda k, v='', val='', chk=None: ('chs', k, v, val, chk)
 CHANGES = [
-  ('envies', WI0 + [A('wiWay', 'vers'), A('wiSave'), CH('envies', chk=False)]), ('wiFix', [('etat', SERRE), A('wiView'), ('ch', '[data-ch^=wiFix]', None)]), ('wiIco', WI0 + [CH('wiIco', val='🎻')]), ('wbDate', WI1 + [('c', '.wi-rb'), ('c', '[data-a=wiBuy]'), CH('wbDate', val='2026-12-01')]),
+  ('envies', WI1 + [CH('envies', chk=False)]), ('wiEnv', WI0 + [CH('wiEnv', chk=False)]), ('mixEnv', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen'), CH('mixEnv', chk=False)]), ('wiIco', WI0 + [CH('wiIco', val='🎻')]), ('wbDate', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), CH('wbDate', val='2026-12-01')]),
   ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('fisc', [CH('fisc', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
   ('compare', SET('hist') + [CH('compare', chk=False)]), ('dort', [A('tab', 'savings'), CH('dort', chk=False)]), ('aside', [CH('aside', chk=False)]), ('prog', [CH('prog', chk=False)]), ('mirror', SET('pc') + [CH('mirror', chk=False)]),
   ('names', [CH('names', chk=True)]), ('share', [CH('share', chk=True)]), ('crop', [CH('crop', chk=True)]), ('frais', [CH('frais', chk=True)]), ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('mixQ', [A('mixOpen'), CH('mixQ', chk=True)]), ('mixPd', [A('mixOpen'), CH('mixPd', chk=True)]), ('mixMat', [A('mixOpen'), CH('mixMat', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
@@ -305,12 +303,9 @@ CHANGES = [
   ('bgAbroad', [A('tab', 'invest'), A('bgOpenNew'), CH('bgAbroad', chk=True)]), ('bgAttach', [A('tab', 'invest'), A('bgOpenNew'), CH('bgAttach', chk=True)]),
   ('rpSub', [A('rpOpen'), CH('rpSub', val='Pour Papa et Maman')]), ('rpRound', [A('rpOpen'), CH('rpRound', chk=True)]), ('rpMono', [A('rpOpen'), CH('rpMono', chk=True)]),
 ]
-# la poignée ≡ de la première envie, glissée sous la seconde
-WI_DRAG = "(() => { const g = document.querySelector('.wi-gr'), r = g.getBoundingClientRect(), f = (t, y) => g.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: r.left + 8, clientY: r.top + y, pointerType: 'touch' })); f('pointerdown', 10); f('pointermove', 40); f('pointermove', 92); f('pointerup', 92); })()"
 JOURNEYS = [
-  ('parcours-envie', WI1), ('parcours-envie-ordre', WI2 + [('js', WI_DRAG)]), ('parcours-envie-versement', WI0 + [A('wiWay', 'vers'), A('wiSave')]), ('parcours-envie-abandonnee', WI0 + [A('wiWay', 'vers'), A('wiSave'), ('c', '.wi-rb'), ('c', '[data-a=wiEdit]'), A('wiDrop'), A('wiDropGo', '')]),
-  ('parcours-envie-achetee', WI2 + [('c', '.wi-rb'), ('c', '[data-a=wiBuy]'), ('f', '#wb-a', '229'), A('wiBuyGo')]), ('parcours-envie-paie', [('etat', ENVIE(AISE, 24900, 9000)), ('jour', 2026, 12, 29), A('openUpdate'), ('f', '#u-b1', '2300'), ('f', '#u-b2', '641'), A('saveUpdate'), A('updOk')]),
-  ('parcours-envie-reconnue', [('etat', ENVIE(AISE, 18000, 6000, 21000)), ('c', '[data-a=wiWas]')]), ('parcours-envie-derape', [('etat', ENVIE(AISE, 80000, 60000)), A('wiCutOpen'), ('c', '[data-a=wiCutGo]')]), ('parcours-envie-avancee', TOT + [A('wiFast')]),
+  ('parcours-envie', WI1), ('parcours-envie-tout-de-suite', WI0 + [A('wiSave', 'buy'), A('wiBuyGo')]), ('parcours-envie-supprimee', [('etat', ENVIE(AISE, 24900, 9000)), A('wiOpen', 'v1'), ('c', '[data-a=wiDrop]')]), ('parcours-envie-achetee', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), ('f', '#wb-a', '229'), A('wiBuyGo')]),
+  ('parcours-envie-paie', [('etat', ENVIE(AISE, 24900, 9000)), ('jour', 2026, 12, 29), A('openUpdate'), ('f', '#u-b1', '2300'), ('f', '#u-b2', '641'), A('saveUpdate'), A('updOk')]), ('parcours-envie-derape', [('etat', ENVIE(AISE, 80000, 60000)), A('openUpdate'), ('f', '#u-b1', '300'), ('f', '#u-b2', '641'), A('saveUpdate'), A('updOk')]), ('parcours-envie-reconnue', [('etat', ENVIE(AISE, 18000, 6000, 21000)), ('c', '[data-a=wiWas]')]),
   ('parcours-reprise-comptes', RI('cpt', 1) + [('ch', '[data-ch=riName]', 'BoursoBank'), A('riSave'), ('js', 'new Promise(r => setTimeout(r, 300))')]),
   ('parcours-reprise-bourse', RI('inv', 1) + [('ch', '[data-ch=riPick][data-v="1"]', ''), A('riSave'), ('js', 'new Promise(r => setTimeout(r, 400))')]),
   ('parcours-maj', [A('openUpdate'), ('f', '#u-b1', '1850,40'), ('f', '#u-b2', '348,90'), ('ch', '[data-ch=late]', None), A('saveUpdate')]),
