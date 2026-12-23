@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.20', '23 déc.', ['Patrimoine et Épargne : le total en premier.', 'Patrimoine : « Votre année » et « En blocs » d\'un glissement.', 'Chaque mois : cash flow et abonnements d\'un glissement.', 'Épargne : le choix de l\'année à côté de sa courbe.']],
   ['4.3.18', '22 déc.', ['Widget : la courbe jusqu\'à la paie, en grand ou en petit, avec son aperçu.']],
   ['4.3.17', '22 déc.', ['En test : une capture de votre banque partagée à Solde prépare la mise à jour (coupée d\'office).']],
   ['4.3.16', '22 déc.', ['Patrimoine : la période pas encore suivie est hachurée, pas à zéro.', 'Comparer les cycles : l\'avance en vert, le retard en rouge.', 'Projets : la date d\'arrivée, l\'avance ou le retard, un segment par versement.', 'Correctif : « Vos dépenses, par jour » reste quand le quotidien est retiré du reste à vivre.', 'Correctif : noms sur la courbe, le montant est celui de l\'opération nommée.']],
