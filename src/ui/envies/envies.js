@@ -72,7 +72,7 @@ function wiSay(R, M) {
   const { X, o } = M, b = x => `<b>${x}</b>`, no = X.Q.find(q => q.k == null), ok = R.filter(r => r.a != null), lo = ok.reduce((m, r) => !m || r.a < m.a ? r : m, null), who = o.real != null && o.real >= o.dly ? 'ce que vous dépensez vraiment' : 'votre budget';
   if (no) return `Au rythme actuel, ${b(esc(no.e.name))} ne passe pas dans l'année. Touchez-la pour voir comment y arriver.`;
   if (!lo) return 'La paie arrive demain.';
-  if (lo.a >= o.pace) return `Tout tient : par jour, vous restez à ${b(blE(lo.a))} au moins, au-dessus de ${who}.`;
+  if (lo.a >= o.pace) return `Tout tient : il reste au moins ${b(blE(lo.a))} par jour, plus que ${who}.`;
   return `Le plus serré : ${b(blE(lo.a))} par jour ${lo.k ? 'à partir du ' + dm(lo.i) : 'd\'ici la paie'}, moins que ${who} (${wiE(o.pace)}).`;
 }
 /* ce que la façon choisie change, en trois mots */
@@ -109,7 +109,7 @@ const wiNeedHTML = N => `<div class="warn" style="display:flex;align-items:cente
 function enviesView() {
   const t = T(), V = S.envies || {}, L = wiList(), M = wiX(), { X, o } = M, F = E.enFixes(S, t, X.PL), past = (V.past || []).slice().reverse(), need = wiNeed(), on = L.length || F.some(f => f.on), back = `<button class="link" data-a="wiBack" style="align-self:flex-start">‹ ${ui.wiFrom && ui.wiFrom.tab === 'settings' ? 'Prévisionnel' : 'Solde'}</button>`;
   const total = E.held(S, t), R = on && !need ? wiRows() : null;
-  const add = `<button class="btn${L.length ? '' : ' pri big'}" data-a="wiNew"${L.length ? '' : ' style="width:100%;margin-top:4px"'}>${L.length ? 'Ajouter' : 'Ajouter une envie'}</button>`;
+  const add = `<button class="btn${L.length ? '' : ' pri big'}" data-a="wiNew"${L.length ? '' : ' style="width:100%;margin-top:14px"'}>${L.length ? 'Ajouter' : 'Ajouter une envie'}</button>`;
   return `<main class="page wi" style="gap:0">${back}<div class="wi-h1"><h1>Mes envies</h1>${L.length ? add : ''}</div>
 ${need ? wiNeedHTML(need) : ''}${on && R ? `<p class="wi-say" id="wi-pn">${wiSay(R, M)}</p>${t - S.anchor > 3 ? `<button class="wi-old" data-a="openUpdate">Soldes saisis il y a ${days(t - S.anchor)} : mettez-les à jour pour des dates justes.</button>` : ''}${wiChart(R, o, F)}` : ''}
 ${L.length ? `<div class="wi-q">${X.Q.map((q, j) => wiRow(q, j, L.length)).join('')}</div><div class="mut wi-ft">${L.length > 1 ? 'Glissez ≡ pour changer l\'ordre : les dates se recalculent. ' : ''}${total ? `${wiE(total)} réservés en tout, toujours sur votre compte : rien n'est viré.` : ''}</div>`
