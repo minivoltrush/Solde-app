@@ -8,6 +8,8 @@ function hSpark(P, col) {
 }
 const hHm = l => l.at > 1e11 ? new Date(l.at).getHours() + ' h ' + String(new Date(l.at).getMinutes()).padStart(2, '0') : '';
 const hHours = H => H >= hActLen() * 2 ? num(H / hActLen(), 1).replace(',0', '') + ' journées actives' : (() => { let h = Math.floor(H), m = Math.round((H - h) * 60); if (m === 60) { h++; m = 0; } return h + ' h ' + String(m).padStart(2, '0') + ' actives'; })();
+/* la part des dépenses notées d'un voyage prise sur son budget (abx, calc/history.js), entre les jours a et b */
+const abxNote = (v, a, b) => v >= 1 ? ' + ' + money(Math.round(v)) + ' pris sur le budget ' + tripIcos(a, b) : '';
 const PEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 function hDetail(c) {
   const l = c.l, tr = hTransfers(l), edit = `<button class="ed-btn" data-a="histEdit" data-v="${c.k}" aria-label="Modifier : note, dépense exceptionnelle, erreur de saisie">${PEN}<span>Modifier</span></button>`;
@@ -23,7 +25,7 @@ function hDetail(c) {
 <div class="hl-calc-box">
 ${line('Variation réelle', c.real, 'de ' + money(c.prev.l.after) + ' à ' + money(l.after))}
 ${line('Attendu · opérations passées', c.ops, c.pass.length ? c.pass.map(o => esc(o.l) + ' ' + signed(o.a)).join(' · ') : 'aucune')}
-${line('Attendu · quotidien', c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : fmt(c.dly) + ' / jour'))}
+${line('Attendu · quotidien', c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : fmt(c.dly) + ' / jour') + abxNote(c.abx, c.prev.l.i, c.l.i))}
 ${line((Math.abs(c.ord) <= 1000 ? 'Écart' : c.ord < 0 ? 'Dépassement' : 'Marge') + ' = réel − attendu', c.tot, Math.abs(c.ord) <= 1000 ? 'dans le prévu, à moins de 10 € près' : c.ord < 0 ? 'vous avez dépensé plus que prévu' : 'vous avez dépensé moins que prévu, ou reçu un peu plus', true)}
 ${c.exc ? line('dont dépense exceptionnelle', -c.exc, 'hors calcul de la dépense quotidienne') : ''}
 </div>

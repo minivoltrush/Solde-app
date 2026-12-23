@@ -15,7 +15,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 let S = null, prev = null, storageOk = true, shownSheet = null;
 /* historique des soldes : src/history.js */
 const HX = makeHistory(E, () => S, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
-const { hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep } = HX;
+const { hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkLump, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep } = HX;
 /* Journal des modifications de soldes bancaires : gardé à part (survit à « Annuler », hors sauvegarde) */
 let auditBal = null, auditSrc = '';
 const AUD_KEY = 'solde.audit', ACT_LAB = { undo: 'Annulation', saveUpdate: 'Mise à jour des soldes', moveSave: 'Virement', moveDel: 'Virement supprimé', confirmImport: 'Import', histMove: 'Virement (historique)', saveBank: 'Banque modifiée', delBank: 'Banque supprimée' };

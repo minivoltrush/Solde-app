@@ -26,8 +26,13 @@ function hActSplit(t0, t1) {
 }
 const hActHours = (t0, t1) => hActSplit(t0, t1).reduce((t, x) => t + x.h, 0);
 const hPlanned = o => o.k !== 'voyage' && !o.t && !/ : reste du budget$/.test(o.l) && !(S.extras || []).some(e => e.trip && !e.pre && e.label === o.l && e.amount === o.a);
-/* voyage : son budget par jour remplace le quotidien pendant le séjour */
-const tripDly = i => { const tr = E.tripAt(S, i); return tr ? Math.round(Math.max(0, tr.budget - E.tripPre(S, tr)) / (tr.end - tr.start + 1)) : null; };
+/* voyage : son budget par jour remplace le quotidien pendant le séjour ; tripPlan : ce qui était prévu, chaque jour pareil */
+const tripPlan = tr => Math.round(Math.max(0, tr.budget - E.tripPre(S, tr)) / (tr.end - tr.start + 1));
+const tripDly = i => { const tr = E.tripAt(S, i); return tr ? tripPlan(tr) : null; };
+/* dépenses notées sur place (ni payées d'avance, ni annulées) : elles sortent du budget du voyage, et ce qui reste se repartage */
+const tripNoted = tr => (S.extras || []).filter(e => e.trip === tr.id && !e.pre && e.amount < 0 && !((S.over || {})[e.id] || {}).cancel);
+/* aujourd'hui et après : ce qui reste du budget partagé entre les jours restants, comme sur la page du voyage */
+const tripNext = tr => Math.round(Math.max(0, E.tripRest(S, tr)) / (tr.end - Math.max(T(), tr.start) + 1));
 /* opérations passées lors d'une mise à jour : enregistrées depuis la 3.19, reconstituées pour les plus anciennes */
 const hPassC = new WeakMap();
 function hPass(l, k) {
@@ -54,6 +59,7 @@ function hPayIn(a, b) {
 }
 function hChainRaw() {
   const L = S.log || [], out = [], len = hActLen(); let prev = null, carry = [];
+  const TX = (S.trips || []).flatMap(tripNoted).map(e => ({ i: e.i, left: -e.amount })).sort((a, b) => a.i - b.i);
   const MV = (S.moves || []).filter(m => !m.prog && m.t).map(m => ({ t: m.t, a: (/^cc:/.test(m.to) ? m.amount : 0) - (/^cc:/.test(m.from) ? m.amount : 0), l: m.lab || 'Virement', k: 'move' })).filter(x => x.a);
   const RV = (S.recv || []).filter(r => r.got && r.got.t).map(r => ({ t: r.got.t, a: r.got.a, l: r.name + ' (reçu)' }));
   L.forEach((l, k) => {
@@ -61,15 +67,23 @@ function hChainRaw() {
     if (l.err) { carry = pass; out.push({ l, k, err: true }); return; }
     if (!prev) { out.push({ l, k, first: true }); prev = { l, k }; carry = []; return; }
     const t0 = hTs(prev.l), t1 = hTs(l), mv = MV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'move' })); pass.push(...mv, ...RV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'recv' })));
-    let ops = pass.filter(hPlanned).reduce((t, o) => t + o.a, 0); const SP = hActSplit(hTs(prev.l), hTs(l)), H = SP.reduce((t, x) => t + x.h, 0), dd = SP.map(x => dlyDay(x.i, l)), dly = dd.length && dd.every(v => v === dd[0]) ? dd[0] : (l.dly != null ? l.dly : S.daily.amount), dlyVar = dd.some(v => v !== dd[0]), daily = -Math.round(SP.reduce((t, x, z) => t + dd[z] * x.h, 0) / len), real = l.after - prev.l.after; let tot = real - ops - daily;
+    let ops = pass.filter(hPlanned).reduce((t, o) => t + o.a, 0); const SP = hActSplit(hTs(prev.l), hTs(l)), H = SP.reduce((t, x) => t + x.h, 0), dd = SP.map(x => dlyDay(x.i, l)), dly = dd.length && dd.every(v => v === dd[0]) ? dd[0] : (l.dly != null ? l.dly : S.daily.amount), dlyVar = dd.some(v => v !== dd[0]), real = l.after - prev.l.after; let daily = -Math.round(SP.reduce((t, x, z) => t + dd[z] * x.h, 0) / len), tot = real - ops - daily;
     /* soldes reconstitués : les sorties sont des dépenses, sauf les opérations mensuelles déclarées ; les rentrées n'en sont pas */
     if (l.rec) { const P = (l.ops || []).filter(o => o.mv || o.a > 0 || rbIsMonthly(Object.assign({ d: l.i }, o))).map(o => ({ l: o.l, a: o.a, k: 'op' })), po = P.reduce((t, o) => t + o.a, 0); out.push({ l, k, prev, real, ops: po, daily: real - po, tot: 0, exc: 0, ord: 0, H, dly, pass: P, rec: true }); prev = { l, k }; carry = []; return; }
     /* trou entre la fin des relevés et la première saisie : rien à comparer */
     if (prev.l.rec && hTs(l) - hTs(prev.l) > 2.5 * 864e5) { out.push({ l, k, prev, real, gap: Math.round((hTs(l) - hTs(prev.l)) / 864e5), H, dly }); prev = { l, k }; carry = []; return; }
     /* salaire arrivé sans être coché : reconnu comme attendu (même en saisie manuelle) */
     if (tot > 0 && !pass.some(o => o.k === 'paie' || /^Salaire/.test(o.l))) { const sal = hPayIn(prev.l.i, l.i); if (sal && tot >= sal * .6) { pass.push({ l: 'Salaire (reconnu)', a: sal, k: 'paie', auto: 1 }); ops += sal; tot -= sal; } }
+    /* voyage : les dépenses notées datées dans l'intervalle, dans la limite de ce qui est sorti (abs) ; leur part au-delà du prévu du voyage
+       (abx) est prise dans son budget : elle s'ajoute à l'attendu, ce n'est pas un dépassement */
+    let abs = 0, abx = 0;
+    if (TX.length && H > 0) {
+      const max = Math.max(0, ops - real - (l.exc || 0));
+      TX.forEach(x => { const v = x.i >= prev.l.i && x.i <= l.i ? Math.min(x.left, max - abs) : 0; if (v > 0) { x.left -= v; abs += v; } });
+      if (abs) { abx = Math.max(0, abs - Math.round(SP.reduce((t, x, z) => t + (E.tripAt(S, x.i) ? dd[z] * x.h : 0), 0) / len)); daily -= abx; tot += abx; }
+    }
     const exc = l.exc ? l.exc : l.ex ? Math.max(0, -tot) : 0;
-    out.push({ l, k, prev, real, ops, daily, tot, exc, ord: tot + exc, H, dly, dlyVar, pass: pass.filter(hPlanned) }); prev = { l, k }; carry = [];
+    out.push({ l, k, prev, real, ops, daily, tot, exc, ord: tot + exc, H, dly, dlyVar, abs, abx, pass: pass.filter(hPlanned) }); prev = { l, k }; carry = [];
   });
   return out;
 }
@@ -80,32 +94,46 @@ const dayTs = d => new Date(E.iso(d) + 'T00:00:00').getTime();
 const ecartWord = v => Math.abs(v) <= 1000 ? 'dans le prévu' : v < 0 ? 'dépassement' : 'marge';
 function weekStat(a, CH) {
   const w0 = dayTs(a), w1 = dayTs(a + 7); let spent = 0, prev = 0, ord = 0, n = 0, last = null, Hw = 0;
-  (CH || hChain()).forEach(c => { if (c.tot == null || !c.prev || !(c.H > 0)) return; const t0 = hTs(c.prev.l), t1 = hTs(c.l); if (t1 <= w0 || t0 >= w1) return; const o = hActHours(Math.max(t0, w0), Math.min(t1, w1)), f = Math.min(1, o / c.H); if (!(f > 0)) return; Hw += o; const sp = hSpend(c) * f, pv = hActSplit(Math.max(t0, w0), Math.min(t1, w1)).reduce((t, x) => t + dlyDay(x.i, c.l) * x.h, 0) / hActLen(); spent += sp; prev += pv; ord += pv - sp; n++; last = Math.max(last || 0, Math.min(t1, w1)); });
+  (CH || hChain()).forEach(c => { if (c.tot == null || !c.prev || !(c.H > 0)) return; const t0 = hTs(c.prev.l), t1 = hTs(c.l); if (t1 <= w0 || t0 >= w1) return; const o = hActHours(Math.max(t0, w0), Math.min(t1, w1)), f = Math.min(1, o / c.H); if (!(f > 0)) return; Hw += o; const sp = hSpend(c) * f, pv = hActSplit(Math.max(t0, w0), Math.min(t1, w1)).reduce((t, x) => t + dlyDay(x.i, c.l) * x.h, 0) / hActLen() + (c.abx || 0) * f; spent += sp; prev += pv; ord += pv - sp; n++; last = Math.max(last || 0, Math.min(t1, w1)); });
   return { a, n, spent: Math.round(spent), prev: Math.round(prev), ord: Math.round(ord), last, Hw };
 }
 const weekMon = t => t - (t + 3) % 7;
-const weekBudget = a => { let t = 0; for (let i = a; i < a + 7; i++) { const tv = tripDly(i); t += tv != null ? tv : i <= T() ? dlyDay(i) : E.dailyOf(S, i); } return t; };
+/* Le budget d'un jour dans les vues du budget (semaine, Montant par jour, widgets). En voyage : le prévu (tripPlan). Dès qu'une dépense est
+   notée sur place, le budget se repartage : aujourd'hui et après, tripNext ; un jour passé ne garde que ce qui a servi, au plus le prévu
+   (le reste est déjà repartagé), ou les dépenses notées si elles le dépassent : comme dans l'historique, elles ne sont pas un dépassement. */
+function dayBud(i, CH) {
+  const t = T(), tr = E.tripAt(S, i); if (!tr) return i <= t ? dlyDay(i) : E.dailyOf(S, i);
+  const N = tripNoted(tr), plan = tripPlan(tr); if (!N.length) return plan;
+  if (i > t) return tripNext(tr) - N.filter(e => e.i === i).reduce((a, e) => a + e.amount, 0);
+  const d = weekDays(i, 1, CH)[0]; if (i === t) return tripNext(tr) + Math.round(d.abs);
+  return Math.round(Math.max(d.abs, Math.min(d.spent, plan * Math.min(1, d.cov / hActLen()))));
+}
+const weekBudget = a => { let t = 0; for (let i = a; i < a + 7; i++) t += dayBud(i); return t; };
+/* ce que les dépenses notées d'un voyage ajoutent au budget d'un jour, au-delà de sa part ordinaire (pour l'échelle du ruban) */
+const pkLump = (i, CH) => { const tr = E.tripAt(S, i); return !tr || !tripNoted(tr).length ? 0 : Math.max(0, dayBud(i, CH) - (i < T() ? tripPlan(tr) : tripNext(tr))); };
 /* de quoi est fait weekBudget : [{ trip : nom du voyage ou null (quotidien), a : montant du jour, n : jours }], total au centime */
 function weekParts(a) {
-  const out = []; for (let i = a; i < a + 7; i++) { const tv = tripDly(i), trip = tv != null ? E.tripAt(S, i).name : null, v = tv != null ? tv : i <= T() ? dlyDay(i) : E.dailyOf(S, i), p = out.find(x => x.trip === trip && x.a === v); if (p) p.n++; else out.push({ trip, a: v, n: 1 }); }
+  const out = []; for (let i = a; i < a + 7; i++) { const tr = E.tripAt(S, i), trip = tr ? tr.name : null, v = dayBud(i), p = out.find(x => x.trip === trip && x.a === v); if (p) p.n++; else out.push({ trip, a: v, n: 1 }); }
   return out;
 }
 const weekSet = a => (S.weekDly || {})[a] || null;
 /* dépense du quotidien de chaque jour d'une semaine : chaque intervalle entre saisies réparti sur ses heures actives */
 function weekDays(a, len, CH) {
-  const L = len || 7, out = Array.from({ length: L }, (_, k) => ({ i: a + k, spent: 0, cov: 0 })), w0 = dayTs(a), w1 = dayTs(a + L);
-  (CH || hChain()).forEach(c => { if (c.tot == null || !c.prev || !(c.H > 0)) return; const t0 = hTs(c.prev.l), t1 = hTs(c.l); if (t1 <= w0 || t0 >= w1) return; const sp = hSpend(c); hActSplit(Math.max(t0, w0), Math.min(t1, w1)).forEach(x => { const d = out[x.i - a]; if (d) { d.spent += sp * x.h / c.H; d.cov += x.h; } }); });
+  const L = len || 7, out = Array.from({ length: L }, (_, k) => ({ i: a + k, spent: 0, cov: 0, abs: 0 })), w0 = dayTs(a), w1 = dayTs(a + L);
+  (CH || hChain()).forEach(c => { if (c.tot == null || !c.prev || !(c.H > 0)) return; const t0 = hTs(c.prev.l), t1 = hTs(c.l); if (t1 <= w0 || t0 >= w1) return; const sp = hSpend(c); hActSplit(Math.max(t0, w0), Math.min(t1, w1)).forEach(x => { const d = out[x.i - a]; if (d) { d.spent += sp * x.h / c.H; d.cov += x.h; d.abs += (c.abs || 0) * x.h / c.H; } }); });
   return out;
 }
 /* ---------- Poche de la semaine : chaque matin (début des heures actives) le quotidien du jour y tombe, les dépenses réelles en sortent.
    Son contenu = ce qu'on peut dépenser maintenant en restant dans le prévu. Report d'une semaine à l'autre en option (S.daily.carry).
    Purement informatif : le reste à vivre n'en dépend pas. ---------- */
-const pkCred = i => { const f = (S.log || []).find(l => !l.err && l.after != null); if (!f || i < f.i) return 0; const tv = tripDly(i); return tv != null ? tv : i <= T() ? dlyDay(i) : E.dailyOf(S, i); };
+const pkCred = (i, CH) => { const f = (S.log || []).find(l => !l.err && l.after != null); return !f || i < f.i ? 0 : dayBud(i, CH); };
+/* ce qu'on attend d'un jour qu'aucune saisie n'a encore vu (« à confirmer ») : sans les dépenses notées */
+const pkExp = i => { const tr = E.tripAt(S, i); return !tr || !tripNoted(tr).length ? pkCred(i) : i < T() ? 0 : tripNext(tr); };
 const pkOpen = i => i < T() || (i === T() && new Date(now()).getHours() >= hActW()[0]);
 function pocket(a, CH, depth) {
   CH = CH || hChain(); depth = depth || 0;
   const carry = S.daily.carry && depth < 8 && weekStat(a - 7, CH).n ? pocket(a - 7, CH, depth + 1).end : 0;
-  let lv = carry; const days = weekDays(a, 7, CH).map(d => { const cr = pkCred(d.i), top = lv + cr; lv = top - d.spent; return { i: d.i, cr, sp: d.spent, top, lv, open: pkOpen(d.i) }; });
+  let lv = carry; const days = weekDays(a, 7, CH).map(d => { const cr = pkCred(d.i, CH), top = lv + cr; lv = top - d.spent; return { i: d.i, cr, sp: d.spent, top, lv, open: pkOpen(d.i) }; });
   const now = Math.round(days.filter(d => d.open).reduce((t, d) => t + d.cr - d.sp, carry)), nx = days.find(d => !d.open);
   let zero = null, acc = now; if (now < 0) for (const d of days) if (!d.open) { acc += d.cr; if (acc >= 0) { zero = d.i; break; } }
   return { a, carry: Math.round(carry), now, end: Math.round(lv), days, next: nx ? { i: nx.i, cr: nx.cr } : null, zero };
@@ -116,7 +144,7 @@ function pocket(a, CH, depth) {
 function pkUnk(a) {
   const L = (S.log || []).filter(l => !l.err && l.after != null), l = L[L.length - 1], by = {}; if (!l) return { u: 0, by, since: null };
   const t0 = Math.max(hTs(l), dayTs(a)), t1 = Math.min(now(), dayTs(a + 7)), len = hActLen(); let u = 0;
-  hActSplit(t0, t1).forEach(x => { const v = pkCred(x.i) * x.h / len; by[x.i] = (by[x.i] || 0) + v; u += v; });
+  hActSplit(t0, t1).forEach(x => { const v = pkExp(x.i) * x.h / len; by[x.i] = (by[x.i] || 0) + v; u += v; });
   Object.keys(by).forEach(k => { by[k] = Math.round(by[k]); });
   return { u: Math.round(u), by, since: l.i };
 }
@@ -145,7 +173,7 @@ function ravWk(CH) {
    semaines finies dans le budget (à 10 € près) ; rest : budget encore à venir. x1 : nx, la suite jusqu'à x1 (début du cycle suivant). */
 function pkWeeks(m0, m1, CH, x1) {
   CH = CH || hChain(); const t = T(), last = (S.log || []).reduce((m, l) => l.err ? m : Math.max(m, l.i), -1), e = Math.max(m1, x1 || m1), D = weekDays(m0, e - m0 + 1, CH);
-  const seg = (from, to) => { let all = 0, cr = 0, sp = 0; for (let i = from; i <= to; i++) { const c = pkCred(i); all += c; if (pkOpen(i)) cr += c; sp += D[i - m0].spent; }
+  const seg = (from, to) => { let all = 0, cr = 0, sp = 0; for (let i = from; i <= to; i++) { const c = pkCred(i, CH); all += c; if (pkOpen(i)) cr += c; sp += D[i - m0].spent; }
     return { a: weekMon(from), from, to, all: Math.round(all), cr: Math.round(cr), sp: Math.round(sp), st: from > t ? 'next' : to < t && last > to ? 'done' : 'now' }; };
   const weeks = []; for (let a = weekMon(m0); a <= m1; a += 7) weeks.push(seg(Math.max(a, m0), Math.min(a + 6, m1)));
   const U = weeks.filter(w => w.st !== 'next' && w.all > 0), Dn = U.filter(w => w.st === 'done'), sum = (L, f) => L.reduce((x, w) => x + f(w), 0);
@@ -281,7 +309,7 @@ function dailyStats() {
   const lo = Math.max(0, r50(Math.min(med, trim, rec)) - 100), hi = r50(Math.max(med, trim, rec)) + 100;
   return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
 }
-  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
+  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkLump, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
   const out = { clear: () => { memo = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = getS(); return api[n].apply(null, arguments); }; });
   return out;
