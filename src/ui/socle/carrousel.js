@@ -2,7 +2,8 @@
    glissement de gauche à droite, avec des points dessous. Règle : une seule rangée par place, la carte la plus urgente ou temporaire
    d'abord (c'est l'appelant qui ordonne) ; une carte vide est écartée ; une seule carte reste une carte simple.
    La carte montrée est gardée par place (ui.car[clé]) et rétablie après chaque rendu (carFix, appelé par render).
-   Utilisé par : Bourse (récap de la semaine, investissement programmé), Épargne (épargne programmée, argent qui dort). */
+   Utilisé par : Bourse (récap de la semaine, investissement programmé), Épargne (votre année, épargne programmée,
+   argent qui dort), Patrimoine (votre année, en blocs), Chaque mois (cash flow, abonnements). */
 const CAR_GAP = 12;
 function carousel(key, slides) {
   const S2 = slides.filter(x => x && x[1]); if (S2.length < 2) return S2.length ? S2[0][1] : '';

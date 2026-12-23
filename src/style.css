@@ -207,6 +207,8 @@ button.hc-cell.on{outline:2px solid #101114;outline-offset:1px}
 .hw-bar.top{background:#101114}
 .hw-l{font-size:11px;color:#575A63}
 .hf-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+/* Épargne, trois années au plus : les années à gauche, la période à droite, sur une ligne */
+.sv-per{display:flex;align-items:center;justify-content:space-between;gap:12px}.sv-per .segs{margin:0 0 0 auto!important}.sv-per .hf-row{order:-1;margin:0!important}
 .hf{border:1.5px solid #D9DBE1;background:#fff;border-radius:999px;padding:5px 11px;font:600 12.5px Archivo,sans-serif;color:#33353B;min-height:32px}
 .hf.on{background:#101114;border-color:#101114;color:#fff}
 .hl-date{display:flex;flex-direction:column;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:#F3F4F7;flex:none;line-height:1}

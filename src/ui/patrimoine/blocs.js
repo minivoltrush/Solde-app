@@ -23,7 +23,7 @@ function bkMosaic(B, by, w, h, sel) {
     return `<button class="bk-b g-${r.g}${sel === r.id ? ' on' : ''}" data-a="bkPick" data-v="${esc(r.id)}" style="left:${(r.x * 100).toFixed(2)}%;top:${(r.y * 100).toFixed(2)}%;width:${(r.w * 100).toFixed(2)}%;height:${(r.h * 100).toFixed(2)}%" title="${esc(o.l)} : ${blE(o.v)}" aria-label="${esc(o.l)}, ${blE(o.v)}, ${bkPct(r.p)}"><span style="border-radius:${rd}px${!mid ? ';padding:0' : ph > 36 ? '' : ';padding:4px 10px'}">${mid ? `<b>${esc(o.l)}</b>` : ''}${big ? `<em>${blE(o.v)}</em>${pct ? `<small>${bkPct(r.p)}</small>` : ''}` : ''}</span></button>`; }).join('')}</div>`;
 }
 const bkMini = B => `<svg class="bk-mini" viewBox="0 0 56 44" aria-hidden="true">${B.rects.map(r => `<rect x="${(r.x * 56 + .6).toFixed(1)}" y="${(r.y * 44 + .6).toFixed(1)}" width="${Math.max(.4, r.w * 56 - 1.2).toFixed(1)}" height="${Math.max(.4, r.h * 44 - 1.2).toFixed(1)}" rx="1.5" fill="${BK_G[r.g][1]}"/>`).join('')}</svg>`;
-/* l'entrée, en tête de Patrimoine */
+/* l'entrée, sous le total de Patrimoine */
 function blocsCard(D) {
   const B = E.blocks(bkItems(D), 56 / 44); if (B.rects.length < 2) return ''; const g = B.groups[0];
   return `<button class="dt-card bk-card" data-a="blocsGo">${bkMini(B)}<span class="grow"><span class="dt-k">En blocs</span><strong>Ce que vous possédez</strong><span class="sub">${BK_G[g.id][0]} : ${bkPct(g.v / B.tot * 100)} du total</span></span><span class="mut" aria-hidden="true">›</span></button>`;
