@@ -6,8 +6,8 @@
    (comptes bleu, épargne vert, Bourse ambre, collection rose), vert et rouge seulement pour un signe. Aucune phrase d'explication :
    l'information va dans un tableau, un chiffre clé ou une ligne de repère (date, source). Tout ce qui est estimé le dit dans son
    libellé. Rien ici n'écrit dans S. */
-const RP_SEC = [['cpt', 'Comptes courants'], ['liv', 'Épargne'], ['inv', 'Bourse'], ['lines', 'Détail des lignes'], ['risk', 'Performance et risque'], ['flows', 'Mouvements'], ['col', 'Collection'], ['notes', 'Méthode']];
-const RP_PRESETS = { essentiel: { cpt: false, liv: true, inv: true, lines: false, risk: false, flows: false, col: true, notes: false }, complet: { cpt: true, liv: true, inv: true, lines: true, risk: true, flows: true, col: true, notes: true } };
+const RP_SEC = [['cpt', 'Comptes courants'], ['liv', 'Épargne'], ['inv', 'Bourse'], ['lines', 'Détail des lignes'], ['risk', 'Performance et risque'], ['flows', 'Mouvements'], ['col', 'Collection'], ['bd', 'Biens et dettes'], ['notes', 'Méthode']];
+const RP_PRESETS = { essentiel: { cpt: false, liv: true, inv: true, lines: false, risk: false, flows: false, col: true, bd: true, notes: false }, complet: { cpt: true, liv: true, inv: true, lines: true, risk: true, flows: true, col: true, bd: true, notes: true } };
 const RP_RANGES = [['6mo', '6 mois'], ['1y', '1 an'], ['5y', 'Tout']];
 /* réglages du bilan, gardés dans S.settings.rpt : préréglage, sections, période des courbes, arrondi, noir et blanc, sous-titre */
 function rpOpts() {
@@ -59,7 +59,8 @@ function rpData(o) {
   const sent = E.sentOut(S, t), cpt = { v: E.total(S) - sent, banks: (S.banks || []).map(b => ({ b, v: b.balance || 0 })).concat(sent ? [{ b: { name: 'Virements partis depuis la saisie' }, v: -sent }] : []), days: cd, V: cV, st: cSt, first };
   const C = S.collect, col = D.col ? { v: D.col, G: colGain(C), src: C.src || 'valeur saisie', t: C.t, hist: (C.hist || []).filter(h => h.i >= Z.days[0] && h.v > 0) } : null;
   const plans = typeof E.progPlans === 'function' ? E.progPlans(S, t) : [];
-  return { t, D, Z, blocks, total, TV, kb, kz, at30, liv, inv, cpt, col, plans, mSteps: E.monthSteps(Z.days, TV, E.mkey), it: liv.reduce((s, x) => s + x.it.total, 0), itAcq: liv.reduce((s, x) => s + (x.it.acquired || 0), 0) };
+  const bd = bdHas() ? bdNow() : null;   /* les biens et les dettes : à côté du total financier, jamais dans ses variations */
+  return { t, D, Z, bd, blocks, total, TV, kb, kz, at30, liv, inv, cpt, col, plans, mSteps: E.monthSteps(Z.days, TV, E.mkey), it: liv.reduce((s, x) => s + x.it.total, 0), itAcq: liv.reduce((s, x) => s + (x.it.acquired || 0), 0) };
 }
 
 /* ---------- mise en page ---------- */
@@ -145,11 +146,12 @@ function rpBuild(o, R) {
   pg.text(X0, 118, 'Situation au ' + dLong(R.t) + (o.sub ? ' · ' + o.sub : ''), { s: 10.5, c: G1 }); pg.mark('Synthèse', 64);
   y = 132; pg.line(X0, y, X1, y, { c: INK, lw: .8 });
   /* le total et ses variations */
-  y += 22; cap(X0, y, 'Patrimoine total'); pg.text(X0, y + 44, M(R.total), { f: 'num', s: 48 });
+  y += 22; cap(X0, y, R.bd ? 'Patrimoine financier' : 'Patrimoine total'); pg.text(X0, y + 44, M(R.total), { f: 'num', s: 48 });
   const vx = X0 + CW * .58, base = vLab ? R.TV[R.kb] : 0, vr = (R.at30 != null ? [['Sur 30 jours', R.total - R.at30]] : []).concat(vLab ? [[vLab[0].toUpperCase() + vLab.slice(1), R.total - base]] : []);
   if (vLab && base > 0) vr.push(['En pourcentage', null, PC((R.total / base - 1) * 100), tc(R.total - base)]);
   vr.forEach(([l, v, txt, col], i) => { const yy = y + 14 + i * 20; pg.text(vx, yy, l, { s: 8.5, c: G1 }); pg.text(X1, yy, txt || SG(v), { f: 'sb', s: 9.5, c: col || tc(v), a: 'r' }); if (i < vr.length - 1) pg.line(vx, yy + 6, X1, yy + 6, { c: RULE, lw: .45 }); });
   y += 66;
+  if (R.bd) { const N = [['Biens', M(R.bd.have)], ['Dettes', M(-R.bd.owe)], ['Patrimoine net', M(R.total + R.bd.net)]], w = CW / 3; pg.rect(X0, y, CW, 40, { fill: SURF, r: 5 }); N.forEach(([l, v], i) => { cap(X0 + i * w + 12, y + 14, l); pg.text(X0 + i * w + 12, y + 31, v, { f: 'num', s: 15, c: i === 1 && R.bd.owe ? DOWN : INK }); }); y += 48; }
   /* répartition */
   label('Répartition', 10); stackBar(R.blocks.map(b => ({ v: b.v, c: COL[b.k] })), 9);
   const vc = v => v == null ? { t: '–', c: G2 } : { t: SG(v), c: tc(v) };
@@ -254,6 +256,15 @@ function rpBuild(o, R) {
     const Hc = R.col.hist; if (Hc.length > 1) { label('Valeur ' + rgLab, 16); need(130); const dd = [], vv = []; for (let d = Hc[0].i; d <= R.t; d++) { dd.push(d); vv.push(E.stepAt(Hc, d)); } vv[vv.length - 1] = R.col.v; chart(X0, y + 4, CW, 96, dd, [{ v: vv, c: COL.col, area: true }], {}); y += 112; }
   }
 
+  /* ===== biens et dettes ===== */
+  if (o.sec.bd && R.bd) {
+    const B = R.bd, G = B.goods, src = x => x.val.base.own ? 'Estimation du ' + dShort(x.val.base.i) : (x.g.kind === 'other' ? 'Estimation du ' : 'Acheté le ') + dShort(x.val.base.i);
+    section('Biens et dettes', 'À côté du patrimoine financier · valeurs estimées', 150 + 27 * (G.length + B.all.length));
+    kpis([{ l: 'Biens', v: M(B.have) }, { l: 'Dettes', v: M(-B.owe), c: B.owe ? DOWN : INK }, { l: 'Net', v: M(B.net), c: B.net < 0 ? DOWN : INK }, { l: 'Patrimoine net', v: M(R.total + B.net), s: 'financier compris' }]);
+    if (G.length) { label('Biens', 16); table([{ l: 'Bien', w: 4 }, { l: 'Valeur', w: 2, a: 'r' }, { l: 'Reste dû', w: 2, a: 'r' }, { l: 'Net', w: 2, a: 'r' }], G.map(x => [{ t: bdName(x.g), sub: src(x) }, M(x.v), x.due ? M(-x.due) : '–', { t: M(x.net), c: x.net < 0 ? DOWN : INK, f: 'sb' }])); }
+    if (B.all.length) { label('Dettes', 16); table([{ l: 'Dette', w: 4 }, { l: 'Emprunté', w: 2, a: 'r' }, { l: 'Mensualité', w: 2, a: 'r' }, { l: 'Fin', w: 2, a: 'r' }, { l: 'Reste dû', w: 2, a: 'r' }], B.all.map(({ l, x }) => [{ t: bdLName(l), sub: l.lines ? l.lines.map(z => num(z.r) + ' %').join(' et ') : 'sans intérêts' }, M(x.amt), x.next ? M(x.next.pay) : '–', x.free || !x.end ? '–' : bdMY(x.end), { t: M(x.due), f: 'sb' }]), { total: ['Total', '', '', '', M(B.owe)] }); }
+  }
+
   /* ===== méthode : un tableau bref, sans phrases ===== */
   if (o.sec.notes) {
     const qd = R.inv.quoteT < Infinity ? dShort(E.toDay(new Date(R.inv.quoteT).toISOString().slice(0, 10))) : '–';
@@ -261,6 +272,7 @@ function rpBuild(o, R) {
       [R.liv.length, 'Livrets', 'Saisie, virements programmés', dShort(R.t), 'Intérêts par quinzaines, taux en vigueur'],
       [R.inv.accts.length || R.inv.lines.length, 'Bourse', 'Ordres saisis, Yahoo Finance', qd, 'Prix de revient frais compris, change BCE'],
       [R.col, 'Collection', R.col ? (R.col.src === 'ZebraDex' ? 'ZebraDex' : 'Saisie') : '', R.col && R.col.t ? dShort(E.toDay(new Date(R.col.t).toISOString().slice(0, 10))) : '–', 'Valeur de marché estimée'],
+      [R.bd && R.bd.goods.length, 'Biens', 'Prix d\'achat ou estimation', dShort(R.t), 'Logement : indice Notaires-Insee'],
       [R.inv.accts.some(x => x.clock) || R.liv.some(x => x.clock), 'Fiscalité', 'Date d\'ouverture saisie', '–', 'Montants bruts, avant impôts']].filter(r => r[0]);
     section('Méthode et sources', '', 70 + 19 * N.length);
     table([{ l: 'Bloc', w: 2.6 }, { l: 'Source', w: 3.6 }, { l: 'Date', w: 1.8 }, { l: 'Calcul', w: 4.4 }], N.map(r => r.slice(1).map((v, k) => k ? v : { t: v, f: 'sb' })));

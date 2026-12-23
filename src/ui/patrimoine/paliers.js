@@ -1,5 +1,5 @@
 /* Patrimoine · paliers (« caps symboliques ») : une notification quand un compte, la Bourse ou le patrimoine passe un palier.
-   Dépend de : patriData, lineEur, accInfo.
+   Dépend de : patriData, lineEur, accInfo, bdHas (sans les biens ni les dettes : un indice ou une mensualité n'est pas un palier).
    Règle : un palier n'est annoncé qu'une fois ; le premier passage enregistre le niveau atteint sans notifier. */
 const CAPS = [100, 250, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 40000, 50000, 60000, 75000, 100000, 125000, 150000, 200000, 250000, 300000, 400000, 500000, 750000, 1000000].map(x => x * 100);
 function capValues() {
@@ -8,7 +8,7 @@ function capValues() {
   const acc = {}; S.invest.holdings.forEach(h => { const L = lineEur(h, S.invest.cache[h.sym]); if (!L) return; const k = envKey(envOf(h), h.bank); acc[k] = (acc[k] || 0) + L.ve; });
   Object.entries(acc).forEach(([k, v]) => { const [e, b] = k.split('|'); out['b:' + k] = [(envName(e) || 'Bourse') + (b ? ' · ' + b : ''), Math.round(v * 100)]; });
   if (D.pea.v) out['bourse'] = ['Votre portefeuille Bourse', D.pea.v];
-  out['patri'] = ['Votre patrimoine', D.cpt + D.liv.reduce((t, x) => t + x.v, 0) + D.pea.v + D.col];
+  out['patri'] = [bdHas() ? 'Votre patrimoine financier' : 'Votre patrimoine', D.cpt + D.liv.reduce((t, x) => t + x.v, 0) + D.pea.v + D.col];
   return out;
 }
 function checkCaps() {

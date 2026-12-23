@@ -41,7 +41,7 @@ function readFile(file) {
   rd.readAsText(file);
 }
 /* Sélecteur de fichiers : au retour d'Android, l'app ne se redessine pas tant que le fichier n'est pas reçu (sinon le champ est remplacé et le fichier perdu) ; écoute posée sur le champ lui-même */
-function onFilePick(ev) { const el = ev.target; el._done = true; ui.picking = 0; if (el.dataset.ch === 'file') { if (el.files[0]) readFile(el.files[0]); el.value = ''; return; } if (el.dataset.ch === 'riFile') { riFiles(el); return; } if (el.dataset.ch === 'rbfile') rbFiles(el).catch(e => { ui.rb.loading = false; ui.rb.err = 'Lecture impossible : ' + (e && e.message || e); render(); }); }
+function onFilePick(ev) { const el = ev.target; el._done = true; ui.picking = 0; if (el.dataset.ch === 'file') { if (el.files[0]) readFile(el.files[0]); el.value = ''; return; } if (el.dataset.ch === 'riFile') { riFiles(el); return; } if (el.dataset.ch === 'bwFile') { bwFile(el); return; } if (el.dataset.ch === 'rbfile') rbFiles(el).catch(e => { ui.rb.loading = false; ui.rb.err = 'Lecture impossible : ' + (e && e.message || e); render(); }); }
 document.addEventListener('click', ev => { const el = ev.target; if (el && el.type === 'file') { ui.picking = Date.now(); el._done = false; el.addEventListener('change', onFilePick, { once: true }); } }, true);
 window.addEventListener('focus', () => { if (ui.picking) setTimeout(() => { if (ui.picking && Date.now() - ui.picking > 1500) { ui.picking = 0; } }, 3000); });
 /* sous-page Réglages › Sauvegarde et export */

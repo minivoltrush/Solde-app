@@ -1,0 +1,74 @@
+<div id="app">
+<main class="page bd">
+<button class="link" data-a="bdBack" style="align-self:flex-start">‹ Épargne</button>
+<div class="bd-t">
+<h1>Prêt de famille</h1>
+<button class="link" data-a="bwEdit" data-v="l:l3">Modifier</button>
+</div>
+<div>
+<div class="mut">Reste à rendre</div>
+<div class="num bd-big">1 800&nbsp;€</div>
+<div class="mut">1 200&nbsp;€ rendus sur 3 000&nbsp;€.</div>
+</div>
+<span class="bd-bar left big">
+<i style="width:60.0%">
+</i>
+</span>
+<button class="btn pri end" data-a="bdPay">J'ai remboursé une somme</button>
+<section>
+<div class="dt-k">Remboursé</div>
+<div class="bd-l">
+<span class="grow">
+<b>3&nbsp;oct. 2026</b>
+</span>
+<strong>600,00&nbsp;€</strong>
+<button class="link bd-x" data-a="bdBackDel" data-v="b1" aria-label="Retirer">×</button>
+</div>
+<div class="bd-l">
+<span class="grow">
+<b>1er&nbsp;sept. 2026</b>
+<span class="sub">rendu avant l'ajout</span>
+</span>
+<strong>600,00&nbsp;€</strong>
+<button class="link bd-x" data-a="bdBackDel" data-v="b0" aria-label="Retirer">×</button>
+</div>
+</section>
+<section>
+<button class="bd-l" data-a="bdLink" data-v="l3">
+<span class="grow">
+<b>Pas reliée à Chaque mois</b>
+<span class="sub">une échéance régulière la ferait baisser seule</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(100%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="page">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+</nav>
+<div class="scrim" data-a="close">
+</div>
+<div class="sheet" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:18px">Une somme rendue</strong>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<div class="amount slim">
+<input id="bd-a" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="a" data-auto="" aria-label="Somme rendue">
+<span class="num" style="font-size:24px">€</span>
+</div>
+<label class="lab" for="bd-d">Le<input id="bd-d" class="in" type="date" value="2026-12-08" data-in="form" data-v="date" max="2026-12-08">
+</label>
+<div class="mut">Le reste dû baisse d'autant. Votre reste à vivre ne change pas : la somme sort de vos soldes à la prochaine mise à jour.</div>
+<button class="btn pri end" data-a="bdPaySave">Enregistrer</button>
+</div>
+</div>

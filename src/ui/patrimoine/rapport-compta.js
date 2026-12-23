@@ -77,8 +77,9 @@ function rpCompta(o, R) {
     return [{ k: 'grp', t }].concat(B.map(b => rowOf('   ' + BL[b.k], b.v, ok30 ? b.V[k30] : 0, b.ch, vHead ? b.V[R.kb] : 0)), B.length > 1 ? [{ k: 'sub', c: rowOf('Sous-total', v, v30, ch, bs) }] : []); };
   const colInv = R.D.colCat === 'invest';
   const RW = [].concat(grp('Actifs disponibles', ['cpt', 'liv']), grp('Actifs investis', colInv ? ['inv', 'col'] : ['inv']), colInv ? [] : grp('Autres actifs', ['col']));
-  RW.push({ k: 'tot', c: rowOf('TOTAL DU PATRIMOINE', R.total, R.at30 || 0, base != null ? R.total - base : 0, base || 0) });
+  RW.push({ k: 'tot', c: rowOf(R.bd ? 'TOTAL DU PATRIMOINE FINANCIER' : 'TOTAL DU PATRIMOINE', R.total, R.at30 || 0, base != null ? R.total - base : 0, base || 0) });
   tbl([{ l: 'Poste', w: 3.6 }, { l: 'Montant', w: 1.7, a: 'r' }, { l: '% du total', w: 1.1, a: 'r' }].concat(ok30 ? [{ l: 'Var. 30 jours', w: 1.6, a: 'r' }] : [], vHead ? [{ l: vHead, w: 1.9, a: 'r' }, { l: 'Var. %', w: 1.1, a: 'r' }] : []), RW);
+  if (R.bd) { subt('Biens et dettes'); kv([['Biens', Mo(R.bd.have)], ['Dettes', Mo(-R.bd.owe)], ['Biens moins dettes', Mo(R.bd.net)], ['PATRIMOINE NET', Mo(R.total + R.bd.net)]], 2); }
   /* indicateurs */
   const disp = R.blocks.filter(b => b.k === 'cpt' || b.k === 'liv').reduce((s, b) => s + b.v, 0), pm = R.plans.reduce((s, p) => s + p.month, 0);
   const IR = [hasInv && IV.g != null ? ['Plus-values latentes, Bourse', SMo(IV.g)] : null, R.col && R.col.G ? ['Plus-values latentes, collection', SMo(R.col.G.g)] : null,
@@ -137,6 +138,11 @@ function rpCompta(o, R) {
   }
 
   /* ===== mouvements ===== */
+  if (o.sec.bd && R.bd) {
+    const B = R.bd; sec('Biens et dettes', RH * (B.goods.length + B.all.length + 7));
+    if (B.goods.length) tbl([{ l: 'Bien', w: 3.4 }, { l: 'Valeur du', w: 1.6, a: 'c' }, { l: 'Valeur', w: 1.7, a: 'r' }, { l: 'Reste dû', w: 1.7, a: 'r' }, { l: 'Net', w: 1.7, a: 'r' }], B.goods.map(x => [bdName(x.g), D8(x.val.base.i), Mo(x.v), Mo(-x.due), Mo(x.net)]).concat([{ k: 'tot', c: ['Total', '', Mo(B.have), Mo(-B.goods.reduce((s, x) => s + x.due, 0)), Mo(B.goods.reduce((s, x) => s + x.net, 0))] }]));
+    if (B.all.length) { subt('Dettes'); tbl([{ l: 'Dette', w: 3 }, { l: 'Taux', w: 1.2, a: 'r' }, { l: 'Emprunté', w: 1.6, a: 'r' }, { l: 'Mensualité', w: 1.5, a: 'r' }, { l: 'Dernière', w: 1.3, a: 'c' }, { l: 'Reste dû', w: 1.6, a: 'r' }], B.all.map(({ l, x }) => [bdLName(l), l.lines ? l.lines.map(z => num(z.r)).join(' / ') + ' %' : '', Mo(x.amt), x.next ? Mo(x.next.pay) : '', x.free || !x.end ? '' : D8(x.end), Mo(x.due)]).concat([{ k: 'tot', c: ['Total', '', '', '', '', Mo(B.owe)] }])); }
+  }
   if (o.sec.flows && (R.liv.length || hasInv)) {
     sec('Mouvements', RH * (R.liv.length + 5));
     const fr = (a, b) => [a ? Mo(a) : '', b ? Mo(b) : ''];

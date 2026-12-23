@@ -10,6 +10,7 @@ function aiMarkdown() {
   /* Synthèse */
   const parts = [['Comptes courants', D.cpt]].concat(D.liv.map(x => [x.label + (x.a.bank ? ' (' + x.a.bank + ')' : ''), x.v]), [['Bourse', D.pea.v]], D.col ? [['Collection', D.col]] : []).filter(p => p[1] > 0), tot = parts.reduce((a, p) => a + p[1], 0);
   L.push('## Patrimoine', '', `**Total : ${e(tot)}**`, '', tab(['Poste', 'Valeur', 'Part'], parts.map(([l, v]) => [l, e(v), num(v / tot * 100, 1) + ' %'])), '');
+  if (bdHas()) { const B = bdNow(); L.push('### Biens et dettes', '', `Hors du total ci-dessus. **Patrimoine net : ${e(tot + B.net)}**`, '', tab(['Bien', 'Valeur (part détenue)', 'Reste dû', 'Net', 'Source de la valeur'], B.goods.map(x => [bdName(x.g), e(x.v), e(x.due), e(x.net), x.val.base.own ? 'estimation du ' + iso(x.val.base.i) : 'prix payé le ' + iso(x.val.base.i) + (x.g.kind === 'home' ? ', suivi par l\'indice Notaires-Insee' : x.g.kind === 'car' ? ', moins ' + num(x.g.loss, 0) + ' % par an' : '')])), '', tab(['Dette', 'Reste dû', 'Emprunté', 'Mensualité', 'Dernière mensualité', 'Taux'], B.all.map(({ l, x }) => [bdLName(l), e(x.due), e(x.amt), x.next ? e(x.next.pay) : '–', x.free || !x.end ? '–' : iso(x.end), l.lines ? l.lines.map(y => num(y.r) + ' %').join(' + ') : '–'])), ''); }
   /* Budget */
   const np = s.pay, pk = S.daily && S.daily.on && (S.log || []).length ? pocket(E.weekMon(t)) : null, ws = pk ? weekStat(E.weekMon(t)) : null;
   L.push('## Budget jusqu\'à la prochaine paie', '', tab(['Indicateur', 'Valeur'], [

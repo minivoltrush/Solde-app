@@ -38,6 +38,8 @@ MOCK = r"""(() => {
     if (/\/chart\//.test(u)) return [200, chart(u)];
     if (/\/search\?/.test(u)) return [200, { quotes: [{ symbol: 'CW8.PA', longname: 'Amundi MSCI World UCITS ETF', exchDisp: 'Paris', quoteType: 'ETF' }] }];
     if (/frankfurter/.test(u)) return [200, { date: '2026-12-07', rates: { EUR: 0.92 } }];
+    /* prix des logements (fictif) : hausse jusqu'à la mi-2022, repli, puis léger rebond, un point par trimestre depuis l'année demandée */
+    if (/insee.*\/0105\d+/.test(u)) { let x = ''; const y0 = Math.max(1994, +(u.match(/startPeriod=(\d+)/) || [])[1]); for (let q = y0 * 4; q <= 2026 * 4 + 2; q++) { const n = q - 2015 * 4, v = n <= 30 ? 100 + 1.2 * n : n <= 38 ? 136 - .8 * (n - 30) : 129.6 + .3 * (n - 38); x += `<Obs TIME_PERIOD="${Math.floor(q / 4)}-Q${q % 4 + 1}" OBS_VALUE="${v.toFixed(1)}"/>`; } return [200, x]; }
     if (/insee/.test(u)) return [200, '<x TIME_PERIOD="2026-10" OBS_VALUE="1.1"/>'];
     /* nouvelle version (fictive) : pas à l'ouverture (la vérification du démarrage reçoit 404), seulement quand on la demande */
     if (/releases\/latest/.test(u)) return REL.n++ ? [200, { name: 'Solde 9.9.9', html_url: 'https://github.com/minivoltrush/Solde-app/releases/tag/latest', assets: [{ browser_download_url: 'https://github.com/minivoltrush/Solde-app/releases/download/latest/solde.apk' }],
@@ -194,6 +196,29 @@ def ENVIE(base, a, got, last=0, cyc=(2026, 11, 28)):  # une envie de a centimes,
             for x in l['banks']:
                 if x['name'] == b['name']: x['after'] -= last
     return f
+# Biens et dettes (fictifs) : un appartement et son prêt relié à Chaque mois, une voiture et son crédit, un prêt de famille.
+# BIENS(…) : les biens gardés ; 'sous' : la voiture vaut moins que son crédit ; 'fini' : le crédit auto vient de finir, son échéance reste.
+def BIENS(*k):
+    def f(st):
+        from datetime import date
+        D = lambda *d: (date(*d) - date(1970, 1, 1)).days
+        ix = [100 + 1.2 * n if n <= 30 else 136 - .8 * (n - 30) if n <= 38 else 129.6 + .3 * (n - 38) for n in range(24, 47)]
+        st['ix'] = {x: {'t': int(NOW.timestamp() * 1000), 'y': 2021, 'f': 2021 * 4, 'v': [round(v, 1) for v in ix]} for x in ('010567129', '010567133')}
+        st['monthly'] += [{'id': 'bi', 'day': 5, 'amount': -72639, 'label': 'Crédit immobilier', 'on': True, 'from': D(2021, 8, 1), 'abo': False}, {'id': 'ba', 'day': 5, 'amount': -26933, 'label': 'Crédit voiture', 'on': True, 'from': D(2025, 4, 1), 'abo': False},
+            {'id': 'bc', 'day': 12, 'amount': -9400, 'label': 'Charges de copropriété', 'on': True, 'from': D(2021, 8, 1)}, {'id': 'bt', 'day': 15, 'amount': -85800, 'label': 'Taxe foncière', 'on': True, 'from': D(2021, 8, 1), 'every': 12, 'mk': 2026 * 12 + 9}]
+        st['goods'] = [{'id': 'g1', 'kind': 'home', 'name': '', 'ty': 'apt', 'zone': 'ara', 'i': D(2021, 6, 14), 'v': 18600000, 'fee': 1460000, 'part': 100, 'rules': ['bc', 'bt']}, {'id': 'g2', 'kind': 'car', 'name': '', 'i': D(2025, 3, 10), 'v': 2100000 if 'sous' in k else 1450000, 'loss': 30 if 'sous' in k else 15, 'part': 100}]
+        st['loans'] = [{'id': 'l1', 'kind': 'immo', 'name': '', 'good': 'g1', 'part': 100, 'rule': 'bi', 'ins': 4250, 'lines': [{'a': 17000000, 'r': 1.55, 'n': 300, 'i': D(2021, 8, 5)}]},
+            {'id': 'l2', 'kind': 'conso', 'name': '', 'good': 'g2', 'part': 100, 'rule': 'ba', 'ins': 0, 'lines': [{'a': 1900000 if 'sous' in k else 900000, 'r': 4.9, 'n': 20 if 'fini' in k else 72 if 'sous' in k else 36, 'i': D(2025, 4, 5)}]},
+            {'id': 'l3', 'kind': 'proche', 'name': 'Prêt de famille', 'good': '', 'part': 100, 'rule': '', 'a': 300000, 'i': D(2026, 9, 1), 'back': [{'id': 'b0', 'i': D(2026, 9, 1), 'a': 60000, 's': True}, {'id': 'b1', 'i': D(2026, 10, 3), 'a': 60000}]}]
+        if 'montre' in k: st['goods'].append({'id': 'g3', 'kind': 'other', 'name': 'Montre ancienne', 'i': D(2025, 2, 1), 'v': 240000, 'part': 100})
+        if 'etud' in k: st['loans'].append({'id': 'l4', 'kind': 'etud', 'name': '', 'good': '', 'part': 100, 'rule': '', 'ins': 600, 'lines': [{'a': 1500000, 'r': 2.4, 'n': 60, 'i': D(2027, 10, 5), 'df': 24, 'dt': 'tot'}]})
+        if 'ev' in k: st['loans'][0]['ev'] = [{'i': D(2025, 5, 20), 'a': 1000000, 'how': 'pay'}]; st['goods'][0]['est'] = [{'i': D(2025, 9, 1), 'v': 19500000}]
+    return f
+BD = lambda *k: [('etat', BIENS(*k)), A('tab', 'savings')]
+BW = lambda t: [A('tab', 'savings'), A('bwOpen'), A('bwPick', t)]
+BWG = BW('home') + [('f', '#bw-G-v', '186000'), ('f', '#bw-G-i', '2021-06-14'), ('f', '#bw-G-fee', '14600'), ('ch', '#bw-zone', 'ara'), ('js', 'new Promise(r => setTimeout(r, 300))')]
+BWP = lambda a, r, n, i, ins='': [('f', '#bw-L-0-a', a), ('f', '#bw-L-0-r', r), ('f', '#bw-L-0-n', n), ('f', '#bw-L-0-i', i)] + ([('f', '#bw-D-ins', ins)] if ins else [])
+BWL = BWG + [A('bwNext')] + BWP('170000', '1,55', '25', '2021-08-05', '42,50')
 CH = lambda k, v='', val='', chk=None: ('chs', k, v, val, chk)
 WI = lambda base, prix='249', nom='Machine à café': [('etat', base), A('wiNew'), ('f', '#wi-n', nom), ('f', '#wi-a', prix)]
 WI0 = WI(SERRE)
@@ -204,6 +229,12 @@ PRE = ('js', "sessionStorage.setItem('pre', '1'); sessionStorage.setItem('eb', '
 def RI(k, lu=0):  # reprendre le passé : écran de choix, puis (lu) ce que le faux Claude a recopié
   return [A('tab', 'settings'), A('sub', 'data'), A('riOpen'), A('riKind', k), ('f', '#ri-t', 'Lignes fictives collées pour le golden')] + ([A('riGo'), ('js', 'new Promise(r => setTimeout(r, 300))')] if lu else [])
 SCENES = [
+  ('epargne-biens', BD()), ('epargne-biens-masque', BD() + [A('hide')]), ('epargne-biens-divers', BD('sous', 'montre', 'etud')), ('bien-logement', BD() + [A('bdOpen', 'g:g1')]), ('bien-logement-estime', BD('ev') + [A('bdOpen', 'g:g1')]), ('bien-voiture', BD() + [A('bdOpen', 'g:g2')]), ('bien-voiture-sous', BD('sous') + [A('bdOpen', 'g:g2')]), ('bien-autre', BD('montre') + [A('bdOpen', 'g:g3')]),
+  ('dette-pret', BD() + [A('bdOpen', 'l:l1')]), ('dette-pret-change', BD('ev') + [A('bdOpen', 'l:l1')]), ('dette-credit', BD() + [A('bdOpen', 'l:l2')]), ('dette-finie', BD('fini') + [A('bdOpen', 'l:l2')]), ('dette-proche', BD() + [A('bdOpen', 'l:l3')]), ('dette-etudiant', BD('etud') + [A('bdOpen', 'l:l4')]),
+  ('feuille-bien-estimation', BD('ev') + [A('bdOpen', 'g:g1'), A('bdEst')]), ('feuille-bien-charges', BD() + [A('bdOpen', 'g:g1'), A('bdRules')]), ('feuille-dette-avance', BD() + [A('bdOpen', 'l:l1'), A('bdEv'), ('f', '#bd-a', '10000')]), ('feuille-dette-mensualite', BD() + [A('bdOpen', 'l:l1'), A('bdEv'), A('formSet', 'set', k='how'), ('f', '#bd-m', '900')]), ('feuille-dette-rendu', BD() + [A('bdOpen', 'l:l3'), A('bdPay'), ('f', '#bd-a', '200')]), ('feuille-dette-echeance', BD() + [A('bdOpen', 'l:l1'), A('bdLink')]),
+  ('guide-biens', [A('tab', 'savings'), A('bwOpen')]), ('guide-biens-logement', BWG), ('guide-biens-vehicule', BW('car') + [('f', '#bw-G-v', '14500'), ('f', '#bw-G-i', '2025-03-10')]), ('guide-biens-autre', BW('other')), ('guide-biens-pret', BWL), ('guide-biens-pret-lignes', BWL + [A('bwMore'), A('bwLineAdd')]), ('guide-biens-echeance', BWL + [A('bwNext')]), ('guide-biens-reconnue', [('etat', lambda s: BIENS()(s) or s.update(goods=[], loans=[]))] + BWL + [A('bwNext')]),
+  ('guide-biens-etudiant', BW('etud') + BWP('15000', '2,4', '5', '2027-10-05') + [('f', '#bw-L-0-df', '24')]), ('guide-biens-proche', BW('proche')), ('guide-biens-proche-suite', BW('proche') + [('f', '#bw-D-a', '3000'), ('f', '#bw-D-back', '600'), A('bwNext')]), ('guide-biens-erreur', BW('immo') + [A('bwNext')]), ('guide-biens-fini', BWL + [A('bwNext'), A('bwSave')]), ('guide-biens-modifier', BD() + [A('bdOpen', 'l:l1'), A('bwEdit', 'l:l1')]), ('guide-biens-offre', BWL + [('fichier', '[data-ch=bwFile]', 'docs/accueil.png'), ('w', '[data-a=bwAsk]')]),
+  ('patrimoine-net', [('etat', BIENS('montre')), A('view', 'patri')]), ('patrimoine-net-sans', [('etat', BIENS()), A('view', 'patri'), A('ntSet', '1')]), ('patrimoine-net-negatif', [('etat', lambda s: BIENS('sous')(s) or s.update(goods=s['goods'][1:], savings=[])), A('view', 'patri')]), ('accueil-biens', [('etat', BIENS())]), ('vue-rapport-biens', [('etat', BIENS('montre')), A('rpOpen'), A('rpPreset', 'complet')]), ('vue-rapport-compta-biens', [('etat', BIENS('montre')), A('rpOpen'), A('rpStyle', 'compta'), A('rpPreset', 'complet')]),
   ('accueil', []), ('accueil-masque', [A('hide')]), ('accueil-calendrier', [A('calMode', '1')]), ('accueil-deux-paies', [A('range', 'deux')]),
   ('accueil-a-valider', [('etat', A_VALIDER)]),
   ('accueil-de-cote', [('etat', RICHE), A('asideProf', 'ambi'), A('asideStep', '5000')]), ('accueil-de-cote-prudent', [A('asideProf', 'prudent'), A('asideStep', '-5000')]), ('accueil-de-cote-rien', [('etat', MATELAS), A('asideProf', 'prudent')]), ('accueil-de-cote-masque', [('c', '[data-a="asideNo"]')]), ('accueil-de-cote-ramene', [('c', '[data-a="asideNo"]'), ('c', '[data-a="asideShow"]')]),
@@ -284,6 +315,7 @@ SCENES = [
 # Parcours : l'état S (et le journal d'audit) est figé à la fin, en plus de l'écran.
 # Gestionnaire « change » (data-ch) : un cas par scène, sur un champ créé pour l'occasion (CH : clé, data-v, valeur ou case cochée)
 CHANGES = [
+  ('biens', BD() + [CH('biens', chk=False)]), ('bdRule', BD() + [A('bdOpen', 'g:g1'), A('bdRules'), CH('bdRule', 'bt', chk=False)]), ('bwZone', BW('home') + [CH('bwZone', val='d75')]), ('bwGood', BD() + [A('bwEdit', 'l:l3'), CH('bwGood', val='g2')]),
   ('envies', WI1 + [CH('envies', chk=False)]), ('wiEnv', WI0 + [CH('wiEnv', chk=False)]), ('mixEnv', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen'), CH('mixEnv', chk=False)]), ('wiIco', WI0 + [CH('wiIco', val='🎻')]), ('wbDate', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), CH('wbDate', val='2026-12-01')]),
   ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('fisc', [CH('fisc', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
   ('compare', SET('hist') + [CH('compare', chk=False)]), ('dort', [A('tab', 'savings'), CH('dort', chk=False)]), ('aside', [CH('aside', chk=False)]), ('prog', [CH('prog', chk=False)]), ('mirror', SET('pc') + [CH('mirror', chk=False)]),

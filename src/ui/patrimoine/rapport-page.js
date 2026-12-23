@@ -7,7 +7,7 @@ function rapportView() {
   const o = rpOpts(); rpLoad(o);
   let doc = null, err = ''; try { doc = rpDoc(o); } catch (e) { err = e.message; }
   const n = doc ? doc.pages.length : 0, busy = rpBusy(o);
-  const chip = ([k, l]) => { const on = !!o.sec[k], dis = (k === 'lines' || k === 'risk') && !o.sec.inv || k === 'col' && !(colOn() && S.collect && S.collect.v) || k === 'cpt' && !S.banks.length || k === 'inv' && !S.invest.holdings.length || k === 'liv' && !(S.savings || []).length;
+  const chip = ([k, l]) => { const on = !!o.sec[k], dis = (k === 'lines' || k === 'risk') && !o.sec.inv || k === 'col' && !(colOn() && S.collect && S.collect.v) || k === 'bd' && !bdHas() || k === 'cpt' && !S.banks.length || k === 'inv' && !S.invest.holdings.length || k === 'liv' && !(S.savings || []).length;
     return dis ? '' : `<button class="rp-chip${on ? ' on' : ''}" data-a="rpSec" data-v="${k}" aria-pressed="${on}"><span aria-hidden="true">${on ? '✓' : '+'}</span>${l}</button>`; };
   return `<main class="page rp" style="gap:0">
 <div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="rpBack">‹ ${ui.rpFrom === 'data' ? 'Réglages' : 'Patrimoine'}</button></div>
@@ -25,7 +25,7 @@ function rapportView() {
 <div class="sub rp-help">${RP_HELP[o.preset] || ''}</div>
 <h2 class="rp-h">Contenu</h2>
 <div class="rp-chips">${RP_SEC.map(chip).join('')}</div>
-<div class="sub rp-help">${o.style === 'compta' ? 'Le récapitulatif, l\'évolution et les échéances' : 'La synthèse'} ouvre${o.style === 'compta' ? 'nt' : ''} toujours le document. Son total est celui de l'écran Patrimoine, quelles que soient les parties choisies.</div>
+<div class="sub rp-help">${o.style === 'compta' ? 'Le récapitulatif, l\'évolution et les échéances' : 'La synthèse'} ouvre${o.style === 'compta' ? 'nt' : ''} toujours le document. Son total est celui de l'écran Patrimoine${bdHas() ? ', sans les biens ni les dettes, montrés à part' : ''}, quelles que soient les parties choisies.</div>
 <h2 class="rp-h">${o.style === 'compta' ? 'Évolution' : 'Courbes'}</h2>
 <div class="segs">${RP_RANGES.map(([k, l]) => `<button class="seg${o.range === k ? ' on' : ''}" data-a="rpRange" data-v="${k}" aria-pressed="${o.range === k}">${l}</button>`).join('')}</div>
 <h2 class="rp-h">Présentation</h2>

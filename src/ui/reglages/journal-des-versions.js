@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.24', '23 déc.', ['Épargne : vos biens et vos dettes (logement, véhicule, prêts), et ce qui est vraiment à vous.', 'Biens et dettes : un guide pour chacun, avec ses particularités.', 'Prêts : ce que chaque mensualité rembourse, la date de fin, l\'effet d\'un remboursement en avance.', 'Logement : sa valeur suit l\'indice officiel des prix de sa zone.', 'Patrimoine : tout ce que vous avez, moins ce que vous devez.', 'Bilan PDF : une partie « Biens et dettes ».']],
   ['4.3.23', '23 déc.', ['Bourse : une fiche pour chaque ordre programmé, avec le nombre de parts estimé d\'avance.', 'Ordre programmé : à quels cours il gagne ou perd une part, le total, ce qu\'il reste.', 'Accueil : le jour J, une ligne discrète ; l\'ordre s\'enregistre d\'un toucher.', 'Notification : le nombre de parts à acheter.']],
   ['4.3.22', '23 déc.', ['Mises à jour : après l\'installation, un écran montre les nouveautés.']],
   ['4.3.21', '23 déc.', ['Patrimoine et Épargne : le total en premier.', 'Patrimoine : « Votre année » et « En blocs » d\'un glissement.', 'Chaque mois : cash flow et abonnements d\'un glissement.', 'Épargne : le choix de l\'année à côté de sa courbe.']],

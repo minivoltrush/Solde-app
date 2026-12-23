@@ -89,6 +89,7 @@ function patriChart(D, Z, K) {
 }
 function patri() {
   const D = patriData(), p = D.p, r = ui.patriR || '1y', livT = D.liv.reduce((t, x) => t + x.v, 0), tot = D.cpt + livT + D.pea.v + D.col, parts = fmt(tot).split(',');
+  if (ntOn()) return ntPage(D);
   if (S.invest.holdings.length) loadPf(r);
   const Z = patriSeries(D, r);
   const pct = v => tot > 0 ? Math.round(v / tot * 100) : 0;
@@ -115,7 +116,7 @@ function patri() {
 <div class="mut" style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>${IS ? esc(IS.l) : 'Patrimoine'} au ${dm(T())}</span>${IS ? `<button class="link" data-a="ptIso" data-v="">Tout le patrimoine</button>` : ''}</div>
 <div class="num" style="white-space:nowrap">${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : (() => { const q = fmt(IS ? last : tot).split(','); return `<span style="font-size:86px">${q[0]}</span><span style="font-size:38px">,${q[1]}</span>`; })()}</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${gains}</div>
-${(c => c ? `<div style="margin:16px 0 8px">${c}</div>` : '')(carousel('patri', [['annee', yrCard()], ['blocs', blocsCard(D)]]))}
+${bdHas() && !IS ? ntPills() : ''}${(c => c ? `<div style="margin:16px 0 8px">${c}</div>` : '')(carousel('patri', [['annee', yrCard()], ['blocs', blocsCard(D)]]))}
 ${featOn('fisc') && fiHas() ? '<button class="row" data-a="fiscOpen" data-v="patri" style="min-height:48px;margin-bottom:8px"><span class="grow" style="font-weight:650">Fiscalité<span class="sub" style="font-weight:400">ce qui est à déclarer, enveloppe par enveloppe</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>' : ''}
 <div style="margin:16px 0 0">${IS ? patriIsoChart(IS, Z, K) : patriChart(D, Z, K)}</div>
 <div class="mut" style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px"><span>${dm(Z.days[0])} ${E.parts(Z.days[0]).y}</span><span>aujourd'hui</span></div>

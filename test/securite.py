@@ -12,7 +12,9 @@
    s'ouvre sous la CSP, et « Tout effacer » ramène aux vraies données au lieu de les effacer.
 4. Reprise par IA : un document piégé, relu puis enregistré, n'exécute rien.
 5. Envies (ui/envies/), à date figée : nom et émoji piégés, chaque feuille, chaque geste et chaque carte de l'accueil.
-Les cinq parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
+6. Biens et dettes (ui/epargne/biens.js, guide-biens.js, ui/patrimoine/net.js) : noms, zone, natures et identifiants piégés, chaque page, chaque feuille,
+   chaque étape du guide, le patrimoine net et le bilan ; l'offre lue par Claude revient piégée.
+Les six parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
 """
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -73,7 +75,7 @@ def pieger(st):
 
 
 def visite(pg, url, etat, verifie, moitie):
-    """Ouvre chaque onglet, chaque sous-page des réglages, chaque vue et les feuilles qu'ouvrent leurs lignes ; moitie : 0 ou 1, un écran sur deux."""
+    """Ouvre chaque onglet, chaque sous-page des réglages, chaque vue et les feuilles qu'ouvrent leurs lignes ; moitie : 0 à 3, un écran sur quatre."""
     pg.goto('about:blank'); pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(etat))
     pg.goto(url); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
     def act(a, v=''):
@@ -88,7 +90,7 @@ def visite(pg, url, etat, verifie, moitie):
         """Un écran : le vérifier, puis ouvrir une à une les feuilles de ses lignes (vrai clic, avec tous leurs data-*)."""
         nonlocal n, rang
         rang += 1
-        if rang % 2 != moitie: return
+        if rang % 4 != moitie: return
         aller(); ou[0] = nom; n += 1; verifie(nom)
         k = pg.evaluate("() => [...document.querySelectorAll('#app [data-a]')].filter(e => RX.test(e.dataset.a)).length".replace('RX', LIGNES))
         for i in range(min(k, 30)):
@@ -232,8 +234,49 @@ def envies(b, err):
     pg.close(); return n
 
 
+def biens(b, err):
+    """Biens et dettes : chaque page, chaque feuille et chaque étape du guide, sur un état à date figée dont tous les textes sont piégés, natures et identifiants compris."""
+    import golden as G
+    lu = {'lignes': [{'montant': 170000, 'taux': PIEGE, 'mois': 300, 'premiere': '2021-08-05' + PIEGE, 'differe': PIEGE}, {'montant': PIEGE, 'mois': PIEGE}, {'montant': 5000, 'taux': 1, 'mois': 60, 'premiere': PIEGE}], 'assurance': PIEGE}
+    rep = json.dumps({'content': [{'type': 'tool_use', 'name': 'pret', 'input': lu}], 'usage': {'input_tokens': 1, 'output_tokens': 1}})
+    pg = b.new_page(viewport={'width': 412, 'height': 900}); pg.clock.set_fixed_time(G.NOW); n = 0
+    pg.add_init_script(BRIDGE.replace("aiKeyHint: () => ''", "aiKeyHint: () => '…abcd'").replace("aiAsk: (b, id) => http(id)", "aiAsk: (b, id) => st(() => window.__httpDone(id, 200, " + json.dumps(rep) + "), 1)"))
+    pg.on('pageerror', lambda e: err.append('page (biens), ' + OU[0] + ' : ' + str(e)))
+    url = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
+    def act(a, v='', k=''):
+        pg.evaluate("([a, v, k]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; if (k) b.dataset.k = k; (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }", [a, v, k]); pg.wait_for_timeout(60)
+    def vu(nom, txt=''):
+        nonlocal n; n += 1; OU[0] = nom
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par un bien ou une dette : ' + nom)
+        if txt and txt not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('biens, ' + nom + ' : « ' + txt + ' » absent')
+    def depart(nom, ids=False):
+        st = json.loads(G.STATE); G.BIENS('montre', 'etud', 'ev')(st)
+        for x in st['goods'] + st['loans']: x['name'] = 'Nom ' + x['id']
+        st = pieger(st)[0]
+        if ids:  # une sauvegarde fabriquée : identifiants, natures, zone et type détournés
+            st['goods'][0].update(zone=PIEGE, ty=PIEGE); st['goods'][2].update(kind=PIEGE, id=PIEGE); st['loans'][1].update(kind=PIEGE, id=PIEGE, rule=PIEGE); st['loans'][2]['back'][1]['id'] = PIEGE
+        OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300); return st
+    for ids in (False, True):
+        q = ' (sauvegarde fabriquée)' if ids else ''
+        st = depart('biens' + q, ids); act('tab', 'savings'); vu('épargne' + q, 'Biens et dettes')
+        for x, k in [(g, 'g') for g in st['goods']] + [(l, 'l') for l in st['loans']]:
+            v = k + ':' + x['id']; nom = v[:6] + q; act('tab', 'savings'); act('bdOpen', v); vu(nom, x['name'][:6])
+            for f in (['bdEst', 'bdRules'] if k == 'g' else ['bdPay', 'bdLink'] if x.get('back') else ['bdEv', 'bdLink']): act(f); vu(nom + ' › ' + f); act('close')
+            act('bwEdit', v); vu(nom + ' › modifier'); act('bwSave'); vu(nom + ' › modifier, enregistré'); act('bwClose')
+        act('view', 'patri'); vu('patrimoine net' + q, 'Nom'); act('ntSet', '1'); vu('patrimoine sans biens' + q)
+        act('rpOpen'); act('rpPreset', 'complet'); vu('bilan' + q); act('rpStyle', 'compta'); vu('bilan comptable' + q)
+        act('tab', 'home'); vu('accueil' + q)
+    depart('guide'); act('tab', 'savings'); act('bwOpen'); vu('guide', 'Qu\'ajoutez-vous')
+    act('bwPick', 'other'); pg.locator('#bw-G-name').fill(PIEGE); pg.locator('#bw-G-v').fill('1200'); vu('guide › autre bien'); act('bwSave'); vu('guide › autre bien, enregistré')
+    act('tab', 'savings'); act('bwOpen'); act('bwPick', 'immo'); pg.set_input_files('[data-ch=bwFile]', os.path.join(ROOT, 'docs', 'accueil.png')); pg.wait_for_timeout(400); vu('guide › offre jointe', 'Lire')
+    act('bwAsk'); pg.wait_for_timeout(400); vu('guide › offre lue')
+    if pg.locator('#bw-L-0-a').input_value().replace('\u202f', '').replace(' ', '') != '170000': err.append('biens : le montant de l\'offre n\'est pas repris')
+    if pg.locator('#bw-L-0-r').input_value() != '': err.append('biens : un taux illisible est repris de l\'offre')
+    act('bwNext'); vu('guide › offre lue, suite'); pg.close(); return n
+
+
 def partie(km):
-    """Une des cinq parties (indépendantes, chacune son navigateur ; les deux premières en deux moitiés). Rend (partie, écrans, échecs)."""
+    """Une des six parties (indépendantes, chacune son navigateur ; les deux premières en quatre parts). Rend (partie, écrans, échecs)."""
     k, m = km; err = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -263,16 +306,17 @@ def partie(km):
             n = visite(pg, 'file://' + os.path.join(ROOT, 'dist', 'solde.html'), etat, inj, m)
         elif k == 3: n = mode_test(b, err)  # les vraies données restent à l'écart
         elif k == 4: n = reprise(b, err)
-        else: n = envies(b, err)
+        elif k == 5: n = envies(b, err)
+        else: n = biens(b, err)
         b.close()
     return k, n, list(dict.fromkeys(err))
 
 
 def main():
-    with ProcessPoolExecutor(6) as ex: R = list(ex.map(partie, [(1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (4, 0), (5, 0)]))
+    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2)] + [(3, 0), (4, 0), (5, 0), (6, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(5)} écrans d\'envies piégées')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 
