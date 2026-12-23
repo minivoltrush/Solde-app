@@ -7,7 +7,10 @@ function fullPlan() {
   plan.forEach(p => { if (p.t === 'Votre ticket de la semaine est prêt') p.x = 'recap'; });
   /* jour de paie : la notification ouvre le bilan du cycle qui vient de finir */
   if (featOn('bilan')) plan.forEach(p => { if (/^Paie aujourd'hui : fin de cycle/.test(p.t) && !p.x) p.x = 'bilan'; });
-  const n = S.notif || {}, K = Object.assign({}, E.KINDS, n.kinds), wd = n.weekly ? 0 : (n.wkDay == null ? 6 : n.wkDay);
+  const n = S.notif || {}, K = Object.assign({}, E.KINDS, n.kinds);
+  /* jour d'un versement vers la Bourse : l'ordre qui le suit, au dernier cours connu */
+  if (K.prog) { const O = ordList(T() + 62).filter(x => x.n && (x.state === 'next' || x.state === 'due')); plan.forEach(p => { const d = E.toDay(p.d), L = O.filter(x => x.i === d && d > S.anchor); if (!L.length || !p.t) return; const tx = ' Puis l\'ordre : environ ' + L.map(x => ordP(x.n, x.frac) + ' de ' + shortName(ordH(x))).join(', ') + '.', b = p.b.replace(/Validez-les? dans Solde une fois faits?\./, m => m + tx); p.b = b === p.b ? p.b + tx : b; }); }
+  const wd = n.weekly ? 0 : (n.wkDay == null ? 6 : n.wkDay);
   if (K.wk && S.daily && S.daily.on) plan.forEach(p => {
     const d = E.toDay(p.d); if ((d + 3) % 7 !== wd) return; const mon = n.weekly ? d : E.weekMon(d) + 7;
     if ((S.weekDly || {})[mon] || [0, 1, 2, 3, 4, 5, 6].every(k => E.tripAt(S, mon + k))) return;

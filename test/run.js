@@ -308,6 +308,7 @@ require('./history.js')(E, eq);
 require('./previsionnel.js')(eq);
 require('./flux.js')(E, eq);
 require('./programme.js')(E, eq);
+require('./ordre.js')(E, eq);
 require('./envies.js')(E, eq);
 require('./synchro.js')(E, eq);
 require('./bourse-semaine.js')(E, eq);

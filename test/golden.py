@@ -138,6 +138,14 @@ def A_VALIDER(st):  # le versement vers le LEP tombe le 6, après la dernière s
     for m in st['monthly']:
         if m['id'] == 'mv': m['day'] = 6
 
+def INV(jour, sym='PAEEM.PA'):  # un versement de 150 € vers la Bourse : l'ordre qui le suit, le jour même (8 déc.) ou avant
+    def f(st):
+        r = {'id': 'mo', 'day': jour, 'amount': -15000, 'label': 'Versement PEA', 'on': True, 'dest': 'bourse', 'destFrom': 20788, 'from': 20788}
+        if sym: r['sym'] = sym
+        st['monthly'].append(r)
+    return f
+ORD = lambda jour, sym='PAEEM.PA': [('etat', INV(jour, sym)), A('ordOpen', 'mo@24323')]
+
 def SANS_PROG(st):  # aucun versement programmé : l'invitation et le conseil
     st['monthly'] = [m for m in st['monthly'] if not m.get('dest')]
 
@@ -200,7 +208,8 @@ SCENES = [
   ('accueil-a-valider', [('etat', A_VALIDER)]),
   ('accueil-de-cote', [('etat', RICHE), A('asideProf', 'ambi'), A('asideStep', '5000')]), ('accueil-de-cote-prudent', [A('asideProf', 'prudent'), A('asideStep', '-5000')]), ('accueil-de-cote-rien', [('etat', MATELAS), A('asideProf', 'prudent')]), ('accueil-de-cote-masque', [('c', '[data-a="asideNo"]')]), ('accueil-de-cote-ramene', [('c', '[data-a="asideNo"]'), ('c', '[data-a="asideShow"]')]),
   ('reglages-prog-a-valider', [('etat', A_VALIDER), A('progOpen', 'savings')]), ('reglages-prog-fait', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progOk"]')]), ('reglages-prog-saute', [('etat', A_VALIDER), A('progOpen', ''), ('c', '[data-a="progSkip"]')]), ('reglages-prog-vide', [('etat', SANS_PROG), A('progOpen', '')]),
-  ('feuille-prog-nouveau', [A('progNew')]), ('feuille-prog-modifier', [A('progEdit', 'mv')]),
+  ('accueil-ordre', [('etat', INV(8))]), ('bourse-ordre', [('etat', INV(15)), A('tab', 'invest')]), ('reglages-prog-ordre', [('etat', INV(15)), A('progOpen', '')]), ('feuille-ordre-avant', ORD(15)), ('feuille-ordre-jour', ORD(8)), ('feuille-ordre-plus', ORD(8) + [A('ordNb', '1'), ('f', '#od-price', '25,40')]), ('feuille-ordre-devine', ORD(15, '')), ('feuille-ordre-manque', ORD(12, 'CW8.PA')), ('feuille-ordre-virement', ORD(8) + [A('ordPaid')]),
+  ('feuille-prog-bourse', [('etat', INV(15)), A('progEdit', 'mo')]), ('feuille-prog-nouveau', [A('progNew')]), ('feuille-prog-modifier', [A('progEdit', 'mv')]),
   ('feuille-envie-vide', [('etat', SERRE), A('wiNew')]), ('feuille-envie', WI0), ('feuille-envie-sans-part', WI0 + [CH('wiEnv', chk=False)]), ('feuille-envie-emoji', WI0 + [A('wiGrid')]), ('feuille-envie-loin', WI(SERRE, '9000')), ('feuille-envie-possible', WI(AISE)),
   ('feuille-envie-modifier', [('etat', ENVIE(AISE, 24900, 9000)), A('wiOpen', 'v1')]), ('feuille-envie-prete', [('etat', ENVIE(AISE, 9000, 9000)), A('wiOpen', 'v1')]), ('feuille-envie-achat', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1')]),
   ('accueil-envies', WI2 + [A('tab', 'home')]), ('accueil-envies-masque', WI2 + [A('tab', 'home'), A('hide')]), ('feuille-composer-envies', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen')]), ('feuille-composer-envies-coupe', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen'), CH('mixEnv', chk=False)]), ('feuille-rav-envies', WI2 + [A('tab', 'home'), A('ravOpen')]),
@@ -304,6 +313,7 @@ CHANGES = [
   ('rpSub', [A('rpOpen'), CH('rpSub', val='Pour Papa et Maman')]), ('rpRound', [A('rpOpen'), CH('rpRound', chk=True)]), ('rpMono', [A('rpOpen'), CH('rpMono', chk=True)]),
 ]
 JOURNEYS = [
+  ('parcours-ordre-programme', ORD(8) + [('f', '#od-price', '25,28'), ('f', '#od-fees', '1,5'), A('ordOk')]), ('parcours-ordre-programme-plus-tard', ORD(8) + [A('ordPaid'), ('c', '[data-a=ordOpen]'), A('ordNo')]),
   ('parcours-envie', WI1), ('parcours-envie-tout-de-suite', WI0 + [A('wiSave', 'buy'), A('wiBuyGo')]), ('parcours-envie-supprimee', [('etat', ENVIE(AISE, 24900, 9000)), A('wiOpen', 'v1'), ('c', '[data-a=wiDrop]')]), ('parcours-envie-achetee', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), ('f', '#wb-a', '229'), A('wiBuyGo')]),
   ('parcours-envie-paie', [('etat', ENVIE(AISE, 24900, 9000)), ('jour', 2026, 12, 29), A('openUpdate'), ('f', '#u-b1', '2300'), ('f', '#u-b2', '641'), A('saveUpdate'), A('updOk')]), ('parcours-envie-derape', [('etat', ENVIE(AISE, 80000, 60000)), A('openUpdate'), ('f', '#u-b1', '300'), ('f', '#u-b2', '641'), A('saveUpdate'), A('updOk')]), ('parcours-envie-reconnue', [('etat', ENVIE(AISE, 18000, 6000, 21000)), ('c', '[data-a=wiWas]')]),
   ('parcours-reprise-comptes', RI('cpt', 1) + [('ch', '[data-ch=riName]', 'BoursoBank'), A('riSave'), ('js', 'new Promise(r => setTimeout(r, 300))')]),

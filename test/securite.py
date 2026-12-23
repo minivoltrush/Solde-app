@@ -35,6 +35,8 @@ _l['sync'] = {'p': 'eb', 'uid': 'acc-livret-1', 'ses': 'ses-0001', 'bank': _B, '
 ETAT['envies'] = {'list': [{'id': 'v1', 'name': 'Machine à café', 'ico': '', 'a': 24900, 'at': 20760, 'was': 20845, 'say': 20845, 'due': 20845, 'way': {'w': 'vers', 'rule': 'mv', 'label': 'Épargne LEP', 'dest': 'l2', 'a': 5000, 'to': 4000, 'set': {}, 'end': 20850}},
                            {'id': 'v2', 'name': 'Vélo', 'ico': '🚲', 'a': 18000, 'at': 20770, 'due': 20876}], 'log': [{'i': 20760, 'a': 9000, 'k': 'dep'}], 'plan': [],
                   'fix': [{'key': 'mq', 'id': '', 'log': [], 'plan': [], 'rel': 0}], 'past': [{'id': 'v0', 'name': 'Casque', 'ico': '🎧', 'a': 8000, 'paid': 7900, 'i': 20750}], 'cyc': 20784}
+# un versement vers la Bourse sans titre choisi : la fiche de l'ordre et ses titres proposés
+ETAT['monthly'].append({'id': 'mo', 'day': 12, 'amount': -15000, 'label': 'Versement PEA', 'on': True, 'dest': 'bourse', 'destFrom': 20700, 'from': 20700})
 PIEGE = '<img src=x onerror="window.__x=1"><svg onload="window.__x=1"></svg>"\'><b>'
 TEXTES = {'name', 'label', 'l', 'note', 'lab'}
 VUES = ['abos', 'age', 'bilan', 'blocs', 'cmp', 'collect', 'cycles', 'dort', 'fisc', 'flux', 'patri', 'rapport', 'recap', 'trip']

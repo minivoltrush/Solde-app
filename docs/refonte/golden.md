@@ -1,6 +1,6 @@
 # Le golden (étape 3)
 
-`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (471 fichiers) » ou les différences. Environ 3 min 30.
+`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (487 fichiers) » ou les différences. Environ 3 min 30.
 Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement voulu, expliqué dans le commit).
 `--only=<motif>` : quelques scènes seulement, dans un dossier temporaire (mise au point).
 
@@ -10,10 +10,11 @@ Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement
 - **État riche** (`RICHE` dans `golden.py`, étape `('etat', RICHE)`) : quatre cycles de saisies sans hasard, pour les vues qui ont besoin d'historique (l'argent qui dort, un bilan de cycle rempli, la carte d'Épargne).
 - **Autres variantes** (même étape `'etat'`) : `FRISE` (prévisionnel chargé : voyages mis de côté à deux paies à venir, somme sans échéance, deux dépenses à débiter) et `SAISI_AUJ` (soldes saisis le jour même : la cascade part du solde saisi, le partage commence demain).
 - **Envies** (`ENVIE(base, prix, réservé, dernière saisie, cycle)`, `WI(base, prix, nom)`) : sur les données du mode test (`E.demo('2026-12-08')`, `AISE` ; `SERRE` : 400 € de moins, étalés sur toutes les saisies pour ne pas fausser la dépense réelle), une envie et sa réserve dans chaque état : attente, somme réunie, cycle qui dérape, achat reconnu.
+- **Ordre programmé** (`INV(jour, titre)`, `ORD`) : un versement de 150 € vers la Bourse le 8 (le jour même), le 12 (Bourse fermée) ou le 15 ; un titre à 25 € (5 parts), un à 612 € (pas encore une part), ou aucun choisi.
 - **Synchro bancaire** (`SYNCHRO`, après l'étape `PRE` qui fait passer la page pour une version de test) : une banque reliée, le livret boosté synchronisé il y a 2 h, une opération importée et une saisie vue à la banque ; Enable Banking répond par `ebAns` (banques, accord, session à trois comptes, solde, opérations fictives).
 - **Date et heure** : mardi 8 décembre 2026, 14 h 30, heure de Paris. `Math.random` tiré d'une suite fixe ; minuteries accélérées 20 fois (ordre gardé).
 - **Réseau** : cours Yahoo, change, recherche, inflation et réponse de Claude fictifs et constants ; GitHub répond 404.
-- **Sorties** (471 fichiers) :
+- **Sorties** (487 fichiers) :
   - HTML normalisé (une balise par ligne) de 4 onglets, 10 vues de l'accueil (dont « Mettre de côté » : ambitieux au-delà de la marge, prudent, rien en prudent, masqué, ramené), 17 sous-pages de Réglages et leurs variantes, 51 feuilles, 6 guides, la visite, le premier lancement et l'import ;
   - vers Android : le plan des notifications (`android-plan.json`, et masqué), le résumé des widgets (`soldeSnap`), les alertes de cours, le nombre d'appels et les adresses demandées ;
   - l'export Markdown pour une IA ;

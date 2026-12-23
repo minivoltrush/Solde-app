@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.23', '23 déc.', ['Bourse : une fiche pour chaque ordre programmé, avec le nombre de parts estimé d\'avance.', 'Ordre programmé : à quels cours il gagne ou perd une part, le total, ce qu\'il reste.', 'Accueil : le jour J, une ligne discrète ; l\'ordre s\'enregistre d\'un toucher.', 'Notification : le nombre de parts à acheter.']],
   ['4.3.22', '23 déc.', ['Mises à jour : après l\'installation, un écran montre les nouveautés.']],
   ['4.3.21', '23 déc.', ['Patrimoine et Épargne : le total en premier.', 'Patrimoine : « Votre année » et « En blocs » d\'un glissement.', 'Chaque mois : cash flow et abonnements d\'un glissement.', 'Épargne : le choix de l\'année à côté de sa courbe.']],
   ['4.3.20', '23 déc.', ['Envies : bien plus simples, un nom, un prix, et l\'app donne la date.', 'Envies : à leur date dans la frise et sur la courbe de Prévisionnel.', 'Composer le reste à vivre : un interrupteur pour y laisser la part des envies.', 'Envies : les explications passent dans des info-bulles.', 'Retirés : les façons d\'y arriver, la file, le relevé et l\'étalement des dépenses.']],
