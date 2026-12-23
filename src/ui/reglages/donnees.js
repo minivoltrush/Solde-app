@@ -1,5 +1,5 @@
 /* Réglages · données : sauvegarde automatique, export, import d'un fichier ou des données envoyées par le PC, sélecteur de fichiers Android.
-   Dépend de : BR.saveFile, E.fromLegacy, E.migrateSaving, E.normPay, mirLost et mirClock (reglages/miroir.js). */
+   Dépend de : dvBlock, dvIs, dvRead (drive.js), BR.saveFile, E.fromLegacy, E.migrateSaving, E.normPay, mirLost et mirClock (reglages/miroir.js). */
 /* une sauvegarde lue (fichier, ou envoi du PC : legacy faux) : les données prêtes, ou null si elle n'est pas reconnue */
 function impParse(o, legacy) {
   const n = o && o.app === 'solde' && o.v === 2 ? (o.savings = (o.savings || []).map(E.migrateSaving), E.normPay(o)) : legacy && o && o.historique_quotidien ? E.fromLegacy(o, T()) : null;
@@ -31,6 +31,7 @@ async function exportData() {
 function readFile(file) {
   const rd = new FileReader();
   rd.onload = () => {
+    if (dvIs(rd.result)) { dvRead(rd.result); return render(); }
     try {
       const n = impParse(JSON.parse(rd.result), true);
       if (!n) throw new Error();
@@ -49,7 +50,7 @@ function pageData() {
   if (demo) return demoData();
   if (ui.ri) return riPage();
   const sw = setSw;
-  return `${sw('Sauvegarde automatique chaque semaine', 'autoBackup', S.settings.autoBackup !== false, BR ? (S.settings.lastBackup ? 'Dernière le ' + new Date(S.settings.lastBackup).toLocaleDateString('fr-FR') + ', dans Téléchargements.' : 'Dans Téléchargements, à la prochaine ouverture.') : 'Dans l\'app Android.')}<div class="mut">Tout reste sur ce téléphone. Exportez de temps en temps, par exemple vers votre drive.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-a="export">Exporter</button><label class="btn" style="display:inline-flex;align-items:center">Importer<input class="vh" type="file" accept=".json,application/json" data-ch="file"></label></div><button class="row" data-a="rpOpen" data-v="data" style="margin-top:6px"><span class="grow">Bilan de patrimoine<span class="sub">PDF à envoyer : livrets, Bourse, courbes et chiffres clés, à composer avant de partager.</span></span><span class="mut">›</span></button>${aiF('repr') ? `<button class="row" data-a="riOpen"><span class="grow">Reprendre le passé avec Claude<span class="sub">Anciens soldes, livrets ou ordres de Bourse, lus dans vos captures et relevés. À vos frais.</span></span><span class="mut">›</span></button>` : ''}<button class="row" data-a="exportAi"><span class="grow">Exporter pour une IA<span class="sub">Fichier Markdown (.md) : budget, épargne, lignes, cours du jour, ordres, frais. À joindre dans un chat.</span></span><span class="mut">›</span></button><button class="btn danger" data-a="reset" style="align-self:flex-start;margin-top:14px">${ui.resetArm ? 'Confirmer l\'effacement' : 'Tout effacer'}</button>`;
+  return `${dvBlock()}${sw('Sauvegarde automatique chaque semaine', 'autoBackup', S.settings.autoBackup !== false, BR ? (S.settings.lastBackup ? 'Dernière le ' + new Date(S.settings.lastBackup).toLocaleDateString('fr-FR') + ', dans Téléchargements.' : 'Dans Téléchargements, à la prochaine ouverture.') : 'Dans l\'app Android.')}${dvAvail() ? '' : '<div class="mut">Tout reste sur ce téléphone. Exportez de temps en temps, par exemple vers votre drive.</div>'}<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-a="export">Exporter</button><label class="btn" style="display:inline-flex;align-items:center">Importer<input class="vh" type="file" accept=".json,.solde,application/json" data-ch="file"></label></div><button class="row" data-a="rpOpen" data-v="data" style="margin-top:6px"><span class="grow">Bilan de patrimoine<span class="sub">PDF à envoyer : livrets, Bourse, courbes et chiffres clés, à composer avant de partager.</span></span><span class="mut">›</span></button>${aiF('repr') ? `<button class="row" data-a="riOpen"><span class="grow">Reprendre le passé avec Claude<span class="sub">Anciens soldes, livrets ou ordres de Bourse, lus dans vos captures et relevés. À vos frais.</span></span><span class="mut">›</span></button>` : ''}<button class="row" data-a="exportAi"><span class="grow">Exporter pour une IA<span class="sub">Fichier Markdown (.md) : budget, épargne, lignes, cours du jour, ordres, frais. À joindre dans un chat.</span></span><span class="mut">›</span></button><button class="btn danger" data-a="reset" style="align-self:flex-start;margin-top:14px">${ui.resetArm ? 'Confirmer l\'effacement' : 'Tout effacer'}</button>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {

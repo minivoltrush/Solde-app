@@ -14,7 +14,8 @@
 5. Envies (ui/envies/), à date figée : nom et émoji piégés, chaque feuille, chaque geste et chaque carte de l'accueil.
 6. Biens et dettes (ui/epargne/biens.js, guide-biens.js, ui/patrimoine/net.js) : noms, zone, natures et identifiants piégés, chaque page, chaque feuille,
    chaque étape du guide, le patrimoine net et le bilan ; l'offre lue par Claude revient piégée.
-Les six parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
+7. Sauvegardes dans Drive (reglages/drive.js) et changement de situation (reglages/situation.js) : nom du fichier, jours et copies piégés, libellés piégés.
+Les sept parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
 """
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -108,9 +109,10 @@ def visite(pg, url, etat, verifie, moitie):
     return n
 
 
-BRIDGE_LOG = BRIDGE.replace("window.AndroidBridge = new Proxy(base, { get: (t, k) => k in t ? t[k] : () => '' });",
+# pendant le mode test, un Drive relié dont la copie du jour n'est pas faite
+BRIDGE_LOG = BRIDGE.replace("const base = {", "const base = { bkState: () => JSON.stringify({ on: true, name: 'f.solde', where: 'drive', code: false, last: 1, n: 1, from: '2026-01-01', err: '', errAt: 0 }),").replace("window.AndroidBridge = new Proxy(base, { get: (t, k) => k in t ? t[k] : () => '' });",
   "window.__calls = []; window.AndroidBridge = new Proxy(base, { get: (t, k) => (...a) => { window.__calls.push(k); return k in t ? t[k](...a) : ''; } });")
-INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'mirrorPair', 'mirrorForget', 'replyPull', 'saveFile', 'shareFile', 'sharePdf', 'shareImage', 'ebSet', 'ebClear', 'ebCall', 'setShareIn', 'sharePull'}
+INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'mirrorPair', 'mirrorForget', 'replyPull', 'saveFile', 'shareFile', 'sharePdf', 'shareImage', 'ebSet', 'ebClear', 'ebCall', 'setShareIn', 'sharePull', 'bkLink', 'bkWrite', 'bkForget'}
 
 
 def mode_test(b, err):
@@ -145,6 +147,7 @@ def mode_test(b, err):
     act('tab', 'settings'); act('sub', 'pc'); vu('réglages › pc'); act('mirPair', '1'); act('mirForget')  # le Miroir reste celui des vraies données
     act('tab', 'settings'); act('sub', 'data')
     if 'Quitter le mode test' not in texte() or pg.locator('#app [data-a=export]').count(): err.append('mode test : Sauvegarde et export encore ouverts')
+    for a in ['dvNew', 'dvGo', 'dvNow', 'dvStop', 'dvStop']: act(a)  # Drive reste celui des vraies données
     act('tab', 'settings'); act('sub', 'options'); pg.locator('#app input[type=checkbox][data-ch]').first.click(); pg.wait_for_timeout(200)
     pg.evaluate("() => window.soldeAction('update')"); pg.wait_for_timeout(150)
     if 'Mode test' not in texte(): err.append('mode test : une action de notification n\'est pas arrêtée')
@@ -275,8 +278,32 @@ def biens(b, err):
     act('bwNext'); vu('guide › offre lue, suite'); pg.close(); return n
 
 
+def drive(b, err):
+    """Un fichier de sauvegardes venu d'ailleurs : nom, jours et contenu piégés ; puis la page Changer de situation avec des libellés piégés."""
+    pg = b.new_page(viewport={'width': 412, 'height': 900}); n = 0; st = pieger(ETAT)[0]
+    st['sit'] = {'ch': {'pay': 210000, 'vie': PIEGE}, 'add': [{'id': PIEGE, 'l': 'Parking' + PIEGE, 'a': -5000}, {'id': 'n2', 'l': PIEGE, 'a': 900}], 'cost': 90000}
+    pg.add_init_script(BRIDGE.replace("const base = {", "window.__w = 0; const base = { bkState: () => JSON.stringify({ on: true, name: " + json.dumps('copies' + PIEGE) + ", where: " + json.dumps(PIEGE) + ", code: false, last: 86400000, n: 3, from: " + json.dumps(PIEGE)
+      + ", err: 'acces', errAt: 0 }), bkWrite: () => { window.__w++; }, bkHasCode: () => false, bkOpen: () => st(() => window.soldeBk({ op: 'open', err: '', days: ['2026-12-01', " + json.dumps(PIEGE) + "] }), 1), bkTake: d => localStorage.getItem('piege'),"))
+    pg.on('pageerror', lambda e: err.append('page (drive), ' + OU[0] + ' : ' + str(e))); url = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
+    def act(a, v=''):
+        pg.evaluate("([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }", [a, v]); pg.wait_for_timeout(80)
+    def vu(nom, txt=''):
+        nonlocal n; n += 1; OU[0] = nom
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par une sauvegarde : ' + nom)
+        if txt and txt not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('drive, ' + nom + ' : « ' + txt + ' » absent')
+    def fichier(nom):
+        pg.set_input_files('[data-ch=file]', os.path.join(ROOT, 'test', 'sauvegarde', 'exemple.solde')); pg.wait_for_timeout(400); vu(nom + ' › copies', 'Quelle copie'); act('dvPick', '2026-12-01'); vu(nom + ' › remplacer', 'Remplacer' if nom == 'réglages' else '')
+    pg.goto(url); pg.evaluate("([s, p]) => { localStorage.clear(); localStorage.setItem('solde.news', '999'); localStorage.setItem('piege', p); localStorage.setItem('solde.v2', s); }", [json.dumps(st), json.dumps(st)]); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(400)
+    vu('accueil, copie ancienne', 'Dernière copie'); act('dvSee'); vu('réglages, relié', 'copies'); act('dvNew'); vu('emplacement', 'Drive'); act('close'); fichier('réglages'); act('close')
+    act('sitOpen'); vu('situation', 'Parking')
+    for v in ['pay', 'vie', 'n2', PIEGE, '$cost']: act('sitEdit', v); vu('situation › ligne'); act('close')
+    act('sitAdd', 'out'); pg.locator('#si-l').fill(PIEGE); pg.locator('#si-a').fill('12'); act('sitSave'); vu('situation › charge piégée')
+    if pg.evaluate('() => window.__w'): err.append('drive : une copie écrite alors que l\'accès est perdu')
+    pg.evaluate("() => localStorage.removeItem('solde.v2')"); pg.reload(); pg.wait_for_timeout(300); fichier('premier lancement'); pg.close(); return n
+
+
 def partie(km):
-    """Une des six parties (indépendantes, chacune son navigateur ; les deux premières en quatre parts). Rend (partie, écrans, échecs)."""
+    """Une des sept parties (indépendantes, chacune son navigateur ; les deux premières en quatre parts). Rend (partie, écrans, échecs)."""
     k, m = km; err = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -307,16 +334,17 @@ def partie(km):
         elif k == 3: n = mode_test(b, err)  # les vraies données restent à l'écart
         elif k == 4: n = reprise(b, err)
         elif k == 5: n = envies(b, err)
-        else: n = biens(b, err)
+        elif k == 6: n = biens(b, err)
+        else: n = drive(b, err)
         b.close()
     return k, n, list(dict.fromkeys(err))
 
 
 def main():
-    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2)] + [(3, 0), (4, 0), (5, 0), (6, 0)]))
+    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

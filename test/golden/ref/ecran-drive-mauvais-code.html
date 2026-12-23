@@ -1,0 +1,79 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#575A63" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1">
+</path>
+<path d="M9 15l3 -3l3 3">
+</path>
+<path d="M12 12l0 9">
+</path>
+</svg>
+</span>
+<h1>Sauvegarde et export</h1>
+</div>
+<section class="gdv">
+<div class="dt-k gdv-k">
+<span>Google Drive</span>
+</div>
+<div class="gdv-t">Vos sauvegardes, même sans ce téléphone</div>
+<p class="mut">Un fichier dans votre Drive, dans le dossier que vous voulez. L'app y range une copie par jour où vous l'ouvrez. Elle ne voit rien d'autre de votre Drive.</p>
+<button class="btn pri" data-a="dvNew">Choisir l'emplacement</button>
+</section>
+<label class="row">
+<span class="grow">Sauvegarde automatique chaque semaine<span class="sub">Dernière le 08/12/2026, dans Téléchargements.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="autoBackup" checked="">
+</label>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn pri" data-a="export">Exporter</button>
+<label class="btn" style="display:inline-flex;align-items:center">Importer<input class="vh" type="file" accept=".json,.solde,application/json" data-ch="file">
+</label>
+</div>
+<button class="row" data-a="rpOpen" data-v="data" style="margin-top:6px">
+<span class="grow">Bilan de patrimoine<span class="sub">PDF à envoyer : livrets, Bourse, courbes et chiffres clés, à composer avant de partager.</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="row" data-a="riOpen">
+<span class="grow">Reprendre le passé avec Claude<span class="sub">Anciens soldes, livrets ou ordres de Bourse, lus dans vos captures et relevés. À vos frais.</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="row" data-a="exportAi">
+<span class="grow">Exporter pour une IA<span class="sub">Fichier Markdown (.md) : budget, épargne, lignes, cours du jour, ordres, frais. À joindre dans un chat.</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="btn danger" data-a="reset" style="align-self:flex-start;margin-top:14px">Tout effacer</button>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+<div class="scrim" data-a="close">
+</div>
+<div class="sheet" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:18px">Le code de vos sauvegardes</strong>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<div class="mut">Celui choisi quand vous avez relié Drive.</div>
+<label class="lab" for="bk-o">Code<input id="bk-o" class="in" type="text" value="non" data-in="form" data-v="code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" data-auto="">
+</label>
+<div class="warn">Ce n'est pas le bon code.</div>
+<button class="btn pri end" data-a="dvUnlock">Ouvrir</button>
+</div>
+</div>

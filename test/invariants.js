@@ -79,7 +79,15 @@ module.exports = function (E, eq) {
   /* 10. Sécurité Android (lecture du code Java) : la clé ne revient jamais au WebView, toute action passe par la liste blanche */
   { const J = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'io', 'github', 'minivoltrush', 'solde', 'MainActivity.java'), 'utf8');
     const ifaces = J.split('@JavascriptInterface').slice(1).map(x => x.slice(0, x.indexOf('{')));
-    eq('clé : aucune méthode du pont ne renvoie la clé', ifaces.filter(x => /String\s+\w+\(/.test(x)).map(x => x.match(/String\s+(\w+)\(/)[1]).sort().join(','), 'aiKeyHint,aiSetKey,canal,ebHint,ebSet,mirrorForget,mirrorPair,mirrorSet,mirrorState,mirrorTake,replyPull,saveFile,sharePull,signer'); // signer : l'empreinte publique du certificat de signature ; replyPull : soldes tapés dans la notification ; canal : « pre » ou rien (ReplyReceiver), jamais la clé ; mirror* : l'état du miroir (Miroir.etat) ; mirrorTake : les données envoyées par le PC (Miroir.prendre), jamais la clé ; sharePull : l'image partagée à Solde, rien d'autre
+    /* deux écrans qui donnent le même nom à une action ou à une fonction : le second écrase le premier sans un mot (4.3.25, bkPick) */
+    const vus = {}, bis = [], ui = path.join(__dirname, '../src/ui');
+    for (const d of fs.readdirSync(ui)) for (const f of fs.readdirSync(path.join(ui, d))) {
+      const src = fs.readFileSync(path.join(ui, d, f), 'utf8'), pose = k => { if (vus[k]) bis.push(k + ' (' + vus[k] + ', ' + f + ')'); vus[k] = f; };
+      for (const m of src.matchAll(/^Object\.assign\((A|CHG), \{\n([\s\S]*?)^\}\);/gm)) for (const k of m[2].matchAll(/^  (?:async )?'?([\w-]+)'?(?=:|\()/gm)) pose(m[1] + '.' + k[1]);
+      for (const m of src.matchAll(/^(?:async )?function (\w+)/gm)) pose(m[1]);
+    }
+    eq('interface : pas deux actions ni deux fonctions du même nom', bis.join(', '), '');
+    eq('clé : aucune méthode du pont ne renvoie la clé', ifaces.filter(x => /String\s+\w+\(/.test(x)).map(x => x.match(/String\s+(\w+)\(/)[1]).sort().join(','), 'aiKeyHint,aiSetKey,bkState,bkTake,canal,ebHint,ebSet,mirrorForget,mirrorPair,mirrorSet,mirrorState,mirrorTake,replyPull,saveFile,sharePull,signer'); // signer : l'empreinte publique du certificat de signature ; replyPull : soldes tapés dans la notification ; canal : « pre » ou rien (ReplyReceiver), jamais la clé ; mirror* : l'état du miroir (Miroir.etat) ; mirrorTake : les données envoyées par le PC (Miroir.prendre), jamais la clé ; sharePull : l'image partagée à Solde, rien d'autre
     { const M = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'io', 'github', 'minivoltrush', 'solde', 'Miroir.java'), 'utf8'), et = M.slice(M.indexOf('synchronized String etat('), M.indexOf('/* ---------- serveur'));
       eq('clé : l\'état du miroir ne dit que s\'il y a une clé, jamais laquelle', /cle != null/.test(et) && !/hex\(cle|cle\)|cle\s*\+|\+\s*cle\b/.test(et), true); }
     /* capture partagée : seulement une adresse content://, jamais un chemin de fichier ; l'alias coupé d'office */

@@ -57,7 +57,7 @@ Empreinte SHA-256 du certificat de signature de l'auteur :
 
 ## Sécurité et vie privée
 
-- Tout reste sur le téléphone : pas de compte, pas de serveur, aucune donnée envoyée à l'auteur.
+- Tout reste sur le téléphone : pas de compte, pas de serveur, aucune donnée envoyée à l'auteur. Si vous le choisissez, une copie de vos sauvegardes va dans votre propre Google Drive, chiffrée si vous lui donnez un code.
 - La page de l'app n'a aucun accès au réseau (Content-Security-Policy). Les cours de Bourse et Claude passent par le code Android, limité à quelques adresses.
 - La clé API Claude, si vous en mettez une, est chiffrée par le Keystore Android et ne revient jamais à la page.
 - Aucune permission sensible : pas d'accès aux notifications, aux SMS ni aux autres apps.

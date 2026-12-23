@@ -118,6 +118,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onActivityResult(int req, int res, Intent data) {
     if (req == LOCK) { if (res == RESULT_OK) unlock(); else { authing = false; finish(); } return; }
+    if (req == BK) { bkChosen(res == RESULT_OK && data != null ? data.getData() : null, data); return; }
     if (req == PICK && pending != null) {
       Uri[] out = null;
       if (res == RESULT_OK && data != null) {
@@ -207,6 +208,66 @@ public class MainActivity extends Activity {
     for (byte x : d) { if (b.length() > 0) b.append(':'); b.append(String.format("%02X", x & 0xff)); }
     return b.toString();
   }
+  /* ---------- Sauvegardes dans Google Drive (Sauvegarde.java, reglages/drive.js) ----------
+     L'utilisateur crée lui-même le fichier dans le sélecteur d'Android (Drive, dossier de son choix) ; l'app garde le droit d'écrire dans ce seul
+     fichier, sans compte relié ni permission, et le remplit à l'ouverture, une fois par jour. L'envoi est fait par l'app Drive.
+     Adresse, sel et clé (chiffrée par le Keystore) restent ici, jamais dans S ni rendus au WebView. */
+  private static final int BK = 9; private static final String BK_ALIAS = "solde_backup_key";
+  private static final java.util.concurrent.ExecutorService BK_EX = java.util.concurrent.Executors.newSingleThreadExecutor();
+  private String bkCode; private java.util.TreeMap<String, String> bkLu;
+  private android.content.SharedPreferences bkPrefs() { return getSharedPreferences("sauvegarde_drive", MODE_PRIVATE); }
+  private java.io.File bkDir() { return new java.io.File(getNoBackupFilesDir(), "copies"); }
+  private void bkSay(String op, String err, org.json.JSONArray days) {
+    try { JSONObject o = new JSONObject().put("op", op).put("err", err == null ? "" : err); if (days != null) o.put("days", days); String js = "window.soldeBk && window.soldeBk(" + o + ")"; runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); }); } catch (Exception e) { }
+  }
+  private boolean bkPermis(Uri u) { for (android.content.UriPermission p : getContentResolver().getPersistedUriPermissions()) if (p.getUri().equals(u) && p.isWritePermission()) return true; return false; }
+  private String bkName(Uri u) {
+    try (android.database.Cursor c = getContentResolver().query(u, new String[]{ android.provider.OpenableColumns.DISPLAY_NAME }, null, null, null)) { if (c != null && c.moveToFirst() && c.getString(0) != null) return c.getString(0); } catch (Exception e) { }
+    return "solde-sauvegardes.solde";
+  }
+  /* où est le fichier : drive, tel (la mémoire du téléphone : ne protège pas d'une perte) ou autre */
+  private static String bkWhere(Uri u) { String a = String.valueOf(u.getAuthority()); return a.startsWith("com.google.android.apps.docs") ? "drive" : a.startsWith("com.android.externalstorage") || a.startsWith("com.android.providers.") ? "tel" : "autre"; }
+  private void bkRelease(String old) { if (old != null) try { getContentResolver().releasePersistableUriPermission(Uri.parse(old), Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION); } catch (Exception e) { } }
+  private void bkChosen(Uri u, Intent data) {
+    final String code = bkCode; bkCode = null;
+    if (u == null) { bkSay("link", "annule", null); return; }
+    if (code == null) { bkSay("link", "relance", null); return; }
+    try { getContentResolver().takePersistableUriPermission(u, data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION)); } catch (Exception e) { }
+    if (!bkPermis(u)) { bkSay("link", "durable", null); return; }
+    BK_EX.execute(() -> {
+      try {
+        String old = bkPrefs().getString("uri", null); android.content.SharedPreferences.Editor ed = bkPrefs().edit().clear().putString("uri", u.toString()).putString("name", bkName(u)).putString("where", bkWhere(u));
+        if (!code.isEmpty()) {
+          byte[] sel = Sauvegarde.sel(), k = Sauvegarde.cle(code, sel, Sauvegarde.TOURS); javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding"); c.init(javax.crypto.Cipher.ENCRYPT_MODE, ksKey(BK_ALIAS));
+          ed.putString("sel", android.util.Base64.encodeToString(sel, android.util.Base64.NO_WRAP)).putString("k", android.util.Base64.encodeToString(c.getIV(), android.util.Base64.NO_WRAP) + ":" + android.util.Base64.encodeToString(c.doFinal(k), android.util.Base64.NO_WRAP));
+        }
+        ed.commit(); if (old != null && !old.equals(u.toString())) bkRelease(old); bkSay("link", null, null);
+      } catch (Exception e) { bkSay("link", "echec", null); }
+    });
+  }
+  /* « wt » remplace tout le contenu ; certains emplacements ne connaissent que « rwt » ou « w » (le format supporte une fin restée là) */
+  private OutputStream bkOut(Uri u) throws Exception {
+    Exception last = null;
+    for (String m : new String[]{ "wt", "rwt", "w" }) try { OutputStream o = getContentResolver().openOutputStream(u, m); if (o != null) return o; } catch (SecurityException e) { throw e; } catch (Exception e) { last = e; }
+    throw last != null ? last : new java.io.IOException("fermé");
+  }
+  private void bkDo(String day, String json) {
+    android.content.SharedPreferences p = bkPrefs(); String us = p.getString("uri", null), err = null; if (us == null) { bkSay("write", "absent", null); return; }
+    try {
+      Uri u = Uri.parse(us); if (!bkPermis(u)) throw new SecurityException();
+      byte[] k = null, sel = null; String v = p.getString("k", null);
+      if (v != null) try {
+        String[] x = v.split(":"); javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding"); c.init(javax.crypto.Cipher.DECRYPT_MODE, ksKey(BK_ALIAS), new javax.crypto.spec.GCMParameterSpec(128, android.util.Base64.decode(x[0], android.util.Base64.NO_WRAP)));
+        k = c.doFinal(android.util.Base64.decode(x[1], android.util.Base64.NO_WRAP)); sel = android.util.Base64.decode(p.getString("sel", ""), android.util.Base64.NO_WRAP);
+      } catch (Exception e) { throw new SecurityException(); }
+      java.util.TreeMap<String, String> m = Sauvegarde.ajouter(bkDir(), day, json); byte[] out = Sauvegarde.ecrire(m, k, sel, Sauvegarde.TOURS);
+      try (OutputStream o = bkOut(u)) { o.write(out); }
+      p.edit().putLong("last", System.currentTimeMillis()).putString("from", m.firstKey()).putInt("n", m.size()).remove("err").remove("errAt").commit();
+    } catch (SecurityException e) { err = "acces"; } catch (java.io.FileNotFoundException e) { err = "absent"; } catch (Exception e) { err = "echec"; }
+    if (err != null) p.edit().putString("err", err).putLong("errAt", System.currentTimeMillis()).commit();
+    bkSay("write", err, null);
+  }
+
   /* ---------- Miroir PC (développement, Miroir.java) ----------
      Le serveur ne tourne que l'app au premier plan et déverrouillée (onResume, unlock, onPause), et seulement pendant un appairage
      ou une fois un PC appairé (sauf lien en pause) : avant tout appairage, rien n'écoute. Pause et clé du miroir gardées ici, jamais dans S. */
@@ -285,6 +346,26 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public boolean lockAvailable() { return ((android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isDeviceSecure(); }
     @JavascriptInterface public void setLock(boolean on) { getSharedPreferences("solde", MODE_PRIVATE).edit().putBoolean("lock", on).apply(); if (on) locked = false; }
+    /* Sauvegardes dans Drive : état du lien ; choisir l'emplacement (code vide : sans code) ; copie du jour ; couper ; relire un fichier */
+    @JavascriptInterface public String bkState() {
+      android.content.SharedPreferences p = bkPrefs(); boolean on = p.contains("uri");
+      try { JSONObject o = new JSONObject().put("on", on); if (on) o.put("name", p.getString("name", "")).put("where", p.getString("where", "autre")).put("code", p.contains("k")).put("last", p.getLong("last", 0)).put("n", p.getInt("n", 0)).put("from", p.getString("from", "")).put("err", p.getString("err", "")).put("errAt", p.getLong("errAt", 0)); return o.toString(); } catch (Exception e) { return "{\"on\":false}"; }
+    }
+    @JavascriptInterface public void bkLink(String code) {
+      bkCode = code == null ? "" : code;
+      runOnUiThread(() -> {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("application/octet-stream"); i.putExtra(Intent.EXTRA_TITLE, "solde-sauvegardes.solde");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try { startActivityForResult(i, BK); } catch (Exception e) { bkCode = null; bkSay("link", "echec", null); }
+      });
+    }
+    @JavascriptInterface public void bkWrite(String day, String json) { BK_EX.execute(() -> bkDo(day, json)); }
+    @JavascriptInterface public void bkForget() { BK_EX.execute(() -> { bkRelease(bkPrefs().getString("uri", null)); bkPrefs().edit().clear().commit(); Sauvegarde.vider(bkDir()); bkSay("forget", null, null); }); }
+    @JavascriptInterface public boolean bkHasCode(String text) { return Sauvegarde.aUnCode(text); }
+    @JavascriptInterface public void bkOpen(String text, String code) {
+      BK_EX.execute(() -> { try { bkLu = Sauvegarde.lire(text, code); org.json.JSONArray a = new org.json.JSONArray(); for (String d : bkLu.descendingKeySet()) a.put(d); bkSay("open", null, a); } catch (Sauvegarde.CodeFaux e) { bkSay("open", "code", null); } catch (Exception e) { bkSay("open", "format", null); } });
+    }
+    @JavascriptInterface public String bkTake(String day) { java.util.TreeMap<String, String> m = bkLu; String s = m == null ? null : m.get(day); return s == null ? "" : s; }
     /* Enregistre la sauvegarde dans Téléchargements ; renvoie le dossier */
     @JavascriptInterface public String saveFile(String name, String text) throws Exception {
       ContentValues cv = new ContentValues();

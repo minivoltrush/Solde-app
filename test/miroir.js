@@ -5,7 +5,7 @@
 const { spawn, execFileSync } = require('child_process');
 const crypto = require('crypto'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), readline = require('readline');
 
-const ROOT = path.join(__dirname, '..'), PORT = 48765 + 7, ATTENTE = 1500, APPAIRAGE = 4000;
+const ROOT = path.join(__dirname, '..'), PORT = 28765 + 7, /* sous la plage des ports éphémères : une connexion sortante ne peut pas l'avoir pris */ ATTENTE = 1500, APPAIRAGE = 4000;
 let fails = 0, n = 0;
 const ok = (c, m) => { n++; if (c) return; fails++; console.log('ÉCHEC : ' + m); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));

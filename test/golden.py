@@ -82,6 +82,11 @@ MOCK = r"""(() => {
     signer: () => JSON.stringify({ sha: '61:EB:BE:23:87:FE:B4:22:5D:F2:07:2F:2D:E4:99:E4:62:B2:4B:C4:D5:9D:5C:2A:0D:85:A3:EA:8D:F8:8C:9A', ok: true }),
     setLock: () => {}, lockAvailable: () => true, logo: () => {}, zbOpen: () => {}, zbRefresh: () => {},
     aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, b.indexOf('"name":"reprise"') >= 0 ? rep(b) : b.indexOf('"name":"capture"') >= 0 ? CAPR : b.indexOf('"name":"recap"') >= 0 ? AIW : AI), 1),
+    /* sauvegardes dans Drive : l'état du lien vient de sessionStorage (BK) ; un fichier relu demande le code « bon » */
+    bkState: () => sessionStorage.getItem('bk') || '{"on":false}', bkLink: c => { sessionStorage.setItem('bk', JSON.stringify({ on: true, name: 'solde-sauvegardes.solde', where: 'drive', code: !!c, last: 0, n: 0, from: '', err: '', errAt: 0 })); st(() => window.soldeBk({ op: 'link', err: '' }), 1); },
+    bkWrite: (d, t) => { O.files.push(['drive ' + d, t]); const x = JSON.parse(sessionStorage.getItem('bk')); sessionStorage.setItem('bk', JSON.stringify(Object.assign(x, { last: Date.now(), n: 1, from: d, err: '' }))); st(() => window.soldeBk({ op: 'write', err: '' }), 1); },
+    bkForget: () => { sessionStorage.removeItem('bk'); st(() => window.soldeBk({ op: 'forget', err: '' }), 1); }, bkHasCode: t => !/^SOLDE-COPIES 1 - /.test(t),
+    bkOpen: (t, c) => st(() => window.soldeBk(c === 'bon' ? { op: 'open', err: '', days: ['2026-12-08', '2026-12-07', '2026-12-01', '2026-11-22'] } : { op: 'open', err: 'code' }), 1), bkTake: d => localStorage.getItem('solde.v2'),
     setShareIn: () => {}, sharePull: () => { const v = sessionStorage.getItem('cap') || ''; sessionStorage.removeItem('cap'); return v; },
     setReply: j => { O.reply = JSON.parse(j); }, replyPull: () => '[]', setQuick: j => { O.quick = JSON.parse(j); }, canAddTile: () => true, addTile: () => O.notifs.push(['addTile']),
     mirrorState: mir, mirrorPut: () => {}, mirrorTake: () => '', mirrorSet: on => { M.on = on; M.wait = on; return mir(); },
@@ -228,7 +233,15 @@ PRE = ('js', "sessionStorage.setItem('pre', '1'); sessionStorage.setItem('eb', '
 
 def RI(k, lu=0):  # reprendre le passé : écran de choix, puis (lu) ce que le faux Claude a recopié
   return [A('tab', 'settings'), A('sub', 'data'), A('riOpen'), A('riKind', k), ('f', '#ri-t', 'Lignes fictives collées pour le golden')] + ([A('riGo'), ('js', 'new Promise(r => setTimeout(r, 300))')] if lu else [])
+def BK(last=0, **k):  # Drive relié ; last : jours depuis la dernière copie
+  x = dict(on=True, name='solde-sauvegardes.solde', where='drive', code=True, last=int(NOW.timestamp() * 1000) - last * 86400000 - 19000000, n=12, **{'from': '2026-10-18'}, err='', errAt=int(NOW.timestamp() * 1000)); x.update(k)
+  return [('js', "sessionStorage.setItem('bk', " + json.dumps(json.dumps(x)) + ")")]
+BKF = SET('data') + [('fichier', '[data-ch=file]', 'test/sauvegarde/exemple.solde'), ('w', '#bk-o')]
+SIT = [('etat', lambda s: s.update(sit={'ch': {'vie': 1200, 'pay': 210000}, 'add': [{'id': 'n1', 'l': 'Assurance habitation', 'a': -1800}, {'id': 'n2', 'l': 'Loyer en plus', 'a': -23000}], 'cost': 160000}))]
 SCENES = [
+  ('drive-relier', SET('data') + [A('dvNew')]), ('drive-relie', SET('data') + [A('dvNew'), ('f', '#bk-c', 'bon code'), A('dvGo'), ('js', 'new Promise(r => setTimeout(r, 300))')]), ('drive-code-court', SET('data') + [A('dvNew'), ('f', '#bk-c', 'abc'), A('dvGo')]), ('drive-copies', BK(0) + SET('data')), ('drive-arreter', BK(0) + SET('data') + [A('dvStop')]), ('drive-telephone', BK(1, where='tel', code=False) + SET('data')), ('drive-perdu', BK(20, err='acces') + SET('data')), ('accueil-drive-ancien', BK(20, err='acces') + [A('tab', 'home')]),
+  ('drive-code', BKF), ('drive-mauvais-code', BKF + [('f', '#bk-o', 'non'), A('dvUnlock'), ('w', '.warn')]), ('drive-choisir', BKF + [('f', '#bk-o', 'bon'), A('dvUnlock'), ('w', '[data-a=dvPick]')]), ('drive-reprendre', BKF + [('f', '#bk-o', 'bon'), A('dvUnlock'), ('w', '[data-a=dvPick]'), A('dvPick', '2026-12-07')]),
+  ('situation', SET('sit')), ('situation-change', SIT + SET('sit')), ('situation-manque', [('etat', lambda s: s.update(sit={'ch': {'pay': 60000}, 'add': [], 'cost': 90000}))] + SET('sit')), ('situation-masque', SIT + SET('sit') + [A('hide')]), ('situation-ligne', SIT + SET('sit') + [A('sitEdit', 'pay')]), ('situation-quotidien', SIT + SET('sit') + [A('sitEdit', 'vie')]), ('situation-charge', SET('sit') + [A('sitAdd', 'out'), ('f', '#si-l', 'Assurance auto'), ('f', '#si-a', '45')]), ('situation-charge-faite', SET('sit') + [A('sitAdd', 'out'), ('f', '#si-l', 'Assurance auto'), ('f', '#si-a', '45'), A('sitSave')]), ('situation-depart', SIT + SET('sit') + [A('sitEdit', '$cost')]), ('situation-reglages', SIT + [A('tab', 'settings')]),
   ('epargne-biens', BD()), ('epargne-biens-masque', BD() + [A('hide')]), ('epargne-biens-divers', BD('sous', 'montre', 'etud')), ('bien-logement', BD() + [A('bdOpen', 'g:g1')]), ('bien-logement-estime', BD('ev') + [A('bdOpen', 'g:g1')]), ('bien-voiture', BD() + [A('bdOpen', 'g:g2')]), ('bien-voiture-sous', BD('sous') + [A('bdOpen', 'g:g2')]), ('bien-autre', BD('montre') + [A('bdOpen', 'g:g3')]),
   ('dette-pret', BD() + [A('bdOpen', 'l:l1')]), ('dette-pret-change', BD('ev') + [A('bdOpen', 'l:l1')]), ('dette-credit', BD() + [A('bdOpen', 'l:l2')]), ('dette-finie', BD('fini') + [A('bdOpen', 'l:l2')]), ('dette-proche', BD() + [A('bdOpen', 'l:l3')]), ('dette-etudiant', BD('etud') + [A('bdOpen', 'l:l4')]),
   ('feuille-bien-estimation', BD('ev') + [A('bdOpen', 'g:g1'), A('bdEst')]), ('feuille-bien-charges', BD() + [A('bdOpen', 'g:g1'), A('bdRules')]), ('feuille-dette-avance', BD() + [A('bdOpen', 'l:l1'), A('bdEv'), ('f', '#bd-a', '10000')]), ('feuille-dette-mensualite', BD() + [A('bdOpen', 'l:l1'), A('bdEv'), A('formSet', 'set', k='how'), ('f', '#bd-m', '900')]), ('feuille-dette-rendu', BD() + [A('bdOpen', 'l:l3'), A('bdPay'), ('f', '#bd-a', '200')]), ('feuille-dette-echeance', BD() + [A('bdOpen', 'l:l1'), A('bdLink')]),
@@ -516,6 +529,8 @@ def run(out):
 
 ONLY = next((a[7:] for a in sys.argv if a.startswith('--only=')), None)
 if __name__ == '__main__':
+    inconnu = [x for x in sys.argv[1:] if x != '--check' and not x.startswith(('--part=', '--only=', '--out='))]
+    if inconnu: sys.exit('golden.py : option inconnue ' + ' '.join(inconnu) + ' (--check, --only=<motif>) ; sans option, les références sont réécrites')
     if PART is not None: run(next(a[6:] for a in sys.argv if a.startswith('--out='))); sys.exit(0)
     if ONLY:  # mise au point : quelques scènes, dans un dossier temporaire
         tmp = tempfile.mkdtemp(); run(tmp); print('GOLDEN (--only) : ' + tmp); sys.exit(0)

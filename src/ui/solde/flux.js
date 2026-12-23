@@ -143,7 +143,7 @@ function fluxView() {
 <div class="fx-chart${anim ? ' anim' : ''}">${fluxSVG(F, fluxLayout(F, FX_BIG), sel)}</div>
 <div class="bl-sub fx-hint">${sel ? '' : 'Touchez une couleur pour l\'isoler.'}</div>
 ${sel ? fluxDetail(F, sel) : fluxLegend(F)}
-<div class="fx-act"><button class="btn pri" data-a="fluxShare">Partager l'image</button></div>
+<div class="fx-act"><button class="btn pri" data-a="fluxShare">Partager l'image</button></div>${F.mode === 'type' ? '<button class="link" data-a="sitOpen" style="align-self:flex-start;margin-top:14px">Et si votre situation changeait ?</button>' : ''}
 <div class="bl-sub" style="padding:10px 0 24px">${foot}</div></main>`;
 }
 /* entrée, en tête de Réglages › Chaque mois : le mois type en petit diagramme, familles regroupées */

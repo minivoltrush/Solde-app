@@ -98,6 +98,7 @@ function home() {
   const wkl = weekLine(), OD = {}; ordList(s.next.i).forEach(x => { if (['next', 'due', 'todo'].includes(x.state)) OD[x.id] = x; }); /* versements vers la Bourse : leur ordre (bourse/ordre-programme.js) */
   const alerts = [];
   if (!storageOk) alerts.push(alStore());
+  const bk = dvAlert(); if (bk) alerts.push(bk);
   if (s.neg !== null) alerts.push(alNeg(s));
   if (s.age >= 7) alerts.push(alStale(s));
   const steps = [[S.monthly.length > 0, 'Ajoutez ce qui revient chaque mois', 'Loyer, abonnements, remboursements.', 'newRule', '']];

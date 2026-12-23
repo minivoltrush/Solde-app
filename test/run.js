@@ -310,6 +310,7 @@ require('./flux.js')(E, eq);
 require('./programme.js')(E, eq);
 require('./ordre.js')(E, eq);
 require('./biens.js')(E, eq);
+require('./situation.js')(E, eq);
 require('./envies.js')(E, eq);
 require('./synchro.js')(E, eq);
 require('./bourse-semaine.js')(E, eq);
