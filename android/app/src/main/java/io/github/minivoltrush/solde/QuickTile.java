@@ -16,15 +16,15 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /* Tuile du volet « Solde » : ouvre la saisie rapide (QuickEntry) par-dessus l'app en cours. Aucune permission.
-   Sous-titre : « Saisir un solde », ou l'heure de la dernière saisie rapide du jour. Ici aussi : les raccourcis de l'icône (appui long). */
+   Sous-titre : « Saisir un solde » (« Noter un achat » avec la carte à débit différé), ou l'heure de la dernière saisie rapide du jour. Ici aussi : les raccourcis de l'icône (appui long). */
 public class QuickTile extends TileService {
   @Override public void onStartListening() {
     Tile t = getQsTile(); if (t == null) return;
     t.setState(Tile.STATE_INACTIVE); t.setLabel("Solde");
     if (Build.VERSION.SDK_INT >= 29) {
-      long at = Notifs.prefs(this).getLong("quickAt", 0);
+      long at = Notifs.prefs(this).getLong("quickAt", 0); boolean card = Notifs.card(this);
       java.time.LocalDateTime d = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(at), java.time.ZoneId.systemDefault());
-      t.setSubtitle(at > 0 && d.toLocalDate().equals(java.time.LocalDate.now()) ? "Saisi à " + d.getHour() + " h " + String.format("%02d", d.getMinute()) : "Saisir un solde");
+      t.setSubtitle(at > 0 && d.toLocalDate().equals(java.time.LocalDate.now()) ? (card ? "Noté à " : "Saisi à ") + d.getHour() + " h " + String.format("%02d", d.getMinute()) : card ? "Noter un achat" : "Saisir un solde");
     }
     t.updateTile();
   }
@@ -39,17 +39,20 @@ public class QuickTile extends TileService {
 
   static void refresh(Context c) { try { TileService.requestListeningState(c, new ComponentName(c, QuickTile.class)); } catch (Exception e) { } }
 
-  /* Raccourcis de l'icône : « Saisir <banque> » (3 banques au plus, sinon un seul « Mettre à jour ») et « Fixer la semaine ».
+  /* Raccourcis de l'icône : « Saisir <banque> » (3 banques au plus, sinon un seul « Mettre à jour »), ou « Noter un achat » avec la carte à débit
+     différé, et « Fixer la semaine ».
      Republiés seulement si les banques (id, nom) changent. */
   static void shortcuts(Context c, String json) {
     try {
-      JSONArray a = new JSONObject(json).optJSONArray("banks"); StringBuilder key = new StringBuilder();
+      JSONObject q = new JSONObject(json); JSONArray a = q.optJSONArray("banks"); StringBuilder key = new StringBuilder(q.has("card") ? "card;" : "");
       for (int k = 0; a != null && k < a.length(); k++) key.append(a.getJSONObject(k).optString("id")).append('=').append(a.getJSONObject(k).optString("n")).append(';');
       if (key.toString().equals(Notifs.prefs(c).getString("scKey", null))) return;
       ShortcutManager sm = c.getSystemService(ShortcutManager.class); if (sm == null) return;
       List<ShortcutInfo> L = new ArrayList<>(); int rank = 0;
       Icon pen = Icon.createWithResource(c, R.drawable.ic_sc_pen), week = Icon.createWithResource(c, R.drawable.ic_sc_week);
-      if (a != null && a.length() > 0 && a.length() <= 3) for (int k = 0; k < a.length(); k++) {
+      if (q.has("card")) L.add(new ShortcutInfo.Builder(c, "s_card").setShortLabel("Noter un achat").setLongLabel("Noter un achat").setIcon(pen).setRank(rank++)
+          .setIntent(new Intent(c, QuickEntry.class).setAction(Intent.ACTION_VIEW)).build());
+      else if (a != null && a.length() > 0 && a.length() <= 3) for (int k = 0; k < a.length(); k++) {
         JSONObject o = a.getJSONObject(k); String id = o.getString("id"), name = o.getString("n");
         L.add(new ShortcutInfo.Builder(c, "s_" + id).setShortLabel(name).setLongLabel("Saisir " + name).setIcon(pen).setRank(rank++)
           .setIntent(new Intent(c, QuickEntry.class).setAction(Intent.ACTION_VIEW).putExtra("bank", id)).build());

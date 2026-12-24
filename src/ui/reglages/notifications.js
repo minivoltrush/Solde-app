@@ -9,14 +9,14 @@ function pageNotif() {
     const nxt = E.ops(S, Math.max(T(), S.anchor), T() + 40).filter(o => o.kind !== 'voyage')[0], sg = c => (c > 0 ? '+' : '') + money(c);
     /* chaque ligne de l'aperçu est un contenu : touchée, elle s'active ou se coupe ; la pastille ouvre ses options */
     const L = [
-      ['rav', 'Chaque jour', sm && sm.perDay != null ? money(sm.perDay) + ' par jour jusqu\'au ' + dm(sm.pay.i) : 'Votre montant par jour jusqu\'à la paie'],
-      ['pk', 'Chaque jour', S.daily && S.daily.on && (S.log || []).length ? pkNotif() : 'Budget de la semaine : disponible maintenant'],
+      ['rav', 'Chaque jour', sm && sm.perDay != null ? money(sm.perDay) + ' par jour jusqu\'au ' + dm(sm.last) : 'Votre montant par jour jusqu\'à la paie'],
+      ['pk', 'Chaque jour', S.daily && S.daily.on && hasLog() ? pkNotif() : 'Budget de la semaine : disponible maintenant'],
       ['soon', 'La veille', nxt ? 'Demain : ' + nxt.label.replace(' (date supposée)', '') + ' ' + sg(nxt.amount) : 'Demain : prélèvements et rentrées'],
       ['prog', 'Le jour venu', (pl => pl ? 'Virement à faire : ' + pl.label + ' ' + money(pl.a) : 'Virement à faire : votre épargne programmée')(featOn('prog') ? E.progPlans(S, T())[0] : null)],
       ...(wiOn() ? [['env', 'Jour de paie', 'Possible aujourd\'hui : ' + (wiList().length ? wiList()[0].name : 'l\'envie dont la somme est réunie')]] : []),
       ['low', 'Si besoin', sm ? 'Point bas ' + money(sm.low.v) + ' le ' + dm(sm.low.i) : 'Point bas ou passage sous zéro', 'sous ' + money(n.low || 0), () => `${amountBox('nlow', plain(n.low), 'data-ch="notifLow" aria-label="Seuil du point bas"', 'slim')}<div class="mut">Prévenir quand le solde prévu passe sous ce montant.</div>`],
-      ['stale', 'Si besoin', 'Soldes saisis il y a ' + (n.staleDays || 7) + ' jours : à mettre à jour', 'après ' + (n.staleDays || 7) + ' j', () => segs([[3, '3 jours'], [7, '7 jours'], [14, '14 jours']], n.staleDays || 7, 'staleDays')],
-      ['cycle', 'Jour de paie', sm ? 'Fin de cycle estimée à ' + money(sm.eve.v) : 'Fin de cycle : prévu contre réel'],
+      ['stale', 'Si besoin', cdW('Soldes saisis il y a ' + (n.staleDays || 7) + ' jours : à mettre à jour', 'Aucun achat noté depuis ' + (n.staleDays || 7) + ' jours'), 'après ' + (n.staleDays || 7) + ' j', () => segs([[3, '3 jours'], [7, '7 jours'], [14, '14 jours']], n.staleDays || 7, 'staleDays')],
+      ...(cdOn() ? [] : [['cycle', 'Jour de paie', sm ? 'Fin de cycle estimée à ' + money(sm.eve.v) : 'Fin de cycle : prévu contre réel']]),
       ['recv', 'Si en retard', rvPend().length ? rvPend()[0].name + ' : prévu ' + rvDueTxt(rvPend()[0]).toLowerCase() + ', toujours rien' : 'Une somme à recevoir pas arrivée à l\'échéance'],
       ['recap', 'Dimanche', 'Votre ticket de la semaine est prêt', S.settings.recapSpend ? 'détaillé' : 'simple', () => `${sw('Détailler les dépenses exceptionnelles', 'recapSpend', S.settings.recapSpend, 'Seulement si vous les saisissez toutes.')}<button class="link" data-a="view" data-v="recap" style="align-self:flex-start">Voir le ticket de la semaine ›</button>`],
       ['wk', n.weekly ? 'Lundi' : JR[wkD][0].toUpperCase() + JR[wkD].slice(1), (n.weekly ? 'Budget de cette semaine' : 'Budget de la semaine prochaine') + ' : Fixer la semaine', n.weekly ? '' : JR[wkD].slice(0, 3) + '.', n.weekly ? null : () => `${segs([[4, 'Vendredi'], [5, 'Samedi'], [6, 'Dimanche']], wkD, 'wkDay')}${S.daily.on ? '' : '<div class="mut">Sans effet tant que le quotidien est désactivé.</div>'}`]

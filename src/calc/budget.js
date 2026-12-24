@@ -39,14 +39,15 @@ function eveBefore(st, from, K) {
    Une ligne qui n'est pas encore passée a nx, son jour. tin nul : rien ne rentre. */
 function budget(st, t, o) {
   o = o || {}; const X = E.fluxSpan(st, t, 'cycle'), K = X.pay != null ? E.cycleBook(st, X.from, Math.max(t, st.anchor)) : { before: null };
-  if (K.before == null || !o.real) return budgetType(st, t, o);
+  if (!o.real || (K.before == null && !E.cardOn(st))) return budgetType(st, t, o);
   const F = E.flux(st, t, 'cycle', { abos: o.abos, day: o.day, real: o.real }), B = parts(F), env = envPart(st, t, X.from);
   if (env) { const b = B.side = B.side || { k: 'side', a: 0, g: 0, items: [] }; b.a += env; b.g += env; b.items.push({ id: 'env', label: 'Vos envies', a: env, g: env, n: 1, env: true }); }
   const src = F.src.filter(g => g.k !== 'short'), P = src.find(g => g.k === 'paie'), pi = P && P.items[0], more = src.filter(g => g.k !== 'paie').reduce((L, g) => L.concat(g.items), []).sort((x, y) => y.a - x.a);
+  if (!P && E.cardOn(st)) return budgetType(st, t, o); /* aucune paie dans la période de la carte : un mois ordinaire */
   const L = order(B), tin = sum(src, g => g.a), free = tin - sum(L, b => b.a), s = E.summary(st, t), v = s.eve.v, before = v - free - env;
-  const E0 = eveBefore(st, X.from, K);
-  return { mode: 'cycle', from: F.from, to: F.to, n: Math.max(t, F.from) - F.from + 1, days: F.days, tin, pay: P ? { a: P.a, i: X.from, nx: pi && pi.nx != null ? pi.nx : null } : null, more: { a: sum(more, x => x.a), items: more }, B: L, free,
-    eve: { v, before, env, ok: Math.abs(before - E0.v) <= E0.tol } };
+  const E0 = K.before == null || E.cardOn(st) ? null : eveBefore(st, X.from, K); /* carte : le solde du compte ne suit pas les achats, « avant » ne se cite pas */
+  return { mode: 'cycle', from: F.from, to: F.to, n: Math.max(t, F.from) - F.from + 1, days: F.days, tin, pay: P ? { a: P.a, i: X.pay != null ? X.pay : X.from, nx: pi && pi.nx != null ? pi.nx : null } : null, more: { a: sum(more, x => x.a), items: more }, B: L, free,
+    eve: { v, before, env, ok: !!E0 && Math.abs(before - E0.v) <= E0.tol } };
 }
 /* sans mesure possible : un mois ordinaire, chaque échéance ramenée au mois */
 function budgetType(st, t, o) {
@@ -55,7 +56,7 @@ function budgetType(st, t, o) {
 }
 /* les sorties de Chaque mois du cycle [from, to], jour par jour : [{ i, a, g }] (g : déjà parties) ; l'aperçu de l'onglet Budget */
 function budgetDays(st, t, from, to) {
-  const first = E.dayNext(st, t), D = {}; E.ops(st, from - 1, to, true, Math.max(t, st.anchor)).forEach(o => { if (o.kind !== 'mensuel' || !(o.amount < 0)) return; const d = D[o.i] = D[o.i] || { i: o.i, a: 0, g: 0 }; d.a -= o.amount; if (E.opGone(st, o, first)) d.g -= o.amount; });
+  const first = E.dayNext(st, t), D = {}; E.ops(st, from - 1, to, true, Math.max(t, st.anchor)).concat(E.cardOn(st) ? E.cardOps(st, from, to) : []).forEach(o => { if (o.kind !== 'mensuel' || !(o.amount < 0)) return; const d = D[o.i] = D[o.i] || { i: o.i, a: 0, g: 0 }; d.a -= o.amount; if (o.buy ? o.i <= t : E.opGone(st, o, first)) d.g -= o.amount; });
   return Object.values(D).sort((x, y) => x.i - y.i);
 }
 return { budget, budgetDays };

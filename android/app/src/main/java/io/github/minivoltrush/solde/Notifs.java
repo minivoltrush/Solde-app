@@ -96,22 +96,24 @@ final class Notifs {
     build(c, title, body, id, action, x, bt, new java.util.HashSet<>(), false);
   }
 
-  /* ---------- Saisie depuis la notification : un bouton par compte (réponse directe), au plus 3 boutons en tout ---------- */
+  /* ---------- Saisie depuis la notification : un bouton par compte (réponse directe), au plus 3 boutons en tout ----------
+     Carte à débit différé (option de l'app, setQuick) : on note un achat, pas un solde, et le bouton reste pour le suivant. */
+  static boolean card(Context c) { try { return new JSONObject(prefs(c).getString("quick", "{}")).has("card"); } catch (Exception e) { return false; } }
   static final String KEY = "solde";
   static String eur(long a) { return String.format(java.util.Locale.FRANCE, "%,.2f €", a / 100.0); }
-  /* redessine la notification du jour après une saisie (entered = { id, nom, montant }) ou un montant refusé (err) */
+  /* redessine la notification du jour après une saisie (entered = { id, nom, montant } ; un achat : { "card", lieu, montant }) ou un montant refusé (err) */
   static void reshow(Context c, String err, String[] entered) {
-    SharedPreferences p = prefs(c);
+    SharedPreferences p = prefs(c); boolean card = card(c);
     try {
       JSONObject last = new JSONObject(p.getString("last", "{}"));
       JSONArray done = new JSONArray(p.getString("done", "[]")), nd = new JSONArray();
-      if (entered != null) { for (int k = 0; k < done.length(); k++) if (!done.getJSONObject(k).optString("id").equals(entered[0])) nd.put(done.get(k)); nd.put(new JSONObject().put("id", entered[0]).put("n", entered[1]).put("v", entered[2])); done = nd; p.edit().putString("done", done.toString()).apply(); }
+      if (entered != null) { for (int k = 0; k < done.length(); k++) if (card || !done.getJSONObject(k).optString("id").equals(entered[0])) nd.put(done.get(k)); nd.put(new JSONObject().put("id", entered[0]).put("n", entered[1]).put("v", entered[2])); done = nd; p.edit().putString("done", done.toString()).apply(); }
       String title = last.optString("t", "Solde"), body = last.optString("b", "");
       java.util.Set<String> ids = new java.util.HashSet<>();
       if (done.length() > 0) {
         StringBuilder sb = new StringBuilder();
-        for (int k = 0; k < done.length(); k++) { JSONObject o = done.getJSONObject(k); ids.add(o.optString("id")); sb.append(k > 0 ? " · " : "").append(o.optString("n")).append(" ").append(o.optString("v")); }
-        title = done.length() > 1 ? "Soldes saisis" : "Solde saisi"; body = sb + "\nLe reste à vivre se recalcule à l'ouverture de Solde.";
+        for (int k = 0; k < done.length(); k++) { JSONObject o = done.getJSONObject(k); if (!card) ids.add(o.optString("id")); sb.append(k > 0 ? " · " : "").append(card ? (o.optString("v") + " " + o.optString("n")).trim() : o.optString("n") + " " + o.optString("v")); }
+        title = card ? done.length() > 1 ? done.length() + " achats notés" : "Achat noté" : done.length() > 1 ? "Soldes saisis" : "Solde saisi"; body = sb + "\nLe reste à vivre se recalcule à l'ouverture de Solde.";
       }
       if (err != null) body = err + (body.isEmpty() ? "" : "\n" + body);
       build(c, title, body, 1, true, last.optString("x", ""), last.optString("bt", ""), ids, true);
@@ -120,7 +122,7 @@ final class Notifs {
   static Notification.Action replyAct(Context c, String id, String name, int rc) {
     Intent i = new Intent(c, ReplyReceiver.class).putExtra("bank", id).putExtra("name", name);
     PendingIntent pi = PendingIntent.getBroadcast(c, rc, i, (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0) | PendingIntent.FLAG_UPDATE_CURRENT);
-    Notification.Action.Builder b = new Notification.Action.Builder(null, name, pi).addRemoteInput(new android.app.RemoteInput.Builder(KEY).setLabel("Solde " + name + ", en €").build()).setAllowGeneratedReplies(false);
+    Notification.Action.Builder b = new Notification.Action.Builder(null, name, pi).addRemoteInput(new android.app.RemoteInput.Builder(KEY).setLabel("card".equals(id) ? "Montant, puis le lieu si vous voulez" : "Solde " + name + ", en €").build()).setAllowGeneratedReplies(false);
     if (android.os.Build.VERSION.SDK_INT >= 28) b.setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY);
     return b.build();
   }
@@ -132,7 +134,7 @@ final class Notifs {
     java.util.List<String[]> R = new java.util.ArrayList<>();
     try { JSONArray a = new JSONArray(prefs(c).getString("reply", "[]")); for (int k = 0; k < a.length(); k++) { JSONObject o = a.getJSONObject(k); R.add(new String[]{ o.getString("id"), o.getString("n") }); } } catch (Exception e) { }
     if (!R.isEmpty() && L.size() + R.size() <= 3) { for (int k = 0; k < R.size(); k++) if (!done.contains(R.get(k)[0])) L.add(replyAct(c, R.get(k)[0], R.get(k)[1], 20 + k)); }
-    else if (done.isEmpty()) L.add(act(c, "Mettre à jour", "update", 4));
+    else if (done.isEmpty()) L.add(card(c) ? act(c, "Noter un achat", "achat", 4) : act(c, "Mettre à jour", "update", 4));
     return L.toArray(new Notification.Action[0]);
   }
 

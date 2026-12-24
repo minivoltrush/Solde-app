@@ -73,7 +73,7 @@ public class Widget extends AppWidgetProvider {
     try {
       JSONArray a = new JSONArray(Notifs.prefs(c).getString("plan", "[]"));
       String today = LocalDate.now().toString();
-      for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); if (today.equals(o.getString("d"))) { w = o.optString("w", w); sub = "jusqu'à la " + o.optString("p", "paie"); break; } }
+      for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); if (today.equals(o.getString("d"))) { w = o.optString("w", w); String p = o.optString("p", "paie"); sub = p.startsWith("débit") ? p : "jusqu'à la " + p; break; } }
     } catch (Exception e) { }
     s.setTextViewText(R.id.samount, w); s.setTextViewText(R.id.ssub, sub);
     s.setOnClickPendingIntent(R.id.sroot, PendingIntent.getActivity(c, 5, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));

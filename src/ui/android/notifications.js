@@ -21,7 +21,7 @@ function fullPlan() {
   if (K.recv) plan.forEach(p => { const d = E.toDay(p.d), L = rvPend().filter(r => r.dueI != null && d > r.dueI && (d - r.dueI - 1) % 14 === 0); if (!L.length) return; const txt = L.map(r => r.name + ' : prévu ' + rvDueTxt(r).toLowerCase() + ', toujours rien').join(' · ') + '.';
     if (!p.t) { p.t = 'À recevoir : toujours rien'; p.b = txt + (p.b ? ' ' + p.b : ''); } else p.b += ' ' + txt; });
   /* poche : connue seulement pour aujourd'hui (les dépenses des jours suivants ne le sont pas encore) */
-  const pkN = K.pk && S.daily && S.daily.on && (S.log || []).length ? pkNotif() : null;
+  const pkN = K.pk && S.daily && S.daily.on && hasLog() ? pkNotif() : null;
   if (pkN) plan.forEach(p => { if (p.d !== E.iso(T())) return; if (!p.t) { p.t = pkN; } else p.b = (p.b ? p.b + ' ' : '') + pkN + '.'; });
   if (S.settings.hidden) plan.forEach(p => { p.w = 'Touchez pour voir'; p.n.forEach(x => { x.a = '••••'; }); });
   return plan;

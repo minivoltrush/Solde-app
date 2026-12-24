@@ -276,6 +276,14 @@ def MESURE(adv=FETE, **k):
 MES = lambda adv=FETE, **k: [('etat', MESURE(adv, **k))]
 TR = lambda adv=FETE, **k: MES(adv, **k) + [A('openTrip', 'tn')]
 FINI = dict(start=20786, end=20794)  # terminé hier, une saisie depuis
+# Carte à débit différé (fictive) : suivie depuis la mise à jour du 5 déc., débitée à la fin du mois ; 182,40 € au départ, quatre achats notés, un prévu vendredi
+def CARTE(st, **k):
+    O = lambda n, i, a, l, x=0, **z: dict({'id': 'c%d' % n, 'i': i, 'at': i * 86400000 + 43200000, 'a': a, 'l': l, 'x': x, 'k': 24323}, **z)
+    st['settings']['carte'] = True
+    st['card'] = dict({'day': 31, 'cut': 0, 'bank': 'b1', 'from': 20792, 'at': 1796493600000, 'b0': 227000, 'paid': {}, 'ops': [O(0, 20792, 18240, 'Déjà sur la carte', 1, init=1), O(1, 20793, 2350, 'Supermarché'), O(2, 20794, 640, 'Boulangerie'), O(3, 20794, 4500, 'Cadeau', 1), O(4, 20795, 1180, ''), O(5, 20798, 3500, 'Restaurant')]}, **k)
+CDT = [('etat', CARTE)]
+def CARTE10(st):  # débit le 10, achats du mois d'avant : deux débits attendent
+    CARTE(st, day=10, cut=31); [o.update(k=24324) for o in st['card']['ops'][1:]]
 BD = lambda *k: [('etat', BIENS(*k)), A('tab', 'savings')]
 BW = lambda t: [A('tab', 'savings'), A('bwOpen'), A('bwPick', t)]
 BWG = BW('home') + [('f', '#bw-G-v', '186000'), ('f', '#bw-G-i', '2021-06-14'), ('f', '#bw-G-fee', '14600'), ('ch', '#bw-zone', 'ara'), ('js', 'new Promise(r => setTimeout(r, 300))')]
@@ -299,6 +307,11 @@ SIT = [('etat', lambda s: s.update(sit={'ch': {'vie': 1200, 'pay': 210000}, 'add
 MES2 = lambda id, f0, f1, leve=True: ('mesure', id, f0, f1, leve)
 HM = SET('hist') + [MES2('hist', .3, .95)]
 SCENES = [
+  ('carte-accueil', CDT), ('carte-accueil-masque', CDT + [A('hide')]), ('carte-page', CDT + [A('view', 'carte')]), ('carte-deux-debits', [('etat', CARTE10)]), ('carte-debit', CDT + [('jour', 2026, 12, 31)]), ('carte-oubli', CDT + [('jour', 2027, 1, 14)]),
+  ('carte-noter', CDT + [A('buyNew')]), ('carte-noter-demain', CDT + [A('buyNew'), A('formSet', 'd', k='day')]), ('carte-noter-janvier', CDT + [A('buyNew'), A('formSet', 'x', k='day'), ('f', '#buy-d', '2027-01-04')]), ('carte-corriger', CDT + [A('buyEdit', 'c3')]), ('carte-total', CDT + [A('cardTot', '24323')]),
+  ('carte-activer', [A('cardSetOpen')]), ('carte-activer-le-5', [A('cardSetOpen'), A('formSet', 'x', k='m'), A('formSet', 'e', k='c')]), ('carte-regler', CDT + [A('cardSetOpen')]), ('carte-arreter', CDT + [A('cardSetOpen'), A('formSet', '1', k='stop')]),
+  ('carte-semaine', CDT + [('c', '[data-a=weekOpen]')]), ('carte-budget', CDT + [A('tab', 'budget')]), ('carte-rav', CDT + [A('ravOpen')]), ('carte-mix', CDT + [A('mixOpen')]), ('carte-maj', CDT + [A('openUpdate')]), ('carte-ticket', CDT + [A('view', 'recap')]), ('carte-visite', CDT + [A('guideStart', 'carte')]),
+] + [('carte-reglages-' + s, CDT + SET(s)) for s in ['daily', 'notif', 'options', 'hist', 'trips', 'help']] + [
   ('feuille-mesure', HM), ('feuille-mesure-tout', SET('hist') + [A('histRange', 'all'), MES2('hist', .05, .9), A('msAll')]), ('feuille-mesure-masque', [A('hide')] + HM), ('feuille-mesure-projet', MES() + HM), ('reglages-hist-mesure', HM + [A('close')]), ('reglages-hist-mesure-pct', SET('hist') + [CH('histPct', chk=True), MES2('hist', .3, .95), A('close')]),
   ('mesure-en-cours', [A('tab', 'invest'), A('openDetail', '0'), MES2('ln', .2, .6, False)]), ('mesure-ligne', [A('tab', 'invest'), A('openDetail', '0'), MES2('ln', .2, .9)]), ('mesure-portefeuille', [A('tab', 'invest'), MES2('pf', .2, .9)]), ('mesure-compte', [A('tab', 'invest'), ('c', '[data-a=openAcct]'), MES2('ac', .2, .9)]),
   ('mesure-patrimoine', [A('view', 'patri'), MES2('pt', .3, .95)]), ('mesure-patrimoine-part', [A('view', 'patri'), A('ptIso', 'liv'), MES2('pti', .2, .9)]), ('mesure-epargne', [A('tab', 'savings'), MES2('sv', .3, .7)]), ('mesure-livret', [A('tab', 'savings'), A('openSaving', '0'), MES2('sv', .3, .95)]),
@@ -407,6 +420,7 @@ SCENES = [
 # Parcours : l'état S (et le journal d'audit) est figé à la fin, en plus de l'écran.
 # Gestionnaire « change » (data-ch) : un cas par scène, sur un champ créé pour l'occasion (CH : clé, data-v, valeur ou case cochée)
 CHANGES = [
+  ('carte', SET('options') + [CH('carte', chk=True)]), ('carte-couper', CDT + SET('options') + [CH('carte', chk=False)]), ('buyDaily', CDT + [A('buyNew'), CH('buyDaily', chk=False)]), ('ruleCard', CDT + SET('monthly') + [A('editRule', 'm8'), CH('ruleCard', chk=True)]),
   ('wdAuto', QS + [CH('wdAuto', chk=False)]),
   ('biens', BD() + [CH('biens', chk=False)]), ('bdRule', BD() + [A('bdOpen', 'g:g1'), A('bdRules'), CH('bdRule', 'bt', chk=False)]), ('bwZone', BW('home') + [CH('bwZone', val='d75')]), ('bwGood', BD() + [A('bwEdit', 'l:l3'), CH('bwGood', val='g2')]),
   ('envies', WI1 + [CH('envies', chk=False)]), ('wiEnv', WI0 + [CH('wiEnv', chk=False)]), ('mixEnv', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen'), CH('mixEnv', chk=False)]), ('wiIco', WI0 + [CH('wiIco', val='🎻')]), ('wbDate', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), CH('wbDate', val='2026-12-01')]),
@@ -438,6 +452,9 @@ CHANGES = [
   ('rpSub', [A('rpOpen'), CH('rpSub', val='Pour Papa et Maman')]), ('rpRound', [A('rpOpen'), CH('rpRound', chk=True)]), ('rpMono', [A('rpOpen'), CH('rpMono', chk=True)]),
 ]
 JOURNEYS = [
+  ('parcours-carte-activer', [A('cardSetOpen'), A('cardGo')]), ('parcours-carte-achat', CDT + [A('buyNew'), ('f', '#buy-a', '12,50'), A('buySave')]), ('parcours-carte-achat-prevu', CDT + [A('buyNew'), ('f', '#buy-a', '30'), A('formSet', 'x', k='day'), A('buySave')]),
+  ('parcours-carte-maj', CDT + [A('openUpdate'), A('saveUpdate')]), ('parcours-carte-maj-solde', CDT + [A('openUpdate'), ('f', '#u-b1', '1850'), A('saveUpdate')]), ('parcours-carte-oui', CDT + [('jour', 2026, 12, 31), A('cardYes', '24323')]),
+  ('parcours-carte-total', CDT + [A('cardTot', '24323'), ('f', '#cd-t', '350'), A('cardTotGo')]), ('parcours-carte-arret', CDT + [A('cardOff')]), ('parcours-carte-regle', CDT + SET('monthly') + [A('editRule', 'm8'), CH('ruleCard', chk=True), A('saveOp')]),
   ('parcours-alerte', FI(0, A('soOpen', '0', k='below'), ('f', '#so-v', '575,5'), A('soSave'))), ('parcours-alerte-retiree', FI(0, A('soOpen', '0', k='above'), A('soDel'))),
   ('parcours-alerte-sonnee', [('etat', UNEFOIS), ('js', "sessionStorage.setItem('hits', JSON.stringify({ 'CW8.PA|below|560|1': { in: true, d: '2026-12-08', p: 558.4 } }))"), ('jour', 2026, 12, 9)] + FI(0)),
   ('parcours-ordre-programme', ORD(8) + [('f', '#od-price', '25,28'), ('f', '#od-fees', '1,5'), A('ordOk')]), ('parcours-ordre-programme-plus-tard', ORD(8) + [A('ordPaid'), ('c', '[data-a=ordOpen]'), A('ordNo')]),
@@ -589,6 +606,8 @@ def run(out):
             write('etat-lancement.json', json.dumps(json.loads(state()[0]), ensure_ascii=False, indent=1) + '\n')
             step(A('hide')); pg.wait_for_timeout(100)
             write('android-plan-masque.json', json.dumps(outputs()['plans'][-1], ensure_ascii=False, indent=1) + '\n')
+            st = json.loads(STATE); CARTE(st); load(json.dumps(st)); cur[0] = 'carte, Android'; pg.wait_for_timeout(200); O = outputs()
+            write('android-carte.json', json.dumps({'plan': O['plans'][-1], 'widgets': json.loads(pg.evaluate("window.soldeSnap()")), 'reply': O.get('reply'), 'quick': O.get('quick')}, ensure_ascii=False, indent=1) + '\n')
             # export Markdown pour une IA
             load(); cur[0] = 'export IA'; step(A('exportAi')); pg.wait_for_timeout(400)
             F = [f for f in outputs()['files'] if f[0].endswith('.md')]

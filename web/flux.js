@@ -23,6 +23,7 @@ const dayNext = (st, t) => { const now = Math.max(t, st.anchor); return now === 
 function opGone(st, o, first) { const w = (st.over || {})[o.id] || {}; return o.kind !== 'voyage' && (o.i < first || !!w.done || w.ok != null); }
 function fluxSpan(st, t, mode) {
   if (mode !== 'cycle') return { from: t, to: t + 364 };
+  if (E.cardOn(st)) { const p = E.cardPer(st, Math.max(t, st.anchor)), l = E.lastPay(st, p.c1); return Object.assign({ from: p.c0, to: p.c1 }, l >= p.c0 ? { pay: l } : {}); } /* carte à débit différé : la période de ses achats */
   const next = E.summary(st, t).pay.i; let from = E.lastPay(st, t);
   if (!isFinite(from) || from >= next || next - from > 62) return { from: next - 31, to: next - 1 };
   return { from, to: next - 1, pay: from };
@@ -53,7 +54,9 @@ function flux(st, t, mode, opt) {
   const real = mode === 'cycle' && opt.real || null, now = Math.max(t, st.anchor), first = dayNext(st, t);
   const add = (side, k, key, label, a, i, gone, dest) => { const g = G[side][k] = G[side][k] || { k, a: 0, items: {} }, it = g.items[key] = g.items[key] || { id: key, label, a: 0, n: 0, i }; g.a += a; it.a += a; it.n++;
     if (!real) return; if (dest) it.dest = dest; g.g = g.g || 0; it.g = it.g || 0; if (gone) { g.g += a; it.g += a; } else if (it.nx == null || i < it.nx) it.nx = i; };
-  const O = E.ops(st, from - 1, to, true, real ? now : undefined);
+  let O = E.ops(st, from - 1, to, true, real ? now : undefined);
+  /* carte à débit différé : un achat compte le jour où il est fait, jamais le jour du débit */
+  const CD = E.cardOn(st); if (CD) O = O.filter(o => o.kind !== 'carte').concat(E.cardOps(st, from, to));
   /* les virements déjà faits entre un compte courant et l'épargne ou la Bourse (le moteur les applique aux soldes, hors ops) */
   (st.moves || []).forEach(m => { const f = /^cc:/.test(m.from), t2 = /^cc:/.test(m.to); if (m.prog || f === t2 || m.i < from || m.i > to) return; O.push({ id: 'mv@' + m.id, i: m.i, amount: f ? -m.amount : m.amount, label: m.lab || 'Virement', kind: 'move', move: m.id }); });
   /* les sommes à recevoir, une fois arrivées (S.recv, hors ops elles aussi) */
@@ -63,7 +66,7 @@ function flux(st, t, mode, opt) {
   if (pay != null && !O.some(o => o.kind === 'paie' && Math.abs(o.i - pay) <= 12)) { const L = (st.pay.list || []).find(p => p.i === pay), nx = E.paydays(st, to + 40).find(p => p.i > pay), a = opt.payA != null ? opt.payA : L ? L.amount : nx ? nx.amount : st.pay.salary; if (a) O.unshift({ id: 'pay@' + pay, i: pay, amount: a, label: 'Salaire', kind: 'paie' }); }
   const trip = id => (st.trips || []).find(x => x.id === id);
   O.forEach(o => { if (!o.amount) return; const [side, k] = fluxKind(st, o, abos), tr = k === 'trip' && trip(o.trip), mv = o.move && (st.moves || []).find(m => m.id === o.move);
-    add(side, k, o.rule || o.trip || o.label, tr ? tr.name : o.label.replace(/ \(date supposée\)$/, ''), Math.abs(o.amount), o.i, opGone(st, o, first), o.dest || (mv ? (o.amount < 0 ? mv.to : mv.from).replace(/^s:/, '') : '')); });
+    add(side, k, o.rule || o.trip || o.label, tr ? tr.name : o.label.replace(/ \(date supposée\)$/, ''), Math.abs(o.amount), o.i, o.buy ? o.i <= now : opGone(st, o, first), o.dest || (mv ? (o.amount < 0 ? mv.to : mv.from).replace(/^s:/, '') : '')); });
   /* la vie d'un projet qui remplace le quotidien : déjà sortie de son budget (E.tripRun), elle reste de sa famille ; un cycle terminé la compte au réel */
   if (opt.delta == null) (st.trips || []).forEach(tr => { if (E.tripStay(tr) || tr.start > to || tr.end < from) return; const a = E.tripRun(st, tr, real ? now : st.anchor + 1).days.reduce((s, d) => s + (d.i >= from && d.i <= to ? d.life + (real ? d.est : 0) : 0), 0); if (a > 0) add('use', 'trip', tr.id, tr.name, a, Math.max(from, tr.start), true); });
   /* le quotidien : le budget de chaque jour de la période (suspendu pendant un voyage, montant propre à une semaine compris) */
@@ -74,8 +77,11 @@ function flux(st, t, mode, opt) {
      celui des jours qui restent ; un solde monté sans opération, au-delà de ce qui a été dépensé, est une rentrée */
   let gone = 0, plan = 0, left = 0;
   if (real) {
-    gone = Math.round(real.sp || 0); vie = 0; for (let i = Math.max(from, st.anchor + 1); i < first; i++) gone += E.dailyOf(st, i);
-    for (let i = from; i <= to; i++) { const a = Math.max(0, day(i)); if (i < first) plan += a; else { vie += a; if (a) left++; } }
+    gone = Math.round(real.sp || 0); vie = 0; if (CD) gone += E.cardInit(st, from, to); else for (let i = Math.max(from, st.anchor + 1); i < first; i++) gone += E.dailyOf(st, i);
+    for (let i = from; i <= to; i++) { const a = Math.max(0, day(i)), tr = CD && i > now && E.tripAt(st, i), own = tr && E.tripReal(tr), q = !CD || i < now || own ? 0 : Math.max(a, E.cardNoted(st, i));
+      if (own && E.cardNoted(st, i)) add('use', 'trip', tr.id, tr.name, E.cardNoted(st, i), i, false); /* prévu pendant un voyage : pris sur son budget (E.tripRun, held) */
+      /* carte : aujourd'hui, ce qui est noté est parti, le reste du montant attend ; un achat prévu d'ici la fin prend la place du montant de son jour */
+      if (CD ? i < now : i < first) plan += a; else if (!CD) { vie += a; if (a) left++; } else { const z = i > now ? 0 : Math.min(q, E.cardNoted(st, i)); plan += Math.min(a, z); vie += q - z; if (q - z) left++; } }
     if (gone < 0) { add('src', 'excIn', 'plus', 'Rentrées non expliquées', -gone, from, true); gone = 0; } vie += gone;
     if (real.exc > 0) add('use', 'exc', 'xc', real.note || 'Dépense exceptionnelle', real.exc, from, true);
   }

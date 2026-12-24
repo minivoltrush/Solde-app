@@ -45,8 +45,8 @@ function aboYear(L, income, off) {
 }
 /* Le cycle de paie en cours : chaque échéance analysée à son jour, compté depuis la paie (0 = jour de paie) */
 function aboCycle(st, t, L) {
-  const s = E.summary(st, t), np = s.pay.i, lp = Math.min(E.lastPay(st, t), np - 1), ids = (L || aboList(st, t)).map(a => a.id);
-  const items = E.ops(st, lp - 1, np - 1, true).filter(o => ids.includes(o.rule)).map(o => ({ id: o.rule, off: (o.nominal != null ? o.nominal : o.i) - lp, a: -o.amount, label: o.label })).filter(o => o.off >= 0);
+  const s = E.summary(st, t), np = s.pay.i, lp = s.card ? s.card.c0 : Math.min(E.lastPay(st, t), np - 1), ids = (L || aboList(st, t)).map(a => a.id);
+  const items = E.ops(st, lp - 1, np - 1, true).concat(s.card ? E.cardOps(st, lp, np - 1) : []).filter(o => ids.includes(o.rule)).map(o => ({ id: o.rule, off: (o.nominal != null ? o.nominal : o.i) - lp, a: -o.amount, label: o.label })).filter(o => o.off >= 0);
   const tot = items.reduce((v, o) => v + o.a, 0), early = items.filter(o => o.off < 10).reduce((v, o) => v + o.a, 0);
   return { from: lp, len: np - lp, items, tot, early, earlyShare: tot ? early / tot : 0 };
 }

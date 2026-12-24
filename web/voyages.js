@@ -70,7 +70,7 @@ function tripOld(st, t, chain) {
 /* La vraie dépense de chaque projet (tr.use), posée dans st d'après son historique (use : HX.tripUse) ; relue à chaque enregistrement. Les jours d'avant
    la plus ancienne saisie gardée (200 au plus, E.update) gardent la leur. Un projet où le quotidien continue n'en a pas. */
 function tripUsed(st, use) {
-  const L = st.log || [], f = L.find(l => !l.err && l.after != null), from = f ? f.i : Infinity, cut = L.length >= 200;
+  const L = st.log || [], f = L.find(l => !l.err && l.after != null), from = Math.min(f ? f.i : Infinity, E.cardOn(st) ? st.card.from : Infinity), cut = L.length >= 200;
   (st.trips || []).forEach(tr => {
     const u = use[tr.id], was = tr.use || {}; if (!u) { delete tr.use; return; } const n = {};
     Object.keys(was).forEach(i => { if (Number(i) < from || (cut && Number(i) === from && was[i] > (u[i] || 0))) n[i] = was[i]; });

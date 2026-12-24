@@ -17,7 +17,7 @@ function wifState() {
   return { n, ok };
 }
 function wifRes() {
-  const t = T(), { n, ok } = wifState(), s0 = E.summary(S, t), s1 = E.summary(n, t), end = ui.range === 'cycle' ? s0.pay.i : s0.next.i, x0 = Math.max(t, S.anchor);
+  const t = T(), { n, ok } = wifState(), s0 = E.summary(S, t), s1 = E.summary(n, t), end = ui.range === 'cycle' ? s0.x1 : s0.x2, x0 = Math.max(t, S.anchor);
   const V0 = s0.P.v, V1 = s1.P.v, vals = [0]; for (let i = x0; i <= end; i++) vals.push(V0[i], V1[i]);
   const mn = Math.min(...vals), mx = Math.max(...vals) * 1.05 || 1, W = 340, H = 110, X = i => (i - x0) / (end - x0 + 1) * W, Y = v => H - 4 - (v - mn) / (mx - mn || 1) * (H - 12);
   const path = V => { let d = ''; for (let i = x0; i <= end; i++) d += (d ? 'V' : 'M' + X(i).toFixed(1) + ' ') + Y(V[i]).toFixed(1) + 'H' + X(i + 1).toFixed(1); return d; };
@@ -26,8 +26,8 @@ function wifRes() {
   const out = ok.filter(o => o.i > end && !o.every).length;
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block" role="img" aria-label="Solde prévu avec et sans votre hypothèse"><path d="M0 ${Y(0).toFixed(1)}H${W}" stroke="#9A9CA3" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/><path d="${path(V0)}" fill="none" stroke="#2236D9" stroke-width="2" vector-effect="non-scaling-stroke"/>${ok.length ? `<path d="${path(V1)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>` : ''}</svg>
 <div class="mut" style="display:flex;justify-content:space-between;font-size:12px"><span>${dm(x0)}</span><span>${dm(end)}</span></div>
-<div class="wif-g">${cmp('Reste à vivre', X0.v, X1.v)}${cmp('Par jour', X0.perDay, X1.perDay)}${cmp('Point bas, ' + dm((ok.length ? s1 : s0).low.i), s0.low.v, s1.low.v)}${cmp('Veille de paie', s0.eve.v, s1.eve.v)}</div>
-${ok.length && s1.neg !== null && s0.neg === null ? `<div class="alert" style="font-size:13px">Le solde passerait sous zéro le ${dm(s1.neg)}.</div>` : ''}${out ? `<div class="mut" style="font-size:12px">${out > 1 ? 'Certaines dates tombent' : 'Une date tombe'} après le ${dm(end)} : ${ui.range === 'cycle' ? 'passez l\'accueil sur « Deux paies » pour les voir.' : 'hors de la période affichée.'}</div>` : ''}
+<div class="wif-g">${cmp('Reste à vivre', X0.v, X1.v)}${cmp('Par jour', X0.perDay, X1.perDay)}${cmp('Point bas, ' + dm((ok.length ? s1 : s0).low.i), s0.low.v, s1.low.v)}${cmp(cdW('Veille de paie', 'Après le débit'), s0.eve.v, s1.eve.v)}</div>
+${ok.length && s1.neg !== null && s0.neg === null ? `<div class="alert" style="font-size:13px">Le solde passerait sous zéro le ${dm(s1.neg)}.</div>` : ''}${out ? `<div class="mut" style="font-size:12px">${out > 1 ? 'Certaines dates tombent' : 'Une date tombe'} après le ${dm(end)} : ${ui.range === 'cycle' ? 'passez l\'accueil sur « ' + cdW('Deux paies', 'Deux débits') + ' » pour les voir.' : 'hors de la période affichée.'}</div>` : ''}
 <div class="mut" style="font-size:12px">${ok.length ? 'Pointillés : la courbe avec votre hypothèse. Rien n\'est enregistré.' : 'Indiquez un montant pour voir la différence. Rien n\'est enregistré.'}</div>`;
 }
 function wifSheet() {

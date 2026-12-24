@@ -4,8 +4,8 @@
    Règle : un fait, un chiffre, un geste ; le bloc s'en va de lui-même quand la cause disparaît. */
 /* passage sous zéro : le plus bas de ce passage, et la courbe qui traverse la ligne ; bleu au-dessus, rouge dessous */
 function alNeg(s) {
-  const t = s.today, P = s.P.v; let e = s.neg; while (e < s.next.i && P[e] < 0) e++; const back = P[e] >= 0 ? e : null; let lo = s.neg; for (let i = s.neg; i < e; i++) if (P[i] < P[lo]) lo = i;
-  const x0 = Math.max(t, s.neg - 9), x1 = Math.min(s.next.i, Math.max(e + 2, x0 + 10)), W = 132, H = 64, V = []; for (let i = x0; i <= x1; i++) V.push(P[i]);
+  const t = s.today, P = s.P.v; let e = s.neg; while (e < s.x2 && P[e] < 0) e++; const back = P[e] >= 0 ? e : null; let lo = s.neg; for (let i = s.neg; i < e; i++) if (P[i] < P[lo]) lo = i;
+  const x0 = Math.max(t, s.neg - 9), x1 = Math.min(s.x2, Math.max(e + 2, x0 + 10)), W = 132, H = 64, V = []; for (let i = x0; i <= x1; i++) V.push(P[i]);
   /* une paie juste après ne doit pas écraser le creux */
   const cap = Math.max(1, Math.min(Math.max(...V), Math.max(-P[lo] * 1.6, ...V.slice(0, Math.max(1, s.neg - x0))))), mn = Math.min(P[lo], -cap * .25), Y = v => 4 + (cap - Math.min(v, cap)) / (cap - mn) * (H - 8), X = i => (i - x0) / (x1 - x0 + 1) * W, z = Y(0).toFixed(1);
   const st = V.map((v, k) => (k ? 'V' : 'M0 ') + Y(v).toFixed(1) + 'H' + X(x0 + k + 1).toFixed(1)).join(''), area = st + 'V' + z + 'H0Z';
@@ -29,6 +29,6 @@ function alStale(s) {
 const alStore = () => '<section class="al low" role="alert"><div class="al-k">Sauvegarde impossible</div><p class="al-t" style="margin-top:4px">Le téléphone refuse d\'enregistrer. Exportez vos données avant de fermer l\'app.</p><div class="al-b"><button class="btn" data-a="sub" data-v="data" data-k="settings">Exporter</button></div></section>';
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  alSee: v => { const i = Number(v), s = E.summary(S, T()); ui.range = i >= s.pay.i ? 'deux' : 'cycle'; ui.pan = 0; ui.hover = i; setTimeout(() => { const c = document.getElementById('chart'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 30); },
+  alSee: v => { const i = Number(v), s = E.summary(S, T()); ui.range = i >= (s.card ? s.x1 + 1 : s.pay.i) ? 'deux' : 'cycle'; ui.pan = 0; ui.hover = i; setTimeout(() => { const c = document.getElementById('chart'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 30); },
   alMove: (v, el) => { A.moveNew('s:' + v); ui.form.to = 'cc:' + S.banks[0].id; ui.form.amount = plain(Number(el.dataset.k)); }
 });

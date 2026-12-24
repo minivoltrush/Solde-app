@@ -26,7 +26,9 @@ function pvFrise() {
   R.forEach(r => it.push({ k: 'rv', r, i: r.dueI == null ? END : Math.max(r.dueI, t), o: 2, late: rvLate(r) }));
   TR.forEach(tr => it.push({ k: 'trip', tr, i: Math.max(tr.start, t), o: 3, res: E.tripReserve(S, tr, t) }));
   WI.forEach(w => it.push({ k: 'wi', w, i: w.due == null ? END : w.due, o: 4 }));
-  new Set([s.pay.i, ...WI.map(e => e.due).filter(i => i > t), ...it.filter(x => x.k === 'trip' && x.res > t).map(x => x.res)]).forEach(i => it.push({ k: 'pay', i, o: -1 }));
+  /* carte à débit différé : un voyage est mis de côté le jour où s'ouvre le débit qui le paiera (cd), pas à la paie */
+  const np = (s.card ? E.paydays(S, t + 40).find(p => p.i > t) : s.pay).i;
+  new Set([np, ...WI.map(e => e.due).filter(i => i > t), ...it.filter(x => x.k === 'trip' && x.res > t).map(x => x.res)]).forEach(i => it.push({ k: 'pay', i, o: -1, cd: !!s.card && i !== np }));
   it.sort((a, b) => a.i - b.i || a.o - b.o);
   const H = { now: 78, pd: 58, rv: 58, trip: 58, wi: 58, pay: 36 }; let y = 0;
   it.forEach(x => { x.h = H[x.k]; x.y = y + x.h / 2; y += x.h; });
@@ -36,14 +38,14 @@ function pvFrise() {
   const span = (a, b) => { const p = E.parts(a), q = E.parts(b); return (p.m === q.m && p.y === q.y ? (p.d === 1 ? '1er' : p.d) : dm(a)) + ' → ' + dm(b); };
   const pdIn = !!(S.settings.mix || {}).pd, row = x => {
     if (x.k === 'now') { const c = featOn('cascade'), tag = c ? 'button' : 'div';
-      return `<${tag} class="fz-r fz-now"${c ? ' data-a="ravOpen" aria-label="Reste à vivre : voir le calcul"' : ''} ${st(x)}><span class="fz-t">Aujourd'hui · reste à vivre</span><div class="l"><span class="num">${money(ravNow(s).v)}</span>${c ? '<span class="fz-how">Le calcul<i aria-hidden="true">›</i></span>' : ''}</div><div class="s"><span>${res && s.res ? `voyages ${money(res)}, envies ${money(s.res)} déjà déduits` : s.res ? 'envies, déjà déduit : ' + money(s.res) : res ? 'voyages et projets déjà déduits : ' + money(res) : 'jusqu\'à la paie du ' + dm(s.pay.i)}</span></div></${tag}>`; }
-    if (x.k === 'pay') return `<div class="fz-r fz-pay" ${st(x)}><span>Paie · ${dm(x.i)}</span></div>`;
+      return `<${tag} class="fz-r fz-now"${c ? ' data-a="ravOpen" aria-label="Reste à vivre : voir le calcul"' : ''} ${st(x)}><span class="fz-t">Aujourd'hui · reste à vivre</span><div class="l"><span class="num">${money(ravNow(s).v)}</span>${c ? '<span class="fz-how">Le calcul<i aria-hidden="true">›</i></span>' : ''}</div><div class="s"><span>${res && s.res ? `voyages ${money(res)}, envies ${money(s.res)} déjà déduits` : s.res ? 'envies, déjà déduit : ' + money(s.res) : res ? 'voyages et projets déjà déduits : ' + money(res) : s.card ? 'jusqu\'au ' + dm(s.last) : 'jusqu\'à la paie du ' + dm(s.pay.i)}</span></div></${tag}>`; }
+    if (x.k === 'pay') return `<div class="fz-r fz-pay" ${st(x)}><span>${x.cd ? 'Débit suivant de la carte' : 'Paie'} · ${dm(x.i)}</span></div>`;
     if (x.k === 'pd') return `<button class="fz-r fz-pd" data-a="openPend" data-v="${x.p.id}" ${st(x)}><div class="l"><span>${esc(x.p.name)}</span><span>−${money(x.p.a)}</span></div>${sub('payée le ' + dm(x.p.i), pdIn ? 'déduit du reste à vivre' : 'rappel, non déduit', 'rap')}</button>`;
     if (x.k === 'rv') return `<button class="fz-r" data-a="openRecv" data-v="${x.r.id}" ${st(x)}><div class="l"><span>${esc(x.r.name)}</span><span class="g">${rvAmt(x.r)}</span></div>${sub((x.late ? '<em>En retard</em> · ' : '') + due(x.r), 'ajouté à son arrivée', 'g')}</button>`;
     if (x.k === 'wi') { const z = wiFz(x.w), e = x.w.e; return `<button class="fz-r" data-a="wiOpen" data-v="${esc(e.id)}" ${st(x)}><div class="l"><span>${wiIco(e)} ${esc(e.name)}</span><span>−${money(e.a)}</span></div>${sub('envie, ' + z.l, z.r, z.on ? '' : 'rap')}</button>`; }
     /* v : ce que le reste à vivre retient, plus que le reste du budget s'il ne couvre pas la vie à venir */
     const tr = x.tr, on = tr.start <= t, R = E.tripRun(S, tr, t), h = HL[tr.id] || 0, v = h || (x.res > t ? R.held : R.rest);
-    return `<button class="fz-r" data-a="openTrip" data-v="${tr.id}" ${st(x)}><div class="l"><span>${tripIco(tr)} ${esc(tr.name)}</span><span>${v > 0 ? '−' : ''}${money(v)}</span></div>${sub(on ? 'en cours → ' + dm(tr.end) : span(tr.start, tr.end), x.res > t ? 'déduit à la paie' : !h ? (R.rest > 0 ? 'plus retenu' : 'budget dépensé') : !on ? 'déduit dès aujourd\'hui' : h > R.rest ? 'vie à venir déduite' : 'reste déduit')}</button>`;
+    return `<button class="fz-r" data-a="openTrip" data-v="${tr.id}" ${st(x)}><div class="l"><span>${tripIco(tr)} ${esc(tr.name)}</span><span>${v > 0 ? '−' : ''}${money(v)}</span></div>${sub(on ? 'en cours → ' + dm(tr.end) : span(tr.start, tr.end), x.res > t ? cdW('déduit à la paie', 'déduit le ' + dm(x.res)) : !h ? (R.rest > 0 ? 'plus retenu' : 'budget dépensé') : !on ? 'déduit dès aujourd\'hui' : h > R.rest ? 'vie à venir déduite' : 'reste déduit')}</button>`;
   };
   /* dessin : rail (pointillé vers les sommes sans échéance), ronds, flèches des voyages dans la gouttière */
   const rx = 36, last = it[it.length - 1], lastD = it.filter(x => x.i < END).pop();

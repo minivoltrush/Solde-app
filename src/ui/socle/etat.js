@@ -7,7 +7,14 @@ const E = window.Engine, KEY = 'solde.v2', BR = window.AndroidBridge || null;
 const PV = window.Previsionnel; /* calc/previsionnel.js : à recevoir, à débiter */
 /* Fonction optionnelle activée d'office (Réglages › Fonctions optionnelles) : coupée seulement par S.settings[k] === false.
    Clés : cascade (« D'où vient ce chiffre ? »), abos (analyse des abonnements), frise (prévisionnel), bilan (bilan d'un cycle), compare (comparer les cycles), dort (l'argent qui dort), envies (un achat qui peut attendre, et sa réserve). */
-const featOn = k => !S || !S.settings || S.settings[k] !== false;
+const featOn = k => !S || !S.settings || (S.settings[k] !== false && !(CD_OFF.has(k) && cdOn()));
+/* Carte à débit différé (option settings.carte, calc/carte.js) : le solde du compte n'y suit pas les achats. Tant qu'elle est active, ce qui compare
+   deux soldes ou lit la veille de la paie se met en veille (CD_OFF) : le réglage de l'utilisateur ne change pas, il est retrouvé quand on l'arrête.
+   cdW(a, b) : le mot habituel, ou celui de la carte. */
+const CD_OFF = new Set(['envies', 'aside', 'dort', 'surplus', 'bilan', 'compare', 'ghost', 'cone', 'crop', 'age']);
+const cdOn = () => !!S && E.cardOn(S), cdW = (a, b) => cdOn() ? b : a;
+/* le dernier jour dont la dépense est connue : celui de la dernière saisie ; aujourd'hui avec la carte, où tout achat est noté */
+const seenDay = () => cdOn() ? T() : (S.log || []).reduce((m, l) => l.err ? m : Math.max(m, l.i), -1), hasLog = () => cdOn() || (S.log || []).length > 0;
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,7 +62,7 @@ function save() {
   syncNotif();
 }
 function noteCycle() {
-  if (!S) return; S.cycles = S.cycles || {};
+  if (!S || cdOn()) return; /* carte : pas de veille de paie à noter */ S.cycles = S.cycles || {};
   const s = E.summary(S, T()); if (S.cycles[s.pay.i] === undefined) S.cycles[s.pay.i] = s.eve.v;
 }
 function commit(next, msg) { ui.mv = mvArm(); prev = S; S = next; auditSrc = auditSrc || msg || ''; save(); ui.flash = msg || ''; ui.sheet = null; render(); mvRun(); }

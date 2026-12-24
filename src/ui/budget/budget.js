@@ -41,6 +41,7 @@ function budBands(B) {
 /* Le lien avec l'accueil, au centime : le reste à vivre compte aussi ce qui restait avant cette paie et le quotidien à venir (retirés ou non selon
    Composer). Sans montants si le solde d'avant la paie ne colle pas, ou s'ils sont masqués. */
 function budHome(B) {
+  if (cdOn()) return 'L\'accueil part de votre compte et y retire chaque débit de la carte à sa date : son chiffre est différent.';
   const s = E.summary(S, T()), X = ravNow(s), { q, pd, mat } = X.parts, V = B.eve, H = v => `<b>${money(v)}</b>`, was = V.before - (s.res - V.env), next = s.raw - V.v, up = [], dn = [];
   const put = (v, l, l2) => { if (v > 0) up.push([v, l]); else if (v < 0) dn.push([-v, l2 || l]); };
   put(was, 'qui restaient avant cette paie', 'de découvert avant cette paie'); if (!q.on) put(next, 'de quotidien à venir'); put(-s.saving, 'mis de côté pour la fin du cycle'); if (pd.on) put(-pd.a, 'à débiter'); if (mat.on) put(-mat.a, 'de matelas');
@@ -53,12 +54,13 @@ const budBig = v => { const p = fmt(Math.abs(v)).split(','); return S.settings.h
 function budWhich(B) {
   const m = B.more, P = B.pay, late = m.items.filter(x => x.nx != null).reduce((s, x) => s + x.a, 0), oth = m.a ? `<br>Autres rentrées : ${money(m.a)}${late ? late === m.a ? ', à venir' : ', dont ' + money(late) + ' à venir' : ''}` : '';
   if (B.mode === 'type') return `Un mois ordinaire${P ? `, ${money(P.a)} de paie` : ''}${oth}`;
+  if (cdOn()) return `Du ${dm(B.from)} au ${dm(B.to)} · jour ${B.n} sur ${B.days}<br>Paie ${P.nx != null ? 'attendue ' + dWhen(P.nx) : 'du ' + dm(P.i)}, ${money(P.a)}${oth}`;
   return `Paie ${P.nx != null ? 'attendue ' + dWhen(P.nx) : 'du ' + dm(P.i)}, ${money(P.a)} · jour ${B.n} sur ${B.days}${oth}`;
 }
 function budget() {
   const B = budData(), type = B.mode === 'type', top = tabTop('Budget', true);
   const head = !B.tin ? `<p class="bu-p">Indiquez votre paie et ce qui revient chaque mois : loyer, abonnements, remboursements. Cette page vous dira ce que devient chaque paie, et ce qui en reste libre.</p><div class="bu-ac"><button class="btn pri" data-a="sub" data-v="pay">Votre paie</button><button class="btn" data-a="newRule">Ajouter une échéance</button></div>`
-    : `<div class="mut bu-w">${budWhich(B)}</div><div class="bu-k">${B.free < 0 ? 'Il manque' : 'Libre'} ${type ? 'chaque mois' : 'sur cette paie'}</div><div class="num bu-n${B.free < 0 ? ' down' : ''}">${budBig(B.free)}</div>${budBands(B)}<div class="mut bu-f">${type ? 'Chaque échéance est ramenée au mois. Après votre prochaine paie, cette page suivra ce qui est parti et ce qui doit encore partir.' : budHome(B)}</div>`;
+    : `<div class="mut bu-w">${budWhich(B)}</div><div class="bu-k">${B.free < 0 ? 'Il manque' : 'Libre'} ${type ? 'chaque mois' : cdW('sur cette paie', 'sur cette période')}</div><div class="num bu-n${B.free < 0 ? ' down' : ''}">${budBig(B.free)}</div>${budBands(B)}<div class="mut bu-f">${type ? 'Chaque échéance est ramenée au mois. ' + cdW('Après votre prochaine paie, cette page suivra ce qui est parti et ce qui doit encore partir.', 'Aucune paie ne tombe dans la période de la carte.') : budHome(B)}</div>`;
   return `<main class="page bu">${top}${head}<div class="bu-rs">${budRows(B)}</div>${budTiles(B)}</main>`;
 }
 /* actions de cet écran (data-a) */

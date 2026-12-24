@@ -1,18 +1,26 @@
 /* Aide · guides pas à pas des écrans les plus riches (GUIDES). Données et gestes de chaque étape.
+   cd : seulement avec la carte à débit différé ; sans : sans elle (il n'y a plus de solde à recopier).
    Dépend de : ui, les écrans guidés. */
 /* ---------- Guides interactifs : visites pas à pas des écrans les plus riches ----------
    Chaque étape vise un élément de l'écran (sélecteur ou fonction) ; une étape dont l'élément n'existe pas est sautée. */
 const gq = s => typeof s === 'function' ? s() : document.querySelector(s);
 const gH2 = (txt, root) => { const h = [...(root || document).querySelectorAll('h2')].find(x => x.textContent.trim().startsWith(txt)); return h ? (h.closest('section') || h) : null; };
 const GUIDES = {
-  update: { t: 'Mettre à jour ses soldes', d: 'Le geste qui garde tout juste', go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); }, end: () => { if (ui.sheet === 'update') ui.sheet = null; },
+  carte: { t: 'Carte à débit différé', d: 'Noter ses achats, le reste suit', cd: 1, go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); },
+    steps: [
+      { s: '.cd-t [data-a=buyNew]', t: 'Noter un achat', x: 'Après chaque paiement par carte, touchez ce bouton et tapez le montant. C\'est tout. Un achat prévu dans quelques jours se note de la même façon : choisissez son jour.' },
+      { s: '.cd-l', t: 'Ce qui sera débité', x: 'Le total de vos achats, et le jour où votre banque le prélèvera. Touchez cette ligne pour revoir vos achats ou en corriger un.' },
+      { s: '[data-a=weekOpen]', t: 'À dépenser cette semaine', x: 'Ce qu\'il reste de votre budget de la semaine. Chaque achat noté s\'en retire.' },
+      { s: '#c-rav', t: 'Votre reste à vivre', x: 'Ce que vous pouvez encore dépenser avant le débit. Vos achats et vos opérations prévues sont déjà retirés.' },
+      { s: '.cd-t [data-a=openUpdate]', t: 'Mettre à jour', x: 'De temps en temps : cochez ce qui est passé sur le compte, puis enregistrez. Il n\'y a aucun solde à taper.' }] },
+  update: { t: 'Mettre à jour ses soldes', sans: 1, d: 'Le geste qui garde tout juste', go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); }, end: () => { if (ui.sheet === 'update') ui.sheet = null; },
     steps: [
       { s: 'button[data-a=openUpdate]', t: 'Mettre à jour', x: 'Quand vous consultez vos banques, recopiez ici leurs soldes. Tout le reste se recalcule à partir de ces vrais chiffres.' },
       { s: () => { const i = document.querySelector('.sheet input[data-in=bal]'); return i ? i.closest('div[style*="padding:8px 0 4px"]') || i : null; }, t: 'Un solde par banque', x: 'Le solde affiché par votre banque, maintenant. L\'écart avec l\'estimation de l\'app s\'affiche à côté.', prep: () => { A.openUpdate(); } },
       { s: () => { const b = [...document.querySelectorAll('.sheet strong')].find(x => /passées \?/.test(x.textContent)); return b; }, t: 'Opérations passées ?', x: 'Décochez ce qui n\'apparaît pas encore sur votre compte : l\'opération sera comptée quand elle passera, sans faux écart.' },
       { s: () => [...document.querySelectorAll('.sheet strong')].find(x => /en avance/.test(x.textContent)), t: 'Passées en avance', x: 'Cochez une opération déjà débitée avant sa date, pour ne pas la compter deux fois.' },
       { s: '.sheet [data-a=saveUpdate]', t: 'Enregistrer', x: 'Chaque mise à jour devient un point de l\'historique des soldes. Deux ou trois par semaine suffisent pour que l\'app apprenne votre vraie dépense.' }] },
-  hist: { t: 'Historique des soldes', d: 'Réel contre attendu, écarts, statistiques', go: () => { ui.tab = 'settings'; ui.sub = 'hist'; ui.view = null; ui.hview = ''; ui.hf = 'all'; ui.hfb = ''; ui.hsel = null; window.scrollTo(0, 0); }, end: () => { ui.hview = ''; },
+  hist: { t: 'Historique des soldes', sans: 1, d: 'Réel contre attendu, écarts, statistiques', go: () => { ui.tab = 'settings'; ui.sub = 'hist'; ui.view = null; ui.hview = ''; ui.hf = 'all'; ui.hfb = ''; ui.hsel = null; window.scrollTo(0, 0); }, end: () => { ui.hview = ''; },
     steps: [
       { s: () => gH2('Réel et attendu'), prep: () => { ui.hview = ''; }, t: 'L\'idée générale', x: 'Chaque mise à jour est un relevé. Entre deux relevés, l\'app compare ce qui s\'est passé à ce qui était attendu. La courbe montre votre solde réel, le trait gris ce qui était attendu. Glissez le doigt pour lire, touchez un point pour l\'ouvrir.' },
       { s: '.hl button.row', t: 'Le journal', x: 'Une ligne par saisie. Le montant à droite est l\'écart depuis la saisie précédente : gris sous 10 € (dans le prévu), rouge pour un dépassement, vert pour une marge.', prep: () => { ui.hsel = null; } },

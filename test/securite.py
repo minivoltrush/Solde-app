@@ -18,7 +18,7 @@
 8. Projets « Sur mesure » (previsionnel/sur-mesure.js, projet-jours.js, voyages.js) : noms, émoji et réglages piégés, la page, le panneau, la feuille d'une dépense.
 Les huit parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
 """
-import json, os, sys
+import json, os, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
 
@@ -56,6 +56,13 @@ BRIDGE = """(() => {
   window.__csp = [];
   document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));
 })();"""
+
+
+def avec_carte(st):
+    """L'état avec la carte à débit différé, des achats hier, aujourd'hui et après-demain (libellés piégés ensuite)."""
+    st = json.loads(json.dumps(st)); t = int(time.time() // 86400); k = lambda i: (lambda g: g.tm_year * 12 + g.tm_mon - 1)(time.gmtime(i * 86400)); st['settings']['carte'] = True
+    st['card'] = {'day': 31, 'cut': 0, 'bank': st['banks'][0]['id'], 'from': t - 20, 'at': (t - 20) * 86400000, 'b0': 227000, 'paid': {}, 'ops': [{'id': 'c%d' % d, 'i': t + d, 'at': (t + d) * 86400000, 'a': 1250 + d, 'l': 'Achat %d' % d, 'x': d % 2, 'k': k(t + d)} for d in (-1, 0, 2)]}
+    return st
 
 
 def pieger(st):
@@ -118,7 +125,7 @@ def visite(pg, url, etat, verifie, moitie):
             pg.wait_for_timeout(120); ou[0] = nom + ' › ' + a; verifie(ou[0]); mesure(ou[0]); act('close')
     for t in ['home', 'budget', 'savings', 'invest', 'settings']:
         lieu(t, lambda t=t: act('tab', t))
-    for v in VUES:
+    for v in VUES + (['carte'] if etat.get('card') else []):
         lieu('vue ' + v, lambda v=v: (act('tab', 'home'), act('view', v)))
     for a in ['wiOpen', 'wiBuy', 'mixOpen']:
         lieu('envie › ' + a, lambda a=a: (act('tab', 'home'), act(a, 'v1')))
@@ -368,12 +375,12 @@ def partie(km):
                 if not pg.evaluate("() => (document.getElementById('app') || {}).innerHTML.length > 200"): err.append('CSP, ' + nom + ' : écran vide')
             n = visite(pg, 'file://' + os.path.join(ROOT, 'web', 'index.html'), ETAT, csp, m)
             if not pg.evaluate("() => !!document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')"): err.append('CSP absente de web/index.html')
-        elif k == 2:  # une sauvegarde piégée n'exécute rien
+        elif k in (2, 9):  # une sauvegarde piégée n'exécute rien ; 9 : avec la carte à débit différé
             pg = b.new_page(viewport={'width': 412, 'height': 900})
             pg.add_init_script(BRIDGE)
             pg.on('pageerror', lambda e: err.append('page (injection), ' + OU[0] + ' : ' + str(e)))
             pg.on('dialog', lambda d: (err.append('dialogue ouvert : ' + d.message), d.dismiss()))
-            etat = pieger(ETAT)[0]
+            etat = pieger(avec_carte(ETAT) if k == 9 else ETAT)[0]
             # 4.3.11 : émoji d'un projet, devise d'un dividende reçu, intérêts du livret à période fausse
             etat['trips'][0]['ico'] = PIEGE; etat['savings'][3]['ip'] = 'm'; etat['savings'][0]['ops'] = etat['savings'][0].get('ops', []) + [{'id': 'oi', 'i': 20780, 'amount': 100, 'label': 'Intérêts' + PIEGE, 'int': [20636, 20788]}]
             H2 = etat['invest']['holdings'][2]; etat['invest']['divs'] = [{'id': 'dv' + PIEGE, 'sym': H2['sym'], 'acc': H2.get('acc', ''), 'i': 20790, 'ex': 20780, 'a': 120, 'q': 5, 'u': .26, 'cur': PIEGE}]
@@ -393,10 +400,10 @@ def partie(km):
 
 
 def main():
-    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0)]))
+    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

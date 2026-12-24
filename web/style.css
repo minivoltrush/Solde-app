@@ -1303,3 +1303,12 @@ button.ms-r{border:0;background:none;padding:0;font:inherit}
 .bu-cs{margin-top:26px}.bu-cs h2{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#8A8D96;font-weight:600;font-stretch:100%;margin:0 0 10px}.bu-cs>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bu-c{min-width:0;border:1.2px solid #E3E4E8;border-radius:16px;background:#fff;padding:11px 12px 9px;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column}.bu-ct{flex:1}.bu-c b{font-size:14px;font-weight:650}.bu-c .sub{font-size:11.5px;line-height:1.3;margin-bottom:8px}
 .bu-c svg{flex:none;display:block;width:100%;height:44px}.bu-c:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}.bu-c:last-child:nth-child(odd) svg{width:146px}.bu-c:last-child:nth-child(odd) .sub{margin-bottom:0}
+/* Carte à débit différé (src/ui/carte) : l'accueil (cd-t, cd-l), noter un achat (cd-i, cd-q, cd-go), la page (cd-n, cd-b, cd-d, cd-p, cd-r), les réglages (cd-s, cd-say, cd-x) */
+.cd-t{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}.cd-t .btn{padding:0 22px}.cd-t .link{min-height:32px}
+.cd-l{margin-top:12px;min-height:56px;gap:12px;font-size:14.5px;border-bottom:1px solid #E3E4E8}.cd-l b{font-weight:650;white-space:nowrap}.cd-l .sub{font-size:12.5px}
+.cd-i{min-height:18px;font-size:13px;line-height:1.4}.cd-q{min-height:56px;border-bottom:1px solid #E3E4E8;font-size:14.5px}.cd-q .sub{font-size:12.5px;line-height:1.35}.lab+.cd-q{border-top:0}
+.cd-go{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}.cd-go .btn{min-height:46px;border-radius:23px}.cd-go .link{min-height:44px;text-align:left}
+.cd-n{font-size:62px;line-height:1;margin:4px 0 6px}.cd-b{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:16px}.cd-b .link{min-height:44px}
+.cd-d{display:flex;justify-content:space-between;gap:10px;padding:14px 0 6px;font-size:13px;font-weight:650;color:#575A63}.cd-r{min-height:48px;font-size:15px}.cd-r .sub{font-size:12px}
+.cd-p .cd-r{color:#575A63}.cd-p .cd-d:first-of-type,h2+.cd-d{padding-top:0}
+.cd-s{margin:0;font-size:14.5px;line-height:1.45;color:#33353B}.cd-say{padding:12px 14px;border-radius:14px;background:#F4F5F7;font-size:14.5px;line-height:1.45;font-weight:600}.link.cd-x{color:#C8261B}

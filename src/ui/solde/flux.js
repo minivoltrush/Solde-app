@@ -28,7 +28,7 @@ const FX_WORD = { type: 'rentrent sur un mois type', cycle: 'rentrent sur ce cyc
 /* le quotidien d'un jour : jour passé, le montant d'alors (semaine fixée, historique des montants) ; jour de voyage, rien (le voyage a son budget) */
 const fxDay = t => i => E.tripAt(S, i) ? 0 : i < t ? dlyDay(i) : E.dailyOf(S, i);
 /* ce cycle, au réel : ce que le quotidien a vraiment coûté depuis la paie (hSince), si un solde d'avant elle permet de le mesurer ; null sinon */
-const fxReal = t => { const X = E.fluxSpan(S, t, 'cycle'); return X.pay != null && E.cycleBook(S, X.from, Math.max(t, S.anchor)).before != null ? hSince(X.from) : null; };
+const fxReal = t => { const X = E.fluxSpan(S, t, 'cycle'); if (cdOn()) return hSince(X.from); return X.pay != null && E.cycleBook(S, X.from, Math.max(t, S.anchor)).before != null ? hSince(X.from) : null; };
 function fluxData(mode) { const t = T(), m = mode || ui.fxMode || 'type', o = { abos: featOn('abos'), day: fxDay(t) }; if (!mode && ui.fxPast) return fluxPastOf(ui.fxPast) || E.flux(S, t, 'cycle', o); if (m === 'cycle') o.real = fxReal(t); return E.flux(S, t, m, o); }
 /* le cycle clos par la paie du jour p (E.fluxPast) ; null sans saisie pour le mesurer */
 const fluxPastOf = p => E.fluxPast(S, E.lastPay(S, p - 1), p - 1, { abos: featOn('abos') });
@@ -88,6 +88,7 @@ function fluxWhen(F) {
   if (F.mode === 'month') return 'Moyenne des 12 prochains mois';
   if (F.mode === 'year') return 'Du ' + dmy(F.from) + ' au ' + dmy(F.to);
   if (F.mode === 'past') return 'Du ' + dm(F.from) + ' au ' + dm(F.to) + ', ' + (F.to - F.from + 1) + ' jours' + (F.last < F.to - 1 ? ', d\'après votre mise à jour du ' + dm(F.last) : ', au réel');
+  if (cdOn()) return 'Du ' + dm(F.from) + ' au ' + dm(F.to) + ', les achats d\'un débit de la carte';
   return 'De la paie du ' + dm(F.from) + ' à la veille de la suivante, ' + F.days + ' jours';
 }
 /* le chapô : les deux familles qui pèsent le plus (les échéances une à une du mois type additionnées), puis le libre, le reste ou ce qui manque */
@@ -110,7 +111,7 @@ function fluxDetail(F, k) {
   const past = F.mode === 'past', rows = past && k === 'vie' ? `<p class="fx-p2">Ce que vos soldes ont perdu en dehors des opérations passées : achats du jour et imprévus compris.</p>`
     : past && k === 'rest' ? '<p class="fx-p2">Ce que votre solde a gagné entre la veille de la paie et la fin du cycle.</p>'
     : past && k === 'short' ? '<p class="fx-p2">Les sorties ont dépassé les rentrées : votre solde a baissé d\'autant.</p>'
-    : k === 'vie' && g.plan != null ? `<p class="fx-p2"><b>${blD(g.g)}</b> dépensés depuis la paie, d'après vos mises à jour${S.daily.on && Math.abs(g.g - g.plan) > 1000 ? `, <b class="${g.g > g.plan ? 'down' : 'up'}">${blD(Math.abs(g.g - g.plan))} de ${g.g > g.plan ? 'plus' : 'moins'}</b> que prévu` : ''}.${g.a > g.g ? ` Puis <b>${blD(g.a - g.g)}</b> pour les ${days(g.nx)} qui restent, à votre budget de chaque jour.` : ''}</p>`
+    : k === 'vie' && g.plan != null ? `<p class="fx-p2"><b>${blD(g.g)}</b> dépensés depuis ${cdW('la paie, d\'après vos mises à jour', 'le ' + dm(F.from) + ', d\'après vos achats notés')}${S.daily.on && Math.abs(g.g - g.plan) > 1000 ? `, <b class="${g.g > g.plan ? 'down' : 'up'}">${blD(Math.abs(g.g - g.plan))} de ${g.g > g.plan ? 'plus' : 'moins'}</b> que prévu` : ''}.${g.a > g.g ? ` Puis <b>${blD(g.a - g.g)}</b> pour les ${days(g.nx)} qui restent, à votre budget de chaque jour.` : ''}</p>`
     : k === 'vie' ? `<p class="fx-p2">${!S.daily.on ? '' : ty ? `Votre budget de chaque jour, <b>${blD(F.daily)}</b>, sur un mois ordinaire : comme si chaque semaine se passait ainsi, sans voyage ni semaine fixée.`
       : `Votre budget de chaque jour, celui de la courbe : <b>${blD(Math.round(g.a / (g.items[0] && g.items[0].n || 1)))}</b> en moyenne${F.mode === 'month' ? '' : ' sur ' + g.items[0].n + ' jours'}, jours de voyage ou de projet exclus.`}</p>`
     : k === 'free' ? `<p class="fx-p2">Ce qui reste une fois payés les échéances, les abonnements et le quotidien. Un vide, laissé tel quel : l'imprévu ou l'épargne le rempliront, l'app ne devine pas lequel.</p>`
@@ -135,15 +136,16 @@ function fluxLegend(F) {
 }
 function fluxView() {
   const F = fluxData(), past = F.mode === 'past', back = `${backLink()}<div class="bl-nav"><span>${past ? 'Entrées et sorties du cycle' : 'Cash flow'}</span></div>`;
-  const seg = past ? '' : `<div class="segs fx-seg" role="tablist">${FX_MODES.map(([m, l]) => `<button class="seg${F.mode === m ? ' on' : ''}" data-a="fxMode" data-v="${m}" aria-pressed="${F.mode === m}">${l}</button>`).join('')}</div>`;
+  const seg = past ? '' : `<div class="segs fx-seg" role="tablist">${FX_MODES.map(([m, l]) => `<button class="seg${F.mode === m ? ' on' : ''}" data-a="fxMode" data-v="${m}" aria-pressed="${F.mode === m}">${m === 'cycle' ? cdW(l, 'Ce débit') : l}</button>`).join('')}</div>`;
   if (!F.tin) return `<main class="page" style="gap:0">${back}${seg}<p class="bl-lede" style="margin-top:14px">Rien ne rentre ni ne sort sur cette période. Ajoutez votre paie et ce qui revient chaque mois : l'app vous montrera où va l'argent.</p></main>`;
   const sel = ui.fxSel && F.src.concat(F.use).some(g => g.k === ui.fxSel) ? ui.fxSel : '', anim = ui.fxAnim; ui.fxAnim = false;
   const foot = past ? 'Au réel : les opérations passées pendant le cycle, et pour le quotidien ce que vos mises à jour ont vu partir en dehors d\'elles.'
     : F.mode === 'type' ? 'Un mois ordinaire, sans rien qui bouge : la paie habituelle, les opérations de Chaque mois en cours ramenées au mois (une trimestrielle pour un tiers) et votre budget de chaque jour actuel. Ni voyages, ni opérations exceptionnelles : le libre est là pour eux, ou pour l\'épargne.'
+    : F.mode === 'cycle' && cdOn() ? 'Au réel jusqu\'à aujourd\'hui : ce qui est passé, et vos achats le jour où vous les faites, pas le jour du débit. Puis ce qui est prévu jusqu\'au ' + dm(F.to) + '.'
     : F.mode === 'cycle' && F.use.some(g => 'g' in g) ? 'Au réel jusqu\'à aujourd\'hui : ce qui est passé et, pour le quotidien, ce que vos mises à jour ont vu partir. Puis ce qui est prévu jusqu\'à la paie. Les sommes à recevoir n\'y sont qu\'une fois arrivées.'
     : 'Calculé avec les montants du reste à vivre : opérations de Chaque mois, opérations exceptionnelles, voyages et projets, paies et votre budget de chaque jour. Les sommes à recevoir n\'y sont qu\'une fois arrivées.';
   return `<main class="page" style="gap:0">${back}
-<section class="bl-hero" style="padding-bottom:8px">${seg}<div class="ab-big"><span class="num bl-big">${blE(fxBase(F))}</span><span>${FX_WORD[F.mode]}</span></div><p class="bl-lede">${fluxLede(F)}</p><div class="bl-sub">${fluxWhen(F)}</div></section>
+<section class="bl-hero" style="padding-bottom:8px">${seg}<div class="ab-big"><span class="num bl-big">${blE(fxBase(F))}</span><span>${F.mode === 'cycle' ? cdW(FX_WORD.cycle, 'rentrent sur cette période') : FX_WORD[F.mode]}</span></div><p class="bl-lede">${fluxLede(F)}</p><div class="bl-sub">${fluxWhen(F)}</div></section>
 <div class="fx-chart${anim ? ' anim' : ''}">${fluxSVG(F, fluxLayout(F, FX_BIG), sel)}</div>
 <div class="bl-sub fx-hint">${sel ? '' : 'Touchez une couleur pour l\'isoler.'}</div>
 ${sel ? fluxDetail(F, sel) : fluxLegend(F)}

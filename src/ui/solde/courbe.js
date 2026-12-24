@@ -32,7 +32,7 @@ function stepNames(o) {
 }
 /* la paie sort du cadre (option) : seulement si elle dépasse d'au moins moitié le reste de la courbe ; rend la nouvelle échelle, sinon null */
 function cropTop(o) {
-  if (!S.settings.crop || ui.range !== 'cycle' || o.pan) return null;
+  if (!S.settings.crop || cdOn() || ui.range !== 'cycle' || o.pan) return null;
   let m = 0; for (let i = o.x0; i < o.pay.i; i++) { const v = o.val(i); if (v != null && v > m) m = v; }
   const p = o.val(o.pay.i); return m > 0 && p != null && p > m * 1.5 ? m * 1.12 : null;
 }

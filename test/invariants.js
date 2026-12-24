@@ -97,8 +97,8 @@ module.exports = function (E, eq) {
     eq('clé : ebHint et ebSet ne rendent que la fin de l\'identifiant Enable Banking, jamais la clé', /return c == null \? "" : hint\(c\[0\]\)/.test(J) && /return hint\(a\)/.test(J) && (J.match(/ebCreds\(\)/g) || []).length === 3, true);
     { const B = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'io', 'github', 'minivoltrush', 'solde', 'EnableBanking.java'), 'utf8');
       eq('synchro : un seul hôte, Enable Banking, et aucun chemin de paiement', /static final String API = "https:\/\/api\.enablebanking\.com";/.test(B) && !/payment/i.test(B.slice(B.indexOf('PATHS'), B.indexOf('static boolean allowed'))), true); }
-    eq('actions : liste blanche avant evaluateJavascript', /if \(!a\.matches\("update\|recap\|week\|bilan\|invest\|savings\|patri\|wrap\|line:\[A-Za-z0-9\.=\^_-\]\{1,30\}"\)\) return;/.test(J), true);
+    eq('actions : liste blanche avant evaluateJavascript', /if \(!a\.matches\("update\|achat\|recap\|week\|bilan\|invest\|savings\|patri\|wrap\|line:\[A-Za-z0-9\.=\^_-\]\{1,30\}"\)\) return;/.test(J), true);
     const ev = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui', 'socle', 'evenements.js'), 'utf8'), acts = [...new Set((ev.match(/a === '([a-z]+)'/g) || []).map(x => x.slice(7, -1)))].sort();
-    eq('actions : soldeAction ne traite que des actions de la liste blanche', acts.every(a => ['update', 'recap', 'week', 'bilan', 'invest', 'savings', 'patri', 'wrap'].includes(a)), true); }
+    eq('actions : soldeAction ne traite que des actions de la liste blanche', acts.every(a => ['update', 'achat', 'recap', 'week', 'bilan', 'invest', 'savings', 'patri', 'wrap'].includes(a)), true); }
   if (known.n) console.log(known.n + ' invariant(s) connu(s) en échec, à traiter à l\'étape 7 (notes.md)');
 };

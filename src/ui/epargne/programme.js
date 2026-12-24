@@ -16,7 +16,7 @@ const pgLine = sym => { const h = (S.invest.holdings || []).find(x => x.sym === 
 /* une couleur par versement : celle de sa famille, de plus en plus claire */
 function pgCols(P) { const k = { sav: 0, inv: 0 }; return P.map(p => { const n = k[p.kind]++; return { c: PG_COL[p.kind], o: Math.max(.38, 1 - n * .22) }; }); }
 /* le cycle en cours : de la dernière paie à la veille de la prochaine */
-function pgCycle() { const t = T(), s = E.summary(S, t), lp = E.lastPay(S, t), nx = s.pay.i; return { t, from: isFinite(lp) && lp < nx && nx - lp <= 62 ? lp : nx - 31, to: nx - 1, pay: nx }; }
+function pgCycle() { const t = T(), s = E.summary(S, t), lp = E.lastPay(S, t), nx = (s.card ? E.paydays(S, t + 40).find(p => p.i > t) : s.pay).i; return { t, from: isFinite(lp) && lp < nx && nx - lp <= 62 ? lp : nx - 31, to: nx - 1, pay: nx }; }
 
 /* À valider : une carte par échéance passée depuis la dernière saisie ; compacte sur l'accueil */
 function progDueHTML(home) {
@@ -69,7 +69,7 @@ function pageProg() {
 <div class="pg-bar" aria-hidden="true">${P.map((p, j) => `<i style="flex:${p.month};background:${cols[j].c};opacity:${cols[j].o}"></i>`).join('')}</div><div class="pg-bl">${P.map((p, j) => `<span><i style="background:${cols[j].c};opacity:${cols[j].o}"></i>${esc(pgName(p.dest))} ${blE(p.month)}</span>`).join('')}</div></section>`;
   else { const G = E.progSuggest(S, t, { abos: featOn('abos') }); hero = `<section class="bl-hero" style="padding-top:0"><h2 class="bl-t">Épargner d'abord</h2><p class="bl-lede">Un versement part chaque mois vers un livret ou la Bourse. Solde le compte dès aujourd'hui dans votre reste à vivre ; le jour venu, vous le validez d'un toucher.</p>${G.amt ? `<div class="bl-sub">${blDot(`Conseillé : ${blE(G.amt)} par mois, la moitié de ce qui reste libre sur un mois type${G.kept != null ? ', sans dépasser ce que votre compte garde vraiment' : ''}`)}</div>` : ''}<button class="btn pri pg-new" data-a="progNew">Programmer un versement</button></section>`; }
   return `<div class="pg-page">${hero}${progDueHTML()}${pgCycleHTML()}${P.length ? pgPlansHTML(P) : ''}
-<div class="bl-sub" style="padding:16px 0 8px">Un virement entre vos comptes n'est jamais une dépense : il ne compte ni dans votre quotidien ni dans vos écarts. Ce qui peut partir en plus ce cycle, une seule fois : « Mettre de côté », sur l'accueil.</div></div>`;
+<div class="bl-sub" style="padding:16px 0 8px">Un virement entre vos comptes n'est jamais une dépense : il ne compte ni dans votre quotidien ni dans vos écarts.${featOn('aside') ? ' Ce qui peut partir en plus ce cycle, une seule fois : « Mettre de côté », sur l\'accueil.' : ''}</div></div>`;
 }
 /* Carte d'Épargne (sav) ou de Bourse (inv) : les versements de la famille, ce qu'il reste à valider ; sinon l'invitation */
 function progCard(k) {
@@ -100,7 +100,7 @@ function pgEffect(f, m, day) {
   const free = g => ((E.flux(g, t, 'type', { abos: featOn('abos') }).use.find(x => x.k === 'free') || {}).a || 0);
   const sh = pgShape(day), f0 = free(n); n.monthly.push(Object.assign({ id: 'pg-try', amount: -m, label: 'x', on: true, from: t, dest: f.dest || 'x' }, sh)); const f1 = free(n);
   const first = E.shapeNext(sh, t - 1, 1, S)[0], s = E.summary(S, t), r0 = s.rav, r1 = E.summary(n, t).rav;
-  return { f0, f1, first, pay: s.pay.i, r0, r1 };
+  return { f0, f1, first, pay: s.card ? s.to + 1 : s.pay.i, r0, r1 }; /* pay : le premier jour que le reste à vivre ne compte plus */
 }
 function progSheet() {
   const f = ui.form, t = T(), L = pgDests(), m = parse(String(f.amount || '')) || 0, day = pgDay(f), sel = L.find(x => x.d === f.dest);
@@ -115,7 +115,7 @@ ${G.amt && parse(String(f.amount || '')) !== G.amt ? `<button class="pg-sg" data
 <div class="pg-lab">Vers</div>${L.length ? grp('sav') + grp('inv') : '<div class="mut">Ajoutez d\'abord un livret (Épargne) ou un compte de Bourse.</div>'}
 ${lines.length ? `<div class="pg-lab">Pour investir dans</div><div class="pg-chs">${lines.map(h => `<button class="pg-ch sm${f.sym === h.sym ? ' on' : ''}" data-a="formSet" data-k="sym" data-v="${esc(h.sym)}" aria-pressed="${f.sym === h.sym}"><span>${esc(h.name || h.sym)}</span></button>`).join('')}<button class="pg-ch sm${!f.sym ? ' on' : ''}" data-a="formSet" data-k="sym" data-v="" aria-pressed="${!f.sym}"><span>Je verrai</span></button></div>` : ''}
 <div class="pg-lab">Le</div><div class="pg-days">${pgDayOpts().map(([d, l]) => `<button class="pg-dy${d === 'ap' ? ' ap' : ''}${day === d ? ' on' : ''}" data-a="formSet" data-k="day" data-v="${d}" aria-pressed="${day === d}"><b>${d === 'ap' ? 'Après la paie' : d === 1 ? '1er' : d}</b>${l ? `<small>${l}</small>` : ''}</button>`).join('')}<label class="pg-dy other${pgDayOpts().some(([d]) => d === day) ? '' : ' on'}"><input type="number" min="1" max="31" inputmode="numeric" value="${pgDayOpts().some(([d]) => d === day) ? '' : esc(String(f.day || ''))}" placeholder="autre" data-in="form" data-v="day" aria-label="Autre jour du mois"></label></div>
-${fx ? `<div class="pg-fx">${E.progKind(f.dest) === 'inv' ? ordHint(m, f.sym, f.dest) : ''}<div><span>Mois type, libre</span><b>${blE(fx.f0)} → ${blE(fx.f1)}</b></div><div><span>${fx.first < fx.pay ? 'Ce cycle, reste à vivre' : f.id ? 'Prochain versement' : 'Premier versement'}</span><b>${fx.first < fx.pay ? blE(fx.r0) + ' → ' + blE(fx.r1) : 'le ' + dm(fx.first) + ', après la paie'}</b></div>${fx.f1 < 0 ? '<div class="warn" style="font-size:13px">Plus que ce qui reste libre : un mois ordinaire puiserait dans votre solde.</div>' : ''}</div>` : ''}
+${fx ? `<div class="pg-fx">${E.progKind(f.dest) === 'inv' ? ordHint(m, f.sym, f.dest) : ''}<div><span>Mois type, libre</span><b>${blE(fx.f0)} → ${blE(fx.f1)}</b></div><div><span>${fx.first < fx.pay ? cdW('Ce cycle, reste à vivre', 'Reste à vivre') : f.id ? 'Prochain versement' : 'Premier versement'}</span><b>${fx.first < fx.pay ? blE(fx.r0) + ' → ' + blE(fx.r1) : 'le ' + dm(fx.first) + cdW(', après la paie', '')}</b></div>${fx.f1 < 0 ? '<div class="warn" style="font-size:13px">Plus que ce qui reste libre : un mois ordinaire puiserait dans votre solde.</div>' : ''}</div>` : ''}
 ${f.error ? `<div class="warn">${esc(f.error)}</div>` : ''}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">${f.id ? '<button class="btn" data-a="progStop">Arrêter</button>' : '<span></span>'}<button class="btn pri" data-a="progSave">${f.id ? 'Enregistrer' : 'Programmer'}</button></div>
 ${f.id ? `<div class="mut" style="font-size:12.5px">Les changements valent à partir de la prochaine échéance ; arrêter garde celles déjà passées ou validées.</div><button class="link" data-a="editRule" data-v="${esc(f.id)}" style="align-self:flex-start">Toutes les options ›</button>` : ''}`;

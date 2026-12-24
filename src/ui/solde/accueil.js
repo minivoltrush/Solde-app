@@ -1,23 +1,24 @@
 /* Solde · écran d'accueil : reste à vivre, courbe en marches, par jour, liens, « À venir » ; chiffre vivant ; lecture au doigt de la courbe.
-   Dépend de : E.summary, E.ops (calc/engine.js), semaine (solde/semaine.js), historique (hChain), à recevoir (rvAsk).
+   Dépend de : E.summary, E.ops (calc/engine.js), semaine (solde/semaine.js), historique (hChain), à recevoir (rvAsk). Avec une carte à débit différé
+   (cdOn) : les mêmes blocs, sur la période de ses achats (s.x1, s.x2, s.last ; carte/carte.js).
    Règle : le reste à vivre et le par jour viennent du moteur ; l'écran n'ajoute aucun montant. */
 /* fenêtre de la courbe : la période choisie, décalée de ui.pan jours (deux doigts), entre la première saisie connue et PAN_MAX jours après
    la fin de la période */
 const PAN_MAX = 150;
 function chartWin(s) {
-  const first = S.history.length ? S.history[0].i : S.anchor, a0 = Math.max(first, ui.range === 'cycle' ? s.today - 10 : s.today - 30), a1 = ui.range === 'cycle' ? s.pay.i : s.next.i;
+  const first = S.history.length ? S.history[0].i : S.anchor, a0 = Math.max(first, ui.range === 'cycle' ? s.today - 10 : s.today - 30), a1 = ui.range === 'cycle' ? s.x1 : s.x2;
   const min = Math.min(0, first - a0), pan = Math.max(min, Math.min(PAN_MAX, ui.pan || 0));
   return { x0: a0 + pan, x1: a1 + pan, pan, min };
 }
 function chartHTML(s) {
   const a = S.anchor, t = s.today;
-  const { x0, x1, pan } = chartWin(s), PJ = x1 > s.next.i ? E.project(S, x1, T()) : s.P;
+  const { x0, x1, pan } = chartWin(s), PJ = x1 > s.x2 ? E.project(S, x1, T()) : s.P;
   const P = PJ.v;
   const past = i => { let v = null; for (const h of S.history) { if (h.i <= i) v = h.v; else break; } return v; };
   const val = i => i >= a ? P[i] : past(i);
-  const gh = S.settings.ghost ? ghostOf(t, a) : null, gv = i => gh && i >= gh.c0 && val(i) != null ? val(i) - gh.at(i) : null;
+  const gh = S.settings.ghost && !s.card ? ghostOf(t, a) : null, gv = i => gh && i >= gh.c0 && val(i) != null ? val(i) - gh.at(i) : null;
   /* cône d'incertitude (option) : autour du solde prévu, là où il sera 9 fois sur 10, d'après la dispersion des écarts (hSpread, hCone) */
-  const sp = S.settings.cone ? hSpread() : null, cone = i => sp && i > a && val(i) != null ? hCone(sp, val(i), i - a) : null;
+  const sp = S.settings.cone && !s.card ? hSpread() : null, cone = i => sp && i > a && val(i) != null ? hCone(sp, val(i), i - a) : null;
   const vals = [0]; for (let i = x0; i <= x1; i++) { const v = val(i); if (v != null) vals.push(v); const g = gv(i); if (g != null) vals.push(g); const c = cone(i); if (c) vals.push(c.lo, c.hi); }
   const top = cropTop({ x0, val, pay: s.pay, pan }), mn = Math.min(...vals), mx = top || Math.max(...vals) * 1.05 || 1, W = 390, H = 210;
   const X = i => (i - x0) / (x1 - x0 + 1) * W, Y = v => H - 6 - (v - mn) / (mx - mn) * (H - 60);
@@ -40,7 +41,7 @@ function chartHTML(s) {
   /* option « Accueil détaillé » (solde/courbe.js) : noms des marches, paie hors cadre ; ancienne courbe, juste après un changement */
   const rest = low >= x0 ? low : t, rl = Math.max(6, Math.min(244, (X(rest) + X(rest + 1)) / 2 - 70)), sn = S.settings.names || top ? stepNames({ a, x0, x1, X, Y, val, byDay: PJ.byDay, k: (H - 60) / (mx - mn), lens: [rl - 4, rl + 144], names: S.settings.names, pay: top ? s.pay : null }) : '';
   const mv0 = ui.mv && !pan ? steps(Math.max(x0, t), x1, i => mvVal(ui.mv, i)) : '', mv = mv0 === steps(Math.max(x0, t), x1) ? '' : mv0;
-  const tip = ui.hover == null ? 'Un doigt lit un jour, deux font défiler.' : day.length ? day.map(e => e.label + ' ' + signed(e.amount)).join(', ') : 'Aucune opération prévue.';
+  const ex = s.card ? cdExpAt(PJ, shown) : 0, tip = ui.hover == null ? 'Un doigt lit un jour, deux font défiler.' : day.length || ex ? day.map(e => e.label + ' ' + signed(e.amount)).concat(ex ? 'achats attendus sur la carte ' + signed(-ex) : []).join(', ') : 'Aucune opération prévue.';
   return `<div class="chart bleed" id="chart" data-x0="${x0}" data-x1="${x1}">
 <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img" aria-label="Solde du ${dm(x0)} au ${dm(x1)}"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--cyc,#2236D9)"/><rect width="2" height="6" style="fill:var(--cyc2,#5566E4)"/></pattern>${(wk && wk.M.length) || coneD || mv ? `<clipPath id="c-in"><path d="${area(x0, x1)}"/></clipPath>` : ''}</defs>
 ${coneD ? `<path d="${coneD.band}" fill="#2236D9" fill-opacity=".1"/><path d="${coneD.hi}" fill="none" stroke="#2236D9" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''}
@@ -68,13 +69,14 @@ const coneTag = c => { const e = v => S.settings.hidden ? '••' : fmt(Math.ro
 /* Par jour : le prévu (selon le jour : la moyenne des jours qui restent, E.dayMean), votre rythme réel et le possible sur une même règle. Rien sans dépense du quotidien, ou s'il ne reste rien par jour.
    Le plein va jusqu'au prévu ; au-delà du possible, le prévu est hachuré : il ne tient pas jusqu'à la paie. Les deux étiquettes du haut gardent
    288 px à elles deux : proches, elles ne se chevauchent pas. */
-const paceLine = (P, own) => `<button class="pace" data-a="paceOpen"><span class="grow">${own ? `À votre rythme réel (${S.settings.hidden ? '••' : fmt(P.v)}/jour)` : 'À ce rythme'}, il restera <b${P.proj < 0 ? ' class="neg"' : ''}>${S.settings.hidden ? '••' : eur0(P.proj)}</b> la veille de paie</span><span aria-hidden="true">›</span></button>`;
+const paceLine = (P, own) => `<button class="pace" data-a="paceOpen"><span class="grow">${own ? `À votre rythme réel (${S.settings.hidden ? '••' : fmt(P.v)}/jour)` : 'À ce rythme'}, il restera <b${P.proj < 0 ? ' class="neg"' : ''}>${S.settings.hidden ? '••' : eur0(P.proj)}</b> ${cdW('la veille de paie', 'après le débit')}</span><span aria-hidden="true">›</span></button>`;
 function dayRule(can, P, all, plan) {
   if (!S.daily.on || !(S.daily.amount > 0) || !(can > 0)) return ''; const M = Math.max(plan, can, P ? P.vd : 0), x = v => (v / M * 100).toFixed(2), H = v => S.settings.hidden ? '••' : fmt(v).replace(',00', '');
   const L = [['budget prévu', plan], ['à ne pas dépasser', can]].sort((a, b) => a[1] - b[1]), far = Math.max(62, L[1][1] / M * 100);
   return `<div class="dr-t">Vos dépenses, par jour${all ? ', quotidien compris' : ''}</div><div class="dr"><div class="dr-b"><i class="can" style="width:${x(can)}%"></i><i class="ok" style="width:${x(Math.min(plan, can))}%"></i>${plan > can ? `<i class="over" style="left:${x(can)}%;width:${x(plan - can)}%"></i>` : ''}</div><span class="dr-l" style="left:0">${L[0][0]} <b>${H(L[0][1])}</b></span><span class="dr-l" style="right:min(${(100 - far).toFixed(2)}%,calc(100% - 288px))">${L[1][0]} <b>${H(L[1][1])}</b></span>${P ? `<i class="dr-p" style="left:${x(P.vd)}%"></i><span class="dr-r" style="left:clamp(96px,${x(P.vd)}%,calc(100% - 96px))">vous dépensez en vrai <b>${H(P.vd)}</b></span>` : ''}</div>${P ? paceLine(P) : ''}`;
 }
 function home() {
+  if (ui.view === 'carte') { if (!cdOn()) ui.view = null; else return cdView(); }
   if (ui.view === 'patri') return patri();
   if (ui.view === 'blocs') return blocsView();
   if (ui.view === 'rapport') return rapportView();
@@ -93,42 +95,43 @@ function home() {
   /* la règle compte tout ce qui se dépense : quand le quotidien est retiré du reste à vivre (Composer), sa part revient dans la limite */
   const PC = realPace(), RL = X.perDay === null ? '' : dayRule(qOn ? Math.round((X.v + X.parts.q.a) / Math.max(1, s.days - s.tripD)) : X.perDay, PC, qOn, ref);
   const fr = fresh(s.age);
-  /* À venir : jusqu'à la paie comprise ; la suite est repliée (ui.upAll) */
-  const all = E.ops(S, S.anchor, s.next.i, false, T()), cut = all.filter(e => e.i <= s.pay.i).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;
+  /* À venir : jusqu'à la paie comprise (avec la carte : jusqu'à son débit) ; la suite est repliée (ui.upAll) */
+  const all = s.card ? cdList(s) : E.ops(S, S.anchor, s.next.i, false, T()), cut = all.filter(e => e.i <= (s.card ? s.card.d : s.pay.i)).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;
   const wkl = weekLine(), OD = {}; ordList(s.next.i).forEach(x => { if (['next', 'due', 'todo'].includes(x.state)) OD[x.id] = x; }); /* versements vers la Bourse : leur ordre (bourse/ordre-programme.js) */
   const alerts = [];
   if (!storageOk) alerts.push(alStore());
   const bk = dvAlert(); if (bk) alerts.push(bk);
   if (s.neg !== null) alerts.push(alNeg(s));
   if (s.age >= 7) alerts.push(alStale(s));
+  if (s.card) { const h = cdAsk(); if (h) alerts.push(h); }
   const steps = [[S.monthly.length > 0, 'Ajoutez ce qui revient chaque mois', 'Loyer, abonnements, remboursements.', 'newRule', '']];
   if (BR) steps.push([S.notif.on, 'Activez la notification du soir', 'Votre reste à vivre, sans ouvrir l\'app.', 'sub', 'notif']);
-  steps.push([S.history.length > 1, 'Mettez vos soldes à jour de temps en temps', 'Le bouton en haut garde le calcul juste.', 'openUpdate', ''], [(S.savings || []).length > 0, 'Ajoutez vos livrets', 'Onglet Épargne : plafonds et intérêts.', 'tab', 'savings'], [S.invest.holdings.length > 0, 'Suivez vos ETF et actions', 'Facultatif, dans l\'onglet Bourse.', 'tab', 'invest']);
+  steps.push(s.card ? [S.card.ops.some(o => !o.init), 'Notez vos achats par carte', 'Un montant suffit : le reste à vivre suit.', 'buyNew', ''] : [S.history.length > 1, 'Mettez vos soldes à jour de temps en temps', 'Le bouton en haut garde le calcul juste.', 'openUpdate', ''], [(S.savings || []).length > 0, 'Ajoutez vos livrets', 'Onglet Épargne : plafonds et intérêts.', 'tab', 'savings'], [S.invest.holdings.length > 0, 'Suivez vos ETF et actions', 'Facultatif, dans l\'onglet Bourse.', 'tab', 'invest']);
   const guide = S.settings.guide === false ? '' : `<section id="c-guide" style="margin-top:20px;border:1.5px solid #101114;border-radius:18px;padding:12px 14px 6px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Pour bien démarrer</h2><button class="link" data-a="guideOff">Masquer</button></div>${steps.map(([done, l, sub, a, v], n) => `<button class="row" data-a="${a}" data-v="${v}"><span class="num ${done ? 'up' : 'pos'}" style="width:22px;font-size:20px">${done ? '✓' : n + 1}</span><span class="grow"${done ? ' style="color:#575A63"' : ''}>${l}<span class="sub">${sub}</span></span></button>`).join('')}</section>`;
-  { const c = hChain().filter(z => z.tot != null && !z.err && !z.rec).pop(); if (c && !c.l.rq && c.l.i >= T() - 7) { const q = rvAsk(c, true); if (q) alerts.push(q); } }
+  { const c = hChain().filter(z => z.tot != null && !z.err && !z.rec && z.k >= 0).pop(); if (c && !c.l.rq && c.l.i >= T() - 7) { const q = rvAsk(c, true); if (q) alerts.push(q); } }
   { const d = progDueHTML(true) + ordHome(); if (d) alerts.push(d); }
   /* une question à la fois : celle des envies attend les autres */
-  if (!alerts.length) { const w = wiHomeCard(); if (w) alerts.push(w); }
-  const lastPay = E.paydays(S, T()).filter(p => p.i <= T() && p.i > T() - 6).pop(), cyc = lastPay ? E.cycleEnd(S, lastPay.i) : null;
+  if (!alerts.length) { const w = s.card ? cdCheck(s) : wiHomeCard(); if (w) alerts.push(w); }
+  const lastPay = E.paydays(S, T()).filter(p => p.i <= T() && p.i > T() - 6).pop(), cyc = lastPay && !s.card ? E.cycleEnd(S, lastPay.i) : null;
   if (cyc && S.cycSeen !== lastPay.i) { const sp = cycSurplus(lastPay.i, cyc), best = sp ? bestLivret(sp) : null; alerts.push(cycHome(lastPay.i, cyc, `${best ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><button class="btn" data-a="surplusGo" data-v="${lastPay.i}" style="min-height:34px;font-size:13px">Mettre ${money(sp)} sur ${esc(addrName('s:' + best.id))}</button><button class="link" data-a="surplusNo" data-v="${lastPay.i}" style="font-size:13px">Non merci</button></div>` : ''}`)); }
   /* les jours qui suivent la paie : ce que le cycle n'utilisera pas peut rejoindre un livret (épargne/dort.js) */
-  { const lp = E.lastPay(S, T()); if (!featOn('aside') && T() - lp <= 6) { const h = dortHome(lp); if (h) alerts.push(h); } }
+  { const lp = E.lastPay(S, T()); if (!s.card && !featOn('aside') && T() - lp <= 6) { const h = dortHome(lp); if (h) alerts.push(h); } }
   return `<main class="page" style="gap:0">${alerts.join('')}
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:${alerts.length ? 10 : 0}px">${(l => featOn('cascade') ? `<button class="cs-q" data-a="ravOpen">${l}<i aria-hidden="true">?</i></button>` : l)(`<span class="mut">Reste à vivre jusqu'au ${dm(s.pay.i)}${s.pay.assumed ? ' (supposé)' : ''}</span>`)}<button class="link" data-a="hide">${S.settings.hidden ? 'Afficher' : 'Masquer'}</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:${alerts.length ? 10 : 0}px">${(l => featOn('cascade') ? `<button class="cs-q" data-a="ravOpen">${l}<i aria-hidden="true">?</i></button>` : l)(`<span class="mut">Reste à vivre jusqu'au ${dm(s.last)}${s.pay.assumed ? ' (supposé)' : ''}</span>`)}<button class="link" data-a="hide">${S.settings.hidden ? 'Afficher' : 'Masquer'}</button></div>
 <button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:${X.v < 0 ? '#C8261B' : '#101114'}${ui.live ? `;font-stretch:${ui.live.stretch}%;transition:font-stretch .6s` : ''}" ${ui.live ? `title="Cycle avancé à ${Math.round(ui.live.prog * 100)} %"` : ''}>${ravBig(X.v, fr)}</button>
 ${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${wiHomeLine(s)}${ravQLine(X, fr)}
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${moneyF(s.nowOk, fr)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>
+${s.card ? cdHome(s) : `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${moneyF(s.nowOk, fr)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>`}
 ${wkl}
 <div style="margin-top:6px">${chartHTML(s)}</div>
 <div class="bleed blue" style="padding:10px 18px 22px">
-<div class="segs" style="margin-bottom:14px">${[['cycle', "Jusqu'à la paie"], ['deux', 'Deux paies']].map(([k, l]) => `<button class="seg${ui.range === k ? ' on' : ''}" data-a="range" data-v="${k}" aria-pressed="${ui.range === k}">${l}</button>`).join('')}</div>
-<div id="c-day"><div class="mut">Par jour${qOn ? ' en plus du quotidien' + (s.age === 0 ? ', à partir de demain' : '') : s.age === 0 ? ', à partir de demain' : ', aujourd\'hui compris'} · paie dans ${days(s.pay.i - s.today)}</div>
+<div class="segs" style="margin-bottom:14px">${[['cycle', s.card ? 'Ce débit' : "Jusqu'à la paie"], ['deux', s.card ? 'Deux débits' : 'Deux paies']].map(([k, l]) => `<button class="seg${ui.range === k ? ' on' : ''}" data-a="range" data-v="${k}" aria-pressed="${ui.range === k}">${l}</button>`).join('')}</div>
+<div id="c-day"><div class="mut">Par jour${s.card ? (qOn ? ' en plus du quotidien' : '') + ', aujourd\'hui compris · pendant ' + days(s.days) : (qOn ? ' en plus du quotidien' + (s.age === 0 ? ', à partir de demain' : '') : s.age === 0 ? ', à partir de demain' : ', aujourd\'hui compris') + ' · paie dans ' + days(s.pay.i - s.today)}</div>
 <div class="num" style="font-size:60px;margin:2px 0 8px">${X.perDay === null ? 'Paie demain' : money(X.perDay)}</div>
-${X.perDay === null ? '' : RL ? RL : qOn ? `<span class="badge" style="color:#101114;font-weight:600">${s.age === 0 ? 'Dès demain' : 'Aujourd\'hui compris'} · quotidien de ${S.settings.hidden ? '••' : plain(ref)} €/jour à part</span>` : `<span class="badge ${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : fmt(Math.abs(diff)).replace(' €', ' €')} par rapport à ${plain(ref)} €/jour</span>`}
+${X.perDay === null ? '' : RL ? RL : qOn ? `<span class="badge" style="color:#101114;font-weight:600">${s.age === 0 && !s.card ? 'Dès demain' : 'Aujourd\'hui compris'} · quotidien de ${S.settings.hidden ? '••' : plain(ref)} €/jour à part</span>` : `<span class="badge ${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : fmt(Math.abs(diff)).replace(' €', ' €')} par rapport à ${plain(ref)} €/jour</span>`}
 </div>${!wkl && X.perDay !== null && s.weekDays > 1 ? `<div style="margin-top:12px;font-size:15px">Jusqu'à dimanche : <strong>${money(X.perDay * s.weekDays)}</strong> <span class="mut">sur ${days(s.weekDays)}</span></div>` : ''}
-<div class="two" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.35);padding-top:12px"><div><div class="mut">Au plus bas, ${dm(s.low.i)}</div><div class="num" style="font-size:28px;margin-top:4px;color:${s.low.v < 0 ? '#FFC2BA' : '#fff'}">${money(s.low.v)}</div></div><div><div class="mut">Veille de paie</div><div class="num" style="font-size:28px;margin-top:4px">${money(s.eve.v)}</div></div></div>
+<div class="two" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.35);padding-top:12px"><div><div class="mut">Au plus bas, ${dm(s.low.i)}</div><div class="num" style="font-size:28px;margin-top:4px;color:${s.low.v < 0 ? '#FFC2BA' : '#fff'}">${money(s.low.v)}</div></div><div><div class="mut">${s.card ? 'Après le débit' : 'Veille de paie'}</div><div class="num" style="font-size:28px;margin-top:4px">${money(s.eve.v)}</div></div></div>
 ${RL ? '' : PC ? paceLine(PC, true) : `<div class="mut" style="margin-top:12px;font-size:12px">${S.daily.on ? 'Dépenses du quotidien estimées à ' + plain(S.daily.amount) + ' € par jour.' : 'Dépenses du quotidien non estimées : mettez vos soldes à jour souvent.'}</div>`}${asideHTML()}</div>
-${homeLinks()}${guide}<section id="c-list" style="padding-top:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">À venir</h2></div>${list.length ? list.map((e, n) => `<button class="row" data-a="${e.kind === 'voyage' || e.trip ? 'openTrip' : OD[e.id] ? 'ordOpen' : 'editOp'}" data-v="${esc(e.kind === 'voyage' || e.trip ? e.trip : e.id)}"><span class="d${e.late != null && !e.trip ? ' late' : ''}">${e.late != null ? dm(e.late) : n && list[n - 1].i === e.i && list[n - 1].late == null ? '' : dm(e.i)}</span><span class="grow">${esc(e.label)}<span class="sub">${e.kind === 'voyage' ? 'mis de côté' : e.trip ? (tr => tripIco(tr) + ' ' + esc(tr ? tr.name : 'projet'))(tripOf(e.trip)) : e.kind === 'exceptionnel' ? 'exceptionnel' : e.kind === 'paie' ? 'paie' : (FREQ[(S.monthly.find(r => r.id === e.rule) || {}).every] || 'chaque mois')}${OD[e.id] && OD[e.id].n ? ' · ≈ ' + ordP(OD[e.id].n, OD[e.id].frac) : e.dest ? ' · vers ' + esc(e.dest === 'bourse' ? 'la Bourse' : pgName(e.dest) || 'livret') : ''}${e.late != null ? (e.trip ? ', pas encore débité' : ` · <span class="late">${lateTxt(e, s.today)}</span>`) : e.wd && !(S.over[e.id] || {}).i ? ', reporté au jour ouvré' : e.i !== e.origin ? ', décalé' : ''}</span></span><span style="text-align:right"><span class="${tone(e.amount)}">${signed(e.amount)}</span><span class="sub">reste ${money(s.P.v[e.i])}</span></span></button>`).join('') : `<div class="mut">Rien de prévu${rest ? ' d\'ici la paie' : '. Ajoutez vos opérations mensuelles dans Budget'}.</div>`}${rest ? `<button class="up-more" data-a="upMore" aria-expanded="${!!ui.upAll}"><span class="grow">${ui.upAll ? 'Réduire' : 'Après la paie'}<span class="sub">${ui.upAll ? 'ne garder que ce qui vient avant la paie' : rest + ' opération' + (rest > 1 ? 's' : '') + ' jusqu\'au ' + dm(s.next.i)}</span></span><i class="${ui.upAll ? 'o' : ''}" aria-hidden="true"></i></button>` : ''}</section>
+${homeLinks()}${guide}<section id="c-list" style="padding-top:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">À venir</h2></div>${list.length ? list.map((e, n) => s.card && (e.kind === 'carte' || e.kind === 'achat') ? cdUp(e, n && list[n - 1].i === e.i, s) : `<button class="row" data-a="${e.kind === 'voyage' || e.trip ? 'openTrip' : OD[e.id] ? 'ordOpen' : 'editOp'}" data-v="${esc(e.kind === 'voyage' || e.trip ? e.trip : e.id)}"><span class="d${e.late != null && !e.trip ? ' late' : ''}">${e.late != null ? dm(e.late) : n && list[n - 1].i === e.i && list[n - 1].late == null ? '' : dm(e.i)}</span><span class="grow">${esc(e.label)}<span class="sub">${e.kind === 'voyage' ? 'mis de côté' : e.trip ? (tr => tripIco(tr) + ' ' + esc(tr ? tr.name : 'projet'))(tripOf(e.trip)) : e.kind === 'exceptionnel' ? 'exceptionnel' : e.kind === 'paie' ? 'paie' : (FREQ[(S.monthly.find(r => r.id === e.rule) || {}).every] || 'chaque mois')}${OD[e.id] && OD[e.id].n ? ' · ≈ ' + ordP(OD[e.id].n, OD[e.id].frac) : e.dest ? ' · vers ' + esc(e.dest === 'bourse' ? 'la Bourse' : pgName(e.dest) || 'livret') : ''}${e.late != null ? (e.trip ? ', pas encore débité' : ` · <span class="late">${lateTxt(e, s.today)}</span>`) : e.wd && !(S.over[e.id] || {}).i ? ', reporté au jour ouvré' : e.i !== e.origin ? ', décalé' : ''}</span></span><span style="text-align:right"><span class="${tone(e.amount)}">${signed(e.amount)}</span><span class="sub">reste ${money(s.P.v[e.i])}</span></span></button>`).join('') : `<div class="mut">Rien de prévu${rest ? cdW(' d\'ici la paie', ' d\'ici le débit') : '. Ajoutez vos opérations mensuelles dans Budget'}.</div>`}${rest ? `<button class="up-more" data-a="upMore" aria-expanded="${!!ui.upAll}"><span class="grow">${ui.upAll ? 'Réduire' : s.card ? 'Après le débit' : 'Après la paie'}<span class="sub">${ui.upAll ? 'ne garder que ce qui vient avant ' + cdW('la paie', 'le débit') : rest + ' opération' + (rest > 1 ? 's' : '') + ' jusqu\'au ' + dm(s.x2)}</span></span><i class="${ui.upAll ? 'o' : ''}" aria-hidden="true"></i></button>` : ''}</section>
 </main>`;
 }
 function liveState() {

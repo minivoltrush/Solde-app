@@ -36,8 +36,8 @@ function aboCycleHTML(D) {
   const bars = Object.keys(by).map(Number).map(off => { const L2 = by[off], a = L2.reduce((v, o) => v + o.a, 0); return `<i class="ab-cb${off < now ? ' past' : ''}" style="left:${pc(off + .5)};height:${Math.max(6, Math.sqrt(a / mx) * 100).toFixed(1)}%" title="${esc(L2.map(o => o.label).join(', '))}"></i>`; }).join('');
   const top = C.items.slice().sort((x, y) => y.a - x.a).slice(0, 2);
   const sh = Math.round(C.earlyShare * 100);
-  return blW('Au fil du cycle', `<p class="bl-s">${sh >= 50 ? `<b>${sh} %</b> de ces sommes partent dans les 10 jours qui suivent la paie.` : `Ils sont répartis sur tout le cycle : ${sh} % dans les 10 jours qui suivent la paie.`}</p>
-<div class="ab-cyc" aria-hidden="true"><div class="ab-cp">${bars}<i class="ab-now" style="left:${pc(now)}"></i></div><div class="ab-cx"><span style="left:0">paie, ${dm(C.from)}</span>${now / C.len > .2 && now / C.len < .8 ? `<span style="left:${pc(now)}" class="n">aujourd'hui</span>` : ''}<span style="right:0">paie, ${dm(C.from + C.len)}</span></div></div>
+  return blW(cdW('Au fil du cycle', 'Au fil du mois'), `<p class="bl-s">${sh >= 50 ? `<b>${sh} %</b> de ces sommes partent dans les 10 ${cdW('jours qui suivent la paie', 'premiers jours')}.` : `Ils sont répartis sur tout le ${cdW('cycle', 'mois')} : ${sh} % dans les 10 ${cdW('jours qui suivent la paie', 'premiers jours')}.`}</p>
+<div class="ab-cyc" aria-hidden="true"><div class="ab-cp">${bars}<i class="ab-now" style="left:${pc(now)}"></i></div><div class="ab-cx"><span style="left:0">${cdW('paie, ', '')}${dm(C.from)}</span>${now / C.len > .2 && now / C.len < .8 ? `<span style="left:${pc(now)}" class="n">aujourd'hui</span>` : ''}<span style="right:0">${cdW('paie, ' + dm(C.from + C.len), dm(C.from + C.len - 1))}</span></div></div>
 <div class="bl-sub">${top.map(o => `${esc(o.label)} le ${dm(C.from + o.off)}`).join(' · ')}</div><div class="bl-sub ab-k"><i></i>déjà prélevées <i class="f"></i>à venir</div>`);
 }
 /* Et sans… ? : ce que rendrait l'arrêt des échéances retirées, recalculé par le moteur */
@@ -45,7 +45,7 @@ function aboSumHTML(D) {
   if (!D.off.length) return `<div class="bl-sub" style="margin:0 0 6px">Touchez − pour retirer un abonnement : rien n'est modifié, c'est une simulation.</div>`;
   const W = D.W, names = D.off.map(id => esc(D.L.find(a => a.id === id).label)), best = bestLivret(W.year), acc = best ? (S.savings || []).find(x => x.id === best.id) : null;
   const lines = [`<b>+${blE(W.year)} par an</b>, soit ${blD(Math.round(W.perDay))} de plus chaque jour.`,
-    W.rav > 0 ? `Sur ce cycle, votre reste à vivre gagnerait <b>${blD(W.rav)}</b>${W.dayNow ? `, soit +${blD(W.dayNow)} par jour d'ici la paie` : ''}.` : 'Rien sur ce cycle : leur prochain prélèvement tombe après la paie.',
+    W.rav > 0 ? `${cdW('Sur ce cycle', 'D\'ici le débit')}, votre reste à vivre gagnerait <b>${blD(W.rav)}</b>${W.dayNow ? `, soit +${blD(W.dayNow)} par jour${cdW(' d\'ici la paie', '')}` : ''}.` : cdW('Rien sur ce cycle : leur prochain prélèvement tombe après la paie.', 'Rien d\'ici le débit : leur prochain prélèvement tombe plus tard.'),
     acc && best.r > 0 ? `Versées chaque mois sur ${esc(dtLiv(acc))} (${dtRate(best.r)} %), ≈ <b>${blE(E.aboInterest(W.year, best.r))}</b> d'intérêts la première année.` : '',
     D.Y && !D.Y.over && D.Y.gained >= .5 ? `Vos rentrées les auraient payés <b>${aboDur(D.Y.gained)}</b> plus tôt, le ${aboDate(D, D.Y.free)}.` : ''].filter(Boolean);
   return `<div class="ab-sum"><div class="ab-sh">Sans ${names.length > 2 ? names.length + ' abonnements' : names.join(' et ')}</div>${lines.map(l => `<p>${l}</p>`).join('')}<button class="link" data-a="aboReset">Tout remettre</button></div>`;
@@ -85,7 +85,7 @@ function aboSheet() {
   }
   const L2 = E.amtLog(r || {}), price = L2.length > 1 ? L2.slice(1).map((e, k) => `${money(-L2[k].a)} → <b>${money(-e.a)}</b> ${e.i > D.t ? 'à partir du' : 'le'} ${dmy(e.i)} (${(-e.a > -L2[k].a ? '+' : '−') + Math.round(Math.abs(e.a / L2[k].a - 1) * 100)} %)`).join('<br>') : '';
   const sans = [`<b>+${blE(a.year)} par an</b> pour vous, soit ${blD(Math.round(a.perDay))} par jour.`,
-    W.rav > 0 ? `Sur ce cycle : <b>+${blD(W.rav)}</b> de reste à vivre${a.next ? `, le prélèvement du ${dm(a.next.i)} en moins` : ''}.` : `Rien sur ce cycle : ${a.next ? 'la prochaine tombe le ' + dm(a.next.i) + ', après la paie' : 'plus d\'échéance avant la paie'}.`,
+    W.rav > 0 ? `${cdW('Sur ce cycle', 'D\'ici le débit')} : <b>+${blD(W.rav)}</b> de reste à vivre${a.next ? `, le prélèvement du ${dm(a.next.i)} en moins` : ''}.` : `Rien ${cdW('sur ce cycle', 'd\'ici le débit')} : ${a.next ? 'la prochaine tombe le ' + dm(a.next.i) + cdW(', après la paie', '') : 'plus d\'échéance ' + cdW('avant la paie', 'avant lui')}.`,
     acc && best.r > 0 ? `Versé chaque mois sur ${esc(dtLiv(acc))} (${dtRate(best.r)} %), ≈ ${blE(E.aboInterest(a.year, best.r))} d'intérêts la première année.` : ''].filter(Boolean);
   return head(esc(a.label)) + `<div class="ab-big sh"><span class="num">${blE(a.year)}</span><span>par an</span></div><div class="mut" style="margin-top:-4px">${a.every > 1 ? money(a.next ? a.next.a : 0) + ' ' + FREQ[a.every] : money(a.next ? a.next.a : a.month) + ' chaque mois'}${a.next ? ' · prochain le ' + dm(a.next.i) : ''}</div>
 <div class="ab-eq">${eq.map(([k, v]) => `<div><span class="ab-k2">${k}</span><strong>${v}</strong></div>`).join('')}</div>

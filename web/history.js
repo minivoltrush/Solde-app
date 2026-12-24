@@ -1,12 +1,21 @@
 /* Solde : historique des soldes, sans interface (soldes saisie par saisie, semaine, budget de la semaine, statistiques).
    makeHistory(E, getS, getT, opt) : chaque fonction exportée relit l'état (getS) avant de calculer ;
-   hChain est mémorisé jusqu'au prochain clear() (appelé à chaque affichage et à chaque sauvegarde). */
+   hChain est mémorisé jusqu'au prochain clear() (appelé à chaque affichage et à chaque sauvegarde).
+   Carte à débit différé (E.cardOn) : S est ici l'état rendu par E.cardView, où chaque jour se ferme sur le solde moins les achats notés ; tout ce
+   fichier s'applique alors sans rien y changer, sauf le dernier jour connu (seenI) et la période (pkSpan). */
 (function (root) {
 'use strict';
 function makeHistory(E, getS, getT, opt) {
   opt = opt || {}; let S = null;
   const T = () => getT(), now = () => (opt.now ? opt.now() : Date.now()), rbIsMonthly = o => (opt.rbIsMonthly ? opt.rbIsMonthly(o) : false);
-  let memo = null;
+  let memo = null, seen = null;
+  /* l'état lu par ce fichier : S, ou la vue de la carte, gardée jusqu'au prochain clear() */
+  function view(st) {
+    if (!st || !E.cardOn(st)) return st; const k = [st, st.log, (st.log || []).length, st.card, st.card.ops, T(), (st.moves || []).length, (st.recv || []).length, String((st.settings || {}).hAct)];
+    if (seen && seen.k.every((x, z) => x === k[z])) return seen.v; S = st; const v = E.cardView(st, T(), now(), hActW()); seen = { k, v }; return v;
+  }
+  /* dernier jour dont la dépense est connue : celui de la dernière saisie, aujourd'hui avec la carte */
+  const seenI = () => E.cardOn(S) ? T() : S.anchor;
   const memoKey = () => [S, S.log, (S.log || []).length, T(), String(S.settings && S.settings.hAct), (S.recv || []).length, (S.moves || []).length, (S.extras || []).length, S.daily && S.daily.amount, S.daily && S.daily.on, (S.dailyHist || []).length, S.daily && S.daily.wd && S.daily.wd.on ? S.daily.wd.P : null];
   function hChain() { const k = memoKey(); if (memo && memo.k.length === k.length && memo.k.every((x, z) => x === k[z])) return memo.v; const v = hChainRaw(); memo = { k, v }; return v; }
 /* ---------- Historique des soldes : méthode de saisie à saisie ----------
@@ -78,10 +87,10 @@ function hChainRaw() {
   const L = S.log || [], out = [], len = hActLen(); let prev = null, carry = [];
   const MV = (S.moves || []).filter(m => !m.prog && m.t).map(m => ({ t: m.t, a: (/^cc:/.test(m.to) ? m.amount : 0) - (/^cc:/.test(m.from) ? m.amount : 0), l: m.lab || 'Virement', k: 'move' })).filter(x => x.a);
   const RV = (S.recv || []).filter(r => r.got && r.got.t).map(r => ({ t: r.got.t, a: r.got.a, l: r.name + ' (reçu)' }));
-  L.forEach((l, k) => {
-    if (l.after == null) return; const pass = carry.concat(hPass(l, k));
+  L.forEach((l, n) => {
+    const k = l.k0 != null ? l.k0 : n; if (l.after == null) return; const pass = carry.concat(hPass(l, n));
     if (l.err) { carry = pass; out.push({ l, k, err: true }); return; }
-    if (!prev) { out.push({ l, k, first: true }); prev = { l, k }; carry = []; return; }
+    if (!prev || l.cut) { out.push({ l, k, first: true }); prev = { l, k }; carry = []; return; }
     const t0 = hTs(prev.l), t1 = hTs(l), mv = MV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'move' })); pass.push(...mv, ...RV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'recv' })));
     let ops = pass.filter(hPlanned).reduce((t, o) => t + o.a, 0); const SP = hWSplit(hTs(prev.l), hTs(l)), H = SP.reduce((t, x) => t + x.h, 0), G = SP.reduce((t, x) => t + x.g, 0), dd = SP.map(x => dlyDay(x.i, l)), dly = dd.length && dd.every(v => v === dd[0]) ? dd[0] : (l.dly != null ? l.dly : S.daily.amount), dlyVar = dd.some(v => v !== dd[0]), real = l.after - prev.l.after; let daily = -Math.round(SP.reduce((t, x, z) => t + dd[z] * x.h, 0) / len), tot = real - ops - daily;
     /* soldes reconstitués : les sorties sont des dépenses, sauf les opérations mensuelles déclarées ; les rentrées n'en sont pas */
@@ -133,6 +142,8 @@ function weekDays(a, len, CH) {
   (CH || hChain()).forEach(c => { if (c.tot == null || !c.prev || !(c.H > 0)) return; const t0 = hTs(c.prev.l), t1 = hTs(c.l); if (t1 <= w0 || t0 >= w1) return; const sp = hSpend(c); hWSplit(Math.max(t0, w0), Math.min(t1, w1)).forEach(x => { const d = out[x.i - a]; if (d) { d.spent += sp * x.g / c.G; d.cov += x.h; d.nx += (c.nx || 0) * x.g / c.G; } }); });
   out.forEach(d => { const tr = E.tripAt(S, d.i); if (tr && E.tripReal(tr)) d.spent = tr.use[d.i] || 0; }); return out;
 }
+/* carte à débit différé : les achats du quotidien déjà notés pour un jour à venir (« dans deux jours ») sortent de la semaine tout de suite */
+const pkPlan = i => E.cardOn(S) && i > T() ? E.cardNoted(S, i) : 0;
 /* ---------- Poche de la semaine : chaque matin (début des heures actives) le quotidien du jour y tombe, les dépenses réelles en sortent.
    Son contenu = ce qu'on peut dépenser maintenant en restant dans le prévu. Report d'une semaine à l'autre en option (S.daily.carry).
    Purement informatif : le reste à vivre n'en dépend pas. ---------- */
@@ -141,10 +152,12 @@ const pkOpen = i => i < T() || (i === T() && new Date(now()).getHours() >= hActW
 function pocket(a, CH, depth) {
   CH = CH || hChain(); depth = depth || 0;
   const carry = S.daily.carry && depth < 8 && weekStat(a - 7, CH).n ? pocket(a - 7, CH, depth + 1).end : 0;
-  let lv = carry; const days = weekDays(a, 7, CH).map(d => { const cr = pkCred(d.i, CH), top = lv + cr; lv = top - d.spent; return { i: d.i, cr, sp: d.spent, top, lv, open: pkOpen(d.i) }; });
+  let lv = carry; const days = weekDays(a, 7, CH).map(d => { const cr = pkCred(d.i, CH), pl = pkPlan(d.i), top = lv + cr; lv = top - d.spent - pl; return { i: d.i, cr, sp: d.spent, pl, top, lv, open: pkOpen(d.i) }; });
   const now = Math.round(days.filter(d => d.open).reduce((t, d) => t + d.cr - d.sp, carry)), nx = days.find(d => !d.open);
   let zero = null, acc = now; if (now < 0) for (const d of days) if (!d.open) { acc += d.cr; if (acc >= 0) { zero = d.i; break; } }
-  return { a, carry: Math.round(carry), now, end: Math.round(lv), days, next: nx ? { i: nx.i, cr: nx.cr } : null, zero };
+  /* free : ce qu'on peut dépenser maintenant en gardant de quoi payer les achats prévus d'ici dimanche ; vaut now sans achat prévu */
+  const free = Math.round(Math.min(now, ...days.filter(d => d.i > T()).map(d => d.lv)));
+  return { a, carry: Math.round(carry), now, free, end: Math.round(lv), days, next: nx ? { i: nx.i, cr: nx.cr } : null, zero };
 }
 /* À confirmer : la dépense attendue depuis la dernière saisie, que le budget ne voit pas encore (le montant du jour de chaque heure active
    écoulée, comme le quotidien attendu de l'historique). Semaine du lundi a, jusqu'à maintenant. Rend { u : total (centimes), by : { jour : part },
@@ -165,9 +178,9 @@ function pkUnk(a) {
    stale : dernière saisie d'avant-hier ou plus (le reste à vivre compte alors les jours sans saisie au montant prévu, le budget ne voit pas
    encore leurs dépenses : on ne les relie pas), trip : voyage en cours (son budget est à part) }. */
 function pkRav(CH) {
-  const t = T(), s = E.summary(S, t), first = s.today === S.anchor ? s.today + 1 : s.today, P = pocket(E.weekMon(t), CH).now;
-  let F = 0, n = 0; for (let i = Math.max(first, t + 1); i < s.pay.i; i++) { const d = E.dailyOf(S, i); F += d; if (d > 0) n++; }
-  return { rav: s.rav, P, F, n, free: s.rav - F, G: s.rav - Math.max(0, P) - F, stale: S.anchor < t - 1, trip: !!E.tripAt(S, t), pay: s.pay.i, d: E.dailyOf(S, t + 1) };
+  const t = T(), s = E.summary(S, t), first = s.first, P = pocket(E.weekMon(t), CH).now;
+  let F = 0, n = 0; for (let i = Math.max(first, t + 1); i < s.pay.i; i++) { const d = E.cardLeft(S, i); F += d; if (d > 0) n++; }
+  return { rav: s.rav, P, F, n, free: s.rav - F, G: s.rav - Math.max(0, P) - F, stale: seenI() < t - 1, trip: !!E.tripAt(S, t), pay: s.pay.i, d: E.dailyOf(S, t + 1) };
 }
 /* La semaine en cours pour composer le reste à vivre (E.ravMix, o.wk) : P, le budget encore disponible (le crédit de ce matin compris, même
    avant le début des heures actives), F et n, le montant des jours suivants et leur nombre. null si le budget n'est pas relié au reste à
@@ -193,7 +206,10 @@ function pkWeeks(m0, m1, CH, x1) {
 /* les bornes du cycle de paie n° k : 0 en cours (de la dernière paie à la veille de la suivante), −1 le précédent, 1 le suivant… (paies
    passées : E.lastPay ; à venir : E.paydays, supposées comprises) ; x1 : la fin de la première semaine du cycle d'après (son dimanche) */
 function pkSpan(k) {
-  k = k || 0; const t = T(), s = E.summary(S, t), F = E.paydays(S, s.pay.i + 32 * (Math.max(0, k) + 2)).map(p => p.i).filter(i => i > s.pay.i);
+  k = k || 0; const t = T();
+  /* carte à débit différé : la période de ses achats */
+  if (E.cardOn(S)) { const p = E.cardK(S, E.cardPer(S, t).k + k); return { k, m0: p.c0, m1: p.c1, x1: Math.min(weekMon(p.c1 + 1) + 6, E.cardK(S, p.k + 1).c1) }; }
+  const s = E.summary(S, t), F = E.paydays(S, s.pay.i + 32 * (Math.max(0, k) + 2)).map(p => p.i).filter(i => i > s.pay.i);
   let m0 = Math.min(E.lastPay(S, t), t), m1 = s.pay.i - 1;
   for (let j = 0; j < k; j++) { m0 = m1 + 1; m1 = (F[j] || m0 + 31) - 1; }
   for (let j = 0; j > k; j--) { m1 = m0 - 1; m0 = E.lastPay(S, m1); }
@@ -226,7 +242,7 @@ function hCycleStats(start, end, CH) {
    négatif si le solde a monté sans opération ; exc, les dépenses exceptionnelles notées dans l'historique, et note, leur nom s'il n'y en a qu'une ;
    n : mises à jour depuis. Pour le budget de la paie (E.budget) et « Ce cycle » du Cash flow. */
 function hSince(a, CH) {
-  CH = CH || hChain(); const D = S.anchor >= a ? weekDays(a, S.anchor - a + 1, CH) : [], L = CH.filter(c => c.tot != null && c.l.i >= a), X = L.filter(c => c.exc > 0);
+  CH = CH || hChain(); const z = seenI(), D = z >= a ? weekDays(a, z - a + 1, CH) : [], L = CH.filter(c => c.tot != null && c.l.i >= a), X = L.filter(c => c.exc > 0);
   return { sp: Math.round(D.reduce((t, d) => t + (E.tripAt(S, d.i) ? 0 : d.spent), 0)), exc: Math.round(X.reduce((t, c) => t + c.exc, 0)), note: X.length === 1 && X[0].l.note || '', n: L.length };
 }
 /* Entre deux mises à jour (index de S.log, k0 avant k1) : ce qui explique la différence de leurs soldes, au centime.
@@ -392,8 +408,8 @@ function dailyStats() {
   return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
 }
   const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
-  const out = { clear: () => { memo = null; } };
-  Object.keys(api).forEach(n => { out[n] = function () { S = getS(); return api[n].apply(null, arguments); }; });
+  const out = { clear: () => { memo = null; seen = null; } };
+  Object.keys(api).forEach(n => { out[n] = function () { S = view(getS()); return api[n].apply(null, arguments); }; });
   return out;
 }
 if (typeof module !== 'undefined') module.exports = makeHistory; else root.makeHistory = makeHistory;

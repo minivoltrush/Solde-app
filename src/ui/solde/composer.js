@@ -18,15 +18,15 @@ function mixSheet() {
   const env = wiOn() ? E.held(S, t, true) : 0, base0 = X.base + R.res, W = Math.max(1, base0, base0 - X.v), pc = v => (Math.max(0, v) / W * 100).toFixed(2) + '%', seg = (c, v) => v > 0 ? `<i class="${c}" style="width:${pc(v)}"></i>` : '';
   const bar = base0 > 0 ? `<div class="mx-bar${X.v < 0 ? ' neg' : ''}" role="img" aria-label="Reste à vivre : ${H(X.v)} sur ${H(base0)}">${seg('v', X.v)}${q.on ? seg('q', q.a) : ''}${pd.on ? seg('pd', pd.a) : ''}${mat.on ? seg('mat', mat.a) : ''}${R.res ? seg('env', R.res) : ''}</div>` : '';
   const line = (l, v, sub, c) => `<div class="mx-l${c ? ' ' + c : ''}"><span class="mx-op">${v < 0 ? '−' : '+'}</span><span class="mx-n">${l}${sub ? `<span class="sub">${sub}</span>` : ''}</span><b>${H(Math.abs(v))}</b></div>`;
-  const nOps = R.ops.length, pay = dm(s.pay.i) + (s.pay.assumed ? ' (supposée)' : '');
-  const base = `<div class="mx-l first"><span class="mx-op"></span><span class="mx-n">Solde estimé<span class="sub">${s.age === 0 ? 'saisi aujourd\'hui' : 'ce matin, saisi il y a ' + days(s.age)}</span></span><b>${H(R.base)}</b></div>
-${line('Échéances d\'ici la paie', ops, nOps ? nOps + ' opération' + (nOps > 1 ? 's' : '') + ', jusqu\'au ' + dm(s.pay.i - 1) : 'aucune d\'ici là')}${R.saving ? line('Mis de côté', -R.saving, 'pour la fin du cycle') : ''}
+  const nOps = R.ops.length, pay = dm(s.last) + (s.pay.assumed ? ' (supposée)' : '');
+  const base = `<div class="mx-l first"><span class="mx-op"></span><span class="mx-n">Solde estimé<span class="sub">${s.card ? 'sur le compte aujourd\'hui' : s.age === 0 ? 'saisi aujourd\'hui' : 'ce matin, saisi il y a ' + days(s.age)}</span></span><b>${H(R.base)}</b></div>
+${line(s.card ? 'Échéances et carte' : 'Échéances d\'ici la paie', ops, nOps ? nOps + ' opération' + (nOps > 1 ? 's' : '') + ', jusqu\'au ' + dm(s.to) : 'aucune d\'ici là')}${R.saving ? line('Mis de côté', -R.saving, 'pour la fin du cycle') : ''}
 <div class="mx-l sum"><span class="mx-op"></span><span class="mx-n">Reste à vivre de base</span><b>${H(base0)}</b></div>`;
   /* les parts au choix : interrupteur à gauche, montant dans la colonne des chiffres */
   const chip = c => `<i class="mx-c ${c}" aria-hidden="true"></i>`;
   const part = (k, c, on, dis, l, a, sub) => `<label class="mx-p${on ? ' on' : ''}${dis ? ' dis' : ''}"><input class="sw" type="checkbox" role="switch" data-ch="${k}" ${(c === 'env' ? on : M[c]) ? 'checked' : ''} ${dis ? 'disabled' : ''} aria-label="${l}"><span class="mx-n">${l}<span class="sub">${sub}</span></span><b>${a == null ? '' : chip(c) + '−' + H(a)}</b></label>`;
   const qSub = !dly ? 'Montant par jour non estimé' : q.wk > 0 ? `${H(q.wk)} de budget cette semaine, puis ${H(q.fut)} sur ${days(q.n)}` : q.n ? `${days(q.n)}, ${H(Math.round(q.fut / Math.max(1, q.n)))} par jour en moyenne` : 'Aucun jour d\'ici la paie';
-  const parts = part('mixQ', 'q', q.on, !dly || !q.a, 'Le quotidien d\'ici la paie', dly ? q.a : null, qSub)
+  const parts = part('mixQ', 'q', q.on, !dly || !q.a, cdW('Le quotidien d\'ici la paie', 'Le quotidien à venir'), dly ? q.a : null, qSub)
     + part('mixPd', 'pd', pd.on, false, 'Les dépenses à débiter', pd.n ? pd.a : 0, pd.n ? pd.n + ' pas encore prélevée' + (pd.n > 1 ? 's' : '') : 'Aucune en ce moment')
     + part('mixMat', 'mat', mat.on, mv == null, 'Un matelas à garder', mv == null ? null : mv, mv == null ? 'Calculé après deux cycles mis à jour' : S.settings.mat != null ? 'Celui choisi dans L\'argent qui dort' : 'Le plus gros imprévu de vos derniers cycles')
     + (!env ? '' : part('mixEnv', 'env', wiEnv(), false, 'Vos envies', env, wiList().filter((e, k, L) => L.length < 3 || k < 2).map(e => esc(e.name)).join(', ') + (wiList().length > 2 ? '…' : '')))

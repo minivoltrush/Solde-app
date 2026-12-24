@@ -42,8 +42,9 @@ const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
   ['std', 'Standard', 'Analyses et conseils compris.'],
   ['adv', 'Avancé', 'Tout, avec les repères de la courbe et l\'inspection.']];
-const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : [], featOn('envies') && wiList().length ? ['envies'] : [], bdHas() ? ['biens'] : []);
-const featIsOn = k => FEAT_STD.includes(k) ? featOn(k) : !!S.settings[k];
+const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : [], featIsOn('envies') && wiList().length ? ['envies'] : [], bdHas() ? ['biens'] : []);
+/* le réglage lui-même, pas featOn : la carte à débit différé met des fonctions en veille sans y toucher */
+const featIsOn = k => FEAT_STD.includes(k) ? S.settings[k] !== false : !!S.settings[k];
 const featModel = () => (FEAT_MODELS.find(([m]) => { const on = featModelOn(m); return FEAT_STD.concat(FEAT_ADV).every(k => featIsOn(k) === on.includes(k)); }) || [null])[0];
 /* ce que Simplifié garde, parce que c'est rempli */
 function featKept() { const K = [['prog', 'votre épargne programmée'], ['biens', 'vos biens et dettes'], ['envies', 'vos envies']].filter(([k]) => featIsOn(k)).map(x => x[1]); if (!K.length) return ''; const s = K.length > 1 ? K.slice(0, -1).join(', ') + ' et ' + K[K.length - 1] : K[0]; return ' ' + s[0].toUpperCase() + s.slice(1) + (K.length > 1 || !featIsOn('prog') ? ' restent.' : ' reste.'); }
@@ -66,6 +67,8 @@ Object.assign(A, {
 /* Les fonctions, réunies quand elles vont ensemble : une ligne, une phrase, le détail dans l'info-bulle ; p : [clé, nom court, détail].
    Plusieurs clés : l'interrupteur coupe ou remet le groupe (CHG.featGrp), les pastilles règlent chacune. */
 const FEATS = [
+  ['Votre carte', [
+    ['Carte à débit différé', 'Vos achats prélevés en une fois, chaque mois', [['carte', '', 'Vous notez vos achats au fil des jours. Leur total devient un seul prélèvement, à sa date, et le reste à vivre en tient compte tout de suite. Aucun solde à saisir.\nFins de cycle, envies et conseils d\'épargne se mettent en veille tant qu\'elle est active : ils comparent des soldes, qui ne suivent plus vos achats.']]]]],
   ['Analyses', [
     ['Calcul du reste à vivre', 'Le « ? » de l\'accueil, pas à pas', [['cascade', '', 'Le « ? » à côté du reste à vivre ouvre le calcul en cascade, puis une case par jour jusqu\'à la paie.']]],
     ['Dépenses fixes', 'Vos abonnements et où va l\'argent', [
@@ -109,11 +112,13 @@ const FEATS = [
     ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]],
     ['Capture de votre banque <span class="beta">BETA</span>', 'Partagée à Solde, elle prépare la mise à jour', [['share', '', 'Dans l\'app de votre banque, faites une capture d\'écran, puis « Partager » › Solde : Claude y lit le solde avec votre clé (l\'image part chez Anthropic) et la mise à jour s\'ouvre préremplie. Certaines banques interdisent les captures.']]]]]
 ];
-const FEAT_OFF = ['names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
-const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : featOn(k);
+const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : S.settings[k] !== false;
 /* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
-function featRow([l, sub, P, where], gi) {
-  const one = P.length === 1, on = P.some(([k]) => featVal(k)), txt = one ? P[0][2] : P.map(([, n, d]) => n.replace(/ <.*/, '') + ' : ' + d).join('\n') + (where ? '\n' + where : '');
+function featRow([l, sub, P0, where], gi) {
+  /* en veille avec la carte à débit différé : la ligne le dit, le réglage reste */
+  const zz = cdOn(), P = zz ? P0.filter(([k]) => !CD_OFF.has(k)) : P0; if (!P.length) return `<div class="ft" style="opacity:.5"><div class="ft-r"><span class="grow"><span class="ft-t">${l}</span><span class="sub">En veille avec la carte à débit différé</span></span></div></div>`;
+  const one = P0.length === 1, on = P.some(([k]) => featVal(k)), txt = one ? P[0][2] : P.map(([, n, d]) => n.replace(/ <.*/, '') + ' : ' + d).join('\n') + (where ? '\n' + where : '');
   const sw = `<input class="sw" type="checkbox" role="switch" aria-label="${l.replace(/ <.*/, '')}" ${one ? `data-ch="${P[0][0]}"` : `data-ch="featGrp" data-v="${gi}"`} ${on ? 'checked' : ''}>`;
   return `<div class="ft"><div class="ft-r"><span class="grow"><span class="ft-t">${l}${info(txt)}</span><span class="sub">${sub}</span></span><label class="ft-s">${sw}</label></div>${!one && on ? `<div class="ft-p">${P.filter(p => !p[3] || featVal(p[3])).map(([k, n]) => `<label class="ft-c${featVal(k) ? ' on' : ''}"><input type="checkbox" data-ch="${k}" ${featVal(k) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>` : ''}</div>`;
 }
@@ -125,7 +130,7 @@ function pageOptions() {
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
   /* un groupe entier : coupé, tout s'éteint ; remis, ses fonctions d'office (toutes s'il n'en a pas) */
-  featGrp: el => { const [a, b] = el.dataset.v.split('.'), P = FEATS[a][1][b][2].map(p => p[0]), def = P.filter(k => !FEAT_OFF.includes(k)), up = def.length ? def : P; P.forEach(k => { S.settings[k] = el.checked && up.includes(k); }); if (!featOn('flux') && ui.view === 'flux') ui.view = null; save(); syncWidgets(); return render(); },
+  featGrp: el => { const [a, b] = el.dataset.v.split('.'), P = FEATS[a][1][b][2].map(p => p[0]), def = P.filter(k => !FEAT_OFF.includes(k)), up = def.length ? def : P; P.filter(k => !(cdOn() && CD_OFF.has(k))).forEach(k => { S.settings[k] = el.checked && up.includes(k); }); if (!featOn('flux') && ui.view === 'flux') ui.view = null; save(); syncWidgets(); return render(); },
   live: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   surplus: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   names: (el, k) => { S.settings[k] = el.checked; save(); return render(); },

@@ -4,22 +4,25 @@
 let lastWidget = '';
 /* « À dépenser cette semaine » (solde/semaine.js, wkAvail), et ce qu'il devient sans ouvrir l'app : chaque matin, au début des heures actives,
    le montant du jour s'ajoute ; la semaine suivante repart de zéro. tl [{ at (ms), v, w (semaine 0 ou 1), nx : prochain ajout }] : le widget
-   prend la dernière étape passée (WidgetKit.drawWeek) ; aucune règle de calcul en Java. null si le montant par jour est coupé ou sans saisie. */
+   prend la dernière étape passée (WidgetKit.drawWeek) ; aucune règle de calcul en Java. null si le montant par jour est coupé ou sans saisie.
+   Carte à débit différé : un achat prévu (pl) est gardé dès maintenant (kept), et la date dite est celle du dernier achat noté. */
 function weekSnap() {
-  const L = (S.log || []).filter(l => !l.err && l.after != null), l = L[L.length - 1]; if (!S.daily || !S.daily.on || !l) return null;
+  const CD = cdOn(), L = (S.log || []).filter(l => !l.err && l.after != null), l = L[L.length - 1]; if (!S.daily || !S.daily.on || (!l && !CD)) return null;
   const t = T(), mon = E.weekMon(t), CH = hChain(), P = [pocket(mon, CH), pocket(mon + 7, CH)], W = wkAvail(mon, CH, P[0]), R = pkRav(CH), at = i => dayTs(i) + hActW()[0] * 3600000;
-  let av = W.av, cap = R.stale || R.trip ? null : R.rav - R.F; const val = () => Math.round(av < 0 || cap == null ? av : Math.max(0, Math.min(av, cap)));
-  const days = P[0].days.concat(P[1].days), nxt = i => { const d = days.find(x => x.i >= i && x.cr > 0 && !(x.i <= t && x.open)); return d ? { cr: d.cr, at: at(d.i) } : null; };
-  const tl = [{ at: 0, v: val(), w: 0, nx: nxt(t) }];
+  let av = W.av, cap = R.stale || R.trip ? null : R.rav - R.F;
+  /* k : rang du dernier jour déjà crédité. kept : le plus bas niveau du budget d'ici la fin de sa semaine, achats prévus retirés à leur jour */
+  const days = P[0].days.concat(P[1].days), kept = k => { let x = av, m = av; for (let j = k + 1; j < (k < 7 ? 7 : 14); j++) { x += days[j].cr - days[j].pl; m = Math.min(m, x); } return m; };
+  const val = k => Math.round(av < 0 ? av : Math.max(0, Math.min(kept(k), cap == null ? Infinity : cap))), nxt = i => { const d = days.find(x => x.i >= i && x.cr > 0 && !(x.i <= t && x.open)); return d ? { cr: d.cr, at: at(d.i) } : null; };
+  const tl = [{ at: 0, v: val(t - mon - (days[t - mon].open ? 0 : 1)), w: 0, nx: nxt(t) }];
   days.forEach((d, k) => { if (k === 7) { av = 0; tl.push({ at: dayTs(d.i), v: 0, w: 1, nx: nxt(d.i) }); } if (d.open || d.i < t) return;
-    av += d.cr; if (cap != null) { if (d.i >= R.pay) cap = null; else if (d.i > t) cap += E.dailyOf(S, d.i); } tl.push({ at: at(d.i), v: val(), w: k < 7 ? 0 : 1, nx: nxt(d.i + 1) }); });
-  return { tl, end: dayTs(mon + 14), mon: dayTs(mon), sv: dm(l.i), svT: Math.round(hTs(l)), wk: P.map((p, k) => ({ c: p.days.map(d => [d.cr, Math.max(0, Math.round(d.sp))]), sp: p.days.reduce((x, d) => x + Math.max(0, Math.round(d.sp)), 0), bud: p.days.reduce((x, d) => x + d.cr, 0) + (k ? 0 : Math.max(0, p.carry)) })) };
+    av += d.cr - d.pl; if (cap != null) { if (d.i >= R.pay) cap = null; else if (d.i > t) cap += E.cardLeft(S, d.i); } tl.push({ at: at(d.i), v: val(k), w: k < 7 ? 0 : 1, nx: nxt(d.i + 1) }); });
+  return { tl, end: dayTs(mon + 14), mon: dayTs(mon), sv: dm(CD ? E.cardLast(S, t) : l.i), svT: CD ? at(E.cardLast(S, t)) + 43200000 : Math.round(hTs(l)), wk: P.map((p, k) => ({ c: p.days.map(d => [d.cr, Math.max(0, Math.round(d.sp))].concat(d.pl || [])), sp: p.days.reduce((x, d) => x + Math.max(0, Math.round(d.sp)), 0), bud: p.days.reduce((x, d) => x + d.cr, 0) + (k ? 0 : Math.max(0, p.carry)) })) };
 }
-/* « La courbe » : le solde de chaque jour jusqu'à la veille de la paie (E.curveSeries). x0 et end : minuit du premier jour et du jour de
-   paie, pour que le widget fasse avancer « aujourd'hui » sans ouvrir l'app (WidgetKit.drawCurve). */
+/* « La courbe » : le solde de chaque jour jusqu'à la veille de la paie (E.curveSeries). x0 et end : minuit du premier jour et du lendemain du
+   dernier, pour que le widget fasse avancer « aujourd'hui » sans ouvrir l'app (WidgetKit.drawCurve). */
 function curveSnap(s) {
   const K = E.curveSeries(S, s); if (K.x1 <= K.x0) return null;
-  return { p: K.p, x0: dayTs(K.x0), end: dayTs(s.pay.i), low: K.low, lv: s.low.v, ld: dm(s.low.i), from: dm(K.x0), to: dm(K.x1) };
+  return { p: K.p, x0: dayTs(K.x0), end: dayTs(K.x1 + 1), low: K.low, lv: s.low.v, ld: dm(s.low.i), from: dm(K.x0), to: dm(K.x1) };
 }
 function widgetSnap() {
   const t = T(), s = E.summary(S, t), X = ravNow(s), D = patriData();
@@ -33,6 +36,6 @@ function widgetSnap() {
     accts.push({ id: 'b:' + k, name: (envName(e) || 'Bourse') + (b ? ' · ' + b : ''), col: ENVCOL[e] || '#9A9CA3', kind: 'bourse', v: Math.round((L.reduce((x, l) => x + (l.ve || 0), 0) + euro + cashOfEnv(e, b)) * 100), b: L.every(l => l.ce != null) ? Math.round((L.reduce((x, l) => x + l.ce, 0) + euro + cashOfEnv(e, b)) * 100) : null, fixed: Math.round((L.filter(l => l.manual).reduce((x, l) => x + (l.ve || 0), 0) + euro) * 100), lines: L.filter(l => !l.manual).map(l => ({ id: l.id, qty: l.qty, cur: l.cur })), extra }); });
   (S.savings || []).forEach(a => { const x = accInfo(a); accts.push({ id: 's:' + a.id, name: x.label + (a.bank ? ' · ' + a.bank : ''), col: '#0F7A36', kind: 'livret', v: x.v, b: null, fixed: x.v, lines: [], fill: x.ty.cap ? Math.round(x.v / x.ty.cap * 1000) / 1000 : undefined, extra: x.ty.cap ? 'Plafond ' + fmt(x.ty.cap).replace(',00', '') + ' · ' + Math.round(x.v / x.ty.cap * 100) + ' %' : num(x.r) + ' % · +' + fmt(x.it.total) + ' en ' + YEAR() }); });
   const parts = [['Comptes', D.cpt, '#9A9CA3']].concat(D.liv.map(x => [x.label, x.v, x.col]), [['Bourse', D.pea.v, '#2236D9'], ['Collection', D.col, '#C2428A'], ['Biens, moins les dettes', ntOn() ? bdNow().net : 0, '#35506B']]).filter(p => p[1] > 0).map(([l, v, c]) => ({ l, v, c }));
-  return { wk: wrapSnap(), week: weekSnap(), curve: curveSnap(s), hide: !!S.settings.wHide, t: Date.now(), rav: { v: X.v, perDay: X.perDay, days: s.days, pay: dm(s.pay.i), prog: E.cycleProg(S, t, s), neg: s.neg != null }, lines, accts, patri: { v: ntOn() && bdNow().net < 0 ? ntTotal(D) : parts.reduce((x, p) => x + p.v, 0), parts }, fees: Math.round(feesYear().tot * 100) };
+  return { wk: wrapSnap(), week: weekSnap(), curve: curveSnap(s), hide: !!S.settings.wHide, card: cdOn() || undefined, t: Date.now(), rav: { v: X.v, perDay: X.perDay, days: s.days, pay: dm(s.last), prog: E.cycleProg(S, t, s), neg: s.neg != null }, lines, accts, patri: { v: ntOn() && bdNow().net < 0 ? ntTotal(D) : parts.reduce((x, p) => x + p.v, 0), parts }, fees: Math.round(feesYear().tot * 100) };
 }
 function syncWidgets() { if (!BR || !BR.setWidgets || !S || demo) return; try { const j = JSON.stringify(widgetSnap()); if (j !== lastWidget) { lastWidget = j; BR.setWidgets(j); } } catch (e) {} }

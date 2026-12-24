@@ -2,7 +2,7 @@
    avant d'être dépensé. Vue ui.view = 'age' ; une ligne dans l'historique des soldes, sous « Comparer les cycles ».
    Dépend de : E.moneyAge (calc/age.js), hChain (calc/history.js), blW (solde/bilan.js).
    Règle : tout vient du calcul ; la barre montre les derniers jours, les paies et le jour d'arrivée de l'argent dépensé aujourd'hui. */
-const ageOn = () => S.settings.age === true;
+const ageOn = () => S.settings.age === true && !cdOn();
 function ageData() { try { return E.moneyAge(S, hChain(), T()); } catch (e) { return null; } }
 /* durée d'un cycle : entre les deux dernières paies vues, sinon un mois */
 const ageCyc = M => M && M.pays.length > 1 ? M.pays[M.pays.length - 1] - M.pays[M.pays.length - 2] : 30;

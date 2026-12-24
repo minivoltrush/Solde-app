@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
     if (pendingAction == null) return;
     final String a = pendingAction; pendingAction = null;
     /* l'activité est exportée : une autre app peut l'ouvrir avec n'importe quel « action ». Liste blanche, puis texte échappé. */
-    if (!a.matches("update|recap|week|bilan|invest|savings|patri|wrap|line:[A-Za-z0-9.=^_-]{1,30}")) return;
+    if (!a.matches("update|achat|recap|week|bilan|invest|savings|patri|wrap|line:[A-Za-z0-9.=^_-]{1,30}")) return;
     web.postDelayed(() -> web.evaluateJavascript("window.soldeAction && window.soldeAction(" + JSONObject.quote(a) + ")", null), 400);
   }
 
