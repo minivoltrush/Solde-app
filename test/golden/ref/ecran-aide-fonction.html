@@ -1,0 +1,58 @@
+<div id="app">
+<main class="page hp">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Aide</button>
+<div class="hp-h">
+<h1>Loyer, abonnements et paies</h1>
+<p>Tout ce qui revient, compté à sa date</p>
+</div>
+<div class="hp-p">
+<p>Loyer, abonnements, remboursements&nbsp;: dans Chaque mois&nbsp;› Ajouter, touchez un exemple ou écrivez le nom, puis le montant et le jour. Elles reviennent chaque mois, trimestre, semestre ou an. Le 31 vaut le dernier jour des mois plus courts.</p>
+<h2>Un prix qui change</h2>
+<p>Un loyer ou un abonnement change de prix&nbsp;? Ouvrez l'échéance, tapez le nouveau montant et choisissez à partir de quelle échéance il vaut. Les échéances d'avant gardent leur montant&nbsp;: l'historique, les bilans et les virements vers l'épargne ne sont pas recalculés. La fiche garde la liste des montants successifs.</p>
+<h2>Arrêter une échéance</h2>
+<p>Une échéance qui s'arrête (abonnement résilié)&nbsp;: ouvrez-la, touchez Arrêter et choisissez sa dernière échéance. Les échéances d'avant restent comptées, versements vers l'épargne compris&nbsp;; elle rejoint «&nbsp;Terminées&nbsp;», d'où on la reprend à une échéance choisie (les mois arrêtés restent vides). L'interrupteur de la liste fait de même en un toucher. Un nouveau jour ou une nouvelle fréquence vaut aussi à partir d'une échéance choisie. Supprimer complètement efface aussi le passé&nbsp;: l'app le dit avant, chiffres à l'appui.</p>
+<h2>Annulée, puis rendue</h2>
+<p>Une échéance déjà passée puis annulée (payée, puis rendue pour être repayée plus tard)&nbsp;: ouvrez-la, «&nbsp;Annulée ou rendue&nbsp;?&nbsp;». Elle est retirée de vos calculs, épargne comprise&nbsp;; l'argent rendu compte à sa date (s'il arrive après votre dernière mise à jour) et le nouveau paiement rejoint les opérations à venir. Une échéance pas encore passée se décale ou s'annule depuis «&nbsp;À venir&nbsp;».</p>
+<h2>Vos paies</h2>
+<p>Chaque paie a sa date et son montant&nbsp;; au-delà, Solde suppose le jour habituel.</p>
+<h2>Une paie en avance</h2>
+<p>Paie arrivée en avance&nbsp;: à la mise à jour, cochez-la dans «&nbsp;Passées en avance&nbsp;?&nbsp;». Elle clôt le cycle ce jour-là, et la feuille demande la prochaine paie, déjà remplie. Une paie confirmée à quelques jours près remplace la paie supposée de son mois.</p>
+<h2>Agent de l'État</h2>
+<p>Agent de l'État (Budget&nbsp;› Paies, «&nbsp;Votre paie&nbsp;»)&nbsp;: la paie suit le calendrier publié chaque année par l'administration, le 3e jour ouvré avant la fin du mois (hors week-ends et jours fériés), et le 22 décembre ou le jour ouvré d'avant. Solde l'applique de lui-même pour toutes les années à venir et montre les 12 prochaines paies&nbsp;: touchez-en une pour changer son montant (prime, rappel). Ce sont des dates prévisionnelles, comme celles du calendrier officiel&nbsp;; une paie confirmée l'emporte toujours. En passant à ce statut, les paies à venir déjà confirmées sont recalées sur la date officielle de leur mois, montants gardés. Fonction publique territoriale ou hospitalière&nbsp;: la date dépend de l'employeur, gardez «&nbsp;Jour fixe&nbsp;».</p>
+<h2>Où en est le mois</h2>
+<p>Dans Budget&nbsp;› Chaque mois, les échéances passées ce mois-ci sont en gris, puis une ligne marque aujourd'hui avec ce qui doit encore sortir d'ici la fin du mois. La barre sous chaque échéance montre son poids, comparé à la plus grosse.</p>
+</div>
+<div class="hp-go">
+<button class="btn pri" data-a="helpGo" data-v="sub:monthly">Chaque mois</button>
+<button class="btn" data-a="helpGo" data-v="sub:pay">Paies</button>
+</div>
+<section class="hp-l">
+<div class="dt-k">Voir aussi</div>
+<button class="row hp-r" data-a="helpOpen" data-v="d:mois">
+<span class="grow">Ajouter un loyer ou un abonnement<span class="sub">Tout ce qui revient à date fixe</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:paie">
+<span class="grow">Corriger la date ou le montant de ma paie<span class="sub">Elle arrive plus tôt, ou elle change</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:arreter">
+<span class="grow">Arrêter un abonnement<span class="sub">Résilié, ou un crédit terminé</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>

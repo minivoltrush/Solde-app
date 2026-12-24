@@ -1,0 +1,72 @@
+<div id="app">
+<main class="page hp">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Aide</button>
+<div class="hp-h">
+<h1>Historique des soldes</h1>
+<p>Réel contre attendu, écarts, statistiques</p>
+</div>
+<button class="row hp-g" data-a="guideStart" data-v="hist">
+<span class="hp-gi">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+<path d="M8.2 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4a.8.8 0 0 0-1.2.7z">
+</path>
+</svg>
+</span>
+<span class="grow">Montrez-moi sur l'écran<span class="sub">11 étapes, sur vos écrans</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<div class="hp-p">
+<h2>L'idée générale</h2>
+<p>Chaque mise à jour est un relevé. Entre deux relevés, l'app compare ce qui s'est passé à ce qui était attendu. La courbe montre votre solde réel, le trait gris ce qui était attendu. Glissez le doigt pour lire, touchez un point pour l'ouvrir.</p>
+<h2>Le journal</h2>
+<p>Une ligne par saisie. Le montant à droite est l'écart depuis la saisie précédente&nbsp;: gris sous 10&nbsp;€ (dans le prévu), rouge pour un dépassement, vert pour une marge.</p>
+<h2>Le calcul</h2>
+<p>Variation réelle, moins les opérations passées (loyer, abonnements…), moins le quotidien attendu, réparti sur vos heures actives&nbsp;: la nuit ne coûte rien. Ce qui reste, c'est l'écart&nbsp;: un dépassement s'il est négatif, une marge s'il est positif.</p>
+<h2>Le crayon</h2>
+<p>Une note, une dépense exceptionnelle (visible, mais hors calcul de votre quotidien) ou une erreur de saisie&nbsp;: tout se règle ici, rarement.</p>
+<h2>Bilan</h2>
+<p>L'écart moyen par jour de saisie, la part des jours à 10&nbsp;€ près, la précision dans le temps et votre rythme de mises à jour.</p>
+<h2>Statistiques détaillées</h2>
+<p>Les statistiques plus fines sont rangées ici&nbsp;: dépense réelle, semaines, mois, régularité, banques, ponctualité.</p>
+<h2>Statistiques</h2>
+<p>Votre vraie dépense par jour sur 30 jours, sa tendance, sa régularité, l'historique semaine par semaine et le bilan par mois.</p>
+<h2>À votre rythme réel</h2>
+<p>Ce qu'il vous resterait la veille de la paie en continuant comme ces 30 derniers jours. Un bouton aligne la dépense prévue sur la réalité.</p>
+<h2>Régularité</h2>
+<p>Un carré par jour sur 12 semaines&nbsp;: vert dans le prévu (à 10&nbsp;€ près), rouge un dépassement, bleu une marge. Touchez un carré pour ouvrir le jour.</p>
+<h2>Ponctualité</h2>
+<p>Les prélèvements qui passent souvent plus tard ou plus tôt que prévu, avec une proposition de nouvelle date.</p>
+<h2>La méthode</h2>
+<p>La formule en une phrase, et vos heures actives&nbsp;: réglez-les si vos journées commencent ou finissent autrement.</p>
+</div>
+<section class="hp-l">
+<div class="dt-k">Voir aussi</div>
+<button class="row hp-r" data-a="helpOpen" data-v="d:maj">
+<span class="grow">Mettre à jour mes soldes<span class="sub">Le geste qui garde tout juste</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="f:rav">
+<span class="grow">Reste à vivre et courbe<span class="sub">Le grand chiffre de l'accueil, expliqué</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="f:wif">
+<span class="grow">Et si…&nbsp;?<span class="sub">Essayer une dépense avant de la faire</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>

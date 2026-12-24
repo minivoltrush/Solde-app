@@ -1,0 +1,95 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#7B3FB8" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 21a9 9 0 1 0 0 -18a9 9 0 0 0 0 18">
+</path>
+<path d="M12 17v.01">
+</path>
+<path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4">
+</path>
+</svg>
+</span>
+<h1>Aide</h1>
+</div>
+<div class="hq">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+<circle cx="10.8" cy="10.8" r="6.3">
+</circle>
+<path d="M15.6 15.6 20 20">
+</path>
+</svg>
+<input id="hq" data-in="hq" value="" placeholder="Que cherchez-vous ?" aria-label="Chercher dans l'aide" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60">
+<button data-a="hqClear" aria-label="Effacer la recherche">×</button>
+</div>
+<div id="hq-r">
+<section class="hp-l">
+<div class="dt-k">Comment faire</div>
+<button class="row hp-r" data-a="helpOpen" data-v="d:maj">
+<span class="grow">Mettre à jour mes soldes<span class="sub">Le geste qui garde tout juste</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:prevu">
+<span class="grow">Prévoir une dépense ou une rentrée<span class="sub">Une facture, un cadeau, un remboursement</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:mois">
+<span class="grow">Ajouter un loyer ou un abonnement<span class="sub">Tout ce qui revient à date fixe</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:paie">
+<span class="grow">Corriger la date ou le montant de ma paie<span class="sub">Elle arrive plus tôt, ou elle change</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:jour">
+<span class="grow">Régler mon budget de tous les jours<span class="sub">Courses, repas, sorties</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:voyage">
+<span class="grow">Prévoir un voyage ou un projet<span class="sub">Un budget à part, pour quelques jours</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:virer">
+<span class="grow">Mettre de l'argent sur un livret<span class="sub">Un virement, jamais compté comme une dépense</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:copie">
+<span class="grow">Garder une copie de mes données<span class="sub">Pour ne rien perdre, ou changer de téléphone</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+<section class="hp-l">
+<button class="row hp-r all" data-a="helpOpen" data-v="*">
+<span class="grow">Toute l'aide<span class="sub">74 pages, rangées par thème</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r all" data-a="demoStart">
+<span class="grow">Mode test<span class="sub">Tout essayer sur des données fictives, sans toucher aux vôtres</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>

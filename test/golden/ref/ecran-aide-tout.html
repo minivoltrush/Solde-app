@@ -1,0 +1,117 @@
+<div id="app">
+<main class="page hp">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Aide</button>
+<div class="hp-h">
+<h1>Toute l'aide</h1>
+<p>74 pages, rangées par thème</p>
+</div>
+<section class="hp-l">
+<button class="row hp-r th" data-a="helpTh" data-v="solde" aria-expanded="false">
+<span class="grow">Le reste à vivre<span class="sub">Le grand chiffre, la courbe, les mises à jour</span>
+</span>
+<span class="mut">10</span>
+<span class="mut help-chev" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r th" data-a="helpTh" data-v="jour" aria-expanded="false">
+<span class="grow">Le quotidien et la semaine<span class="sub">Votre montant par jour, ce qu'il en reste</span>
+</span>
+<span class="mut">5</span>
+<span class="mut help-chev" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r th" data-a="helpTh" data-v="mois" aria-expanded="true">
+<span class="grow">Ce qui revient chaque mois<span class="sub">Paie, loyer, abonnements, Budget</span>
+</span>
+<span class="mut">8</span>
+<span class="mut help-chev" aria-hidden="true">›</span>
+</button>
+<div class="hp-in">
+<button class="row hp-r" data-a="helpOpen" data-v="d:mois">
+<span class="grow">Ajouter un loyer ou un abonnement<span class="sub">Tout ce qui revient à date fixe</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:paie">
+<span class="grow">Corriger la date ou le montant de ma paie<span class="sub">Elle arrive plus tôt, ou elle change</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="d:arreter">
+<span class="grow">Arrêter un abonnement<span class="sub">Résilié, ou un crédit terminé</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="f:month">
+<span class="grow">Loyer, abonnements et paies<span class="sub">Tout ce qui revient, compté à sa date</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="f:abos">
+<span class="grow">Vos abonnements<span class="sub">Ce qu'ils coûtent sur un an, et sans eux</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="f:budget">
+<span class="grow">L'onglet Budget<span class="sub">Ce que devient votre paie, poste par poste</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="f:flux">
+<span class="grow">Cash flow<span class="sub">Où va l'argent, en un schéma</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r" data-a="helpOpen" data-v="f:sit">
+<span class="grow">Changer de situation<span class="sub">Votre mois avant et après un changement</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</div>
+<button class="row hp-r th" data-a="helpTh" data-v="prevoir" aria-expanded="false">
+<span class="grow">Prévoir<span class="sub">Dépenses à venir, voyages, projets, envies</span>
+</span>
+<span class="mut">7</span>
+<span class="mut help-chev" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r th" data-a="helpTh" data-v="comptes" aria-expanded="false">
+<span class="grow">Comptes, carte et virements<span class="sub">Vos banques, la carte à débit différé</span>
+</span>
+<span class="mut">5</span>
+<span class="mut help-chev" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r th" data-a="helpTh" data-v="epargne" aria-expanded="false">
+<span class="grow">Épargne<span class="sub">Livrets, intérêts, argent à placer</span>
+</span>
+<span class="mut">15</span>
+<span class="mut help-chev" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r th" data-a="helpTh" data-v="bourse" aria-expanded="false">
+<span class="grow">Bourse<span class="sub">Lignes, ordres, PEA, compte-titres</span>
+</span>
+<span class="mut">6</span>
+<span class="mut help-chev" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r th" data-a="helpTh" data-v="patri" aria-expanded="false">
+<span class="grow">Patrimoine et impôts<span class="sub">Tout ce que vous avez, biens et dettes compris</span>
+</span>
+<span class="mut">7</span>
+<span class="mut help-chev" aria-hidden="true">›</span>
+</button>
+<button class="row hp-r th" data-a="helpTh" data-v="app" aria-expanded="false">
+<span class="grow">L'application<span class="sub">Notifications, sauvegarde, réglages</span>
+</span>
+<span class="mut">11</span>
+<span class="mut help-chev" aria-hidden="true">›</span>
+</button>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>
