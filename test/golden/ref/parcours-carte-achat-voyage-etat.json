@@ -436,6 +436,7 @@
   "featCol": true,
   "live": false,
   "workdays": false,
+  "swipe": 1,
   "carte": true,
   "mix": {
    "q": true

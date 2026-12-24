@@ -445,6 +445,7 @@
   "featCol": true,
   "live": false,
   "workdays": false,
+  "swipe": 1,
   "lastBackup": 1796736600000,
   "inflAuto": {
    "v": 1.1,
