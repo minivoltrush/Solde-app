@@ -10,7 +10,7 @@ const A = {
   undo: () => { if (prev) { S = prev; prev = null; save(); ui.flash = 'Annulé'; } },
   noflash: () => { ui.flash = ''; },
   close: () => { ui.sheet = null; },
-  formSet: (v, el) => { if (ui.sheet === 'saving' && el.dataset.k === 'type' && v === 'parts' && ui.form.k === undefined) { openParts(null); return; } if (ui.sheet === 'saving' && el.dataset.k === 'type' && v === 'av' && ui.form.k === undefined) { openAv(null); return; } ui.form[el.dataset.k] = v;  },
+  formSet: (v, el) => { if (ui.sheet === 'saving' && el.dataset.k === 'type' && v === 'parts' && ui.form.k === undefined) { openParts(null); return; } if (ui.sheet === 'saving' && el.dataset.k === 'type' && v === 'av' && ui.form.k === undefined) { openAv(null); return; } ui.form[el.dataset.k] = v; ui.form.error = ''; },
   openPicker: v => { ui.picker = { key: v, q: '' }; },
   closePicker: () => { ui.picker = null; },
   pickBank: v => { ui.form[ui.picker.key] = v; ui.picker = null; },

@@ -1,13 +1,37 @@
 /* Solde · opérations prévues : feuille d'une opération exceptionnelle ou régulière, fréquences, échéance d'un mois.
-   Dépend de : E.ops (calc/engine.js), livrets et comptes de Bourse (destination). */
+   Dépend de : E.ops, E.shapeNext (calc/engine.js), dayGrid (socle/formulaires.js), livrets et comptes de Bourse (destination).
+   Règle : une nouvelle opération régulière se remplit dans l'ordre où l'on y pense : quoi, combien, quand. Un exemple touché remplit le nom,
+   et la fréquence s'il en a une et que personne ne l'a choisie ; jamais le montant ni le jour. Le jour n'est jamais choisi d'office. */
+/* les exemples, les plus courants d'abord ; [nom, fréquence] quand il ne revient pas chaque mois */
+const RULE_EX = { out: ['Loyer', 'Électricité', 'Internet', 'Mobile', 'Mutuelle', 'Assurance', 'Transports', 'Streaming', 'Crédit', 'Impôts', 'Charges', 'Sport', ['Eau', 6], 'Musique', 'Cantine', ['Taxe foncière', 12], 'Don'],
+  in: ['Aide CAF', 'Remboursement coloc', 'Pension', 'Allocations', 'Retraite', 'Loyer reçu', 'Bourse d\'études'] };
+/* sur deux rangs qui défilent ensemble ; ceux que vous avez déjà passent à la fin */
+function ruleExHTML(f) {
+  const nm = s => ' ' + String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ', H = S.monthly.filter(E.ruleActive).map(r => nm(r.label)), has = n => H.some(h => h.includes(nm(n)));
+  const L = RULE_EX[f.sign === 'in' ? 'in' : 'out'].map(x => typeof x === 'string' ? [x, 1] : x), A0 = L.filter(x => !has(x[0])).concat(L.filter(x => has(x[0])));
+  const b = ([n, e]) => `<button class="tr-ch${f.label === n ? ' on' : ''}" data-a="tpl" data-v="${esc(n)}" aria-pressed="${f.label === n}">${n}${e > 1 ? `<small>${e === 12 ? 'par an' : 'tous les ' + e + ' mois'}</small>` : ''}</button>`;
+  return `<div class="tr-chs ex" role="group" aria-label="Exemples">${[0, 1].map(k => `<div>${A0.filter((x, n) => n % 2 === k).map(b).join('')}</div>`).join('')}</div>`;
+}
+/* quand : le jour, d'un toucher, la fréquence, puis le mois de la prochaine fois si elle ne revient pas chaque mois. À la modification, la grille
+   est repliée sur une ligne qui dit le jour. */
+const ruleMonths = (d, ev) => E.shapeNext({ day: d || 31, every: 1, mk: 0 }, T() - 1, ev, S).map(i => E.mkey(i));
+function ruleWhen(f) {
+  const ev = Number(f.every || 1), d = parseInt(f.day, 10) || 0, sh = formShape(f), open = !f.id || f.dayOpen === '1' || !sh, i0 = sh ? E.shapeNext(sh, T() - 1, 1, S)[0] : null;
+  const i = i0 == null ? null : S.settings.workdays ? E.toWorkday(i0, 1) : i0, y = i != null && E.parts(i).y !== E.parts(T()).y ? ' ' + E.parts(i).y : '', next = i == null ? '' : 'prochaine : ' + dmw(i) + y;
+  const top = f.id ? `<button class="lab dg-l" data-a="formSet" data-k="dayOpen" data-v="${open ? '' : '1'}" aria-expanded="${open}"><span>${ev > 1 ? 'Prochaine échéance' : 'Jour du mois'}</span><b>${!sh ? 'à choisir' : sh.ap ? 'le lendemain de la paie' : ev > 1 ? dmw(i) + y : 'le ' + (d === 1 ? '1er' : d)}<i class="${open ? 'up' : ''}" aria-hidden="true"></i></b></button>`
+    : `<div class="dg-h"><span>Quel jour du mois ?</span><b aria-live="polite">${next}</b></div>`;
+  const freq = `<div class="dg-f"><span>Chaque</span><div class="segs">${[[1, 'mois'], [3, 'trimestre'], [6, 'semestre'], [12, 'an']].map(([k, l]) => `<button class="seg${ev === k ? ' on' : ''}" data-a="ruleEv" data-v="${k}" aria-pressed="${ev === k}">${l}</button>`).join('')}</div></div>`;
+  return top + (open ? dayGrid('day', d, 'Jour du mois') + (d > 28 ? '<div class="mut" style="font-size:12.5px">Dans un mois plus court : son dernier jour.</div>' : '') : '') + freq +
+    (open && ev > 1 ? `<div class="dg-h"><span>La prochaine fois, en</span></div><div class="dg m${ev}" role="group" aria-label="Mois de la prochaine fois">${ruleMonths(d, ev).map(k => { const on = f.mk !== '' && (k - Number(f.mk)) % ev === 0; return `<button class="dg-d${on ? ' on' : ''}" data-a="formSet" data-k="mk" data-v="${k}" aria-pressed="${on}">${MOIS_C[k % 12]}</button>`; }).join('')}</div>` : '');
+}
 function opSheet() {
-  const f = ui.form, title = { extra: f.id ? 'Opération exceptionnelle' : 'Nouvelle opération exceptionnelle', rule: f.id ? 'Échéance régulière' : 'Nouvelle échéance régulière', occ: 'Ce mois-ci' }[f.mode];
-  return head(title) + amountBox('f-amount', f.amount, 'data-in="form" data-v="amount" data-auto aria-label="Montant"', f.sign === 'in' ? 'plus' : 'minus', f.sign === 'in' ? '+' : '\u2212') + signChips() + field('Libellé', 'f-label', 'label') +
-    (f.mode === 'rule' ? `<div class="segs">${[[1, 'Mois'], [3, 'Trimestre'], [6, 'Semestre'], [12, 'An']].map(([k, l]) => `<button class="seg${Number(f.every || 1) === k ? ' on' : ''}" data-a="formSet" data-k="every" data-v="${k}" aria-pressed="${Number(f.every || 1) === k}">${l}</button>`).join('')}</div>` + (Number(f.every || 1) > 1 ? field('Prochaine échéance', 'f-next', 'next', 'date', `min="${E.iso(T())}"`) : field('Jour du mois', 'f-day', 'day', 'text', 'inputmode="numeric"')) : field('Date', 'f-date', 'date', 'date', `min="${E.iso(opMin())}"`)) +
+  const f = ui.form, neuf = f.mode === 'rule' && !f.id, title = { extra: f.id ? 'Opération exceptionnelle' : 'Nouvelle opération exceptionnelle', rule: f.id ? 'Échéance régulière' : 'Nouvelle échéance régulière', occ: 'Ce mois-ci' }[f.mode];
+  const amt = amountBox('f-amount', f.amount, `data-in="form" data-v="amount"${neuf ? '' : ' data-auto'} aria-label="Montant"`, f.sign === 'in' ? 'plus' : 'minus', f.sign === 'in' ? '+' : '\u2212'), lab = field('Libellé', 'f-label', 'label', 'text', neuf ? 'placeholder="choisir ou écrire"' : '');
+  return head(title) + (neuf ? signChips() + lab + ruleExHTML(f) + amt : amt + signChips() + lab) +
+    (f.mode === 'rule' ? ruleWhen(f) : field('Date', 'f-date', 'date', 'date', `min="${E.iso(opMin())}"`)) +
     (f.mode !== 'occ' && f.sign === 'out' ? `<label class="lab" for="f-dest">Destination<select id="f-dest" class="in" style="flex:0 1 210px;text-align:right;font-size:14px" data-in="form" data-v="dest"><option value="">Dépense</option>${(S.savings || []).map(a => `<option value="${a.id}" ${f.dest === a.id ? 'selected' : ''}>Vers ${esc(a.name || (E.SAVING_TYPES[a.type] || {}).label || 'livret')}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}${(S.invest.accounts || []).filter(x => x.env !== 'Assurance vie').map(x => `<option value="i:${x.id}" ${f.dest === 'i:' + x.id ? 'selected' : ''}>Vers ${esc(envName(x.env) || 'Bourse')}${x.bank ? ' · ' + esc(x.bank) : ''}</option>`).join('')}${f.dest === 'bourse' ? '<option value="bourse" selected>Vers la Bourse (sans compte)</option>' : ''}</select></label>${f.dest && f.dest.startsWith('i:') ? '<div class="mut">Compté dans les versements et les espèces du compte, à sa date.</div>' : f.dest && f.dest !== 'bourse' ? '<div class="mut">Ajoutée automatiquement aux opérations du livret, à la même date.</div>' : f.dest === 'bourse' ? '<div class="mut">Choisissez le compte de Bourse pour compter ce versement.</div>' : ''}` : '') +
     (f.mode === 'rule' && cdOn() && f.sign === 'out' && !f.dest && !f.act ? `<label class="row cd-q"><span class="grow">Payée avec la carte<span class="sub">${f.card ? 'Comptée dans le débit du mois' : 'Non : prélevée directement sur le compte'}</span></span><input class="sw" type="checkbox" role="switch" data-ch="ruleCard" ${f.card ? 'checked' : ''}></label>` : '') +
     (f.mode === 'rule' && f.id && !f.act ? ruleAmtBlock(f) : '') +
-    (f.mode === 'rule' && !f.id ? `<div class="mut" style="margin-top:4px">Modèles</div><div style="display:flex;flex-wrap:wrap;gap:6px">${[['Loyer', 5, 'out'], ['Électricité', 1, 'out'], ['Internet', 19, 'out'], ['Mobile', 30, 'out'], ['Assurance', 5, 'out'], ['Mutuelle', 3, 'out'], ['Streaming', 16, 'out'], ['Transport', 1, 'out'], ['Remboursement coloc', 4, 'in'], ['Aide CAF', 5, 'in']].map(([l, d, sg]) => `<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="${l}" data-d="${d}" data-s="${sg}">${l}</button>`).join('')}</div>` : '') +
     (f.mode === 'extra' && !f.id && wiOn() && f.sign === 'out' ? '<button class="row" data-a="wiNew" style="min-height:48px"><span class="grow">Un achat qui peut attendre ?<span class="sub">L\'app dit à quelle paie il passe</span></span><span class="mut">›</span></button>' : '') +
     (f.mode === 'extra' && !f.id ? '<button class="row" data-a="moveNew" data-v="" style="min-height:48px"><span class="grow">C\'est un virement vers un livret ou un compte ?<span class="sub">Immédiat, et jamais compté comme une dépense</span></span><span class="mut">›</span></button><div class="mut">Pour les montants qui sortent de l\'ordinaire, prévus ou à venir. Pas les petits achats : ils sont dans les dépenses du quotidien.</div>' : '') +
     (f.mode === 'occ' ? `<div class="mut">Change seulement l'échéance du ${dm(f.origin)}. Pour tous les mois : Budget › Chaque mois.</div>` : '') +
@@ -23,9 +47,9 @@ const dmy = i => dm(i) + (E.parts(i).y !== E.parts(T()).y ? ' ' + E.parts(i).y :
 function ruleNext(r, n) { const G = E.segs(r), g = G[G.length - 1], o = E.shapeNext(r, Math.max(S.anchor, g && g.to != null ? g.to : -1e9), n, S); return o.length ? o : [T()]; }
 /* nouvelle forme (jour, fréquence) : ses échéances à venir dans un mois où aucune ancienne n'est déjà comptée */
 function shapeOpts(r, sh, n) { const done = new Set(E.ops(S, S.anchor - 400, S.anchor, true).filter(o => o.rule === r.id).map(o => E.mkey(o.nominal))); const o = E.shapeNext(sh, S.anchor, n + 6, S).filter(i => !done.has(E.mkey(i))).slice(0, n); return o.length ? o : [T()]; }
-/* forme demandée dans le formulaire, null si elle est invalide */
-function formShape(f) { const ev = Number(f.every || 1); if (ev > 1) { if (!f.next) return null; const ni = E.toDay(f.next); return isFinite(ni) ? { day: E.parts(ni).d, every: ev, mk: E.mkey(ni) } : null; } const d = parseInt(f.day, 10); return d >= 1 && d <= 31 ? { day: d, every: 1, mk: 0 } : null; }
-const shapeChanged = (r, sh) => !!sh && (sh.day !== r.day || sh.every !== (r.every || 1) || (sh.every > 1 && sh.mk !== (r.mk || 0)));
+/* forme choisie dans le formulaire, null tant que le jour ou le mois manque ; day 'ap' : le lendemain de la paie (épargne programmée), gardé tel quel */
+function formShape(f) { const ev = Number(f.every || 1), d = parseInt(f.day, 10); if (f.day === 'ap' && ev === 1) return pgShape('ap'); return d >= 1 && d <= 31 && (ev === 1 || f.mk !== '') ? { day: d, every: ev, mk: ev > 1 ? Number(f.mk) : 0 } : null; }
+const shapeChanged = (r, sh) => !!sh && (!!sh.ap !== !!r.ap || (!sh.ap && sh.day !== r.day) || sh.every !== (r.every || 1) || (sh.every > 1 && (sh.mk - (r.mk || 0)) % sh.every !== 0));
 /* dates proposées pour « à partir de » : celles de la nouvelle forme si le jour ou la fréquence change, sinon les prochaines échéances */
 function effOpts(f) { const r = S.monthly.find(x => x.id === f.id); if (!r) return []; const sh = formShape(f); return E.ruleActive(r) && shapeChanged(r, sh) ? shapeOpts(r, sh, 2) : ruleNext(r, 2); }
 /* dernière échéance passée (nominale, déjà comptée), sinon null */
@@ -39,7 +63,7 @@ function ruleEffHTML() {
 }
 function ruleAmtBlock(f) {
   const r = S.monthly.find(x => x.id === f.id); if (!r) return ''; const log = ruleAmtLog(r);
-  return `<div class="rv-blk"><div id="rule-eff" class="rv-blk">${ruleEffHTML()}</div><div class="mut" style="font-size:12.5px">Les échéances d'avant gardent leur montant et leur date : votre historique n'est pas recalculé.${log ? '<br>Montants : ' + log + '.' : ''}</div></div>`;
+  return `<div class="rv-blk"><div class="rv-blk">${ruleEffHTML()}</div><div class="mut" style="font-size:12.5px">Les échéances d'avant gardent leur montant et leur date : votre historique n'est pas recalculé.${log ? '<br>Montants : ' + log + '.' : ''}</div></div>`;
 }
 /* Arrêter, reprendre, supprimer : arrêter et reprendre gardent le passé ; supprimer l'efface, et la feuille le dit avant */
 function ruleDelTxt(r) {
@@ -91,9 +115,11 @@ function pageMonthly() {
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   newExtra: () => { ui.form = Object.assign(nf(), { mode: 'extra', sign: 'out', amount: '', label: '', date: E.iso(Math.max(T(), opMin())) }); ui.sheet = 'op'; ui.flash = ''; },
-  tpl: (v, el) => { Object.assign(ui.form, { label: v, day: el.dataset.d, sign: el.dataset.s }); setTimeout(() => { const a = document.getElementById('f-amount'); if (a) a.focus(); }, 30); },
-  newRule: () => { ui.form = Object.assign(nf(), { mode: 'rule', sign: 'out', amount: '', label: '', every: 1, next: '', day: String(E.parts(T()).d) }); ui.sheet = 'op'; },
-  editRule: v => { const r = S.monthly.find(x => x.id === v), a0 = E.amtAt(r, ruleNext(r, 1)[0]); ui.form = Object.assign(nf(), { mode: 'rule', id: r.id, effN: 0, stopN: 0, resN: 0, act: '', dest: r.dest || '', card: r.card != null, sign: a0 > 0 ? 'in' : 'out', amount: plain(Math.abs(a0)), label: r.label, day: String(r.day), every: r.every || 1, next: r.every > 1 ? E.iso(nextDue(r)) : '' }); ui.sheet = 'op'; },
+  /* un exemple : le nom, et sa fréquence tant que vous ne l'avez pas choisie (evSet) ; puis le montant, s'il manque */
+  tpl: v => { const f = ui.form, x = RULE_EX.out.concat(RULE_EX.in).find(e => e[0] === v); f.label = v; f.error = ''; if (!f.evSet) f.every = x ? x[1] : 1; if (!String(f.amount || '').trim()) setTimeout(() => { const a = document.getElementById('f-amount'); if (a) a.focus(); }, 30); },
+  ruleEv: v => { ui.form.every = Number(v); ui.form.evSet = true; },
+  newRule: () => { ui.form = Object.assign(nf(), { mode: 'rule', sign: 'out', amount: '', label: '', every: 1, mk: '', day: '' }); ui.sheet = 'op'; },
+  editRule: v => { const r = S.monthly.find(x => x.id === v), a0 = E.amtAt(r, ruleNext(r, 1)[0]); ui.form = Object.assign(nf(), { mode: 'rule', id: r.id, effN: 0, stopN: 0, resN: 0, act: '', dest: r.dest || '', card: r.card != null, sign: a0 > 0 ? 'in' : 'out', amount: plain(Math.abs(a0)), label: r.label, day: r.ap ? 'ap' : String(r.day), every: r.every || 1, mk: r.every > 1 ? r.mk || 0 : '', dayOpen: '' }); ui.sheet = 'op'; },
   editOp: v => {
     const e = opFrom(v); if (!e) return;
     const x = S.extras.find(q => q.id === v);
@@ -104,14 +130,12 @@ Object.assign(A, {
     if (!(m > 0)) { f.error = 'Indiquez un montant.'; return; }
     if (f.mode !== 'occ' && !f.label.trim()) { f.error = 'Indiquez un libellé.'; return; }
     if (f.mode === 'rule') {
-      const ev = Number(f.every || 1); let d = parseInt(f.day, 10), mk = 0;
-      if (ev > 1) { if (!f.next) { f.error = 'Indiquez la prochaine échéance.'; return; } const ni = E.toDay(f.next); d = E.parts(ni).d; mk = E.mkey(ni); }
-      if (!(d >= 1 && d <= 31)) { f.error = 'Jour entre 1 et 31.'; return; }
-      const per = { every: ev, mk };
+      const sh = formShape(f); if (!sh) { f.error = parseInt(f.day, 10) ? 'Choisissez le mois de la prochaine fois.' : 'Choisissez le jour du mois.'; return; }
+      const d = sh.day, ev = sh.every, per = { every: ev, mk: sh.mk };
       let msg = f.id ? 'Échéance modifiée' : 'Échéance ajoutée';
       if (f.id) {
         /* montant, jour, fréquence : à partir de l'échéance choisie ; les échéances d'avant gardent leur montant et leur date */
-        const r = n.monthly.find(q => q.id === f.id), sh = { day: d, every: ev, mk }, O = effOpts(f), eff = O[Math.min(Number(f.effN) || 0, O.length - 1)], ch = [];
+        const r = n.monthly.find(q => q.id === f.id), O = effOpts(f), eff = O[Math.min(Number(f.effN) || 0, O.length - 1)], ch = [];
         if (shapeChanged(r, sh)) { if (E.ruleActive(r)) E.ruleShape(r, eff, sh); else Object.assign(r, sh); ch.push(ev > 1 ? FREQ[ev] : 'le ' + d + ' du mois'); }
         if (E.amtAt(r, eff) !== sg * m) { E.amtSet(r, eff, sg * m); ch.push(money(m)); }
         if (ch.length) msg = f.label.trim() + ' : ' + ch.join(', ') + (E.ruleActive(r) || ch.includes(money(m)) ? ' à partir du ' + dmy(eff) : '');

@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.36', '24 déc.', ['Accueil : la roue des Réglages remplace « Masquer », passé en haut de Réglages.', 'Nouvelle échéance régulière : les exemples en premier, sans toucher au jour choisi.', 'Jour du prélèvement : une grille de 1 à 31, et la prochaine date affichée.', 'Par trimestre, semestre ou an : le jour, puis le mois.', 'Correctif : une échéance trimestrielle le 31 gardait mal son jour une fois modifiée.']],
   ['4.3.35', '24 déc.', ['Correctif : reste à vivre trop bas avec un projet « Sur mesure » qui reporte un dépassement (depuis la 4.3.34).']],
   ['4.3.34', '24 déc.', ['Carte à débit différé : une option pour noter ses achats, prélevés en une fois.', 'Accueil, notification, tuile et widget : « Noter un achat ».', 'Achat prévu dans quelques jours : retiré du reste à vivre dès qu\'il est noté.', 'Mise à jour avec cette carte : aucun solde à saisir.']],
   ['4.3.33', '24 déc.', ['Budget : le bouton « Réglages de l\'app » se voit.', 'Épargne, Bourse : une roue mène aux réglages.']],

@@ -27,7 +27,7 @@ function coach() {
 Object.assign(A, {
   tourNext: () => { ui.coach++; },
   tourEnd: () => { ui.coach = null; S.settings.toured = true; save(); },
-  tourGo: () => { ui.coach = null; S.settings.toured = true; save(); ui.tab = 'settings'; ui.sub = 'monthly'; A.newRule(); A.tpl('Loyer', { dataset: { d: '5', s: 'out' } }); },
+  tourGo: () => { ui.coach = null; S.settings.toured = true; save(); ui.tab = 'settings'; ui.sub = 'monthly'; A.newRule(); A.tpl('Loyer'); },
   replayTour: () => { ui.tab = 'home'; ui.sub = ''; ui.coach = 0; window.scrollTo(0, 0); },
   showGuide: () => { S.settings.guide = true; save(); ui.tab = 'home'; ui.sub = ''; },
   guideOff: () => { S.settings.guide = false; save(); }

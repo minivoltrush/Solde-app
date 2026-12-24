@@ -33,9 +33,11 @@ function navTo(k, bd) {
 function navBack() { if (navKey() === 'home') return false; const p = navPrev(); navTo(p.k, p.bd); ui.navY = p.y || 0; return true; }
 /* le lien de retour d'une page */
 const backLink = () => `<button class="link" data-a="navBack" style="align-self:flex-start">‹ ${esc(navName(navPrev().k))}</button>`;
-/* le haut d'un onglet : son titre et l'entrée des Réglages. Ce sont ceux de toute l'app : dans Budget (app) l'entrée le dit et se voit ; dans Épargne
-   et dans Bourse, une roue discrète mène au même endroit */
-const tabTop = (t, app) => `<div class="tb-h"><h1>${t}</h1><button class="tb-set${app ? ' app' : ''}" data-a="tab" data-v="settings" aria-label="Réglages de l'app"><svg viewBox="0 0 24 24" width="${app ? 18 : 22}" height="${app ? 18 : 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GEAR}</svg>${app ? 'Réglages de l\'app' : ''}</button></div>`;
+/* l'entrée des Réglages. Ce sont ceux de toute l'app : dans Budget (app) l'entrée le dit et se voit ; sur l'accueil, dans Épargne et dans Bourse,
+   une roue discrète mène au même endroit */
+const setBtn = app => `<button class="tb-set${app ? ' app' : ''}" data-a="tab" data-v="settings" aria-label="Réglages de l'app"><svg viewBox="0 0 24 24" width="${app ? 18 : 22}" height="${app ? 18 : 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GEAR}</svg>${app ? 'Réglages de l\'app' : ''}</button>`;
+/* le haut d'un onglet : son titre et cette entrée */
+const tabTop = (t, app) => `<div class="tb-h"><h1>${t}</h1>${setBtn(app)}</div>`;
 /* actions (data-a) */
 Object.assign(A, {
   navBack: () => { navBack(); },

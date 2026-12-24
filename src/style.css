@@ -1184,6 +1184,15 @@ html.oled .wi-em,html.oled .wi-ico span{filter:invert(1) hue-rotate(180deg)}
 /* « Sur mesure » (previsionnel/sur-mesure.js) : modèles, aperçu qui reste en vue, options en cartes, montants */
 .tr-chs{display:flex;gap:7px;margin:4px -18px 0;padding:0 18px;overflow-x:auto;scrollbar-width:none}.tr-chs::-webkit-scrollbar{display:none}
 .tr-ch{position:relative;flex:none;min-height:36px;border:1px solid #D9DBE1;border-radius:18px;background:#fff;padding:0 12px;font:inherit;font-size:13px;font-weight:600;color:#101114}.tr-ch::after{content:"";position:absolute;inset:-4px 0}.tr-ch.on{background:#101114;border-color:#101114;color:#fff}
+/* des exemples sur deux rangs, qui défilent ensemble (ruleExHTML, solde/operations.js) */
+.tr-chs.ex{flex-direction:column;gap:8px;margin-top:0;padding-bottom:2px}.tr-chs.ex>div{display:flex;gap:7px;width:max-content;padding-right:18px}.tr-ch small{margin-left:5px;font-size:11.5px;font-weight:500;color:#8A8D96}.tr-ch.on small{color:#C9CBD2}
+/* un jour du mois, d'un toucher (dayGrid, socle/formulaires.js) ; m3, m6, m12 : le mois de la prochaine fois */
+.dg{display:grid;grid-template-columns:repeat(8,1fr);padding:4px;border-radius:16px;background:#F4F5F7}.dg.m3{grid-template-columns:repeat(3,1fr)}.dg.m6,.dg.m12{grid-template-columns:repeat(6,1fr)}
+.dg-d{min-width:0;min-height:42px;padding:0;border:0;border-radius:12px;background:none;font:inherit;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:#101114}.dg-d.now{box-shadow:inset 0 0 0 1.4px #C9CBD2}.dg-d.on{background:#101114;color:#fff}
+.dg-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-top:4px;font-size:14px;font-weight:650}.dg-h span{white-space:nowrap}.dg-h b{font-size:13px;font-weight:600;color:#575A63}
+.dg-l{width:100%;padding:0;border:0;border-bottom:1px solid #E3E4E8;background:none;font:inherit;font-size:13.5px;color:#575A63;text-align:left}.dg-l b{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:#101114;text-align:right}
+.dg-l i{flex:none;width:7px;height:7px;margin:-4px 3px 0 0;border:solid #8A8D96;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}.dg-l i.up{margin-top:4px;transform:rotate(225deg)}
+.dg-f{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#575A63}.dg-f .segs{flex:1}
 .tr-pv{border-radius:16px;background:#F4F5F7;padding:12px;font-size:13px}.tr-pvh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tr-pvh b{font-size:15px}.tr-pvh .mut{text-align:right}.tr-ko{color:#C8261B;font-weight:600}
 #tm-pv{position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px #FDFDFC}
 .tr-q{margin:10px 0 8px;font-size:15px;font-weight:700}#to-dy .tr-pv{margin-top:10px}
@@ -1284,6 +1293,7 @@ button.ms-r{border:0;background:none;padding:0;font:inherit}
 .tb-h{display:flex;align-items:center;gap:12px}.tb-h h1{flex:1}
 /* l'entrée des Réglages : une roue grise ; dans Budget (app), une pastille noire qui dit que ce sont ceux de toute l'app */
 .tb-set{width:44px;height:44px;margin:-3px -11px -3px 0;flex:none;border:0;background:none;color:#8A8D96;display:flex;align-items:center;justify-content:center;gap:7px;padding:0}.tb-set.app{width:auto;margin:0;padding:0 16px 0 13px;border-radius:22px;background:#101114;color:#fff;font-size:14px;font-weight:650;white-space:nowrap}
+.hm-s{flex:none;display:flex;align-items:center;gap:6px;margin-left:10px}.set-t{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bu-w{margin-top:10px;line-height:1.45}.bu-k{margin-top:16px;font-size:13px;color:#575A63}.bu-n{font-size:62px;margin-top:4px}.bu-n small{font-size:32px;font-weight:750}
 .bu-g{position:relative;margin-top:18px}
 .bu-b{position:absolute;left:0;width:var(--bw);padding:0;border:0;border-radius:7px;overflow:hidden;background:repeating-linear-gradient(-45deg,currentColor 0 1.6px,transparent 1.6px 5px)}

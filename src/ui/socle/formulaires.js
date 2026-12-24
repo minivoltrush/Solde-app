@@ -12,6 +12,8 @@ function sheetHTML() {
 }
 const head = t => `<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:18px">${t}</strong><button class="link" data-a="close">Fermer</button></div>`;
 const field = (label, id, key, type, extra) => `<label class="lab" for="${id}">${label}<input id="${id}" class="in" type="${type || 'text'}" value="${esc(ui.form[key])}" data-in="form" data-v="${key}" ${extra || ''}></label>`;
+/* un jour du mois, d'un toucher : la grille de 1 à 31, qui remplit ui.form[key] ; aujourd'hui est cerclé. Le 31 vaut le dernier jour d'un mois court */
+function dayGrid(key, sel, label) { const now = E.parts(T()).d; return `<div class="dg" role="group" aria-label="${label}">${Array.from({ length: 31 }, (_, k) => k + 1).map(d => `<button class="dg-d${d === sel ? ' on' : d === now ? ' now' : ''}" data-a="formSet" data-k="${key}" data-v="${d}" aria-pressed="${d === sel}">${d}</button>`).join('')}</div>`; }
 function signChips() { const f = ui.form; return `<div class="segs">${[['out', 'Dépense', 'r'], ['in', 'Rentrée', 'g']].map(([k, l, c]) => `<button class="seg ${c}${f.sign === k ? ' on' : ''}" data-a="formSet" data-k="sign" data-v="${k}" aria-pressed="${f.sign === k}">${l}</button>`).join('')}</div>`; }
 
 const nf = () => ({ error: '' });
