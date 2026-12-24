@@ -12,7 +12,7 @@
    plan : [{ i, a }], les parts des paies à venir, refaites à chaque enregistrement (enKeep) ; cyc : la paie déjà servie ; past : les achats faits }.
    Options o, données par l'interface : { pace : dépense par jour retenue (la plus chère du budget et du rythme réel), floor : à garder, z,
    sd : écart type par jour, pend : déjà payé mais pas encore débité }.
-   Dépend de E (engine.js : project, paydays, lastPay, dailyOf, copy ; programme.js : progOcc, pour enOld). Centimes, jours depuis 1970. */
+   Dépend de E (engine.js : project, paydays, lastPay, dailyAvg, wdShare, copy ; programme.js : progOcc, pour enOld). Centimes, jours depuis 1970. */
 (function (root) {
 'use strict';
 function makeEnvies(E) {
@@ -26,7 +26,7 @@ const EN_TOL = 5000;
 function enPlace(st, t, o) {
   const a = Math.max(t, st.anchor), pays = E.paydays(st, a + 440).filter(p => p.i > a).slice(0, 12), last = pays[pays.length - 1].i - 1, P = E.project(st, last), V = {};
   let more = o.pend || 0; V[st.anchor] = P.v[st.anchor] - more;
-  for (let i = st.anchor + 1; i <= last; i++) { const d = E.dailyOf(st, i); if (d > 0) more += Math.max(0, o.pace - d); V[i] = P.v[i] - more; }
+  for (let i = st.anchor + 1; i <= last; i++) { const d = E.dailyAvg(st, i); if (d > 0) more += Math.max(0, o.pace - d) * E.wdShare(st, i); V[i] = P.v[i] - Math.round(more); }
   const save = st.saving || 0, floor = Math.max(o.floor || 0, save), from = a === st.anchor ? a : a - 1;
   const C = pays.map((p, k) => { const x0 = k ? pays[k - 1].i : from, x1 = p.i - 1; let low = Infinity; for (let i = x0; i <= x1; i++) low = Math.min(low, V[i]); return { k, i: k ? x0 : t, x1, low, eve: V[x1] }; });
   let m = Infinity; for (let k = C.length - 1; k >= 0; k--) { const c = C[k]; m = Math.min(m, c.low); c.room = Math.floor(m - floor); c.sure = c.room - (o.z || 0) * (o.sd || 0) * Math.sqrt(Math.max(0, c.x1 - a)); }

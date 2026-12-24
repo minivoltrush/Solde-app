@@ -24,6 +24,8 @@ function wkAvail(mon, CH, pk) {
   const U = pkUnk(mon), R = pkRav(CH), link = !R.stale && !R.trip, av = pk.now, cap = link ? R.rav - R.F : Infinity, real = Math.max(0, Math.min(av, cap));
   return { U, av, real, tight: av > 0 && real < av };
 }
+/* selon le jour : le plus gros jour encore à venir cette semaine, s'il dépasse nettement la moyenne (« 46 € gardés pour samedi ») */
+function wkKept(pk, H) { if (!wdOn()) return ''; const d = pk.days.filter(x => !x.open && !E.tripAt(S, x.i)).sort((a, b) => b.cr - a.cr)[0]; return d && d.cr >= 1.3 * E.dailyAvg(S, d.i) ? `, ${H(d.cr).replace(/,00(\s?€)$/, '$1')} gardés pour ${WDL[E.parts(d.i).wd]}` : ''; }
 function wkBlock(mon, CH, pk, tr) {
   const t = T(), hid = S.settings.hidden, H = v => hid ? '••' : money(v), { U, av, real, tight } = wkAvail(mon, CH, pk);
   const sp = pk.days.reduce((x, d) => x + Math.max(0, d.sp), 0), bud = pk.days.reduce((x, d) => x + d.cr, 0) + Math.max(0, pk.carry), L = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -32,7 +34,7 @@ function wkBlock(mon, CH, pk, tr) {
     return `<span class="wb-d${fut ? ' fut' : ''}${d.i === t ? ' now' : ''}"><span class="wb-c">${fut ? '' : `${dk > 0 ? `<i class="sp" style="width:${pc(dk)}"></i>` : ''}${hz > 0 ? `<i class="un" style="width:${pc(hz)}"></i>` : ''}${bl > 0 ? `<i class="av" style="width:${pc(bl)}"></i>` : ''}${ov > 50 ? `<i class="ov" style="width:${pc(ov)}"></i>` : ''}`}</span><span class="wb-l">${L[k]}</span></span>`; }).join('');
   const nx = pk.next ? `<span class="wb-nx"><b>+${H(pk.next.cr)}</b> ${pk.next.i === t ? 'à ' + hActW()[0] + ' h' : 'demain'}</span>` : '';
   const head = av < 0 ? 'Budget de la semaine dépassé' : 'À dépenser cette semaine', val = av < 0 ? H(-av) : H(real), bad = av < 0 || (tight && real === 0);
-  const tv = weekParts(mon).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0), sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${tv && tv < bud ? `, dont ${tripIcos(mon, mon + 6)} ${H(tv)}` : ''}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer` : ''}`;
+  const tv = weekParts(mon).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0), sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${tv && tv < bud ? `, dont ${tripIcos(mon, mon + 6)} ${H(tv)}` : ''}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer` : wkKept(pk, H)}`;
   const tag = tr ? ' · ' + tripIco(tr) + ' ' + esc(tr.name) : '';
   return `<button class="wb" data-a="weekOpen" data-v="${mon}" aria-label="${head}${tag} : ${val}. Ouvrir la semaine"><span class="wb-t"><span>${head}${tag}</span>${nx}</span><span class="wb-v num${bad ? ' down' : ''}">${val}</span><span class="wb-bar" aria-hidden="true">${cells}</span><span class="wb-s">${sub}</span></button>`;
 }
@@ -98,7 +100,7 @@ function pkHero(P, a) {
   else if (cur) { const W = wkAvail(a, null, P), nx = P.next ? `<span class="up">+${H(P.next.cr)}</span> ${when(P.next.i)}` : 'dernier jour de la semaine', uc = W.U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(W.U.u)} à confirmer` : '';
     if (W.av >= 0) { val = W.real; lab = 'À dépenser maintenant'; sub = (W.tight ? '<span class="down">reste à vivre trop juste</span> · ' : '') + nx + uc; }
     else { val = W.av; lab = 'Budget dépassé'; sub = (P.zero ? 'de retour ' + when(P.zero) : 'jusqu\'à dimanche') + uc; } }
-  else { lab = 'À dépenser lundi matin'; val = P.carry + P.days[0].cr; sub = `puis <span class="up">+${H(P.days[0].cr)}</span> chaque matin`; }
+  else { lab = 'À dépenser lundi matin'; val = P.carry + P.days[0].cr; sub = wdOn() ? `puis chaque matin le montant du jour, <span class="up">+${H(Math.max(...P.days.map(d => d.cr)))}</span> au plus` : `puis <span class="up">+${H(P.days[0].cr)}</span> chaque matin`; }
   return `<div class="pk"><div class="pk-lab">${lab}</div><div class="pk-v num${val < (past ? -1000 : 0) ? ' down' : ''}">${H(val)}</div><div class="pk-sub">${sub}</div></div>`;
 }
 /* barres des jours sous la courbe, mêmes colonnes : boîte = montant du jour, bleu = dépensé dedans, rouge = au-delà ; pointillés : à venir
@@ -122,13 +124,13 @@ function wkMax(a) { const ws = weekSet(a); if (ws && ws.m === 'auto' && ws.a != 
 function wkPreview() {
   const a = ui.wk, w = weekStat(a), amt = wkAmt(), ws = weekSet(a), curAmt = ws ? ws.a : S.daily.amount, len = hActLen(); if (!w.n || !(w.Hw > 0) || amt === curAmt) return '';
   /* seuls les jours hors projet changent de montant */
-  const own = weekDays(a, 7).filter(d => !E.tripAt(S, d.i)), e = own.length < 7 ? w.ord + Math.round(own.reduce((x, d) => x + (amt - dlyDay(d.i)) * d.cov, 0) / len) : Math.round(amt * w.Hw / len) - w.spent, wd = ecartWord(e), wo = ecartWord(w.ord), cl = wd === 'dans le prévu' ? '' : tone(e);
+  const own = weekDays(a, 7).filter(d => !E.tripAt(S, d.i)), e = own.length < 7 || wdOn() ? w.ord + Math.round(own.reduce((x, d) => x + (E.wdAt(S, d.i, amt) - dlyDay(d.i)) * d.cov, 0) / len) : Math.round(amt * w.Hw / len) - w.spent, wd = ecartWord(e), wo = ecartWord(w.ord), cl = wd === 'dans le prévu' ? '' : tone(e);
   return `Avec ${money(amt)} par jour : <strong class="${cl}">${wd}${wd === 'dans le prévu' ? '' : ' ' + money(Math.abs(e))}</strong> <span class="mut">au lieu ${wo === 'dans le prévu' ? 'de « dans le prévu »' : (wo === 'marge' ? 'd\'une marge de ' : 'd\'un dépassement de ') + money(Math.abs(w.ord))}</span>`;
 }
 function wkLive() { const p = document.getElementById('wk-prev'), t = document.getElementById('wk-tot'), b = document.getElementById('wk-go'); const h = wkPreview(); if (p) { p.innerHTML = h; p.style.display = h ? '' : 'none'; } if (t) t.textContent = wkTotText(); if (b) b.textContent = wkGoText(); }
 /* les jours de la semaine que ce montant règle : ceux d'un projet qui remplace le quotidien ont le sien */
 const wkFree = a => [0, 1, 2, 3, 4, 5, 6].filter(k => !E.tripAt(S, a + k)).length;
-const wkTotText = () => { const amt = wkAmt(), n = wkFree(ui.wk); return 'soit ' + money(amt * n) + (n < 7 ? ' sur ' + days(n) + ', hors ' + tripIcos(ui.wk, ui.wk + 6) : ' la semaine') + (ui.form.m !== 'def' ? ' · par défaut ' + money(S.daily.amount) : ''); };
+const wkTotText = () => { const amt = wkAmt(), n = wkFree(ui.wk), sum = [0, 1, 2, 3, 4, 5, 6].reduce((x, k) => x + (E.tripAt(S, ui.wk + k) ? 0 : E.wdAt(S, ui.wk + k, amt)), 0); return 'soit ' + money(sum) + (n < 7 ? ' sur ' + days(n) + ', hors ' + tripIcos(ui.wk, ui.wk + 6) : ' la semaine') + (wdOn() ? ', selon le jour' : '') + (ui.form.m !== 'def' ? ' · par défaut ' + money(S.daily.amount) : ''); };
 const wkGoText = () => { const f = ui.form; return f.m === 'def' ? 'Revenir au montant par défaut' : f.m === 'auto' ? 'Prendre le maximum pour la semaine' : 'Fixer ' + money(wkAmt()) + ' pour la semaine'; };
 /* Feuille d'une semaine. Budget activé : le chiffre du budget (pkHero), dépensé sur le budget en une barre, la courbe du budget et les
    barres des jours, les pastilles, sa place dans le reste à vivre (semaine en cours), puis les réglages de la semaine (montant par jour,
@@ -188,7 +190,7 @@ Object.assign(A, {
   weekNav: v => { A.weekOpen(ui.wk + 7 * Number(v)); },
   weekSave: () => { const f = ui.form, a = ui.wk, n = E.copy(S), W = n.weekDly || (n.weekDly = {});
     if (f.m === 'perso') { const v = parse(f.a || ''); if (f.a === '' || !(v >= 0)) { f.error = 'Indiquez un montant par jour.'; return; } W[a] = { m: 'perso', a: v, at: T() }; }
-    else if (f.m === 'auto') { const old = (S.weekDly || {})[a]; if (!(old && old.m === 'auto' && old.a != null)) { const x = E.copy(S); if (x.weekDly) delete x.weekDly[a]; const sm = E.summary(x, T()); W[a] = { m: 'auto', a: sm.perDay != null ? Math.max(0, sm.perDay) : S.daily.amount, at: T() }; } }
+    else if (f.m === 'auto') { const old = (S.weekDly || {})[a]; if (!(old && old.m === 'auto' && old.a != null)) { const mx = E.weekMax(S, T(), a); W[a] = { m: 'auto', a: mx != null ? Math.max(0, mx) : S.daily.amount, at: T() }; } }
     else delete W[a];
     if (f.m === 'auto') n.daily.autoWeek = !!f.all; else if (a === E.weekMon(T())) n.daily.autoWeek = false;
     commit(n, f.m === 'def' ? 'Semaine au montant par défaut' : f.m === 'auto' ? 'Semaine au maximum' : 'Montant fixé pour la semaine'); ui.sheet = null; return true; },

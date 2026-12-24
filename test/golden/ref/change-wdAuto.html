@@ -1,0 +1,3200 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#0F7A36" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0">
+</path>
+<path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0">
+</path>
+<path d="M17 17h-11v-14h-2">
+</path>
+<path d="M6 5l14 1l-1 7h-13">
+</path>
+</svg>
+</span>
+<h1>Dépenses du quotidien</h1>
+</div>
+<label class="row">
+<span class="grow">Les estimer chaque jour<span class="sub">Courses, repas, sorties, sans les saisir une à une.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="dailyOn" checked="">
+</label>
+<div>
+<div class="mut">Par jour, en moyenne</div>
+<div class="amount slim">
+<input id="dailyAmt" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="14,00" data-ch="dailyAmt" aria-label="Montant par jour">
+<span class="num" style="font-size:24px">€</span>
+</div>
+</div>
+<div class="mut">Le solde estimé baisse du montant de chaque jour entre deux mises à jour.</div>
+<div class="wd-os" role="radiogroup" aria-label="Comment répartir le montant par jour">
+<div class="wd-q">Comment le répartir</div>
+<button class="wd-o" role="radio" aria-checked="false" data-a="wdSet" data-v="0">
+<svg class="wd-i eq" width="44" height="30" aria-hidden="true">
+<rect x="0.0" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="6.3" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="12.6" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="18.9" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="25.2" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="31.5" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="37.8" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+</svg>
+<span class="grow">
+<span class="wd-ot">Pareil chaque jour</span>
+<span class="sub">14&nbsp;€ du lundi au dimanche</span>
+</span>
+<i class="wd-r" aria-hidden="true">
+</i>
+</button>
+<button class="wd-o on" role="radio" aria-checked="true" data-a="wdSet" data-v="1">
+<svg class="wd-i dw" width="44" height="30" aria-hidden="true">
+<rect x="0.0" y="23.5" width="4.6" height="6.5" rx="1.4">
+</rect>
+<rect x="6.3" y="23.3" width="4.6" height="6.7" rx="1.4">
+</rect>
+<rect x="12.6" y="20.8" width="4.6" height="9.2" rx="1.4">
+</rect>
+<rect x="18.9" y="16.1" width="4.6" height="13.9" rx="1.4">
+</rect>
+<rect x="25.2" y="15.4" width="4.6" height="14.6" rx="1.4">
+</rect>
+<rect x="31.5" y="0.0" width="4.6" height="30.0" rx="1.4">
+</rect>
+<rect x="37.8" y="23.0" width="4.6" height="7.0" rx="1.4">
+</rect>
+</svg>
+<span class="grow">
+<span class="wd-ot">Selon le jour</span>
+<span class="sub">Le samedi compte plus que le lundi</span>
+</span>
+<i class="wd-r" aria-hidden="true">
+</i>
+</button>
+</div>
+<div class="wd-ed" id="wd-ed" style="height:170px" role="group" aria-label="Montant de chaque jour, à glisser">
+<i class="wd-av" style="bottom:54.7px">
+</i>
+<div class="wd-c">
+<i class="wd-b" style="height:27.3px">
+</i>
+<b class="wd-n" style="bottom:32.3px">7 €</b>
+<span class="wd-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="lundi" aria-valuemin="0" aria-valuemax="98" aria-valuenow="7" aria-valuetext="7&nbsp;€" data-d="0" style="bottom:-2.7px">
+</span>
+</div>
+<div class="wd-c">
+<i class="wd-b" style="height:27.3px">
+</i>
+<b class="wd-n" style="bottom:32.3px">7 €</b>
+<span class="wd-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="mardi" aria-valuemin="0" aria-valuemax="98" aria-valuenow="7" aria-valuetext="7&nbsp;€" data-d="1" style="bottom:-2.7px">
+</span>
+</div>
+<div class="wd-c">
+<i class="wd-b" style="height:39.1px">
+</i>
+<b class="wd-n" style="bottom:44.1px">10 €</b>
+<span class="wd-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="mercredi" aria-valuemin="0" aria-valuemax="98" aria-valuenow="10" aria-valuetext="10&nbsp;€" data-d="2" style="bottom:9.1px">
+</span>
+</div>
+<div class="wd-c">
+<i class="wd-b" style="height:62.5px">
+</i>
+<b class="wd-n" style="bottom:67.5px">16 €</b>
+<span class="wd-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="jeudi" aria-valuemin="0" aria-valuemax="98" aria-valuenow="16" aria-valuetext="16&nbsp;€" data-d="3" style="bottom:32.5px">
+</span>
+</div>
+<div class="wd-c">
+<i class="wd-b" style="height:62.5px">
+</i>
+<b class="wd-n" style="bottom:67.5px">16 €</b>
+<span class="wd-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="vendredi" aria-valuemin="0" aria-valuemax="98" aria-valuenow="16" aria-valuetext="16&nbsp;€" data-d="4" style="bottom:32.5px">
+</span>
+</div>
+<div class="wd-c">
+<i class="wd-b" style="height:132.8px">
+</i>
+<b class="wd-n" style="bottom:137.8px">34 €</b>
+<span class="wd-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="samedi" aria-valuemin="0" aria-valuemax="98" aria-valuenow="34" aria-valuetext="34&nbsp;€" data-d="5" style="bottom:102.8px">
+</span>
+</div>
+<div class="wd-c">
+<i class="wd-b" style="height:31.3px">
+</i>
+<b class="wd-n" style="bottom:36.3px">8 €</b>
+<span class="wd-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="dimanche" aria-valuemin="0" aria-valuemax="98" aria-valuenow="8" aria-valuetext="8&nbsp;€" data-d="6" style="bottom:1.3px">
+</span>
+</div>
+</div>
+<div class="wd-x" aria-hidden="true">
+<span>L</span>
+<span>M</span>
+<span>M</span>
+<span>J</span>
+<span>V</span>
+<span>S</span>
+<span>D</span>
+</div>
+<div class="wd-s">
+<span class="mut">
+<b>98&nbsp;€ par semaine</b>, comme avant</span>
+<button class="link" data-a="wdReset">Tout remettre à 14&nbsp;€</button>
+</div>
+<div class="wd-t" id="wd-t">
+<b>Essayé sur vos 8 dernières semaines</b>
+<div class="sub">Mises à jour tombées à 10 € près</div>
+<div class="wd-tr">
+<span>Pareil</span>
+<span class="wd-d many" role="img" aria-label="8 mises à jour sur 24">
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+</span>
+<b>8</b>
+</div>
+<div class="wd-tr on">
+<span>Selon le jour</span>
+<span class="wd-d many" role="img" aria-label="24 mises à jour sur 24">
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+</span>
+<b>24</b>
+</div>
+</div>
+<label class="row">
+<span class="grow">Suivre mes habitudes<span class="sub">Recalculé chaque lundi, d'après vos mises à jour.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="wdAuto">
+</label>
+<section class="bm">
+<div class="cy-nav">
+<button class="wk-arr" data-a="cycNav" data-v="-1" aria-label="Cycle précédent">‹</button>
+<div class="cy-t">
+<b>Cycle en cours</b>
+<span>du 27&nbsp;nov. au 21&nbsp;déc.</span>
+</div>
+<button class="wk-arr" data-a="cycNav" data-v="1" aria-label="Cycle suivant">›</button>
+</div>
+<div id="ru-pn" class="ru-pn">
+<span class="mut">Glissez sur les jours ; touchez pour ouvrir la semaine.</span>
+</div>
+<div class="scrub" data-sc="ru" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
+<div class="ru" role="group" aria-label="Le quotidien, jour par jour">
+<button class="ru-d" data-a="weekOpen" data-v="20780" aria-label="27&nbsp;nov. : 16,52&nbsp;€ dépensés sur 16,00&nbsp;€">
+<i class="ru-b" style="height:19.8px">
+</i>
+<i class="ru-s" style="height:19.8px">
+</i>
+<i class="ru-o" style="bottom:19.8px;height:0.6px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20780" aria-label="28&nbsp;nov. : 33,96&nbsp;€ dépensés sur 33,00&nbsp;€">
+<i class="ru-b" style="height:40.7px">
+</i>
+<i class="ru-s" style="height:40.7px">
+</i>
+<i class="ru-o" style="bottom:40.7px;height:1.2px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20780" aria-label="29&nbsp;nov. : 8,72&nbsp;€ dépensés sur 8,00&nbsp;€">
+<i class="ru-b" style="height:9.9px">
+</i>
+<i class="ru-s" style="height:9.9px">
+</i>
+<i class="ru-o" style="bottom:9.9px;height:0.9px">
+</i>
+</button>
+<button class="ru-d mon" data-a="weekOpen" data-v="20787" aria-label="30&nbsp;nov. : 5,19&nbsp;€ dépensés sur 7,00&nbsp;€">
+<i class="ru-b" style="height:8.6px">
+</i>
+<i class="ru-s" style="height:6.4px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="1er&nbsp;déc. : 5,32&nbsp;€ dépensés sur 8,00&nbsp;€">
+<i class="ru-b" style="height:9.9px">
+</i>
+<i class="ru-s" style="height:6.6px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="2&nbsp;déc. : 9,42&nbsp;€ dépensés sur 10,00&nbsp;€">
+<i class="ru-b" style="height:12.3px">
+</i>
+<i class="ru-s" style="height:11.6px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="3&nbsp;déc. : 14,81&nbsp;€ dépensés sur 16,00&nbsp;€">
+<i class="ru-b" style="height:19.8px">
+</i>
+<i class="ru-s" style="height:18.3px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="4&nbsp;déc. : 15,50&nbsp;€ dépensés sur 16,00&nbsp;€">
+<i class="ru-b" style="height:19.8px">
+</i>
+<i class="ru-s" style="height:19.1px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="5&nbsp;déc. : 35,64&nbsp;€ dépensés sur 33,00&nbsp;€">
+<i class="ru-b" style="height:40.7px">
+</i>
+<i class="ru-s" style="height:40.7px">
+</i>
+<i class="ru-o" style="bottom:40.7px;height:3.3px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="6&nbsp;déc. : 8,09&nbsp;€ dépensés sur 8,00&nbsp;€">
+<i class="ru-b" style="height:9.9px">
+</i>
+<i class="ru-s" style="height:9.9px">
+</i>
+</button>
+<button class="ru-d mon" data-a="weekOpen" data-v="20794" aria-label="7&nbsp;déc. : 0,00&nbsp;€ dépensés sur 7,00&nbsp;€">
+<i class="ru-b" style="height:8.6px">
+</i>
+<i class="ru-u" style="bottom:0.0px;height:8.6px">
+</i>
+</button>
+<button class="ru-d now" data-a="weekOpen" data-v="20794" aria-label="8&nbsp;déc. : 0,00&nbsp;€ dépensés sur 7,00&nbsp;€">
+<i class="ru-b" style="height:8.6px">
+</i>
+<i class="ru-u" style="bottom:0.0px;height:4.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="9&nbsp;déc. : à venir, 10,00&nbsp;€">
+<i class="ru-b fut" style="height:12.3px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="10&nbsp;déc. : à venir, 16,00&nbsp;€">
+<i class="ru-b fut" style="height:19.8px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="11&nbsp;déc. : à venir, 16,00&nbsp;€">
+<i class="ru-b fut" style="height:19.8px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="12&nbsp;déc. : à venir, 34,00&nbsp;€">
+<i class="ru-b fut" style="height:42.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="13&nbsp;déc. : à venir, 8,00&nbsp;€">
+<i class="ru-b fut" style="height:9.9px">
+</i>
+</button>
+<button class="ru-d mon" data-a="weekOpen" data-v="20801" aria-label="14&nbsp;déc. : à venir, 7,00&nbsp;€">
+<i class="ru-b fut" style="height:8.6px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="15&nbsp;déc. : à venir, 7,00&nbsp;€">
+<i class="ru-b fut" style="height:8.6px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="16&nbsp;déc. : à venir, 10,00&nbsp;€">
+<i class="ru-b fut" style="height:12.3px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="17&nbsp;déc. : à venir, 16,00&nbsp;€">
+<i class="ru-b fut" style="height:19.8px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="18&nbsp;déc. : à venir, 16,00&nbsp;€">
+<i class="ru-b fut" style="height:19.8px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="19&nbsp;déc. : à venir, 34,00&nbsp;€">
+<i class="ru-b fut" style="height:42.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="20&nbsp;déc. : à venir, 8,00&nbsp;€">
+<i class="ru-b fut" style="height:9.9px">
+</i>
+</button>
+<button class="ru-d mon" data-a="weekOpen" data-v="20808" aria-label="21&nbsp;déc. : à venir, 7,00&nbsp;€">
+<i class="ru-b fut" style="height:8.6px">
+</i>
+</button>
+<span class="ru-pay" aria-hidden="true">
+</span>
+<button class="ru-d nx" data-a="weekOpen" data-v="20808" aria-label="22&nbsp;déc. : à venir, 7,00&nbsp;€">
+<i class="ru-b fut" style="height:8.6px">
+</i>
+</button>
+<button class="ru-d nx" data-a="weekOpen" data-v="20808" aria-label="23&nbsp;déc. : à venir, 10,00&nbsp;€">
+<i class="ru-b fut" style="height:12.3px">
+</i>
+</button>
+<button class="ru-d nx" data-a="weekOpen" data-v="20808" aria-label="24&nbsp;déc. : à venir, 16,00&nbsp;€">
+<i class="ru-b fut" style="height:19.8px">
+</i>
+</button>
+<button class="ru-d nx" data-a="weekOpen" data-v="20808" aria-label="25&nbsp;déc. : à venir, 16,00&nbsp;€">
+<i class="ru-b fut" style="height:19.8px">
+</i>
+</button>
+<button class="ru-d nx" data-a="weekOpen" data-v="20808" aria-label="26&nbsp;déc. : à venir, 34,00&nbsp;€">
+<i class="ru-b fut" style="height:42.0px">
+</i>
+</button>
+<button class="ru-d nx" data-a="weekOpen" data-v="20808" aria-label="27&nbsp;déc. : à venir, 8,00&nbsp;€">
+<i class="ru-b fut" style="height:9.9px">
+</i>
+</button>
+</div>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+</div>
+<div class="ru-x">
+<span>27&nbsp;nov.</span>
+<span class="ru-t" style="left:35.7%">auj.</span>
+<span>paie 22&nbsp;déc.</span>
+</div>
+<div class="pr-leg">
+<span>
+<i class="bm-lb">
+</i>montant du jour</span>
+<span>
+<i class="bu">
+</i>dépensé</span>
+<span>
+<i class="mi">
+</i>au-delà</span>
+<span>
+<i class="wb-k">
+</i>à confirmer</span>
+</div>
+</section>
+<section class="ev-s">
+<div class="pr-h">Semaine par semaine</div>
+<div class="mut" style="font-size:13px">Grossissez une semaine (fêtes, vacances) : l'effet se lit avant d'appliquer.</div>
+<div class="ev-list">
+<div class="ev past">
+<div class="ev-l">
+<span>27&nbsp;nov. – 29&nbsp;nov.</span>
+<span class="sub">59,20&nbsp;€ dépensés</span>
+<span class="ev-bar">
+<span class="ev-box" style="width:58.2%">
+<i style="width:100.0%">
+</i>
+</span>
+<span class="ev-ov" style="left:58.2%;width:2.2%">
+</span>
+</span>
+</div>
+<b class="num ev-v">57,00&nbsp;€</b>
+<span class="ev-st">
+<span class="up">✓ tenue</span>
+</span>
+</div>
+<div class="ev past">
+<div class="ev-l">
+<span>30&nbsp;nov. – 6&nbsp;déc.</span>
+<span class="sub">93,96&nbsp;€ dépensés</span>
+<span class="ev-bar">
+<span class="ev-box" style="width:100.0%">
+<i style="width:95.9%">
+</i>
+</span>
+</span>
+</div>
+<b class="num ev-v">98,00&nbsp;€</b>
+<span class="ev-st">
+<span class="mut">en cours</span>
+</span>
+</div>
+<div class="ev">
+<div class="ev-l">
+<span>7&nbsp;déc. – 13&nbsp;déc.</span>
+<span class="sub">14,00&nbsp;€ par jour en moyenne, 7 jours</span>
+<span class="ev-bar">
+<span class="ev-box" style="width:100.0%">
+</span>
+</span>
+</div>
+<b class="num ev-v">98,00&nbsp;€</b>
+<span class="ev-pm">
+<button class="wk-pm" data-a="envStep" data-v="20794:-100" aria-label="Moins 1 € par jour">−</button>
+<button class="wk-pm" data-a="envStep" data-v="20794:100" aria-label="Plus 1 € par jour">+</button>
+</span>
+</div>
+<div class="ev">
+<div class="ev-l">
+<span>14&nbsp;déc. – 20&nbsp;déc.</span>
+<span class="sub">14,00&nbsp;€ par jour en moyenne, 7 jours</span>
+<span class="ev-bar">
+<span class="ev-box fut" style="width:100.0%">
+</span>
+</span>
+</div>
+<b class="num ev-v">98,00&nbsp;€</b>
+<span class="ev-pm">
+<button class="wk-pm" data-a="envStep" data-v="20801:-100" aria-label="Moins 1 € par jour">−</button>
+<button class="wk-pm" data-a="envStep" data-v="20801:100" aria-label="Plus 1 € par jour">+</button>
+</span>
+</div>
+<div class="ev">
+<div class="ev-l">
+<span>21&nbsp;déc.</span>
+<span class="sub">Selon le jour, 1 jour</span>
+<span class="ev-bar">
+<span class="ev-box fut" style="width:7.1%">
+</span>
+</span>
+</div>
+<b class="num ev-v">7,00&nbsp;€</b>
+<span class="ev-pm">
+<button class="wk-pm" data-a="envStep" data-v="20808:-100" aria-label="Moins 1 € par jour">−</button>
+<button class="wk-pm" data-a="envStep" data-v="20808:100" aria-label="Plus 1 € par jour">+</button>
+</span>
+</div>
+</div>
+<div class="ev-r">
+<span>Libre en plus du quotidien</span>
+<b class="num">2 557,21&nbsp;€</b>
+</div>
+</section>
+<section class="tt">
+<div class="pr-h">Total du cycle</div>
+<div class="tt-bar" aria-hidden="true">
+<i class="sp" style="width:42.8%">
+</i>
+<i class="un" style="width:2.9%">
+</i>
+</div>
+<div class="bm-k">
+<div>
+<span class="bm-kl">Prévu</span>
+<b class="num">358,00&nbsp;€</b>
+<span class="bm-ks">sur le cycle</span>
+</div>
+<div>
+<span class="bm-kl">Dépensé</span>
+<b class="num">153,16&nbsp;€</b>
+<span class="bm-ks">
+<i class="wb-k">
+</i>10,25&nbsp;€ à confirmer</span>
+</div>
+<div>
+<span class="bm-kl">Reste</span>
+<b class="num">204,84&nbsp;€</b>
+<span class="bm-ks">pas encore dépensé</span>
+</div>
+</div>
+<div class="tt-l">1 semaine tenue sur 1</div>
+<div class="bm-r">
+<span>Effet sur le reste à vivre</span>
+<b class="num up">+5,59&nbsp;€</b>
+</div>
+</section>
+<section class="vq-v">
+<div class="pr-h">Votre vrai quotidien · 28 jours</div>
+<div class="scrub" data-sc="vq" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
+<div class="vq-c" style="height:112px" role="img" aria-label="Dépense de chaque jour complet, face à votre montant">
+<i class="vq-amt" style="left:0.00%;right:auto;width:3.57%;top:85.6px">
+</i>
+<i class="vq-amt" style="left:3.57%;right:auto;width:3.57%;top:80.5px">
+</i>
+<i class="vq-amt" style="left:7.14%;right:auto;width:3.57%;top:65.2px">
+</i>
+<i class="vq-amt" style="left:10.71%;right:auto;width:3.57%;top:65.2px">
+</i>
+<i class="vq-amt" style="left:14.29%;right:auto;width:3.57%;top:21.8px">
+</i>
+<i class="vq-amt" style="left:17.86%;right:auto;width:3.57%;top:85.6px">
+</i>
+<i class="vq-amt" style="left:21.43%;right:auto;width:3.57%;top:88.1px">
+</i>
+<i class="vq-amt" style="left:25.00%;right:auto;width:3.57%;top:85.6px">
+</i>
+<i class="vq-amt" style="left:28.57%;right:auto;width:3.57%;top:80.5px">
+</i>
+<i class="vq-amt" style="left:32.14%;right:auto;width:3.57%;top:65.2px">
+</i>
+<i class="vq-amt" style="left:35.71%;right:auto;width:3.57%;top:65.2px">
+</i>
+<i class="vq-amt" style="left:39.29%;right:auto;width:3.57%;top:21.8px">
+</i>
+<i class="vq-amt" style="left:42.86%;right:auto;width:3.57%;top:85.6px">
+</i>
+<i class="vq-amt" style="left:46.43%;right:auto;width:3.57%;top:88.1px">
+</i>
+<i class="vq-amt" style="left:50.00%;right:auto;width:3.57%;top:85.6px">
+</i>
+<i class="vq-amt" style="left:53.57%;right:auto;width:3.57%;top:80.5px">
+</i>
+<i class="vq-amt" style="left:57.14%;right:auto;width:3.57%;top:65.2px">
+</i>
+<i class="vq-amt" style="left:60.71%;right:auto;width:3.57%;top:65.2px">
+</i>
+<i class="vq-amt" style="left:64.29%;right:auto;width:3.57%;top:21.8px">
+</i>
+<i class="vq-amt" style="left:67.86%;right:auto;width:3.57%;top:85.6px">
+</i>
+<i class="vq-amt" style="left:71.43%;right:auto;width:3.57%;top:88.1px">
+</i>
+<i class="vq-amt" style="left:75.00%;right:auto;width:3.57%;top:85.6px">
+</i>
+<i class="vq-amt" style="left:78.57%;right:auto;width:3.57%;top:80.5px">
+</i>
+<i class="vq-amt" style="left:82.14%;right:auto;width:3.57%;top:65.2px">
+</i>
+<i class="vq-amt" style="left:85.71%;right:auto;width:3.57%;top:65.2px">
+</i>
+<i class="vq-amt" style="left:89.29%;right:auto;width:3.57%;top:21.8px">
+</i>
+<i class="vq-amt" style="left:92.86%;right:auto;width:3.57%;top:85.6px">
+</i>
+<i class="vq-amt" style="left:96.43%;right:auto;width:3.57%;top:88.1px">
+</i>
+<i class="vq-pt" style="left:1.79%;top:83.3px">
+</i>
+<i class="vq-pt" style="left:5.36%;top:77.4px">
+</i>
+<i class="vq-pt" style="left:8.93%;top:66.8px">
+</i>
+<i class="vq-pt" style="left:12.50%;top:65.1px">
+</i>
+<i class="vq-pt" style="left:16.07%;top:24.9px">
+</i>
+<i class="vq-pt" style="left:19.64%;top:95.5px">
+</i>
+<i class="vq-pt" style="left:23.21%;top:88.9px">
+</i>
+<i class="vq-pt" style="left:26.79%;top:88.6px">
+</i>
+<i class="vq-pt" style="left:30.36%;top:79.2px">
+</i>
+<i class="vq-pt" style="left:33.93%;top:63.8px">
+</i>
+<i class="vq-pt" style="left:37.50%;top:62.1px">
+</i>
+<i class="vq-pt" style="left:41.07%;top:22.9px">
+</i>
+<i class="vq-pt" style="left:44.64%;top:86.8px">
+</i>
+<i class="vq-pt" style="left:48.21%;top:87.5px">
+</i>
+<i class="vq-pt" style="left:51.79%;top:87.3px">
+</i>
+<i class="vq-pt" style="left:55.36%;top:81.0px">
+</i>
+<i class="vq-pt" style="left:58.93%;top:65.6px">
+</i>
+<i class="vq-pt" style="left:62.50%;top:63.9px">
+</i>
+<i class="vq-pt" style="left:66.07%;top:19.4px">
+</i>
+<i class="vq-pt" style="left:69.64%;top:83.7px">
+</i>
+<i class="vq-pt" style="left:73.21%;top:92.8px">
+</i>
+<i class="vq-pt" style="left:76.79%;top:92.4px">
+</i>
+<i class="vq-pt" style="left:80.36%;top:82.0px">
+</i>
+<i class="vq-pt" style="left:83.93%;top:68.2px">
+</i>
+<i class="vq-pt" style="left:87.50%;top:66.5px">
+</i>
+<i class="vq-pt" style="left:91.07%;top:15.1px">
+</i>
+<i class="vq-pt" style="left:94.64%;top:84.6px">
+</i>
+</div>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #2236D9;display:none;pointer-events:none;transform:translate(-50%,-50%)">
+</i>
+<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
+</div>
+</div>
+<div class="ru-x">
+<span>10&nbsp;nov.</span>
+<span>hier</span>
+</div>
+<div class="vq-leg">
+<span>
+<i class="amt">
+</i>votre montant, 14,00&nbsp;€ en moyenne</span>
+<span>
+<i class="pt">
+</i>un jour complet</span>
+</div>
+<div class="bm-k">
+<div>
+<span class="bm-kl">Moyenne</span>
+<b class="num">13,78&nbsp;€</b>
+</div>
+<div>
+<span class="bm-kl">7 derniers</span>
+<b class="num">13,47&nbsp;€</b>
+</div>
+<div>
+<span class="bm-kl">Au-dessus</span>
+<b class="num">0/27</b>
+</div>
+</div>
+<div class="vq-use">
+<span class="mut">Estimé sur 21 jours, 10 mises à jour</span>
+<span class="up">✓ appliqué</span>
+</div>
+</section>
+<label class="row">
+<span class="grow">Ajuster automatiquement<span class="sub">Claude Haiku analyse vos mises à jour de soldes des dernières semaines et écarte les dépenses exceptionnelles.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="dailyAuto">
+</label>
+<div class="ai-card">
+<div style="display:flex;align-items:center;gap:8px">
+<span class="ai-tag">
+<svg class="ai-mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+<path fill="currentColor" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z">
+</path>
+<path fill="currentColor" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55">
+</path>
+</svg>Claude Haiku</span>
+<span class="grow">
+</span>
+<button class="link" data-a="aiDaily" style="font-size:13px">Recalculer</button>
+</div>
+<div class="mut">Pas encore d'estimation.</div>
+</div>
+</main>
+<div class="flash glass" role="status">
+<span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">Ces montants ne changent plus tout seuls</span>
+<button class="btn pri" data-a="undo">Annuler</button>
+<button class="btn" data-a="noflash" aria-label="Fermer">×</button>
+</div>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
+</div>
+</nav>
+</div>
+
+<!-- ÉTAT -->
+{
+ "app": "solde",
+ "v": 2,
+ "anchor": 20793,
+ "banks": [
+  {
+   "id": "b1",
+   "name": "LCL",
+   "balance": 246021
+  },
+  {
+   "id": "b2",
+   "name": "BoursoBank",
+   "balance": 35000
+  }
+ ],
+ "monthly": [],
+ "extras": [],
+ "over": {
+  "m4@24323": {
+   "i": 20793,
+   "late": 20792
+  }
+ },
+ "history": [
+  {
+   "i": 20637,
+   "v": 496583
+  },
+  {
+   "i": 20639,
+   "v": 492260
+  },
+  {
+   "i": 20642,
+   "v": 489408
+  },
+  {
+   "i": 20645,
+   "v": 483155
+  },
+  {
+   "i": 20646,
+   "v": 482726
+  },
+  {
+   "i": 20648,
+   "v": 481401
+  },
+  {
+   "i": 20651,
+   "v": 477046
+  },
+  {
+   "i": 20653,
+   "v": 473031
+  },
+  {
+   "i": 20656,
+   "v": 470641
+  },
+  {
+   "i": 20659,
+   "v": 464150
+  },
+  {
+   "i": 20660,
+   "v": 463175
+  },
+  {
+   "i": 20662,
+   "v": 462158
+  },
+  {
+   "i": 20665,
+   "v": 458265
+  },
+  {
+   "i": 20667,
+   "v": 453858
+  },
+  {
+   "i": 20670,
+   "v": 451230
+  },
+  {
+   "i": 20673,
+   "v": 445201
+  },
+  {
+   "i": 20674,
+   "v": 444380
+  },
+  {
+   "i": 20676,
+   "v": 442971
+  },
+  {
+   "i": 20679,
+   "v": 438840
+  },
+  {
+   "i": 20681,
+   "v": 434741
+  },
+  {
+   "i": 20684,
+   "v": 432575
+  },
+  {
+   "i": 20687,
+   "v": 425608
+  },
+  {
+   "i": 20688,
+   "v": 424941
+  },
+  {
+   "i": 20690,
+   "v": 423840
+  },
+  {
+   "i": 20693,
+   "v": 420171
+  },
+  {
+   "i": 20695,
+   "v": 415680
+  },
+  {
+   "i": 20698,
+   "v": 413276
+  },
+  {
+   "i": 20701,
+   "v": 406771
+  },
+  {
+   "i": 20702,
+   "v": 406258
+  },
+  {
+   "i": 20704,
+   "v": 404765
+  },
+  {
+   "i": 20707,
+   "v": 400858
+  },
+  {
+   "i": 20709,
+   "v": 396675
+  },
+  {
+   "i": 20712,
+   "v": 394033
+  },
+  {
+   "i": 20715,
+   "v": 387290
+  },
+  {
+   "i": 20716,
+   "v": 386931
+  },
+  {
+   "i": 20718,
+   "v": 385746
+  },
+  {
+   "i": 20721,
+   "v": 381601
+  },
+  {
+   "i": 20723,
+   "v": 377026
+  },
+  {
+   "i": 20726,
+   "v": 374846
+  },
+  {
+   "i": 20729,
+   "v": 368565
+  },
+  {
+   "i": 20730,
+   "v": 367660
+  },
+  {
+   "i": 20732,
+   "v": 366083
+  },
+  {
+   "i": 20735,
+   "v": 362400
+  },
+  {
+   "i": 20737,
+   "v": 358133
+  },
+  {
+   "i": 20740,
+   "v": 355715
+  },
+  {
+   "i": 20743,
+   "v": 349196
+  },
+  {
+   "i": 20744,
+   "v": 348445
+  },
+  {
+   "i": 20746,
+   "v": 347176
+  },
+  {
+   "i": 20749,
+   "v": 343255
+  },
+  {
+   "i": 20751,
+   "v": 338596
+  },
+  {
+   "i": 20754,
+   "v": 336640
+  },
+  {
+   "i": 20757,
+   "v": 329883
+  },
+  {
+   "i": 20758,
+   "v": 329286
+  },
+  {
+   "i": 20760,
+   "v": 327625
+  },
+  {
+   "i": 20763,
+   "v": 324166
+  },
+  {
+   "i": 20765,
+   "v": 319815
+  },
+  {
+   "i": 20768,
+   "v": 316921
+  },
+  {
+   "i": 20771,
+   "v": 310626
+  },
+  {
+   "i": 20772,
+   "v": 310183
+  },
+  {
+   "i": 20774,
+   "v": 308830
+  },
+  {
+   "i": 20777,
+   "v": 304433
+  },
+  {
+   "i": 20779,
+   "v": 300390
+  },
+  {
+   "i": 20782,
+   "v": 297958
+  },
+  {
+   "i": 20785,
+   "v": 291425
+  },
+  {
+   "i": 20786,
+   "v": 290436
+  },
+  {
+   "i": 20788,
+   "v": 289391
+  },
+  {
+   "i": 20791,
+   "v": 285456
+  },
+  {
+   "i": 20793,
+   "v": 281021
+  }
+ ],
+ "pay": {
+  "day": 27,
+  "salary": 152000,
+  "list": [
+   {
+    "i": 20809,
+    "amount": 152000
+   },
+   {
+    "i": 20845,
+    "amount": 152000
+   }
+  ]
+ },
+ "daily": {
+  "on": true,
+  "amount": 1400,
+  "auto": false,
+  "ai": false,
+  "wd": {
+   "on": true,
+   "auto": false,
+   "P": [
+    {
+     "i": 20668,
+     "w": [
+      819,
+      830,
+      1142,
+      1628,
+      1663,
+      2545,
+      1166
+     ]
+    },
+    {
+     "i": 20675,
+     "w": [
+      811,
+      822,
+      1120,
+      1636,
+      1672,
+      2596,
+      1074
+     ]
+    },
+    {
+     "i": 20682,
+     "w": [
+      790,
+      801,
+      1122,
+      1604,
+      1643,
+      2655,
+      1087
+     ]
+    },
+    {
+     "i": 20689,
+     "w": [
+      780,
+      789,
+      1043,
+      1663,
+      1704,
+      2748,
+      987
+     ]
+    },
+    {
+     "i": 20696,
+     "w": [
+      748,
+      757,
+      1041,
+      1601,
+      1648,
+      2849,
+      1000
+     ]
+    },
+    {
+     "i": 20703,
+     "w": [
+      746,
+      755,
+      1023,
+      1611,
+      1660,
+      2912,
+      912
+     ]
+    },
+    {
+     "i": 20710,
+     "w": [
+      748,
+      756,
+      1010,
+      1589,
+      1640,
+      2952,
+      917
+     ]
+    },
+    {
+     "i": 20717,
+     "w": [
+      754,
+      762,
+      1009,
+      1597,
+      1651,
+      3023,
+      828
+     ]
+    },
+    {
+     "i": 20724,
+     "w": [
+      733,
+      743,
+      1039,
+      1573,
+      1630,
+      3085,
+      840
+     ]
+    },
+    {
+     "i": 20731,
+     "w": [
+      727,
+      737,
+      1017,
+      1580,
+      1636,
+      3084,
+      839
+     ]
+    },
+    {
+     "i": 20738,
+     "w": [
+      736,
+      744,
+      995,
+      1560,
+      1618,
+      3117,
+      840
+     ]
+    },
+    {
+     "i": 20745,
+     "w": [
+      737,
+      745,
+      986,
+      1566,
+      1625,
+      3136,
+      820
+     ]
+    },
+    {
+     "i": 20752,
+     "w": [
+      728,
+      736,
+      990,
+      1557,
+      1616,
+      3148,
+      889
+     ]
+    },
+    {
+     "i": 20759,
+     "w": [
+      722,
+      730,
+      968,
+      1558,
+      1620,
+      3213,
+      796
+     ]
+    },
+    {
+     "i": 20766,
+     "w": [
+      734,
+      741,
+      941,
+      1540,
+      1604,
+      3242,
+      796
+     ]
+    },
+    {
+     "i": 20773,
+     "w": [
+      738,
+      746,
+      971,
+      1525,
+      1591,
+      3272,
+      757
+     ]
+    },
+    {
+     "i": 20780,
+     "w": [
+      731,
+      740,
+      987,
+      1531,
+      1596,
+      3266,
+      759
+     ]
+    },
+    {
+     "i": 20787,
+     "w": [
+      732,
+      741,
+      979,
+      1539,
+      1603,
+      3263,
+      768
+     ]
+    },
+    {
+     "i": 20794,
+     "w": [
+      717,
+      726,
+      998,
+      1524,
+      1590,
+      3290,
+      769
+     ]
+    }
+   ]
+  }
+ },
+ "notif": {
+  "on": true,
+  "hour": 20,
+  "minute": 0,
+  "weekly": false,
+  "low": 30000,
+  "staleDays": 7,
+  "wkDay": 6,
+  "kinds": {
+   "rav": true,
+   "pk": true,
+   "soon": true,
+   "low": true,
+   "cycle": true,
+   "stale": true,
+   "recap": true,
+   "wk": true,
+   "recv": true,
+   "prog": true
+  }
+ },
+ "invest": {
+  "remindDay": 10,
+  "fx": {
+   "USD": {
+    "r": 0.92,
+    "t": 1796734800000,
+    "src": "BCE"
+   }
+  },
+  "holdings": [
+   {
+    "sym": "CW8.PA",
+    "name": "Amundi MSCI World UCITS ETF",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "above": 650,
+    "below": 0,
+    "qty": 3,
+    "pru": 0,
+    "ter": 0.38,
+    "orders": [
+     {
+      "id": "o1",
+      "i": 20122,
+      "side": "buy",
+      "qty": 2,
+      "price": 480,
+      "fees": 1.5
+     },
+     {
+      "id": "o2",
+      "i": 20585,
+      "side": "buy",
+      "qty": 2,
+      "price": 540,
+      "fees": 1.9
+     },
+     {
+      "id": "o3",
+      "i": 20727,
+      "side": "sell",
+      "qty": 1,
+      "price": 600,
+      "fees": 1.2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "PAEEM.PA",
+    "name": "Amundi PEA Emergent ESG Transition",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "qty": 40,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o4",
+      "i": 20494,
+      "side": "buy",
+      "qty": 40,
+      "price": 24.1,
+      "fees": 2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "AAPL",
+    "name": "Apple Inc.",
+    "env": "Compte-titres",
+    "bank": "BoursoBank",
+    "qty": 5,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o5",
+      "i": 20563,
+      "side": "buy",
+      "qty": 5,
+      "price": 190,
+      "fees": 1,
+      "fx": 0.93
+     }
+    ],
+    "acc": "amxeqkxc01"
+   }
+  ],
+  "cache": {},
+  "accounts": [
+   {
+    "id": "amxeqkxc00",
+    "env": "PEA",
+    "bank": "BoursoBank"
+   },
+   {
+    "id": "amxeqkxc01",
+    "env": "Compte-titres",
+    "bank": "BoursoBank"
+   }
+  ]
+ },
+ "savings": [
+  {
+   "id": "l1",
+   "type": "livretA",
+   "name": "Livret A",
+   "bank": "LCL",
+   "start": {
+    "i": 20089,
+    "v": 800000
+   },
+   "ops": [
+    {
+     "id": "s1",
+     "i": 20249,
+     "amount": 50000,
+     "label": "Versement"
+    },
+    {
+     "id": "s2",
+     "i": 20514,
+     "amount": -20000,
+     "label": "Retrait"
+    },
+    {
+     "id": "s3",
+     "i": 20697,
+     "bal": 845000,
+     "label": "Relevé"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "type": "lep",
+   "name": "LEP",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20454,
+    "v": 500000
+   },
+   "ops": [
+    {
+     "id": "s4",
+     "i": 20547,
+     "amount": 30000,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "type": "pel",
+   "name": "",
+   "bank": "LCL",
+   "open": 19797,
+   "start": {
+    "i": 19797,
+    "v": 100000
+   },
+   "ops": [
+    {
+     "id": "s5",
+     "i": 20162,
+     "amount": 54000
+    },
+    {
+     "id": "s6",
+     "i": 20527,
+     "amount": 30000
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "type": "livret",
+   "name": "Livret boosté",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20605,
+    "v": 300000
+   },
+   "ops": [],
+   "rates": [
+    {
+     "i": 20605,
+     "r": 3.5
+    },
+    {
+     "i": 20727,
+     "r": 2
+    }
+   ]
+  }
+ ],
+ "saving": 5000,
+ "cycles": {
+  "20809": 260721
+ },
+ "settings": {
+  "hidden": false,
+  "tour": 1,
+  "guide": false,
+  "hAct": [
+   8,
+   22
+  ],
+  "inspect": true,
+  "rulesOn": true,
+  "passbook": true,
+  "surplus": true,
+  "featCol": true,
+  "live": false,
+  "workdays": false,
+  "lastBackup": 1796736600000,
+  "inflAuto": {
+   "v": 1.1,
+   "y": 2026,
+   "m": 9,
+   "t": 1796736600000
+  }
+ },
+ "dailyHist": [
+  {
+   "i": 20635,
+   "a": 1400
+  }
+ ],
+ "log": [
+  {
+   "i": 20637,
+   "at": 1783107000000,
+   "est": 496583,
+   "after": 496583,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 461583,
+     "after": 461583
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20639,
+   "at": 1783279800000,
+   "est": 492260,
+   "after": 492260,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 457260,
+     "after": 457260
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20642,
+   "at": 1783539000000,
+   "est": 489408,
+   "after": 489408,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 454408,
+     "after": 454408
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20645,
+   "at": 1783798200000,
+   "est": 483155,
+   "after": 483155,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 448155,
+     "after": 448155
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20646,
+   "at": 1783884600000,
+   "est": 482726,
+   "after": 482726,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 447726,
+     "after": 447726
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20648,
+   "at": 1784057400000,
+   "est": 481401,
+   "after": 481401,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 446401,
+     "after": 446401
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20651,
+   "at": 1784316600000,
+   "est": 477046,
+   "after": 477046,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 442046,
+     "after": 442046
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20653,
+   "at": 1784489400000,
+   "est": 473031,
+   "after": 473031,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 438031,
+     "after": 438031
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20656,
+   "at": 1784748600000,
+   "est": 470641,
+   "after": 470641,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 435641,
+     "after": 435641
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20659,
+   "at": 1785007800000,
+   "est": 464150,
+   "after": 464150,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 429150,
+     "after": 429150
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20660,
+   "at": 1785094200000,
+   "est": 463175,
+   "after": 463175,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 428175,
+     "after": 428175
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20662,
+   "at": 1785267000000,
+   "est": 462158,
+   "after": 462158,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 427158,
+     "after": 427158
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20665,
+   "at": 1785526200000,
+   "est": 458265,
+   "after": 458265,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 423265,
+     "after": 423265
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20667,
+   "at": 1785699000000,
+   "est": 453858,
+   "after": 453858,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 418858,
+     "after": 418858
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20670,
+   "at": 1785958200000,
+   "est": 451230,
+   "after": 451230,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 416230,
+     "after": 416230
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20673,
+   "at": 1786217400000,
+   "est": 445201,
+   "after": 445201,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 410201,
+     "after": 410201
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20674,
+   "at": 1786303800000,
+   "est": 444380,
+   "after": 444380,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 409380,
+     "after": 409380
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20676,
+   "at": 1786476600000,
+   "est": 442971,
+   "after": 442971,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 407971,
+     "after": 407971
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20679,
+   "at": 1786735800000,
+   "est": 438840,
+   "after": 438840,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 403840,
+     "after": 403840
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20681,
+   "at": 1786908600000,
+   "est": 434741,
+   "after": 434741,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 399741,
+     "after": 399741
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20684,
+   "at": 1787167800000,
+   "est": 432575,
+   "after": 432575,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 397575,
+     "after": 397575
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20687,
+   "at": 1787427000000,
+   "est": 425608,
+   "after": 425608,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 390608,
+     "after": 390608
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20688,
+   "at": 1787513400000,
+   "est": 424941,
+   "after": 424941,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 389941,
+     "after": 389941
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20690,
+   "at": 1787686200000,
+   "est": 423840,
+   "after": 423840,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 388840,
+     "after": 388840
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20693,
+   "at": 1787945400000,
+   "est": 420171,
+   "after": 420171,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 385171,
+     "after": 385171
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20695,
+   "at": 1788118200000,
+   "est": 415680,
+   "after": 415680,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 380680,
+     "after": 380680
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20698,
+   "at": 1788377400000,
+   "est": 413276,
+   "after": 413276,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 378276,
+     "after": 378276
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20701,
+   "at": 1788636600000,
+   "est": 406771,
+   "after": 406771,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 371771,
+     "after": 371771
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20702,
+   "at": 1788723000000,
+   "est": 406258,
+   "after": 406258,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 371258,
+     "after": 371258
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20704,
+   "at": 1788895800000,
+   "est": 404765,
+   "after": 404765,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 369765,
+     "after": 369765
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20707,
+   "at": 1789155000000,
+   "est": 400858,
+   "after": 400858,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 365858,
+     "after": 365858
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20709,
+   "at": 1789327800000,
+   "est": 396675,
+   "after": 396675,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 361675,
+     "after": 361675
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20712,
+   "at": 1789587000000,
+   "est": 394033,
+   "after": 394033,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 359033,
+     "after": 359033
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20715,
+   "at": 1789846200000,
+   "est": 387290,
+   "after": 387290,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 352290,
+     "after": 352290
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20716,
+   "at": 1789932600000,
+   "est": 386931,
+   "after": 386931,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 351931,
+     "after": 351931
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20718,
+   "at": 1790105400000,
+   "est": 385746,
+   "after": 385746,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 350746,
+     "after": 350746
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20721,
+   "at": 1790364600000,
+   "est": 381601,
+   "after": 381601,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 346601,
+     "after": 346601
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20723,
+   "at": 1790537400000,
+   "est": 377026,
+   "after": 377026,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 342026,
+     "after": 342026
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20726,
+   "at": 1790796600000,
+   "est": 374846,
+   "after": 374846,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 339846,
+     "after": 339846
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20729,
+   "at": 1791055800000,
+   "est": 368565,
+   "after": 368565,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 333565,
+     "after": 333565
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20730,
+   "at": 1791142200000,
+   "est": 367660,
+   "after": 367660,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 332660,
+     "after": 332660
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20732,
+   "at": 1791315000000,
+   "est": 366083,
+   "after": 366083,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 331083,
+     "after": 331083
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20735,
+   "at": 1791574200000,
+   "est": 362400,
+   "after": 362400,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 327400,
+     "after": 327400
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20737,
+   "at": 1791747000000,
+   "est": 358133,
+   "after": 358133,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 323133,
+     "after": 323133
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20740,
+   "at": 1792006200000,
+   "est": 355715,
+   "after": 355715,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 320715,
+     "after": 320715
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20743,
+   "at": 1792265400000,
+   "est": 349196,
+   "after": 349196,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 314196,
+     "after": 314196
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20744,
+   "at": 1792351800000,
+   "est": 348445,
+   "after": 348445,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 313445,
+     "after": 313445
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20746,
+   "at": 1792524600000,
+   "est": 347176,
+   "after": 347176,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 312176,
+     "after": 312176
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20749,
+   "at": 1792783800000,
+   "est": 343255,
+   "after": 343255,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 308255,
+     "after": 308255
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20751,
+   "at": 1792960200000,
+   "est": 338596,
+   "after": 338596,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 303596,
+     "after": 303596
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20754,
+   "at": 1793219400000,
+   "est": 336640,
+   "after": 336640,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 301640,
+     "after": 301640
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20757,
+   "at": 1793478600000,
+   "est": 329883,
+   "after": 329883,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 294883,
+     "after": 294883
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20758,
+   "at": 1793565000000,
+   "est": 329286,
+   "after": 329286,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 294286,
+     "after": 294286
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20760,
+   "at": 1793737800000,
+   "est": 327625,
+   "after": 327625,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 292625,
+     "after": 292625
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20763,
+   "at": 1793997000000,
+   "est": 324166,
+   "after": 324166,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 289166,
+     "after": 289166
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20765,
+   "at": 1794169800000,
+   "est": 319815,
+   "after": 319815,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 284815,
+     "after": 284815
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20768,
+   "at": 1794429000000,
+   "est": 316921,
+   "after": 316921,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 281921,
+     "after": 281921
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20771,
+   "at": 1794688200000,
+   "est": 310626,
+   "after": 310626,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 275626,
+     "after": 275626
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20772,
+   "at": 1794774600000,
+   "est": 310183,
+   "after": 310183,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 275183,
+     "after": 275183
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20774,
+   "at": 1794947400000,
+   "est": 308830,
+   "after": 308830,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 273830,
+     "after": 273830
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20777,
+   "at": 1795206600000,
+   "est": 304433,
+   "after": 304433,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 269433,
+     "after": 269433
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20779,
+   "at": 1795379400000,
+   "est": 300390,
+   "after": 300390,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 265390,
+     "after": 265390
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20782,
+   "at": 1795638600000,
+   "est": 297958,
+   "after": 297958,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 262958,
+     "after": 262958
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20785,
+   "at": 1795897800000,
+   "est": 291425,
+   "after": 291425,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 256425,
+     "after": 256425
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20786,
+   "at": 1795984200000,
+   "est": 290436,
+   "after": 290436,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 255436,
+     "after": 255436
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20788,
+   "at": 1796157000000,
+   "est": 289391,
+   "after": 289391,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 254391,
+     "after": 254391
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20791,
+   "at": 1796416200000,
+   "est": 285456,
+   "after": 285456,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 250456,
+     "after": 250456
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20793,
+   "at": 1796589000000,
+   "est": 281021,
+   "after": 281021,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 246021,
+     "after": 246021
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  }
+ ],
+ "weekDly": {},
+ "trips": [],
+ "recv": [],
+ "pend": [],
+ "rules": [
+  {
+   "kind": "maxw",
+   "v": 50
+  },
+  {
+   "kind": "free",
+   "text": "Jamais d'achat sous le coup de l'émotion"
+  }
+ ],
+ "moves": [],
+ "projects": [
+  {
+   "name": "Voiture",
+   "goal": 1200000,
+   "accts": [
+    "l1",
+    "l2"
+   ],
+   "date": 21183,
+   "hit": 20795
+  }
+ ],
+ "collect": {
+  "v": 125000,
+  "t": 1796115600000,
+  "hist": [
+   {
+    "i": 20727,
+    "v": 110000
+   },
+   {
+    "i": 20788,
+    "v": 125000
+   }
+  ],
+  "ctx": "",
+  "on": true,
+  "src": "manuel",
+  "cat": ""
+ },
+ "tripV": 1,
+ "caps": {
+  "s:l1": 10,
+  "s:l2": 9,
+  "s:l3": 4,
+  "s:l4": 7,
+  "patri": 14
+ }
+}

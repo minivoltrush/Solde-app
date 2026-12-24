@@ -36,7 +36,29 @@ const tripStay = tr => tripLife(tr) === 'hab';
 const tripReal = tr => !tripStay(tr) && !!tr.use && (!tripAdv(tr) || !!tr.adv.real);
 /* le projet du jour i qui remplace le quotidien ; un projet où il continue n'est jamais rendu ici */
 const tripAt = (st, i) => i == null ? null : (st.trips || []).find(t => i >= t.start && i <= t.end && !tripStay(t)) || null;
-const dailyOf = (st, i) => { if (!st.daily.on) return 0; if (tripAt(st, i)) return 0; const w = i != null && st.weekDly && st.weekDly[weekMon(i)]; return w && w.a != null ? w.a : st.daily.amount; };
+/* Le quotidien selon le jour (st.daily.wd = { on, auto, P : [{ i : lundi, w : [7 poids, lundi d'abord] }] }, calc/selon-le-jour.js). Le montant par
+   jour reste une moyenne : chaque semaine en partage sept fois la valeur selon les poids en vigueur à son lundi (la dernière répartition posée ce
+   lundi-là ou avant ; aucune : chaque jour vaut pareil). wdOf : ces poids, ou null. wdSplit : les sept montants, en euros entiers, les centimes sur
+   le jour le plus gros ; leur somme fait sept fois la moyenne, au centime. wdShare : la part du jour i, 1 en moyenne. wdAt : le montant du jour i
+   pour une moyenne a. Les poids ne sont jamais modifiés sur place : wdSplit garde son dernier résultat. */
+const wdOf = (st, i) => { const W = st.daily && st.daily.wd; if (!W || !W.on || i == null) return null; const P = Array.isArray(W.P) ? W.P : [], m = weekMon(i); for (let k = P.length - 1; k >= 0; k--) if (P[k] && P[k].i <= m) return Array.isArray(P[k].w) && P[k].w.length === 7 ? P[k].w : null; return null; };
+let wdC = { a: null, w: null, r: null };
+function wdSplit(a, w) {
+  if (wdC.a === a && wdC.w === w) return wdC.r; const s = w.reduce((x, y) => x + y, 0), T = 7 * a; let r;
+  if (!(s > 0) || !(a > 0) || w.every(x => x === w[0])) r = w.map(() => a);
+  else {
+    const X = w.map(x => T * x / s / 100), R = X.map(Math.floor), by = X.map((x, k) => [x - R[k], k]).sort((p, q) => q[0] - p[0] || p[1] - q[1]);
+    for (let left = Math.floor(T / 100) - R.reduce((x, y) => x + y, 0), k = 0; left > 0; left--, k = (k + 1) % 7) R[by[k][1]]++;
+    r = R.map(x => x * 100); r[R.indexOf(Math.max(...R))] += T % 100;
+  }
+  wdC = { a, w, r }; return r;
+}
+const wdShare = (st, i) => { const w = wdOf(st, i), s = w ? w.reduce((x, y) => x + y, 0) : 0; return s > 0 ? 7 * w[(i + 3) % 7] / s : 1; };
+const wdAt = (st, i, a) => { const w = wdOf(st, i); return w ? wdSplit(a, w)[(i + 3) % 7] : a; };
+/* dailyAvg : le montant par jour en vigueur le jour i (celui de sa semaine, sinon l'habituel ; 0 sans quotidien ou dans un projet qui le remplace) ;
+   dailyOf : ce que ce jour-là compte vraiment, selon le jour */
+const dailyAvg = (st, i) => { if (!st.daily.on) return 0; if (tripAt(st, i)) return 0; const w = i != null && st.weekDly && st.weekDly[weekMon(i)]; return w && w.a != null ? w.a : st.daily.amount; };
+const dailyOf = (st, i) => wdAt(st, i, dailyAvg(st, i));
 
 /* Paies : dates connues, puis le jour habituel chaque mois (supposé) */
 function normPay(st) { if (st.pay.dates) { st.pay.list = st.pay.dates.map(i => ({ i, amount: st.pay.salary })); delete st.pay.dates; } return st; }
@@ -276,7 +298,19 @@ function tripReserve(st, tr, today) {
 const relPct = (v, b) => b ? (v - b) / Math.abs(b) * 100 : 0;
 /* « Maximum » de la semaine qui commence le lundi mon : le par jour du reste à vivre au jour t, sans le montant fixé pour cette semaine
    (centimes par jour, null la veille de la paie). Au-delà, le cycle finit dans le rouge. */
-function weekMax(st, t, mon) { const n = copy(st); if (n.weekDly) delete n.weekDly[mon]; return summary(n, t).perDay; }
+function weekMax(st, t, mon) {
+  const n = copy(st); if (n.weekDly) delete n.weekDly[mon]; const s = summary(n, t); if (s.perDay == null || !(n.daily && n.daily.wd && n.daily.wd.on)) return s.perDay;
+  /* selon le jour : la moyenne qui, partagée sur les jours restants, fait le reste à vivre */
+  let k = 0; for (let i = s.today === n.anchor ? s.today + 1 : s.today; i < s.pay.i; i++) if (!tripAt(n, i)) k += wdShare(n, i); return k > 0 ? Math.floor(s.rav / k) : s.perDay;
+}
+/* Ce que compte en moyenne un jour d'ici la veille de la paie (s : summary ; jours de projet exclus) : le montant par jour, ou, selon le jour, la
+   moyenne des jours qui restent (trois jours de fin de semaine pèsent plus qu'un début de semaine). k : leur part moyenne. */
+function dayMean(st, s) {
+  if (!(st.daily && st.daily.on)) return { a: 0, k: 1, sh: Math.max(0, s.days - s.tripD) }; let x = 0, k = 0, n = 0;
+  if (!(st.daily.wd && st.daily.wd.on)) return { a: st.daily.amount, k: 1, sh: Math.max(0, s.days - s.tripD) };
+  for (let i = s.today === st.anchor ? s.today + 1 : s.today; i < s.pay.i; i++) if (!tripAt(st, i)) { x += wdAt(st, i, st.daily.amount); k += wdShare(st, i); n++; }
+  return n ? { a: Math.round(x / n), k: k / n, sh: k } : { a: st.daily.amount, k: 1, sh: 0 };
+}
 /* Avancée du cycle de paie le jour t, de 0 (jour de paie) à 1 (veille de la suivante) : depuis la dernière paie passée,
    sinon (aucune paie connue avant t) sur un mois moyen de 30,4 jours. Sert au « chiffre vivant » de l'accueil et aux widgets. */
 function cycleProg(st, t, s) {
@@ -542,7 +576,7 @@ function monthState(st, t) {
   });
   return { by, left };
 }
-const api = { monthState, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, dailyOf, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
+const api = { monthState, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les envies (calc/envies.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
-if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./ordre.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./mosaique.js'), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
+if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./ordre.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./selon-le-jour.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./mosaique.js'), require('./annee.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

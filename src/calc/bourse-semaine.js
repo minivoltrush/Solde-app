@@ -5,7 +5,7 @@
    Règle du gain d'une séance, la même dans WrapReceiver (Java) pour la notification : quantité détenue la veille × (clôture × change du
    jour − clôture × change de la veille) ; un ordre du jour compte en plus l'écart entre la clôture et son prix, frais déduits.
    Le chiffre marquant proposé par Claude n'est qu'un calcul : wrapCalc le refait sur les faits de la semaine (wrapFacts), jamais d'eval.
-   Dépend de E (weekMon, parts, monthDay, envClock, progPlans, dailyOf). Montants en euros (les cours), jours depuis 1970. */
+   Dépend de E (weekMon, parts, monthDay, envClock, progPlans, dailyAvg). Montants en euros (les cours), jours depuis 1970. */
 (function (root) {
 'use strict';
 function makeWeek(E) {
@@ -99,7 +99,7 @@ function bourseWeek(S, t, CL, o) {
   orders.sort((a, b) => a.i - b.i);
   const pl = typeof E.progPlans === 'function' ? E.progPlans(S, t).filter(p => p.kind === 'inv' && p.next != null).sort((a, b) => a.next - b.next)[0] : null;
   const fisc = (I.accounts || []).map(a => ({ a, k: E.envClock(a.env, a.open, t, E.parts, E.monthDay) })).filter(x => x.k && x.k.at >= mon && x.k.at - t <= 120).map(x => ({ id: x.a.id, env: x.a.env, bank: x.a.bank || '', at: x.k.at, years: x.k.years, done: x.k.done }));
-  const dly = E.dailyOf(S, t) / 100;
+  const dly = E.dailyAvg(S, t) / 100;
   return { mon, end, pct: cur.pct, eur: cur.eur, value, days, best, worst, lines, idx: idxs, fx, weeks: W, streak, since, span: prev.length + 1, med, mood, dist, ytd,
     orders, prog: pl ? { a: pl.a, next: pl.next, dest: pl.dest, label: pl.label } : null, fisc, dly, budget: dly > 0 ? cur.eur / dly : null };
 }

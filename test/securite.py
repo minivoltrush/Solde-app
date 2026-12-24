@@ -278,6 +278,9 @@ def projets(b, err):
     depart('réglages piégés', G.MESURE(), adv=X, use={'20793': PIEGE, PIEGE: 3}, swept=PIEGE); vu('réglages piégés › accueil'); geste('réglages piégés', PAGE[:1] + [PAGE[-1], ('tmAdd', 'day', ''), ('tmStep', '100', 'per'), ('tmApply', '', '')])
     depart('nature inconnue', G.MESURE(), adv={'life': PIEGE, 'big': PIEGE}); vu('nature inconnue › accueil'); geste('nature inconnue', [('openTrip', 'tn', ''), ('tmOpen', '', '', 'La vie de tous les jours'), ('tmSet', 'share', 'life'), ('tmApply', '', '')])
     depart('fini', G.MESURE(dict(G.FETE, sav=1), **G.FINI)); vu('fini › accueil', 'à mettre de côté'); geste('fini', [('openTrip', 'tn', '', 'Non merci'), ('tripSweep', '13400', '')]); vu('fini › virement')
+    # le quotidien selon le jour : une répartition fausse ou piégée ne casse rien et n'exécute rien
+    for nom, W in [('répartition piégée', {'on': True, 'auto': PIEGE, 'P': [{'i': 20787, 'w': [PIEGE] * 7}, {'i': PIEGE, 'w': PIEGE}, PIEGE, None]}), ('répartition sans liste', {'on': True, 'P': PIEGE}), ('répartition juste', {'on': True, 'auto': True, 'P': [{'i': 20787, 'w': [4, 10, 11, 12, 17, 37, 7]}]})]:
+        st = json.loads(G.STATE); G.HAB(W)(st); OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(200); vu(nom + ' › accueil'); act('tab', 'settings'); act('sub', 'daily'); vu(nom + ' › quotidien', 'Selon le jour'); act('sub', 'hist'); vu(nom + ' › historique'); act('tab', 'home'); pg.locator('[data-a=weekOpen]').first.click(); pg.wait_for_timeout(80); vu(nom + ' › semaine')
     pg.close(); return n
 
 

@@ -1,6 +1,6 @@
 /* Socle · état de l'app : S (données), ui (état d'interface), chargement, sauvegarde (save), validation (commit), journal d'audit des soldes.
    Dépend de : E (calc/engine.js), makeHistory (calc/history.js). Fragment de l'IIFE assemblée par build.py.
-   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour la vraie dépense des projets (tr.use), l'historique du montant par jour, la semaine figée, la réserve des envies (wiKeep), les fins de cycle, les comptes, les paliers, les projets, puis Android.
+   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour la vraie dépense des projets (tr.use), l'historique du montant par jour, sa répartition du lundi (wdTrack), la semaine figée, la réserve des envies (wiKeep), les fins de cycle, les comptes, les paliers, les projets, puis Android.
    S s'écrit par keep() : dans le WebView (localStorage) et, Miroir vers le PC actif, au serveur du téléphone (BR.mirrorPut, reglages/miroir.js).
    Mode test (socle/mode-test.js) : S vient de E.demo et s'écrit sous DEMO_KEY, jamais sous KEY ni vers le PC. */
 const E = window.Engine, KEY = 'solde.v2', BR = window.AndroidBridge || null;
@@ -15,7 +15,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 let S = null, prev = null, storageOk = true, shownSheet = null;
 /* historique des soldes : src/history.js */
 const HX = makeHistory(E, () => S, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
-const { hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep, hBetween, hBefore } = HX;
+const { hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, hWSplit, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hRows, hWdTry, hGhost, hSpread, hCone, hCycleStats, hSleep, hBetween, hBefore } = HX;
 /* l'historique d'un autre état que S : ce que donnerait une saisie (mise à jour), une dépense de projet pas encore rattachée (voyages.js) */
 let hxS = null;
 const HXO = makeHistory(E, () => hxS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) }), chainOf = st => { hxS = st; HXO.clear(); try { return HXO.hChain(); } finally { hxS = null; } };
@@ -49,7 +49,7 @@ function dailyHistTrack() { if (!S || !S.daily) return; const H = S.dailyHist ||
 function save() {
   HX.clear(); try { E.tripUsed(S, HX.tripUse()); } catch (e) {}
   try { audTrack(); } catch (e) {}
-  try { dailyHistTrack(); weekAutoFreeze(); } catch (e) {} try { wiKeep(); } catch (e) {}
+  try { dailyHistTrack(); wdTrack(); weekAutoFreeze(); } catch (e) {} try { wiKeep(); } catch (e) {}
   noteCycle(); try { syncAccounts(S); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {}
   try { keep(); storageOk = true; } catch (e) { storageOk = false; }
   syncNotif();

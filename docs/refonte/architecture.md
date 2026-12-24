@@ -21,10 +21,11 @@ src/
     history.js                 historique des soldes saisie par saisie, semaine, budget de la semaine, et leurs statistiques
                                (imprévus inhabituels, virements internes, ponctualité, rythme réel, dépense du quotidien)
     previsionnel.js            à recevoir et à débiter : montants retenus, rapprochement d'une hausse, retards
+    selon-le-jour.js           ce que coûte chaque jour de la semaine, lu dans les mises à jour (complète E)
   ui/
     socle/        etat.js (S, ui, save, commit, audit) · formats.js · reseau.js · icones.js · rendu.js · formulaires.js
                   graphe-doigt.js · mesure.js · banques.js · actions.js (l'objet A et les actions générales ; chaque écran y ajoute les siennes) · evenements.js · demarrage.js
-    solde/        accueil.js · mise-a-jour.js · operations.js · semaine.js · quotidien.js · etsi.js · calendrier.js · cycles.js · ticket.js
+    solde/        accueil.js · mise-a-jour.js · operations.js · semaine.js · quotidien.js · selon-le-jour.js · etsi.js · calendrier.js · cycles.js · ticket.js
     historique/   historique.js · entre-deux.js · detail.js · stats.js · inspection.js · reconstitution.js
     previsionnel/ recevoir.js · debiter.js · voyages.js · projet-jours.js · sur-mesure.js · courbe.js · page.js (Réglages › Prévisionnel)
     epargne/      epargne.js · graphiques.js · livret.js · projets.js · rendement-reel.js · reprise.js · parts-sociales.js · assurance-vie.js

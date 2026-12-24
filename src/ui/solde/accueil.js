@@ -65,14 +65,14 @@ function ghostOf(t, a) {
 }
 const ghostTag = v => `<div class="gh-tag"><i aria-hidden="true"></i>${Math.abs(v) <= 1000 ? 'à égalité' : `<span class="${v > 0 ? 'up' : 'down'}">${S.settings.hidden ? '••' : fmt(Math.abs(Math.round(v / 100) * 100)).replace(',00', '')}</span> ${v > 0 ? 'd\'avance' : 'de retard'}`}</div>`;
 const coneTag = c => { const e = v => S.settings.hidden ? '••' : fmt(Math.round(v / 100) * 100).replace(/,00\s?€$/, ''); return `<div class="cn-tag" title="9 fois sur 10, d'après vos écarts passés"><i aria-hidden="true"></i>${e(c.lo)} – ${e(c.hi)} €</div>`; };
-/* Par jour : le prévu, votre rythme réel et le possible sur une même règle. Rien sans dépense du quotidien, ou s'il ne reste rien par jour.
+/* Par jour : le prévu (selon le jour : la moyenne des jours qui restent, E.dayMean), votre rythme réel et le possible sur une même règle. Rien sans dépense du quotidien, ou s'il ne reste rien par jour.
    Le plein va jusqu'au prévu ; au-delà du possible, le prévu est hachuré : il ne tient pas jusqu'à la paie. Les deux étiquettes du haut gardent
    288 px à elles deux : proches, elles ne se chevauchent pas. */
 const paceLine = (P, own) => `<button class="pace" data-a="paceOpen"><span class="grow">${own ? `À votre rythme réel (${S.settings.hidden ? '••' : fmt(P.v)}/jour)` : 'À ce rythme'}, il restera <b${P.proj < 0 ? ' class="neg"' : ''}>${S.settings.hidden ? '••' : eur0(P.proj)}</b> la veille de paie</span><span aria-hidden="true">›</span></button>`;
-function dayRule(can, P, all) {
-  if (!S.daily.on || !(S.daily.amount > 0) || !(can > 0)) return ''; const plan = S.daily.amount, M = Math.max(plan, can, P ? P.v : 0), x = v => (v / M * 100).toFixed(2), H = v => S.settings.hidden ? '••' : fmt(v).replace(',00', '');
+function dayRule(can, P, all, plan) {
+  if (!S.daily.on || !(S.daily.amount > 0) || !(can > 0)) return ''; const M = Math.max(plan, can, P ? P.vd : 0), x = v => (v / M * 100).toFixed(2), H = v => S.settings.hidden ? '••' : fmt(v).replace(',00', '');
   const L = [['budget prévu', plan], ['à ne pas dépasser', can]].sort((a, b) => a[1] - b[1]), far = Math.max(62, L[1][1] / M * 100);
-  return `<div class="dr-t">Vos dépenses, par jour${all ? ', quotidien compris' : ''}</div><div class="dr"><div class="dr-b"><i class="can" style="width:${x(can)}%"></i><i class="ok" style="width:${x(Math.min(plan, can))}%"></i>${plan > can ? `<i class="over" style="left:${x(can)}%;width:${x(plan - can)}%"></i>` : ''}</div><span class="dr-l" style="left:0">${L[0][0]} <b>${H(L[0][1])}</b></span><span class="dr-l" style="right:min(${(100 - far).toFixed(2)}%,calc(100% - 288px))">${L[1][0]} <b>${H(L[1][1])}</b></span>${P ? `<i class="dr-p" style="left:${x(P.v)}%"></i><span class="dr-r" style="left:clamp(96px,${x(P.v)}%,calc(100% - 96px))">vous dépensez en vrai <b>${H(P.v)}</b></span>` : ''}</div>${P ? paceLine(P) : ''}`;
+  return `<div class="dr-t">Vos dépenses, par jour${all ? ', quotidien compris' : ''}</div><div class="dr"><div class="dr-b"><i class="can" style="width:${x(can)}%"></i><i class="ok" style="width:${x(Math.min(plan, can))}%"></i>${plan > can ? `<i class="over" style="left:${x(can)}%;width:${x(plan - can)}%"></i>` : ''}</div><span class="dr-l" style="left:0">${L[0][0]} <b>${H(L[0][1])}</b></span><span class="dr-l" style="right:min(${(100 - far).toFixed(2)}%,calc(100% - 288px))">${L[1][0]} <b>${H(L[1][1])}</b></span>${P ? `<i class="dr-p" style="left:${x(P.vd)}%"></i><span class="dr-r" style="left:clamp(96px,${x(P.vd)}%,calc(100% - 96px))">vous dépensez en vrai <b>${H(P.vd)}</b></span>` : ''}</div>${P ? paceLine(P) : ''}`;
 }
 function home() {
   if (ui.view === 'patri') return patri();
@@ -89,9 +89,9 @@ function home() {
   if (ui.view === 'fisc') { if (!featOn('fisc')) ui.view = null; else return fiscView(); }
   if (ui.view === 'collect') { if (!colOn()) ui.view = null; else return collectView(); }
   if (ui.view === 'trip') return tripView();
-  const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? S.daily.amount : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
+  const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? E.dayMean(S, s).a : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
   /* la règle compte tout ce qui se dépense : quand le quotidien est retiré du reste à vivre (Composer), sa part revient dans la limite */
-  const PC = realPace(), RL = X.perDay === null ? '' : dayRule(qOn ? Math.round((X.v + X.parts.q.a) / Math.max(1, s.days - s.tripD)) : X.perDay, PC, qOn);
+  const PC = realPace(), RL = X.perDay === null ? '' : dayRule(qOn ? Math.round((X.v + X.parts.q.a) / Math.max(1, s.days - s.tripD)) : X.perDay, PC, qOn, ref);
   const fr = fresh(s.age);
   /* À venir : jusqu'à la paie comprise ; la suite est repliée (ui.upAll) */
   const all = E.ops(S, S.anchor, s.next.i, false, T()), cut = all.filter(e => e.i <= s.pay.i).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;

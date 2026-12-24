@@ -1,0 +1,2228 @@
+{
+ "app": "solde",
+ "v": 2,
+ "anchor": 20793,
+ "banks": [
+  {
+   "id": "b1",
+   "name": "LCL",
+   "balance": 246021
+  },
+  {
+   "id": "b2",
+   "name": "BoursoBank",
+   "balance": 35000
+  }
+ ],
+ "monthly": [],
+ "extras": [],
+ "over": {
+  "m4@24323": {
+   "i": 20793,
+   "late": 20792
+  }
+ },
+ "history": [
+  {
+   "i": 20637,
+   "v": 496583
+  },
+  {
+   "i": 20639,
+   "v": 492260
+  },
+  {
+   "i": 20642,
+   "v": 489408
+  },
+  {
+   "i": 20645,
+   "v": 483155
+  },
+  {
+   "i": 20646,
+   "v": 482726
+  },
+  {
+   "i": 20648,
+   "v": 481401
+  },
+  {
+   "i": 20651,
+   "v": 477046
+  },
+  {
+   "i": 20653,
+   "v": 473031
+  },
+  {
+   "i": 20656,
+   "v": 470641
+  },
+  {
+   "i": 20659,
+   "v": 464150
+  },
+  {
+   "i": 20660,
+   "v": 463175
+  },
+  {
+   "i": 20662,
+   "v": 462158
+  },
+  {
+   "i": 20665,
+   "v": 458265
+  },
+  {
+   "i": 20667,
+   "v": 453858
+  },
+  {
+   "i": 20670,
+   "v": 451230
+  },
+  {
+   "i": 20673,
+   "v": 445201
+  },
+  {
+   "i": 20674,
+   "v": 444380
+  },
+  {
+   "i": 20676,
+   "v": 442971
+  },
+  {
+   "i": 20679,
+   "v": 438840
+  },
+  {
+   "i": 20681,
+   "v": 434741
+  },
+  {
+   "i": 20684,
+   "v": 432575
+  },
+  {
+   "i": 20687,
+   "v": 425608
+  },
+  {
+   "i": 20688,
+   "v": 424941
+  },
+  {
+   "i": 20690,
+   "v": 423840
+  },
+  {
+   "i": 20693,
+   "v": 420171
+  },
+  {
+   "i": 20695,
+   "v": 415680
+  },
+  {
+   "i": 20698,
+   "v": 413276
+  },
+  {
+   "i": 20701,
+   "v": 406771
+  },
+  {
+   "i": 20702,
+   "v": 406258
+  },
+  {
+   "i": 20704,
+   "v": 404765
+  },
+  {
+   "i": 20707,
+   "v": 400858
+  },
+  {
+   "i": 20709,
+   "v": 396675
+  },
+  {
+   "i": 20712,
+   "v": 394033
+  },
+  {
+   "i": 20715,
+   "v": 387290
+  },
+  {
+   "i": 20716,
+   "v": 386931
+  },
+  {
+   "i": 20718,
+   "v": 385746
+  },
+  {
+   "i": 20721,
+   "v": 381601
+  },
+  {
+   "i": 20723,
+   "v": 377026
+  },
+  {
+   "i": 20726,
+   "v": 374846
+  },
+  {
+   "i": 20729,
+   "v": 368565
+  },
+  {
+   "i": 20730,
+   "v": 367660
+  },
+  {
+   "i": 20732,
+   "v": 366083
+  },
+  {
+   "i": 20735,
+   "v": 362400
+  },
+  {
+   "i": 20737,
+   "v": 358133
+  },
+  {
+   "i": 20740,
+   "v": 355715
+  },
+  {
+   "i": 20743,
+   "v": 349196
+  },
+  {
+   "i": 20744,
+   "v": 348445
+  },
+  {
+   "i": 20746,
+   "v": 347176
+  },
+  {
+   "i": 20749,
+   "v": 343255
+  },
+  {
+   "i": 20751,
+   "v": 338596
+  },
+  {
+   "i": 20754,
+   "v": 336640
+  },
+  {
+   "i": 20757,
+   "v": 329883
+  },
+  {
+   "i": 20758,
+   "v": 329286
+  },
+  {
+   "i": 20760,
+   "v": 327625
+  },
+  {
+   "i": 20763,
+   "v": 324166
+  },
+  {
+   "i": 20765,
+   "v": 319815
+  },
+  {
+   "i": 20768,
+   "v": 316921
+  },
+  {
+   "i": 20771,
+   "v": 310626
+  },
+  {
+   "i": 20772,
+   "v": 310183
+  },
+  {
+   "i": 20774,
+   "v": 308830
+  },
+  {
+   "i": 20777,
+   "v": 304433
+  },
+  {
+   "i": 20779,
+   "v": 300390
+  },
+  {
+   "i": 20782,
+   "v": 297958
+  },
+  {
+   "i": 20785,
+   "v": 291425
+  },
+  {
+   "i": 20786,
+   "v": 290436
+  },
+  {
+   "i": 20788,
+   "v": 289391
+  },
+  {
+   "i": 20791,
+   "v": 285456
+  },
+  {
+   "i": 20793,
+   "v": 281021
+  }
+ ],
+ "pay": {
+  "day": 27,
+  "salary": 152000,
+  "list": [
+   {
+    "i": 20809,
+    "amount": 152000
+   },
+   {
+    "i": 20845,
+    "amount": 152000
+   }
+  ]
+ },
+ "daily": {
+  "on": true,
+  "amount": 1400,
+  "auto": false,
+  "ai": false,
+  "wd": {
+   "on": true,
+   "auto": true,
+   "P": [
+    {
+     "i": 20787,
+     "w": [
+      400,
+      1000,
+      1100,
+      1200,
+      1700,
+      3700,
+      700
+     ]
+    },
+    {
+     "i": 20794,
+     "w": [
+      717,
+      726,
+      998,
+      1524,
+      1590,
+      3290,
+      769
+     ]
+    },
+    {
+     "i": 20801,
+     "w": [
+      717,
+      726,
+      998,
+      1524,
+      1590,
+      3290,
+      769
+     ]
+    }
+   ]
+  }
+ },
+ "notif": {
+  "on": true,
+  "hour": 20,
+  "minute": 0,
+  "weekly": false,
+  "low": 30000,
+  "staleDays": 7,
+  "wkDay": 6,
+  "kinds": {
+   "rav": true,
+   "pk": true,
+   "soon": true,
+   "low": true,
+   "cycle": true,
+   "stale": true,
+   "recap": true,
+   "wk": true,
+   "recv": true,
+   "prog": true
+  }
+ },
+ "invest": {
+  "remindDay": 10,
+  "fx": {
+   "USD": {
+    "r": 0.92,
+    "t": 1796734800000,
+    "src": "BCE"
+   }
+  },
+  "holdings": [
+   {
+    "sym": "CW8.PA",
+    "name": "Amundi MSCI World UCITS ETF",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "above": 650,
+    "below": 0,
+    "qty": 3,
+    "pru": 0,
+    "ter": 0.38,
+    "orders": [
+     {
+      "id": "o1",
+      "i": 20122,
+      "side": "buy",
+      "qty": 2,
+      "price": 480,
+      "fees": 1.5
+     },
+     {
+      "id": "o2",
+      "i": 20585,
+      "side": "buy",
+      "qty": 2,
+      "price": 540,
+      "fees": 1.9
+     },
+     {
+      "id": "o3",
+      "i": 20727,
+      "side": "sell",
+      "qty": 1,
+      "price": 600,
+      "fees": 1.2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "PAEEM.PA",
+    "name": "Amundi PEA Emergent ESG Transition",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "qty": 40,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o4",
+      "i": 20494,
+      "side": "buy",
+      "qty": 40,
+      "price": 24.1,
+      "fees": 2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "AAPL",
+    "name": "Apple Inc.",
+    "env": "Compte-titres",
+    "bank": "BoursoBank",
+    "qty": 5,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o5",
+      "i": 20563,
+      "side": "buy",
+      "qty": 5,
+      "price": 190,
+      "fees": 1,
+      "fx": 0.93
+     }
+    ],
+    "acc": "amxeqkxc01"
+   }
+  ],
+  "cache": {},
+  "accounts": [
+   {
+    "id": "amxeqkxc00",
+    "env": "PEA",
+    "bank": "BoursoBank"
+   },
+   {
+    "id": "amxeqkxc01",
+    "env": "Compte-titres",
+    "bank": "BoursoBank"
+   }
+  ]
+ },
+ "savings": [
+  {
+   "id": "l1",
+   "type": "livretA",
+   "name": "Livret A",
+   "bank": "LCL",
+   "start": {
+    "i": 20089,
+    "v": 800000
+   },
+   "ops": [
+    {
+     "id": "s1",
+     "i": 20249,
+     "amount": 50000,
+     "label": "Versement"
+    },
+    {
+     "id": "s2",
+     "i": 20514,
+     "amount": -20000,
+     "label": "Retrait"
+    },
+    {
+     "id": "s3",
+     "i": 20697,
+     "bal": 845000,
+     "label": "Relevé"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "type": "lep",
+   "name": "LEP",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20454,
+    "v": 500000
+   },
+   "ops": [
+    {
+     "id": "s4",
+     "i": 20547,
+     "amount": 30000,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "type": "pel",
+   "name": "",
+   "bank": "LCL",
+   "open": 19797,
+   "start": {
+    "i": 19797,
+    "v": 100000
+   },
+   "ops": [
+    {
+     "id": "s5",
+     "i": 20162,
+     "amount": 54000
+    },
+    {
+     "id": "s6",
+     "i": 20527,
+     "amount": 30000
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "type": "livret",
+   "name": "Livret boosté",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20605,
+    "v": 300000
+   },
+   "ops": [],
+   "rates": [
+    {
+     "i": 20605,
+     "r": 3.5
+    },
+    {
+     "i": 20727,
+     "r": 2
+    }
+   ]
+  }
+ ],
+ "saving": 5000,
+ "cycles": {},
+ "settings": {
+  "hidden": false,
+  "tour": 1,
+  "guide": false,
+  "hAct": [
+   8,
+   22
+  ],
+  "inspect": true,
+  "rulesOn": true,
+  "passbook": true,
+  "surplus": true,
+  "featCol": true,
+  "live": false,
+  "workdays": false,
+  "lastBackup": 1797341400000,
+  "inflAuto": {
+   "v": 1.1,
+   "y": 2026,
+   "m": 9,
+   "t": 1797341400000
+  }
+ },
+ "dailyHist": [
+  {
+   "i": 20635,
+   "a": 1400
+  }
+ ],
+ "log": [
+  {
+   "i": 20637,
+   "at": 1783107000000,
+   "est": 496583,
+   "after": 496583,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 461583,
+     "after": 461583
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20639,
+   "at": 1783279800000,
+   "est": 492260,
+   "after": 492260,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 457260,
+     "after": 457260
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20642,
+   "at": 1783539000000,
+   "est": 489408,
+   "after": 489408,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 454408,
+     "after": 454408
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20645,
+   "at": 1783798200000,
+   "est": 483155,
+   "after": 483155,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 448155,
+     "after": 448155
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20646,
+   "at": 1783884600000,
+   "est": 482726,
+   "after": 482726,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 447726,
+     "after": 447726
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20648,
+   "at": 1784057400000,
+   "est": 481401,
+   "after": 481401,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 446401,
+     "after": 446401
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20651,
+   "at": 1784316600000,
+   "est": 477046,
+   "after": 477046,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 442046,
+     "after": 442046
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20653,
+   "at": 1784489400000,
+   "est": 473031,
+   "after": 473031,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 438031,
+     "after": 438031
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20656,
+   "at": 1784748600000,
+   "est": 470641,
+   "after": 470641,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 435641,
+     "after": 435641
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20659,
+   "at": 1785007800000,
+   "est": 464150,
+   "after": 464150,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 429150,
+     "after": 429150
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20660,
+   "at": 1785094200000,
+   "est": 463175,
+   "after": 463175,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 428175,
+     "after": 428175
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20662,
+   "at": 1785267000000,
+   "est": 462158,
+   "after": 462158,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 427158,
+     "after": 427158
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20665,
+   "at": 1785526200000,
+   "est": 458265,
+   "after": 458265,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 423265,
+     "after": 423265
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20667,
+   "at": 1785699000000,
+   "est": 453858,
+   "after": 453858,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 418858,
+     "after": 418858
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20670,
+   "at": 1785958200000,
+   "est": 451230,
+   "after": 451230,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 416230,
+     "after": 416230
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20673,
+   "at": 1786217400000,
+   "est": 445201,
+   "after": 445201,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 410201,
+     "after": 410201
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20674,
+   "at": 1786303800000,
+   "est": 444380,
+   "after": 444380,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 409380,
+     "after": 409380
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20676,
+   "at": 1786476600000,
+   "est": 442971,
+   "after": 442971,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 407971,
+     "after": 407971
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20679,
+   "at": 1786735800000,
+   "est": 438840,
+   "after": 438840,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 403840,
+     "after": 403840
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20681,
+   "at": 1786908600000,
+   "est": 434741,
+   "after": 434741,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 399741,
+     "after": 399741
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20684,
+   "at": 1787167800000,
+   "est": 432575,
+   "after": 432575,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 397575,
+     "after": 397575
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20687,
+   "at": 1787427000000,
+   "est": 425608,
+   "after": 425608,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 390608,
+     "after": 390608
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20688,
+   "at": 1787513400000,
+   "est": 424941,
+   "after": 424941,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 389941,
+     "after": 389941
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20690,
+   "at": 1787686200000,
+   "est": 423840,
+   "after": 423840,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 388840,
+     "after": 388840
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20693,
+   "at": 1787945400000,
+   "est": 420171,
+   "after": 420171,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 385171,
+     "after": 385171
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20695,
+   "at": 1788118200000,
+   "est": 415680,
+   "after": 415680,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 380680,
+     "after": 380680
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20698,
+   "at": 1788377400000,
+   "est": 413276,
+   "after": 413276,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 378276,
+     "after": 378276
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20701,
+   "at": 1788636600000,
+   "est": 406771,
+   "after": 406771,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 371771,
+     "after": 371771
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20702,
+   "at": 1788723000000,
+   "est": 406258,
+   "after": 406258,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 371258,
+     "after": 371258
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20704,
+   "at": 1788895800000,
+   "est": 404765,
+   "after": 404765,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 369765,
+     "after": 369765
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20707,
+   "at": 1789155000000,
+   "est": 400858,
+   "after": 400858,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 365858,
+     "after": 365858
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20709,
+   "at": 1789327800000,
+   "est": 396675,
+   "after": 396675,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 361675,
+     "after": 361675
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20712,
+   "at": 1789587000000,
+   "est": 394033,
+   "after": 394033,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 359033,
+     "after": 359033
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20715,
+   "at": 1789846200000,
+   "est": 387290,
+   "after": 387290,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 352290,
+     "after": 352290
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20716,
+   "at": 1789932600000,
+   "est": 386931,
+   "after": 386931,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 351931,
+     "after": 351931
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20718,
+   "at": 1790105400000,
+   "est": 385746,
+   "after": 385746,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 350746,
+     "after": 350746
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20721,
+   "at": 1790364600000,
+   "est": 381601,
+   "after": 381601,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 346601,
+     "after": 346601
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20723,
+   "at": 1790537400000,
+   "est": 377026,
+   "after": 377026,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 342026,
+     "after": 342026
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20726,
+   "at": 1790796600000,
+   "est": 374846,
+   "after": 374846,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 339846,
+     "after": 339846
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20729,
+   "at": 1791055800000,
+   "est": 368565,
+   "after": 368565,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 333565,
+     "after": 333565
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20730,
+   "at": 1791142200000,
+   "est": 367660,
+   "after": 367660,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 332660,
+     "after": 332660
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20732,
+   "at": 1791315000000,
+   "est": 366083,
+   "after": 366083,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 331083,
+     "after": 331083
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20735,
+   "at": 1791574200000,
+   "est": 362400,
+   "after": 362400,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 327400,
+     "after": 327400
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20737,
+   "at": 1791747000000,
+   "est": 358133,
+   "after": 358133,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 323133,
+     "after": 323133
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20740,
+   "at": 1792006200000,
+   "est": 355715,
+   "after": 355715,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 320715,
+     "after": 320715
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20743,
+   "at": 1792265400000,
+   "est": 349196,
+   "after": 349196,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 314196,
+     "after": 314196
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20744,
+   "at": 1792351800000,
+   "est": 348445,
+   "after": 348445,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 313445,
+     "after": 313445
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20746,
+   "at": 1792524600000,
+   "est": 347176,
+   "after": 347176,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 312176,
+     "after": 312176
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20749,
+   "at": 1792783800000,
+   "est": 343255,
+   "after": 343255,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 308255,
+     "after": 308255
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20751,
+   "at": 1792960200000,
+   "est": 338596,
+   "after": 338596,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 303596,
+     "after": 303596
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20754,
+   "at": 1793219400000,
+   "est": 336640,
+   "after": 336640,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 301640,
+     "after": 301640
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20757,
+   "at": 1793478600000,
+   "est": 329883,
+   "after": 329883,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 294883,
+     "after": 294883
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20758,
+   "at": 1793565000000,
+   "est": 329286,
+   "after": 329286,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 294286,
+     "after": 294286
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20760,
+   "at": 1793737800000,
+   "est": 327625,
+   "after": 327625,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 292625,
+     "after": 292625
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20763,
+   "at": 1793997000000,
+   "est": 324166,
+   "after": 324166,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 289166,
+     "after": 289166
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20765,
+   "at": 1794169800000,
+   "est": 319815,
+   "after": 319815,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 284815,
+     "after": 284815
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20768,
+   "at": 1794429000000,
+   "est": 316921,
+   "after": 316921,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 281921,
+     "after": 281921
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20771,
+   "at": 1794688200000,
+   "est": 310626,
+   "after": 310626,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 275626,
+     "after": 275626
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20772,
+   "at": 1794774600000,
+   "est": 310183,
+   "after": 310183,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 275183,
+     "after": 275183
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20774,
+   "at": 1794947400000,
+   "est": 308830,
+   "after": 308830,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 273830,
+     "after": 273830
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20777,
+   "at": 1795206600000,
+   "est": 304433,
+   "after": 304433,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 269433,
+     "after": 269433
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20779,
+   "at": 1795379400000,
+   "est": 300390,
+   "after": 300390,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 265390,
+     "after": 265390
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20782,
+   "at": 1795638600000,
+   "est": 297958,
+   "after": 297958,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 262958,
+     "after": 262958
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20785,
+   "at": 1795897800000,
+   "est": 291425,
+   "after": 291425,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 256425,
+     "after": 256425
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20786,
+   "at": 1795984200000,
+   "est": 290436,
+   "after": 290436,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 255436,
+     "after": 255436
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20788,
+   "at": 1796157000000,
+   "est": 289391,
+   "after": 289391,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 254391,
+     "after": 254391
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20791,
+   "at": 1796416200000,
+   "est": 285456,
+   "after": 285456,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 250456,
+     "after": 250456
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  },
+  {
+   "i": 20793,
+   "at": 1796589000000,
+   "est": 281021,
+   "after": 281021,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 246021,
+     "after": 246021
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35000,
+     "after": 35000,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": []
+  }
+ ],
+ "weekDly": {},
+ "trips": [],
+ "recv": [],
+ "pend": [],
+ "rules": [
+  {
+   "kind": "maxw",
+   "v": 50
+  },
+  {
+   "kind": "free",
+   "text": "Jamais d'achat sous le coup de l'émotion"
+  }
+ ],
+ "moves": [],
+ "projects": [
+  {
+   "name": "Voiture",
+   "goal": 1200000,
+   "accts": [
+    "l1",
+    "l2"
+   ],
+   "date": 21183,
+   "hit": 20795
+  }
+ ],
+ "collect": {
+  "v": 125000,
+  "t": 1796115600000,
+  "hist": [
+   {
+    "i": 20727,
+    "v": 110000
+   },
+   {
+    "i": 20788,
+    "v": 125000
+   }
+  ],
+  "ctx": "",
+  "on": true,
+  "src": "manuel",
+  "cat": ""
+ },
+ "tripV": 1,
+ "caps": {
+  "s:l1": 10,
+  "s:l2": 9,
+  "s:l3": 4,
+  "s:l4": 7,
+  "patri": 14
+ }
+}

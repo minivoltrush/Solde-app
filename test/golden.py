@@ -120,6 +120,27 @@ def RICHE(st):
     st['moves'] = [{'id': 'w1', 'from': 'cc:b1', 'to': 's:l2', 'amount': 30000, 'i': D(date(2026, 9, 29)), 'lab': "L'argent qui dort", 't': 0, 'wake': True, 'wr': 2.5}]
     st['pay']['list'] = [{'i': D(date(2026, m, 27)), 'amount': 152000} for m in (8, 9, 10, 11)] + [x for x in st['pay']['list'] if x['i'] > D(date(2026, 11, 27))]
     st['cycles'] = {str(D(date(2026, 11, 27))): 230000}
+# Des habitudes, sans hasard : trois mises à jour par semaine (mardi, vendredi, dimanche ; une semaine sur deux mercredi, samedi, dimanche) du 1er juillet au 6 déc. 2026, un samedi qui coûte bien plus
+# qu'un lundi (98 € la semaine : 14 € par jour en moyenne), pour le quotidien « selon le jour » ; W : la répartition déjà choisie
+def HAB(W=None, **D):
+    def f(st):
+        from datetime import date, timedelta
+        N = lambda d: (d - date(1970, 1, 1)).days
+        P, L, v, d, k = [400, 1000, 1100, 1200, 1700, 3700, 700], [], 500000, date(2026, 7, 1), 0
+        while d < date(2026, 12, 7):
+            v -= P[d.weekday()] + (k * 389) % 700 - 350
+            if d.weekday() in ((1, 4, 6) if N(d - timedelta(days=d.weekday())) // 7 % 2 else (2, 5, 6)):
+                at = int(datetime(d.year, d.month, d.day, 21, 30, tzinfo=ZoneInfo('Europe/Paris')).timestamp() * 1000)
+                L.append({'i': N(d), 'at': at, 'est': v, 'after': v, 'dly': 1400, 'banks': [{'name': 'LCL', 'before': v - 35000, 'after': v - 35000}, {'name': 'BoursoBank', 'before': 35000, 'after': 35000, 'same': 1}], 'done': [], 'late': [], 'early': []})
+            d += timedelta(days=1); k += 1
+        st['log'], st['anchor'] = L, L[-1]['i']; st['banks'][0]['balance'], st['banks'][1]['balance'] = v - 35000, 35000
+        st['monthly'], st['extras'], st['weekDly'], st['moves'], st['trips'], st['recv'], st['pend'] = [], [], {}, [], [], [], []; st['pay']['list'] = [x for x in st['pay']['list'] if x['i'] > 20795]
+        st['history'] = [{'i': x['i'], 'v': x['after']} for x in L]; st['dailyHist'] = [{'i': N(date(2026, 7, 1)), 'a': 1400}]
+        if W: st['daily']['wd'] = W
+        st['daily'].update(D)
+    return f
+QS = [('etat', HAB())] + SET('daily') + [A('wdSet', '1')]
+WDK = lambda d, *K: [('js', "(() => { const e = document.querySelector('.wd-h[data-d=\"%d\"]'); ['%s'].forEach(k => { const h = document.querySelector('.wd-h[data-d=\"%d\"]'); h.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); }); })()" % (d, "','".join(K), d))]
 # Paie reçue le 5 déc., trois jours avant : la ligne « Cycle terminé » de l'accueil.
 def PAIE_RECUE(st):
     st['pay']['list'] = sorted([p for p in st['pay']['list'] if abs(p['i'] - 20792) > 12] + [{'i': 20792, 'amount': 152000}], key=lambda p: p['i']); st['cycles'] = {'20792': 60000}
@@ -318,6 +339,9 @@ SCENES = [
   ('accueil-projet', MES()), ('accueil-projet-fini', MES(dict(FETE, sav=1), **FINI)), ('semaine-projet', MES() + [('c', '[data-a=weekOpen]')]), ('reglages-quotidien-projet', MES() + SET('daily')), ('reglages-trips-projet', MES() + SET('trips')), ('historique-projet', MES() + SET('hist') + [A('histSel', '6')]),
   ('sur-mesure', [('etat', NOEL), A('openTrip', 'tn'), A('tripMode', '2')]), ('sur-mesure-voyage', [A('openTrip', 't1'), A('tripMode', '2')]), ('sur-mesure-regle', TR(dict(FETE, big='day', carry=1, we=2000, days={'20797': 3000})) + [A('tmOpen')]), ('sur-mesure-partage', TR({'life': 'share', 'big': 'day', 'real': 1, 'keep': 4000, 'sav': 1}) + [A('tmOpen')]),
   ('sur-mesure-court', TR(budget=25000) + [A('tmOpen')]), ('sur-mesure-masque', TR() + [A('tmOpen'), A('hide')]), ('feuille-voyage-op-mesure', TR() + [A('editTripOp', 'xc')]), ('feuille-voyage-op-a-part', TR() + [A('newTripOp', 'tn'), ('f', '#f-amount', '60'), ('f', '#f-label', 'Repas'), A('tripOpSp', 'day')]),
+  ('quotidien-propose', [('etat', HAB())] + SET('daily')), ('quotidien-selon', QS), ('quotidien-selon-accueil', QS + [A('tab', 'home')]), ('quotidien-selon-semaine', QS + [A('tab', 'home'), ('c', '[data-a=weekOpen]')]),
+  ('quotidien-selon-masque', [('etat', HAB()), A('hide')] + SET('daily') + [A('wdSet', '1')]), ('quotidien-selon-peu', SET('daily') + [A('wdSet', '1')]), ('quotidien-selon-historique', QS + SET('hist')), ('quotidien-selon-stats', [('etat', HAB())] + SET('hist') + [A('histView', 'stats')]),
+  ('quotidien-selon-main', QS + WDK(5, 'PageDown', 'PageDown')), ('quotidien-selon-bilan', QS + [A('ravOpen')]),
   ('vue-rapport', [A('rpOpen')]), ('vue-rapport-complet', [A('rpOpen'), A('rpPreset', 'complet')]), ('vue-rapport-perso', [A('rpOpen'), A('rpSec', 'notes'), A('rpRange', '6mo')]),
   ('vue-rapport-compta', [A('rpOpen'), A('rpStyle', 'compta')]), ('vue-rapport-compta-complet', [A('rpOpen'), A('rpStyle', 'compta'), A('rpPreset', 'complet'), A('rpRange', '6mo')]),
   ('fisc', [A('fiscOpen')]), ('fisc-detail', [A('fiscOpen', 'stats'), A('fiBox', '2TR'), A('fiTmi', '11'), ('c', '[data-a=foldAll]')]), ('fisc-2025', [A('fiscOpen'), A('fiY', '2025')]), ('fisc-rien', [('etat', FISC_NUL), A('fiscOpen')]), ('fisc-masque', [A('hide'), A('fiscOpen')]),
@@ -375,6 +399,7 @@ SCENES = [
 # Parcours : l'état S (et le journal d'audit) est figé à la fin, en plus de l'écran.
 # Gestionnaire « change » (data-ch) : un cas par scène, sur un champ créé pour l'occasion (CH : clé, data-v, valeur ou case cochée)
 CHANGES = [
+  ('wdAuto', QS + [CH('wdAuto', chk=False)]),
   ('biens', BD() + [CH('biens', chk=False)]), ('bdRule', BD() + [A('bdOpen', 'g:g1'), A('bdRules'), CH('bdRule', 'bt', chk=False)]), ('bwZone', BW('home') + [CH('bwZone', val='d75')]), ('bwGood', BD() + [A('bwEdit', 'l:l3'), CH('bwGood', val='g2')]),
   ('envies', WI1 + [CH('envies', chk=False)]), ('wiEnv', WI0 + [CH('wiEnv', chk=False)]), ('mixEnv', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen'), CH('mixEnv', chk=False)]), ('wiIco', WI0 + [CH('wiIco', val='🎻')]), ('wbDate', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), CH('wbDate', val='2026-12-01')]),
   ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('fisc', [CH('fisc', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
@@ -437,6 +462,8 @@ JOURNEYS = [
   ('parcours-mesure', [('etat', NOEL), A('openTrip', 'tn'), A('tripMode', '2'), A('tmStep', '-100', k='per'), A('tmAdd', 'we'), A('tmAdd', 'day'), A('tmSet', 'day', k='big'), CH('tmSw', 'carry', chk=True), CH('tmSw', 'sav', chk=True), A('tmApply')]),
   ('parcours-mesure-clavier', [('etat', NOEL), A('openTrip', 'tn'), A('tripMode', '2'), ('f', '#tm-per', '7,50'), A('tmDay', '20797'), ('f', '#tm-d20797', '40'), A('tmApply'), A('tab', 'home')]),
   ('parcours-mesure-modele', TR() + [A('tmOpen'), A('tmTpl', 'trip'), A('tmAdd', 'keep'), A('tmStep', '100', k='keep'), A('tmApply')]), ('parcours-mesure-simple', TR() + [A('tripMode', '1'), A('tripMode', '2')]),
+  ('parcours-selon', QS), ('parcours-selon-main', QS + WDK(5, 'PageDown', 'PageDown', 'ArrowUp') + WDK(0, 'ArrowUp')), ('parcours-selon-remis', QS + [A('wdReset')]), ('parcours-selon-pareil', QS + [A('wdSet', '0')]),
+  ('parcours-selon-lundi', [('etat', HAB({'on': True, 'auto': True, 'P': [{'i': 20787, 'w': [400, 1000, 1100, 1200, 1700, 3700, 700]}]})), ('jour', 2026, 12, 15)]),
   ('parcours-mesure-budget', TR(budget=25000) + [('c', '.tr-up')]), ('parcours-mesure-budget-panneau', TR(budget=25000) + [A('tmOpen'), ('c', '#tm-pv .tr-up'), A('tmApply')]),
   ('parcours-mesure-nouveau', [A('newTrip'), ('f', '#t-name', 'Travaux'), ('f', '#t-budget', '600'), A('formSet', '2', k='home'), A('saveTrip')]),
   ('parcours-mesure-exception', TR() + [A('newTripOp', 'tn'), ('f', '#f-amount', '60'), ('f', '#f-label', 'Repas'), A('tripOpSp', 'apart'), A('saveTripOp')]),

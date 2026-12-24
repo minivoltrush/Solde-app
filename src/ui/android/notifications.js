@@ -14,7 +14,7 @@ function fullPlan() {
   if (K.wk && S.daily && S.daily.on) plan.forEach(p => {
     const d = E.toDay(p.d); if ((d + 3) % 7 !== wd) return; const mon = n.weekly ? d : E.weekMon(d) + 7;
     if ((S.weekDly || {})[mon] || [0, 1, 2, 3, 4, 5, 6].every(k => E.tripAt(S, mon + k))) return;
-    const q = n.weekly ? 'Budget de cette semaine' : 'Budget de la semaine prochaine', txt = 'Par jour du ' + dm(mon) + ' au ' + dm(mon + 6) + ' : ' + fmt(S.daily.amount) + ' par défaut, à fixer si besoin.';
+    const q = n.weekly ? 'Budget de cette semaine' : 'Budget de la semaine prochaine', txt = 'Par jour du ' + dm(mon) + ' au ' + dm(mon + 6) + ' : ' + fmt(S.daily.amount) + (wdOn() ? ' en moyenne, à fixer si besoin.' : ' par défaut, à fixer si besoin.');
     if (!p.t) { p.t = q + ' ?'; p.b = txt + (p.b ? ' ' + p.b : ''); p.x = 'week'; } else p.b += ' ' + q + ' à fixer.';
     p.bt = 'week';
   });

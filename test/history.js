@@ -159,7 +159,7 @@ module.exports = function (E, eq) {
   eq('p: reportée puis passée le même jour : à l\'heure', run(Spu, () => H.hPunct()).length, 0);
   Spu.log[1].early = []; eq('p: reportée', JSON.stringify(run(Spu, () => H.hPunct()).map(x => [x.l, x.late])), '[["Loyer",1]]');
   const r = run(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 22, 98000)]), () => H.hRate(H.hChain().filter(c => c.tot != null), E.toDay('2026-11-30'), E.toDay('2026-11-30')));
-  eq('r: dépense réelle par jour', JSON.stringify(r), JSON.stringify({ v: 2000, H: 14 }));
+  eq('r: dépense réelle par jour', JSON.stringify(r), JSON.stringify({ v: 2000, a: 2000, H: 14 }));
   eq('r: moins d\'une journée active : rien', run(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 12, 99000)]), () => H.hRate(H.hChain().filter(c => c.tot != null), E.toDay('2026-11-30'), E.toDay('2026-11-30'))), null);
   eq('r: rythme réel (95 € sur 75 h actives)', run(Sw, () => H.realPace()).v, 1773);
   eq('r: rythme réel, trop peu de saisies', run(base(week.slice(0, 3)), () => H.realPace()), null);

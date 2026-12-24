@@ -115,7 +115,7 @@ function aside(st, t, o) {
     const v = s.P.v[i] - E.held(st, i, true), d = Math.max(0, i - a); if (s.P.v[i] == null) continue;
     let w;
     if (sp) w = v + Math.min(0, sp.mu) * d - P.z * sp.sd * Math.sqrt(d);
-    else { let k = 0; for (let j = a + 1; j <= i; j++) { const dl = E.dailyOf(st, j); k += 0.5 * Math.max(dl, o.pace || 0) * (pr === 'ambi' ? 0 : 1) + Math.max(0, (o.pace || 0) - dl); } w = v - k; }
+    else { let k = 0; for (let j = a + 1; j <= i; j++) { const dl = E.dailyAvg(st, j); k += (0.5 * Math.max(dl, o.pace || 0) * (pr === 'ambi' ? 0 : 1) + Math.max(0, (o.pace || 0) - dl)) * E.wdShare(st, j); } w = v - k; }
     pts.push({ i, v, w: Math.round(w) });
   }
   if (!pts.length) return { why: 'none', prof: pr };
