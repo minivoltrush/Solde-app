@@ -55,7 +55,7 @@ function dlWeeks(M) {
   const mxv = Math.max(1, ...R.map(w => Math.max(w.v0, w.v1, w.sp))), pc = v => (Math.max(0, v) / mxv * 100).toFixed(1) + '%';
   const row = w => { const fut = w.from > t, dates = (w.from === w.to ? dm(w.from) : dm(w.from) + ' – ' + dm(w.to)) + (w.trip ? ' · ' + tripIcos(w.from, w.to) : ''), ov = w.sp - w.v1;
     const bar = `<span class="ev-bar"><span class="ev-box${fut ? ' fut' : ''}" style="width:${pc(w.v1)}">${w.sp > 0 ? `<i style="width:${w.v1 > 0 ? Math.min(100, w.sp / w.v1 * 100).toFixed(1) : 100}%"></i>` : ''}</span>${ov > 50 ? `<span class="ev-ov" style="left:${pc(w.v1)};width:${pc(ov)}"></span>` : ''}${w.ch ? `<b style="left:${pc(w.v0)}"></b>` : ''}</span>`;
-    const sub = w.ed ? (w.per == null ? 'voyage' : `${H(w.per)} par jour${w.nd > 1 && !w.sp ? ', ' + days(w.nd) : ''}`) + (w.trip && w.tr > 50 ? ` + ${tripIcos(w.from, w.to)} ${H(w.tr)}` : '') + (w.sp > 0 ? ` · ${H(w.sp)} dépensés` : '') : `${H(w.sp)} dépensés`;
+    const sub = w.ed ? (w.per == null ? '' : `${H(w.per)} par jour${w.nd > 1 && !w.sp ? ', ' + days(w.nd) : ''}`) + (w.trip && (w.tr > 50 || w.per == null) ? `${w.per == null ? '' : ' + '}${tripIcos(w.from, w.to)} ${H(w.tr)}` : '') + (w.sp > 0 ? ` · ${H(w.sp)} dépensés` : '') : `${H(w.sp)} dépensés`;
     const end = w.ed ? `<span class="ev-pm"><button class="wk-pm" data-a="envStep" data-v="${w.a}:-100" aria-label="Moins 1 € par jour" ${!w.per ? 'disabled' : ''}>−</button><button class="wk-pm" data-a="envStep" data-v="${w.a}:100" aria-label="Plus 1 € par jour" ${w.per == null ? 'disabled' : ''}>+</button></span>`
       : `<span class="ev-st">${w.st !== 'done' ? '<span class="mut">en cours</span>' : w.sp - w.v1 > 1000 ? `<span class="down">+${H(w.sp - w.v1)}</span>` : '<span class="up">✓ tenue</span>'}</span>`;
     return `<div class="ev${w.ch ? ' ch' : ''}${w.ed ? '' : ' past'}"><div class="ev-l"><span>${dates}</span><span class="sub">${sub}</span>${bar}</div><b class="num ev-v">${H(w.v1)}</b>${end}</div>`; };
@@ -76,7 +76,7 @@ function dlTotal(M, days, R) {
   const nd = sum(R, w => w.nd), bp = v => (Math.max(0, v) / Math.max(pv, sp + un, 1) * 100).toFixed(1) + '%';
   const bar = `<div class="tt-bar" aria-hidden="true">${sp > 0 ? `<i class="sp" style="width:${bp(Math.min(sp, pv))}"></i>` : ''}${un > 50 ? `<i class="un" style="width:${bp(un)}"></i>` : ''}${sp > pv ? `<i class="ov" style="width:${bp(sp - pv)}"></i>` : ''}</div>`;
   const tr = sum(R, w => w.trip ? w.tr : 0), dt = tr > 50 ? `dont ${tripIcos(M.m0, M.m1)} ${H(tr)}` : 'sur le cycle';
-  const grid = fut ? k('Prévu', H(pv), was || dt) + k('Par jour', nd ? H(Math.round(sum(R, w => w.q1) / nd)) : '—', 'en moyenne') + k('Jours', String(nd), cyc.length - nd > 0 ? 'hors voyage' : 'jusqu\'à la paie')
+  const grid = fut ? k('Prévu', H(pv), was || dt) + k('Par jour', nd ? H(Math.round(sum(R, w => w.q1) / nd)) : '—', 'en moyenne') + k('Jours', String(nd), cyc.length - nd > 0 ? 'hors ' + tripIcos(M.m0, M.m1) : 'jusqu\'à la paie')
     : k('Prévu', H(pv), was || dt) + k('Dépensé', H(sp), un > 50 ? `<i class="wb-k"></i>${H(un)} à confirmer` : past ? 'sur le cycle' : 'à ce jour')
       + (past ? k(rest >= 0 ? 'Gardé' : 'Au-delà', H(Math.abs(rest)), 'sur le cycle', rest < 0 ? 'down' : 'up') : k('Reste', H(rest), 'pas encore dépensé', rest < 0 ? 'down' : ''));
   const tn = M.done ? `<div class="tt-l">${M.ok} semaine${M.ok > 1 ? 's' : ''} tenue${M.ok > 1 ? 's' : ''} sur ${M.done}${M.over ? ` · <span class="down">${H(M.over)} au-delà</span> sur ${M.nOver}` : ''}</div>` : '';

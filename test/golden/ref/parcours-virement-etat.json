@@ -654,7 +654,8 @@
    "name": "Lisbonne",
    "start": 20805,
    "end": 20808,
-   "budget": 40000
+   "budget": 40000,
+   "use": {}
   }
  ],
  "recv": [

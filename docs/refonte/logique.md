@@ -17,6 +17,8 @@ Pour chaque fonctionnalité : la règle en une phrase, ses invariants et le test
 | | les parts d'une journée font la journée | somme des parts par jour = dépense des intervalles | history.js « i: parts des jours… » |
 | | salaire non coché reconnu à 4 jours près | | history.js « h: salaire reconnu », « h: paie trop loin » |
 | Voyage (« Je pars ») | quotidien suspendu, budget réparti par jour, réserve exclue des opérations attendues ; une dépense notée est une opération (« Je reste » : le quotidien continue) | `dailyOf` = 0 pendant le séjour ; quotidien du voyage = budget / jours | invariants.js « voyage : quotidien suspendu » ; history.js « h: quotidien du voyage » |
+| Voyage ou projet, « Sur mesure » | un seul calcul (`tripRun`) : dépenses notées, vie lue dans les saisies, vie estimée et vie à venir, chacune à sa place ; un réglage sans effet est coupé et dit pourquoi | notées + vie + estimée + à venir + libre = budget, au centime ; dépenser dans le montant du jour ne bouge pas le reste à vivre ; la semaine et la page disent le même chiffre | sur-mesure.js |
+| Quotidien habituel (vrai quotidien, rythme, semaine type, ajustement) | jours d'un voyage, ou d'un projet qui a son propre montant, écartés | une fête plus chère ne change pas l'estimation des jours ordinaires | sur-mesure.js « quotidien habituel » |
 | Semaine | budget crédité chaque matin, dépense réelle retirée ; rien avant la première saisie | | history.js « b: … », « i: sans saisie… » |
 | | maximum = par jour sans le montant fixé de la semaine | | run.js « semaine : … » |
 | À recevoir / à débiter | montant retenu, rapprochement d'une hausse, retard | | previsionnel.js (18 tests) |

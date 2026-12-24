@@ -1,6 +1,6 @@
 /* Socle · état de l'app : S (données), ui (état d'interface), chargement, sauvegarde (save), validation (commit), journal d'audit des soldes.
    Dépend de : E (calc/engine.js), makeHistory (calc/history.js). Fragment de l'IIFE assemblée par build.py.
-   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour l'historique du montant par jour, la semaine figée, la réserve des envies (wiKeep), les fins de cycle, les comptes, les paliers, les projets, puis Android.
+   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour la vraie dépense des projets (tr.use), l'historique du montant par jour, la semaine figée, la réserve des envies (wiKeep), les fins de cycle, les comptes, les paliers, les projets, puis Android.
    S s'écrit par keep() : dans le WebView (localStorage) et, Miroir vers le PC actif, au serveur du téléphone (BR.mirrorPut, reglages/miroir.js).
    Mode test (socle/mode-test.js) : S vient de E.demo et s'écrit sous DEMO_KEY, jamais sous KEY ni vers le PC. */
 const E = window.Engine, KEY = 'solde.v2', BR = window.AndroidBridge || null;
@@ -21,6 +21,8 @@ let hxS = null;
 const HXO = makeHistory(E, () => hxS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) }), chainOf = st => { hxS = st; HXO.clear(); try { return HXO.hChain(); } finally { hxS = null; } };
 /* dépenses de projet d'avant la 4.3.27 : rattachées une fois à la saisie où elles sont sorties (E.tripOld) ; au chargement et à chaque import */
 const tripUp = st => { try { return st && st.banks ? E.tripOld(st, T(), chainOf) : st; } catch (e) { return st; } };
+/* la vraie dépense des projets (tr.use), relue dans l'historique d'un état : une copie avant de s'en servir ; S à chaque save(), par HX */
+const tripLive = st => { if (!st || !(st.trips || []).length) return st; hxS = st; HXO.clear(); try { return E.tripUsed(st, HXO.tripUse()); } catch (e) { return st; } finally { hxS = null; HXO.clear(); } };
 /* Journal des modifications de soldes bancaires : gardé à part (survit à « Annuler », hors sauvegarde) */
 let auditBal = null, auditSrc = '';
 const AUD_KEY = 'solde.audit', ACT_LAB = { undo: 'Annulation', saveUpdate: 'Mise à jour des soldes', moveSave: 'Virement', moveDel: 'Virement supprimé', confirmImport: 'Import', histMove: 'Virement (historique)', saveBank: 'Banque modifiée', delBank: 'Banque supprimée' };
@@ -40,12 +42,12 @@ let mirLive = false;
 /* Mode test : drapeau et données fictives à part (socle/mode-test.js) ; fixé au chargement, changé seulement en rechargeant la page */
 const DEMO_ON = 'solde.demoOn', DEMO_KEY = 'solde.demo';
 let demo = false;
-function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.normPay(JSON.parse(t)); } catch (e) {} if (!st || !(st.anchor >= T() - 7)) { st = E.demo(T()); try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} } S = tripUp(st); }
-function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); E.enOld(S, T()); S = tripUp(S); } } catch (e) { storageOk = false; } }
+function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.normPay(JSON.parse(t)); } catch (e) {} if (!st || !(st.anchor >= T() - 7)) { st = E.demo(T()); try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} } S = tripLive(tripUp(st)); }
+function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); E.enOld(S, T()); S = tripLive(tripUp(S)); } } catch (e) { storageOk = false; } }
 function keep() { const t = JSON.stringify(S); if (demo) { localStorage.setItem(DEMO_KEY, t); return; } if (mirLive) try { BR.mirrorPut(t); } catch (e) {} localStorage.setItem(KEY, t); }
 function dailyHistTrack() { if (!S || !S.daily) return; const H = S.dailyHist || (S.dailyHist = []), a = S.daily.on ? S.daily.amount : 0, t = T(), last = H[H.length - 1]; if (last && last.a === a) return; if (last && last.i === t) last.a = a; else H.push({ i: t, a }); }
 function save() {
-  HX.clear();
+  HX.clear(); try { E.tripUsed(S, HX.tripUse()); } catch (e) {}
   try { audTrack(); } catch (e) {}
   try { dailyHistTrack(); weekAutoFreeze(); } catch (e) {} try { wiKeep(); } catch (e) {}
   noteCycle(); try { syncAccounts(S); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {}

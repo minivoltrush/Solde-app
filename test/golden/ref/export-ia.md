@@ -1,6 +1,6 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.27.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.3.28.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.
@@ -122,9 +122,10 @@ Aucune projection. « Du » = jour du solde, strictement avant le jour de paie. 
 
 ### Budgets de voyage et de projet
 
-| Nom | Du | Au | Budget | Reste | Pendant ces jours |
-| --- | --- | --- | --- | --- | --- |
-| Lisbonne | 2026-12-18 | 2026-12-21 | 400,00 € | 250,00 € | le budget remplace le quotidien |
+| Nom | Du | Au | Budget | Dépenses notées | Vie courante | Reste | Pendant ces jours |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Lisbonne | 2026-12-18 | 2026-12-21 | 400,00 € | 150,00 € | 0,00 € | 250,00 € | Le budget remplace le quotidien, ses jours se le partagent. |
+Vie courante : dépenses non notées de ces jours, tirées des soldes saisis (estimées depuis la dernière saisie) et prises dans le budget.
 
 ### Historique des mises à jour de soldes (30 dernières)
 

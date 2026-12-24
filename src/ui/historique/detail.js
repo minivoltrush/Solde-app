@@ -8,7 +8,9 @@ function hSpark(P, col) {
 }
 const hHm = l => l.at > 1e11 ? new Date(l.at).getHours() + ' h ' + String(new Date(l.at).getMinutes()).padStart(2, '0') : '';
 const hHours = H => H >= hActLen() * 2 ? num(H / hActLen(), 1).replace(',0', '') + ' journées actives' : (() => { let h = Math.floor(H), m = Math.round((H - h) * 60); if (m === 60) { h++; m = 0; } return h + ' h ' + String(m).padStart(2, '0') + ' actives'; })();
-/* en voyage, les dépenses notées sont des opérations : leur montant sort de la part du jour (nx, calc/history.js) */
+/* l'attendu de ces jours : le quotidien, ou le projet qui le remplace du début à la fin */
+const expLab = (a, b) => { const tr = E.tripAt(S, b); return 'Attendu · ' + (tr && E.tripAt(S, a) === tr ? tripIco(tr) + ' ' + esc(tr.name) : 'quotidien'); };
+/* dépenses notées prises sur leur jour : des opérations, leur montant sort de la part du jour (nx, calc/history.js) */
 const nxNote = v => v >= 1 ? ' − ' + money(Math.round(v)) + ' déjà notés' : '';
 /* une opération passée : son libellé, précédé de l'émoji de son projet, et son montant */
 const passL = o => { const e = o.x && (S.extras || []).find(x => x.id === o.x), tr = e && tripOf(e.trip); return (tr ? tripIco(tr) + ' ' : '') + esc(o.l) + ' ' + signed(o.a); };
@@ -27,7 +29,7 @@ function hDetail(c) {
 <div class="hl-calc-box">
 ${line('Variation réelle', c.real, 'de ' + money(c.prev.l.after) + ' à ' + money(l.after))}
 ${line('Attendu · opérations passées', c.ops, c.pass.length ? c.pass.map(passL).join(' · ') : 'aucune')}
-${line('Attendu · quotidien', c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : fmt(c.dly) + ' / jour') + nxNote(c.nx))}
+${line(expLab(c.prev.l.i, c.l.i), c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : fmt(c.dly) + ' / jour') + nxNote(c.nx))}
 ${line((Math.abs(c.ord) <= 1000 ? 'Écart' : c.ord < 0 ? 'Dépassement' : 'Marge') + ' = réel − attendu', c.tot, Math.abs(c.ord) <= 1000 ? 'dans le prévu, à moins de 10 € près' : c.ord < 0 ? 'vous avez dépensé plus que prévu' : 'vous avez dépensé moins que prévu, ou reçu un peu plus', true)}
 ${c.exc ? line('dont dépense exceptionnelle', -c.exc, 'hors calcul de la dépense quotidienne') : ''}
 </div>

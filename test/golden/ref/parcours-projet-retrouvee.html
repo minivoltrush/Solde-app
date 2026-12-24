@@ -10,14 +10,18 @@
 <span style="font-size:38px">,00&nbsp;€</span>
 </div>
 <div class="mut">restent sur 250,00&nbsp;€ de budget, mis de côté jusqu'au 26&nbsp;déc.</div>
-<div style="height:10px;border-radius:5px;background:#E3E4E8;margin-top:10px;overflow:hidden">
-<div style="height:10px;width:0.0%;background:#2236D9">
+<div class="tr-stk" aria-hidden="true">
 </div>
+<div class="tr-lgd">
+<span>
+<i class="f">
+</i>Libre 250&nbsp;€</span>
 </div>
 <div class="tr-m">
 <div class="tr-ms" role="group" aria-label="Pendant ces jours">
 <button class="" data-a="tripMode" data-v="0" aria-pressed="false">Je pars</button>
 <button class="on" data-a="tripMode" data-v="1" aria-pressed="true">Je reste</button>
+<button class="" data-a="tripMode" data-v="2" aria-pressed="false">Sur mesure</button>
 </div>
 <span class="mut">Le quotidien continue comme d'habitude : ce budget est à part, en plus.</span>
 </div>
@@ -25,7 +29,7 @@
 <h2 style="margin:0">Dépenses</h2>
 <button class="btn pri" data-a="newTripOp" data-v="tn">Ajouter</button>
 </div>
-<div class="mut">Aucune dépense pour l'instant. Notez-les au fur et à mesure.</div>
+<div class="mut" style="margin-top:10px">Aucune dépense pour l'instant. Notez-les au fur et à mesure.</div>
 </main>
 <nav class="tabs" aria-label="Navigation">
 <div class="bar glass">
@@ -67,7 +71,10 @@
 <button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="formSet" data-k="label" data-v="Sortie">Sortie</button>
 <button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="formSet" data-k="label" data-v="Transport">Transport</button>
 </div>
+<div id="to-dy">
+</div>
 <div id="to-st">
+<div class="tr-q">Sur votre compte</div>
 <div class="tr-m">
 <div class="tr-ms" role="group" aria-label="Sur votre compte">
 <button class="" data-a="formSet" data-k="st" data-v="wait" aria-pressed="false">Pas encore débitée</button>

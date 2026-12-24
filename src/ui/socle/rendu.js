@@ -3,6 +3,8 @@
    Règle : l'écran est une fonction de S et ui ; render() vide le mémo de l'historique avant de dessiner. */
 /* rangée de périodes défilante : la période choisie est amenée à l'écran, des fondus et une flèche montrent qu'on peut faire glisser */
 function segsFix() {
+  /* pastilles défilantes simples (modèles d'un projet) : la choisie, ramenée au milieu à chaque dessin */
+  document.querySelectorAll('.tr-chs').forEach(x => { const on = x.querySelector('.on'); if (on) x.scrollLeft = Math.max(0, on.offsetLeft - x.offsetLeft - (x.clientWidth - on.offsetWidth) / 2); });
   document.querySelectorAll('.segs-wrap').forEach(w => { const x = w.querySelector('.segs-x'); if (!x) return; const on = x.querySelector('.seg.on');
     if (on && !x._init) { x.scrollLeft = Math.max(0, on.offsetLeft - (x.clientWidth - on.offsetWidth) / 2); }
     const upd = () => { w.classList.toggle('more-l', x.scrollLeft > 4); w.classList.toggle('more-r', x.scrollLeft + x.clientWidth < x.scrollWidth - 4); };

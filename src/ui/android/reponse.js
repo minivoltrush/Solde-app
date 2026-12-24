@@ -13,7 +13,7 @@ function replyPull() {
   if (!R.length) return false;
   const day = t => { const d = new Date(t); return E.monthDay(d.getFullYear(), d.getMonth(), d.getDate()); };
   let n = S; const got = {};
-  E.replyGroups(R, day).forEach(g => { const m = E.fromReply(n, g); if (m) { n = m; Object.assign(got, g.bal); } });
+  E.replyGroups(R, day).forEach(g => { const m = E.fromReply(n, g); if (m) { n = tripLive(m); Object.assign(got, g.bal); } });
   const ids = Object.keys(got); if (!ids.length) return false;
   auditSrc = 'Notification';
   const src = new Set(R.map(r => r.s || 'n')), msg = (ids.length > 1 ? 'Soldes enregistrés' : 'Solde enregistré') + (src.size > 1 ? ' hors de l\'app' : src.has('q') ? ' depuis la saisie rapide' : ' depuis la notification') + ' : ' + ids.map(id => { const b = n.banks.find(x => x.id === id); return (b ? b.name : '') + ' ' + money(got[id]); }).join(', ');

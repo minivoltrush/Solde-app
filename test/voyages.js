@@ -53,7 +53,7 @@ module.exports = function (E, eq) {
   start(away); at('2026-12-15', 20); S = E.tripPut(S, gift('2026-12-15', 4000), null); seen = upd('2026-12-15', 10000); eq('voyage : repas noté, reconnu', seen.g, true);
   { const c = H.hChain()[1]; eq('voyage : repas noté, même attendu', [c.ops, c.daily, c.ord, c.sh, c.nx].join(), '-4000,-6000,0,10000,4000'); }
   eq('voyage : jours restants, comme sa page', [H.pkCred(d('2026-12-16')), Math.round(E.tripRest(S, S.trips[0]) / 4)].join(), '9000,9000');
-  start(away); at('2026-12-15', 20); S = E.tripPut(S, gift('2026-12-15', 25000), null); upd('2026-12-15', 25000); eq('voyage : hôtel plus gros que sa part', [H.hChain()[1].ops, H.hChain()[1].daily, gaps()].join(), '-25000,0,0');
+  start(away); at('2026-12-15', 20); S = E.tripPut(S, gift('2026-12-15', 25000), null); upd('2026-12-15', 25000); eq('voyage : hôtel plus gros que la part du jour, hors des jours', [H.hChain()[1].ops, H.hChain()[1].daily, gaps()].join(), '-25000,-3750,3750');
   eq('voyage : payé avant le départ', [E.tripPre(S, Object.assign({}, S.trips[0], { start: d('2026-12-16') })), E.tripPre(S, S.trips[0])].join(), '25000,0');
   start(away); eq('voyage : jours écoulés sans saisie attendus aussi', E.updGap(S, d('2026-12-17'), { b: bal - 20000 }, {}, {}, true).gap, 0);
   /* la réserve d'un projet en cours n'est jamais « demain » ni « à pointer » */

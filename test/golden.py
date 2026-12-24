@@ -227,6 +227,20 @@ def NOEL(s):
   n['banks'][0]['after'] -= 16000; n.update(i=d, at=1796727600000, before=L['after'], after=L['after'] - 16000, done=[], late=[], early=[]); n['pass'] = []
   s['log'].append(n); s['banks'][0]['balance'] = n['banks'][0]['after']; s['anchor'] = d
   s['trips'] = [{'id': 'tn', 'name': 'Noël', 'ico': '🎄', 'start': d - 7, 'end': d + 18, 'budget': 25000}]; s['extras'] = [e for e in s['extras'] if not e.get('trip')]
+# « Sur mesure » : Noël du 1er au 12 déc., 400 €, une saisie par jour depuis le 5 ; 15 € par jour pour vivre, 140 € de cadeaux débités le 6, répartis
+FETE = {'life': 'own', 'big': 'split', 'real': 1, 'per': 1500}
+def MESURE(adv=FETE, **k):
+  def f(s):
+    L = s['log'][-1]; s['trips'] = [dict({'id': 'tn', 'name': 'Noël', 'ico': '🎄', 'start': 20788, 'end': 20799, 'budget': 40000}, **({'adv': adv} if adv else {}), **k)]; s['yrSeen'] = 2026
+    s['extras'] = [e for e in s['extras'] if not e.get('trip')] + [{'id': 'xc', 'i': 20793, 'amount': -14000, 'label': 'Cadeaux', 'trip': 'tn', 'dest': ''}]
+    for d, out, at in [(20793, 15200, 1796583600000), (20794, 1900, 1796670000000), (20795, 600, 1796727600000)]:
+      n = {'i': d, 'at': at, 'est': L['after'], 'dly': 1400, 'banks': [{'name': b['name'], 'before': b['after'], 'after': b['after'] - (0 if j else out)} for j, b in enumerate(L['banks'])], 'done': [], 'late': [], 'early': [], 'adj': 0, 'pass': [{'l': 'Cadeaux', 'a': -14000, 'k': 'exceptionnel', 'x': 'xc'}] if d == 20793 else [], 'before': L['after'], 'after': L['after'] - out}
+      s['log'].append(n); L = n
+    s['banks'][0]['balance'] = L['banks'][0]['after']; s['anchor'] = 20795
+  return f
+MES = lambda adv=FETE, **k: [('etat', MESURE(adv, **k))]
+TR = lambda adv=FETE, **k: MES(adv, **k) + [A('openTrip', 'tn')]
+FINI = dict(start=20786, end=20794)  # terminé hier, une saisie depuis
 BD = lambda *k: [('etat', BIENS(*k)), A('tab', 'savings')]
 BW = lambda t: [A('tab', 'savings'), A('bwOpen'), A('bwPick', t)]
 BWG = BW('home') + [('f', '#bw-G-v', '186000'), ('f', '#bw-G-i', '2021-06-14'), ('f', '#bw-G-fee', '14600'), ('ch', '#bw-zone', 'ara'), ('js', 'new Promise(r => setTimeout(r, 300))')]
@@ -282,6 +296,11 @@ SCENES = [
   ('accueil-tour', [A('replayTour')]), ('accueil-tour-3', [A('replayTour'), A('tourNext'), A('tourNext')]), ('accueil-guide', [A('showGuide')]),
   ('vue-patrimoine', [A('view', 'patri')]), ('vue-patrimoine-1a', [A('view', 'patri'), A('patriR', '1y')]), ('vue-ticket', [A('view', 'recap')]), ('vue-cycles', [A('view', 'cycles')]), ('vue-comparer', [A('view', 'cmp')]), ('vue-abos', [A('aboGo')]), ('vue-flux', [A('fluxGo')]), ('vue-flux-mois', [A('fluxGo'), A('fxMode', 'month')]), ('vue-flux-cycle', [A('fluxGo'), A('fxMode', 'cycle')]), ('vue-flux-choix', [A('fluxGo'), A('fxMode', 'cycle'), A('fxPick', 'fixe')]), ('vue-flux-libre', [A('fluxGo'), A('fxPick', 'free')]), ('vue-flux-regle', [A('fluxGo'), A('fxPick', 'r:m6')]), ('vue-abos-sans', [A('aboGo'), A('aboTog', 'm8'), A('aboTog', 'm7')]), ('feuille-abo', [A('aboGo'), A('aboOpen', 'm8')]), ('vue-abos-ecartees', [A('aboGo'), A('aboOutGo')]), ('feuille-abo-riche', [('etat', RICHE), A('aboGo'), A('aboOpen', 'm8')]), ('vue-bilan', [A('bilanOpen', '20784')]), ('vue-bilan-riche', [('etat', RICHE), A('bilanOpen', '20784')]), ('vue-bilan-deplie', [('etat', RICHE), A('bilanOpen', '20784'), A('foldAll', 'bl-j,bl-e,bl-k,bl-o,bl-d,bl-v,bl-b,bl-m', k='1')]), ('vue-cycles-riche', [('etat', RICHE), A('view', 'cycles')]), ('accueil-fin-de-cycle', [('etat', PAIE_RECUE)]), ('accueil-fin-masquee', [('etat', PAIE_RECUE), A('cycHide', '20792')]), ('vue-dort', [('etat', RICHE), A('dortOpen')]), ('vue-dort-vide', [A('dortOpen')]), ('epargne-dort', [('etat', RICHE), A('tab', 'savings')]),
   ('vue-collection', [A('openCollect')]), ('vue-voyage', [A('openTrip', 't1')]),
+  ('projet-mesure', TR()), ('projet-mesure-masque', TR() + [A('hide')]), ('projet-mesure-partage', TR({'life': 'share', 'big': 'apart', 'real': 1, 'keep': 4000})), ('projet-mesure-reporte', TR(dict(FETE, big='day', carry=1, we=2000, days={'20795': 3000}))), ('projet-mesure-habituel', TR({'life': 'hab', 'big': 'apart'}, home=1)),
+  ('projet-pars', TR(None)), ('projet-court', TR(budget=25000)), ('projet-depasse', TR(dict(FETE, days={'20795': 300}))), ('projet-fini', TR(dict(FETE, sav=1), **FINI)), ('projet-avant', TR(start=20805, end=20808)), ('projet-un-jour', TR(start=20795, end=20795)),
+  ('accueil-projet', MES()), ('accueil-projet-fini', MES(dict(FETE, sav=1), **FINI)), ('semaine-projet', MES() + [('c', '[data-a=weekOpen]')]), ('reglages-quotidien-projet', MES() + SET('daily')), ('reglages-trips-projet', MES() + SET('trips')), ('historique-projet', MES() + SET('hist') + [A('histSel', '6')]),
+  ('sur-mesure', [('etat', NOEL), A('openTrip', 'tn'), A('tripMode', '2')]), ('sur-mesure-voyage', [A('openTrip', 't1'), A('tripMode', '2')]), ('sur-mesure-regle', TR(dict(FETE, big='day', carry=1, we=2000, days={'20797': 3000})) + [A('tmOpen')]), ('sur-mesure-partage', TR({'life': 'share', 'big': 'day', 'real': 1, 'keep': 4000, 'sav': 1}) + [A('tmOpen')]),
+  ('sur-mesure-court', TR(budget=25000) + [A('tmOpen')]), ('sur-mesure-masque', TR() + [A('tmOpen'), A('hide')]), ('feuille-voyage-op-mesure', TR() + [A('editTripOp', 'xc')]), ('feuille-voyage-op-a-part', TR() + [A('newTripOp', 'tn'), ('f', '#f-amount', '60'), ('f', '#f-label', 'Repas'), A('tripOpSp', 'day')]),
   ('vue-rapport', [A('rpOpen')]), ('vue-rapport-complet', [A('rpOpen'), A('rpPreset', 'complet')]), ('vue-rapport-perso', [A('rpOpen'), A('rpSec', 'notes'), A('rpRange', '6mo')]),
   ('vue-rapport-compta', [A('rpOpen'), A('rpStyle', 'compta')]), ('vue-rapport-compta-complet', [A('rpOpen'), A('rpStyle', 'compta'), A('rpPreset', 'complet'), A('rpRange', '6mo')]),
   ('fisc', [A('fiscOpen')]), ('fisc-detail', [A('fiscOpen', 'stats'), A('fiBox', '2TR'), A('fiTmi', '11'), ('c', '[data-a=foldAll]')]), ('fisc-2025', [A('fiscOpen'), A('fiY', '2025')]), ('fisc-rien', [('etat', FISC_NUL), A('fiscOpen')]), ('fisc-masque', [A('hide'), A('fiscOpen')]),
@@ -358,7 +377,7 @@ CHANGES = [
   ('alert', [A('tab', 'invest'), A('openDetail', '0'), CH('alert', 'above', val='700')]),
   ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
   ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
-  ('tripIco', [A('newTrip'), CH('tripIco', val='🎄🎁')]), ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('featGrp', SET('options') + [CH('featGrp', v='0.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
+  ('tripIco', [A('newTrip'), CH('tripIco', val='🎄🎁')]), ('tmSw', TR() + [A('tmOpen'), CH('tmSw', 'real', chk=False)]), ('tmDay', TR(dict(FETE, days={'20797': 3000})) + [A('tmOpen'), ('ch', '.tr-sel', '20798')]), ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('featGrp', SET('options') + [CH('featGrp', v='0.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
   ('virement-champ', [A('moveNew'), ('chs-in', 'lab', 'Essai')]),
   ('obDaily', [CH('obDaily', chk=False)]), ('obNotif', [CH('obNotif', chk=False)]),
   ('bgOpen', [A('tab', 'invest'), A('bgOpenNew'), CH('bgOpen', val='2025-01-01')]), ('bgRetire', [A('tab', 'invest'), A('bgOpenNew'), CH('bgRetire', val='a2040')]),
@@ -393,6 +412,14 @@ JOURNEYS = [
   ('parcours-projet-retrouvee', [('etat', NOEL), A('openTrip', 'tn'), A('newTripOp', 'tn'), ('f', '#f-amount', '140')]),
   ('parcours-projet-retrouvee-histo', [('etat', NOEL), A('newTripOp', 'tn'), ('f', '#f-amount', '140'), ('f', '#f-label', 'Cadeau'), A('saveTripOp')] + SET('hist')),
   ('parcours-projet-maj', [('etat', NOEL), A('newTripOp', 'tn'), ('f', '#f-amount', '60'), ('f', '#f-label', 'Repas'), A('formSet', 'wait', k='st'), A('saveTripOp'), A('openUpdate'), ('f', '#u-b1', '1700')]),
+  ('parcours-mesure', [('etat', NOEL), A('openTrip', 'tn'), A('tripMode', '2'), A('tmStep', '-100', k='per'), A('tmAdd', 'we'), A('tmAdd', 'day'), A('tmSet', 'day', k='big'), CH('tmSw', 'carry', chk=True), CH('tmSw', 'sav', chk=True), A('tmApply')]),
+  ('parcours-mesure-clavier', [('etat', NOEL), A('openTrip', 'tn'), A('tripMode', '2'), ('f', '#tm-per', '7,50'), A('tmDay', '20797'), ('f', '#tm-d20797', '40'), A('tmApply'), A('tab', 'home')]),
+  ('parcours-mesure-modele', TR() + [A('tmOpen'), A('tmTpl', 'trip'), A('tmAdd', 'keep'), A('tmStep', '100', k='keep'), A('tmApply')]), ('parcours-mesure-simple', TR() + [A('tripMode', '1'), A('tripMode', '2')]),
+  ('parcours-mesure-budget', TR(budget=25000) + [('c', '.tr-up')]), ('parcours-mesure-budget-panneau', TR(budget=25000) + [A('tmOpen'), ('c', '#tm-pv .tr-up'), A('tmApply')]),
+  ('parcours-mesure-nouveau', [A('newTrip'), ('f', '#t-name', 'Travaux'), ('f', '#t-budget', '600'), A('formSet', '2', k='home'), A('saveTrip')]),
+  ('parcours-mesure-exception', TR() + [A('newTripOp', 'tn'), ('f', '#f-amount', '60'), ('f', '#f-label', 'Repas'), A('tripOpSp', 'apart'), A('saveTripOp')]),
+  ('parcours-mesure-maj', MES() + [A('newTripOp', 'tn'), ('f', '#f-amount', '30'), ('f', '#f-label', 'Repas'), A('saveTripOp'), ('jour', 2026, 12, 9), A('openUpdate'), ('f', '#u-b1', '1707'), ('f', '#u-b2', '350'), A('saveUpdate'), A('openTrip', 'tn')]),
+  ('parcours-mesure-epargne', TR(dict(FETE, sav=1), **FINI) + [('c', '.tr-end .btn.pri'), A('moveSave'), A('openTrip', 'tn')]), ('parcours-mesure-non-merci', TR(dict(FETE, sav=1), **FINI) + [A('tripSweepNo')]),
   ('parcours-voyage-avance', [A('openTrip', 't1'), A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), A('saveTripOp')]),
   ('parcours-voyage-avance-maj', [A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), ('f', '#f-date', '2026-12-01'), A('saveTripOp'), A('openUpdate')]),
   ('parcours-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3'), A('syRun', 'l4')]),

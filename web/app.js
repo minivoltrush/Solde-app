@@ -3,7 +3,7 @@
 'use strict';
 /* Socle · état de l'app : S (données), ui (état d'interface), chargement, sauvegarde (save), validation (commit), journal d'audit des soldes.
    Dépend de : E (calc/engine.js), makeHistory (calc/history.js). Fragment de l'IIFE assemblée par build.py.
-   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour l'historique du montant par jour, la semaine figée, la réserve des envies (wiKeep), les fins de cycle, les comptes, les paliers, les projets, puis Android.
+   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour la vraie dépense des projets (tr.use), l'historique du montant par jour, la semaine figée, la réserve des envies (wiKeep), les fins de cycle, les comptes, les paliers, les projets, puis Android.
    S s'écrit par keep() : dans le WebView (localStorage) et, Miroir vers le PC actif, au serveur du téléphone (BR.mirrorPut, reglages/miroir.js).
    Mode test (socle/mode-test.js) : S vient de E.demo et s'écrit sous DEMO_KEY, jamais sous KEY ni vers le PC. */
 const E = window.Engine, KEY = 'solde.v2', BR = window.AndroidBridge || null;
@@ -24,6 +24,8 @@ let hxS = null;
 const HXO = makeHistory(E, () => hxS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) }), chainOf = st => { hxS = st; HXO.clear(); try { return HXO.hChain(); } finally { hxS = null; } };
 /* dépenses de projet d'avant la 4.3.27 : rattachées une fois à la saisie où elles sont sorties (E.tripOld) ; au chargement et à chaque import */
 const tripUp = st => { try { return st && st.banks ? E.tripOld(st, T(), chainOf) : st; } catch (e) { return st; } };
+/* la vraie dépense des projets (tr.use), relue dans l'historique d'un état : une copie avant de s'en servir ; S à chaque save(), par HX */
+const tripLive = st => { if (!st || !(st.trips || []).length) return st; hxS = st; HXO.clear(); try { return E.tripUsed(st, HXO.tripUse()); } catch (e) { return st; } finally { hxS = null; HXO.clear(); } };
 /* Journal des modifications de soldes bancaires : gardé à part (survit à « Annuler », hors sauvegarde) */
 let auditBal = null, auditSrc = '';
 const AUD_KEY = 'solde.audit', ACT_LAB = { undo: 'Annulation', saveUpdate: 'Mise à jour des soldes', moveSave: 'Virement', moveDel: 'Virement supprimé', confirmImport: 'Import', histMove: 'Virement (historique)', saveBank: 'Banque modifiée', delBank: 'Banque supprimée' };
@@ -43,12 +45,12 @@ let mirLive = false;
 /* Mode test : drapeau et données fictives à part (socle/mode-test.js) ; fixé au chargement, changé seulement en rechargeant la page */
 const DEMO_ON = 'solde.demoOn', DEMO_KEY = 'solde.demo';
 let demo = false;
-function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.normPay(JSON.parse(t)); } catch (e) {} if (!st || !(st.anchor >= T() - 7)) { st = E.demo(T()); try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} } S = tripUp(st); }
-function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); E.enOld(S, T()); S = tripUp(S); } } catch (e) { storageOk = false; } }
+function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.normPay(JSON.parse(t)); } catch (e) {} if (!st || !(st.anchor >= T() - 7)) { st = E.demo(T()); try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} } S = tripLive(tripUp(st)); }
+function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); E.enOld(S, T()); S = tripLive(tripUp(S)); } } catch (e) { storageOk = false; } }
 function keep() { const t = JSON.stringify(S); if (demo) { localStorage.setItem(DEMO_KEY, t); return; } if (mirLive) try { BR.mirrorPut(t); } catch (e) {} localStorage.setItem(KEY, t); }
 function dailyHistTrack() { if (!S || !S.daily) return; const H = S.dailyHist || (S.dailyHist = []), a = S.daily.on ? S.daily.amount : 0, t = T(), last = H[H.length - 1]; if (last && last.a === a) return; if (last && last.i === t) last.a = a; else H.push({ i: t, a }); }
 function save() {
-  HX.clear();
+  HX.clear(); try { E.tripUsed(S, HX.tripUse()); } catch (e) {}
   try { audTrack(); } catch (e) {}
   try { dailyHistTrack(); weekAutoFreeze(); } catch (e) {} try { wiKeep(); } catch (e) {}
   noteCycle(); try { syncAccounts(S); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {}
@@ -118,6 +120,8 @@ const ICONS = {"sit": "<path d=\"M21 17l-18 0\" /><path d=\"M6 10l-3 -3l3 -3\" /
    Règle : l'écran est une fonction de S et ui ; render() vide le mémo de l'historique avant de dessiner. */
 /* rangée de périodes défilante : la période choisie est amenée à l'écran, des fondus et une flèche montrent qu'on peut faire glisser */
 function segsFix() {
+  /* pastilles défilantes simples (modèles d'un projet) : la choisie, ramenée au milieu à chaque dessin */
+  document.querySelectorAll('.tr-chs').forEach(x => { const on = x.querySelector('.on'); if (on) x.scrollLeft = Math.max(0, on.offsetLeft - x.offsetLeft - (x.clientWidth - on.offsetWidth) / 2); });
   document.querySelectorAll('.segs-wrap').forEach(w => { const x = w.querySelector('.segs-x'); if (!x) return; const on = x.querySelector('.seg.on');
     if (on && !x._init) { x.scrollLeft = Math.max(0, on.offsetLeft - (x.clientWidth - on.offsetWidth) / 2); }
     const upd = () => { w.classList.toggle('more-l', x.scrollLeft > 4); w.classList.toggle('more-r', x.scrollLeft + x.clientWidth < x.scrollWidth - 4); };
@@ -155,7 +159,7 @@ function amountBox(id, value, attrs, cls, pre) {
 function sheetHTML() {
   if (!ui.sheet) { shownSheet = null; return ''; }
   const enter = shownSheet !== ui.sheet ? ' enter' : ''; shownSheet = ui.sheet;
-  const inner = { bk: dvSheet, bkopen: dvOpenSheet, sit: sitSheet, bdest: bdEstSheet, bdev: bdEvSheet, bdpay: bdPaySheet, bdrules: bdRulesSheet, bdlink: bdLinkSheet, envie: wishSheet, envieachat: wiBuySheet, pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, news: newsSheet, ord: ordSheet, syLink: syLinkSheet }[ui.sheet]();
+  const inner = { bk: dvSheet, bkopen: dvOpenSheet, sit: sitSheet, bdest: bdEstSheet, bdev: bdEvSheet, bdpay: bdPaySheet, bdrules: bdRulesSheet, bdlink: bdLinkSheet, envie: wishSheet, envieachat: wiBuySheet, pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripadj: tmSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, news: newsSheet, ord: ordSheet, syLink: syLinkSheet }[ui.sheet]();
   return `<div class="scrim${enter}" data-a="close"></div><div class="sheet${enter}" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div>`;
 }
 const head = t => `<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:18px">${t}</strong><button class="link" data-a="close">Fermer</button></div>`;
@@ -535,7 +539,9 @@ function homeLinks() {
   if ((S.savings || []).length || S.invest.holdings.length || (colOn() && S.collect && S.collect.v) || bdHas()) { const D = patriData(), tot = ntTotal(D); out.push(`<button class="row" data-a="view" data-v="patri" style="min-height:52px"><span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">${ntOn() ? 'ce que vous avez, moins ce que vous devez' : 'comptes, livrets et Bourse'}</span></span><strong>${money(tot)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); }
   { const r = rvTot(), dn = pdPend().length, dv = pdTot(), inV = (r.approx ? '≈ ' : '') + (dn ? '+' : '') + money(r.v), outV = '−' + money(dv);
     if (r.n || dn) out.push(`<button class="row" data-a="goRecv" style="min-height:56px"><span class="grow" style="font-weight:650">En attente<span class="sub" style="font-weight:400">${[r.n ? r.n + ' à recevoir' : '', r.late ? '<span class="rv-late">' + r.late + ' en retard</span>' : '', dn ? dn + ' à débiter' + ((S.settings.mix || {}).pd ? ' (déduit)' : '') : ''].filter(Boolean).join(' · ')}${(S.settings.mix || {}).pd && dn ? '' : ' · hors reste à vivre'}</span></span><span style="font-weight:650;text-align:right">${r.n ? inV : outV}${r.n && dn ? `<span class="sub" style="font-weight:400">${outV}</span>` : ''}</span><span class="mut" aria-hidden="true" style="font-size:18px;margin-left:6px">›</span></button>`); }
-  (S.trips || []).filter(tr => T() >= tr.start - 14 && T() <= tr.end).forEach(tr => { const rest = E.tripRest(S, tr), on = T() >= tr.start, left = tr.end - Math.max(T(), tr.start) + 1; out.push(`<button class="row" data-a="openTrip" data-v="${tr.id}" style="min-height:56px"><span class="grow" style="font-weight:650">${tripIco(tr)} ${esc(tr.name)}<span class="sub" style="font-weight:400">${tr.home && on ? 'budget à part, jusqu\'au ' + dm(tr.end) : on ? money(Math.round(rest / left)) + ' par jour, ' + days(left) + ' restant' + (left > 1 ? 's' : '') : 'dans ' + days(tr.start - T())}</span></span><strong class="${rest < 0 ? 'down' : ''}">${money(rest)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); });
+  (S.trips || []).forEach(tr => { const t = T(); if (t < tr.start - 14 || t > tr.end + 60) return; const R = E.tripRun(S, tr, t), put = tripLeft(tr, R, t); if (t > tr.end && !put) return;
+    const left = tr.end - Math.max(t, tr.start) + 1, until = 'jusqu\'au ' + dm(tr.end), say = put ? 'fini, ' + trE(put) + ' à mettre de côté ?' : t < tr.start ? 'dans ' + days(tr.start - t) : R.life === 'hab' ? 'budget à part, ' + until : R.left == null ? until : (R.left < 0 ? `<span class="down">dépassé de ${trE(-R.left)} aujourd'hui</span>` : `encore ${trE(R.left)} aujourd'hui`) + (left > 1 ? ', ' + days(left) + ' restants' : ', dernier jour');
+    out.push(`<button class="row" data-a="openTrip" data-v="${tr.id}" style="min-height:56px"><span class="grow" style="font-weight:650">${tripIco(tr)} ${esc(tr.name)}<span class="sub" style="font-weight:400">${say}</span></span><strong class="${R.rest < 0 ? 'down' : ''}">${money(R.rest)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); });
   if (fi && !spring) out.push(fi);
   if (colOn() && S.collect && S.collect.v && !S.collect.cat) out.push(colCard(S.collect));
   if (dw === 0 || dw === 1) out.push(`<button class="row" data-a="view" data-v="recap" style="min-height:52px"><span class="grow" style="font-weight:650">Ticket de la semaine<span class="sub" style="font-weight:400">ce qui est passé, ce qui arrive</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`);
@@ -1028,7 +1034,7 @@ function wkBlock(mon, CH, pk, tr) {
     return `<span class="wb-d${fut ? ' fut' : ''}${d.i === t ? ' now' : ''}"><span class="wb-c">${fut ? '' : `${dk > 0 ? `<i class="sp" style="width:${pc(dk)}"></i>` : ''}${hz > 0 ? `<i class="un" style="width:${pc(hz)}"></i>` : ''}${bl > 0 ? `<i class="av" style="width:${pc(bl)}"></i>` : ''}${ov > 50 ? `<i class="ov" style="width:${pc(ov)}"></i>` : ''}`}</span><span class="wb-l">${L[k]}</span></span>`; }).join('');
   const nx = pk.next ? `<span class="wb-nx"><b>+${H(pk.next.cr)}</b> ${pk.next.i === t ? 'à ' + hActW()[0] + ' h' : 'demain'}</span>` : '';
   const head = av < 0 ? 'Budget de la semaine dépassé' : 'À dépenser cette semaine', val = av < 0 ? H(-av) : H(real), bad = av < 0 || (tight && real === 0);
-  const tv = weekParts(mon).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0), sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${tv ? `, dont ${tripIcos(mon, mon + 6)} ${H(tv)}` : ''}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer` : ''}`;
+  const tv = weekParts(mon).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0), sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${tv && tv < bud ? `, dont ${tripIcos(mon, mon + 6)} ${H(tv)}` : ''}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer` : ''}`;
   const tag = tr ? ' · ' + tripIco(tr) + ' ' + esc(tr.name) : '';
   return `<button class="wb" data-a="weekOpen" data-v="${mon}" aria-label="${head}${tag} : ${val}. Ouvrir la semaine"><span class="wb-t"><span>${head}${tag}</span>${nx}</span><span class="wb-v num${bad ? ' down' : ''}">${val}</span><span class="wb-bar" aria-hidden="true">${cells}</span><span class="wb-s">${sub}</span></button>`;
 }
@@ -1117,11 +1123,14 @@ const wkAmt = () => { const f = ui.form; if (f.m === 'perso') return Math.max(0,
 function wkMax(a) { const ws = weekSet(a); if (ws && ws.m === 'auto' && ws.a != null) return ws.a; return E.weekMax(S, T(), a); }
 function wkPreview() {
   const a = ui.wk, w = weekStat(a), amt = wkAmt(), ws = weekSet(a), curAmt = ws ? ws.a : S.daily.amount, len = hActLen(); if (!w.n || !(w.Hw > 0) || amt === curAmt) return '';
-  const e = Math.round(amt * w.Hw / len) - w.spent, wd = ecartWord(e), wo = ecartWord(w.ord), cl = wd === 'dans le prévu' ? '' : tone(e);
+  /* seuls les jours hors projet changent de montant */
+  const own = weekDays(a, 7).filter(d => !E.tripAt(S, d.i)), e = own.length < 7 ? w.ord + Math.round(own.reduce((x, d) => x + (amt - dlyDay(d.i)) * d.cov, 0) / len) : Math.round(amt * w.Hw / len) - w.spent, wd = ecartWord(e), wo = ecartWord(w.ord), cl = wd === 'dans le prévu' ? '' : tone(e);
   return `Avec ${money(amt)} par jour : <strong class="${cl}">${wd}${wd === 'dans le prévu' ? '' : ' ' + money(Math.abs(e))}</strong> <span class="mut">au lieu ${wo === 'dans le prévu' ? 'de « dans le prévu »' : (wo === 'marge' ? 'd\'une marge de ' : 'd\'un dépassement de ') + money(Math.abs(w.ord))}</span>`;
 }
 function wkLive() { const p = document.getElementById('wk-prev'), t = document.getElementById('wk-tot'), b = document.getElementById('wk-go'); const h = wkPreview(); if (p) { p.innerHTML = h; p.style.display = h ? '' : 'none'; } if (t) t.textContent = wkTotText(); if (b) b.textContent = wkGoText(); }
-const wkTotText = () => { const amt = wkAmt(); return 'soit ' + money(amt * 7) + ' la semaine' + (ui.form.m !== 'def' ? ' · par défaut ' + money(S.daily.amount) : ''); };
+/* les jours de la semaine que ce montant règle : ceux d'un projet qui remplace le quotidien ont le sien */
+const wkFree = a => [0, 1, 2, 3, 4, 5, 6].filter(k => !E.tripAt(S, a + k)).length;
+const wkTotText = () => { const amt = wkAmt(), n = wkFree(ui.wk); return 'soit ' + money(amt * n) + (n < 7 ? ' sur ' + days(n) + ', hors ' + tripIcos(ui.wk, ui.wk + 6) : ' la semaine') + (ui.form.m !== 'def' ? ' · par défaut ' + money(S.daily.amount) : ''); };
 const wkGoText = () => { const f = ui.form; return f.m === 'def' ? 'Revenir au montant par défaut' : f.m === 'auto' ? 'Prendre le maximum pour la semaine' : 'Fixer ' + money(wkAmt()) + ' pour la semaine'; };
 /* Feuille d'une semaine. Budget activé : le chiffre du budget (pkHero), dépensé sur le budget en une barre, la courbe du budget et les
    barres des jours, les pastilles, sa place dans le reste à vivre (semaine en cours), puis les réglages de la semaine (montant par jour,
@@ -1136,7 +1145,7 @@ function weekSheet() {
   const none = `<div class="mut">${past ? 'Aucune saisie cette semaine-là.' : cur ? 'Pas encore de saisie cette semaine : le budget part de ' + H(effBud) + '.' : 'Semaine à venir : vous pouvez déjà fixer son montant.'}</div>`;
   let top;
   if (on) { const P = pocket(a, CH);
-    top = `${pkHero(P, a)}${w.n ? `<div class="wk-sp">${bar}<div class="wk-st"><span>${H(w.spent)} dépensés sur ${H(effBud)}${(v => v ? `, dont ${tripIcos(a, a + 6)} ${H(v)}` : '')(weekParts(a).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0))}</span>${past ? '' : verdict}</div></div>` : none}
+    top = `${pkHero(P, a)}${w.n ? `<div class="wk-sp">${bar}<div class="wk-st"><span>${H(w.spent)} dépensés sur ${H(effBud)}${(v => v && v < effBud ? `, dont ${tripIcos(a, a + 6)} ${H(v)}` : '')(weekParts(a).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0))}</span>${past ? '' : verdict}</div></div>` : none}
 <div class="pk-c">${pkChart(P)}</div>${pkDays(P, D)}${pkChips(P, a)}${cur ? pkRavBlock(CH) : ''}`; }
   else top = w.n ? `<div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:24px;font-weight:650">${H(w.spent)}</span><span class="mut" style="font-size:13px">sur ${H(effBud)}</span></div>${bar}
 <div style="font-size:14px;margin-top:6px">${verdict}<span class="mut">${daysLeft && left > 0 ? ' · reste ' + H(left) + ' pour ' + daysLeft + ' jour' + (daysLeft > 1 ? 's' : '') : past ? ' · semaine terminée' : ''}</span></div></div>` : none;
@@ -1145,10 +1154,12 @@ function weekSheet() {
     : `<div class="wk-step"><span class="wk-big" style="justify-content:center">${amt != null ? H(amt).replace(/\s?€$/, '') : '–'}<span>€</span></span></div>`;
   const sub = f.m === 'def' ? 'Le montant des Réglages.' : f.m === 'auto' ? (ws && ws.m === 'auto' && ws.a != null ? 'Figé le ' + dm(ws.at) + ' : ' : '') + 'solde disponible ÷ jours jusqu\'à la paie.' : 'Compté partout pour cette semaine.';
   const changed = f.m !== (ws ? ws.m : 'def') || (f.m === 'perso' && wkAmt() !== (ws && ws.m === 'perso' ? ws.a : -1)) || (f.m === 'auto' && !!f.all !== !!S.daily.autoWeek);
-  const pv = wkPreview();
+  const pv = wkPreview(), carry = on ? `<label class="row" style="gap:10px;min-height:44px;font-size:13.5px"><span class="grow">Garder le reste pour la semaine suivante<span class="sub">Le reste, ou le manque, passe au lundi.</span></span><input class="sw" type="checkbox" role="switch" data-ch="pkCarry" ${S.daily.carry ? 'checked' : ''}></label>` : '';
+  /* semaine entière dans un projet : son budget règle ces jours, sur sa page */
+  const box = wkFree(a) ? '' : `<div class="wk-box"><div class="pr-h">Par jour cette semaine</div>${[...new Set([0, 1, 2, 3, 4, 5, 6].map(k => E.tripAt(S, a + k)))].map(tr => `<button class="row" data-a="openTrip" data-v="${tr.id}" style="min-height:52px"><span class="grow" style="font-weight:650">${tripIco(tr)} ${esc(tr.name)}<span class="sub" style="font-weight:400">ces jours sont pris dans son budget</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`).join('')}${carry}</div>`;
   return head(cur ? 'Semaine en cours' : past ? 'Semaine passée' : 'Semaine à venir') + `<div class="wk-nav"><button class="wk-arr" data-a="weekNav" data-v="-1" aria-label="Semaine précédente" ${a <= mon - 56 ? 'disabled' : ''}>‹</button><span>${dm(a)} – ${dm(a + 6)}</span><button class="wk-arr" data-a="weekNav" data-v="1" aria-label="Semaine suivante" ${a >= mon + 56 ? 'disabled' : ''}>›</button></div>
 ${top}
-<div class="wk-box"><div class="pr-h">Par jour cette semaine</div>
+${box || `<div class="wk-box"><div class="pr-h">Par jour cette semaine</div>
 <div class="wk-segs" role="radiogroup" aria-label="Montant par jour">${seg('def', 'Par défaut')}${seg('perso', 'Fixé')}${seg('auto', 'Maximum')}</div>
 ${big}<div id="wk-tot" class="mut" style="text-align:center;font-size:13px">${wkTotText()}</div>
 <div class="mut" style="font-size:12.5px;text-align:center">${sub}</div>
@@ -1157,7 +1168,7 @@ ${f.m === 'auto' ? `<label class="row" style="gap:10px;min-height:44px;font-size
 ${past && w.n && changed ? '<div class="mut" style="font-size:12px">Changer une semaine passée change l\'écart de ses saisies.</div>' : ''}
 ${f.error ? `<div class="warn">${esc(f.error)}</div>` : ''}
 ${changed ? `<div style="display:flex;justify-content:flex-end"><button id="wk-go" class="btn pri" data-a="weekSave">${wkGoText()}</button></div>` : `<div class="mut" style="font-size:12.5px;text-align:right">${ws ? 'Montant de cette semaine' : 'Montant par défaut appliqué'}</div>`}
-${on ? `<label class="row" style="gap:10px;min-height:44px;font-size:13.5px"><span class="grow">Garder le reste pour la semaine suivante<span class="sub">Le reste, ou le manque, passe au lundi.</span></span><input class="sw" type="checkbox" role="switch" data-ch="pkCarry" ${S.daily.carry ? 'checked' : ''}></label>` : ''}</div>
+${carry}</div>`}
 <button class="link" data-a="goHist" style="align-self:flex-start;font-size:13px">Voir l'historique des soldes</button>`;
 }
 /* sous-page Réglages › Calculs et budgets */
@@ -1301,7 +1312,7 @@ function dlWeeks(M) {
   const mxv = Math.max(1, ...R.map(w => Math.max(w.v0, w.v1, w.sp))), pc = v => (Math.max(0, v) / mxv * 100).toFixed(1) + '%';
   const row = w => { const fut = w.from > t, dates = (w.from === w.to ? dm(w.from) : dm(w.from) + ' – ' + dm(w.to)) + (w.trip ? ' · ' + tripIcos(w.from, w.to) : ''), ov = w.sp - w.v1;
     const bar = `<span class="ev-bar"><span class="ev-box${fut ? ' fut' : ''}" style="width:${pc(w.v1)}">${w.sp > 0 ? `<i style="width:${w.v1 > 0 ? Math.min(100, w.sp / w.v1 * 100).toFixed(1) : 100}%"></i>` : ''}</span>${ov > 50 ? `<span class="ev-ov" style="left:${pc(w.v1)};width:${pc(ov)}"></span>` : ''}${w.ch ? `<b style="left:${pc(w.v0)}"></b>` : ''}</span>`;
-    const sub = w.ed ? (w.per == null ? 'voyage' : `${H(w.per)} par jour${w.nd > 1 && !w.sp ? ', ' + days(w.nd) : ''}`) + (w.trip && w.tr > 50 ? ` + ${tripIcos(w.from, w.to)} ${H(w.tr)}` : '') + (w.sp > 0 ? ` · ${H(w.sp)} dépensés` : '') : `${H(w.sp)} dépensés`;
+    const sub = w.ed ? (w.per == null ? '' : `${H(w.per)} par jour${w.nd > 1 && !w.sp ? ', ' + days(w.nd) : ''}`) + (w.trip && (w.tr > 50 || w.per == null) ? `${w.per == null ? '' : ' + '}${tripIcos(w.from, w.to)} ${H(w.tr)}` : '') + (w.sp > 0 ? ` · ${H(w.sp)} dépensés` : '') : `${H(w.sp)} dépensés`;
     const end = w.ed ? `<span class="ev-pm"><button class="wk-pm" data-a="envStep" data-v="${w.a}:-100" aria-label="Moins 1 € par jour" ${!w.per ? 'disabled' : ''}>−</button><button class="wk-pm" data-a="envStep" data-v="${w.a}:100" aria-label="Plus 1 € par jour" ${w.per == null ? 'disabled' : ''}>+</button></span>`
       : `<span class="ev-st">${w.st !== 'done' ? '<span class="mut">en cours</span>' : w.sp - w.v1 > 1000 ? `<span class="down">+${H(w.sp - w.v1)}</span>` : '<span class="up">✓ tenue</span>'}</span>`;
     return `<div class="ev${w.ch ? ' ch' : ''}${w.ed ? '' : ' past'}"><div class="ev-l"><span>${dates}</span><span class="sub">${sub}</span>${bar}</div><b class="num ev-v">${H(w.v1)}</b>${end}</div>`; };
@@ -1322,7 +1333,7 @@ function dlTotal(M, days, R) {
   const nd = sum(R, w => w.nd), bp = v => (Math.max(0, v) / Math.max(pv, sp + un, 1) * 100).toFixed(1) + '%';
   const bar = `<div class="tt-bar" aria-hidden="true">${sp > 0 ? `<i class="sp" style="width:${bp(Math.min(sp, pv))}"></i>` : ''}${un > 50 ? `<i class="un" style="width:${bp(un)}"></i>` : ''}${sp > pv ? `<i class="ov" style="width:${bp(sp - pv)}"></i>` : ''}</div>`;
   const tr = sum(R, w => w.trip ? w.tr : 0), dt = tr > 50 ? `dont ${tripIcos(M.m0, M.m1)} ${H(tr)}` : 'sur le cycle';
-  const grid = fut ? k('Prévu', H(pv), was || dt) + k('Par jour', nd ? H(Math.round(sum(R, w => w.q1) / nd)) : '—', 'en moyenne') + k('Jours', String(nd), cyc.length - nd > 0 ? 'hors voyage' : 'jusqu\'à la paie')
+  const grid = fut ? k('Prévu', H(pv), was || dt) + k('Par jour', nd ? H(Math.round(sum(R, w => w.q1) / nd)) : '—', 'en moyenne') + k('Jours', String(nd), cyc.length - nd > 0 ? 'hors ' + tripIcos(M.m0, M.m1) : 'jusqu\'à la paie')
     : k('Prévu', H(pv), was || dt) + k('Dépensé', H(sp), un > 50 ? `<i class="wb-k"></i>${H(un)} à confirmer` : past ? 'sur le cycle' : 'à ce jour')
       + (past ? k(rest >= 0 ? 'Gardé' : 'Au-delà', H(Math.abs(rest)), 'sur le cycle', rest < 0 ? 'down' : 'up') : k('Reste', H(rest), 'pas encore dépensé', rest < 0 ? 'down' : ''));
   const tn = M.done ? `<div class="tt-l">${M.ok} semaine${M.ok > 1 ? 's' : ''} tenue${M.ok > 1 ? 's' : ''} sur ${M.done}${M.over ? ` · <span class="down">${H(M.over)} au-delà</span> sur ${M.nOver}` : ''}</div>` : '';
@@ -1544,7 +1555,7 @@ function ravSheet() {
   if (R.first - 1 > R.anchor) {
     rows.push({ hd: 'Depuis la saisie' }, { tot: 's', v: run, label: 'Solde saisi', when: ago(R.anchor) });
     R.before.forEach(op);
-    if (R.dly) step(-R.dly, 'Quotidien estimé<em>' + days(R.first - 1 - R.anchor) + '</em>', '', 'q');
+    if (R.dly) step(-R.dly, (Object.keys(E.tripEst(S, R.first)).length ? 'Dépenses estimées' : 'Quotidien estimé') + '<em>' + days(R.first - 1 - R.anchor) + '</em>', '', 'q');
     rows.push({ tot: 's', v: R.base, label: 'Solde estimé', when: 'ce matin' });
   } else rows.push({ tot: 's', v: R.base, label: 'Solde saisi', when: ago(R.anchor) });
   run = R.base; rows.push({ hd: 'D\'ici la paie du ' + dm(R.pay.i) + (R.pay.assumed ? ' (supposée)' : '') });
@@ -1567,7 +1578,7 @@ function ravSheet() {
   /* par jour : une case par jour compté, hachurée pour un jour de voyage ; aujourd'hui en creux s'il est déjà saisi */
   const D = R.days, nd = D.filter(d => !d.trip).length, off = R.first > t;
   const cells = (off ? '<i class="off"></i>' : '') + D.map((d, n) => `<i class="${d.trip ? 'tr' : 'on'}${(n || off) && !E.parts(d.i).wd ? ' wk' : ''}"></i>`).join('') + '<i class="pay"></i>';
-  const key = [D.some(d => d.trip) ? '<span><i class="tr"></i>voyage, budget à part</span>' : '', off ? '<span><i class="off"></i>aujourd\'hui, déjà saisi</span>' : ''].filter(Boolean);
+  const key = [D.some(d => d.trip) ? '<span><i class="tr"></i>projet, budget à part</span>' : '', off ? '<span><i class="off"></i>aujourd\'hui, déjà saisi</span>' : ''].filter(Boolean);
   const perDay = !D.length ? '<p class="cs-eq">La paie arrive demain : rien à partager par jour.</p>'
     : `<div class="cs-days${X.perDay < 0 ? ' neg' : ''}" aria-hidden="true">${cells}</div><div class="cs-dx"><span>${off ? 'auj.' : 'aujourd\'hui'}</span><span>paie, ${dm(R.pay.i)}</span></div>
 <p class="cs-eq">${money(X.v)} ÷ ${days(Math.max(1, nd))} = <b>${money(X.perDay)}</b> par jour${Q.q.on ? ' en plus du quotidien' : ''}</p>${key.length ? `<div class="cs-k${X.perDay < 0 ? ' neg' : ''}"><span><i class="on"></i>un jour compté</span>${key.join('')}</div>` : ''}`;
@@ -1757,7 +1768,7 @@ const FX = {
   paie: ['Salaire', 'Salaire', '#101114'], reg: ['Rentrées régulières', 'Régulières', '#575A63'], excIn: ['Rentrées ponctuelles', 'Ponctuelles', '#8A8D96'],
   savIn: ['Repris à l\'épargne', 'De l\'épargne', '#12907A'], short: ['Pris sur le solde', 'Sur le solde', '#C8261B'],
   fixe: ['Échéances', 'Échéances', '#575A63'], abo: ['Abonnements', 'Abonnements', '#7B4FD6'], vie: ['Le quotidien', 'Le quotidien', '#2236D9'],
-  trip: ['Voyages', 'Voyages', '#E0602B'], exc: ['Exceptionnel', 'Exceptionnel', '#E0A100'], sav: ['Épargne', 'Épargne', '#12907A'], inv: ['Investissement', 'Investissement', '#1E6B8F'], rest: ['Reste', 'Reste', '#0F7A36'],
+  trip: ['Voyages et projets', 'Projets', '#E0602B'], exc: ['Exceptionnel', 'Exceptionnel', '#E0A100'], sav: ['Épargne', 'Épargne', '#12907A'], inv: ['Investissement', 'Investissement', '#1E6B8F'], rest: ['Reste', 'Reste', '#0F7A36'],
   free: ['Libre', 'Libre', '#8A8D96'] };
 /* un groupe du mois type peut être une seule échéance (k 'r:<id>', famille f, libellé l) : sa couleur est celle de sa famille */
 const fxF = g => g.f || g.k, fxName = (g, short) => g.l || FX[fxF(g)][short ? 1 : 0];
@@ -1767,7 +1778,7 @@ function fxLines(s, w) {
   const sp = s.lastIndexOf(' ', n); return sp > 2 ? [s.slice(0, sp), cut(s.slice(sp + 1))] : [cut(s)];
 }
 /* dans une phrase : « le quotidien en prend 38 % » */
-const FX_IN = { fixe: 'les échéances', abo: 'les abonnements', vie: 'le quotidien', trip: 'les voyages', exc: 'l\'exceptionnel', sav: 'l\'épargne', inv: 'l\'investissement' };
+const FX_IN = { fixe: 'les échéances', abo: 'les abonnements', vie: 'le quotidien', trip: 'les projets', exc: 'l\'exceptionnel', sav: 'l\'épargne', inv: 'l\'investissement' };
 const FX_MODES = [['type', 'Mois type'], ['cycle', 'Ce cycle'], ['month', 'Par mois']];
 const FX_WORD = { type: 'rentrent sur un mois type', cycle: 'rentrent sur ce cycle', past: 'rentrés pendant ce cycle', month: 'rentrent par mois', year: 'rentrent sur un an' };
 /* le quotidien d'un jour : jour passé, le montant d'alors (semaine fixée, historique des montants) ; jour de voyage, rien (le voyage a son budget) */
@@ -1844,7 +1855,7 @@ function fluxLede(F) {
   return (top && fxBase(F) > 0 ? top + '. ' : '') + sv + end;
 }
 /* le détail d'un groupe isolé : son poids, ses opérations, et l'outil qui le règle (une échéance du mois type : sa feuille) */
-const FX_GO = { fixe: ['Chaque mois', 'sub', 'monthly'], abo: ['Vos abonnements', 'aboGo', ''], vie: ['Montant par jour', 'sub', 'daily'], trip: ['Voyages', 'sub', 'trips'], exc: ['À venir, sur l\'accueil', 'tab', 'home'], sav: ['Épargne', 'tab', 'savings'], inv: ['Bourse', 'tab', 'invest'], paie: ['Paies', 'sub', 'pay'], reg: ['Chaque mois', 'sub', 'monthly'] };
+const FX_GO = { fixe: ['Chaque mois', 'sub', 'monthly'], abo: ['Vos abonnements', 'aboGo', ''], vie: ['Montant par jour', 'sub', 'daily'], trip: ['Voyages et projets', 'sub', 'trips'], exc: ['À venir, sur l\'accueil', 'tab', 'home'], sav: ['Épargne', 'tab', 'savings'], inv: ['Bourse', 'tab', 'invest'], paie: ['Paies', 'sub', 'pay'], reg: ['Chaque mois', 'sub', 'monthly'] };
 const fxEvery = x => x.every > 1 ? FREQ[x.every] + ', ' + blE(x.full) : 'chaque mois';
 function fluxDetail(F, k) {
   const g = F.src.concat(F.use).find(x => x.k === k); if (!g) return '';
@@ -1854,7 +1865,7 @@ function fluxDetail(F, k) {
     : past && k === 'rest' ? '<p class="fx-p2">Ce que votre solde a gagné entre la veille de la paie et la fin du cycle.</p>'
     : past && k === 'short' ? '<p class="fx-p2">Les sorties ont dépassé les rentrées : votre solde a baissé d\'autant.</p>'
     : k === 'vie' ? `<p class="fx-p2">${!S.daily.on ? '' : ty ? `Votre budget de chaque jour, <b>${blD(F.daily)}</b>, sur un mois ordinaire : comme si chaque semaine se passait ainsi, sans voyage ni semaine fixée.`
-      : `Votre budget de chaque jour, celui de la courbe : <b>${blD(Math.round(g.a / (g.items[0] && g.items[0].n || 1)))}</b> en moyenne${F.mode === 'month' ? '' : ' sur ' + g.items[0].n + ' jours'}, jours de voyage exclus.`}</p>`
+      : `Votre budget de chaque jour, celui de la courbe : <b>${blD(Math.round(g.a / (g.items[0] && g.items[0].n || 1)))}</b> en moyenne${F.mode === 'month' ? '' : ' sur ' + g.items[0].n + ' jours'}, jours de voyage ou de projet exclus.`}</p>`
     : k === 'free' ? `<p class="fx-p2">Ce qui reste une fois payés les échéances, les abonnements et le quotidien. Un vide, laissé tel quel : l'imprévu ou l'épargne le rempliront, l'app ne devine pas lequel.</p>`
     : k === 'rest' ? `<p class="fx-p2">Ce qui reste une fois tout payé, quotidien compris : de quoi épargner, ou une marge pour l'imprévu.</p>`
     : k === 'short' ? `<p class="fx-p2">${ty ? 'Un mois ordinaire coûte plus que ce qui rentre' : 'Les sorties prévues dépassent ce qui rentre sur la période'} : la différence vient de votre solde.</p>`
@@ -1882,7 +1893,7 @@ function fluxView() {
   const sel = ui.fxSel && F.src.concat(F.use).some(g => g.k === ui.fxSel) ? ui.fxSel : '', anim = ui.fxAnim; ui.fxAnim = false;
   const foot = past ? 'Au réel : les opérations passées pendant le cycle, et pour le quotidien ce que vos mises à jour ont vu partir en dehors d\'elles.'
     : F.mode === 'type' ? 'Un mois ordinaire, sans rien qui bouge : la paie habituelle, les opérations de Chaque mois en cours ramenées au mois (une trimestrielle pour un tiers) et votre budget de chaque jour actuel. Ni voyages, ni opérations exceptionnelles : le libre est là pour eux, ou pour l\'épargne.'
-    : 'Calculé avec les montants du reste à vivre : opérations de Chaque mois, opérations exceptionnelles, voyages, paies et votre budget de chaque jour. Les sommes à recevoir n\'y sont qu\'une fois arrivées.';
+    : 'Calculé avec les montants du reste à vivre : opérations de Chaque mois, opérations exceptionnelles, voyages et projets, paies et votre budget de chaque jour. Les sommes à recevoir n\'y sont qu\'une fois arrivées.';
   return `<main class="page" style="gap:0">${back}
 <section class="bl-hero" style="padding-bottom:8px">${seg}<div class="ab-big"><span class="num bl-big">${blE(fxBase(F))}</span><span>${FX_WORD[F.mode]}</span></div><p class="bl-lede">${fluxLede(F)}</p><div class="bl-sub">${fluxWhen(F)}</div></section>
 <div class="fx-chart${anim ? ' anim' : ''}">${fluxSVG(F, fluxLayout(F, FX_BIG), sel)}</div>
@@ -2089,7 +2100,8 @@ ${I.length >= 3 ? `<div style="margin-top:10px"><div class="mut" style="font-siz
 /* Statistiques avancées : dépense réelle par jour, sa tendance semaine par semaine, bilan par mois, projection à la paie */
 function hStatsAdv(V) {
   const t = T(), len = hActLen(), I = V.filter(c => c.tot != null && c.H > 0); if (I.length < 2) return '';
-  const rate = hRate;
+  /* face au montant habituel : sans les jours d'un voyage ou d'un projet, qui ont leur budget */
+  const rate = (L, a, b) => hRate(L, a, b, true), nTr = [...Array(30)].some((_, k) => E.tripAt(S, t - k));
   const dly = S.daily.on ? S.daily.amount : 0, r30 = rate(I, t - 29, t), r30p = rate(I, t - 59, t - 30);
   /* rentrées probables des 30 derniers jours : écartées de la dépense réelle (hRise), on le dit */
   const nRise = I.filter(c => c.l.i >= t - 29 && hRise(c)).length;
@@ -2104,7 +2116,7 @@ function hStatsAdv(V) {
   const card = (l, v, sub, cls) => `<div class="hs"><div class="mut" style="font-size:12px">${l}</div><div class="num ${cls || ''}" style="font-size:26px;margin-top:2px">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
   const tr = r30 && r30p ? r30.v - r30p.v : null;
   return `<section><h2>Statistiques</h2>
-<div class="hs-grid">${card('Dépense réelle par jour', r30 ? fmt(Math.round(r30.v / 10) * 10) : '–', (r30 ? '30 derniers jours · prévu ' + fmt(dly) : 'pas assez de saisies sur 30 jours') + (nRise ? ' · ' + nRise + ' rentrée' + (nRise > 1 ? 's' : '') + ' non prévue' + (nRise > 1 ? 's' : '') + ' écartée' + (nRise > 1 ? 's' : '') : ''), r30 && dly ? (r30.v > dly + 100 ? 'down' : r30.v < dly - 100 ? 'up' : '') : '')}${card('Tendance', tr == null ? '–' : (tr > 0 ? '+' : '−') + fmt(Math.abs(Math.round(tr / 10) * 10)), tr == null ? 'il faut 2 mois de saisies' : 'par jour, contre les 30 jours d\'avant', tr == null ? '' : tr > 100 ? 'down' : tr < -100 ? 'up' : '')}${card('Régularité', cv == null ? '–' : cv < .2 ? 'Stable' : cv < .45 ? 'Variable' : 'Très variable', cv == null ? 'il faut 2 semaines' : 'd\'une semaine à l\'autre (écart type ' + fmt(Math.round(sd * 100)) + ')')}${card('Exceptionnels', fmt(I.filter(c => c.l.i >= t - 29).reduce((a, c) => a + (c.exc || 0), 0)), 'sur 30 jours, hors calcul')}</div>
+<div class="hs-grid">${card('Dépense réelle par jour', r30 ? fmt(Math.round(r30.v / 10) * 10) : '–', (r30 ? '30 derniers jours · prévu ' + fmt(dly) + (nTr ? ' · hors projets' : '') : 'pas assez de saisies sur 30 jours') + (nRise ? ' · ' + nRise + ' rentrée' + (nRise > 1 ? 's' : '') + ' non prévue' + (nRise > 1 ? 's' : '') + ' écartée' + (nRise > 1 ? 's' : '') : ''), r30 && dly ? (r30.v > dly + 100 ? 'down' : r30.v < dly - 100 ? 'up' : '') : '')}${card('Tendance', tr == null ? '–' : (tr > 0 ? '+' : '−') + fmt(Math.abs(Math.round(tr / 10) * 10)), tr == null ? 'il faut 2 mois de saisies' : 'par jour, contre les 30 jours d\'avant', tr == null ? '' : tr > 100 ? 'down' : tr < -100 ? 'up' : '')}${card('Régularité', cv == null ? '–' : cv < .2 ? 'Stable' : cv < .45 ? 'Variable' : 'Très variable', cv == null ? 'il faut 2 semaines' : 'd\'une semaine à l\'autre (écart type ' + fmt(Math.round(sd * 100)) + ')')}${card('Exceptionnels', fmt(I.filter(c => c.l.i >= t - 29).reduce((a, c) => a + (c.exc || 0), 0)), 'sur 30 jours, hors calcul')}</div>
 ${(() => { const P = realPace(); if (!P) return ''; const ok = Math.abs(P.d) < 500; return `<div class="hs pace-card" id="h-pace" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"><div class="mut" style="font-size:12px">À votre rythme réel</div><div style="font-size:15px;line-height:1.4">En dépensant ${fmt(P.v)} par jour comme ces 30 derniers jours, il vous resterait <strong class="${ok ? '' : tone(P.d)}">${money(P.proj)}</strong> la veille de la paie du ${dm(P.pay)}${ok ? ' : vous êtes dans le rythme prévu.' : `, ${P.d < 0 ? 'soit ' + money(-P.d) + ' de moins' : 'soit ' + money(P.d) + ' de plus'} que les ${money(P.rav)} prévus.`}</div>${P.sug !== P.dly ? `<button class="btn" data-a="useDailyEst" data-v="${P.sug}" style="align-self:flex-start">Prévoir ${fmt(P.sug)} par jour</button>` : ''}</div>`; })()}
 ${W.length > 1 ? `<div style="margin-top:14px"><div class="mut" style="font-size:12.5px">Dépense réelle par jour, semaine par semaine</div>${scrubChart('hweek', W, { H: 120, label: 'Dépense réelle par jour, par semaine', bl: 'prévu', up: false })}</div>` : ''}
 ${months.length ? `<div style="margin-top:14px"><div class="mut" style="font-size:12.5px;margin-bottom:2px">Par mois</div><div class="hm-row hm-h"><span>Mois</span><span>Réel / jour</span><span>Écarts</span><span>Saisies</span></div>${months.map(m => `<div class="hm-row"><span>${MOIS_L ? MOIS_L[m.m] : MOIS[m.m]} ${String(m.y).slice(2)}</span><span>${m.r ? fmt(Math.round(m.r.v / 10) * 10) : '–'}</span><span class="${Math.abs(m.ord) <= 1000 ? '' : tone(m.ord)}">${signed(m.ord)}${m.exc ? `<small> +${fmt(m.exc)} exc.</small>` : ''}</span><span>${m.n || (m.nr ? 'relevés' : 0)}</span></div>`).join('')}</div>` : ''}
@@ -2121,7 +2133,9 @@ function hSpark(P, col) {
 }
 const hHm = l => l.at > 1e11 ? new Date(l.at).getHours() + ' h ' + String(new Date(l.at).getMinutes()).padStart(2, '0') : '';
 const hHours = H => H >= hActLen() * 2 ? num(H / hActLen(), 1).replace(',0', '') + ' journées actives' : (() => { let h = Math.floor(H), m = Math.round((H - h) * 60); if (m === 60) { h++; m = 0; } return h + ' h ' + String(m).padStart(2, '0') + ' actives'; })();
-/* en voyage, les dépenses notées sont des opérations : leur montant sort de la part du jour (nx, calc/history.js) */
+/* l'attendu de ces jours : le quotidien, ou le projet qui le remplace du début à la fin */
+const expLab = (a, b) => { const tr = E.tripAt(S, b); return 'Attendu · ' + (tr && E.tripAt(S, a) === tr ? tripIco(tr) + ' ' + esc(tr.name) : 'quotidien'); };
+/* dépenses notées prises sur leur jour : des opérations, leur montant sort de la part du jour (nx, calc/history.js) */
 const nxNote = v => v >= 1 ? ' − ' + money(Math.round(v)) + ' déjà notés' : '';
 /* une opération passée : son libellé, précédé de l'émoji de son projet, et son montant */
 const passL = o => { const e = o.x && (S.extras || []).find(x => x.id === o.x), tr = e && tripOf(e.trip); return (tr ? tripIco(tr) + ' ' : '') + esc(o.l) + ' ' + signed(o.a); };
@@ -2140,7 +2154,7 @@ function hDetail(c) {
 <div class="hl-calc-box">
 ${line('Variation réelle', c.real, 'de ' + money(c.prev.l.after) + ' à ' + money(l.after))}
 ${line('Attendu · opérations passées', c.ops, c.pass.length ? c.pass.map(passL).join(' · ') : 'aucune')}
-${line('Attendu · quotidien', c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : fmt(c.dly) + ' / jour') + nxNote(c.nx))}
+${line(expLab(c.prev.l.i, c.l.i), c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : fmt(c.dly) + ' / jour') + nxNote(c.nx))}
 ${line((Math.abs(c.ord) <= 1000 ? 'Écart' : c.ord < 0 ? 'Dépassement' : 'Marge') + ' = réel − attendu', c.tot, Math.abs(c.ord) <= 1000 ? 'dans le prévu, à moins de 10 € près' : c.ord < 0 ? 'vous avez dépensé plus que prévu' : 'vous avez dépensé moins que prévu, ou reçu un peu plus', true)}
 ${c.exc ? line('dont dépense exceptionnelle', -c.exc, 'hors calcul de la dépense quotidienne') : ''}
 </div>
@@ -2247,11 +2261,11 @@ ${zc ? `<div class="dj-zh"><span>Saisie de ${hHm(zc.l)}</span><button class="lin
 ${vw === 'day' && I2.length ? `<div class="dj-day"><div class="mut" style="font-size:12.5px">La journée comme une seule saisie</div><div class="hl-calc-box">
 ${dline('Variation réelle', real, 'de ' + (stEst ? '≈ ' : '') + money(Math.round(stB)) + (stEst ? ' à ' + wa + ' h' : ' le ' + dm(I2[0].prev.l.i) + ' ' + hHm(I2[0].prev.l)) + ' à ' + (nxP ? '≈ ' : '') + money(Math.round(endB)) + (nxP ? ' à ' + wb + ' h' : ' à ' + hHm(last.l)))}
 ${dline('Attendu · opérations passées', ops, PS.length ? PS.map(passL).join(' · ') : 'aucune')}
-${dline('Attendu · quotidien', -Math.round(pv), hHours(H) + ' × ' + fmt(dlyDay(d)) + ' / jour' + nxNote(PT.reduce((t, x) => t + x.nx, 0)))}
+${dline(expLab(d, d), -Math.round(pv), hHours(H) + ' × ' + fmt(dlyDay(d)) + ' / jour' + nxNote(PT.reduce((t, x) => t + x.nx, 0)))}
 ${dline((q ? 'Écart' : ord < 0 ? 'Dépassement' : 'Marge') + ' = réel − attendu', ord, q ? 'dans le prévu, à moins de 10 € près' : ord < 0 ? 'vous avez dépensé plus que prévu' : 'vous avez dépensé moins que prévu, ou reçu un peu plus', true)}
 </div><div class="dj-br"><div class="dj-br-h">Quotidien, période par période</div>${P0 ? `<div><span>${P0.whole ? 'Depuis le ' + dm(I2[0].prev.l.i) + (hHm(I2[0].prev.l) ? ' ' + hHm(I2[0].prev.l) : '') + ' → ' + hHm(I2[0].l) : wa + ' h → ' + hHm(I2[0].l) + ' <em>estimé</em>'}</span><strong>${money(Math.round(P0.sp))}</strong></div>${P0.whole && P0.sp < -500 ? `<div class="dj-br-n">Le solde a monté de ${money(Math.round(-P0.sp))} sans opération prévue : rentrée probable, laissée sur ce jour.</div>${rvAsk(I2[0])}` : ''}` : ''}${mes.length ? `<div><span>${hHm(mes[0].prev.l)} → ${hHm(last.l)}</span><strong>${money(Math.round(mesS))}</strong></div>` : ''}${nxP ? `<div><span>${hHm(last.l)} → ${wb} h <em>estimé</em></span><strong>${money(Math.round(nxP.sp))}</strong></div>` : nx ? `<div class="dj-br-n">Après ${hHm(last.l)} : compté avec la saisie du ${dm(nx.l.i)}${hHm(nx.l) ? ' ' + hHm(nx.l) : ''}.</div>` : d === T() ? '<div class="dj-br-n">Journée en cours : le prévu s\'arrête à votre dernière saisie.</div>' : ''}${(P0 && !P0.whole) || nxP ? `<div class="dj-br-n">Estimé : réparti au prorata des heures, de ${wa} h à ${wb} h, faute de saisie à minuit.</div>` : ''}</div></div>` : ''}
 ${open && !zc && !I2.length ? `<div class="sub">Touchez une heure pour voir la saisie.</div>` : ''}</div>`; };
-  const trSeen = {}, trMark = d => { const tr = (S.trips || []).find(x => d >= x.start && d <= x.end + 1 && !trSeen[x.id]); if (!tr) return ''; trSeen[tr.id] = 1; return `<button class="row hl-trip" data-a="openTrip" data-v="${tr.id}" style="min-height:44px"><span class="grow">${tripIco(tr)} ${esc(tr.name)}<span class="sub">du ${dm(tr.start)} au ${dm(tr.end)} · ${tr.home ? 'budget à part, le quotidien continue' : 'quotidien remplacé par ' + money(E.tripPlan(S, tr)) + '/jour'}</span></span><span class="mut">›</span></button>`; };
+  const trSeen = {}, trMark = d => { const tr = (S.trips || []).find(x => d >= x.start && d <= x.end + 1 && !trSeen[x.id]); if (!tr) return ''; trSeen[tr.id] = 1; return `<button class="row hl-trip" data-a="openTrip" data-v="${tr.id}" style="min-height:44px"><span class="grow">${tripIco(tr)} ${esc(tr.name)}<span class="sub">du ${dm(tr.start)} au ${dm(tr.end)} · ${E.tripStay(tr) ? 'budget à part, le quotidien continue' : E.tripLife(tr) === 'own' ? trE(tr.adv.per) + ' par jour, pris dans son budget' : 'son budget remplace le quotidien'}</span></span><span class="mut">›</span></button>`; };
   const jList = () => { const out = []; for (let k = 0; k < J.length; k++) { const c = J[k]; out.push(trMark(c.l.i)); if (c.l.rec || c.err) { out.push(row(c)); continue; } const G = [c]; while (k + 1 < J.length && J[k + 1].l.i === c.l.i && !J[k + 1].l.rec && !J[k + 1].err) G.push(J[++k]); out.push(G.length > 1 ? dayCard(G.reverse()) : row(c)); } return out.join(''); };
   const [ha, hb] = hActW(), opt = (v, s) => Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === v ? ' selected' : ''}>${h} h</option>`).join('');
   return `${since != null && since >= 2 ? `<button class="wz-entry" data-a="openUpdate" style="margin:0"><span class="wz-ico" style="background:#101114;color:#fff">↻</span><span class="grow">Dernière mise à jour il y a ${since} jours<span class="sub">Recopiez vos soldes pour garder un historique précis</span></span><span class="mut">›</span></button>` : ''}
@@ -2881,59 +2895,77 @@ Object.assign(A, {
   deletePend: () => { const n = E.copy(S), id = ui.form.id; n.pend = (n.pend || []).filter(z => z.id !== id); commit(n, 'Dépense supprimée'); return true; }
 });
 /* Prévisionnel · voyages et projets : la page d'un projet, ses feuilles et celles de ses dépenses.
-   Dépend de : E.tripRest, E.tripPre, E.tripPlan (calc/engine.js), E.tripHome, tripState, tripFind, tripPut, tripDrop (calc/voyages.js),
-   weekDays (calc/history.js), chainOf (socle/etat.js).
-   Règle : le budget est réservé dès maintenant. « Je pars » : il remplace le quotidien pendant le séjour, réparti par jour ; « Je reste »
-   (tr.home) : le quotidien continue, le budget est à part. Une dépense notée est une opération comme une autre, prise dans le budget : l'app
-   retrouve seule la saisie où elle est sortie, sinon la prochaine mise à jour la reconnaît (solde/mise-a-jour.js). */
+   Dépend de : E.tripRun, tripAdv, tripLife, tripReserve (calc/engine.js), E.tripHome, tripTune, tripState, tripFind, tripPut, tripDrop, tripShort
+   (calc/voyages.js), chainOf, tripLive (socle/etat.js), trStack, trDays (projet-jours.js), le panneau « Sur mesure » (sur-mesure.js), bestLivret
+   (epargne/projets.js).
+   Règle : le budget est réservé dès maintenant. « Je pars » : ses jours se le partagent, à la place du quotidien ; « Je reste » (tr.home) : le
+   quotidien continue, le budget est à part ; « Sur mesure » (tr.adv) : chaque règle se choisit. Une dépense notée est une opération comme une autre,
+   prise dans le budget : l'app retrouve seule la saisie où elle est sortie, sinon la prochaine mise à jour la reconnaît (solde/mise-a-jour.js). La
+   vie de ces jours, même pas notée, est lue dans les soldes (tr.use). */
 const tripOf = id => (S.trips || []).find(x => x.id === id);
 /* l'émoji choisi pour un voyage ou un projet (tr.ico), ✈️ sinon ; tripIcos : ceux des voyages (« Je pars ») qui touchent [a, b], sans doublon */
 const TRIP_ICO = '✈️', TRIP_ICOS = ['✈️', '🏖️', '⛷️', '🏕️', '🚗', '🚆', '🎄', '🎁', '🎂', '🎉', '💍', '👶', '🎸', '⚽', '🏠', '🛠️', '🎓', '📦'];
 const tripIco = tr => esc((tr && tr.ico) || TRIP_ICO);
-const tripIcos = (a, b) => [...new Set((S.trips || []).filter(x => !x.home && x.start <= b && x.end >= a).map(tripIco))].join('') || TRIP_ICO;
+const tripIcos = (a, b) => [...new Set((S.trips || []).filter(x => !E.tripStay(x) && x.start <= b && x.end >= a).map(tripIco))].join('') || TRIP_ICO;
 /* le premier signe tapé, émoji composé compris */
 const oneIco = v => { const x = String(v || '').trim(); if (!x) return ''; return typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter('fr', { granularity: 'grapheme' }).segment(x)].pop().segment : [...x].slice(-1)[0]; };
 const icoPick = f => { const v = f.ico || TRIP_ICO, own = !TRIP_ICOS.includes(v); return `<div class="ic-g" role="group" aria-label="Émoji">${TRIP_ICOS.map(e => `<button class="ic-b${e === v ? ' on' : ''}" data-a="formSet" data-k="ico" data-v="${e}" aria-pressed="${e === v}" aria-label="${e}">${e}</button>`).join('')}<input class="ic-b ic-in${own ? ' on' : ''}" id="t-ico" value="${own ? esc(v) : ''}" placeholder="Autre" data-ch="tripIco" aria-label="Autre émoji, au clavier" autocomplete="off"></div>`; };
-/* « Je pars » / « Je reste » : ce que le projet fait du quotidien ; act : l'action, k : son champ de formulaire */
-const TRIP_MODE = [['0', 'Je pars', 'Le quotidien s\'arrête pendant ces jours : ce budget le remplace.'], ['1', 'Je reste', 'Le quotidien continue comme d\'habitude : ce budget est à part, en plus.']];
-const tripModes = (home, act, k) => { const v = home ? '1' : '0'; return `<div class="tr-m"><div class="tr-ms" role="group" aria-label="Pendant ces jours">${TRIP_MODE.map(([x, l]) => `<button class="${x === v ? 'on' : ''}" data-a="${act}"${k ? ` data-k="${k}"` : ''} data-v="${x}" aria-pressed="${x === v}">${l}</button>`).join('')}</div><span class="mut">${TRIP_MODE[+v][2]}</span></div>`; };
+/* « Je pars », « Je reste », « Sur mesure » : ce que le projet fait de ses jours ; v : le mode, act : l'action, k : son champ de formulaire, more : à la place du texte */
+const TRIP_MODE = [['0', 'Je pars', 'Ces jours se partagent ce budget, à la place du quotidien. Vos dépenses comptent, même pas notées ici.'], ['1', 'Je reste', 'Le quotidien continue comme d\'habitude : ce budget est à part, en plus.'], ['2', 'Sur mesure', 'Vous choisirez juste après ce que ces jours comptent, et comment.']];
+const tripModes = (v, act, k, more) => `<div class="tr-m"><div class="tr-ms" role="group" aria-label="Pendant ces jours">${TRIP_MODE.map(([x, l]) => `<button class="${x === v ? 'on' : ''}" data-a="${act}"${k ? ` data-k="${k}"` : ''} data-v="${x}" aria-pressed="${x === v}">${l}</button>`).join('')}</div>${more || `<span class="mut">${TRIP_MODE[+v][2]}</span>`}</div>`;
+const tripModeOf = tr => E.tripAdv(tr) ? '2' : tr.home ? '1' : '0';
 /* où en est une dépense du projet, pour sa ligne */
 const tripWhere = e => { const Z = E.tripState(S, e, T()), g = e.amount > 0; return Z.s === 'in' ? (Z.i === e.i ? '' : (g ? 'reçue le ' : 'débitée le ') + dm(Z.i)) : Z.s === 'wait' ? `<span class="tr-w">pas encore ${g ? 'reçue' : 'débitée'}</span>` : Z.s === 'next' ? 'prévue' : ''; };
+/* « du 18 déc. au 29 déc. », « le mar. 22 déc. » pour un seul jour */
+const tripFrom = tr => tr.start === tr.end ? 'le ' + dmw(tr.start) : `du ${dm(tr.start)} au ${dm(tr.end)}`;
+/* « 18 → 22 », ou « 28 déc. → 3 janv. » d'un mois à l'autre */
+const tripSpan = (a, b) => { const p = E.parts(a), q = E.parts(b); return a === b ? dm(a) : p.m === q.m && p.y === q.y ? p.d + ' → ' + q.d : dm(a) + ' → ' + dm(b); };
+/* le bandeau bleu : ce qu'il reste pour aujourd'hui, avant le départ ce que chaque jour aura, à la fin le bilan */
+function tripBand(tr, R, t) {
+  const len = tr.end - tr.start + 1, end = dm(tr.end), life = R.lived + R.est, D = R.days.find(d => d.i === t);
+  const box = (l, v, sub, more, small) => `<div class="bleed blue" style="padding:14px 18px;margin-top:16px"><div class="mut">${l}</div><div class="num" style="font-size:${small ? 44 : 52}px">${v}</div><div class="mut" style="font-size:12px;line-height:1.4">${sub}</div>${more || ''}</div>`;
+  if (t > tr.end) {
+    const spent = R.out + life, two = R.out > 0 && life > 0, perDay = R.life !== 'hab' && len > 1 && life > 0 ? Math.round((R.by.day + life) / len) : 0, put = tripLeft(tr, R, t), best = put ? bestLivret(put) : null;
+    const say = [two ? `${trE(R.out)} notés et ${trE(life)} de vie` : R.life === 'hab' ? 'Le quotidien a continué à côté, hors de ce budget' : life > 0 ? 'D\'après vos soldes' : 'D\'après ce que vous avez noté', perDay ? `soit ${trE(perDay)} par jour${R.by.split + R.by.apart > 0 ? ' hors grosses dépenses' : ''}` : ''].filter(Boolean).join(', ') + '.';
+    return box('Dépensé en tout', money(spent), say + (R.est ? ' Les derniers jours sont estimés, jusqu\'à votre prochaine mise à jour.' : ''),
+      best ? `<div class="tr-end"><button class="btn pri" data-a="tripSweep" data-v="${put}">Mettre ${trE(put)} sur ${esc(addrName('s:' + best.id))}</button><button class="link" data-a="tripSweepNo">Non merci</button></div>` : '', true);
+  }
+  if (R.life === 'hab') return '';
+  const kept = blDot('Ce qui reste du budget est retenu dans votre reste à vivre jusqu\'au ' + end), own = R.life === 'own';
+  if (t < tr.start) { const res = E.tripReserve(S, tr, t); return box(len > 1 ? 'Par jour, à partir du ' + dm(tr.start) : 'Ce jour-là', money(R.days[0].plan), `${own ? 'Pris dans ce budget, à la place de votre budget habituel.' : len > 1 ? `Le budget encore libre, partagé entre les ${days(len)}.` : 'Tout ce que le budget laisse.'} ${res <= t ? kept : blDot('Mis de côté à la paie du ' + dm(res))}`); }
+  if (!D || !D.on || R.left == null) return box('Aujourd\'hui', '–', 'Ce jour compte dans un autre voyage ou projet, en même temps que celui-ci.', '', true);
+  const did = D.noted + (R.real ? D.life : 0), pause = t === tr.end ? 'Votre budget habituel reprend demain.' : blDot('Votre budget habituel est en pause jusqu\'au ' + end);
+  const say = (did > 0 ? `${trE(did)} dépensés sur ${trE(D.plan)}` : `Rien de compté pour l'instant, sur ${trE(D.plan)}`) + (R.was > 0 ? `, avec ${trE(R.was)} gardés des jours d'avant` : R.was < 0 ? `, après ${trE(-R.was)} de trop les jours d'avant` : '');
+  return R.left < 0 ? box('Dépassement aujourd\'hui', '−' + money(-R.left), `${say}${!own && R.per != null ? `. Les jours suivants : ${trE(R.per)} chacun` : ''}. ${pause}`) : box('Encore aujourd\'hui', money(R.left), `${say}${!own && R.per != null ? `, puis ${trE(R.per)} par jour` : ''}. ${pause}`);
+}
+/* projet terminé et tout vérifié par une saisie : ce qui n'a pas servi, à l'euro, à proposer à l'épargne (réglage sav), 0 sinon */
+const tripLeft = (tr, R, t) => { const A = E.tripAdv(tr), v = Math.floor(R.rest / 100) * 100; return A && A.sav && !tr.swept && t > tr.end && t <= tr.end + 60 && S.anchor >= tr.end && v >= 500 ? v : 0; };
 function tripView() {
   const tr = tripOf(ui.tripId); if (!tr) { ui.view = null; return home(); }
-  const t = T(), hm = !!tr.home, ex = S.extras.filter(e => e.trip === tr.id).sort((a, b) => b.i - a.i), spent = -ex.reduce((a, e) => a + e.amount, 0), rest = tr.budget - spent, len = tr.end - tr.start + 1;
-  const pre = E.tripPre(S, tr), exS = ex.filter(e => !E.tripEarly(tr, e)), spentS = spent - pre, over = t > tr.end;
-  const left = over ? 0 : tr.end - Math.max(t, tr.start) + 1, per = left ? Math.round(rest / left) : null, target = Math.max(0, tr.budget - pre) / len, parts = fmt(rest).split(',');
-  const gap = rest, gw = ecartWord(gap), gt = gw === 'dans le prévu' ? 'Dans le prévu' : (gap < 0 ? '−' : '+') + money(Math.abs(gap));
-  const status = t < tr.start ? 'Dans ' + days(tr.start - t) : over ? 'Terminé' : 'Jour ' + (t - tr.start + 1) + ' sur ' + len;
-  const box = (l, v, sub, more) => `<div class="bleed blue" style="padding:14px 18px;margin-top:16px"><div class="mut">${l}</div><div class="num" style="font-size:${over ? 44 : 52}px">${v}</div><div class="mut" style="font-size:12px">${sub}</div>${more || ''}</div>`;
-  let band, chart = '';
-  if (hm) band = over ? box('Bilan', gt, `${money(spent)} dépensés sur ${money(tr.budget)}${gw === 'dans le prévu' ? '' : ' · ' + gw}`) : '';
-  else {
-    /* les soldes du séjour : ce qui est sorti sans être noté ici (les dépenses notées sont des opérations, déjà à part) */
-    const day = [...Array(len)].map((_, k) => -exS.filter(e => e.i === tr.start + k).reduce((a, e) => a + e.amount, 0)), mx = Math.max(target * 1.4, ...day, 1), W = 340, H = 90, bw = W / len;
-    const SD = (S.log || []).length ? weekDays(tr.start, len) : [], cov = SD.reduce((x, d) => x + d.cov, 0), un = Math.round(SD.reduce((x, d) => x + d.spent, 0)), nc = SD.filter(d => d.cov > 0).length;
-    const solde = cov > 0 ? `<div style="font-size:13px;margin-top:6px;color:#DCE0FF;line-height:1.35">${un > 1000 ? `D'après vos soldes, environ ${money(un)} de plus dépensés ${over ? 'sur la période' : 'depuis le début'}, pas notés ici` : 'Vos soldes ne montrent rien de plus que ce qui est noté ici'}${nc < Math.min(len, t - tr.start + 1) ? ' (sur ' + days(nc) + ' couvert' + (nc > 1 ? 's' : '') + ' par vos saisies)' : ''}.</div>` : '';
-    band = over ? box('Bilan', gt, `${money(spent)} dépensés sur ${money(tr.budget)}${pre ? ', dont ' + money(pre) + ' avant le départ' : ''}, soit ${money(Math.round(spentS / len))} par jour pour ${money(Math.round(target))} prévus${gw === 'dans le prévu' ? '' : ' · ' + gw}`, solde)
-      : box(t < tr.start ? 'Par jour sur la période' : 'Par jour, aujourd\'hui compris', per === null ? '–' : money(t < tr.start ? Math.round(rest / len) : per), `Ce qui reste du budget est retenu dans votre reste à vivre jusqu'au ${dm(tr.end)} inclus.`, solde);
-    chart = `<h2 style="margin-top:18px">Jour par jour</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block" role="img" aria-label="Dépenses par jour">${day.map((v, k) => `<rect x="${(k * bw + bw * .15).toFixed(1)}" y="${(H - 14 - Math.max(0, v) / mx * (H - 20)).toFixed(1)}" width="${(bw * .7).toFixed(1)}" height="${(Math.max(0, v) / mx * (H - 20)).toFixed(1)}" rx="2" fill="${v > target ? '#C8261B' : '#101114'}" ${tr.start + k > t ? 'opacity=".25"' : ''}/>`).join('')}<path d="M0 ${(H - 14 - target / mx * (H - 20)).toFixed(1)}H${W}" stroke="#2236D9" stroke-dasharray="4 3"/><text x="0" y="${H - 2}" font-size="10" fill="#575A63">${dm(tr.start)}</text><text x="${W}" y="${H - 2}" font-size="10" fill="#575A63" text-anchor="end">${dm(tr.end)}</text></svg>
-<div class="mut" style="font-size:12px">Pointillés : ${money(Math.round(target))} par jour pour tenir le budget.</div>`;
-  }
+  const t = T(), A = E.tripAdv(tr), R = E.tripRun(S, tr, t), hab = R.life === 'hab', ex = S.extras.filter(e => e.trip === tr.id).sort((a, b) => b.i - a.i), len = tr.end - tr.start + 1, over = t > tr.end, soon = t < tr.start, parts = fmt(R.rest).split(','), nm = f => esc(trName(S, tr, f));
+  const status = soon ? 'Dans ' + days(tr.start - t) : over ? 'Terminé' : len === 1 ? 'Aujourd\'hui' : 'Jour ' + (t - tr.start + 1) + ' sur ' + len, short = !over && R.free < 0 ? Math.ceil(E.tripShort(S, tr, t) / 100) * 100 : 0;
+  /* les jours : la vie lue dans les soldes, ce qui est noté sur son jour, et la part des dépenses réparties */
+  let chart = ''; if (!hab) { const D = trData(R, t), sp = D[0].share > 0, dn = R.by.day > 0, nEst = D.filter(d => d.est > 0).length;
+    chart = `<h2 style="margin-top:18px">Jour par jour</h2><div style="margin-top:8px">${trDays(D, { t, lab: true, id: 'trip' })}</div>${trLgd([D.some(d => d.life > 0) && ['v', 'Vie'], (sp || dn) && ['n', sp && dn ? 'Dépenses notées' : sp ? nm(e => R.mode[e.id] === 'split') + ', par jour' : nm(e => R.mode[e.id] === 'day')], !over && ['p', 'Prévu'], D.some(d => d.life > Math.max(0, d.plan - d.noted)) && ['o', 'Au-delà du prévu']])}${nEst ? `<div class="mut tr-est">${nEst > 1 ? nEst + ' jours' : 'Un jour'} sans saisie, au montant prévu en attendant.</div>` : ''}${trShared(S, R)}`; }
+  const seen = R.days.filter(d => d.on && d.life > 0), wait = R.days.filter(d => d.est > 0), rng = L => tripSpan(L[0].i, L[L.length - 1].i), n = R.by.split && len;
+  const lifeRow = (L, v, l, s, a) => L.length ? `<${a ? `button data-a="${a}"` : 'div'} class="row"><span class="d">${rng(L)}</span><span class="grow">${l}<span class="sub">${s}</span></span><span class="${a ? 'down' : 'mut'}">−${money(v)}</span></${a ? 'button' : 'div'}>` : '';
+  const how = e => { const m = R.mode[e.id], one = A && !hab && e.sp && e.sp !== A.big; return m === 'split' ? `répartie : ${trE(Math.round(Math.abs(e.amount) / n))} par jour` : one ? (m === 'day' ? 'sur son jour' : 'à part') : ''; };
   return `<main class="page" style="gap:0"><div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="view" data-v="">‹ Solde</button><button class="btn" data-a="editTrip" data-v="${tr.id}">Modifier</button></div>
-<div style="margin-top:8px;font-size:13px" class="mut">${tripIco(tr)} ${esc(tr.name)} · du ${dm(tr.start)} au ${dm(tr.end)} · ${status}</div>
-<div class="num" style="white-space:nowrap;color:${rest < 0 ? '#C8261B' : '#101114'}">${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : `<span style="font-size:86px">${parts[0]}</span><span style="font-size:38px">,${parts[1]}</span>`}</div>
-<div class="mut">restent sur ${money(tr.budget)} de budget${!hm && pre ? ` · ${money(pre)} avant le départ` : hm && !over && rest > 0 ? ', mis de côté jusqu\'au ' + dm(tr.end) : ''}</div>
-<div style="height:10px;border-radius:5px;background:#E3E4E8;margin-top:10px;overflow:hidden"><div style="height:10px;width:${Math.min(100, Math.max(0, spent / tr.budget * 100)).toFixed(1)}%;background:${rest < 0 ? '#C8261B' : !hm && pre > 0 ? `linear-gradient(90deg,#8F9BEC ${(Math.min(1, pre / Math.max(1, spent)) * 100).toFixed(1)}%,#2236D9 0)` : '#2236D9'}"></div></div>
-${over ? '' : tripModes(hm, 'tripMode')}${band}${chart}
+<div style="margin-top:8px;font-size:13px" class="mut">${tripIco(tr)} ${esc(tr.name)} · ${tripFrom(tr)} · ${status}</div>
+<div class="num" style="white-space:nowrap;color:${R.rest < 0 ? '#C8261B' : '#101114'}">${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : `<span style="font-size:86px">${parts[0]}</span><span style="font-size:38px">,${parts[1]}</span>`}</div>
+<div class="mut">${R.rest < 0 ? 'au-delà des' : over ? 'pas dépensés sur' : 'restent sur'} ${money(tr.budget)} de budget${hab && !over && R.rest > 0 ? ', mis de côté jusqu\'au ' + dm(tr.end) : ''}</div>
+${trStack(tr, R, over)}${short ? `<button class="btn tr-up" data-a="tripRaise" data-v="${short}">Porter le budget à ${trE(short)}</button>` : ''}
+${over ? '' : tripModes(tripModeOf(tr), 'tripMode', '', A ? `<div class="tr-sm"><span>${tmSay(tr)}</span><button class="btn" data-a="tmOpen">Régler</button></div>` : '')}${tripBand(tr, R, t)}${chart}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><h2 style="margin:0">Dépenses</h2><button class="btn pri" data-a="newTripOp" data-v="${tr.id}">Ajouter</button></div>
-${ex.length ? ex.map(e => { const w = tripWhere(e); return `<button class="row" data-a="editTripOp" data-v="${e.id}"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}${w ? `<span class="sub">${w}</span>` : ''}</span><span class="${tone(e.amount)}">${signed(e.amount)}</span></button>`; }).join('') : `<div class="mut">Aucune dépense pour l'instant. ${hm ? 'Notez-les au fur et à mesure.' : t < tr.start ? 'Billets ou hôtel déjà payés : ajoutez-les, à leur date.' : 'Ajoutez-les au fil du séjour, même approximatives.'}</div>`}</main>`;
+${ex.map(e => { const w = [how(e), tripWhere(e)].filter(Boolean).join(' · '); return `<button class="row" data-a="editTripOp" data-v="${e.id}"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}${w ? `<span class="sub">${w}</span>` : ''}</span><span class="${tone(e.amount)}">${signed(e.amount)}</span></button>`; }).join('')}${lifeRow(seen, R.lived, 'Vie courante', R.real ? 'd\'après vos soldes' : 'au montant prévu', 'goHist')}${lifeRow(wait, R.est, 'Vie estimée', 'jusqu\'à votre prochaine mise à jour')}${ex.length || seen.length || wait.length ? '' : `<div class="mut" style="margin-top:10px">Aucune dépense pour l'instant. ${hab ? 'Notez-les au fur et à mesure.' : soon ? 'Billets ou hôtel déjà payés : ajoutez-les, à leur date.' : 'Notez les grosses ; vos soldes diront le reste.'}</div>`}</main>`;
 }
 /* le mode d'un formulaire de projet : choisi à la main (f.home), sinon d'après l'émoji et le nom */
-const tripFHome = f => f.home ? f.home === '1' : E.tripHome(f.name, f.ico);
-const tripModeLive = () => { const el = document.getElementById('t-mode'); if (el) el.innerHTML = tripModes(tripFHome(ui.form), 'formSet', 'home'); };
+const tripFMode = f => f.home || (E.tripHome(f.name, f.ico) ? '1' : '0');
+const tripFPills = f => { const tr = f.id && tripOf(f.id), v = tripFMode(f); return tripModes(v, 'formSet', 'home', v === '2' && tr && E.tripAdv(tr) ? `<span class="mut">${tmSay(tr)}</span>` : ''); };
+const tripModeLive = () => { const el = document.getElementById('t-mode'); if (el) el.innerHTML = tripFPills(ui.form); };
 function tripSheet() {
   const f = ui.form;
-  return head(f.id ? 'Voyage ou projet' : 'Nouveau voyage ou projet') + field('Nom', 't-name', 'name', 'text', 'placeholder="Lisbonne, Noël…"') + icoPick(f) + `<div class="two"><label class="lab" for="t-start">Du<input id="t-start" class="in" type="date" value="${esc(f.start)}" data-in="form" data-v="start"></label><label class="lab" for="t-end">Au<input id="t-end" class="in" type="date" value="${esc(f.end)}" data-in="form" data-v="end"></label></div><div id="t-mode">${tripModes(tripFHome(f), 'formSet', 'home')}</div>` +
+  return head(f.id ? 'Voyage ou projet' : 'Nouveau voyage ou projet') + field('Nom', 't-name', 'name', 'text', 'placeholder="Lisbonne, Noël…"') + icoPick(f) + `<div class="two"><label class="lab" for="t-start">Du<input id="t-start" class="in" type="date" value="${esc(f.start)}" data-in="form" data-v="start"></label><label class="lab" for="t-end">Au<input id="t-end" class="in" type="date" value="${esc(f.end)}" data-in="form" data-v="end"></label></div><div id="t-mode">${tripFPills(f)}</div>` +
     `<div class="mut">Budget total</div>` + amountBox('t-budget', f.budget, 'data-in="form" data-v="budget" aria-label="Budget"', 'minus', '−') +
     '<div class="mut">Tout compris, même ce qui est déjà payé : vous le noterez ensuite.</div>' +
     (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') + `<div style="display:flex;justify-content:space-between;align-items:center">${f.id ? '<button class="btn danger" data-a="deleteTrip">Supprimer</button>' : '<span></span>'}<button class="btn pri" data-a="saveTrip">Enregistrer</button></div>`;
@@ -2953,44 +2985,210 @@ function tripOpState(f) {
   const g = f.sign === 'in', D = tripOpAt(f), i = f.date ? E.toDay(f.date) : NaN; if (!D) return i <= T() ? `<div class="mut">Votre prochaine mise à jour la reconnaîtra dans votre solde.</div>` : '';
   const l = D.k >= 0 ? S.log[D.k] : null, on = g ? 'Déjà reçue' : 'Déjà débitée', off = g ? 'Pas encore reçue' : 'Pas encore débitée', w = l ? dm(l.i) : '';
   const say = D.v === 'in' ? (l ? `${D.found ? (g ? 'Votre solde a monté' : 'Il manquait cet argent') + ' à la mise à jour du ' + w : 'Rangée dans la mise à jour du ' + w} : l'historique l'affichera par son nom.` : 'Déjà comptée dans vos soldes.') : 'Votre prochaine mise à jour la reconnaîtra dans votre solde.';
-  return `<div class="tr-m"><div class="tr-ms" role="group" aria-label="Sur votre compte">${[['wait', off], ['in', on + (l ? ' · ' + w : '')]].map(([v, x]) => `<button class="${D.v === v ? 'on' : ''}" data-a="formSet" data-k="st" data-v="${v}" aria-pressed="${D.v === v}">${x}</button>`).join('')}</div><span class="mut">${say}</span></div>`;
+  return `<div class="tr-q">Sur votre compte</div><div class="tr-m"><div class="tr-ms" role="group" aria-label="Sur votre compte">${[['wait', off], ['in', on + (l ? ' · ' + w : '')]].map(([v, x]) => `<button class="${D.v === v ? 'on' : ''}" data-a="formSet" data-k="st" data-v="${v}" aria-pressed="${D.v === v}">${x}</button>`).join('')}</div><span class="mut">${say}</span></div>`;
 }
-const tripOpLive = () => { const el = document.getElementById('to-st'); if (el) el.innerHTML = tripOpState(ui.form); };
+/* la dépense du formulaire, prête à enregistrer ; et l'état tel qu'il serait avec elle */
+const tripOpNew = f => { const m = parse(f.amount), i = f.date ? E.toDay(f.date) : NaN; return m > 0 && i >= 0 ? { id: f.id || 'x' + Date.now(), i, amount: (f.sign === 'in' ? 1 : -1) * m, label: f.label.trim() || (f.sign === 'in' ? 'Remboursement' : 'Dépense'), trip: f.tid, dest: '', sp: f.sp || undefined } : null; };
+/* « Sur mesure » : ce que cette dépense fait aux jours du projet ; f.sp, une exception pour elle seule, vide si elle suit le réglage du projet */
+const TRIP_SP = [['day', 'Le jour même'], ['split', 'Répartie'], ['apart', 'À part']];
+function tripOpDays(f) {
+  const tr = tripOf(f.tid), a = E.tripAdv(tr); if (!a || a.life === 'hab' || f.sign === 'in') return '';
+  const n = tr.end - tr.start + 1, v = (f.sp || a.big) === 'split' && n === 1 ? 'apart' : f.sp || a.big, x = tripOpNew(f), D = x && tripOpAt(f), st = x && tripLive(E.tripPut(S, x, D && D.v === 'in' ? D.k : null, D && D.u)), R = st && E.tripRun(st, st.trips.find(y => y.id === tr.id), T());
+  const early = x && x.i < tr.start, what = v === 'split' ? (x ? `${trE(Math.round(-x.amount / n))} par jour sur ${days(n)}.` : `Une part chaque jour, sur ${days(n)}.`) : v === 'day' ? (early ? 'Payée avant le début : aucun jour ne la porte, elle est à part.' : a.life === 'own' ? 'Prise sur l\'argent de ce jour-là, ' + (a.carry && n > 1 ? 'puis des suivants s\'il ne suffit pas.' : 'et de lui seul.') : 'Prise sur l\'argent de ce jour-là.') : a.life === 'share' ? 'Sort du budget ; les jours se partagent ce qui reste.' : 'Sort du budget, sans toucher à l\'argent des jours.';
+  return `<div class="tr-q">Dans les jours du projet</div><div class="tr-m"><div class="tr-ms" role="group" aria-label="Dans les jours du projet">${TRIP_SP.filter(([k]) => k !== 'split' || n > 1).map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-a="tripOpSp" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div><span class="mut">${what} ${f.sp ? 'Choisi pour cette dépense seulement.' : 'Réglage du projet, à changer ici pour cette dépense seulement.'}</span></div>${R ? `<div class="tr-pv">${trDays(trData(R, T()), { h: 58, full: true, t: T() })}</div>` : ''}`;
+}
+const tripOpLive = () => { const h = (id, x) => { const el = document.getElementById(id); if (el) el.innerHTML = x; }; h('to-st', tripOpState(ui.form)); h('to-dy', tripOpDays(ui.form)); };
 function tripOpSheet() {
-  const f = ui.form, tr = tripOf(f.tid), hm = !!tr.home, soon = !hm && T() < tr.start;
-  return head((f.id ? 'Dépense' : 'Dépense · ') + (f.id ? '' : esc(tr.name))) + amountBox('f-amount', f.amount, 'data-in="form" data-v="amount" data-auto aria-label="Montant"', f.sign === 'in' ? 'plus' : 'minus', f.sign === 'in' ? '+' : '−') + signChips() +
+  const f = ui.form, tr = tripOf(f.tid), hm = !!tr.home || E.tripHome(tr.name, tr.ico), soon = !hm && T() < tr.start;
+  return head('Dépense · ' + esc(tr.name)) + amountBox('f-amount', f.amount, 'data-in="form" data-v="amount" data-auto aria-label="Montant"', f.sign === 'in' ? 'plus' : 'minus', f.sign === 'in' ? '+' : '−') + signChips() +
     field('Libellé', 'f-label', 'label', 'text', `placeholder="${hm ? 'Cadeau' : soon ? 'Billets de train' : 'Restaurant'}"`) + field('Date', 'f-date', 'date', 'date', `max="${E.iso(tr.end)}"`) +
-    `<div style="display:flex;flex-wrap:wrap;gap:6px">${(hm ? ['Cadeau', 'Courses', 'Décoration', 'Matériel', 'Sortie', 'Transport'] : soon ? ['Billets', 'Hôtel', 'Location', 'Assurance', 'Visite'] : ['Restaurant', 'Courses', 'Transport', 'Visite', 'Souvenirs', 'Sortie']).map(l => `<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="formSet" data-k="label" data-v="${l}">${l}</button>`).join('')}</div><div id="to-st">${tripOpState(f)}</div>` +
+    `<div style="display:flex;flex-wrap:wrap;gap:6px">${(hm ? ['Cadeau', 'Courses', 'Décoration', 'Matériel', 'Sortie', 'Transport'] : soon ? ['Billets', 'Hôtel', 'Location', 'Assurance', 'Visite'] : ['Restaurant', 'Courses', 'Transport', 'Visite', 'Souvenirs', 'Sortie']).map(l => `<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="formSet" data-k="label" data-v="${l}">${l}</button>`).join('')}</div><div id="to-dy">${tripOpDays(f)}</div><div id="to-st">${tripOpState(f)}</div>` +
     (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') + `<div style="display:flex;justify-content:space-between;align-items:center">${f.id ? '<button class="btn danger" data-a="deleteTripOp">Supprimer</button>' : '<span></span>'}<button class="btn pri" data-a="saveTripOp">Enregistrer</button></div>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   openTrip: v => { ui.tripId = v; ui.view = 'trip'; ui.tab = 'home'; ui.sheet = null; window.scrollTo(0, 0); },
   newTrip: () => { ui.form = Object.assign(nf(), { name: '', ico: '', home: '', start: E.iso(T() + 7), end: E.iso(T() + 10), budget: '' }); ui.sheet = 'trip'; },
-  editTrip: v => { const tr = tripOf(v); ui.form = Object.assign(nf(), { id: tr.id, name: tr.name, ico: tr.ico || '', home: tr.home ? '1' : '0', start: E.iso(tr.start), end: E.iso(tr.end), budget: plain(tr.budget) }); ui.sheet = 'trip'; },
+  editTrip: v => { const tr = tripOf(v); ui.form = Object.assign(nf(), { id: tr.id, name: tr.name, ico: tr.ico || '', home: tripModeOf(tr), start: E.iso(tr.start), end: E.iso(tr.end), budget: plain(tr.budget) }); ui.sheet = 'trip'; },
   saveTrip: () => {
     const f = ui.form, b = parse(f.budget), a = f.start ? E.toDay(f.start) : NaN, z = f.end ? E.toDay(f.end) : NaN;
     if (!f.name.trim()) { f.error = 'Donnez un nom.'; return; } if (!(z >= a)) { f.error = 'La fin doit suivre le début.'; return; } if (!(b > 0)) { f.error = 'Indiquez un budget.'; return; }
-    const n = E.copy(S); n.trips = n.trips || []; const tr = { id: f.id || 't' + Date.now(), name: f.name.trim(), start: a, end: z, budget: b, ico: f.ico && f.ico !== TRIP_ICO ? f.ico : undefined, home: tripFHome(f) ? 1 : undefined };
-    if (f.id) Object.assign(n.trips.find(x => x.id === f.id), tr); else n.trips.push(tr);
-    ui.tripId = tr.id; ui.view = 'trip'; ui.tab = 'home'; commit(n, f.id ? 'Modifié' : 'Budget réservé'); return true;
+    const n = E.copy(S), v = tripFMode(f), id = f.id || 't' + Date.now(), o = { name: f.name.trim(), start: a, end: z, budget: b, ico: f.ico && f.ico !== TRIP_ICO ? f.ico : undefined }; n.trips = n.trips || [];
+    /* « Sur mesure » se règle dans son panneau, ouvert ensuite ; d'ici là, le mode que l'émoji ou le nom désigne */
+    let k = n.trips.findIndex(x => x.id === id); if (k < 0) k = n.trips.push(E.tripTune({ id }, null, v === '1' || (v === '2' && E.tripHome(f.name, f.ico)))) - 1; else if (v !== '2') n.trips[k] = E.tripTune(n.trips[k], null, v === '1');
+    const tr = Object.assign(n.trips[k], o); ui.tripId = id; ui.view = 'trip'; ui.tab = 'home'; commit(n, f.id ? 'Modifié' : 'Budget réservé'); if (v === '2' && !E.tripAdv(tr)) { ui.flash = ''; A.tmOpen(); render(); } return true;
   },
-  tripMode: v => { const n = E.copy(S), tr = n.trips.find(x => x.id === ui.tripId); if (!tr || !!tr.home === (v === '1')) return; tr.home = v === '1' ? 1 : undefined; commit(n, tr.home ? 'Le quotidien continue' : 'Le budget remplace le quotidien'); return true; },
+  tripMode: v => { const tr = tripOf(ui.tripId); if (!tr || tripModeOf(tr) === v) return; if (v === '2') return A.tmOpen(); const n = E.copy(S), k = n.trips.findIndex(x => x.id === tr.id); n.trips[k] = E.tripTune(n.trips[k], null, v === '1'); commit(n, v === '1' ? 'Le quotidien continue' : 'Le budget remplace le quotidien'); return true; },
+  tripRaise: v => { const n = E.copy(S), tr = n.trips.find(x => x.id === ui.tripId); if (!tr) return; tr.budget = Number(v); commit(n, 'Budget porté à ' + trE(tr.budget)); return true; },
+  /* le reste d'un projet terminé, vers le livret le mieux rémunéré qui a la place : la feuille de virement, préremplie */
+  tripSweep: v => { const tr = tripOf(ui.tripId), m = Number(v), best = bestLivret(m), cc = (S.banks || [])[0]; if (!tr || !best || !cc) return; ui.form = Object.assign(nf(), { from: 'cc:' + cc.id, to: 's:' + best.id, amount: plain(m), date: E.iso(T()), lab: 'Reste : ' + tr.name, rule: false, seen: false, tripFor: tr.id }); ui.sheet = 'move'; },
+  tripSweepNo: () => { const n = E.copy(S), tr = n.trips.find(x => x.id === ui.tripId); if (!tr) return; tr.swept = T(); commit(n, 'Laissé sur le compte'); return true; },
   /* ses dépenses déjà débitées restent dans l'historique : l'argent est bien sorti ces jours-là */
   deleteTrip: () => { const n = E.copy(S), id = ui.form.id; n.extras.forEach(e => { if (e.trip === id) delete n.over[e.id]; }); n.trips = n.trips.filter(x => x.id !== id); n.extras = n.extras.filter(e => e.trip !== id); ui.view = null; commit(n, 'Supprimé'); return true; },
-  newTripOp: v => { const tr = tripOf(v); ui.form = Object.assign(nf(), { tid: v, sign: 'out', amount: '', label: '', st: '', date: E.iso(Math.min(T(), tr.end)) }); ui.sheet = 'tripop'; },
-  editTripOp: v => { const e = S.extras.find(x => x.id === v); ui.form = Object.assign(nf(), { tid: e.trip, id: e.id, sign: e.amount > 0 ? 'in' : 'out', amount: plain(Math.abs(e.amount)), label: e.label, st: '', date: E.iso(e.i) }); ui.sheet = 'tripop'; },
+  newTripOp: v => { const tr = tripOf(v); ui.form = Object.assign(nf(), { tid: v, sign: 'out', amount: '', label: '', st: '', sp: '', date: E.iso(Math.min(T(), tr.end)) }); ui.sheet = 'tripop'; },
+  editTripOp: v => { const e = S.extras.find(x => x.id === v); ui.form = Object.assign(nf(), { tid: e.trip, id: e.id, sign: e.amount > 0 ? 'in' : 'out', amount: plain(Math.abs(e.amount)), label: e.label, st: '', sp: e.sp || '', date: E.iso(e.i) }); ui.sheet = 'tripop'; },
   saveTripOp: () => {
     const f = ui.form, tr = tripOf(f.tid), m = parse(f.amount), i = f.date ? E.toDay(f.date) : NaN;
     if (!(m > 0)) { f.error = 'Indiquez un montant.'; return; } if (!(i <= tr.end)) { f.error = 'Date au plus tard le dernier jour.'; return; }
-    const D = tripOpAt(f), x = { id: f.id || 'x' + Date.now(), i, amount: (f.sign === 'in' ? 1 : -1) * m, label: f.label.trim() || (f.sign === 'in' ? 'Remboursement' : 'Dépense'), trip: tr.id, dest: '' };
+    const D = tripOpAt(f), x = tripOpNew(f);
     commit(E.tripPut(S, x, D && D.v === 'in' ? D.k : null, D && D.u), D && D.v === 'in' && D.k >= 0 ? 'Enregistrée, historique à jour' : 'Dépense enregistrée'); return true;
   },
+  /* le choix du projet n'est pas une exception */
+  tripOpSp: v => { const a = E.tripAdv(tripOf(ui.form.tid)); ui.form.sp = a && v !== a.big ? v : ''; },
   deleteTripOp: () => { commit(E.tripDrop(S, ui.form.id), 'Dépense supprimée'); return true; }
 });
 /* cas data-ch de cet écran : l'émoji tapé au clavier */
 Object.assign(CHG, {
   tripIco: el => { ui.form.ico = oneIco(el.value); return render(); }
+});
+/* Prévisionnel · les dessins d'un projet : la barre de son budget (trStack) et ses jours (trDays), sur sa page, dans le panneau « Sur mesure » et sur
+   la feuille d'une dépense.
+   Dépend de : E.tripRun (calc/engine.js), scrubWrap (socle/graphe-doigt.js), blE, blD (solde/bilan.js), dmw (solde/quotidien.js).
+   Règle : partout les mêmes couleurs. Bleu, la vie ; bleu clair, ce qui est noté ; hachures, la vie à venir ; gris, ce qui est libre ; rouge, ce qui
+   dépasse. Une dépense notée n'est jamais en rouge : c'est la vie de ce jour-là qui dépasse. */
+const TR_BL = '#2236D9', TR_LT = '#A9B3F3', TR_KO = '#C8261B';
+/* « 140 € » ou « 11,67 € » : sans centimes quand ils sont nuls */
+const trE = v => blD(v).replace(/,00(\s?€)$/, '$1');
+/* le nom des dépenses notées d'un projet : le leur s'il n'y en a qu'un, sinon un mot pour toutes */
+const trName = (st, tr, f) => { const L = [...new Set(st.extras.filter(e => e.trip === tr.id && e.amount < 0 && (!f || f(e))).map(e => e.label))]; return L.length === 1 && L[0].length <= 24 ? L[0] : 'Dépenses notées'; };
+const trLgd = L => `<div class="tr-lgd">${L.filter(Boolean).map(([k, t]) => `<span><i class="${k}"></i>${t}</span>`).join('')}</div>`;
+/* la barre du budget et sa légende. Ce qui dépasse le budget est en rouge, au bout. R : E.tripRun ; over : projet terminé */
+function trStack(tr, R, over) {
+  const miss = Math.max(0, -R.free), life = R.lived + R.est, out = Math.max(0, R.out), tot = Math.max(1, out + life + R.next + Math.max(0, R.free)); let cut = miss;
+  const G = [['h', R.next], ['v', life], ['n', out]].map(([k, v]) => { const c = Math.min(v, cut); cut -= c; return [k, v - c]; }).reverse().concat([['o', miss]]).filter(x => x[1] > 0);
+  const L = [out > 0 && ['n', esc(trName(S, tr)) + ' ' + trE(out)], life > 0 && ['v', 'Vie ' + trE(life)], R.next > 0 && ['h', 'Vie à venir ' + trE(R.next)], R.free > 0 && ['f', (over ? 'Pas dépensé ' : R.keep ? 'Marge ' : 'Libre ') + trE(R.free)], miss > 0 && ['o', (over || R.rest < 0 && !R.next ? 'En trop ' : 'Il manque ') + trE(miss)]];
+  return `<div class="tr-stk" aria-hidden="true">${G.map(([k, v]) => `<i class="${k}" style="width:${(v / tot * 100).toFixed(2)}%"></i>`).join('')}</div>${trLgd(L)}`;
+}
+/* les jours, un par colonne : [{ i, share : part des dépenses réparties, noted : noté ce jour-là, life : vécu, plan : prévu, fut : pas encore vécu }] */
+function trData(R, t) {
+  const n = R.days.length, share = Math.max(0, R.by.split) / n;
+  return R.days.map(d => ({ i: d.i, on: d.on, share, noted: Math.max(0, d.noted), life: d.life, plan: d.on ? d.plan : 0, fut: d.i > t || d.est > 0, est: d.est }));
+}
+/* les jours déjà pris par un autre projet, en même temps que celui-ci : une phrase, vide sans */
+function trShared(st, R) {
+  const L = R.life === 'hab' ? [] : R.days.filter(d => !d.on); if (!L.length) return ''; const nm = [...new Set(L.map(d => E.tripAt(st, d.i)))].map(tr => tripIco(tr) + ' ' + esc(tr.name)).join(', ');
+  return `<div class="mut tr-est">${L.length > 1 ? days(L.length) + ' comptent' : 'Le ' + dm(L[0].i) + ' compte'} déjà dans ${nm}.</div>`;
+}
+/* o.full : l'aperçu, les jours à venir pleins, au montant prévu ; o.t : aujourd'hui, en gras ; o.lab : les numéros des jours ; o.id : lecture au doigt ; o.pick : action au toucher d'un jour */
+function trDays(D, o) {
+  const N = D.length, W = 354, H = o.h || 96, bw = W / N, ww = Math.min(bw * .72, 34), many = N > 45, live = d => o.full && (d.fut || d.i >= o.t) ? Math.max(d.life, d.plan - d.noted) : d.life;
+  const mx = Math.max(1, ...D.map(d => d.share + Math.max(d.plan, d.noted + live(d)))) * 1.12, y = v => v / mx * H, step = Math.ceil(N / 12), nk = D.findIndex(d => d.i === o.t);
+  const s = D.map((d, k) => {
+    const x = (k + .5) * bw - ww / 2; let b = H, g = ''; const bar = (v, c) => { if (!(v > 0)) return; const h = y(v); b -= h; g += `<rect x="${x.toFixed(1)}" y="${b.toFixed(1)}" width="${ww.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"/>`; };
+    bar(d.share, TR_LT);
+    if (!o.full && d.plan > 0) { const h = y(d.plan); g += many ? `<rect x="${x.toFixed(1)}" y="${(b - h).toFixed(1)}" width="${ww.toFixed(1)}" height="${h.toFixed(1)}" fill="#ECEDF1"/>` : `<rect x="${(x + .6).toFixed(1)}" y="${(b - h + .6).toFixed(1)}" width="${(ww - 1.2).toFixed(1)}" height="${Math.max(.1, h - .6).toFixed(1)}" rx="2.5" fill="none" stroke="#B9BBC2" stroke-width="1.1"${d.fut ? ' stroke-dasharray="2.6 2.2"' : ''}/>`; }
+    if (d.share && d.noted) b -= .9; bar(d.noted, TR_LT);
+    const v = live(d), ok = o.full ? v : Math.min(v, Math.max(0, d.plan - d.noted)); bar(ok, TR_BL); bar(v - ok, TR_KO);
+    if (o.lab && (k === nk || k % step === 0 && (nk < 0 || Math.abs(k - nk) * bw > 15))) g += `<text x="${Math.max(6, Math.min(W - 6, x + ww / 2)).toFixed(1)}" y="${H + 13}" font-size="10" text-anchor="middle" fill="${k === nk ? '#101114' : '#8A8D96'}" font-weight="${k === nk ? 700 : 400}">${E.parts(d.i).d}</text>`;
+    if (o.pick) g += `<rect x="${(k * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent" data-a="${o.pick}" data-v="${d.i}"/>`;
+    return g;
+  }).join('');
+  const svg = `<svg viewBox="0 0 ${W} ${H + (o.lab ? 16 : 0)}" style="width:100%;display:block" role="img" aria-label="Dépenses jour par jour">${s}</svg>`;
+  if (!o.id) return svg;
+  return scrubWrap(o.id, svg, D.map(d => ({ t: d.i, v: d.life })), { fx: k => (k + .5) / N, tip: (p, k) => trTip(D[k]) });
+}
+/* la bulle d'un jour : ce qui est sorti sur ce qui était prévu, et la part des dépenses réparties */
+const trTip = d => { const v = d.noted + d.life; return `<strong>${trE(d.fut && !v ? d.plan : v)}</strong> <span style="opacity:.7">${d.fut && !v ? 'prévus' : d.plan ? 'sur ' + trE(d.plan) : ''}</span><br><span style="opacity:.75">${dmw(d.i)}${d.share ? ' · et ' + trE(Math.round(d.share)) + ' de part' : ''}</span>`; };
+/* Prévisionnel · « Sur mesure » : le panneau qui règle, un par un, ce qu'un projet fait de ses jours (feuille tripadj), et la phrase qui le résume (tmSay).
+   Dépend de : E.tripTune, tripNo, tripTpl, TRIP_TPL, tripShort (calc/voyages.js), E.tripRun, tripPer (calc/engine.js), tripLive (socle/etat.js),
+   trDays, trData, trE (projet-jours.js), tripOf (voyages.js).
+   Règle : rien ne change avant « Appliquer » ; l'aperçu et le reste à vivre montrent chaque choix tout de suite ; un réglage sans effet dit pourquoi.
+   ui.tm = { id, a : réglages en cours (E.tripSet les nettoie), b : budget }. */
+const TM_TPL = [['trip', '✈️ Voyage'], ['fete', '🎄 Fêtes'], ['home', '🏡 Vacances chez soi'], ['work', '🛠️ Travaux']];
+const TM_LIFE = [['hab', 'Comme d\'habitude', 'Votre budget habituel, hors du projet'], ['own', 'Un montant pour ces jours', 'Pris dans le budget du projet'], ['share', 'Ce qui reste, partagé', 'Les jours restants se partagent le budget']];
+const TM_BIG = [['day', 'Sur le jour même', 'Ce jour-là prend tout'], ['split', 'Répartie sur tous les jours', 'Aucune journée ne saute'], ['apart', 'À part', 'Sort du budget, sans toucher aux jours']];
+/* pourquoi un réglage est sans effet (E.tripNo) */
+const TM_NO = { hab: 'Vos jours restent sur votre budget habituel', share: 'Déjà le cas : le reste se partage chaque jour', real: 'Demande de compter la vraie dépense', one: 'Sans effet : ce projet ne dure qu\'un jour' };
+/* les petits dessins des options */
+function tmPic(k) {
+  const X = [4, 12, 20, 28, 36], B = (x, h, c, y0) => `<rect x="${x}" y="${(y0 || 30) - h}" width="5" height="${h}" rx="1.4" fill="${c}"/>`, top = c => `<rect x="4" y="5" width="37" height="7.5" rx="3" fill="${c}"/>`; let o = '';
+  if (k === 'hab') o = X.map(x => B(x, 10, '#C9CBD2')).join('') + top(TR_BL);
+  if (k === 'own') o = X.map(x => B(x, 16, TR_BL)).join('');
+  if (k === 'share') o = B(4, 22, TR_BL) + B(12, 8, TR_BL) + X.slice(2).map(x => `<rect x="${x + .5}" y="13.5" width="4" height="16" rx="1.4" fill="none" stroke="${TR_BL}" stroke-dasharray="2 1.6"/>`).join('');
+  if (k === 'day') o = B(20, 26, TR_LT) + X.map(x => B(x, 8, TR_BL)).join('');
+  if (k === 'split') o = X.map(x => B(x, 8, TR_LT) + B(x, 12, TR_BL, 21)).join('');
+  if (k === 'apart') o = X.map(x => B(x, 12, TR_BL)).join('') + top(TR_LT);
+  return `<svg width="45" height="34" viewBox="0 0 45 34" aria-hidden="true">${o}</svg>`;
+}
+/* montant de départ : le budget habituel d'un jour s'il tient dans ce que le projet laisse, sinon ce qu'il laisse, à l'euro */
+function tmPer(tr) {
+  const n = tr.end - tr.start + 1, out = -S.extras.filter(e => e.trip === tr.id).reduce((a, e) => a + e.amount, 0), room = Math.floor((tr.budget - out) / n / 100) * 100, dly = S.daily.on ? Math.round(S.daily.amount / 100) * 100 : 0;
+  return Math.max(100, dly && dly <= room ? dly : room > 0 ? room : dly);
+}
+const tmFrom = tr => { const a = tr.adv ? E.copy(tr.adv) : Object.assign({}, E.TRIP_TPL[E.tripTpl(tr)]); delete a.off; if (a.per == null) a.per = tmPer(tr); a.days = a.days || {}; return { id: tr.id, a, b: tr.budget }; };
+/* l'état tel qu'il serait une fois les réglages appliqués ; seuls les projets sont recopiés, tr.use y est relu */
+const tmState = () => { const M = ui.tm; return tripLive(Object.assign({}, S, { trips: S.trips.map(x => x.id === M.id ? Object.assign(E.tripTune(x, M.a), { budget: M.b }) : Object.assign({}, x)) })); };
+/* tout ce que montre le panneau, calculé une fois par dessin : st, l'état ; tr, le projet ; R, son budget */
+const tmCalc = () => { const st = tmState(), t = T(), tr = st.trips.find(x => x.id === ui.tm.id); return { st, t, tr, R: E.tripRun(st, tr, t) }; };
+const tmN = v => blE(v).replace(/\s?€$/, '');
+/* un jour de week-end et un autre dans le projet : le montant du week-end a un sens */
+const tmHasWe = tr => { let w = 0, n = 0; for (let i = tr.start; i <= tr.end && !(w && n); i++) (i + 3) % 7 > 4 ? w++ : n++; return !!(w && n); };
+/* l'aperçu : le budget en une ligne, et ses jours */
+function tmPreview({ st, t, tr, R }) {
+  const hab = R.life === 'hab', life = R.lived + R.est + R.next, nm = trName(st, tr), low = nm === 'Dépenses notées' ? (S.settings.hidden || R.out !== 100 ? 'notés' : 'noté') : nm[0].toLowerCase() + nm.slice(1);
+  const L = [life > 0 && tmN(life) + ' vie', R.out > 0 && tmN(R.out) + ' ' + esc(low), R.free > 0 && tmN(R.free) + (R.keep ? ' de marge' : ' libres')].filter(Boolean).join(' + '), sh = R.free < 0 ? E.tripShort(st, tr, t) : null;
+  const D = hab ? R.days.map(d => ({ i: d.i, hab: 1 })) : trData(R, t), draw = hab ? `<svg viewBox="0 0 354 58" style="width:100%;display:block" aria-hidden="true">${D.map((d, k) => { const bw = 354 / D.length, w = Math.min(bw * .72, 34); return `<rect x="${((k + .5) * bw - w / 2).toFixed(1)}" y="30" width="${w.toFixed(1)}" height="28" fill="#D5D7DD"/>`; }).join('')}<rect x="${(354 / D.length * .14).toFixed(1)}" y="6" width="${(354 - 354 / D.length * .28).toFixed(1)}" height="14" rx="4" fill="${TR_BL}"/></svg>` : trDays(D, { h: 58, full: true, t, pick: ui.tm.a.life === 'own' ? 'tmDay' : '' });
+  return `<div class="tr-pvh"><b>${trE(tr.budget)}</b><span class="mut">${sh ? `<span class="tr-ko">il manque ${trE(-R.free)}</span>` : L}</span></div><div style="margin-top:8px">${draw}</div>${trShared(st, R)}${sh ? `<button class="btn tr-up" data-a="tmBudget" data-v="${Math.ceil(sh / 100) * 100}">Porter le budget à ${trE(Math.ceil(sh / 100) * 100)}</button>` : ''}`;
+}
+/* ce que les réglages changent au reste à vivre */
+function tmEffect({ st, t }) { const d = E.summary(st, t).rav - E.summary(S, t).rav; return 'Reste à vivre ' + (d ? `<strong class="${tone(d)}">${signed(d)}</strong>` : 'inchangé'); }
+/* la ligne d'un montant : −, le montant (à taper aussi), +, ce que c'est ; x : la retirer */
+const tmVal = v => plain(v).replace(/,00$/, '');
+const tmStp = (k, v, say, x) => `<div class="tr-stp${x ? ' s' : ''}"><button class="wk-pm" data-a="tmStep" data-k="${k}" data-v="-100" aria-label="Moins 1 €">−</button><label class="num"><input id="tm-${k.replace(':', '')}" inputmode="decimal" autocomplete="off" value="${tmVal(v)}" style="width:${tmW(tmVal(v))}" data-in="tm" data-v="${k}" aria-label="Montant">€</label><button class="wk-pm" data-a="tmStep" data-k="${k}" data-v="100" aria-label="Plus 1 €">+</button><span class="mut">${say}</span>${x ? `<button class="tr-x" data-a="tmDel" data-v="${k}" aria-label="Retirer">×</button>` : ''}</div>`;
+/* largeur du champ : celle de ses chiffres, pour garder « € » contre eux */
+const tmW = s => ([...s].reduce((w, c) => w + (c === ',' ? .24 : .455), 0) + .06).toFixed(2) + 'em';
+/* « par jour : 180 € sur 400 », tous les jours du projet compris */
+const tmTot = ({ tr, R }) => `par jour : <span class="tr-nw">${trE(R.days.reduce((v, d) => v + (d.on ? E.tripPer(tr, d.i) : 0), 0))}</span> sur ${tmN(tr.budget)}`;
+function tmLifeMore(C) {
+  const a = ui.tm.a, tr = C.tr, ds = Object.keys(a.days).map(Number).filter(i => i >= tr.start && i <= tr.end).sort((x, y) => x - y);
+  if (a.life === 'share') return a.keep != null ? `<div class="tr-more">${tmStp('keep', a.keep, 'de marge, hors du partage', true)}</div>` : '<div class="tr-more l"><button class="link" data-a="tmAdd" data-v="keep">Garder une marge</button></div>';
+  if (a.life !== 'own') return '';
+  const pick = i => { let o = ''; for (let k = tr.start; k <= tr.end; k++) if (k === i || !(k in a.days)) o += `<option value="${k}"${k === i ? ' selected' : ''}>${dmw(k)}</option>`; return `<select class="tr-sel" id="tm-s${i}" data-ch="tmDay" data-v="${i}" aria-label="Le jour à part">${o}</select>`; };
+  const add = [a.we == null && tmHasWe(tr) && ['we', 'Autre montant le week-end'], tr.end > tr.start && ds.length < tr.end - tr.start + 1 && ds.length < 12 && ['day', ds.length ? 'Un autre jour à part' : 'Un jour à part']].filter(Boolean);
+  return `<div class="tr-more">${tmStp('per', a.per, `<span id="tm-tot">${tmTot(C)}</span>`)}${a.we != null ? tmStp('we', a.we, 'le week-end', true) : ''}${ds.map(i => tmStp('d:' + i, a.days[i], pick(i), true)).join('')}${add.length ? `<div class="tr-add">${add.map(([v, l]) => `<button class="link" data-a="tmAdd" data-v="${v}">${l}</button>`).join('')}</div>` : ''}</div>`;
+}
+function tmSheet() {
+  const M = ui.tm, a = M.a, tr = tripOf(M.id), t = T(), C = tmCalc(), no = E.tripNo(a, tr.end - tr.start + 1), big = no[a.big] ? 'apart' : a.big, soon = E.tripReserve(S, Object.assign({}, tr, { adv: null }), t) <= t;
+  const tpl = TM_TPL.find(([k]) => { const x = E.TRIP_TPL[k]; return x.life === a.life && (no[x.big] ? 'apart' : x.big) === big && !!x.real === (!!a.real && !no.real) && !(a.carry && !no.carry); });
+  const op = (k, v, l, s, on, off, more) => `<div class="tr-op${on ? ' on' : ''}${off ? ' off' : ''}"><button data-a="tmSet" data-k="${k}" data-v="${v}" role="radio" aria-checked="${on}"${off ? ' disabled' : ''}>${tmPic(v)}<span class="tr-opt"><b>${l}</b><span>${off ? TM_NO[off] : s}</span></span><i class="tr-rd"></i></button>${on && more ? more : ''}</div>`;
+  const sw = (k, l, s, off) => `<label class="row tr-sw${off ? ' off' : ''}"><span class="grow">${l}<span class="sub">${off || s}</span></span><input class="sw" type="checkbox" role="switch" data-ch="tmSw" data-v="${k}"${a[k] && !off ? ' checked' : ''}${off ? ' disabled' : ''}></label>`;
+  return head('Sur mesure') + `<div class="tr-chs" role="group" aria-label="Partir d'un modèle">${TM_TPL.map(([k, l]) => `<button class="tr-ch${tpl && tpl[0] === k ? ' on' : ''}" data-a="tmTpl" data-v="${k}" aria-pressed="${!!tpl && tpl[0] === k}">${l}</button>`).join('')}</div>
+<div class="tr-pv" id="tm-pv">${tmPreview(C)}</div>
+<div role="radiogroup" aria-label="La vie de tous les jours"><div class="tr-q">La vie de tous les jours</div>${TM_LIFE.map(([v, l, s]) => op('life', v, l, s, a.life === v, null, tmLifeMore(C))).join('')}</div>
+<div role="radiogroup" aria-label="Une grosse dépense"><div class="tr-q">Une grosse dépense</div>${TM_BIG.map(([v, l, s]) => op('big', v, l, s, big === v, no[v])).join('')}</div>
+<div><div class="tr-q">Et aussi</div>${sw('real', 'Compter la vraie dépense', 'D\'après vos soldes, même sans rien noter', no.real && TM_NO[no.real])}${sw('carry', 'Reporter ce qui n\'est pas dépensé', 'Un jour calme profite aux suivants, un jour cher les réduit', no.carry && TM_NO[no.carry])}${sw('now', 'Mettre de côté dès maintenant', 'Même si le projet commence après la paie', soon && 'Déjà fait : il commence avant la prochaine paie')}${sw('sav', 'Épargner le reste à la fin', 'Une fois fini, l\'app propose de virer ce qui n\'a pas servi', !(S.savings || []).length && 'Ajoutez d\'abord un livret dans Épargne')}</div>
+<div class="tr-go"><span class="mut" id="tm-fx">${tmEffect(C)}</span><button class="btn pri" data-a="tmApply">Appliquer</button></div>`;
+}
+/* saisie au clavier : l'aperçu suit sans redessiner le champ */
+function tmLive() { const h = (id, x) => { const el = document.getElementById(id); if (el) el.innerHTML = x; }, C = tmCalc(); h('tm-pv', tmPreview(C)); h('tm-tot', tmTot(C)); h('tm-fx', tmEffect(C)); }
+const tmGet = k => { const a = ui.tm.a; return k.startsWith('d:') ? a.days[k.slice(2)] : a[k]; };
+const tmPut = (k, v) => { const a = ui.tm.a; v = Math.max(k === 'per' ? 100 : 0, Math.min(k === 'keep' ? ui.tm.b : 1e8, v)); if (k.startsWith('d:')) a.days[k.slice(2)] = v; else a[k] = v; };
+function tmIn(k, el) { const v = parse(el.value); el.style.width = tmW(el.value || '0'); if (!(v >= 0)) return; tmPut(k, v); tmLive(); }
+/* les réglages d'un projet en une ou deux phrases, sous « Sur mesure » */
+function tmSay(tr) {
+  const a = E.tripAdv(tr); if (!a) return ''; const n = tr.end - tr.start + 1, ds = Object.keys(a.days || {}).length;
+  const life = a.life === 'hab' ? 'Votre budget habituel continue, hors de ce budget.' : a.life === 'share' ? `Les jours restants se partagent ce budget${a.keep ? `, moins ${trE(a.keep)} de marge` : ''}.` : `${trE(a.per)} par jour pour vivre${a.we != null ? `, ${trE(a.we)} le week-end` : ''}${ds ? `, ${ds > 1 ? ds + ' jours' : 'un jour'} à part` : ''}, pris dans ce budget.`;
+  return life + (a.life === 'hab' ? '' : a.big === 'split' && n > 1 ? ` Grosses dépenses réparties sur les ${n} jours.` : a.big === 'day' ? ' Une dépense compte sur son jour.' : ' Grosses dépenses à part.');
+}
+/* le jour proposé quand on en met un à part : un réveillon s'il y en a un, sinon le premier jour à venir encore libre */
+function tmNext(tr) { const a = ui.tm.a, L = []; for (let i = tr.start; i <= tr.end; i++) if (!(i in a.days)) L.push(i); const eve = L.find(i => { const p = E.parts(i); return p.m === 11 && (p.d === 24 || p.d === 31); }); return eve != null ? eve : L.find(i => i > T()) || L[0]; }
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  tmOpen: () => { const tr = tripOf(ui.tripId); if (!tr) return; ui.tm = tmFrom(tr); ui.sheet = 'tripadj'; },
+  tmTpl: v => { const a = ui.tm.a, x = E.TRIP_TPL[v]; ['life', 'big', 'real', 'carry'].forEach(k => { if (x[k]) a[k] = x[k]; else delete a[k]; }); },
+  tmSet: (v, el) => { ui.tm.a[el.dataset.k] = v; },
+  tmStep: (v, el) => { const k = el.dataset.k, d = Number(v) * (k === 'keep' ? 5 : 1); tmPut(k, (tmGet(k) || 0) + d); },
+  /* un jour touché dans l'aperçu : il a son propre montant, à régler dessous */
+  tmDay: v => { const a = ui.tm.a, i = Number(v); if (a.life !== 'own' || i in a.days) return; a.days[i] = E.tripPer({ adv: { per: a.per, we: a.we } }, i); },
+  tmAdd: v => { const a = ui.tm.a, tr = tripOf(ui.tm.id); if (v === 'we') a.we = a.per + 500; else if (v === 'keep') a.keep = Math.min(ui.tm.b, Math.max(500, Math.round(ui.tm.b / 1000) * 100)); else { const i = tmNext(tr); if (i != null) a.days[i] = E.tripPer({ adv: { per: a.per, we: a.we } }, i) * 2; } },
+  tmDel: v => { const a = ui.tm.a; if (v.startsWith('d:')) delete a.days[v.slice(2)]; else delete a[v]; },
+  tmBudget: v => { ui.tm.b = Number(v); },
+  tmApply: () => { const M = ui.tm, n = E.copy(S), k = n.trips.findIndex(x => x.id === M.id); if (k < 0) return; n.trips[k] = Object.assign(E.tripTune(n.trips[k], M.a), { budget: M.b }); ui.tm = null; commit(n, 'Réglages appliqués'); return true; }
+});
+/* changements de cet écran (data-ch) */
+Object.assign(CHG, {
+  tmSw: el => { ui.tm.a[el.dataset.v] = el.checked ? 1 : undefined; return render(); },
+  tmDay: el => { const a = ui.tm.a, i = el.dataset.v, k = el.value; if (k !== i && !(k in a.days)) { a.days[k] = a.days[i]; delete a.days[i]; } return render(); }
 });
 /* Prévisionnel · la courbe en tête de Réglages › Prévisionnel : le solde prévu cycle par cycle, et dessous, à leur date, les voyages et projets,
    les envies puis les sommes attendues. Le jour d'une envie, la courbe baisse de son prix ; en pointillés, ce qu'elle serait sans. Un doigt lit un jour, deux font défiler (panChart, socle/graphe-doigt.js). Un repère touché ouvre sa feuille.
@@ -3054,7 +3252,7 @@ function pageTrips() {
 <section><div class="pv-h"><h2>À recevoir</h2><button class="btn" data-a="newRecv">Ajouter</button></div>${P.length ? `<div class="pv-tot"><span class="num">${rt.approx ? '≈ ' : ''}${money(rt.v)}</span><span class="mut">${rt.n} somme${rt.n > 1 ? 's' : ''} attendue${rt.n > 1 ? 's' : ''}${rt.late ? ' · ' + rt.late + ' en retard' : ''} · hors reste à vivre</span></div><div>${P.map(rvRow).join('')}</div>` : '<div class="pv-empty">Un remboursement, une prime décalée : une somme due, sans date ni montant exacts. Elle ne compte qu\'une fois arrivée ; quand votre solde monte sans raison, l\'app vous demande si c\'était elle.</div>'}${G.length ? `<details class="pv-got"><summary>Reçues (${G.length})</summary>${G.map(rvRow).join('')}</details>` : ''}</section>
 ${(() => { const L = pdPend().slice().sort((a, b) => a.i - b.i), D = (S.pend || []).filter(x => x.done).sort((a, b) => b.done.i - a.done.i).slice(0, 10), row = x => `<button class="row rv-row" data-a="openPend" data-v="${x.id}"><span class="grow">${esc(x.name)}<span class="sub">${x.done ? 'Débitée le ' + dm(x.done.i) : 'Payée le ' + dm(x.i)}${x.bank && !x.done ? ' · ' + esc(x.bank) : ''}</span></span><span class="rv-amt">−${money(x.a)}</span></button>`;
   return `<section><div class="pv-h"><h2>À débiter</h2><button class="btn" data-a="newPend">Ajouter</button></div>${L.length ? `<div class="pv-tot"><span class="num">−${money(pdTot())}</span><span class="mut">${L.length} dépense${L.length > 1 ? 's' : ''} pas encore prélevée${L.length > 1 ? 's' : ''} · ${(S.settings.mix || {}).pd ? 'déduite' + (L.length > 1 ? 's' : '') + ' du' : 'hors'} reste à vivre</span></div><div>${L.map(row).join('')}</div>` : '<div class="pv-empty">Une dépense déjà faite mais pas encore sur le compte : carte à débit différé, chèque pas encaissé. Simple rappel : elle comptera quand elle sera débitée.</div>'}${D.length ? `<details class="pv-got"><summary>Débitées (${D.length})</summary>${D.map(row).join('')}</details>` : ''}</section>`; })()}
-<section><div class="pv-h"><h2>Voyages et projets</h2><button class="btn" data-a="newTrip">Ajouter</button></div>${TR.length ? `<div>${TR.map(tr => `<button class="row" data-a="openTrip" data-v="${tr.id}"><span class="grow">${tripIco(tr)} ${esc(tr.name)}<span class="sub">du ${dm(tr.start)} au ${dm(tr.end)} ${E.parts(tr.end).y}</span></span><span style="text-align:right">${money(tr.budget)}<span class="sub">reste ${money(E.tripRest(S, tr))}</span></span></button>`).join('')}</div>` : '<div class="pv-empty">Un budget réservé pour un séjour, Noël, une fête. En voyage, il remplace le quotidien ; chez vous, le quotidien continue à côté.</div>'}</section>${wiPrev()}`;
+<section><div class="pv-h"><h2>Voyages et projets</h2><button class="btn" data-a="newTrip">Ajouter</button></div>${TR.length ? `<div>${TR.map(tr => `<button class="row" data-a="openTrip" data-v="${tr.id}"><span class="grow">${tripIco(tr)} ${esc(tr.name)}<span class="sub">du ${dm(tr.start)} au ${dm(tr.end)} ${E.parts(tr.end).y}</span></span><span style="text-align:right">${money(tr.budget)}<span class="sub">reste ${money(E.tripRest(S, tr, T()))}</span></span></button>`).join('')}</div>` : '<div class="pv-empty">Un budget réservé pour un séjour, Noël, une fête. En voyage, il remplace le quotidien ; chez vous, le quotidien continue à côté. Ou sur mesure.</div>'}</section>${wiPrev()}`;
 }
 /* La règle du prévisionnel en frise : chaque somme en attente à sa date, et le moment où elle compte.
    Un voyage est mis de côté tout de suite : flèche vers aujourd'hui, ou vers la paie qui ouvre son cycle (E.tripReserve).
@@ -3064,7 +3262,8 @@ ${(() => { const L = pdPend().slice().sort((a, b) => a.i - b.i), D = (S.pend || 
 function pvFrise() {
   const t = T(), WI = wiNow(), R = rvPend(), PD = pdPend(), TR = (S.trips || []).filter(tr => tr.end >= t);
   if (!R.length && !TR.length && !PD.length && !WI.length) return '';
-  const s = E.summary(S, t), it = [{ k: 'now', i: t, o: 0 }], END = 1e9, res = TR.filter(tr => E.tripReserve(S, tr, t) <= t).reduce((a, tr) => a + Math.max(0, E.tripRest(S, tr)), 0);
+  const s = E.summary(S, t), it = [{ k: 'now', i: t, o: 0 }], END = 1e9, HL = {}; E.ravSteps(S, t).ops.forEach(e => { if (e.kind === 'voyage') HL[e.trip] = -e.amount; });
+  const res = Object.values(HL).reduce((a, v) => a + v, 0);
   PD.slice().sort((a, b) => a.i - b.i).forEach(p => it.push({ k: 'pd', p, i: t, o: 1 }));
   R.forEach(r => it.push({ k: 'rv', r, i: r.dueI == null ? END : Math.max(r.dueI, t), o: 2, late: rvLate(r) }));
   TR.forEach(tr => it.push({ k: 'trip', tr, i: Math.max(tr.start, t), o: 3, res: E.tripReserve(S, tr, t) }));
@@ -3084,8 +3283,9 @@ function pvFrise() {
     if (x.k === 'pd') return `<button class="fz-r fz-pd" data-a="openPend" data-v="${x.p.id}" ${st(x)}><div class="l"><span>${esc(x.p.name)}</span><span>−${money(x.p.a)}</span></div>${sub('payée le ' + dm(x.p.i), pdIn ? 'déduit du reste à vivre' : 'rappel, non déduit', 'rap')}</button>`;
     if (x.k === 'rv') return `<button class="fz-r" data-a="openRecv" data-v="${x.r.id}" ${st(x)}><div class="l"><span>${esc(x.r.name)}</span><span class="g">${rvAmt(x.r)}</span></div>${sub((x.late ? '<em>En retard</em> · ' : '') + due(x.r), 'ajouté à son arrivée', 'g')}</button>`;
     if (x.k === 'wi') { const z = wiFz(x.w), e = x.w.e; return `<button class="fz-r" data-a="wiOpen" data-v="${esc(e.id)}" ${st(x)}><div class="l"><span>${wiIco(e)} ${esc(e.name)}</span><span>−${money(e.a)}</span></div>${sub('envie, ' + z.l, z.r, z.on ? '' : 'rap')}</button>`; }
-    const tr = x.tr, on = tr.start <= t, rest = E.tripRest(S, tr);
-    return `<button class="fz-r" data-a="openTrip" data-v="${tr.id}" ${st(x)}><div class="l"><span>${tripIco(tr)} ${esc(tr.name)}</span><span>${rest > 0 ? '−' : ''}${money(rest)}</span></div>${sub(on ? 'en cours → ' + dm(tr.end) : span(tr.start, tr.end), x.res > t ? 'déduit à la paie' : !on ? 'déduit dès aujourd\'hui' : rest > 0 ? 'reste déduit' : 'budget dépensé')}</button>`;
+    /* v : ce que le reste à vivre retient, plus que le reste du budget s'il ne couvre pas la vie à venir */
+    const tr = x.tr, on = tr.start <= t, R = E.tripRun(S, tr, t), h = HL[tr.id] || 0, v = h || (x.res > t ? R.held : R.rest);
+    return `<button class="fz-r" data-a="openTrip" data-v="${tr.id}" ${st(x)}><div class="l"><span>${tripIco(tr)} ${esc(tr.name)}</span><span>${v > 0 ? '−' : ''}${money(v)}</span></div>${sub(on ? 'en cours → ' + dm(tr.end) : span(tr.start, tr.end), x.res > t ? 'déduit à la paie' : !h ? (R.rest > 0 ? 'plus retenu' : 'budget dépensé') : !on ? 'déduit dès aujourd\'hui' : h > R.rest ? 'vie à venir déduite' : 'reste déduit')}</button>`;
   };
   /* dessin : rail (pointillé vers les sommes sans échéance), ronds, flèches des voyages dans la gouttière */
   const rx = 36, last = it[it.length - 1], lastD = it.filter(x => x.i < END).pop();
@@ -6094,6 +6294,8 @@ Object.assign(A, {
     else if (d >= n.anchor && !f.seen) { shift(mv, 1); mv.applied = true; }
     else mv.t = d >= n.anchor && f.seen ? lastAt - 1 : new Date(E.iso(d) + 'T12:00:00').getTime();
     if (f.surplusFor) n.surplusDone = Object.assign({}, n.surplusDone, { [f.surplusFor]: true });
+    /* le reste d'un projet terminé, viré (previsionnel/voyages.js, tripSweep) : plus proposé */
+    if (f.tripFor) { const tr = (n.trips || []).find(x => x.id === f.tripFor); if (tr) tr.swept = t; }
     /* virement préparé par « L'argent qui dort » : compté dans l'argent réveillé, avec le taux du livret ce jour-là */
     if (f.wake && !mv.prog) { mv.wake = true; mv.wr = f.wr || 0; }
     auditSrc = 'Virement · ' + lab; n.moves.push(mv); commit(n, mv.prog ? 'Virement programmé le ' + dm(d) : mv.wake ? money(m) + ' réveillés : ils rapporteront dès le ' + dm(E.qStart(d)) : 'Virement enregistré'); return true;
@@ -7444,6 +7646,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.28', '24 déc.', ['Voyage ou projet : « Sur mesure », chaque règle se choisit.', 'Sur mesure : un montant par jour propre à ces jours, pris dans leur budget.', 'Grosse dépense : sur son jour, répartie sur tous les jours, ou à part.', '« Je pars » : vos dépenses sortent du budget, même sans les noter.', 'Page d\'un projet : ses jours un par un, et ce qu\'il reste pour aujourd\'hui.', 'Projet fini : ce qui n\'a pas servi part sur un livret d\'un toucher.', 'Correctif : les jours d\'un voyage ne changent plus votre quotidien habituel.']],
   ['4.3.27', '23 déc.', ['Voyage ou projet : « Je pars » ou « Je reste » ; chez vous, le quotidien continue.', 'Dépense d\'un projet : une opération comme une autre, à son nom dans l\'historique.', 'Mise à jour : elle se coche toute seule quand votre solde la montre.', 'Notée après coup : l\'app retrouve le jour où elle a été débitée.', 'Retiré : « Payé d\'avance », la date suffit.', 'Correctif : le budget mis de côté n\'est plus compté comme déjà dépensé dans le solde estimé.']],
   ['4.3.26', '23 déc.', ['Correctif : voyage ou projet, les jours restants se partagent ce qui reste du budget, comme sur sa page.', 'Correctif : voyage ou projet, une dépense notée ne compte plus comme un dépassement.']],
   ['4.3.25', '23 déc.', ['Sauvegarde : une copie par jour dans votre Google Drive, protégée par un code si vous voulez.', 'Sauvegarde : ce fichier se relit sur un autre téléphone, avec le choix de la copie.', 'Changer de situation : votre mois avant et après un déménagement ou un nouveau salaire.', 'Réglages : un groupe « Avancé ».']],
@@ -8527,7 +8730,8 @@ const HELP_FEATS = [
   { k: 'daily', t: 'Dépenses du quotidien', p: ['Courses, repas, sorties : un montant par jour, plutôt que de tout saisir.', 'Ajusté automatiquement d\'après vos mises à jour de soldes, ou par Claude Haiku si l\'IA est active.', 'Le cycle : ‹ › pour passer au précédent ou aux suivants, et régler les prochains d\'avance.', 'Le ruban : chaque jour du cycle, son montant et ce qui en est parti. Glissez le doigt pour lire un jour ; touchez pour ouvrir sa semaine.', 'Semaine par semaine : grossissez une semaine (fêtes, vacances) ; l\'effet se lit avant d\'appliquer.', 'Total du cycle : prévu, dépensé, et ce qui n\'est pas encore dépensé.', 'Votre vrai quotidien : la dépense de chaque jour complet sur 28 jours, face à votre montant. Glissez le doigt pour lire un jour.', 'Avec Claude Haiku : l\'app calcule la dépense de chaque jour complet des 28 derniers jours (jours de rentrée probable écartés), puis Haiku choisit dans une fourchette autour de ce calcul et explique. Un calcul par jour au plus, sauf « Recalculer ».'], go: [['Dépenses du quotidien', 'sub:daily']] },
   { k: 'recv', t: 'À recevoir', p: ['Réglages, Prévisionnel : une somme due (remboursement, prime décalée), au montant sûr, approximatif ou en fourchette, avec une échéance floue ou inconnue.', 'Elle ne compte jamais dans le reste à vivre avant d\'arriver.', 'Quand votre solde monte sans opération prévue, l\'accueil demande « C\'était… ? » : un toucher la marque reçue, et l\'historique la compte comme opération passée.', 'Échéance dépassée : rappel dans la notification du jour, tous les 14 jours.'], go: [['Prévisionnel', 'sub:trips']] },
   { k: 'pend', t: 'À débiter', p: ['Réglages, Prévisionnel : une dépense déjà faite mais pas encore prélevée (carte à débit différé, chèque pas encaissé).', 'Simple rappel, comme les sommes à recevoir : elle n\'entre ni dans le reste à vivre ni dans l\'historique. Une fois débitée, la mise à jour suivante des soldes la contient.', 'L\'accueil réunit les deux sous « En attente ».'], go: [['Prévisionnel', 'sub:trips']] },
-  { k: 'trip', t: 'Dépenses ponctuelles, voyages et projets', p: ['Le bouton + ajoute une dépense ou une rentrée ponctuelle à une date. Aujourd\'hui aussi, même après une mise à jour du jour : elle sort tout de suite du reste à vivre, sans toucher au budget de la semaine, et la mise à jour suivante la propose comme passée. Pratique pour un achat choisi à part du quotidien (une collection, par exemple) : prévu, il ne passe pas pour un dépassement.', 'Déjà fait et déjà dans vos soldes ? En bas de la mise à jour, « ◇ Un achat à part ? » : son montant et un libellé. Il est enregistré avec la saisie comme une dépense exceptionnelle du jour, sans compter dans le quotidien, l\'écart ni le budget de la semaine.', 'Un voyage, Noël, une fête : un budget à part, avec l\'émoji de votre choix (✈️ d\'office ; « Autre » prend celui de votre clavier). Ce qui n\'est pas dépensé est retiré du reste à vivre jusqu\'au dernier jour.', '« Je pars » : ce budget remplace le quotidien pendant ces jours. Chaque jour a la même part, et les jours restants se partagent ce qui reste. « Je reste » : le quotidien continue comme d\'habitude, ce budget est à part. L\'app choisit d\'après l\'émoji ou le nom ; vous changez d\'un toucher sur la page du projet.', 'Ce budget est mis de côté dans le cycle de paie où le voyage commence : un voyage après la prochaine paie ne pèse pas encore sur le reste à vivre.', 'Notez chaque dépense à sa date, même payée avant le départ (billets, hôtel, cadeaux). Elle sort du budget, pas en plus : le reste à vivre ne bouge pas. Ce qui n\'est pas noté n\'est pas retiré du budget.', 'Une dépense notée est une opération comme une autre. Quand elle est débitée, le jour même ou des jours plus tard, la mise à jour la voit dans votre solde et la coche toute seule ; vous pouvez toujours changer. L\'historique l\'affiche par son nom : ce n\'est pas un dépassement.', 'Notée après coup ? L\'app cherche la mise à jour où cet argent manquait et vous la propose : « Déjà débitée · 16 déc. ». L\'historique de ce jour-là se corrige aussitôt. Sinon, touchez « Pas encore débitée ».', 'Réglages › Prévisionnel s\'ouvre sur la courbe de votre solde prévu, un bleu par cycle de paie, avec le solde prévu la veille de la paie. Dessous, à leur date : vos voyages et projets, vos envies le jour où l\'achat devient possible (la courbe baisse de leur prix), et en pointillés les sommes à recevoir, jamais dans la courbe. Un doigt lit un jour, deux font défiler, un repère touché s\'ouvre.', 'Puis la frise : en tête le reste à vivre d\'aujourd\'hui, puis chaque somme en attente à sa date, avec ce qu\'elle change. Une flèche bleue montre quand un voyage est déduit (aujourd\'hui, ou à la paie qui ouvre son cycle) ; une somme à recevoir reste en pointillés, ajoutée seulement à son arrivée ; une dépense déjà payée mais pas débitée est un rappel, non déduit. Touchez une ligne pour l\'ouvrir, « Le calcul » pour le détail du reste à vivre. Sous la frise : l\'ajout et ce qui est terminé.', 'Voyage terminé : bilan dépensé contre budget, recoupé avec vos soldes quand vous en avez saisi pendant le séjour.'], go: [['Voyages', 'sub:trips']] },
+  { k: 'trip', t: 'Dépenses ponctuelles, voyages et projets', p: ['Le bouton + ajoute une dépense ou une rentrée ponctuelle à une date. Aujourd\'hui aussi, même après une mise à jour du jour : elle sort tout de suite du reste à vivre, sans toucher au budget de la semaine, et la mise à jour suivante la propose comme passée. Pratique pour un achat choisi à part du quotidien (une collection, par exemple) : prévu, il ne passe pas pour un dépassement.', 'Déjà fait et déjà dans vos soldes ? En bas de la mise à jour, « ◇ Un achat à part ? » : son montant et un libellé. Il est enregistré avec la saisie comme une dépense exceptionnelle du jour, sans compter dans le quotidien, l\'écart ni le budget de la semaine.', 'Un voyage, Noël, une fête : un budget à part, avec l\'émoji de votre choix (✈️ d\'office ; « Autre » prend celui de votre clavier). Ce qui n\'est pas dépensé est retiré du reste à vivre jusqu\'au dernier jour.', '« Je pars » : ce budget remplace le quotidien pendant ces jours, et les jours restants se partagent ce qui reste. Vos dépenses en sortent même sans les noter : l\'app les lit dans vos soldes à chaque mise à jour. « Je reste » : le quotidien continue comme d\'habitude, ce budget est à part et seules les dépenses notées en sortent. « Sur mesure » : vous réglez tout vous-même. L\'app choisit d\'après l\'émoji ou le nom ; vous changez d\'un toucher sur la page du projet.', 'Ce budget est mis de côté dans le cycle de paie où le voyage commence : un voyage après la prochaine paie ne pèse pas encore sur le reste à vivre.', 'Notez chaque dépense à sa date, même payée avant le départ (billets, hôtel, cadeaux). Elle sort du budget, pas en plus : le reste à vivre ne bouge pas.', 'Une dépense notée est une opération comme une autre. Quand elle est débitée, le jour même ou des jours plus tard, la mise à jour la voit dans votre solde et la coche toute seule ; vous pouvez toujours changer. L\'historique l\'affiche par son nom : ce n\'est pas un dépassement.', 'Notée après coup ? L\'app cherche la mise à jour où cet argent manquait et vous la propose : « Déjà débitée · 16 déc. ». L\'historique de ce jour-là se corrige aussitôt. Sinon, touchez « Pas encore débitée ».', 'Réglages › Prévisionnel s\'ouvre sur la courbe de votre solde prévu, un bleu par cycle de paie, avec le solde prévu la veille de la paie. Dessous, à leur date : vos voyages et projets, vos envies le jour où l\'achat devient possible (la courbe baisse de leur prix), et en pointillés les sommes à recevoir, jamais dans la courbe. Un doigt lit un jour, deux font défiler, un repère touché s\'ouvre.', 'Puis la frise : en tête le reste à vivre d\'aujourd\'hui, puis chaque somme en attente à sa date, avec ce qu\'elle change. Une flèche bleue montre quand un voyage est déduit (aujourd\'hui, ou à la paie qui ouvre son cycle) ; une somme à recevoir reste en pointillés, ajoutée seulement à son arrivée ; une dépense déjà payée mais pas débitée est un rappel, non déduit. Touchez une ligne pour l\'ouvrir, « Le calcul » pour le détail du reste à vivre. Sous la frise : l\'ajout et ce qui est terminé.', 'Terminé : la page dit ce que vous avez dépensé en tout, dépenses notées et vie de ces jours.'], go: [['Voyages et projets', 'sub:trips']] },
+  { k: 'mesure', t: 'Un projet sur mesure', p: ['Sur la page d\'un voyage ou d\'un projet : « Sur mesure », puis « Régler ». Un modèle (Voyage, Fêtes, Vacances chez soi, Travaux) donne un point de départ, l\'aperçu montre chaque choix, et rien ne change avant « Appliquer ».', 'La vie de tous les jours. « Comme d\'habitude » : votre budget habituel continue, hors du projet. « Un montant pour ces jours » : 15 € par jour, par exemple, pris dans le budget du projet, avec un autre montant le week-end ou certains jours. « Ce qui reste, partagé » : chaque jour a sa part de ce qui reste, moins une marge si vous en gardez une.', 'Une grosse dépense, un cadeau ou un hôtel : sur le jour même, répartie sur tous les jours pour qu\'aucune journée ne saute, ou à part. Une seule dépense peut faire exception : le même choix est sur sa fiche.', 'Compter la vraie dépense : ce que vous dépensez ces jours-là sort du budget sans rien noter, d\'après vos soldes. Un jour sans mise à jour compte au montant prévu en attendant.', 'Reporter ce qui n\'est pas dépensé : un jour calme profite aux suivants, un jour cher les réduit. Mettre de côté dès maintenant : le budget sort du reste à vivre tout de suite, même si le projet commence après la paie. Épargner le reste à la fin : une fois le projet fini, l\'app propose de virer ce qui n\'a pas servi sur un livret.', 'Le budget ne suffit pas pour les jours qui restent ? La page le dit, et le porte au bon montant d\'un toucher.', 'Les jours d\'un voyage, ou d\'un projet qui a son propre montant, ne comptent pas dans votre quotidien habituel : des fêtes plus chères ne changent ni « Votre vrai quotidien », ni son ajustement automatique, ni la semaine type.'], go: [['Voyages et projets', 'sub:trips']] },
   { k: 'biens', t: 'Biens et dettes', p: ['Un logement, une voiture, un prêt : en bas de l\'Épargne, « Ajouter un bien ou une dette ». Le guide pose les questions qui comptent pour chacun. Pour un bien, Solde montre ce qui est vraiment à vous : sa valeur, moins ce qu\'il reste à payer.', 'La valeur : un logement suit l\'indice officiel des prix de sa zone (Notaires-Insee, chaque trimestre) depuis le prix payé ; un véhicule perd un pourcentage par an, à vous de le régler ; un autre bien garde votre estimation. C\'est un ordre de grandeur, pas une expertise : une estimation d\'agence ou une cote se note d\'un toucher, et la suite part de là. À deux ? Indiquez votre part, Solde ne compte qu\'elle.', 'Un prêt se calcule seul, mois après mois : capital, intérêts, assurance, date de fin. Taux zéro, palier et différé : « Différé, taux zéro, plusieurs lignes ». Remboursé en avance ? « J\'ai remboursé en avance » montre l\'effet avant d\'enregistrer. Les taux variables ne sont pas suivis.', 'Une dette envers un proche n\'a ni taux ni date : vous notez ce que vous rendez. Au-delà de 5 000 € prêtés dans l\'année, elle se déclare aux impôts (formulaire 2062).', 'Votre reste à vivre ne bouge pas : la mensualité y est déjà par Chaque mois, le prêt s\'y rattache et rien n\'est compté deux fois.', 'Patrimoine montre alors tout : à gauche ce que vous avez, à droite à qui c\'est. « Sans biens ni dettes » rend l\'écran d\'avant, et le total de l\'accueil suit ce choix. Paliers, « Votre année » et la courbe restent sur votre épargne et vos placements.', 'Rien n\'est envoyé : Solde lit seulement l\'indice public de votre zone. Seule la lecture d\'une offre de prêt, si vous la demandez, passe par Claude.'], go: [['Épargne', 'tab:savings']] },
   { k: 'envies', t: 'Vos envies', p: ['Un achat qui peut attendre : une machine à café, un vélo. Donnez un nom et un prix, l\'app dit à quelle paie il passe. Dans Réglages › Prévisionnel, ou avec le bouton +.', 'Dans Prévisionnel, chaque envie a sa ligne à sa date, et la courbe baisse de son prix ce jour-là ; en pointillés, ce qu\'elle serait sans.', '« Mettre de côté » garde une part à chaque paie : elle sort de votre reste à vivre, pas de votre compte. Coupez l\'interrupteur, ici ou dans Composer le reste à vivre (touchez le grand chiffre), et tout revient dans le reste à vivre.', 'La date est prudente : elle regarde un an d\'échéances, de virements et de voyages, ce que vous dépensez vraiment par jour, et garde une marge selon le profil de Mettre de côté. Elle se recalcule à chaque mise à jour de vos soldes. Si un cycle dérape, la part baisse d\'elle-même et la date recule.', 'Plusieurs envies : la première ajoutée est servie d\'abord.', '« C\'est acheté » inscrit la dépense. Si une dépense inexpliquée a le prix d\'une envie, l\'app demande si c\'était elle.'], go: [['Prévisionnel', 'sub:trips'], ['Fonctions optionnelles', 'sub:options']] },
   { k: 'move', t: 'Virements entre comptes', p: ['Carte prépayée (Réglages › Comptes) : une carte de cantine ou de titres-resto, rechargée depuis une banque. Elle compte comme un compte courant. Rechargez-la avec « Recharger » : c\'est un virement, pas une dépense. Ce que vous y consommez compte quand son solde baisse : à la mise à jour, touchez sa pastille pour saisir son solde (facultatif). Hors budget (interrupteur « Compter dans le budget » coupé), elle n\'est qu\'un rappel de son solde, comme un chèque cadeau : elle sort du reste à vivre, et une recharge compte comme une dépense le jour où elle part de votre banque.', 'Du compte courant vers un livret ou un compte de Bourse, d\'un livret à l\'autre, ou retour vers le compte courant : immédiat ou programmé, jamais compté comme une dépense.', 'Le régulier reste une opération mensuelle avec une destination. Côté PEA, les versements et les espèces suivent tout seuls.', 'L\'app prévient : livret plein, retrait de PEA avant 5 ans, assurance vie de moins de 8 ans, PER bloqué.'], go: [['Faire un virement', 'move:']] },
@@ -9082,7 +9286,7 @@ function aiMarkdown() {
   const CY = cycleRows(true).rows.slice(-12), SRC = { saisi: 'saisi', rec: 'reconstitué depuis les relevés', imp: 'ancien historique importé' };
   if (CY.length) L.push('### Dernier solde connu des comptes courants avant chaque paie', '', tab(['Paie du', 'Solde', 'Du', 'Source', 'Jours avant la veille'], CY.map(r => [iso(r.p) + (r.conf ? '' : ' (date supposée)'), e(r.v), iso(r.at), SRC[r.src], r.gap ? r.gap + ' j' : '0'])), 'Aucune projection. « Du » = jour du solde, strictement avant le jour de paie. Une paie sans solde dans le cycle précédent est omise.', '');
   { const R = rvPend(), Dp = pdPend(); if (R.length || Dp.length) L.push('### En attente (hors reste à vivre)', '', tab(['Sens', 'Libellé', 'Montant', 'Date'], R.map(r => ['à recevoir', r.name, rvAmt(r), rvDueTxt(r)]).concat(Dp.map(x => ['à débiter', x.name, e(-x.a), 'payée le ' + iso(x.i)]))), 'À recevoir : compté une fois arrivé. À débiter : dépense faite, pas encore prélevée des comptes, donc pas encore dans les soldes saisis.', ''); }
-  if ((S.trips || []).length) L.push('### Budgets de voyage et de projet', '', tab(['Nom', 'Du', 'Au', 'Budget', 'Reste', 'Pendant ces jours'], S.trips.map(x => [x.name, iso(x.start), iso(x.end), e(x.budget), e(E.tripRest(S, x)), x.home ? 'le quotidien continue, budget à part' : 'le budget remplace le quotidien'])), '');
+  if ((S.trips || []).length) L.push('### Budgets de voyage et de projet', '', tab(['Nom', 'Du', 'Au', 'Budget', 'Dépenses notées', 'Vie courante', 'Reste', 'Pendant ces jours'], S.trips.map(x => { const R = E.tripRun(S, x, t); return [x.name, iso(x.start), iso(x.end), e(x.budget), e(R.out), e(R.lived + R.est), e(R.rest), E.tripAdv(x) ? tmSay(x) : x.home ? 'Le quotidien continue, budget à part.' : 'Le budget remplace le quotidien, ses jours se le partagent.']; })), 'Vie courante : dépenses non notées de ces jours, tirées des soldes saisis (estimées depuis la dernière saisie) et prises dans le budget.', '');
   const HL = hChain().filter(c => !c.err).slice(-30);
   if (HL.length) L.push('### Historique des mises à jour de soldes (30 dernières)', '', tab(['Date', 'Solde réel', 'Variation', 'Opérations passées', 'Quotidien prévu', 'Écart', 'Note'], HL.map(c => [iso(c.l.i) + (hHm(c.l) ? ' ' + hHm(c.l) : ''), e(c.l.after), c.real != null ? e(c.real) : 'départ', c.ops != null ? e(c.ops) : '', c.daily != null ? e(c.daily) : '', c.tot != null ? e(c.tot) + (c.exc ? ' (dont ' + e(c.exc) + ' exceptionnel)' : '') : '', c.l.note || ''])), 'Écart = variation réelle − opérations passées − quotidien prévu au prorata des heures actives ; négatif : dépassement (plus dépensé que prévu), positif : marge.', 'Bilan du jour : une période à cheval sur deux jours est partagée au prorata des heures si les deux jours ont plusieurs saisies. Sinon, ou si le solde a monté sans opération prévue (rentrée probable), elle reste en entier sur le jour de la saisie qui la clôt.', '');
   /* Épargne */
@@ -9179,7 +9383,7 @@ function replyPull() {
   if (!R.length) return false;
   const day = t => { const d = new Date(t); return E.monthDay(d.getFullYear(), d.getMonth(), d.getDate()); };
   let n = S; const got = {};
-  E.replyGroups(R, day).forEach(g => { const m = E.fromReply(n, g); if (m) { n = m; Object.assign(got, g.bal); } });
+  E.replyGroups(R, day).forEach(g => { const m = E.fromReply(n, g); if (m) { n = tripLive(m); Object.assign(got, g.bal); } });
   const ids = Object.keys(got); if (!ids.length) return false;
   auditSrc = 'Notification';
   const src = new Set(R.map(r => r.s || 'n')), msg = (ids.length > 1 ? 'Soldes enregistrés' : 'Solde enregistré') + (src.size > 1 ? ' hors de l\'app' : src.has('q') ? ' depuis la saisie rapide' : ' depuis la notification') + ' : ' + ids.map(id => { const b = n.banks.find(x => x.id === id); return (b ? b.name : '') + ' ' + money(got[id]); }).join(', ');
@@ -9269,6 +9473,7 @@ document.addEventListener('input', ev => {
   if (k === 'bg') { ui.bg[el.dataset.v] = el.value; return; }
   if (k === 'av') { const v = el.dataset.v, W = ui.av; if (v.startsWith('uc:')) { const [, i, f] = v.split(':'); W.uc[Number(i)][f] = el.value; } else W[v] = el.value; avLive(); return; }
   if (k === 'bw') { bwIn(el.dataset.v, el.value); return; }
+  if (k === 'tm') { if (ui.tm) tmIn(el.dataset.v, el); return; }
   if (k === 'pw') { const v = el.dataset.v, W = ui.pw; if (v.startsWith('lot:')) { const [, i, f] = v.split(':'); W.lots[Number(i)][f] = el.value; } else if (v.startsWith('rate:')) W.rates[v.slice(5)] = el.value; else W[v] = el.value; pwTotal(); return; }
   if (k === 'form') { ui.form[el.dataset.v] = el.value; if (ui.sheet === 'sop' && el.dataset.v === 'amount') ui.form.own = true; if (ui.sheet === 'week' && el.dataset.v === 'a') wkLive(); if (ui.sheet === 'envie') wiLive(el.dataset.v); if (ui.sheet === 'trip' && el.dataset.v === 'name') tripModeLive(); if (ui.sheet === 'tripop' && el.dataset.v !== 'label') tripOpLive(); if (ui.sheet === 'envieachat') wiBuyLive(); if (ui.sheet === 'bdev') { const w = document.getElementById('bd-eff'); if (w) w.innerHTML = bdEvEff(); } if ((ui.sheet === 'order' || ui.sheet === 'holding') && ui.form.nat) cfLive(); if (ui.sheet === 'op' && ui.form.mode === 'rule' && ui.form.id && (el.dataset.v === 'day' || el.dataset.v === 'next')) { const w = document.getElementById('rule-eff'); if (w) w.innerHTML = ruleEffHTML(); } if (ui.sheet === 'ord') ordLive(); if (ui.sheet === 'order' && !ui.form.id) { const w = document.getElementById('ord-cash'); if (w) w.innerHTML = ordCashHTML(); } }
   else if (k === 'bal') {

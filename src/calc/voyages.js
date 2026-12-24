@@ -3,9 +3,10 @@
    saisie et l'historique l'affiche par son nom, jamais en dépassement. La saisie où elle est sortie est l'entrée du journal dont pass porte
    son identifiant (x), posé par E.update (cochée à la mise à jour) ou ici (notée après coup, tripPut).
    Pas encore débitée : over[id] = { i : lendemain de la dernière saisie, late : jour d'achat }, comme toute opération pas encore passée.
-   « Je reste » (tr.home) : le quotidien continue, le budget est à part. « Je pars » : il remplace le quotidien (E.tripAt, E.tripPlan).
-   Dépend de E (engine.js : copy, tripEarly) et des intervalles de l'historique (history.js : hChain ; tot : écart, sh : part des jours de
-   voyage, nx : ce que les dépenses notées en ont pris). Centimes, jours depuis 1970. */
+   « Je reste » (tr.home) : le quotidien continue, le budget est à part. « Je pars » : ses jours se partagent le budget (E.tripAt, E.tripPlan).
+   « Sur mesure » (tr.adv) : les réglages un par un (engine.js, tripAdv) ; ici, les modèles de départ et ce qui ne va pas ensemble.
+   Dépend de E (engine.js : copy, tripEarly, tripBig, tripRun) et des intervalles de l'historique (history.js : hChain ; tot : écart, sh : part des
+   jours du projet, nx : ce que les dépenses notées en ont pris). Centimes, jours depuis 1970. */
 (function (root) {
 'use strict';
 function makeTrips(E) {
@@ -27,7 +28,7 @@ const tripHold = (st, i) => (st.log || []).findIndex(l => usable(l) && l.i >= i)
    voyage, la part du budget encore libre compte aussi). CH : les intervalles de l'historique, sans cette dépense ; q : une autre part que 70 %.
    { k, u : ce qui manque } ou null */
 function tripFind(st, CH, e, q) {
-  const tr = (st.trips || []).find(x => x.id === e.trip), on = !!tr && !tr.home && !E.tripEarly(tr, e), a = Math.abs(e.amount), sg = Math.sign(e.amount);
+  const tr = (st.trips || []).find(x => x.id === e.trip), on = !!tr && E.tripBig(tr, e) === 'day', a = Math.abs(e.amount), sg = Math.sign(e.amount);
   const c = CH.find(c => c.tot != null && c.prev && c.H > 0 && !c.gap && usable(c.l) && c.l.i >= e.i && c.l.i <= e.i + 7 && sg * c.tot + (on && sg < 0 ? c.sh - c.nx : 0) >= a * (q || .7));
   return c ? { k: c.k, u: Math.max(0, -c.tot) } : null;
 }
@@ -66,7 +67,49 @@ function tripOld(st, t, chain) {
   });
   return n;
 }
-return { tripHome, tripIn, tripState, tripHold, tripFind, tripPut, tripDrop, tripOld };
+/* La vraie dépense de chaque projet (tr.use), posée dans st d'après son historique (use : HX.tripUse) ; relue à chaque enregistrement. Les jours d'avant
+   la plus ancienne saisie gardée (200 au plus, E.update) gardent la leur. Un projet où le quotidien continue n'en a pas. */
+function tripUsed(st, use) {
+  const L = st.log || [], f = L.find(l => !l.err && l.after != null), from = f ? f.i : Infinity, cut = L.length >= 200;
+  (st.trips || []).forEach(tr => {
+    const u = use[tr.id], was = tr.use || {}; if (!u) { delete tr.use; return; } const n = {};
+    Object.keys(was).forEach(i => { if (Number(i) < from || (cut && Number(i) === from && was[i] > (u[i] || 0))) n[i] = was[i]; });
+    Object.keys(u).forEach(i => { if (n[i] == null) n[i] = u[i]; }); tr.use = n;
+  });
+  return st;
+}
+/* ---------- « Sur mesure » ----------
+   Quatre modèles pour partir d'un cas connu ; per : un montant par jour proposé, que l'interface arrondit. */
+const TRIP_TPL = {
+  trip: { life: 'share', big: 'apart', real: 1 },
+  fete: { life: 'own', big: 'split', real: 1 },
+  home: { life: 'own', big: 'day', real: 1 },
+  work: { life: 'hab', big: 'apart' }
+};
+const TPL_ICO = { fete: ['🎄', '🎁', '🎂', '🎉', '💍', '👶'], work: ['🛠️', '📦', '🎓', '🏠'] }, TPL_NAME = { work: /travaux|d[eé]m[eé]nag|rentr[eé]e|bricol|renov|rénov/i, fete: /no[eë]l|cadeau|anniv|f[eê]te|mariage|naissance|bapt/i };
+/* le modèle proposé d'abord, d'après l'émoji ou le nom ; sinon un voyage s'il part, des vacances chez soi s'il reste */
+const tripTpl = tr => ['work', 'fete'].find(k => TPL_ICO[k].includes(tr.ico)) || ['work', 'fete'].find(k => TPL_NAME[k].test(tr.name || '')) || (tr.home ? 'home' : 'trip');
+/* ce qui ne va pas ensemble : { réglage : raison }, les réglages coupés d'office tant que la raison dure ; n : jours du projet (un seul : rien à
+   répartir ni à reporter) */
+function tripNo(a, n) {
+  const o = n === 1 ? { split: 'one', carry: 'one' } : {}; if (a.life === 'hab') ['day', 'split', 'real', 'carry'].forEach(k => { o[k] = 'hab'; });
+  if (o.carry) return o; if (a.life === 'share') o.carry = 'share'; else if (a.life === 'own' && !a.real) o.carry = 'real'; return o;
+}
+/* réglages prêts à enregistrer : ce qui ne sert pas au mode choisi est retiré */
+function tripSet(a, len) {
+  const no = tripNo(a, len), n = { life: a.life, big: no[a.big] ? 'apart' : a.big };
+  if (a.life === 'own') { n.per = a.per || 0; if (a.we != null && a.we !== n.per) n.we = a.we; const d = {}; Object.keys(a.days || {}).forEach(i => { if (a.days[i] != null && a.days[i] !== E.tripPer({ adv: { per: n.per, we: n.we } }, Number(i))) d[i] = a.days[i]; }); if (Object.keys(d).length) n.days = d; }
+  if (a.life === 'share' && a.keep > 0) n.keep = a.keep;
+  ['real', 'carry'].forEach(k => { if (a[k] && !no[k]) n[k] = 1; }); ['now', 'sav'].forEach(k => { if (a[k]) n[k] = 1; }); return n;
+}
+/* pose les réglages (null : revenir à un mode simple, réglages gardés pour plus tard) et tient tr.home à jour : 1 quand le quotidien continue */
+function tripTune(tr, a, home) {
+  const x = E.copy(tr); if (a) x.adv = tripSet(a, tr.end - tr.start + 1); else if (x.adv) x.adv.off = 1;
+  if (a ? a.life === 'hab' : home) x.home = 1; else delete x.home; return x;
+}
+/* budget qui couvrirait tout : dépenses notées, vie déjà passée et vie à venir ; null s'il suffit */
+const tripShort = (st, tr, t) => { const R = E.tripRun(st, tr, t); return R.free < 0 ? tr.budget - R.free : null; };
+return { tripHome, tripIn, tripState, tripHold, tripFind, tripPut, tripDrop, tripOld, tripUsed, TRIP_TPL, tripTpl, tripNo, tripSet, tripTune, tripShort };
 }
 if (typeof module !== 'undefined') module.exports = makeTrips; else Object.assign(root.Engine, makeTrips(root.Engine));
 })(this);

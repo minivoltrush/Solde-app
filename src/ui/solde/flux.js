@@ -12,7 +12,7 @@ const FX = {
   paie: ['Salaire', 'Salaire', '#101114'], reg: ['Rentrées régulières', 'Régulières', '#575A63'], excIn: ['Rentrées ponctuelles', 'Ponctuelles', '#8A8D96'],
   savIn: ['Repris à l\'épargne', 'De l\'épargne', '#12907A'], short: ['Pris sur le solde', 'Sur le solde', '#C8261B'],
   fixe: ['Échéances', 'Échéances', '#575A63'], abo: ['Abonnements', 'Abonnements', '#7B4FD6'], vie: ['Le quotidien', 'Le quotidien', '#2236D9'],
-  trip: ['Voyages', 'Voyages', '#E0602B'], exc: ['Exceptionnel', 'Exceptionnel', '#E0A100'], sav: ['Épargne', 'Épargne', '#12907A'], inv: ['Investissement', 'Investissement', '#1E6B8F'], rest: ['Reste', 'Reste', '#0F7A36'],
+  trip: ['Voyages et projets', 'Projets', '#E0602B'], exc: ['Exceptionnel', 'Exceptionnel', '#E0A100'], sav: ['Épargne', 'Épargne', '#12907A'], inv: ['Investissement', 'Investissement', '#1E6B8F'], rest: ['Reste', 'Reste', '#0F7A36'],
   free: ['Libre', 'Libre', '#8A8D96'] };
 /* un groupe du mois type peut être une seule échéance (k 'r:<id>', famille f, libellé l) : sa couleur est celle de sa famille */
 const fxF = g => g.f || g.k, fxName = (g, short) => g.l || FX[fxF(g)][short ? 1 : 0];
@@ -22,7 +22,7 @@ function fxLines(s, w) {
   const sp = s.lastIndexOf(' ', n); return sp > 2 ? [s.slice(0, sp), cut(s.slice(sp + 1))] : [cut(s)];
 }
 /* dans une phrase : « le quotidien en prend 38 % » */
-const FX_IN = { fixe: 'les échéances', abo: 'les abonnements', vie: 'le quotidien', trip: 'les voyages', exc: 'l\'exceptionnel', sav: 'l\'épargne', inv: 'l\'investissement' };
+const FX_IN = { fixe: 'les échéances', abo: 'les abonnements', vie: 'le quotidien', trip: 'les projets', exc: 'l\'exceptionnel', sav: 'l\'épargne', inv: 'l\'investissement' };
 const FX_MODES = [['type', 'Mois type'], ['cycle', 'Ce cycle'], ['month', 'Par mois']];
 const FX_WORD = { type: 'rentrent sur un mois type', cycle: 'rentrent sur ce cycle', past: 'rentrés pendant ce cycle', month: 'rentrent par mois', year: 'rentrent sur un an' };
 /* le quotidien d'un jour : jour passé, le montant d'alors (semaine fixée, historique des montants) ; jour de voyage, rien (le voyage a son budget) */
@@ -99,7 +99,7 @@ function fluxLede(F) {
   return (top && fxBase(F) > 0 ? top + '. ' : '') + sv + end;
 }
 /* le détail d'un groupe isolé : son poids, ses opérations, et l'outil qui le règle (une échéance du mois type : sa feuille) */
-const FX_GO = { fixe: ['Chaque mois', 'sub', 'monthly'], abo: ['Vos abonnements', 'aboGo', ''], vie: ['Montant par jour', 'sub', 'daily'], trip: ['Voyages', 'sub', 'trips'], exc: ['À venir, sur l\'accueil', 'tab', 'home'], sav: ['Épargne', 'tab', 'savings'], inv: ['Bourse', 'tab', 'invest'], paie: ['Paies', 'sub', 'pay'], reg: ['Chaque mois', 'sub', 'monthly'] };
+const FX_GO = { fixe: ['Chaque mois', 'sub', 'monthly'], abo: ['Vos abonnements', 'aboGo', ''], vie: ['Montant par jour', 'sub', 'daily'], trip: ['Voyages et projets', 'sub', 'trips'], exc: ['À venir, sur l\'accueil', 'tab', 'home'], sav: ['Épargne', 'tab', 'savings'], inv: ['Bourse', 'tab', 'invest'], paie: ['Paies', 'sub', 'pay'], reg: ['Chaque mois', 'sub', 'monthly'] };
 const fxEvery = x => x.every > 1 ? FREQ[x.every] + ', ' + blE(x.full) : 'chaque mois';
 function fluxDetail(F, k) {
   const g = F.src.concat(F.use).find(x => x.k === k); if (!g) return '';
@@ -109,7 +109,7 @@ function fluxDetail(F, k) {
     : past && k === 'rest' ? '<p class="fx-p2">Ce que votre solde a gagné entre la veille de la paie et la fin du cycle.</p>'
     : past && k === 'short' ? '<p class="fx-p2">Les sorties ont dépassé les rentrées : votre solde a baissé d\'autant.</p>'
     : k === 'vie' ? `<p class="fx-p2">${!S.daily.on ? '' : ty ? `Votre budget de chaque jour, <b>${blD(F.daily)}</b>, sur un mois ordinaire : comme si chaque semaine se passait ainsi, sans voyage ni semaine fixée.`
-      : `Votre budget de chaque jour, celui de la courbe : <b>${blD(Math.round(g.a / (g.items[0] && g.items[0].n || 1)))}</b> en moyenne${F.mode === 'month' ? '' : ' sur ' + g.items[0].n + ' jours'}, jours de voyage exclus.`}</p>`
+      : `Votre budget de chaque jour, celui de la courbe : <b>${blD(Math.round(g.a / (g.items[0] && g.items[0].n || 1)))}</b> en moyenne${F.mode === 'month' ? '' : ' sur ' + g.items[0].n + ' jours'}, jours de voyage ou de projet exclus.`}</p>`
     : k === 'free' ? `<p class="fx-p2">Ce qui reste une fois payés les échéances, les abonnements et le quotidien. Un vide, laissé tel quel : l'imprévu ou l'épargne le rempliront, l'app ne devine pas lequel.</p>`
     : k === 'rest' ? `<p class="fx-p2">Ce qui reste une fois tout payé, quotidien compris : de quoi épargner, ou une marge pour l'imprévu.</p>`
     : k === 'short' ? `<p class="fx-p2">${ty ? 'Un mois ordinaire coûte plus que ce qui rentre' : 'Les sorties prévues dépassent ce qui rentre sur la période'} : la différence vient de votre solde.</p>`
@@ -137,7 +137,7 @@ function fluxView() {
   const sel = ui.fxSel && F.src.concat(F.use).some(g => g.k === ui.fxSel) ? ui.fxSel : '', anim = ui.fxAnim; ui.fxAnim = false;
   const foot = past ? 'Au réel : les opérations passées pendant le cycle, et pour le quotidien ce que vos mises à jour ont vu partir en dehors d\'elles.'
     : F.mode === 'type' ? 'Un mois ordinaire, sans rien qui bouge : la paie habituelle, les opérations de Chaque mois en cours ramenées au mois (une trimestrielle pour un tiers) et votre budget de chaque jour actuel. Ni voyages, ni opérations exceptionnelles : le libre est là pour eux, ou pour l\'épargne.'
-    : 'Calculé avec les montants du reste à vivre : opérations de Chaque mois, opérations exceptionnelles, voyages, paies et votre budget de chaque jour. Les sommes à recevoir n\'y sont qu\'une fois arrivées.';
+    : 'Calculé avec les montants du reste à vivre : opérations de Chaque mois, opérations exceptionnelles, voyages et projets, paies et votre budget de chaque jour. Les sommes à recevoir n\'y sont qu\'une fois arrivées.';
   return `<main class="page" style="gap:0">${back}
 <section class="bl-hero" style="padding-bottom:8px">${seg}<div class="ab-big"><span class="num bl-big">${blE(fxBase(F))}</span><span>${FX_WORD[F.mode]}</span></div><p class="bl-lede">${fluxLede(F)}</p><div class="bl-sub">${fluxWhen(F)}</div></section>
 <div class="fx-chart${anim ? ' anim' : ''}">${fluxSVG(F, fluxLayout(F, FX_BIG), sel)}</div>

@@ -32,7 +32,7 @@ function wkBlock(mon, CH, pk, tr) {
     return `<span class="wb-d${fut ? ' fut' : ''}${d.i === t ? ' now' : ''}"><span class="wb-c">${fut ? '' : `${dk > 0 ? `<i class="sp" style="width:${pc(dk)}"></i>` : ''}${hz > 0 ? `<i class="un" style="width:${pc(hz)}"></i>` : ''}${bl > 0 ? `<i class="av" style="width:${pc(bl)}"></i>` : ''}${ov > 50 ? `<i class="ov" style="width:${pc(ov)}"></i>` : ''}`}</span><span class="wb-l">${L[k]}</span></span>`; }).join('');
   const nx = pk.next ? `<span class="wb-nx"><b>+${H(pk.next.cr)}</b> ${pk.next.i === t ? 'à ' + hActW()[0] + ' h' : 'demain'}</span>` : '';
   const head = av < 0 ? 'Budget de la semaine dépassé' : 'À dépenser cette semaine', val = av < 0 ? H(-av) : H(real), bad = av < 0 || (tight && real === 0);
-  const tv = weekParts(mon).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0), sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${tv ? `, dont ${tripIcos(mon, mon + 6)} ${H(tv)}` : ''}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer` : ''}`;
+  const tv = weekParts(mon).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0), sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${tv && tv < bud ? `, dont ${tripIcos(mon, mon + 6)} ${H(tv)}` : ''}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer` : ''}`;
   const tag = tr ? ' · ' + tripIco(tr) + ' ' + esc(tr.name) : '';
   return `<button class="wb" data-a="weekOpen" data-v="${mon}" aria-label="${head}${tag} : ${val}. Ouvrir la semaine"><span class="wb-t"><span>${head}${tag}</span>${nx}</span><span class="wb-v num${bad ? ' down' : ''}">${val}</span><span class="wb-bar" aria-hidden="true">${cells}</span><span class="wb-s">${sub}</span></button>`;
 }
@@ -121,11 +121,14 @@ const wkAmt = () => { const f = ui.form; if (f.m === 'perso') return Math.max(0,
 function wkMax(a) { const ws = weekSet(a); if (ws && ws.m === 'auto' && ws.a != null) return ws.a; return E.weekMax(S, T(), a); }
 function wkPreview() {
   const a = ui.wk, w = weekStat(a), amt = wkAmt(), ws = weekSet(a), curAmt = ws ? ws.a : S.daily.amount, len = hActLen(); if (!w.n || !(w.Hw > 0) || amt === curAmt) return '';
-  const e = Math.round(amt * w.Hw / len) - w.spent, wd = ecartWord(e), wo = ecartWord(w.ord), cl = wd === 'dans le prévu' ? '' : tone(e);
+  /* seuls les jours hors projet changent de montant */
+  const own = weekDays(a, 7).filter(d => !E.tripAt(S, d.i)), e = own.length < 7 ? w.ord + Math.round(own.reduce((x, d) => x + (amt - dlyDay(d.i)) * d.cov, 0) / len) : Math.round(amt * w.Hw / len) - w.spent, wd = ecartWord(e), wo = ecartWord(w.ord), cl = wd === 'dans le prévu' ? '' : tone(e);
   return `Avec ${money(amt)} par jour : <strong class="${cl}">${wd}${wd === 'dans le prévu' ? '' : ' ' + money(Math.abs(e))}</strong> <span class="mut">au lieu ${wo === 'dans le prévu' ? 'de « dans le prévu »' : (wo === 'marge' ? 'd\'une marge de ' : 'd\'un dépassement de ') + money(Math.abs(w.ord))}</span>`;
 }
 function wkLive() { const p = document.getElementById('wk-prev'), t = document.getElementById('wk-tot'), b = document.getElementById('wk-go'); const h = wkPreview(); if (p) { p.innerHTML = h; p.style.display = h ? '' : 'none'; } if (t) t.textContent = wkTotText(); if (b) b.textContent = wkGoText(); }
-const wkTotText = () => { const amt = wkAmt(); return 'soit ' + money(amt * 7) + ' la semaine' + (ui.form.m !== 'def' ? ' · par défaut ' + money(S.daily.amount) : ''); };
+/* les jours de la semaine que ce montant règle : ceux d'un projet qui remplace le quotidien ont le sien */
+const wkFree = a => [0, 1, 2, 3, 4, 5, 6].filter(k => !E.tripAt(S, a + k)).length;
+const wkTotText = () => { const amt = wkAmt(), n = wkFree(ui.wk); return 'soit ' + money(amt * n) + (n < 7 ? ' sur ' + days(n) + ', hors ' + tripIcos(ui.wk, ui.wk + 6) : ' la semaine') + (ui.form.m !== 'def' ? ' · par défaut ' + money(S.daily.amount) : ''); };
 const wkGoText = () => { const f = ui.form; return f.m === 'def' ? 'Revenir au montant par défaut' : f.m === 'auto' ? 'Prendre le maximum pour la semaine' : 'Fixer ' + money(wkAmt()) + ' pour la semaine'; };
 /* Feuille d'une semaine. Budget activé : le chiffre du budget (pkHero), dépensé sur le budget en une barre, la courbe du budget et les
    barres des jours, les pastilles, sa place dans le reste à vivre (semaine en cours), puis les réglages de la semaine (montant par jour,
@@ -140,7 +143,7 @@ function weekSheet() {
   const none = `<div class="mut">${past ? 'Aucune saisie cette semaine-là.' : cur ? 'Pas encore de saisie cette semaine : le budget part de ' + H(effBud) + '.' : 'Semaine à venir : vous pouvez déjà fixer son montant.'}</div>`;
   let top;
   if (on) { const P = pocket(a, CH);
-    top = `${pkHero(P, a)}${w.n ? `<div class="wk-sp">${bar}<div class="wk-st"><span>${H(w.spent)} dépensés sur ${H(effBud)}${(v => v ? `, dont ${tripIcos(a, a + 6)} ${H(v)}` : '')(weekParts(a).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0))}</span>${past ? '' : verdict}</div></div>` : none}
+    top = `${pkHero(P, a)}${w.n ? `<div class="wk-sp">${bar}<div class="wk-st"><span>${H(w.spent)} dépensés sur ${H(effBud)}${(v => v && v < effBud ? `, dont ${tripIcos(a, a + 6)} ${H(v)}` : '')(weekParts(a).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0))}</span>${past ? '' : verdict}</div></div>` : none}
 <div class="pk-c">${pkChart(P)}</div>${pkDays(P, D)}${pkChips(P, a)}${cur ? pkRavBlock(CH) : ''}`; }
   else top = w.n ? `<div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:24px;font-weight:650">${H(w.spent)}</span><span class="mut" style="font-size:13px">sur ${H(effBud)}</span></div>${bar}
 <div style="font-size:14px;margin-top:6px">${verdict}<span class="mut">${daysLeft && left > 0 ? ' · reste ' + H(left) + ' pour ' + daysLeft + ' jour' + (daysLeft > 1 ? 's' : '') : past ? ' · semaine terminée' : ''}</span></div></div>` : none;
@@ -149,10 +152,12 @@ function weekSheet() {
     : `<div class="wk-step"><span class="wk-big" style="justify-content:center">${amt != null ? H(amt).replace(/\s?€$/, '') : '–'}<span>€</span></span></div>`;
   const sub = f.m === 'def' ? 'Le montant des Réglages.' : f.m === 'auto' ? (ws && ws.m === 'auto' && ws.a != null ? 'Figé le ' + dm(ws.at) + ' : ' : '') + 'solde disponible ÷ jours jusqu\'à la paie.' : 'Compté partout pour cette semaine.';
   const changed = f.m !== (ws ? ws.m : 'def') || (f.m === 'perso' && wkAmt() !== (ws && ws.m === 'perso' ? ws.a : -1)) || (f.m === 'auto' && !!f.all !== !!S.daily.autoWeek);
-  const pv = wkPreview();
+  const pv = wkPreview(), carry = on ? `<label class="row" style="gap:10px;min-height:44px;font-size:13.5px"><span class="grow">Garder le reste pour la semaine suivante<span class="sub">Le reste, ou le manque, passe au lundi.</span></span><input class="sw" type="checkbox" role="switch" data-ch="pkCarry" ${S.daily.carry ? 'checked' : ''}></label>` : '';
+  /* semaine entière dans un projet : son budget règle ces jours, sur sa page */
+  const box = wkFree(a) ? '' : `<div class="wk-box"><div class="pr-h">Par jour cette semaine</div>${[...new Set([0, 1, 2, 3, 4, 5, 6].map(k => E.tripAt(S, a + k)))].map(tr => `<button class="row" data-a="openTrip" data-v="${tr.id}" style="min-height:52px"><span class="grow" style="font-weight:650">${tripIco(tr)} ${esc(tr.name)}<span class="sub" style="font-weight:400">ces jours sont pris dans son budget</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`).join('')}${carry}</div>`;
   return head(cur ? 'Semaine en cours' : past ? 'Semaine passée' : 'Semaine à venir') + `<div class="wk-nav"><button class="wk-arr" data-a="weekNav" data-v="-1" aria-label="Semaine précédente" ${a <= mon - 56 ? 'disabled' : ''}>‹</button><span>${dm(a)} – ${dm(a + 6)}</span><button class="wk-arr" data-a="weekNav" data-v="1" aria-label="Semaine suivante" ${a >= mon + 56 ? 'disabled' : ''}>›</button></div>
 ${top}
-<div class="wk-box"><div class="pr-h">Par jour cette semaine</div>
+${box || `<div class="wk-box"><div class="pr-h">Par jour cette semaine</div>
 <div class="wk-segs" role="radiogroup" aria-label="Montant par jour">${seg('def', 'Par défaut')}${seg('perso', 'Fixé')}${seg('auto', 'Maximum')}</div>
 ${big}<div id="wk-tot" class="mut" style="text-align:center;font-size:13px">${wkTotText()}</div>
 <div class="mut" style="font-size:12.5px;text-align:center">${sub}</div>
@@ -161,7 +166,7 @@ ${f.m === 'auto' ? `<label class="row" style="gap:10px;min-height:44px;font-size
 ${past && w.n && changed ? '<div class="mut" style="font-size:12px">Changer une semaine passée change l\'écart de ses saisies.</div>' : ''}
 ${f.error ? `<div class="warn">${esc(f.error)}</div>` : ''}
 ${changed ? `<div style="display:flex;justify-content:flex-end"><button id="wk-go" class="btn pri" data-a="weekSave">${wkGoText()}</button></div>` : `<div class="mut" style="font-size:12.5px;text-align:right">${ws ? 'Montant de cette semaine' : 'Montant par défaut appliqué'}</div>`}
-${on ? `<label class="row" style="gap:10px;min-height:44px;font-size:13.5px"><span class="grow">Garder le reste pour la semaine suivante<span class="sub">Le reste, ou le manque, passe au lundi.</span></span><input class="sw" type="checkbox" role="switch" data-ch="pkCarry" ${S.daily.carry ? 'checked' : ''}></label>` : ''}</div>
+${carry}</div>`}
 <button class="link" data-a="goHist" style="align-self:flex-start;font-size:13px">Voir l'historique des soldes</button>`;
 }
 /* sous-page Réglages › Calculs et budgets */

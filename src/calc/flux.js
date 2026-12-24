@@ -48,7 +48,10 @@ function flux(st, t, mode, opt) {
   /* la paie qui ouvre le cycle : le moteur ne suppose pas une paie déjà passée (il part de la dernière saisie) ; on la compte, au montant
      de la liste si elle y est, sinon à celui de la paie suivante */
   if (pay != null && !O.some(o => o.kind === 'paie' && o.i === pay)) { const L = (st.pay.list || []).find(p => p.i === pay), nx = E.paydays(st, to + 40).find(p => p.i > pay), a = opt.payA != null ? opt.payA : L ? L.amount : nx ? nx.amount : st.pay.salary; if (a) O.unshift({ id: 'pay@' + pay, i: pay, amount: a, label: 'Salaire', kind: 'paie' }); }
-  O.forEach(o => { if (!o.amount) return; const [side, k] = fluxKind(st, o, abos); add(side, k, o.rule || o.trip || o.label, o.label.replace(/ \(date supposée\)$/, ''), Math.abs(o.amount), o.i); });
+  const trip = id => (st.trips || []).find(x => x.id === id);
+  O.forEach(o => { if (!o.amount) return; const [side, k] = fluxKind(st, o, abos), tr = k === 'trip' && trip(o.trip); add(side, k, o.rule || o.trip || o.label, tr ? tr.name : o.label.replace(/ \(date supposée\)$/, ''), Math.abs(o.amount), o.i); });
+  /* la vie d'un projet qui remplace le quotidien : déjà sortie de son budget (E.tripRun), elle reste de sa famille ; un cycle terminé la compte au réel */
+  if (opt.delta == null) (st.trips || []).forEach(tr => { if (E.tripStay(tr) || tr.start > to || tr.end < from) return; const a = E.tripRun(st, tr, st.anchor + 1).days.reduce((s, d) => s + (d.i >= from && d.i <= to ? d.life : 0), 0); if (a > 0) add('use', 'trip', tr.id, tr.name, a, Math.max(from, tr.start)); });
   /* le quotidien : le budget de chaque jour de la période (suspendu pendant un voyage, montant propre à une semaine compris) */
   let vie = 0, nd = 0; for (let i = from; i <= to; i++) { const a = day(i); if (a > 0) { vie += a; nd++; } }
   /* cycle terminé (delta : ce que le solde a gagné ou perdu) : le quotidien est ce que les opérations n'expliquent pas ; négatif, c'est une rentrée */

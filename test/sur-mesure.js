@@ -1,0 +1,105 @@
+/* Tests du mode « Sur mesure » d'un projet et de la vraie dépense (calc/engine.js : tripRun, tripPlans, tripEst ; calc/voyages.js : tripUsed, tripTune,
+   tripNo ; calc/history.js : tripUse, dayBud). Cas de départ : 1 000 €, 14 € par jour d'habitude, Noël du 18 au 29 décembre, 400 €, 15 € par jour
+   pour vivre pris dans ce budget, 140 € de cadeaux répartis, une saisie chaque soir à 22 h. */
+module.exports = function (E, eq) {
+  const TZ = process.env.TZ; process.env.TZ = 'Europe/Paris';
+  const makeHistory = require('../src/calc/history.js'), d = E.toDay, D = n => d('2026-12-' + String(n).padStart(2, '0')), ts = (x, h) => new Date(x + 'T' + String(h).padStart(2, '0') + ':00:00').getTime();
+  let S, bal, t, now; const H = makeHistory(E, () => S, () => t, { now: () => now }), live = () => { H.clear(); E.tripUsed(S, H.tripUse()); H.clear(); };
+  const FETE = { life: 'own', per: 1500, big: 'split', real: 1 };
+  const start = (tr, o) => { S = E.blank(D(17)); bal = 100000; S.settings.workdays = false; S.banks = [{ id: 'b', name: 'Banque', balance: bal }]; S.anchor = D(17); S.daily = { on: true, amount: 1400 };
+    S.pay = { day: 5, salary: 200000, status: '', list: [{ i: d('2026-12-05'), amount: 200000 }, { i: d('2027-01-05'), amount: 200000 }] };
+    S.log = [{ i: D(17), at: ts('2026-12-17', 22), after: bal, dly: 1400, banks: [], done: [], pass: [] }];
+    S.trips = [Object.assign({ id: 't', name: 'Noël', ico: '🎄', start: D(18), end: D(29), budget: 40000 }, tr === undefined ? { adv: Object.assign({}, FETE) } : tr)]; S.tripV = 1; Object.assign(S, o || {}); t = D(17); now = ts('2026-12-17', 22); live(); };
+  const at = (n, h) => { t = D(n); now = ts('2026-12-' + n, h); H.clear(); };
+  const upd = (n, spend, h) => { at(n, h || 22); bal -= spend; const L = E.due(S, t).filter(e => e.kind !== 'move'), lt = {}; L.forEach(e => { if (e.i === t && !E.isOk(S, e.id)) lt[e.id] = true; });
+    const seen = E.tripSeen(S, t, { b: bal }, lt, {}); S = E.update(S, t, { b: bal }, L.filter(e => e.i <= t && (e.id in seen ? !seen[e.id] : lt[e.id])).map(e => e.id), [], null, now); live(); return seen; };
+  const gift = (n, a, o) => Object.assign({ id: 'g', i: D(n), amount: -(a || 14000), label: 'Cadeaux', trip: 't', dest: '' }, o || {});
+  const R = x => E.tripRun(S, S.trips[0], x == null ? t : x), rav = () => E.summary(S, t).rav, L5 = [1200, 1800, 900, 1600, 600];
+  /* les cinq premiers jours, cadeaux payés le 20 */
+  const five = (o, g) => { for (let k = 0; k < 5; k++) { const n = 18 + k; if (n === 20) { at(20, 18); S = E.tripPut(S, gift(20, 14000, g), null); live(); } upd(n, L5[k] + (n === 20 ? 14000 : 0)); } };
+
+  /* ---------- le cas de la maquette ---------- */
+  start(); const r0 = rav(); five();
+  { const r = R(); eq('sur mesure : reste du budget', r.rest, 19900); eq('sur mesure : vie déjà passée, à venir, libre', [r.lived, r.next, r.free].join(), '6100,11400,8500');
+    eq('sur mesure : cadeaux + vie + vie à venir + libre = budget', r.out + r.lived + r.est + r.next + r.free, 40000);
+    eq('sur mesure : encore aujourd\'hui', [r.left, r.per].join(), '900,1500'); eq('sur mesure : chaque jour vécu', r.days.slice(0, 5).map(x => x.life).join(), L5.join());
+    eq('sur mesure : cadeaux répartis', [r.by.split, r.by.day, r.mode.g].join(), '14000,0,split'); }
+  eq('sur mesure : le reste à vivre ne bouge pas de tout le séjour', rav(), r0);
+  eq('sur mesure : l\'historique attend 15 € par jour', H.hChain().filter(c => c.tot != null).map(c => c.daily + '/' + c.ord).join(), '-1500/300,-1500/-300,-1500/600,-1500/-100,-1500/900');
+  eq('sur mesure : cadeaux, une opération', H.hChain()[3].ops, -14000);
+  /* la semaine : jours passés réglés, aujourd'hui le même chiffre que la page */
+  eq('sur mesure : semaine, encore aujourd\'hui', H.pocket(E.weekMon(t)).now, 900); eq('sur mesure : semaine, les jours suivants', H.pkCred(D(23)), 1500);
+  eq('sur mesure : aucun jour du projet ne compte dans « par jour »', E.summary(S, t).tripD, 7); eq('sur mesure : quotidien en pause', [E.dailyOf(S, D(22)), E.dailyOf(S, D(30))].join(), '0,1400');
+  { const F = E.flux(S, t, 'cycle'), g = k => (F.use.find(x => x.k === k) || { a: 0, items: [] }); eq('sur mesure : cash flow, le projet vaut son budget', [g('trip').a, g('trip').items.map(x => x.label).join('+'), g('exc').a, g('vie').a].join(), '40000,Noël,0,' + 19 * 1400); eq('sur mesure : cash flow, tombe juste', F.tin, F.tout); }
+  /* des jours sans saisie : estimés au prévu, dans le solde comme dans le budget */
+  at(25, 12); { const r = R(), s = E.summary(S, t); eq('sans saisie : deux jours estimés', [r.est, r.rest, r.left].join(), '3000,16900,1500'); eq('sans saisie : solde estimé', s.now, bal - 3000); eq('sans saisie : reste à vivre inchangé', s.rav, r0);
+    const q = E.ravSteps(S, t), sum = L => L.reduce((a, e) => a + e.amount, 0); eq('sans saisie : cascade juste', [q.saisi + sum(q.before) - q.dly - q.base, q.base + sum(q.ops) - q.saving - q.rav].join(), '0,0');
+    eq('sans saisie : soldes attendus', E.updGap(S, t, { b: bal - 3000 }, {}, {}, true).gap, 0); }
+  /* fini : ce qui n'a pas servi revient */
+  { const e30 = D(30), r = R(e30); eq('fini : sept jours estimés, plus rien à venir', [r.est, r.next, r.free, r.left].join(), '10500,0,9400,'); eq('fini : la réserve est rendue', E.ops(S, S.anchor, e30 + 3, false, e30).some(o => o.kind === 'voyage'), false); eq('fini : le reste à vivre remonte de ce qui n\'a pas servi', E.summary(S, e30).rav, r0 + 9400); }
+  /* noter les cadeaux ne change ni le reste à vivre ni l'argent des jours */
+  start(); at(18, 12); { const a = [rav(), R().left].join(); S = E.tripPut(S, gift(18), null); live(); eq('noter une grosse dépense : reste à vivre et jours inchangés', [rav(), R().left].join(), a); eq('noter une grosse dépense : reconnue le soir même', upd(18, 15200).g, true); eq('noter une grosse dépense : vie du jour', R().days[0].life, 1200); }
+  /* plusieurs jours sans saisie, puis une saisie : la vie attendue ne fait pas croire à un achat */
+  start(); at(20, 18); S = E.tripPut(S, gift(20, 4000), null); live(); { const X = E.copy(S), b0 = bal; eq('pas débité : la vie des jours passés ne trompe pas', upd(20, 4400).g, false); S = X; bal = b0; live(); eq('débité : reconnu', upd(20, 8400).g, true); eq('débité : la vie seule', R().lived, 4400); }
+
+  /* ---------- une grosse dépense ---------- */
+  start({ adv: Object.assign({}, FETE, { big: 'day' }) }); five(); { const r = R(); eq('sur le jour même : le jour prend tout', [r.days[2].noted, r.days[2].plan - r.days[2].noted - r.days[2].life].join(), '14000,-13400'); eq('sur le jour même : les autres jours ne changent pas', [r.left, r.per, r.rest, r.free].join(), '900,1500,19900,8500'); eq('sur le jour même : attendu de ce jour, rien de plus', H.hChain()[3].daily, 0); }
+  start({ adv: Object.assign({}, FETE, { big: 'apart' }) }); five(); { const r = R(); eq('à part : sort du budget, les jours ne changent pas', [r.by.apart, r.by.split, r.left, r.rest].join(), '14000,0,900,19900'); }
+  start(); five(null, { sp: 'day' }); eq('exception pour une dépense', [R().mode.g, R().by.day].join(), 'day,14000');
+  eq('jamais prise sur un jour : remboursement, avant, après', [gift(20, -500), gift(10), gift(31)].map(e => E.tripBig({ start: D(18), end: D(29), adv: { life: 'own', big: 'day' } }, e)).join(), 'apart,apart,apart');
+
+  /* ---------- la vie de tous les jours ---------- */
+  /* week-end et jour à part */
+  start({ adv: Object.assign({}, FETE, { we: 2000, days: { [D(24)]: 6000 } }) }); { const r = R(D(18)); eq('week-end et réveillon', r.days.map(x => x.plan / 100).join(), '15,20,20,15,15,15,60,15,20,20,15,15'); eq('week-end et réveillon : vie à venir', r.next, 24500); }
+  /* report d'un jour à l'autre, dans les deux sens */
+  start({ adv: Object.assign({}, FETE, { carry: 1 }) }); five(); eq('report : 5 € économisés les jours d\'avant', R().left, 1400); eq('report : la semaine dit pareil', H.pocket(E.weekMon(t)).now, 1400);
+  start({ adv: Object.assign({}, FETE, { carry: 1 }) }); upd(18, 4000); at(19, 12); eq('report : un jour cher réduit le suivant', R().left, -1000); eq('report : reste à vivre inchangé', rav(), r0);
+  /* sans la vraie dépense : chaque jour compte pour son montant */
+  start({ adv: { life: 'own', per: 1500, big: 'split' } }); five(); { const r = R(); eq('montant seul : cinq jours à 15 €', [r.lived, r.next, r.rest].join(), '7500,10500,18500'); eq('montant seul : moins dépensé, le reste à vivre monte', rav(), r0 + 1400); eq('montant seul : pour aujourd\'hui', r.left, 1500); }
+  /* ce qui reste, partagé : la vraie dépense ne compte plus deux fois */
+  const LY = { name: 'Lyon', ico: '✈️', start: D(18), end: D(21), budget: 40000 };
+  start(LY); { const a = rav(); upd(18, 6000); at(19, 12); const r = R(); eq('je pars : le reste se partage', [r.left, r.per, r.rest].join(), '11333,11333,34000'); eq('je pars : une dépense pas notée ne touche pas le reste à vivre', rav(), a); eq('je pars : semaine, même chiffre, plus les 14 € du jeudi 17', H.pocket(E.weekMon(t)).now, 11333 + 1400);
+    upd(19, 2000, 13); eq('je pars : encore aujourd\'hui', [R().left, R().per].join(), '9333,11333'); eq('je pars : semaine à la mi-journée', H.pocket(E.weekMon(t)).now, 9333 + 1400); at(20, 9); eq('je pars : le lendemain, tout se repartage', R().left, 16000);
+    const X = E.copy(S); delete X.trips[0].use; eq('je pars : sans la vraie dépense, comptée deux fois', E.summary(X, t).rav, a - 8000); }
+  /* un hôtel plus gros que la part du jour sort des jours, dans la page et dans l'historique */
+  start(LY); at(18, 12); S = E.tripPut(S, gift(18, 25000, { label: 'Hôtel' }), null); live(); eq('je pars : hôtel, le reste entre les jours', [R().left, R().mode.g].join(), '3750,apart'); upd(18, 28000); eq('je pars : hôtel, la vie du jour dans le prévu', [H.hChain()[1].daily, H.hChain()[1].ord].join(), '-3750,750');
+  eq('je pars : l\'hôtel ne réécrit pas les jours d\'avant', E.tripPlans({ extras: [gift(20, 15000)] }, Object.assign({ id: 't' }, LY)).plan[D(18)], 10000);
+  /* une marge gardée hors du partage */
+  start(Object.assign({}, LY, { adv: { life: 'share', big: 'apart', real: 1, keep: 4000 } })); at(18, 9); eq('marge : hors du partage', [R().left, R().free, R().held].join(), '9000,4000,40000');
+  /* comme d'habitude : le quotidien continue, rien n'est pris dans le budget */
+  start({ home: 1, adv: { life: 'hab', big: 'apart' } }); five(); { const r = R(); eq('comme d\'habitude : seules les dépenses notées', [r.rest, r.lived, r.next, r.left].join(), '26000,0,0,'); eq('comme d\'habitude : quotidien habituel', [E.dailyOf(S, D(22)), H.hChain()[1].daily].join(), '1400,-1400'); eq('comme d\'habitude : pas de vraie dépense', S.trips[0].use, undefined); }
+
+  /* ---------- le budget ne suffit pas ---------- */
+  start({ budget: 25000, adv: Object.assign({}, FETE) }); { const a = rav(); at(18, 12); S = E.tripPut(S, gift(18), null); live(); const r = R(); eq('trop court : il manque 70 €', [r.free, E.tripShort(S, S.trips[0], t)].join(), '-7000,32000'); eq('trop court : le reste à vivre paie ce qui manque', a - rav(), 7000);
+    S.trips[0].budget = 32000; eq('trop court : budget porté à 320 €, reste à vivre inchangé', a - rav(), 7000); eq('trop court : plus rien ne manque', E.tripShort(S, S.trips[0], t), null); }
+
+  /* ---------- mettre de côté dès maintenant ---------- */
+  start({ start: d('2027-01-10'), end: d('2027-01-12'), adv: { life: 'share', big: 'apart', real: 1 } }); { const a = rav(), T1 = S.trips[0]; eq('après la paie : pas encore retenu', [E.ops(S, S.anchor, d('2027-01-04'), false, t).some(o => o.kind === 'voyage'), E.iso(E.tripReserve(S, T1, t))].join(), 'false,2027-01-05');
+    T1.adv.now = 1; eq('dès maintenant : retenu aujourd\'hui', [a - rav(), E.iso(E.tripReserve(S, T1, t))].join(), '40000,2026-12-17'); eq('dès maintenant : une seule fois', E.ops(S, S.anchor, d('2027-02-01'), false, t).filter(o => o.kind === 'voyage').length, 1); }
+
+  /* ---------- réglages ---------- */
+  eq('modèle deviné', [['Noël', ''], ['Truc', '🛠️'], ['Lisbonne', '✈️'], ['Repos', '🎸'], ['Déménagement', '']].map(x => E.tripTpl({ name: x[0], ico: x[1], home: x[1] === '🎸' ? 1 : undefined })).join(), 'fete,work,trip,home,work');
+  eq('incompatibles : comme d\'habitude', JSON.stringify(E.tripNo({ life: 'hab', big: 'split', real: 1 })), JSON.stringify({ day: 'hab', split: 'hab', real: 'hab', carry: 'hab' })); eq('incompatibles : partagé, sans la vraie dépense', [E.tripNo({ life: 'share' }).carry, E.tripNo({ life: 'own' }).carry, E.tripNo({ life: 'own', real: 1 }).carry].join(), 'share,real,');
+  eq('réglages enregistrés : seulement ceux du mode', JSON.stringify(E.tripSet({ life: 'hab', big: 'day', per: 900, we: 2000, keep: 500, real: 1, carry: 1, now: 1 })), JSON.stringify({ life: 'hab', big: 'apart', now: 1 }));
+  eq('réglages enregistrés : un jour au montant habituel n\'est pas à part', JSON.stringify(E.tripSet({ life: 'own', big: 'day', per: 1500, we: 1500, days: { [D(24)]: 1500, [D(25)]: 0 } })), JSON.stringify({ life: 'own', big: 'day', per: 1500, days: { [D(25)]: 0 } }));
+  { const x = E.tripTune({ id: 't', home: 1, start: 1, end: 2, budget: 5 }, FETE), y = E.tripTune(x, null, true), z = E.tripTune(x, { life: 'hab', big: 'split' }); eq('sur mesure : tr.home suit la vie de tous les jours', [x.home, y.home, z.home].join(), ',1,1'); eq('retour à un mode simple : réglages gardés, plus lus', [E.tripAdv(y), y.adv.per, E.tripStay(y)].join(), ',1500,true'); eq('sur mesure relu par un appareil d\'avant : je pars', !!x.home, false); }
+  /* un seul jour : rien à répartir ni à reporter */
+  eq('un jour : ni réparti ni reporté', [JSON.stringify(E.tripNo(FETE, 1)), JSON.stringify(E.tripSet(Object.assign({ carry: 1 }, FETE), 1))].join(), '{"split":"one","carry":"one"},{"life":"own","big":"apart","per":1500,"real":1}');
+  { const one = { start: 9, end: 9, adv: { life: 'own', big: 'split', per: 1500 } }; eq('un jour : une dépense répartie est à part, même après un changement de dates', [E.tripBig(one, { amount: -5, i: 9 }), E.tripBig(Object.assign({}, one, { end: 10 }), { amount: -5, i: 9 }), E.tripTune(one, one.adv).adv.big].join(), 'apart,split,apart'); }
+  /* la semaine et la page du projet : le même chiffre au centime, même quand une dépense tombe sur des heures partagées entre deux jours */
+  for (const [h, ...L] of [[15, 1440, 931, 1091, 351], [17, 1662, 937, 1085, 357]]) { start(); L.forEach((v, k) => { const x = k === 3 ? 12 : h; at(19 + k, x); upd(19 + k, v, x); }); eq('semaine et projet au centime, saisies à ' + h + ' h', H.pocket(E.weekMon(t)).now, R().left); }
+  /* journal limité à 200 saisies : la vraie dépense des jours plus anciens reste */
+  { const st = { log: Array.from({ length: 200 }, (_, k) => ({ i: 100 + k, after: 1 })), trips: [{ id: 't', use: { 98: 500, 100: 900, 101: 700 } }, { id: 'u', use: { 98: 1 } }] }; E.tripUsed(st, { t: { 100: 200, 101: 650 } }); eq('vieux jours gardés, les autres relus', JSON.stringify(st.trips[0].use), JSON.stringify({ 98: 500, 100: 900, 101: 650 })); eq('projet où le quotidien continue : rien', st.trips[1].use, undefined); }
+  { const st = { log: [{ i: 100, after: 1 }], trips: [{ id: 't', use: { 100: 900 } }] }; E.tripUsed(st, { t: { 100: 200 } }); eq('premier jour du journal : relu, pas gardé', st.trips[0].use[100], 200); }
+  /* une rentrée probable cache la dépense du jour : elle vaut le prévu */
+  start(); upd(18, -5000); eq('rentrée probable : la vie du jour au prévu', R().lived, 1500);
+  /* une dépense exceptionnelle déclarée à la saisie n'est pas la vie du projet */
+  start(); upd(18, 9200); S.log[1].exc = 7700; live(); eq('exceptionnelle déclarée : hors du projet', R().lived, 1500);
+  /* deux projets en même temps : la vie va au premier, jamais aux deux */
+  start(); S.trips.push({ id: 'u', name: 'Week-end', start: D(19), end: D(21), budget: 20000 }); live(); { const a = E.summary(S, D(18)).rav; S.trips.pop(); live(); eq('deux projets : chacun sa réserve', E.summary(S, D(18)).rav - a, 20000); S.trips.push({ id: 'u', name: 'Week-end', start: D(19), end: D(21), budget: 20000 }); five(); const u = E.tripRun(S, S.trips[1], t); eq('deux projets : la vie une seule fois', [R().lived, u.lived, u.next, u.free].join(), '6100,0,0,20000'); }
+  /* ses jours n'entrent pas dans le quotidien habituel : 10 € par jour, sauf quatre jours à 60 € pris sur le budget de Lyon */
+  { const days = tr => { start(tr); for (let n = 18; n <= 31; n++) upd(n, n >= 24 && n <= 27 ? 6000 : 1000); const e = H.dailyEstimate(), q = H.dailyStats(), p = H.realPace(), w = H.hWeekType(H.hChain()); return [e.v, e.days, q.n, Math.round(q.med), p.v, p.proj - p.rav, Math.round(w[3])].join(); }, LT = Object.assign({}, LY, { start: D(24), end: D(27) });
+    eq('quotidien habituel : sans les jours du voyage', days(LT), '1000,10,9,1000,1000,1600,1000'); eq('quotidien habituel : chez soi, tous les jours comptent', days(Object.assign({}, LT, { home: 1 })), '2450,14,13,1000,2429,-4116,3500'); }
+  { start(Object.assign({}, LY, { start: D(24), end: D(27) })); for (let n = 18; n <= 23; n++) upd(n, 1000); eq('à ce rythme : l\'économie des jours habituels seulement', [E.summary(S, t).days, E.summary(S, t).tripD, H.realPace().d].join(), '12,4,3200'); }
+  process.env.TZ = TZ === undefined ? '' : TZ; if (TZ === undefined) delete process.env.TZ;
+};

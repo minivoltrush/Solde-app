@@ -75,6 +75,8 @@ Object.assign(A, {
     else if (d >= n.anchor && !f.seen) { shift(mv, 1); mv.applied = true; }
     else mv.t = d >= n.anchor && f.seen ? lastAt - 1 : new Date(E.iso(d) + 'T12:00:00').getTime();
     if (f.surplusFor) n.surplusDone = Object.assign({}, n.surplusDone, { [f.surplusFor]: true });
+    /* le reste d'un projet terminé, viré (previsionnel/voyages.js, tripSweep) : plus proposé */
+    if (f.tripFor) { const tr = (n.trips || []).find(x => x.id === f.tripFor); if (tr) tr.swept = t; }
     /* virement préparé par « L'argent qui dort » : compté dans l'argent réveillé, avec le taux du livret ce jour-là */
     if (f.wake && !mv.prog) { mv.wake = true; mv.wr = f.wr || 0; }
     auditSrc = 'Virement · ' + lab; n.moves.push(mv); commit(n, mv.prog ? 'Virement programmé le ' + dm(d) : mv.wake ? money(m) + ' réveillés : ils rapporteront dès le ' + dm(E.qStart(d)) : 'Virement enregistré'); return true;

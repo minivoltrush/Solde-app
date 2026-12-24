@@ -15,7 +15,8 @@
 6. Biens et dettes (ui/epargne/biens.js, guide-biens.js, ui/patrimoine/net.js) : noms, zone, natures et identifiants piégés, chaque page, chaque feuille,
    chaque étape du guide, le patrimoine net et le bilan ; l'offre lue par Claude revient piégée.
 7. Sauvegardes dans Drive (reglages/drive.js) et changement de situation (reglages/situation.js) : nom du fichier, jours et copies piégés, libellés piégés.
-Les sept parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
+8. Projets « Sur mesure » (previsionnel/sur-mesure.js, projet-jours.js, voyages.js) : noms, émoji et réglages piégés, la page, le panneau, la feuille d'une dépense.
+Les huit parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
 """
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -237,6 +238,38 @@ def envies(b, err):
     pg.close(); return n
 
 
+def projets(b, err):
+    """« Sur mesure » : la page d'un projet, son panneau, la feuille d'une dépense, l'accueil et l'historique, sur un état à date figée dont les textes, l'émoji et les réglages sont piégés."""
+    import golden as G
+    pg = b.new_page(viewport={'width': 412, 'height': 900}); pg.clock.set_fixed_time(G.NOW); pg.add_init_script(BRIDGE); n = 0
+    pg.on('pageerror', lambda e: err.append('page (projets), ' + OU[0] + ' : ' + str(e)))
+    url = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
+    def act(a, v='', k=''):
+        pg.evaluate("([a, v, k]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; if (k) b.dataset.k = k; (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }", [a, v, k]); pg.wait_for_timeout(60)
+    def vu(nom, txt=''):
+        nonlocal n; n += 1; OU[0] = nom
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par un projet : ' + nom)
+        if txt and txt not in pg.evaluate("() => document.getElementById('app').textContent.replace(/[\\u00a0\\u202f]/g, ' ')"): err.append('projets, ' + nom + ' : « ' + txt + ' » absent')
+    def depart(nom, f, adv=None, **k):
+        st = json.loads(G.STATE); f(st); st = pieger(st)[0]; tr = st['trips'][0]; tr.update(ico=PIEGE, **k)
+        if adv: tr['adv'].update(adv)
+        for e in st['extras']:  # un libellé court passe dans la légende (24 signes au plus) : il est piégé aussi
+            if e.get('trip') == 'tn': e['label'] = '<svg onload=1>'
+        OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
+    geste = lambda nom, L: [(act(x[0], x[1], x[2]), vu(nom + ' › ' + x[0] + ' ' + x[1][:12], x[3] if len(x) > 3 else '')) for x in L]
+    PAGE = [('openTrip', 'tn', '', 'Jour par jour'), ('editTripOp', 'xc', '', 'Dans les jours du projet'), ('tripOpSp', 'apart', '', 'pour cette dépense seulement'), ('close', '', ''), ('tmOpen', '', '', 'La vie de tous les jours')]
+    depart('réglé', G.MESURE()); vu('accueil'); geste('réglé', PAGE + [('tmTpl', v, '') for v in ('trip', 'home', 'work', 'fete')] + [('tmAdd', 'day', ''), ('tmAdd', 'we', ''), ('tmStep', '100', 'per'), ('tmApply', '', '', 'appliqués'), ('goHist', '', '', 'Historique')])
+    act('histSel', '6'); vu('réglé › détail de l\'historique', 'Attendu')
+    for t, v in [('sub', 'trips'), ('sub', 'daily')]: act('tab', 'settings'); act(t, v); vu('réglages › ' + v)
+    act('tab', 'home'); act('view', 'flux'); vu('cash flow'); act('tab', 'home'); act('ravOpen'); vu('d\'où vient ce chiffre'); act('close'); pg.locator('[data-a=weekOpen]').first.click(); pg.wait_for_timeout(80); vu('semaine')
+    # des réglages faux ou piégés, comme en aurait une sauvegarde modifiée à la main : rien ne s'exécute, l'écran s'affiche
+    X = {'days': {'20797"><img src=x onerror="window.__x=1">': 500, '20798': PIEGE}, 'we': PIEGE, 'per': PIEGE}
+    depart('réglages piégés', G.MESURE(), adv=X, use={'20793': PIEGE, PIEGE: 3}, swept=PIEGE); vu('réglages piégés › accueil'); geste('réglages piégés', PAGE[:1] + [PAGE[-1], ('tmAdd', 'day', ''), ('tmStep', '100', 'per'), ('tmApply', '', '')])
+    depart('nature inconnue', G.MESURE(), adv={'life': PIEGE, 'big': PIEGE}); vu('nature inconnue › accueil'); geste('nature inconnue', [('openTrip', 'tn', ''), ('tmOpen', '', '', 'La vie de tous les jours'), ('tmSet', 'share', 'life'), ('tmApply', '', '')])
+    depart('fini', G.MESURE(dict(G.FETE, sav=1), **G.FINI)); vu('fini › accueil', 'à mettre de côté'); geste('fini', [('openTrip', 'tn', '', 'Non merci'), ('tripSweep', '13400', '')]); vu('fini › virement')
+    pg.close(); return n
+
+
 def biens(b, err):
     """Biens et dettes : chaque page, chaque feuille et chaque étape du guide, sur un état à date figée dont tous les textes sont piégés, natures et identifiants compris."""
     import golden as G
@@ -303,7 +336,7 @@ def drive(b, err):
 
 
 def partie(km):
-    """Une des sept parties (indépendantes, chacune son navigateur ; les deux premières en quatre parts). Rend (partie, écrans, échecs)."""
+    """Une des huit parties (indépendantes, chacune son navigateur ; les deux premières en quatre parts). Rend (partie, écrans, échecs)."""
     k, m = km; err = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -335,16 +368,17 @@ def partie(km):
         elif k == 4: n = reprise(b, err)
         elif k == 5: n = envies(b, err)
         elif k == 6: n = biens(b, err)
+        elif k == 8: n = projets(b, err)
         else: n = drive(b, err)
         b.close()
     return k, n, list(dict.fromkeys(err))
 
 
 def main():
-    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0)]))
+    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

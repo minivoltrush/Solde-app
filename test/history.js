@@ -46,8 +46,9 @@ module.exports = function (E, eq) {
   const Gn = noted(6000), d0 = E.toDay('2026-12-01'), trip = () => [...Array(10)].map((_, k) => H.pkCred(d0 + k));
   eq('t: cadeau noté, jours restants', run(Gn, () => trip().slice(4).join()), '667,667,667,667,667,667');
   eq('t: cadeau noté, budget des jours + cadeau = budget du voyage', Math.abs(run(Gn, () => trip().reduce((a, v) => a + v, 0)) + 6000 - 10000) <= 10, true);
-  c = last(Gn); eq('t: cadeau noté, pas un dépassement', [c.tot, c.ops, c.daily, c.nx].join(), '0,-6000,0,1000');
-  eq('t: cadeau noté, semaine prévue', run(Gn, () => Math.round(H.weekStat(E.weekMon(d0)).prev)), 0);
+  /* plus gros que la part du jour (10 €), il en sort : la part devient (100 − 60) / 10 = 4 €, ce jour-là et les suivants */
+  c = last(Gn); eq('t: cadeau noté, pas un dépassement', [c.tot, c.ops, c.daily, c.nx].join(), '400,-6000,-400,0');
+  eq('t: cadeau noté, semaine prévue', run(Gn, () => Math.round(H.weekStat(E.weekMon(d0)).prev)), 400);
   eq('t: cadeau noté, à confirmer : aujourd\'hui seul', run(Gn, () => Object.keys(H.pkUnk(E.weekMon(d0)).by).filter(k => H.pkUnk(E.weekMon(d0)).by[k]).join()), String(E.toDay('2026-12-05')));
   eq('t: pas encore dans les soldes, déjà retiré des jours suivants', run(noted(6000, [mk('2026-11-30', 22, 100000)]), () => H.pkCred(E.toDay('2026-12-07'))), 667);
   const Sm = noted(600), sm = run(Sm, () => [...Array(10)].map((_, k) => H.pkCred(d0 + k))); c = last(Sm);

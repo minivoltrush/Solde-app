@@ -656,14 +656,16 @@
    "name": "Lisbonne",
    "start": 20805,
    "end": 20808,
-   "budget": 40000
+   "budget": 40000,
+   "use": {}
   },
   {
    "id": "t1796736600000",
    "name": "Rome",
    "start": 20826,
    "end": 20829,
-   "budget": 35000
+   "budget": 35000,
+   "use": {}
   }
  ],
  "recv": [

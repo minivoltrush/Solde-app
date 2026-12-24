@@ -12,7 +12,7 @@ function ravSheet() {
   if (R.first - 1 > R.anchor) {
     rows.push({ hd: 'Depuis la saisie' }, { tot: 's', v: run, label: 'Solde saisi', when: ago(R.anchor) });
     R.before.forEach(op);
-    if (R.dly) step(-R.dly, 'Quotidien estimé<em>' + days(R.first - 1 - R.anchor) + '</em>', '', 'q');
+    if (R.dly) step(-R.dly, (Object.keys(E.tripEst(S, R.first)).length ? 'Dépenses estimées' : 'Quotidien estimé') + '<em>' + days(R.first - 1 - R.anchor) + '</em>', '', 'q');
     rows.push({ tot: 's', v: R.base, label: 'Solde estimé', when: 'ce matin' });
   } else rows.push({ tot: 's', v: R.base, label: 'Solde saisi', when: ago(R.anchor) });
   run = R.base; rows.push({ hd: 'D\'ici la paie du ' + dm(R.pay.i) + (R.pay.assumed ? ' (supposée)' : '') });
@@ -35,7 +35,7 @@ function ravSheet() {
   /* par jour : une case par jour compté, hachurée pour un jour de voyage ; aujourd'hui en creux s'il est déjà saisi */
   const D = R.days, nd = D.filter(d => !d.trip).length, off = R.first > t;
   const cells = (off ? '<i class="off"></i>' : '') + D.map((d, n) => `<i class="${d.trip ? 'tr' : 'on'}${(n || off) && !E.parts(d.i).wd ? ' wk' : ''}"></i>`).join('') + '<i class="pay"></i>';
-  const key = [D.some(d => d.trip) ? '<span><i class="tr"></i>voyage, budget à part</span>' : '', off ? '<span><i class="off"></i>aujourd\'hui, déjà saisi</span>' : ''].filter(Boolean);
+  const key = [D.some(d => d.trip) ? '<span><i class="tr"></i>projet, budget à part</span>' : '', off ? '<span><i class="off"></i>aujourd\'hui, déjà saisi</span>' : ''].filter(Boolean);
   const perDay = !D.length ? '<p class="cs-eq">La paie arrive demain : rien à partager par jour.</p>'
     : `<div class="cs-days${X.perDay < 0 ? ' neg' : ''}" aria-hidden="true">${cells}</div><div class="cs-dx"><span>${off ? 'auj.' : 'aujourd\'hui'}</span><span>paie, ${dm(R.pay.i)}</span></div>
 <p class="cs-eq">${money(X.v)} ÷ ${days(Math.max(1, nd))} = <b>${money(X.perDay)}</b> par jour${Q.q.on ? ' en plus du quotidien' : ''}</p>${key.length ? `<div class="cs-k${X.perDay < 0 ? ' neg' : ''}"><span><i class="on"></i>un jour compté</span>${key.join('')}</div>` : ''}`;

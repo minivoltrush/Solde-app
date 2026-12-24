@@ -1,0 +1,374 @@
+<div id="app">
+<main class="page" style="gap:0">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<button class="link" data-a="view" data-v="">‹ Solde</button>
+<button class="btn" data-a="editTrip" data-v="tn">Modifier</button>
+</div>
+<div style="margin-top:8px;font-size:13px" class="mut">🎄 Noël · du 1er&nbsp;déc. au 26&nbsp;déc. · Jour 8 sur 26</div>
+<div class="num" style="white-space:nowrap;color:#101114">
+<span style="font-size:86px">250</span>
+<span style="font-size:38px">,00&nbsp;€</span>
+</div>
+<div class="mut">restent sur 250,00&nbsp;€ de budget, mis de côté jusqu'au 26&nbsp;déc.</div>
+<div class="tr-stk" aria-hidden="true">
+</div>
+<div class="tr-lgd">
+<span>
+<i class="f">
+</i>Libre 250&nbsp;€</span>
+</div>
+<div class="tr-m">
+<div class="tr-ms" role="group" aria-label="Pendant ces jours">
+<button class="" data-a="tripMode" data-v="0" aria-pressed="false">Je pars</button>
+<button class="on" data-a="tripMode" data-v="1" aria-pressed="true">Je reste</button>
+<button class="" data-a="tripMode" data-v="2" aria-pressed="false">Sur mesure</button>
+</div>
+<span class="mut">Le quotidien continue comme d'habitude : ce budget est à part, en plus.</span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+<h2 style="margin:0">Dépenses</h2>
+<button class="btn pri" data-a="newTripOp" data-v="tn">Ajouter</button>
+</div>
+<div class="mut" style="margin-top:10px">Aucune dépense pour l'instant. Notez-les au fur et à mesure.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+<button class="tab" data-a="tab" data-v="settings" aria-current="false">Réglages</button>
+</div>
+</nav>
+<div class="scrim" data-a="close">
+</div>
+<div class="sheet" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:18px">Sur mesure</strong>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<div class="tr-chs" role="group" aria-label="Partir d'un modèle">
+<button class="tr-ch" data-a="tmTpl" data-v="trip" aria-pressed="false">✈️ Voyage</button>
+<button class="tr-ch on" data-a="tmTpl" data-v="fete" aria-pressed="true">🎄 Fêtes</button>
+<button class="tr-ch" data-a="tmTpl" data-v="home" aria-pressed="false">🏡 Vacances chez soi</button>
+<button class="tr-ch" data-a="tmTpl" data-v="work" aria-pressed="false">🛠️ Travaux</button>
+</div>
+<div class="tr-pv" id="tm-pv">
+<div class="tr-pvh">
+<b>250&nbsp;€</b>
+<span class="mut">
+<span class="tr-ko">il manque 128,84&nbsp;€</span>
+</span>
+</div>
+<div style="margin-top:8px">
+<svg viewBox="0 0 354 58" style="width:100%;display:block" role="img" aria-label="Dépenses jour par jour">
+<rect x="1.9" y="47.9" width="9.8" height="10.1" fill="#2236D9">
+</rect>
+<rect x="0.0" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20788">
+</rect>
+<rect x="15.5" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="13.6" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20789">
+</rect>
+<rect x="29.1" y="42.4" width="9.8" height="15.6" fill="#2236D9">
+</rect>
+<rect x="27.2" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20790">
+</rect>
+<rect x="42.8" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="40.8" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20791">
+</rect>
+<rect x="56.4" y="41.2" width="9.8" height="16.8" fill="#2236D9">
+</rect>
+<rect x="54.5" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20792">
+</rect>
+<rect x="70.0" y="6.2" width="9.8" height="51.8" fill="#2236D9">
+</rect>
+<rect x="68.1" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20793">
+</rect>
+<rect x="83.6" y="6.2" width="9.8" height="51.8" fill="#2236D9">
+</rect>
+<rect x="81.7" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20794">
+</rect>
+<rect x="97.2" y="43.2" width="9.8" height="14.8" fill="#2236D9">
+</rect>
+<rect x="95.3" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20795">
+</rect>
+<rect x="110.8" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="108.9" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20796">
+</rect>
+<rect x="124.4" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="122.5" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20797">
+</rect>
+<rect x="138.1" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="136.2" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20798">
+</rect>
+<rect x="151.7" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="149.8" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20799">
+</rect>
+<rect x="165.3" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="163.4" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20800">
+</rect>
+<rect x="178.9" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="177.0" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20801">
+</rect>
+<rect x="192.5" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="190.6" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20802">
+</rect>
+<rect x="206.1" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="204.2" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20803">
+</rect>
+<rect x="219.8" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="217.8" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20804">
+</rect>
+<rect x="233.4" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="231.5" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20805">
+</rect>
+<rect x="247.0" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="245.1" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20806">
+</rect>
+<rect x="260.6" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="258.7" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20807">
+</rect>
+<rect x="274.2" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="272.3" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20808">
+</rect>
+<rect x="287.8" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="285.9" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20809">
+</rect>
+<rect x="301.4" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="299.5" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20810">
+</rect>
+<rect x="315.1" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="313.2" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20811">
+</rect>
+<rect x="328.7" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="326.8" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20812">
+</rect>
+<rect x="342.3" y="50.7" width="9.8" height="7.3" fill="#2236D9">
+</rect>
+<rect x="340.4" y="0" width="13.6" height="58" fill="transparent" data-a="tmDay" data-v="20813">
+</rect>
+</svg>
+</div>
+<button class="btn tr-up" data-a="tmBudget" data-v="37900">Porter le budget à 379&nbsp;€</button>
+</div>
+<div role="radiogroup" aria-label="La vie de tous les jours">
+<div class="tr-q">La vie de tous les jours</div>
+<div class="tr-op">
+<button data-a="tmSet" data-k="life" data-v="hab" role="radio" aria-checked="false">
+<svg width="45" height="34" viewBox="0 0 45 34" aria-hidden="true">
+<rect x="4" y="20" width="5" height="10" rx="1.4" fill="#C9CBD2">
+</rect>
+<rect x="12" y="20" width="5" height="10" rx="1.4" fill="#C9CBD2">
+</rect>
+<rect x="20" y="20" width="5" height="10" rx="1.4" fill="#C9CBD2">
+</rect>
+<rect x="28" y="20" width="5" height="10" rx="1.4" fill="#C9CBD2">
+</rect>
+<rect x="36" y="20" width="5" height="10" rx="1.4" fill="#C9CBD2">
+</rect>
+<rect x="4" y="5" width="37" height="7.5" rx="3" fill="#2236D9">
+</rect>
+</svg>
+<span class="tr-opt">
+<b>Comme d'habitude</b>
+<span>Votre budget habituel, hors du projet</span>
+</span>
+<i class="tr-rd">
+</i>
+</button>
+</div>
+<div class="tr-op on">
+<button data-a="tmSet" data-k="life" data-v="own" role="radio" aria-checked="true">
+<svg width="45" height="34" viewBox="0 0 45 34" aria-hidden="true">
+<rect x="4" y="14" width="5" height="16" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="12" y="14" width="5" height="16" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="20" y="14" width="5" height="16" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="28" y="14" width="5" height="16" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="36" y="14" width="5" height="16" rx="1.4" fill="#2236D9">
+</rect>
+</svg>
+<span class="tr-opt">
+<b>Un montant pour ces jours</b>
+<span>Pris dans le budget du projet</span>
+</span>
+<i class="tr-rd">
+</i>
+</button>
+<div class="tr-more">
+<div class="tr-stp">
+<button class="wk-pm" data-a="tmStep" data-k="per" data-v="-100" aria-label="Moins 1 €">−</button>
+<label class="num">
+<input id="tm-per" inputmode="decimal" autocomplete="off" value="9" style="width:0.52em" data-in="tm" data-v="per" aria-label="Montant">€</label>
+<button class="wk-pm" data-a="tmStep" data-k="per" data-v="100" aria-label="Plus 1 €">+</button>
+<span class="mut">
+<span id="tm-tot">par jour : <span class="tr-nw">234&nbsp;€</span> sur 250</span>
+</span>
+</div>
+<div class="tr-add">
+<button class="link" data-a="tmAdd" data-v="we">Autre montant le week-end</button>
+<button class="link" data-a="tmAdd" data-v="day">Un jour à part</button>
+</div>
+</div>
+</div>
+<div class="tr-op">
+<button data-a="tmSet" data-k="life" data-v="share" role="radio" aria-checked="false">
+<svg width="45" height="34" viewBox="0 0 45 34" aria-hidden="true">
+<rect x="4" y="8" width="5" height="22" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="12" y="22" width="5" height="8" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="20.5" y="13.5" width="4" height="16" rx="1.4" fill="none" stroke="#2236D9" stroke-dasharray="2 1.6">
+</rect>
+<rect x="28.5" y="13.5" width="4" height="16" rx="1.4" fill="none" stroke="#2236D9" stroke-dasharray="2 1.6">
+</rect>
+<rect x="36.5" y="13.5" width="4" height="16" rx="1.4" fill="none" stroke="#2236D9" stroke-dasharray="2 1.6">
+</rect>
+</svg>
+<span class="tr-opt">
+<b>Ce qui reste, partagé</b>
+<span>Les jours restants se partagent le budget</span>
+</span>
+<i class="tr-rd">
+</i>
+</button>
+</div>
+</div>
+<div role="radiogroup" aria-label="Une grosse dépense">
+<div class="tr-q">Une grosse dépense</div>
+<div class="tr-op">
+<button data-a="tmSet" data-k="big" data-v="day" role="radio" aria-checked="false">
+<svg width="45" height="34" viewBox="0 0 45 34" aria-hidden="true">
+<rect x="20" y="4" width="5" height="26" rx="1.4" fill="#A9B3F3">
+</rect>
+<rect x="4" y="22" width="5" height="8" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="12" y="22" width="5" height="8" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="20" y="22" width="5" height="8" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="28" y="22" width="5" height="8" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="36" y="22" width="5" height="8" rx="1.4" fill="#2236D9">
+</rect>
+</svg>
+<span class="tr-opt">
+<b>Sur le jour même</b>
+<span>Ce jour-là prend tout</span>
+</span>
+<i class="tr-rd">
+</i>
+</button>
+</div>
+<div class="tr-op on">
+<button data-a="tmSet" data-k="big" data-v="split" role="radio" aria-checked="true">
+<svg width="45" height="34" viewBox="0 0 45 34" aria-hidden="true">
+<rect x="4" y="22" width="5" height="8" rx="1.4" fill="#A9B3F3">
+</rect>
+<rect x="4" y="9" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="12" y="22" width="5" height="8" rx="1.4" fill="#A9B3F3">
+</rect>
+<rect x="12" y="9" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="20" y="22" width="5" height="8" rx="1.4" fill="#A9B3F3">
+</rect>
+<rect x="20" y="9" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="28" y="22" width="5" height="8" rx="1.4" fill="#A9B3F3">
+</rect>
+<rect x="28" y="9" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="36" y="22" width="5" height="8" rx="1.4" fill="#A9B3F3">
+</rect>
+<rect x="36" y="9" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+</svg>
+<span class="tr-opt">
+<b>Répartie sur tous les jours</b>
+<span>Aucune journée ne saute</span>
+</span>
+<i class="tr-rd">
+</i>
+</button>
+</div>
+<div class="tr-op">
+<button data-a="tmSet" data-k="big" data-v="apart" role="radio" aria-checked="false">
+<svg width="45" height="34" viewBox="0 0 45 34" aria-hidden="true">
+<rect x="4" y="18" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="12" y="18" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="20" y="18" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="28" y="18" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="36" y="18" width="5" height="12" rx="1.4" fill="#2236D9">
+</rect>
+<rect x="4" y="5" width="37" height="7.5" rx="3" fill="#A9B3F3">
+</rect>
+</svg>
+<span class="tr-opt">
+<b>À part</b>
+<span>Sort du budget, sans toucher aux jours</span>
+</span>
+<i class="tr-rd">
+</i>
+</button>
+</div>
+</div>
+<div>
+<div class="tr-q">Et aussi</div>
+<label class="row tr-sw">
+<span class="grow">Compter la vraie dépense<span class="sub">D'après vos soldes, même sans rien noter</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="tmSw" data-v="real" checked="">
+</label>
+<label class="row tr-sw">
+<span class="grow">Reporter ce qui n'est pas dépensé<span class="sub">Un jour calme profite aux suivants, un jour cher les réduit</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="tmSw" data-v="carry">
+</label>
+<label class="row tr-sw off">
+<span class="grow">Mettre de côté dès maintenant<span class="sub">Déjà fait : il commence avant la prochaine paie</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="tmSw" data-v="now" disabled="">
+</label>
+<label class="row tr-sw">
+<span class="grow">Épargner le reste à la fin<span class="sub">Une fois fini, l'app propose de virer ce qui n'a pas servi</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="tmSw" data-v="sav">
+</label>
+</div>
+<div class="tr-go">
+<span class="mut" id="tm-fx">Reste à vivre <strong class="up">+88,00&nbsp;€</strong>
+</span>
+<button class="btn pri" data-a="tmApply">Appliquer</button>
+</div>
+</div>
+</div>
