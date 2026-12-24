@@ -7,7 +7,7 @@
    au-dessus (navUp). Le nom d'une page est écrit ici, une seule fois. */
 const PAGES = { monthly: 'Chaque mois', pay: 'Paies', daily: 'Dépenses du quotidien', hist: 'Historique des soldes', trips: 'Prévisionnel', prog: 'Épargne programmée', sit: 'Changer de situation',
   banks: 'Comptes', sync: 'Synchro bancaire', calc: 'Calculs et budgets', notif: 'Notifications', display: 'Affichage', ai: 'Intelligence artificielle', collect: 'Collections', options: 'Fonctions optionnelles', data: 'Sauvegarde et export', pc: 'PC', help: 'Aide et guides', log: 'Journal des versions' };
-/* celles de l'onglet Budget (elles parlent de votre argent) ; les autres sont dans Réglages, derrière la roue */
+/* celles de l'onglet Budget (elles parlent de votre argent) ; les autres sont dans Réglages, ceux de toute l'app */
 const BUDGET_SUBS = ['monthly', 'pay', 'daily', 'hist', 'trips', 'prog', 'sit'];
 const TABS = { home: 'Solde', budget: 'Budget', savings: 'Épargne', invest: 'Bourse' };
 const VIEWS = { flux: 'Cash flow', abos: 'Vos abonnements', cmp: 'Comparer les cycles', cycles: 'Fins de cycle', bilan: 'Le bilan', trip: 'Le projet', age: 'L\'âge de votre argent', patri: 'Patrimoine', blocs: 'Les blocs', dort: 'L\'argent qui dort', fisc: 'Fiscalité', rapport: 'Bilan de patrimoine', recap: 'Ticket de la semaine', collect: 'Collections', stats: 'En chiffres', xray: 'Contenu de vos ETF' };
@@ -33,6 +33,9 @@ function navTo(k, bd) {
 function navBack() { if (navKey() === 'home') return false; const p = navPrev(); navTo(p.k, p.bd); ui.navY = p.y || 0; return true; }
 /* le lien de retour d'une page */
 const backLink = () => `<button class="link" data-a="navBack" style="align-self:flex-start">‹ ${esc(navName(navPrev().k))}</button>`;
+/* le haut d'un onglet : son titre et l'entrée des Réglages. Ce sont ceux de toute l'app : dans Budget (app) l'entrée le dit et se voit ; dans Épargne
+   et dans Bourse, une roue discrète mène au même endroit */
+const tabTop = (t, app) => `<div class="tb-h"><h1>${t}</h1><button class="tb-set${app ? ' app' : ''}" data-a="tab" data-v="settings" aria-label="Réglages de l'app"><svg viewBox="0 0 24 24" width="${app ? 18 : 22}" height="${app ? 18 : 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GEAR}</svg>${app ? 'Réglages de l\'app' : ''}</button></div>`;
 /* actions (data-a) */
 Object.assign(A, {
   navBack: () => { navBack(); },

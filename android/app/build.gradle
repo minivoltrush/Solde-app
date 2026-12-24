@@ -3,7 +3,7 @@ android {
   namespace 'io.github.minivoltrush.solde'
   compileSdk 35
   defaultConfig {
-    applicationId 'io.github.minivoltrush.solde'; minSdk 26; targetSdk 35; versionCode 218; versionName '4.3.32'
+    applicationId 'io.github.minivoltrush.solde'; minSdk 26; targetSdk 35; versionCode 219; versionName '4.3.33'
     // Version de test : compilée par la CI depuis une autre branche que main (release de test). Lue par le pont canal() ;
     // ouvre les fonctions réservées aux pré-releases (synchro bancaire). Hors CI : version normale.
     def ref = System.getenv('GITHUB_REF_NAME')

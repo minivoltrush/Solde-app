@@ -1,4 +1,4 @@
-/* Réglages · la liste des réglages, ouverte par la roue de Budget, et toutes les sous-pages (settings), celles de l'onglet Budget comprises
+/* Réglages · la liste des réglages, ouverte par le bouton « Réglages de l'app » de Budget ou la roue d'Épargne et de Bourse (tabTop), et toutes les sous-pages (settings), celles de l'onglet Budget comprises
    (ui.tab = 'settings', ui.sub).
    Dépend de : presque tous les domaines (résumés des catégories, pages Historique, IA, Aide), PAGES, backLink (socle/navigation.js). */
 /* interrupteur d'une ligne de réglage (libellé, data-ch, état, sous-titre, attributs) */

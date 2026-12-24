@@ -1280,8 +1280,10 @@ button.ms-r{border:0;background:none;padding:0;font:inherit}
 .wd-lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:12.5px;color:#575A63}.wd-lg span{display:flex;align-items:center;gap:6px}.wd-lg i{flex:none;width:13px;height:11px;border-radius:3px}.wd-lg .ha{width:16px;height:0;border-radius:0;border-top:2.4px dashed #2236D9}.wd-lg .sp{background:#101114}.wd-lg .lo{background:#DDF0E2}.wd-lg .hi{background:repeating-linear-gradient(135deg,#D9534A 0 1.6px,#FBE3E0 1.6px 5px)}
 .wd-hb h2{font-size:19px;margin:0}.wd-hb .wd-x{margin-top:6px}
 /* Budget (src/ui/budget/) : les bandes de la paie, la liste, les vignettes */
-.bu{gap:0;--bw:clamp(92px,calc(100vw - 222px),132px)}.bu .up{color:#0F7A36}.bu .down{color:#C8261B}.bu-h{display:flex;align-items:center;gap:12px}.bu-h h1{flex:1}
-.bu-gear{width:44px;height:44px;flex:none;border:1.3px solid #D9DBE1;border-radius:50%;background:#fff;color:#101114;display:flex;align-items:center;justify-content:center;padding:0}
+.bu{gap:0;--bw:clamp(92px,calc(100vw - 222px),132px)}.bu .up{color:#0F7A36}.bu .down{color:#C8261B}
+.tb-h{display:flex;align-items:center;gap:12px}.tb-h h1{flex:1}
+/* l'entrée des Réglages : une roue grise ; dans Budget (app), une pastille noire qui dit que ce sont ceux de toute l'app */
+.tb-set{width:44px;height:44px;margin:-3px -11px -3px 0;flex:none;border:0;background:none;color:#8A8D96;display:flex;align-items:center;justify-content:center;gap:7px;padding:0}.tb-set.app{width:auto;margin:0;padding:0 16px 0 13px;border-radius:22px;background:#101114;color:#fff;font-size:14px;font-weight:650;white-space:nowrap}
 .bu-w{margin-top:10px;line-height:1.45}.bu-k{margin-top:16px;font-size:13px;color:#575A63}.bu-n{font-size:62px;margin-top:4px}.bu-n small{font-size:32px;font-weight:750}
 .bu-g{position:relative;margin-top:18px}
 .bu-b{position:absolute;left:0;width:var(--bw);padding:0;border:0;border-radius:7px;overflow:hidden;background:repeating-linear-gradient(-45deg,currentColor 0 1.6px,transparent 1.6px 5px)}

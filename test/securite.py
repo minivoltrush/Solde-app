@@ -82,7 +82,7 @@ MESURE = """async c => { const q = () => document.querySelector('.scrub[data-sc=
 
 
 def pages(pg, act):
-    """Toutes les sous-pages : celles que listent l'onglet Budget et les Réglages, derrière sa roue."""
+    """Toutes les sous-pages : celles que listent l'onglet Budget et les Réglages."""
     out = []
     for t in ('budget', 'settings'): act('tab', t); out += pg.evaluate("() => [...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v)")
     assert 'monthly' in out and 'notif' in out and len(set(out)) > 14, 'sous-pages introuvables : ' + ', '.join(out)
