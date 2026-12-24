@@ -1,0 +1,4334 @@
+{
+ "plan": {
+  "plan": [
+   {
+    "d": "2026-12-08",
+    "t": "Demain : 133,69 € par jour jusqu'au 31 déc.",
+    "b": "Reste à vivre 2 540,17 €. Budget de la semaine : 11,80 € disponibles, 15,00 € de plus demain matin.",
+    "w": "127,17 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-09",
+    "t": "Demain : Épargne LEP −50,00 €",
+    "b": "Reste à vivre 2 525,17 €.",
+    "w": "133,69 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-10",
+    "t": "Virement à faire : Épargne LEP 50,00 €",
+    "b": "Validez-le dans Solde une fois fait. Demain : Stockage en ligne −1,99 €. Reste à vivre 2 510,17 €. Rappel : votre investissement du mois.",
+    "w": "140,29 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-11",
+    "t": "Demain : Cadeau −120,00 €",
+    "b": "Reste à vivre 2 510,17 €.",
+    "w": "147,66 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-12",
+    "t": "Demain : 166,34 € par jour jusqu'au 31 déc.",
+    "b": "Reste à vivre 2 495,17 €.",
+    "w": "156,89 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-13",
+    "t": "Votre ticket de la semaine est prêt",
+    "b": "2 prélèvements passés cette semaine, reste à vivre 2 480,17 €. Demain : 177,16 € par jour jusqu'au 31 déc. Reste à vivre 2 480,17 €. Budget de la semaine prochaine à fixer.",
+    "w": "166,34 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ],
+    "x": "recap",
+    "bt": "week"
+   },
+   {
+    "d": "2026-12-14",
+    "t": "Demain : Assurance auto −90,00 €",
+    "b": "Reste à vivre 2 466,17 €.",
+    "w": "177,16 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-15",
+    "t": "Demain : Musique en ligne −10,99 €",
+    "b": "Reste à vivre 2 452,17 €. Aucun achat noté depuis 7 jours : le reste à vivre est peut-être trop haut. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+    "w": "189,71 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-16",
+    "t": "Demain : 221,65 € par jour jusqu'au 31 déc.",
+    "b": "Reste à vivre 2 438,17 €. Aucun achat noté depuis 8 jours : le reste à vivre est peut-être trop haut.",
+    "w": "204,35 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-17",
+    "t": "Demain : Hôtel −150,00 €",
+    "b": "Reste à vivre 2 424,17 €. Aucun achat noté depuis 9 jours : le reste à vivre est peut-être trop haut.",
+    "w": "221,65 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-18",
+    "t": "Demain : Box internet −24,99 €",
+    "b": "Reste à vivre 2 424,17 €. Aucun achat noté depuis 10 jours : le reste à vivre est peut-être trop haut.",
+    "w": "242,42 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 0
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-19",
+    "t": "Demain : Virement vers LEP −100,00 €",
+    "b": "Reste à vivre 2 424,17 €. Aucun achat noté depuis 11 jours : le reste à vivre est peut-être trop haut.",
+    "w": "242,42 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 0
+     }
+    ]
+   },
+   {
+    "d": "2026-12-20",
+    "t": "Votre ticket de la semaine est prêt",
+    "b": "4 prélèvements passés cette semaine, reste à vivre 2 424,17 €. Demain : 242,42 € par jour jusqu'au 31 déc. Reste à vivre 2 424,17 €. Aucun achat noté depuis 12 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "w": "242,42 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ],
+    "x": "recap",
+    "bt": "week"
+   },
+   {
+    "d": "2026-12-21",
+    "t": "Demain : Salaire +1 520,00 €",
+    "b": "Reste à vivre 2 424,17 €. Aucun achat noté depuis 13 jours : le reste à vivre est peut-être trop haut.",
+    "w": "242,42 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2026-12-22",
+    "t": "Demain : Assurance auto −48,30 €",
+    "b": "Reste à vivre 2 410,17 €. Aucun achat noté depuis 14 jours : le reste à vivre est peut-être trop haut.",
+    "w": "242,42 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2026-12-23",
+    "t": "Demain : 299,52 € par jour jusqu'au 31 déc.",
+    "b": "Reste à vivre 2 396,17 €. Aucun achat noté depuis 15 jours : le reste à vivre est peut-être trop haut.",
+    "w": "267,80 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2026-12-24",
+    "t": "Demain : 340,31 € par jour jusqu'au 31 déc.",
+    "b": "Reste à vivre 2 382,17 €. Aucun achat noté depuis 16 jours : le reste à vivre est peut-être trop haut.",
+    "w": "299,52 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2026-12-25",
+    "t": "Demain : 394,70 € par jour jusqu'au 31 déc.",
+    "b": "Reste à vivre 2 368,17 €. Aucun achat noté depuis 17 jours : le reste à vivre est peut-être trop haut.",
+    "w": "340,31 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2026-12-26",
+    "t": "Demain : 470,83 € par jour jusqu'au 31 déc.",
+    "b": "Reste à vivre 2 354,17 €. Aucun achat noté depuis 18 jours : le reste à vivre est peut-être trop haut.",
+    "w": "394,70 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2026-12-27",
+    "t": "Votre ticket de la semaine est prêt",
+    "b": "1 prélèvement passé cette semaine, reste à vivre 2 340,17 €. Demain : 585,04 € par jour jusqu'au 31 déc. Reste à vivre 2 340,17 €. Aucun achat noté depuis 19 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "w": "470,83 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ],
+    "x": "recap",
+    "bt": "week"
+   },
+   {
+    "d": "2026-12-28",
+    "t": "Demain : 775,39 € par jour jusqu'au 31 déc.",
+    "b": "Reste à vivre 2 326,17 €. Aucun achat noté depuis 20 jours : le reste à vivre est peut-être trop haut.",
+    "w": "585,04 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2026-12-29",
+    "t": "Demain : Forfait mobile −12,99 €",
+    "b": "Reste à vivre 2 312,17 €. Aucun achat noté depuis 21 jours : le reste à vivre est peut-être trop haut. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+    "w": "775,39 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2026-12-30",
+    "t": "Demain : Carte à débit différé −304,10 €",
+    "b": "Reste à vivre 2 298,17 €. Aucun achat noté depuis 22 jours : le reste à vivre est peut-être trop haut.",
+    "w": "1 156,09 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2026-12-31",
+    "t": "Demain : Électricité −146,00 €",
+    "b": "Reste à vivre 3 277,91 €. Aucun achat noté depuis 23 jours : le reste à vivre est peut-être trop haut.",
+    "w": "2 298,17 € / jour",
+    "p": "débit le 31 déc.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-01",
+    "t": "Demain : 108,80 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 263,91 €. Aucun achat noté depuis 24 jours : le reste à vivre est peut-être trop haut. Prime : prévu d'ici la fin de l'année, toujours rien.",
+    "w": "105,74 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-02",
+    "t": "Demain : Mutuelle −21,40 €",
+    "b": "Reste à vivre 3 249,91 €. Aucun achat noté depuis 25 jours : le reste à vivre est peut-être trop haut.",
+    "w": "108,80 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-03",
+    "t": "Votre ticket de la semaine est prêt",
+    "b": "5 prélèvements passés cette semaine, reste à vivre 3 235,91 €. Demain : Remboursement Léa +480,00 €, Assurance habitation −9,60 €. Reste à vivre 3 235,91 €. Aucun achat noté depuis 26 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "w": "112,07 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ],
+    "x": "recap",
+    "bt": "week"
+   },
+   {
+    "d": "2027-01-04",
+    "t": "Demain : Remboursement Hugo +480,00 €, Aide au logement +190,00 €, Loyer −1 350,00 €",
+    "b": "Reste à vivre 3 221,91 €. Aucun achat noté depuis 27 jours : le reste à vivre est peut-être trop haut.",
+    "w": "115,57 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-05",
+    "t": "Demain : 123,38 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 207,91 €. Aucun achat noté depuis 28 jours : le reste à vivre est peut-être trop haut.",
+    "w": "119,33 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-06",
+    "t": "Demain : 127,76 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 193,91 €. Aucun achat noté depuis 29 jours : le reste à vivre est peut-être trop haut.",
+    "w": "123,38 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-07",
+    "t": "Demain : 132,50 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 179,91 €. Aucun achat noté depuis 30 jours : le reste à vivre est peut-être trop haut.",
+    "w": "127,76 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-08",
+    "t": "Demain : 137,65 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 165,91 €. Aucun achat noté depuis 31 jours : le reste à vivre est peut-être trop haut.",
+    "w": "132,50 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-09",
+    "t": "Demain : Épargne LEP −50,00 €",
+    "b": "Reste à vivre 3 151,91 €. Aucun achat noté depuis 32 jours : le reste à vivre est peut-être trop haut.",
+    "w": "137,65 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-10",
+    "t": "Votre ticket de la semaine est prêt",
+    "b": "3 prélèvements passés cette semaine, reste à vivre 3 137,91 €. Virement à faire : Épargne LEP 50,00 €. Validez-le dans Solde une fois fait. Demain : Stockage en ligne −1,99 €. Reste à vivre 3 137,91 €. Aucun achat noté depuis 33 jours : le reste à vivre est peut-être trop haut. Rappel : votre investissement du mois. Budget de la semaine prochaine à fixer.",
+    "w": "143,27 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ],
+    "x": "recap",
+    "bt": "week"
+   },
+   {
+    "d": "2027-01-11",
+    "t": "Demain : 156,20 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 123,91 €. Aucun achat noté depuis 34 jours : le reste à vivre est peut-être trop haut.",
+    "w": "149,42 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-12",
+    "t": "Demain : 163,68 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 109,91 €. Aucun achat noté depuis 35 jours : le reste à vivre est peut-être trop haut. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+    "w": "156,20 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-13",
+    "t": "Demain : 172,00 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 095,91 €. Aucun achat noté depuis 36 jours : le reste à vivre est peut-être trop haut.",
+    "w": "163,68 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-14",
+    "t": "Demain : 181,29 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 081,91 €. Aucun achat noté depuis 37 jours : le reste à vivre est peut-être trop haut.",
+    "w": "172,00 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-15",
+    "t": "Demain : Musique en ligne −10,99 €",
+    "b": "Reste à vivre 3 067,91 €. Aucun achat noté depuis 38 jours : le reste à vivre est peut-être trop haut. Prime : prévu d'ici la fin de l'année, toujours rien.",
+    "w": "181,29 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-16",
+    "t": "Demain : 203,59 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 053,91 €. Aucun achat noté depuis 39 jours : le reste à vivre est peut-être trop haut.",
+    "w": "191,74 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-17",
+    "t": "Votre ticket de la semaine est prêt",
+    "b": "2 prélèvements passés cette semaine, reste à vivre 3 039,91 €. Demain : 217,14 € par jour jusqu'au 31 janv. Reste à vivre 3 039,91 €. Aucun achat noté depuis 40 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "w": "203,59 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ],
+    "x": "recap",
+    "bt": "week"
+   },
+   {
+    "d": "2027-01-18",
+    "t": "Demain : Box internet −24,99 €",
+    "b": "Reste à vivre 3 025,91 €. Aucun achat noté depuis 41 jours : le reste à vivre est peut-être trop haut.",
+    "w": "217,14 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-19",
+    "t": "Demain : 250,99 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 3 011,91 €. Aucun achat noté depuis 42 jours : le reste à vivre est peut-être trop haut.",
+    "w": "232,76 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-20",
+    "t": "Demain : 272,54 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 2 997,91 €. Aucun achat noté depuis 43 jours : le reste à vivre est peut-être trop haut.",
+    "w": "250,99 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-21",
+    "t": "Demain : 298,39 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 2 983,91 €. Aucun achat noté depuis 44 jours : le reste à vivre est peut-être trop haut.",
+    "w": "272,54 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-22",
+    "t": "Demain : Assurance auto −48,30 €",
+    "b": "Reste à vivre 2 969,91 €. Aucun achat noté depuis 45 jours : le reste à vivre est peut-être trop haut.",
+    "w": "298,39 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-23",
+    "t": "Demain : 369,49 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 2 955,91 €. Aucun achat noté depuis 46 jours : le reste à vivre est peut-être trop haut.",
+    "w": "329,99 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-24",
+    "t": "Votre ticket de la semaine est prêt",
+    "b": "2 prélèvements passés cette semaine, reste à vivre 2 941,91 €. Demain : 420,27 € par jour jusqu'au 31 janv. Reste à vivre 2 941,91 €. Aucun achat noté depuis 47 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "w": "369,49 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ],
+    "x": "recap",
+    "bt": "week"
+   },
+   {
+    "d": "2027-01-25",
+    "t": "Demain : 487,99 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 2 927,91 €. Aucun achat noté depuis 48 jours : le reste à vivre est peut-être trop haut.",
+    "w": "420,27 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-26",
+    "t": "Demain : Salaire +1 520,00 €",
+    "b": "Reste à vivre 2 913,91 €. Aucun achat noté depuis 49 jours : le reste à vivre est peut-être trop haut. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+    "w": "487,99 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-27",
+    "t": "Demain : 724,98 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 2 899,91 €. Aucun achat noté depuis 50 jours : le reste à vivre est peut-être trop haut.",
+    "w": "582,78 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-28",
+    "t": "Demain : 961,97 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 2 885,91 €. Aucun achat noté depuis 51 jours : le reste à vivre est peut-être trop haut.",
+    "w": "724,98 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-29",
+    "t": "Demain : Forfait mobile −12,99 €",
+    "b": "Reste à vivre 2 871,91 €. Aucun achat noté depuis 52 jours : le reste à vivre est peut-être trop haut. Prime : prévu d'ici la fin de l'année, toujours rien.",
+    "w": "961,97 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-30",
+    "t": "Demain : 2 857,91 € par jour jusqu'au 31 janv.",
+    "b": "Reste à vivre 2 857,91 €. Aucun achat noté depuis 53 jours : le reste à vivre est peut-être trop haut.",
+    "w": "1 435,96 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-01-31",
+    "t": "Votre ticket de la semaine est prêt",
+    "b": "1 prélèvement passé cette semaine, reste à vivre 3 747,65 €. Demain : Électricité −146,00 €. Reste à vivre 3 747,65 €. Aucun achat noté depuis 54 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "w": "2 857,91 € / jour",
+    "p": "débit le 31 janv.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ],
+    "x": "recap",
+    "bt": "week"
+   },
+   {
+    "d": "2027-02-01",
+    "t": "Demain : 138,28 € par jour jusqu'au 28 févr.",
+    "b": "Reste à vivre 3 733,65 €. Aucun achat noté depuis 55 jours : le reste à vivre est peut-être trop haut.",
+    "w": "133,84 € / jour",
+    "p": "débit le 28 févr.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-02-02",
+    "t": "Demain : Mutuelle −21,40 €",
+    "b": "Reste à vivre 3 719,65 €. Aucun achat noté depuis 56 jours : le reste à vivre est peut-être trop haut.",
+    "w": "138,28 € / jour",
+    "p": "débit le 28 févr.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-02-03",
+    "t": "Demain : Remboursement Léa +480,00 €, Assurance habitation −9,60 €",
+    "b": "Reste à vivre 3 705,65 €. Aucun achat noté depuis 57 jours : le reste à vivre est peut-être trop haut.",
+    "w": "143,06 € / jour",
+    "p": "débit le 28 févr.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-02-04",
+    "t": "Demain : Remboursement Hugo +480,00 €, Aide au logement +190,00 €, Loyer −1 350,00 €",
+    "b": "Reste à vivre 3 691,65 €. Aucun achat noté depuis 58 jours : le reste à vivre est peut-être trop haut.",
+    "w": "148,23 € / jour",
+    "p": "débit le 28 févr.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "d": "2027-02-05",
+    "t": "Demain : 159,90 € par jour jusqu'au 28 févr.",
+    "b": "Reste à vivre 3 677,65 €. Aucun achat noté depuis 59 jours : le reste à vivre est peut-être trop haut.",
+    "w": "153,82 € / jour",
+    "p": "débit le 28 févr.",
+    "n": [
+     {
+      "l": "Remboursement Hugo",
+      "a": "+480,00 €",
+      "d": "5 déc.",
+      "c": 1,
+      "p": 1
+     },
+     {
+      "l": "Épargne LEP",
+      "a": "−50,00 €",
+      "d": "10 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Stockage en ligne",
+      "a": "−1,99 €",
+      "d": "11 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Cadeau",
+      "a": "−120,00 €",
+      "d": "12 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Assurance auto",
+      "a": "−90,00 €",
+      "d": "15 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Musique en ligne",
+      "a": "−10,99 €",
+      "d": "16 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Hôtel",
+      "a": "−150,00 €",
+      "d": "18 déc.",
+      "c": -1,
+      "p": 1
+     },
+     {
+      "l": "Box internet",
+      "a": "−24,99 €",
+      "d": "19 déc.",
+      "c": -1,
+      "p": 1
+     }
+    ]
+   }
+  ],
+  "on": true,
+  "h": 20,
+  "m": 0,
+  "w": false
+ },
+ "widgets": {
+  "wk": {
+   "on": true,
+   "hid": false,
+   "last": 20727,
+   "seen": -1,
+   "lines": [
+    {
+     "id": "CW8.PA",
+     "q": 3,
+     "name": "MSCI World",
+     "fp": "",
+     "fk": 1
+    },
+    {
+     "id": "PAEEM.PA",
+     "q": 40,
+     "name": "PEA Emergent ESG Transition",
+     "fp": "",
+     "fk": 1
+    },
+    {
+     "id": "AAPL",
+     "q": 5,
+     "name": "Apple Inc.",
+     "fp": "",
+     "fk": 1
+    }
+   ]
+  },
+  "week": {
+   "tl": [
+    {
+     "at": 0,
+     "v": 1180,
+     "w": 0,
+     "nx": {
+      "cr": 1500,
+      "at": 1796799600000
+     }
+    },
+    {
+     "at": 1796799600000,
+     "v": 2180,
+     "w": 0,
+     "nx": {
+      "cr": 1500,
+      "at": 1796886000000
+     }
+    },
+    {
+     "at": 1796886000000,
+     "v": 2180,
+     "w": 0,
+     "nx": {
+      "cr": 1500,
+      "at": 1796972400000
+     }
+    },
+    {
+     "at": 1796972400000,
+     "v": 2180,
+     "w": 0,
+     "nx": {
+      "cr": 1500,
+      "at": 1797058800000
+     }
+    },
+    {
+     "at": 1797058800000,
+     "v": 3680,
+     "w": 0,
+     "nx": {
+      "cr": 1500,
+      "at": 1797145200000
+     }
+    },
+    {
+     "at": 1797145200000,
+     "v": 5180,
+     "w": 0,
+     "nx": {
+      "cr": 1400,
+      "at": 1797231600000
+     }
+    },
+    {
+     "at": 1797202800000,
+     "v": 0,
+     "w": 1,
+     "nx": {
+      "cr": 1400,
+      "at": 1797231600000
+     }
+    },
+    {
+     "at": 1797231600000,
+     "v": 1400,
+     "w": 1,
+     "nx": {
+      "cr": 1400,
+      "at": 1797318000000
+     }
+    },
+    {
+     "at": 1797318000000,
+     "v": 2800,
+     "w": 1,
+     "nx": {
+      "cr": 1400,
+      "at": 1797404400000
+     }
+    },
+    {
+     "at": 1797404400000,
+     "v": 4200,
+     "w": 1,
+     "nx": {
+      "cr": 1400,
+      "at": 1797490800000
+     }
+    },
+    {
+     "at": 1797490800000,
+     "v": 5600,
+     "w": 1,
+     "nx": {
+      "cr": 6250,
+      "at": 1797577200000
+     }
+    },
+    {
+     "at": 1797577200000,
+     "v": 11850,
+     "w": 1,
+     "nx": {
+      "cr": 6250,
+      "at": 1797663600000
+     }
+    },
+    {
+     "at": 1797663600000,
+     "v": 18100,
+     "w": 1,
+     "nx": {
+      "cr": 6250,
+      "at": 1797750000000
+     }
+    },
+    {
+     "at": 1797750000000,
+     "v": 24350,
+     "w": 1,
+     "nx": null
+    }
+   ],
+   "end": 1797807600000,
+   "mon": 1796598000000,
+   "sv": "8 déc.",
+   "svT": 1796756400000,
+   "wk": [
+    {
+     "c": [
+      [
+       1500,
+       640
+      ],
+      [
+       1500,
+       1180
+      ],
+      [
+       1500,
+       0
+      ],
+      [
+       1500,
+       0
+      ],
+      [
+       1500,
+       0,
+       3500
+      ],
+      [
+       1500,
+       0
+      ],
+      [
+       1500,
+       0
+      ]
+     ],
+     "sp": 1820,
+     "bud": 10500
+    },
+    {
+     "c": [
+      [
+       1400,
+       0
+      ],
+      [
+       1400,
+       0
+      ],
+      [
+       1400,
+       0
+      ],
+      [
+       1400,
+       0
+      ],
+      [
+       6250,
+       0
+      ],
+      [
+       6250,
+       0
+      ],
+      [
+       6250,
+       0
+      ]
+     ],
+     "sp": 0,
+     "bud": 24350
+    }
+   ]
+  },
+  "curve": {
+   "p": [
+    178675,
+    199000,
+    199000,
+    177100,
+    177100,
+    172800,
+    172800,
+    227000,
+    275000,
+    275000,
+    275000,
+    275000,
+    270000,
+    269801,
+    257801,
+    257801,
+    257801,
+    248801,
+    247702,
+    247702,
+    232702,
+    230203,
+    220203,
+    220203,
+    372203,
+    367373,
+    367373,
+    367373,
+    367373,
+    367373,
+    367373,
+    367373,
+    366074,
+    284744,
+    270144,
+    270144,
+    268004,
+    315044,
+    247044,
+    247044,
+    247044,
+    247044,
+    247044,
+    242044,
+    241845,
+    241845,
+    241845,
+    241845,
+    241845,
+    240746,
+    240746,
+    240746,
+    238247,
+    238247,
+    238247,
+    238247,
+    233417
+   ],
+   "x0": 1795820400000,
+   "end": 1800745200000,
+   "low": 22,
+   "lv": 220203,
+   "ld": "20 déc.",
+   "from": "28 nov.",
+   "to": "23 janv."
+  },
+  "hide": false,
+  "card": true,
+  "t": 1796736600000,
+  "rav": {
+   "v": 254337,
+   "perDay": 12717,
+   "days": 24,
+   "pay": "31 déc.",
+   "prog": 0.22580645161290322,
+   "neg": false
+  },
+  "lines": [],
+  "accts": [
+   {
+    "id": "s:l1",
+    "name": "Livret A · LCL",
+    "col": "#0F7A36",
+    "kind": "livret",
+    "v": 865000,
+    "b": null,
+    "fixed": 865000,
+    "lines": [],
+    "fill": 0.377,
+    "extra": "Plafond 22 950 € · 38 %"
+   },
+   {
+    "id": "s:l2",
+    "name": "LEP · BoursoBank",
+    "col": "#0F7A36",
+    "kind": "livret",
+    "v": 585000,
+    "b": null,
+    "fixed": 585000,
+    "lines": [],
+    "fill": 0.585,
+    "extra": "Plafond 10 000 € · 59 %"
+   },
+   {
+    "id": "s:l3",
+    "name": "PEL · LCL",
+    "col": "#0F7A36",
+    "kind": "livret",
+    "v": 184000,
+    "b": null,
+    "fixed": 184000,
+    "lines": [],
+    "fill": 0.03,
+    "extra": "Plafond 61 200 € · 3 %"
+   },
+   {
+    "id": "s:l4",
+    "name": "Livret boosté · BoursoBank",
+    "col": "#0F7A36",
+    "kind": "livret",
+    "v": 300000,
+    "b": null,
+    "fixed": 300000,
+    "lines": [],
+    "extra": "2,00 % · +50,00 € en 2026"
+   }
+  ],
+  "patri": {
+   "v": 2286000,
+   "parts": [
+    {
+     "l": "Comptes",
+     "v": 227000,
+     "c": "#9A9CA3"
+    },
+    {
+     "l": "Livret A",
+     "v": 865000,
+     "c": "#0F7A36"
+    },
+    {
+     "l": "LEP",
+     "v": 585000,
+     "c": "#5DAE70"
+    },
+    {
+     "l": "Livret boosté",
+     "v": 300000,
+     "c": "#A3D3AE"
+    },
+    {
+     "l": "PEL",
+     "v": 184000,
+     "c": "#1F5E35"
+    },
+    {
+     "l": "Collection",
+     "v": 125000,
+     "c": "#C2428A"
+    }
+   ]
+  },
+  "fees": 610
+ },
+ "reply": [
+  {
+   "id": "card",
+   "n": "Noter un achat"
+  }
+ ],
+ "quick": {
+  "card": 1,
+  "banks": []
+ }
+}

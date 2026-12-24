@@ -1,0 +1,204 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Budget</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#0E8A9A" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7">
+</path>
+</svg>
+</span>
+<h1>Prévisionnel</h1>
+</div>
+<div class="fz-h">Solde prévu</div>
+<div class="pv-cw">
+<div class="pv-ch" id="pv-ch" data-x0="20795" data-x1="20856">
+<svg viewBox="0 0 354 132" preserveAspectRatio="none" role="img" aria-label="Solde prévu du 8&nbsp;déc. au 7&nbsp;févr.">
+<path d="M0.0 55.2H5.7V55.2H11.4V56.5H17.1V56.6H22.8V59.8H28.5V59.8H34.3V59.8H40.0V62.2H45.7V62.4H51.4V62.4H57.1V66.4H62.8V67.1H68.5V69.7H74.2V69.7H79.9V132H0.0Z" fill="#2236D9" fill-opacity="1">
+</path>
+<path d="M79.9 29.5H85.6V30.8H91.4V30.8H97.1V30.8H102.8V30.8H108.5V30.8H114.2V30.8H119.9V30.8H125.6V31.1H131.3V52.6H137.0V56.5H142.7V56.5H148.5V57.1H154.2V44.6H159.9V62.6H165.6V62.6H171.3V62.6H177.0V62.6H182.7V62.6H188.4V63.9H194.1V64.0H199.8V64.0H205.5V64.0H211.3V64.0H217.0V64.0H222.7V64.3H228.4V64.3H234.1V64.3H239.8V64.9H245.5V64.9H251.2V64.9H256.9V64.9H262.6V66.2H268.4V66.2H274.1V66.2H279.8V66.2H285.5V132H79.9Z" fill="#2236D9" fill-opacity="0.55">
+</path>
+<path d="M285.5 26.0H291.2V26.0H296.9V26.0H302.6V26.3H308.3V37.8H314.0V41.7H319.7V41.7H325.5V42.3H331.2V29.8H336.9V47.8H342.6V47.8H348.3V47.8H354.0V132H285.5Z" fill="#2236D9" fill-opacity="0.28">
+</path>
+<path d="M79.9 16V132" stroke="#101114" stroke-dasharray="2 3" vector-effect="non-scaling-stroke">
+</path>
+<path d="M285.5 16V132" stroke="#101114" stroke-dasharray="2 3" vector-effect="non-scaling-stroke">
+</path>
+</svg>
+<span class="pv-pay" style="left:clamp(40px,22.58%,calc(100% - 40px))">paie 22&nbsp;déc.</span>
+<span class="pv-pay" style="left:clamp(40px,80.65%,calc(100% - 40px))">paie 27&nbsp;janv.</span>
+<span class="pv-ev" style="left:0.00%">2 202 €</span>
+<span class="pv-ev d" style="left:22.58%">2 334 €</span>
+<span class="pv-ev d" style="left:80.65%">2 894 €</span>
+</div>
+<div class="pv-ms" style="height:90px">
+<button class="pv-m tr" data-a="openTrip" data-v="t1" style="left:16.13%;width:8.47%;top:0px" aria-label="Lisbonne, du 18&nbsp;déc. au 21&nbsp;déc.">
+<i aria-hidden="true">✈️</i>
+</button>
+<button class="pv-m rv late" data-a="openRecv" data-v="r1" style="left:0.00%;width:50.85%;top:30px">
+<i aria-hidden="true">
+</i>
+<span>Remboursement mutuelle</span>
+</button>
+<button class="pv-m rv" data-a="openRecv" data-v="r2" style="left:37.10%;width:17.23%;top:60px">
+<i aria-hidden="true">
+</i>
+<span>Prime</span>
+</button>
+</div>
+<div class="pv-ax">
+<span class="s">aujourd'hui</span>
+<span style="left:38.71%">janvier</span>
+<span style="left:88.71%">février</span>
+</div>
+<div class="pv-tp" aria-live="polite">
+<span>Le montant : la veille de chaque paie. Un doigt lit un jour, deux font défiler.</span>
+</div>
+</div>
+<div class="pv-fz">
+<div class="fz-h">Ce qui compte, et quand</div>
+<div class="fz">
+<svg height="346" viewBox="0 0 46 346" aria-hidden="true">
+<line class="rl" x1="36" y1="39" x2="36" y2="317">
+</line>
+<path class="ar" d="M29 223C16 223 16 39 23 39">
+</path>
+<path class="ah" d="M28 39l-6 -3.6v7.2z">
+</path>
+<circle class="n-now" cx="36" cy="39" r="6">
+</circle>
+<circle class="n-pd" cx="36" cy="107" r="4">
+</circle>
+<circle class="n-rv late" cx="36" cy="165" r="5">
+</circle>
+<circle class="n-trip" cx="36" cy="223" r="5">
+</circle>
+<rect class="n-pay" x="29" y="268.75" width="14" height="2.5" rx="1.25">
+</rect>
+<circle class="n-rv" cx="36" cy="317" r="5">
+</circle>
+</svg>
+<button class="fz-r fz-now" data-a="ravOpen" aria-label="Reste à vivre : voir le calcul" style="height:78px">
+<span class="fz-t">Aujourd'hui · reste à vivre</span>
+<div class="l">
+<span class="num">2 543,37&nbsp;€</span>
+<span class="fz-how">Le calcul<i aria-hidden="true">›</i>
+</span>
+</div>
+<div class="s">
+<span>voyages et projets déjà déduits : 250,00&nbsp;€</span>
+</div>
+</button>
+<button class="fz-r fz-pd" data-a="openPend" data-v="p1" style="height:58px">
+<div class="l">
+<span>Restaurant</span>
+<span>−38,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>payée le 6&nbsp;déc.</span>
+<b class="rap">rappel, non déduit</b>
+</div>
+</button>
+<button class="fz-r" data-a="openRecv" data-v="r1" style="height:58px">
+<div class="l">
+<span>Remboursement mutuelle</span>
+<span class="g">≈ 45,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>
+<em>En retard</em> · d'ici fin nov.</span>
+<b class="g">ajouté à son arrivée</b>
+</div>
+</button>
+<button class="fz-r" data-a="openTrip" data-v="t1" style="height:58px">
+<div class="l">
+<span>✈️ Lisbonne</span>
+<span>−250,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>18 → 21&nbsp;déc.</span>
+<b>déduit dès aujourd'hui</b>
+</div>
+</button>
+<div class="fz-r fz-pay" style="height:36px">
+<span>Paie · 22&nbsp;déc.</span>
+</div>
+<button class="fz-r" data-a="openRecv" data-v="r2" style="height:58px">
+<div class="l">
+<span>Prime</span>
+<span class="g">300,00&nbsp;€ à 500,00&nbsp;€</span>
+</div>
+<div class="s">
+<span>d'ici fin 2026</span>
+<b class="g">ajouté à son arrivée</b>
+</div>
+</button>
+</div>
+<div class="fz-k">
+<span>
+<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
+<path d="M16 12C5 12 5 4 12 4" fill="none" stroke="#2236D9" stroke-width="1.5">
+</path>
+<path d="M18 4l-6 -3.2v6.4z" fill="#2236D9">
+</path>
+</svg>
+<span>
+<b>Sortie prévue</b> déduite tout de suite</span>
+</span>
+<span>
+<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
+<circle cx="11" cy="7" r="5" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-dasharray="2.2 1.8">
+</circle>
+</svg>
+<span>
+<b>Rentrée attendue</b> ajoutée seulement à son arrivée</span>
+</span>
+<span>
+<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
+<circle cx="11" cy="7" r="4" fill="#B9BBC2">
+</circle>
+</svg>
+<span>
+<b>Déjà payé</b> pas encore débité : rappel</span>
+</span>
+</div>
+</div>
+<section>
+<div class="fz-h">Ajouter</div>
+<div class="pv-add">
+<button class="btn" data-a="newRecv">+ À recevoir</button>
+<button class="btn" data-a="newPend">+ Déjà payé</button>
+<button class="btn" data-a="newTrip">+ Voyage, projet</button>
+</div>
+</section>
+<section>
+<div class="fz-h">Terminé</div>
+<details class="pv-got">
+<summary>Reçues (1)</summary>
+<button class="row rv-row" data-a="openRecv" data-v="r3">
+<span class="grow">Caution<span class="sub">Reçue le 5&nbsp;déc.</span>
+</span>
+<span class="rv-amt">+600,00&nbsp;€</span>
+</button>
+</details>
+<details class="pv-got">
+<summary>Débitées (1)</summary>
+<button class="row rv-row" data-a="openPend" data-v="p2">
+<span class="grow">Billet de train<span class="sub">Débitée le 3&nbsp;déc.</span>
+</span>
+<span class="rv-amt">−64,00&nbsp;€</span>
+</button>
+</details>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(100%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="page">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>

@@ -1,0 +1,1288 @@
+<div id="app">
+<main class="page" style="gap:0">
+<div class="rv-ask home">
+<div class="rv-q">
+<strong>702,24&nbsp;€ de plus que prévu</strong> depuis la saisie du 3&nbsp;déc. 21 h 00. C'était…</div>
+<div class="rv-chips">
+<button class="rv-chip" data-a="rvGot" data-v="r2:4">
+<span>Prime</span>
+<span class="rv-chip-a">300,00&nbsp;€ à 500,00&nbsp;€</span>
+</button>
+<button class="rv-chip" data-a="rvGot" data-v="r1:4">
+<span>Remboursement mutuelle</span>
+<span class="rv-chip-a">≈ 45,00&nbsp;€</span>
+</button>
+<button class="rv-chip no" data-a="rvNo" data-v="4">Rien de tout ça</button>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+<button class="cs-q" data-a="ravOpen">
+<span class="mut">Reste à vivre jusqu'au 31&nbsp;déc.</span>
+<i aria-hidden="true">?</i>
+</button>
+<button class="link" data-a="hide">Masquer</button>
+</div>
+<button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:#101114">
+<span style="font-size:86px">2 543</span>
+<span style="font-size:38px">,37&nbsp;€</span>
+</button>
+<div class="mut" style="margin-top:4px">après 50,00&nbsp;€ mis de côté pour la fin du cycle</div>
+<button class="rv-bud" data-a="mixOpen">Sans le quotidien (267,80&nbsp;€) : <b class="">2 275,57&nbsp;€</b>
+</button>
+<div class="cd-t">
+<span class="mut">Sur le compte 2 750,00&nbsp;€<br>
+<button class="link" data-a="openUpdate">Mettre à jour</button>
+</span>
+<button class="btn pri big" data-a="buyNew">Noter un achat</button>
+</div>
+<button class="row cd-l" data-a="view" data-v="carte">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">
+<rect x="3" y="5" width="18" height="14" rx="2.5">
+</rect>
+<path d="M3 10h18">
+</path>
+<path d="M7 15h3">
+</path>
+</svg>
+<span class="grow">Carte, débitée le 31&nbsp;déc.<span class="sub">4 achats, 35,00&nbsp;€ prévus</span>
+</span>
+<b>269,10&nbsp;€</b>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="wb" data-a="weekOpen" data-v="20794" aria-label="À dépenser cette semaine : 11,80&nbsp;€. Ouvrir la semaine">
+<span class="wb-t">
+<span>À dépenser cette semaine</span>
+<span class="wb-nx">
+<b>+15,00&nbsp;€</b> demain</span>
+</span>
+<span class="wb-v num">11,80&nbsp;€</span>
+<span class="wb-bar" aria-hidden="true">
+<span class="wb-d">
+<span class="wb-c">
+<i class="sp" style="width:42.7%">
+</i>
+<i class="av" style="width:57.3%">
+</i>
+</span>
+<span class="wb-l">L</span>
+</span>
+<span class="wb-d now">
+<span class="wb-c">
+<i class="sp" style="width:78.7%">
+</i>
+<i class="av" style="width:21.3%">
+</i>
+</span>
+<span class="wb-l">M</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+</span>
+<span class="wb-l">M</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+</span>
+<span class="wb-l">J</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+<i class="un" style="width:42.9%">
+</i>
+<i class="ov" style="width:57.1%">
+</i>
+</span>
+<span class="wb-l">V</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+</span>
+<span class="wb-l">S</span>
+</span>
+<span class="wb-d fut">
+<span class="wb-c">
+</span>
+<span class="wb-l">D</span>
+</span>
+</span>
+<span class="wb-s">18,20&nbsp;€ dépensés sur 105,00&nbsp;€ · <span style="white-space:nowrap">
+<i class="wb-k" aria-hidden="true">
+</i>35,00&nbsp;€ prévus vendredi</span>
+</span>
+</button>
+<div style="margin-top:6px">
+<div class="chart bleed" id="chart" data-x0="20785" data-x1="20841">
+<svg viewBox="0 0 390 210" preserveAspectRatio="none" style="height:210px" role="img" aria-label="Solde du 28&nbsp;nov. au 23&nbsp;janv.">
+<defs>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="6" height="6" style="fill:var(--cyc,#2236D9)">
+</rect>
+<rect width="2" height="6" style="fill:var(--cyc2,#5566E4)">
+</rect>
+</pattern>
+</defs>
+<path d="M0.0 135.4H6.8V127.6H13.7V127.6H20.5V136.0H27.4V136.0H34.2V137.7H41.1V137.7H47.9V116.9H54.7V210H0.0Z" style="fill:var(--cyc,#2236D9)">
+</path>
+<path d="M54.7 98.5H61.6V98.5H68.4V98.5H75.3V98.5H82.1V100.4H88.9V100.4H95.8V105.1H102.6V105.1H109.5V105.1H116.3V108.5H123.2V108.9H130.0V108.9H136.8V114.7H143.7V115.6H150.5V119.5H157.4V119.5H164.2V61.1H171.1V63.0H177.9V63.0H184.7V63.0H191.6V63.0H198.4V63.0H205.3V63.0H212.1V63.0H218.9V63.5H225.8V94.7H232.6V100.3H239.5V100.3H246.3V101.1H253.2V83.1H260.0V109.2H266.8V109.2H273.7V109.2H280.5V109.2H287.4V109.2H294.2V111.1H301.1V111.2H307.9V111.2H314.7V111.2H321.6V111.2H328.4V111.2H335.3V111.6H342.1V111.6H348.9V111.6H355.8V112.6H362.6V112.6H369.5V112.6H376.3V112.6H383.2V114.4H390.0V210H54.7Z" fill="url(#hatch)">
+</path>
+<path d="M0.0 135.4H6.8V127.6H13.7V127.6H20.5V136.0H27.4V136.0H34.2V137.7H41.1V137.7H47.9V116.9H54.7V98.5H61.6V98.5H68.4V98.5H75.3V98.5H82.1V100.4H88.9V100.4H95.8V105.1H102.6V105.1H109.5V105.1H116.3V108.5H123.2V108.9H130.0V108.9H136.8V114.7H143.7V115.6H150.5V119.5H157.4V119.5H164.2V61.1H171.1V63.0H177.9V63.0H184.7V63.0H191.6V63.0H198.4V63.0H205.3V63.0H212.1V63.0H218.9V63.5H225.8V94.7H232.6V100.3H239.5V100.3H246.3V101.1H253.2V83.1H260.0V109.2H266.8V109.2H273.7V109.2H280.5V109.2H287.4V109.2H294.2V111.1H301.1V111.2H307.9V111.2H314.7V111.2H321.6V111.2H328.4V111.2H335.3V111.6H342.1V111.6H348.9V111.6H355.8V112.6H362.6V112.6H369.5V112.6H376.3V112.6H383.2V114.4H390.0" fill="none" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke">
+</path>
+<path d="M0 204.0H390" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 4" vector-effect="non-scaling-stroke">
+</path>
+<path d="M153.9 119.5V210" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke">
+</path>
+</svg>
+<span class="wk-b" style="left:9.65%">116 €</span>
+<span class="wk-b on" style="left:21.93%">105 €</span>
+<span class="wk-b" style="left:34.21%">244 €</span>
+<span class="wk-b" style="left:46.49%">147 €</span>
+<span class="wk-b" style="left:58.77%">98 €</span>
+<span class="wk-b" style="left:71.05%">98 €</span>
+<span class="wk-b" style="left:83.33%">98 €</span>
+<span class="wk-b" style="left:94.74%">98 €</span>
+<span class="mark" style="left:39.47%;top:56.90%">
+</span>
+<div class="lens glass" style="left:clamp(6px,calc(39.47% - 70px),calc(100% - 146px))">
+<div style="font-size:11.5px;font-weight:600">20&nbsp;déc., point bas</div>
+<div class="num" style="font-size:24px">2 202,03&nbsp;€</div>
+</div>
+</div>
+<div class="bleed blue" style="padding:6px 18px 0">
+<div class="mut c-ax">
+<span>28&nbsp;nov.</span>
+<span>23&nbsp;janv.</span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:6px;min-height:18px">
+<span class="mut" aria-live="polite">Un doigt lit un jour, deux font défiler.</span>
+<button class="wif-link" data-a="wifOpen">Et si… ?</button>
+</div>
+</div>
+</div>
+<div class="bleed blue" style="padding:10px 18px 22px">
+<div class="segs" style="margin-bottom:14px">
+<button class="seg on" data-a="range" data-v="cycle" aria-pressed="true">Ce débit</button>
+<button class="seg" data-a="range" data-v="deux" aria-pressed="false">Deux débits</button>
+</div>
+<div id="c-day">
+<div class="mut">Par jour, aujourd'hui compris · pendant 24 jours</div>
+<div class="num" style="font-size:60px;margin:2px 0 8px">127,17&nbsp;€</div>
+<div class="dr-t">Vos dépenses, par jour</div>
+<div class="dr">
+<div class="dr-b">
+<i class="can" style="width:100.00%">
+</i>
+<i class="ok" style="width:11.01%">
+</i>
+</div>
+<span class="dr-l" style="left:0">budget prévu <b>14&nbsp;€</b>
+</span>
+<span class="dr-l" style="right:min(0.00%,calc(100% - 288px))">à ne pas dépasser <b>127,17&nbsp;€</b>
+</span>
+<i class="dr-p" style="left:13.27%">
+</i>
+<span class="dr-r" style="left:clamp(96px,13.27%,calc(100% - 96px))">vous dépensez en vrai <b>16,88&nbsp;€</b>
+</span>
+</div>
+<button class="pace" data-a="paceOpen">
+<span class="grow">À ce rythme, il restera <b>2 790&nbsp;€</b> après le débit</span>
+<span aria-hidden="true">›</span>
+</button>
+</div>
+<div class="two" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.35);padding-top:12px">
+<div>
+<div class="mut">Au plus bas, 20&nbsp;déc.</div>
+<div class="num" style="font-size:28px;margin-top:4px;color:#fff">2 202,03&nbsp;€</div>
+</div>
+<div>
+<div class="mut">Après le débit</div>
+<div class="num" style="font-size:28px;margin-top:4px">2 847,44&nbsp;€</div>
+</div>
+</div>
+</div>
+<section style="padding-top:14px">
+<button class="row" data-a="view" data-v="patri" style="min-height:52px">
+<span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">comptes, livrets et Bourse</span>
+</span>
+<strong>22 860,00&nbsp;€</strong>
+<span class="mut" aria-hidden="true" style="font-size:18px">›</span>
+</button>
+<button class="row" data-a="goRecv" style="min-height:56px">
+<span class="grow" style="font-weight:650">En attente<span class="sub" style="font-weight:400">2 à recevoir · <span class="rv-late">1 en retard</span> · 1 à débiter · hors reste à vivre</span>
+</span>
+<span style="font-weight:650;text-align:right">≈ +445,00&nbsp;€<span class="sub" style="font-weight:400">−38,00&nbsp;€</span>
+</span>
+<span class="mut" aria-hidden="true" style="font-size:18px;margin-left:6px">›</span>
+</button>
+<button class="row" data-a="openTrip" data-v="t1" style="min-height:56px">
+<span class="grow" style="font-weight:650">✈️ Lisbonne<span class="sub" style="font-weight:400">dans 10 jours</span>
+</span>
+<strong class="">250,00&nbsp;€</strong>
+<span class="mut" aria-hidden="true" style="font-size:18px">›</span>
+</button>
+<button class="row" data-a="fiscOpen" style="min-height:52px">
+<span class="grow" style="font-weight:650">Fiscalité<span class="sub" style="font-weight:400">placements 2026 · 3 cases à vérifier</span>
+</span>
+<strong>89,99&nbsp;€</strong>
+<span class="mut" aria-hidden="true" style="font-size:18px">›</span>
+</button>
+<div style="margin:4px 0 6px">
+<button data-a="openCollect" style="display:flex;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid #C2428A;font:inherit;color:inherit;align-items:center;gap:10px;padding:8px 0;margin-top:0px">
+<span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:7px;background:#C2428A;color:#fff;display:grid;place-items:center;font:800 11px Archivo,sans-serif">M</span>
+<span class="grow">
+<strong>Collection</strong>
+<span class="mut"> · manuel</span>
+<span class="sub">prix d'achat non renseigné</span>
+</span>
+<span style="text-align:right">
+<strong>1 250,00&nbsp;€</strong>
+</span>
+</button>
+</div>
+</section>
+<section id="c-list" style="padding-top:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+<h2 style="margin:0">À venir</h2>
+</div>
+<button class="row" data-a="editOp" data-v="m4@24323">
+<span class="d late">5&nbsp;déc.</span>
+<span class="grow">Remboursement Hugo<span class="sub">chaque mois · <span class="late">3 j de retard</span>
+</span>
+</span>
+<span style="text-align:right">
+<span class="up">+480,00&nbsp;€</span>
+<span class="sub">reste 2 750,00&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="mv@24323">
+<span class="d">10&nbsp;déc.</span>
+<span class="grow">Épargne LEP<span class="sub">chaque mois · vers LEP</span>
+</span>
+<span style="text-align:right">
+<span class="down">−50,00&nbsp;€</span>
+<span class="sub">reste 2 700,00&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="m7@24323">
+<span class="d">11&nbsp;déc.</span>
+<span class="grow">Stockage en ligne<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−1,99&nbsp;€</span>
+<span class="sub">reste 2 698,01&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="buyEdit" data-v="c5">
+<span class="d">
+</span>
+<span class="grow">Restaurant<span class="sub">sur la carte</span>
+</span>
+<span class="mut">−35,00&nbsp;€</span>
+</button>
+<button class="row" data-a="editOp" data-v="x9">
+<span class="d">12&nbsp;déc.</span>
+<span class="grow">Cadeau<span class="sub">exceptionnel</span>
+</span>
+<span style="text-align:right">
+<span class="down">−120,00&nbsp;€</span>
+<span class="sub">reste 2 578,01&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="mq@24323">
+<span class="d">15&nbsp;déc.</span>
+<span class="grow">Assurance auto<span class="sub">tous les 3 mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−90,00&nbsp;€</span>
+<span class="sub">reste 2 488,01&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="m8@24323">
+<span class="d">16&nbsp;déc.</span>
+<span class="grow">Musique en ligne<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−10,99&nbsp;€</span>
+<span class="sub">reste 2 477,02&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="openTrip" data-v="t1">
+<span class="d">18&nbsp;déc.</span>
+<span class="grow">Hôtel<span class="sub">✈️ Lisbonne</span>
+</span>
+<span style="text-align:right">
+<span class="down">−150,00&nbsp;€</span>
+<span class="sub">reste 2 327,02&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="m9@24323">
+<span class="d">19&nbsp;déc.</span>
+<span class="grow">Box internet<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−24,99&nbsp;€</span>
+<span class="sub">reste 2 302,03&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="mv@v2">
+<span class="d">20&nbsp;déc.</span>
+<span class="grow">Virement vers LEP<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−100,00&nbsp;€</span>
+<span class="sub">reste 2 202,03&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="pay@20809">
+<span class="d">22&nbsp;déc.</span>
+<span class="grow">Salaire<span class="sub">paie</span>
+</span>
+<span style="text-align:right">
+<span class="up">+1 520,00&nbsp;€</span>
+<span class="sub">reste 3 722,03&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="m11@24323">
+<span class="d">23&nbsp;déc.</span>
+<span class="grow">Assurance auto<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−48,30&nbsp;€</span>
+<span class="sub">reste 3 673,73&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="editOp" data-v="m12@24323">
+<span class="d">30&nbsp;déc.</span>
+<span class="grow">Forfait mobile<span class="sub">chaque mois</span>
+</span>
+<span style="text-align:right">
+<span class="down">−12,99&nbsp;€</span>
+<span class="sub">reste 3 660,74&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="openTrip" data-v="t1">
+<span class="d">31&nbsp;déc.</span>
+<span class="grow">Lisbonne : reste du budget<span class="sub">mis de côté</span>
+</span>
+<span style="text-align:right">
+<span class="down">−250,00&nbsp;€</span>
+<span class="sub">reste 2 847,44&nbsp;€</span>
+</span>
+</button>
+<button class="row" data-a="view" data-v="carte">
+<span class="d">
+</span>
+<span class="grow">Carte<span class="sub">5 achats notés, 259,20&nbsp;€ attendus</span>
+</span>
+<span style="text-align:right">
+<span class="down">−304,10&nbsp;€</span>
+<span class="sub">reste 2 847,44&nbsp;€</span>
+</span>
+</button>
+<button class="up-more" data-a="upMore" aria-expanded="false">
+<span class="grow">Après le débit<span class="sub">16 opérations jusqu'au 1er&nbsp;févr.</span>
+</span>
+<i class="" aria-hidden="true">
+</i>
+</button>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+<button class="fab glass" data-a="buyNew" aria-label="Noter un achat">+</button>
+</nav>
+<div class="scrim" data-a="close">
+</div>
+<div class="sheet" role="dialog" aria-modal="true">
+<div class="grab">
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:18px">Noter un achat</strong>
+<button class="link" data-a="close">Fermer</button>
+</div>
+<div class="amount ">
+<input id="buy-a" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="amount" data-auto="" aria-label="Montant de l'achat">
+<span class="num" style="font-size:24px">€</span>
+</div>
+<input class="in" placeholder="Où ? (facultatif)" maxlength="60" value="" data-in="form" data-v="label" aria-label="Où, ou pour quoi (facultatif)">
+<div class="segs" role="group" aria-label="Jour de l'achat">
+<button class="seg" data-a="formSet" data-k="day" data-v="h" aria-pressed="false">Hier</button>
+<button class="seg on" data-a="formSet" data-k="day" data-v="t" aria-pressed="true">Aujourd'hui</button>
+<button class="seg" data-a="formSet" data-k="day" data-v="d" aria-pressed="false">Demain</button>
+<button class="seg" data-a="formSet" data-k="day" data-v="x" aria-pressed="false">Autre jour</button>
+</div>
+<div class="mut cd-i" id="buy-i" aria-live="polite">
+</div>
+<label class="row cd-q">
+<span class="grow">Dépense du quotidien<span class="sub">Non : en plus de vos dépenses de tous les jours</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="buyDaily">
+</label>
+<div class="cd-go">
+<button class="link" data-a="newExtra">Retrait, chèque, virement ?</button>
+<button class="btn pri big" data-a="buySave">Enregistrer</button>
+</div>
+</div>
+</div>
+
+<!-- ÉTAT -->
+{
+ "app": "solde",
+ "v": 2,
+ "anchor": 20792,
+ "banks": [
+  {
+   "id": "b1",
+   "name": "LCL",
+   "balance": 192000
+  },
+  {
+   "id": "b2",
+   "name": "BoursoBank",
+   "balance": 35000
+  }
+ ],
+ "monthly": [
+  {
+   "id": "m0",
+   "day": 1,
+   "amount": -14600,
+   "label": "Électricité",
+   "on": true
+  },
+  {
+   "id": "m1",
+   "day": 3,
+   "amount": -2140,
+   "label": "Mutuelle",
+   "on": true
+  },
+  {
+   "id": "m2",
+   "day": 4,
+   "amount": -960,
+   "label": "Assurance habitation",
+   "on": true
+  },
+  {
+   "id": "m3",
+   "day": 4,
+   "amount": 48000,
+   "label": "Remboursement Léa",
+   "on": true
+  },
+  {
+   "id": "m4",
+   "day": 5,
+   "amount": 48000,
+   "label": "Remboursement Hugo",
+   "on": true
+  },
+  {
+   "id": "m5",
+   "day": 5,
+   "amount": 19000,
+   "label": "Aide au logement",
+   "on": true
+  },
+  {
+   "id": "m6",
+   "day": 5,
+   "amount": -135000,
+   "label": "Loyer",
+   "on": true
+  },
+  {
+   "id": "m7",
+   "day": 11,
+   "amount": -199,
+   "label": "Stockage en ligne",
+   "on": true
+  },
+  {
+   "id": "m8",
+   "day": 16,
+   "amount": -1099,
+   "label": "Musique en ligne",
+   "on": true
+  },
+  {
+   "id": "m9",
+   "day": 19,
+   "amount": -2499,
+   "label": "Box internet",
+   "on": true
+  },
+  {
+   "id": "m10",
+   "day": 19,
+   "amount": -190,
+   "label": "Assurance moyens de paiement",
+   "on": false
+  },
+  {
+   "id": "m11",
+   "day": 23,
+   "amount": -4830,
+   "label": "Assurance auto",
+   "on": true
+  },
+  {
+   "id": "m12",
+   "day": 30,
+   "amount": -1299,
+   "label": "Forfait mobile",
+   "on": true
+  },
+  {
+   "id": "mq",
+   "day": 15,
+   "amount": -9000,
+   "label": "Assurance auto",
+   "on": true,
+   "every": 3,
+   "mk": 24323,
+   "from": 20454
+  },
+  {
+   "id": "mv",
+   "day": 10,
+   "amount": -5000,
+   "label": "Épargne LEP",
+   "on": true,
+   "dest": "l2",
+   "destFrom": 20454,
+   "from": 20454
+  }
+ ],
+ "extras": [
+  {
+   "id": "x0",
+   "i": 20788,
+   "amount": -11000,
+   "label": "Entretien chaudière"
+  },
+  {
+   "id": "x9",
+   "i": 20799,
+   "amount": -12000,
+   "label": "Cadeau",
+   "dest": ""
+  },
+  {
+   "id": "x10",
+   "i": 20805,
+   "amount": -15000,
+   "label": "Hôtel",
+   "trip": "t1",
+   "dest": ""
+  }
+ ],
+ "over": {
+  "m4@24323": {
+   "i": 20793,
+   "late": 20792
+  }
+ },
+ "history": [
+  {
+   "i": 20782,
+   "v": 33060
+  },
+  {
+   "i": 20783,
+   "v": 178675
+  },
+  {
+   "i": 20786,
+   "v": 199000
+  },
+  {
+   "i": 20788,
+   "v": 177100
+  },
+  {
+   "i": 20790,
+   "v": 172800
+  },
+  {
+   "i": 20792,
+   "v": 227000
+  }
+ ],
+ "pay": {
+  "day": 27,
+  "salary": 152000,
+  "list": [
+   {
+    "i": 20809,
+    "amount": 152000
+   },
+   {
+    "i": 20845,
+    "amount": 152000
+   }
+  ]
+ },
+ "daily": {
+  "on": true,
+  "amount": 1400,
+  "auto": false,
+  "ai": false
+ },
+ "notif": {
+  "on": true,
+  "hour": 20,
+  "minute": 0,
+  "weekly": false,
+  "low": 30000,
+  "staleDays": 7,
+  "wkDay": 6,
+  "kinds": {
+   "rav": true,
+   "pk": true,
+   "soon": true,
+   "low": true,
+   "cycle": true,
+   "stale": true,
+   "recap": true,
+   "wk": true,
+   "recv": true,
+   "prog": true
+  }
+ },
+ "invest": {
+  "remindDay": 10,
+  "fx": {
+   "USD": {
+    "r": 0.92,
+    "t": 1796734800000,
+    "src": "BCE"
+   }
+  },
+  "holdings": [
+   {
+    "sym": "CW8.PA",
+    "name": "Amundi MSCI World UCITS ETF",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "above": 650,
+    "below": 0,
+    "qty": 3,
+    "pru": 0,
+    "ter": 0.38,
+    "orders": [
+     {
+      "id": "o1",
+      "i": 20122,
+      "side": "buy",
+      "qty": 2,
+      "price": 480,
+      "fees": 1.5
+     },
+     {
+      "id": "o2",
+      "i": 20585,
+      "side": "buy",
+      "qty": 2,
+      "price": 540,
+      "fees": 1.9
+     },
+     {
+      "id": "o3",
+      "i": 20727,
+      "side": "sell",
+      "qty": 1,
+      "price": 600,
+      "fees": 1.2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "PAEEM.PA",
+    "name": "Amundi PEA Emergent ESG Transition",
+    "env": "PEA",
+    "bank": "BoursoBank",
+    "qty": 40,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o4",
+      "i": 20494,
+      "side": "buy",
+      "qty": 40,
+      "price": 24.1,
+      "fees": 2
+     }
+    ],
+    "acc": "amxeqkxc00"
+   },
+   {
+    "sym": "AAPL",
+    "name": "Apple Inc.",
+    "env": "CTO",
+    "bank": "BoursoBank",
+    "qty": 5,
+    "pru": 0,
+    "orders": [
+     {
+      "id": "o5",
+      "i": 20563,
+      "side": "buy",
+      "qty": 5,
+      "price": 190,
+      "fees": 1,
+      "fx": 0.93
+     }
+    ],
+    "acc": "amxeqkxc01"
+   }
+  ],
+  "cache": {},
+  "accounts": [
+   {
+    "id": "amxeqkxc00",
+    "env": "PEA",
+    "bank": "BoursoBank"
+   },
+   {
+    "id": "amxeqkxc01",
+    "env": "Compte-titres",
+    "bank": "BoursoBank"
+   }
+  ]
+ },
+ "savings": [
+  {
+   "id": "l1",
+   "type": "livretA",
+   "name": "Livret A",
+   "bank": "LCL",
+   "start": {
+    "i": 20089,
+    "v": 800000
+   },
+   "ops": [
+    {
+     "id": "s1",
+     "i": 20249,
+     "amount": 50000,
+     "label": "Versement"
+    },
+    {
+     "id": "s2",
+     "i": 20514,
+     "amount": -20000,
+     "label": "Retrait"
+    },
+    {
+     "id": "s3",
+     "i": 20697,
+     "bal": 845000,
+     "label": "Relevé"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "type": "lep",
+   "name": "LEP",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20454,
+    "v": 500000
+   },
+   "ops": [
+    {
+     "id": "s4",
+     "i": 20547,
+     "amount": 30000,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "type": "pel",
+   "name": "",
+   "bank": "LCL",
+   "open": 19797,
+   "start": {
+    "i": 19797,
+    "v": 100000
+   },
+   "ops": [
+    {
+     "id": "s5",
+     "i": 20162,
+     "amount": 54000
+    },
+    {
+     "id": "s6",
+     "i": 20527,
+     "amount": 30000
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "type": "livret",
+   "name": "Livret boosté",
+   "bank": "BoursoBank",
+   "start": {
+    "i": 20605,
+    "v": 300000
+   },
+   "ops": [],
+   "rates": [
+    {
+     "i": 20605,
+     "r": 3.5
+    },
+    {
+     "i": 20727,
+     "r": 2
+    }
+   ]
+  }
+ ],
+ "saving": 5000,
+ "cycles": {},
+ "settings": {
+  "hidden": false,
+  "tour": 1,
+  "guide": false,
+  "hAct": [
+   8,
+   22
+  ],
+  "inspect": true,
+  "rulesOn": true,
+  "passbook": true,
+  "surplus": true,
+  "featCol": true,
+  "live": false,
+  "workdays": false,
+  "carte": true,
+  "lastBackup": 1796736600000,
+  "inflAuto": {
+   "v": 1.1,
+   "y": 2026,
+   "m": 9,
+   "t": 1796736600000
+  }
+ },
+ "dailyHist": [
+  {
+   "i": 20777,
+   "a": 1300
+  },
+  {
+   "i": 20786,
+   "a": 1400
+  }
+ ],
+ "log": [
+  {
+   "i": 20786,
+   "at": 1795982400000,
+   "est": 175875,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 177690,
+     "after": 163000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 985,
+     "after": 36000
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 199000
+  },
+  {
+   "i": 20788,
+   "at": 1796151600000,
+   "est": 196301,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 163000,
+     "after": 141500
+    },
+    {
+     "name": "BoursoBank",
+     "before": 36000,
+     "after": 35600
+    }
+   ],
+   "done": [
+    "Forfait mobile",
+    "Entretien chaudière",
+    "Électricité"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -25600,
+   "pass": [
+    {
+     "l": "Forfait mobile",
+     "a": -1299,
+     "k": "mensuel"
+    },
+    {
+     "l": "Entretien chaudière",
+     "a": -11000,
+     "k": "exceptionnel"
+    },
+    {
+     "l": "Électricité",
+     "a": -14600,
+     "k": "mensuel"
+    }
+   ],
+   "after": 177100
+  },
+  {
+   "i": 20790,
+   "at": 1796284800000,
+   "est": 175700,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 141500,
+     "after": 139000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35600,
+     "same": 1
+    }
+   ],
+   "done": [
+    "Mutuelle"
+   ],
+   "late": [],
+   "early": [],
+   "adj": -2140,
+   "pass": [
+    {
+     "l": "Mutuelle",
+     "a": -2140,
+     "k": "mensuel"
+    }
+   ],
+   "after": 174600,
+   "note": "Courses de la semaine"
+  },
+  {
+   "i": 20790,
+   "at": 1796328000000,
+   "est": 174600,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 139000,
+     "after": 137200
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35600,
+     "same": 1
+    }
+   ],
+   "done": [],
+   "late": [],
+   "early": [],
+   "adj": 0,
+   "pass": [],
+   "after": 172800
+  },
+  {
+   "i": 20792,
+   "at": 1796493600000,
+   "est": 218440,
+   "dly": 1400,
+   "banks": [
+    {
+     "name": "LCL",
+     "before": 137200,
+     "after": 192000
+    },
+    {
+     "name": "BoursoBank",
+     "before": 35600,
+     "after": 35000
+    }
+   ],
+   "done": [
+    "Remboursement Léa",
+    "Assurance habitation",
+    "Aide au logement",
+    "Loyer"
+   ],
+   "late": [
+    "Remboursement Hugo 480.00"
+   ],
+   "early": [],
+   "adj": -116000,
+   "pass": [
+    {
+     "l": "Remboursement Léa",
+     "a": 48000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Assurance habitation",
+     "a": -960,
+     "k": "mensuel"
+    },
+    {
+     "l": "Aide au logement",
+     "a": 19000,
+     "k": "mensuel"
+    },
+    {
+     "l": "Loyer",
+     "a": -135000,
+     "k": "mensuel"
+    }
+   ],
+   "after": 227000,
+   "exc": 4000
+  }
+ ],
+ "weekDly": {
+  "20787": {
+   "m": "auto",
+   "a": 1650,
+   "at": 20787
+  },
+  "20794": {
+   "m": "perso",
+   "a": 1500,
+   "at": 20794
+  }
+ },
+ "trips": [
+  {
+   "id": "t1",
+   "name": "Lisbonne",
+   "start": 20805,
+   "end": 20808,
+   "budget": 40000,
+   "use": {}
+  }
+ ],
+ "recv": [
+  {
+   "id": "r1",
+   "name": "Remboursement mutuelle",
+   "mode": "about",
+   "a": 4500,
+   "due": "month",
+   "dueI": 20787,
+   "bank": "b1",
+   "got": null
+  },
+  {
+   "id": "r2",
+   "name": "Prime",
+   "mode": "range",
+   "a": 0,
+   "lo": 30000,
+   "hi": 50000,
+   "due": "year",
+   "dueI": 20818,
+   "bank": "",
+   "got": null
+  },
+  {
+   "id": "r3",
+   "name": "Caution",
+   "mode": "sure",
+   "a": 60000,
+   "due": "none",
+   "dueI": null,
+   "bank": "b1",
+   "got": {
+    "t": 1796468400000,
+    "a": 60000,
+    "i": 20792
+   }
+  }
+ ],
+ "pend": [
+  {
+   "id": "p1",
+   "name": "Restaurant",
+   "a": 3800,
+   "i": 20793,
+   "bank": "b1",
+   "done": null
+  },
+  {
+   "id": "p2",
+   "name": "Billet de train",
+   "a": 6400,
+   "i": 20788,
+   "bank": "b2",
+   "done": {
+    "i": 20790
+   }
+  }
+ ],
+ "rules": [
+  {
+   "kind": "maxw",
+   "v": 50
+  },
+  {
+   "kind": "free",
+   "text": "Jamais d'achat sous le coup de l'émotion"
+  }
+ ],
+ "moves": [
+  {
+   "id": "v1",
+   "from": "cc:b1",
+   "to": "s:l1",
+   "amount": 20000,
+   "i": 20789,
+   "lab": "Virement vers Livret A",
+   "t": 1796202000000
+  },
+  {
+   "id": "v2",
+   "from": "cc:b2",
+   "to": "s:l2",
+   "amount": 10000,
+   "i": 20807,
+   "lab": "Virement vers LEP",
+   "prog": true
+  }
+ ],
+ "projects": [
+  {
+   "name": "Voiture",
+   "goal": 1200000,
+   "accts": [
+    "l1",
+    "l2"
+   ],
+   "date": 21183,
+   "hit": 20795
+  }
+ ],
+ "collect": {
+  "v": 125000,
+  "t": 1796115600000,
+  "hist": [
+   {
+    "i": 20727,
+    "v": 110000
+   },
+   {
+    "i": 20788,
+    "v": 125000
+   }
+  ],
+  "ctx": "",
+  "on": true,
+  "src": "manuel",
+  "cat": ""
+ },
+ "card": {
+  "day": 31,
+  "cut": 0,
+  "bank": "b1",
+  "from": 20792,
+  "at": 1796493600000,
+  "b0": 227000,
+  "paid": {},
+  "ops": [
+   {
+    "id": "c0",
+    "i": 20792,
+    "at": 1796472000000,
+    "a": 18240,
+    "l": "Déjà sur la carte",
+    "x": 1,
+    "k": 24323,
+    "init": 1
+   },
+   {
+    "id": "c1",
+    "i": 20793,
+    "at": 1796558400000,
+    "a": 2350,
+    "l": "Supermarché",
+    "x": 0,
+    "k": 24323
+   },
+   {
+    "id": "c2",
+    "i": 20794,
+    "at": 1796644800000,
+    "a": 640,
+    "l": "Boulangerie",
+    "x": 0,
+    "k": 24323
+   },
+   {
+    "id": "c3",
+    "i": 20794,
+    "at": 1796644800000,
+    "a": 4500,
+    "l": "Cadeau",
+    "x": 1,
+    "k": 24323
+   },
+   {
+    "id": "c4",
+    "i": 20795,
+    "at": 1796731200000,
+    "a": 1180,
+    "l": "",
+    "x": 0,
+    "k": 24323
+   },
+   {
+    "id": "c5",
+    "i": 20798,
+    "at": 1796990400000,
+    "a": 3500,
+    "l": "Restaurant",
+    "x": 0,
+    "k": 24323
+   }
+  ]
+ },
+ "tripV": 1,
+ "caps": {
+  "s:l1": 10,
+  "s:l2": 9,
+  "s:l3": 4,
+  "s:l4": 7,
+  "patri": 14
+ }
+}
