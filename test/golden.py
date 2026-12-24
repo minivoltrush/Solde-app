@@ -76,7 +76,7 @@ MOCK = r"""(() => {
   window.AndroidBridge = {
     canal: () => sessionStorage.getItem('pre') ? 'pre' : '', ebHint: () => sessionStorage.getItem('eb') ? '…4c5d' : '', ebSet: () => '…4c5d', ebClear: () => {},
     ebCall: (m, p, b, id) => { O.urls.push('eb:' + m + ' ' + p.replace(/[?].*$/, '')); const [c, r] = ebAns(m, p); st(() => window.__httpDone(id, c, JSON.stringify(r)), 1); },
-    setPlan: (p, on, h, m, w) => O.plans.push({ plan: JSON.parse(p), on, h, m, w }), setWidgets: j => O.widgets.push(JSON.parse(j)), setAlerts: j => O.alerts.push(JSON.parse(j)),
+    setPlan: (p, on, h, m, w) => O.plans.push({ plan: JSON.parse(p), on, h, m, w }), setWidgets: j => O.widgets.push(JSON.parse(j)), setAlerts: j => O.alerts.push(JSON.parse(j)), alertsHit: () => sessionStorage.getItem('hits') || '{}',
     notifAllowed: () => true, askNotif: () => {}, test: (t, b) => O.notifs.push([t, b]), test2: (t, b, x, bt) => O.notifs.push([t, b, x, bt]),
     saveFile: (n, t) => { O.files.push([n, t]); return 'Téléchargements'; }, shareFile: (n, t, m) => O.files.push([n, t, m]),
     signer: () => JSON.stringify({ sha: '61:EB:BE:23:87:FE:B4:22:5D:F2:07:2F:2D:E4:99:E4:62:B2:4B:C4:D5:9D:5C:2A:0D:85:A3:EA:8D:F8:8C:9A', ok: true }),
@@ -152,6 +152,16 @@ def INV(jour, sym='PAEEM.PA'):  # un versement de 150 € vers la Bourse : l'ord
         st['monthly'].append(r)
     return f
 ORD = lambda jour, sym='PAEEM.PA': [('etat', INV(jour, sym)), A('ordOpen', 'mo@24323')]
+# La fiche d'une ligne de Bourse : FI(k) l'ouvre ; LIGNES : la deuxième a neuf achats, un ordre programmé le 15 et un prix payé au-dessus du cours,
+# puis une ligne sans ordre daté, une entièrement vendue, une société non cotée
+FI = lambda k, *g: [A('tab', 'invest'), A('openDetail', str(k))] + list(g)
+def LIGNES(st):
+    INV(15)(st); H = st['invest']['holdings']
+    H[1]['orders'] += [{'id': 'lg%d' % k, 'i': 20520 + 30 * k, 'side': 'buy', 'qty': 6 + k % 3, 'price': round(24.6 + k * .31, 2), 'fees': 1} for k in range(8)]; H[1]['qty'] = sum(o['qty'] for o in H[1]['orders'])
+    H += [{'sym': 'SANS.PA', 'name': 'Sans date', 'env': 'CTO', 'bank': 'Autre', 'qty': 4, 'pru': 30, 'orders': []},
+          {'sym': 'VENDU.PA', 'name': 'Tout vendu', 'env': 'PEA', 'bank': 'BoursoBank', 'qty': 0, 'pru': 0, 'orders': [{'id': 'v1', 'i': 20500, 'side': 'buy', 'qty': 2, 'price': 40, 'fees': 1}, {'id': 'v2', 'i': 20600, 'side': 'sell', 'qty': 2, 'price': 48, 'fees': 1}]},
+          {'sym': 'X:START', 'name': 'Jeune pousse', 'env': 'PEA', 'bank': 'BoursoBank', 'qty': 12, 'pru': 0, 'unlisted': {'price': 31, 'cur': 'EUR', 'i': 20700}, 'orders': [{'id': 'jp', 'i': 20500, 'side': 'buy', 'qty': 12, 'price': 25, 'fees': 0}]}]
+def UNEFOIS(st): st['invest']['holdings'][0].update(below=560, below1=True)
 
 def SANS_PROG(st):  # aucun versement programmé : l'invitation et le conseil
     st['monthly'] = [m for m in st['monthly'] if not m.get('dest')]
@@ -346,6 +356,9 @@ SCENES = [
   ('feuille-synchro-banques', [PRE, ('etat', SYNCHRO), A('syLinkOpen')]), ('feuille-synchro-accord', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple')]),
   ('feuille-synchro-comptes', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple'), ('f', '#sy-ret', 'https://localhost/solde?code=c0de1234'), A('syCode')]),
   ('feuille-ligne-nouvelle', [A('tab', 'invest'), A('newHolding')]), ('feuille-ligne-detail', [A('tab', 'invest'), A('openDetail', '0')]),
+  ('ligne-1m', FI(0, A('detailRange', '1mo'))), ('ligne-5a', FI(0, A('detailRange', '5y'))), ('ligne-plus', FI(0, A('lnMore'))), ('ligne-devise', FI(2, A('lnMore'))),
+  ('ligne-achats', [('etat', LIGNES)] + FI(1)), ('ligne-achats-tous', [('etat', LIGNES)] + FI(1, A('lnAll'))), ('ligne-sans-ordre', [('etat', LIGNES)] + FI(3)), ('ligne-vendue', [('etat', LIGNES)] + FI(4)), ('ligne-non-cotee', [('etat', LIGNES)] + FI(5)), ('ligne-masquee', [A('hide')] + FI(0)),
+  ('alerte-dessus', FI(0, A('soOpen', '0', k='above'))), ('alerte-dessous', FI(0, A('soOpen', '0', k='below'))), ('alerte-basse', FI(0, A('soOpen', '0', k='below'), ('f', '#so-v', '500'))), ('alerte-refusee', FI(0, A('soOpen', '0', k='below'), ('f', '#so-v', '700'))),
   ('feuille-ligne-modifier', [A('tab', 'invest'), A('editHolding', '0')]), ('feuille-ordre', [A('tab', 'invest'), A('newOrder', '0')]),
   ('feuille-ordre-o2', [A('tab', 'invest'), A('editOrder', '0', k='o2')]), ('feuille-compte', [A('tab', 'invest'), ('c', '[data-a=openAcct]')]),
   ('guide-bourse', [A('tab', 'invest'), A('bgOpenNew')]),
@@ -374,7 +387,7 @@ CHANGES = [
   ('histPct', SET('hist') + [CH('histPct', chk=True)]), ('walletIn', SET('banks') + [A('addWallet'), CH('walletIn', chk=False)]), ('pfPct', [A('tab', 'invest'), CH('pfPct', chk=True)]),
   ('pfPct-compte', [A('tab', 'invest'), CH('pfPct', chk=True), ('c', '[data-a=openAcct]')]), ('pfPct-fiche', [A('tab', 'invest'), CH('pfPct', chk=True), A('openDetail', '0')]), ('hAct0', [CH('hAct0', val='9')]), ('hAct1', [CH('hAct1', val='7')]), ('inconnu', [CH('zzz', val='1')]),
   ('acctCash', [A('tab', 'invest'), ('c', '[data-a=openAcct]'), ('ch', '[data-ch^=acctCash]', '123,45')]),
-  ('alert', [A('tab', 'invest'), A('openDetail', '0'), CH('alert', 'above', val='700')]),
+  ('soOnce', FI(0, A('soOpen', '0', k='below'), CH('soOnce', chk=False), A('soSave'))),
   ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
   ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
   ('tripIco', [A('newTrip'), CH('tripIco', val='🎄🎁')]), ('tmSw', TR() + [A('tmOpen'), CH('tmSw', 'real', chk=False)]), ('tmDay', TR(dict(FETE, days={'20797': 3000})) + [A('tmOpen'), ('ch', '.tr-sel', '20798')]), ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('featGrp', SET('options') + [CH('featGrp', v='0.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
@@ -385,6 +398,8 @@ CHANGES = [
   ('rpSub', [A('rpOpen'), CH('rpSub', val='Pour Papa et Maman')]), ('rpRound', [A('rpOpen'), CH('rpRound', chk=True)]), ('rpMono', [A('rpOpen'), CH('rpMono', chk=True)]),
 ]
 JOURNEYS = [
+  ('parcours-alerte', FI(0, A('soOpen', '0', k='below'), ('f', '#so-v', '575,5'), A('soSave'))), ('parcours-alerte-retiree', FI(0, A('soOpen', '0', k='above'), A('soDel'))),
+  ('parcours-alerte-sonnee', [('etat', UNEFOIS), ('js', "sessionStorage.setItem('hits', JSON.stringify({ 'CW8.PA|below|560|1': { in: true, d: '2026-12-08', p: 558.4 } }))"), ('jour', 2026, 12, 9)] + FI(0)),
   ('parcours-ordre-programme', ORD(8) + [('f', '#od-price', '25,28'), ('f', '#od-fees', '1,5'), A('ordOk')]), ('parcours-ordre-programme-plus-tard', ORD(8) + [A('ordPaid'), ('c', '[data-a=ordOpen]'), A('ordNo')]),
   ('parcours-envie', WI1), ('parcours-envie-tout-de-suite', WI0 + [A('wiSave', 'buy'), A('wiBuyGo')]), ('parcours-envie-supprimee', [('etat', ENVIE(AISE, 24900, 9000)), A('wiOpen', 'v1'), ('c', '[data-a=wiDrop]')]), ('parcours-envie-achetee', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), ('f', '#wb-a', '229'), A('wiBuyGo')]),
   ('parcours-envie-paie', [('etat', ENVIE(AISE, 24900, 9000)), ('jour', 2026, 12, 29), A('openUpdate'), ('f', '#u-b1', '2300'), ('f', '#u-b2', '641'), A('saveUpdate'), A('updOk')]), ('parcours-envie-derape', [('etat', ENVIE(AISE, 80000, 60000)), A('openUpdate'), ('f', '#u-b1', '300'), ('f', '#u-b2', '641'), A('saveUpdate'), A('updOk')]), ('parcours-envie-reconnue', [('etat', ENVIE(AISE, 18000, 6000, 21000)), ('c', '[data-a=wiWas]')]),

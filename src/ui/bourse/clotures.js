@@ -39,17 +39,17 @@ function clSync(force) {
     }
     const was = (ui.clFail || []).join(); ui.clFail = fail; if (!got && was === fail.join()) return;
     clSave(); ui.pfs = {}; if (ui.detail && ui.sheet === 'detail') detailFromStore();
-    if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport') render();
+    if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport' || ui.sheet === 'detail' || (ui.sheet === 'prevenir' && !soDrag)) render();
     if (ui.wrap) wrapDraw(false);
   })().finally(() => { clRun = null; });
   return clRun;
 }
-/* premier jour d'une période (1M, 6M, YTD, 1A, 5A) */
-const pfFrom = (range, t) => range === 'ytd' ? E.monthDay(E.parts(t).y, 0, 1) : t - ({ '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '5y': 1827 }[range] || 183);
-/* clôtures d'une période, [jour, clôture] ; 5 ans : la dernière de chaque semaine */
+/* premier jour d'une période (1M, 6M, YTD, 1A, 5A), ou ce jour même s'il est donné */
+const pfFrom = (range, t) => typeof range === 'number' ? range : range === 'ytd' ? E.monthDay(E.parts(t).y, 0, 1) : t - ({ '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '5y': 1827 }[range] || 183);
+/* clôtures d'une période, [jour, clôture] ; au-delà de trois ans : la dernière de chaque semaine */
 function clPts(s, range) {
   const from = pfFrom(range, T()), P = []; s.d.forEach((d, n) => { if (d >= from) P.push([d, s.c[n]]); });
-  return range === '5y' ? P.filter((p, k) => k === P.length - 1 || E.weekMon(P[k + 1][0]) !== E.weekMon(p[0])) : P;
+  return T() - from > 1100 ? P.filter((p, k) => k === P.length - 1 || E.weekMon(P[k + 1][0]) !== E.weekMon(p[0])) : P;
 }
 /* dernière clôture reçue des titres que la synchronisation n'a pas pu actualiser, si elle manque au moins la séance d'hier (null sinon :
    la séance du jour, elle, est dite par la ligne des cours) */

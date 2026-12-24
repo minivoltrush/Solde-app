@@ -29,7 +29,7 @@ function fullPlan() {
 function syncNotif() {
   if (!BR || !S || demo) return; /* mode test : les notifications restent celles des vraies données */
   try {
-    if (BR.setAlerts) BR.setAlerts(JSON.stringify(S.invest.holdings.filter(h => h.above || h.below).map(h => ({ sym: h.sym, name: h.name || h.sym, above: h.above || 0, below: h.below || 0 }))));
+    if (BR.setAlerts) BR.setAlerts(JSON.stringify(soList()));
     const n = S.notif, plan = fullPlan();
     if (BR.setReply) BR.setReply(JSON.stringify(replyBanks()));
     if (BR.setQuick) BR.setQuick(JSON.stringify(quickBanks()));
@@ -37,4 +37,4 @@ function syncNotif() {
   } catch (e) {}
   syncWidgets();
 }
-function syncNotifOff() { if (BR) try { BR.setPlan('[]', false, 8, 30, false); } catch (e) {} }
+function syncNotifOff() { if (BR) try { if (BR.setAlerts) BR.setAlerts('[]'); BR.setPlan('[]', false, 8, 30, false); } catch (e) {} }

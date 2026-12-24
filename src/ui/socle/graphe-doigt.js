@@ -34,7 +34,7 @@ function scrubAt(el, clientX) {
   let k = Math.round(f * (n - 1)); if (C.fx) { let best = 1e9; for (let j = 0; j < n; j++) { const dd = Math.abs(C.fx(j) - f); if (dd < best) { best = dd; k = j; } } }
   const p = C.P[k], x = (C.fx ? C.fx(k) : k / (n - 1)) * r.width;
   if (navigator.vibrate && C.lastK != null && C.lastK !== k && E.parts(C.P[C.lastK].t).m !== E.parts(p.t).m) try { navigator.vibrate(6); } catch (e) {}
-  C.lastK = k;
+  C.lastK = k; el.classList.add('on');
   const ln = el.querySelector('.sc-line'), dot = el.querySelector('.sc-dot'), tip = el.querySelector('.sc-tip'), v = C.unit === '€' ? fmt(Math.round(p.v * 100)) : num(p.v) + ' ' + C.unit;
   ln.style.display = 'block'; ln.style.left = x + 'px'; if (dot) { dot.style.display = 'block'; dot.style.left = x + 'px'; dot.style.top = C.Y(p.v, k) + 'px'; }
   if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.panelFn(k); pn.classList.add('on'); } return; }
@@ -45,7 +45,7 @@ function scrubAt(el, clientX) {
   tip.innerHTML = `<strong>${v}</strong> <span style="opacity:.7">${ch >= 0 ? '+' : '−'}${num(Math.abs(ch), 1)} %${p.b != null ? ' vs versé' : ''}</span><br><span style="opacity:.75">${dm(p.t)} ${E.parts(p.t).y}${p.b != null ? ' · ' + C.bl + ' ' + fmt(Math.round(p.b * 100)) : ''}</span>`;
   tip.style.left = Math.max(tip.offsetWidth / 2, Math.min(r.width - tip.offsetWidth / 2, x)) + 'px';
 }
-function scrubEnd(el) { ['.sc-line', '.sc-dot', '.sc-tip'].forEach(c => { const n = el.querySelector(c); if (n) n.style.display = 'none'; }); const C = SC[el.dataset.sc]; if (C) { C.lastK = null; if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.rest ? C.rest() : C.panelFn(C.P.length - 1); pn.classList.remove('on'); } } } }
+function scrubEnd(el) { el.classList.remove('on'); ['.sc-line', '.sc-dot', '.sc-tip'].forEach(c => { const n = el.querySelector(c); if (n) n.style.display = 'none'; }); const C = SC[el.dataset.sc]; if (C) { C.lastK = null; if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.rest ? C.rest() : C.panelFn(C.P.length - 1); pn.classList.remove('on'); } } } }
 let scrubEl = null;
 let scrubDown = null;
 document.addEventListener('pointerdown', ev => { const el = ev.target.closest && ev.target.closest('.scrub'); if (!el) return; scrubEl = el; scrubDown = { t: Date.now(), x: ev.clientX }; scrubAt(el, ev.clientX); });

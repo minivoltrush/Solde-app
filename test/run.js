@@ -311,6 +311,7 @@ require('./programme.js')(E, eq);
 require('./voyages.js')(E, eq);
 require('./sur-mesure.js')(E, eq);
 require('./ordre.js')(E, eq);
+require('./ligne.js')(E, eq);
 require('./biens.js')(E, eq);
 require('./situation.js')(E, eq);
 require('./envies.js')(E, eq);

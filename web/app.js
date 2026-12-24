@@ -159,7 +159,7 @@ function amountBox(id, value, attrs, cls, pre) {
 function sheetHTML() {
   if (!ui.sheet) { shownSheet = null; return ''; }
   const enter = shownSheet !== ui.sheet ? ' enter' : ''; shownSheet = ui.sheet;
-  const inner = { bk: dvSheet, bkopen: dvOpenSheet, sit: sitSheet, bdest: bdEstSheet, bdev: bdEvSheet, bdpay: bdPaySheet, bdrules: bdRulesSheet, bdlink: bdLinkSheet, envie: wishSheet, envieachat: wiBuySheet, pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripadj: tmSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, news: newsSheet, ord: ordSheet, syLink: syLinkSheet }[ui.sheet]();
+  const inner = { bk: dvSheet, bkopen: dvOpenSheet, sit: sitSheet, bdest: bdEstSheet, bdev: bdEvSheet, bdpay: bdPaySheet, bdrules: bdRulesSheet, bdlink: bdLinkSheet, envie: wishSheet, envieachat: wiBuySheet, pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripadj: tmSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, prevenir: soSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, news: newsSheet, ord: ordSheet, syLink: syLinkSheet }[ui.sheet]();
   return `<div class="scrim${enter}" data-a="close"></div><div class="sheet${enter}" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div>`;
 }
 const head = t => `<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:18px">${t}</strong><button class="link" data-a="close">Fermer</button></div>`;
@@ -221,7 +221,7 @@ function scrubAt(el, clientX) {
   let k = Math.round(f * (n - 1)); if (C.fx) { let best = 1e9; for (let j = 0; j < n; j++) { const dd = Math.abs(C.fx(j) - f); if (dd < best) { best = dd; k = j; } } }
   const p = C.P[k], x = (C.fx ? C.fx(k) : k / (n - 1)) * r.width;
   if (navigator.vibrate && C.lastK != null && C.lastK !== k && E.parts(C.P[C.lastK].t).m !== E.parts(p.t).m) try { navigator.vibrate(6); } catch (e) {}
-  C.lastK = k;
+  C.lastK = k; el.classList.add('on');
   const ln = el.querySelector('.sc-line'), dot = el.querySelector('.sc-dot'), tip = el.querySelector('.sc-tip'), v = C.unit === '€' ? fmt(Math.round(p.v * 100)) : num(p.v) + ' ' + C.unit;
   ln.style.display = 'block'; ln.style.left = x + 'px'; if (dot) { dot.style.display = 'block'; dot.style.left = x + 'px'; dot.style.top = C.Y(p.v, k) + 'px'; }
   if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.panelFn(k); pn.classList.add('on'); } return; }
@@ -232,7 +232,7 @@ function scrubAt(el, clientX) {
   tip.innerHTML = `<strong>${v}</strong> <span style="opacity:.7">${ch >= 0 ? '+' : '−'}${num(Math.abs(ch), 1)} %${p.b != null ? ' vs versé' : ''}</span><br><span style="opacity:.75">${dm(p.t)} ${E.parts(p.t).y}${p.b != null ? ' · ' + C.bl + ' ' + fmt(Math.round(p.b * 100)) : ''}</span>`;
   tip.style.left = Math.max(tip.offsetWidth / 2, Math.min(r.width - tip.offsetWidth / 2, x)) + 'px';
 }
-function scrubEnd(el) { ['.sc-line', '.sc-dot', '.sc-tip'].forEach(c => { const n = el.querySelector(c); if (n) n.style.display = 'none'; }); const C = SC[el.dataset.sc]; if (C) { C.lastK = null; if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.rest ? C.rest() : C.panelFn(C.P.length - 1); pn.classList.remove('on'); } } } }
+function scrubEnd(el) { el.classList.remove('on'); ['.sc-line', '.sc-dot', '.sc-tip'].forEach(c => { const n = el.querySelector(c); if (n) n.style.display = 'none'; }); const C = SC[el.dataset.sc]; if (C) { C.lastK = null; if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.rest ? C.rest() : C.panelFn(C.P.length - 1); pn.classList.remove('on'); } } } }
 let scrubEl = null;
 let scrubDown = null;
 document.addEventListener('pointerdown', ev => { const el = ev.target.closest && ev.target.closest('.scrub'); if (!el) return; scrubEl = el; scrubDown = { t: Date.now(), x: ev.clientX }; scrubAt(el, ev.clientX); });
@@ -4897,56 +4897,220 @@ Object.assign(CHG, {
   bwZone: el => { ui.bw.G.zone = el.value; ui.bw.err = ''; bwIx(); return render(); },
   bwGood: el => { ui.bw.D.good = el.value; return render(); }
 });
-/* Bourse · fiche d'une ligne : cours sur une période (Yahoo), statistiques, ordres, alertes.
-   Dépend de : clôtures gardées (bourse/clotures.js), lineEur (bourse/lignes.js), graphe au doigt. */
-const RANGES = [['1mo', '1M'], ['6mo', '6M'], ['ytd', 'YTD'], ['1y', '1A'], ['5y', '5A']];
-/* la courbe de la fiche, lue dans les clôtures gardées (bourse/clotures.js) ; sans série, la synchronisation la télécharge */
+/* Bourse · fiche d'une ligne (feuille ui.sheet = 'detail', ui.detail.k : son rang) : ce qu'elle vaut, le cours face au prix payé en moyenne (vert
+   au-dessus, rouge en dessous), un rond par achat, la fourchette d'un an, ce que chaque achat vaut aujourd'hui.
+   Dépend de : E.costSteps, orderGains, yearRange (calc/ligne.js), clôtures gardées (clotures.js), lineEur, shortName (lignes.js), ordList
+   (ordre-programme.js), divPart (dividendes.js), soRow, soOn (prevenir.js), scrubWrap (socle/graphe-doigt.js).
+   Règles : la fiche dit où en est la ligne ; symbole, frais, change et modifications sont derrière « ⋯ » (ui.detail.more). Les cours sont dans la
+   devise de cotation, la valeur et les gains en euros. */
+const LN_R = [['1mo', '1M'], ['6mo', '6M'], ['1y', '1A'], ['5y', '5A'], ['buy', 'Depuis l\'achat']];
+/* premier achat daté ; null sans lui (position saisie sans date) */
+const lnFirst = h => (h.orders || []).reduce((m, o) => o.side === 'buy' && o.i > 0 && (m === null || o.i < m) ? o.i : m, null);
+/* période dessinée ; « Depuis l'achat » : un premier jour, avec un peu de place avant le premier rond */
+const lnFrom = (h, r) => { if (r !== 'buy') return r; const f = lnFirst(h); return f - Math.max(4, Math.round((T() - f) * .03)); };
+/* la courbe, lue dans les clôtures gardées (clotures.js) ; sans série, la synchronisation la télécharge */
 function detailFromStore() {
   const d = ui.detail, h = d && S.invest.holdings[d.k]; if (!h) return;
-  if (isUnlisted(h)) { d.data = null; d.error = ''; d.busy = false; return; }
+  if (isUnlisted(h)) { d.P = d.m = null; d.error = ''; d.busy = false; return; }
   const s = clOf(h.sym), off = (ui.clFail || []).includes(h.sym);
-  d.data = s ? { meta: s.m, pts: clPts(s, d.range).map(p => [p[0] * 86400 + 43200, p[1]]) } : null;
+  d.m = s ? s.m : null; d.P = s ? clPts(s, lnFrom(h, d.range)).map(p => ({ t: p[0], v: p[1] })) : null;
   d.busy = !s && !off; d.error = !s && off ? (BR ? 'Données indisponibles. Vérifiez la connexion.' : 'Les données se chargent dans l\'app Android.') : '';
 }
 function loadDetail() {
   detailFromStore(); const d = ui.detail, h = S.invest.holdings[d.k];
   if (h && !isUnlisted(h) && (!clOf(h.sym) || Date.now() - clOf(h.sym).t > CL_GAP)) clSync(false);
 }
+/* nombre de parts (masqué avec les montants), devise du cours, pourcentage signé */
+const lnQty = (v, d) => S.settings.hidden ? '••' : num(v, v % 1 ? d || 3 : 0);
+const lnParts = v => lnQty(v) + (v >= 2 || S.settings.hidden ? ' parts' : ' part');
+const lnCur = (h, q) => curLab(q ? q.cur : natOf(h));
+const lnPc = (v, d) => { const r = Number(v.toFixed(d === undefined ? 1 : d)); return (r > 0 ? '+' : r < 0 ? '−' : '') + num(Math.abs(r), d === undefined ? 1 : d) + ' %'; };
+/* le prix payé en moyenne, dans la devise du cours : saisi en euros sur un titre étranger, il est converti au change du jour (le trait coupe alors
+   le cours là où le gain en euros s'annule). Rend [{ i, v }], une marche par jour d'ordre ; sans ordre, le prix de revient saisi */
+function lnSteps(h, q) {
+  const k = h.pruCur === 'EUR' && q && q.cur !== 'EUR' ? 1 / (fx(q.cur) || 1) : 1, L = E.costSteps(h).map(x => ({ i: x.i, v: x.v == null ? null : x.v * k }));
+  return L.length ? L : h.pru ? [{ i: 0, v: h.pru * k }] : [];
+}
+const lnCost = (h, q) => { const L = lnSteps(h, q), x = L[L.length - 1]; return x && x.v ? x.v : null; };
+/* repères du temps sous une courbe : le début, puis des jours, des mois ou des années assez espacés, et la fin ; fr(jour) : part de la largeur, first : le
+   premier texte, s'il n'est pas celui du premier jour */
+function lnAxis(x0, x1, fr, end, first) {
+  const n = x1 - x0, p0 = E.parts(x0), L = [];
+  if (n <= 62) for (let i = x0 + 7; i < x1; i += 7) L.push([fr(i), dm(i)]);
+  else if (n > 1000) for (let y = p0.y + 1; E.monthDay(y, 0, 1) < x1; y++) L.push([fr(E.monthDay(y, 0, 1)), String(y)]);
+  else for (let m = p0.m + 1, st = n > 540 ? 6 : n > 290 ? 3 : n > 150 ? 2 : 1; ; m++) { const i = E.monthDay(p0.y + Math.floor(m / 12), m % 12, 1); if (i >= x1) break; if ((m + 1) % st === 0) L.push([fr(i), MOIS[m % 12]]); }
+  const R = [[0, first || (n <= 62 ? dm(x0) : MOIS[p0.m] + ' ' + p0.y)]], max = end.length > 8 ? .74 : .84; L.forEach(l => { if (l[0] > (R.length > 1 ? R[R.length - 1][0] + .13 : .27) && l[0] < max) R.push(l); });
+  return `<div class="ln-ax">${R.map(([f, t]) => `<span style="left:${(f * 100).toFixed(1)}%${f ? ';transform:translateX(-50%)' : ''}">${t}</span>`).join('')}<span style="right:0">${end}</span></div>`;
+}
+/* Le cours et le prix payé. nx : le prochain ordre programmé (zone hachurée à droite, de largeur fixe) ; first : le premier repère du temps. Rend { html, ch (variation du cours sur
+   la période), out (prix payé hors du dessin, qui écraserait la courbe : -1 plus bas, 1 plus haut), buys, sells } */
+function lnChart(h, q, P, nx, first) {
+  const H = 196, W = 1000, x0 = P[0].t, x1 = P[P.length - 1].t, fb = nx ? .08 : 0, fr = i => Math.max(0, Math.min(1, (i - x0) / ((x1 - x0) || 1))) * (1 - fb), f1 = x => x.toFixed(1), X = i => f1(fr(i) * W), u = lnCur(h, q), eurIn = h.pruCur === 'EUR' && q && q.cur !== 'EUR';
+  const st = lnSteps(h, q), seg = st.map((x, k) => ({ a: Math.max(x0, x.i), b: Math.min(x1, k + 1 < st.length ? st[k + 1].i : x1), v: x.v })).filter(x => x.v != null && x.b > x.a);
+  /* échelle : les cours, et le prix payé s'il ne les écrase pas */
+  const V = P.map(p => p.v), a0 = Math.min(...V), b0 = Math.max(...V), cv = seg.map(x => x.v), a1 = Math.min(a0, ...cv), b1 = Math.max(b0, ...cv), fit = b1 - a1 <= 2.4 * Math.max(b0 - a0, b0 * .01), mn = fit ? a1 : a0, mx = fit ? b1 : b0;
+  const padT = 34, padB = 10, Y = x => padT + (1 - (x - mn) / ((mx - mn) || 1)) * (H - padT - padB), Yc = x => f1(Math.max(0, Math.min(H, Y(x))));
+  const cur = P.map((p, k) => (k ? 'L' : 'M') + X(p.t) + ' ' + f1(Y(p.v))).join(''), line = seg.map((x, k) => (k && seg[k - 1].b === x.a ? 'V' : `M${X(x.a)} `) + Yc(x.v) + 'H' + X(x.b)).join('');
+  const over = seg.map(x => `M${X(x.a)} 0H${X(x.b)}V${Yc(x.v)}H${X(x.a)}Z`).join(''), under = seg.map(x => `M${X(x.a)} ${Yc(x.v)}H${X(x.b)}V${H}H${X(x.a)}Z`).join('');
+  /* un rond par achat, à son prix (sur la courbe s'il a été saisi en euros) ; sa surface dit l'argent mis ; trop serrés, ils se réunissent */
+  const near = i => P.reduce((r, p) => p.t <= i ? p.v : r, P[0].v), dots = [], O = (h.orders || []).filter(o => o.i >= x0 && o.i <= x1).slice().sort((a, b) => a.i - b.i);
+  O.forEach(o => {
+    const m = o.qty * o.price, buy = o.side === 'buy', x = fr(o.i), y = eurIn ? near(o.i) : o.price, l = dots[dots.length - 1];
+    if (l && l.buy === buy && (x - l.x) * 350 < 9) { const t = l.m + m; l.x += (x - l.x) * m / t; l.y += (y - l.y) * m / t; l.m = t; } else dots.push({ x, y, m, buy });
+  });
+  const B = dots.filter(x => x.buy).map(x => x.m), top = Math.max(1e-9, ...B), rm = B.length > 14 ? 6.5 : top > 2.5 * Math.min(...B) ? 9.4 : 5.6;
+  const dot = x => { const r = x.buy ? Math.round(6.4 + (2 * rm - 6.4) * Math.sqrt(x.m / top)) : 9; return `<i class="${x.buy ? 'ln-b' : 'ln-s'}" style="left:${f1(x.x * 100)}%;top:${f1(Math.max(4, Math.min(H - 4, Y(x.y))))}px;width:${r}px;height:${r}px"></i>`; };
+  /* l'étiquette du cours : au-dessus de la fin de la courbe, sinon en dessous */
+  const px = q ? q.price : V[V.length - 1], near2 = fr(x1) - .22, end = P.filter(p => fr(p.t) > near2).map(p => Y(p.v)).concat(dots.filter(x => x.x > near2).map(x => Y(x.y) - 6)), hi = Math.min(...end), ty = hi - 33 >= -6 ? hi - 33 : Math.min(H - 26, Math.max(...end) + 12);
+  const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img" aria-label="Le cours et le prix payé en moyenne">${seg.length ? `<defs><clipPath id="ln-u"><path d="${over}"/></clipPath><clipPath id="ln-d"><path d="${under}"/></clipPath></defs><path d="${cur}V${H}H${X(x0)}Z" fill="#0F7A36" fill-opacity=".16" clip-path="url(#ln-u)" data-z="up"/><path d="${cur}V0H${X(x0)}Z" fill="#C8261B" fill-opacity=".15" clip-path="url(#ln-d)" data-z="dn"/>` : ''}<path d="${cur}" fill="none" stroke="#101114" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${line && fit ? `<path d="${line}" fill="none" stroke="#2236D9" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : ''}</svg>`;
+  const at = i => st.reduce((r, x) => x.i <= i ? x.v : r, null);
+  const tip = (p, k) => { const c = at(p.t), n = O.filter(o => o.i > (k ? P[k - 1].t : 0) && o.i <= p.t).reduce((t, o) => t + (o.side === 'buy' ? o.qty : -o.qty), 0), s = Math.abs(n) >= 2 ? 's' : ''; return `<strong>${num(p.v)} ${esc(u)}</strong>${c ? ` <span style="opacity:.7">${lnPc((p.v / c - 1) * 100)} sur votre prix</span>` : ''}<br><span style="opacity:.75">${dm(p.t)} ${E.parts(p.t).y}${n ? ` · ${lnQty(Math.abs(n))} part${s} ${n > 0 ? 'achetée' : 'vendue'}${s}` : ''}</span>`; };
+  const html = scrubWrap('ln', `${svg}${nx ? `<i class="ln-hz" style="width:${fb * 100}%"></i><i class="ln-nx" style="left:${f1((1 - fb / 2) * 100)}%;top:${f1(Math.max(8, Y(px)))}px"></i>` : ''}${dots.map(dot).join('')}<b class="ln-now" style="right:${fb * 100}%;top:${f1(ty)}px">${num(px)} ${esc(u)}</b>`, P, { Y, fx: k => fr(P[k].t), col: '#101114', tip });
+  return { html: `<div class="ln-ch">${html}</div>${lnAxis(x0, x1, fr, nx ? MOIS[E.parts(nx.day).m] : 'aujourd\'hui', first)}`, ch: (V[V.length - 1] / V[0] - 1) * 100, out: fit || !cv.length ? 0 : cv[cv.length - 1] < a0 ? -1 : 1, buys: dots.filter(x => x.buy).length, sells: dots.filter(x => !x.buy).length };
+}
+/* la fourchette d'un an : où est le cours, où est le prix payé */
+function lnYear(h, q) {
+  const s = clOf(h.sym), t = T(), R = q && s ? E.yearRange(s, t, q.price) : null; if (!R || R.hi.v <= R.lo.v) return '';
+  const u = esc(lnCur(h, q)), px = q.price, c = lnCost(h, q), g = v => (v - R.lo.v) / (R.hi.v - R.lo.v) * 100, a = g(px), b = c == null ? -1 : g(c), inn = b >= 0 && b <= 100, up = inn && (b < 24 || b > 76), p = v => `<b>${num(v)} ${u}</b>`;
+  const say = px >= R.hi.v ? 'à son plus haut' : px <= R.lo.v ? 'à son plus bas' : a >= 50 ? `à ${num((1 - px / R.hi.v) * 100, 1)} % de son plus haut` : `à ${num((px / R.lo.v - 1) * 100, 1)} % de son plus bas`, day = i => i === t ? 'aujourd\'hui' : dm(i), far = c == null || inn ? '' : `<br><em>payé ${num(c)} ${u}</em>`;
+  return `<div class="ln-h"><h2>${s.d[0] > t - 330 ? 'Depuis le ' + dm(s.d[0]) : 'Sur un an'}</h2><span class="mut">${say}</span></div>
+<div class="ln-y${up ? ' up' : ''}"><div class="ln-yb"><i class="f" style="width:${a.toFixed(1)}%"></i>${inn ? `<i class="c" style="left:${b.toFixed(1)}%"></i>` : ''}<i class="n" style="left:${a.toFixed(1)}%"></i></div>${inn ? `<span class="ln-yc" style="${up ? (b < 50 ? 'left:0' : 'right:0') : `left:${b.toFixed(1)}%;transform:translateX(-50%)`}">${p(c)}${up ? ' ' : '<br>'}payé</span>` : ''}<span class="ln-yl">${p(R.lo.v)}<br>${day(R.lo.i)}${b < 0 ? far : ''}</span><span class="ln-yr">${p(R.hi.v)}<br>${day(R.hi.i)}${b > 100 ? far : ''}</span></div>`;
+}
+/* chaque achat, aujourd'hui ; chaque vente, ce qu'elle a rapporté. Repliés : les trois derniers ordres et le premier */
+function lnOrders(h, q, d) {
+  const k = q ? fx(q.cur) : null, L = E.orderGains(h, k ? q.price : null, k || 1).reverse(), n = L.length, u = esc(pcurOf(h)), hid = S.settings.hidden;
+  if (!n) return `<div class="ln-h"><h2>Vos achats</h2></div><div class="mut">Aucun ordre : l'historique suppose la quantité actuelle depuis toujours.</div><button class="btn pri" data-a="datePos" data-v="${d.k}" style="align-self:flex-start">Dater ma position</button>`;
+  const sold = L.some(x => !x.buy), what = sold ? 'ordres' : 'achats', shown = d.all || n <= 5 ? L : L.slice(0, 3).concat(L[n - 1]), left = x => x.rest > 1e-6, top = Math.max(1e-9, ...L.filter(x => x.buy && x.pct != null && left(x)).map(x => Math.abs(x.pct))), y0 = E.parts(T()).y;
+  const right = x => { const c = tone(Math.round(x.gain * 100)); return x.buy ? `<b class="${c}">${hid ? lnPc(x.pct) : signed(Math.round(x.gain * 100))}</b><span><i class="${c}" style="width:${Math.max(3, Math.abs(x.pct) / top * 54).toFixed(0)}px"></i>${hid ? '' : lnPc(x.pct)}</span>` : `<b class="${c}">${signed(Math.round(x.gain * 100))}</b><span>${x.gain < 0 ? 'perdus' : 'gagnés'}</span>`; };
+  const sub = x => { const o = x.o; return (x.buy ? money(Math.round(x.cost * 100)) + (o.fees ? ' frais compris' : '') + (x.rest >= o.qty - 1e-6 ? '' : left(x) ? ', il en reste ' + lnQty(x.rest, 1) : ', tout vendu') : money(Math.round(x.got * 100)) + ' encaissés') + (o.guess ? ' · prix estimé' : '') + (o.i ? '' : ' · date à préciser'); };
+  const row = x => { const o = x.o, p = o.i ? E.parts(o.i) : null; return `<button class="row ln-o" data-a="editOrder" data-v="${d.k}" data-k="${esc(o.id)}"><span class="d">${p ? dm(o.i) + (p.y !== y0 ? '<br>' + p.y : '') : '?'}</span><span class="grow">${x.buy ? '' : 'Vente de '}${lnParts(o.qty)} à ${o.pIn != null ? num(o.pIn) + ' €' : num(o.price) + ' ' + u}<span class="sub">${sub(x)}</span></span><span class="ln-r">${x.gain == null || (x.buy && !left(x)) ? '' : right(x)}</span></button>`; };
+  return `<div class="ln-h"><h2>Vos ${what}, aujourd'hui${sold ? ' ' + info('Une vente retire la même part de chaque achat : c\'est la règle du prix moyen. La somme des gains est celle de la ligne.') : ''}</h2><span class="mut">${money(Math.round(L.reduce((t, x) => t + (x.buy ? x.cost / x.o.qty * x.rest : 0), 0) * 100))} ${sold ? 'investis' : 'versés'}</span></div><div>${shown.map(row).join('')}</div>${n > 5 ? `<button class="link" data-a="lnAll" style="align-self:flex-start">${d.all ? 'Voir moins' : `Voir les ${n} ${what}`}</button>` : ''}`;
+}
+/* derrière « ⋯ » : ce que la fiche ne montre pas d'office, et ses modifications */
+function lnMore(h, q, d) {
+  const L = lineEur(h, q), m = d.m, c = lnCur(h, q), pc = pcurOf(h), P = E.position(h), row = (l, v) => v ? `<div class="row" style="min-height:38px"><span class="grow mut">${l}</span><span style="text-align:right">${v}</span></div>` : '', kd = lnKind(h, m);
+  return `<div class="ln-m" id="ln-more">${row('Titre', h.name && h.name !== shortName(h) ? esc(h.name) : '')}${isUnlisted(h) ? '' : row('Symbole', [h.sym, m && m.fullExchangeName, kd].filter(Boolean).map(esc).join(' · '))}${row('Frais de gestion', terOf(h) != null ? num(terOf(h), 2) + ' %' + (L ? ' · ' + money(Math.round(L.ve * terOf(h))) + ' par an' : '') : '')}${row('Prix de revient', P.pru ? num(P.pru, 4).replace(/0{1,2}$/, '') + ' ' + esc(pc) : 'non renseigné')}
+${L && L.ce != null && pc !== '€' ? row('Coût en euros', money(Math.round(L.ce * 100)) + `<span class="sub">${!L.fxKnown ? 'change du jour' : (h.orders || []).every(o => o.fxSet) ? 'montant du relevé' : 'change du jour d\'achat'}</span>`) : ''}${L && L.gn != null && c !== '€' ? row('Gain sans le change', `<span class="${tone(L.gn)}">${S.settings.hidden ? '' : (L.gn >= 0 ? '+' : '−') + num(Math.abs(L.gn)) + ' ' + esc(c) + ' · '}${lnPc(L.gnp)}</span>`) : ''}${P.real && L ? row('Gagné sur vos ventes', `<span class="${tone(L.realE)}">${signed(Math.round(L.realE * 100))}</span>`) : ''}
+<div class="ln-ml"><button class="btn" data-a="editHolding" data-v="${d.k}">Modifier</button>${h.avId ? '' : `<button class="btn" data-a="divNew" data-v="${d.k}">Ajouter un dividende</button>`}${isUnlisted(h) ? '' : `<a class="link" href="https://finance.yahoo.com/quote/${encodeURIComponent(h.sym)}">Yahoo Finance</a>`}</div></div>`;
+}
+const LN_BELL = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+const lnKind = (h, m) => isUnlisted(h) ? 'non coté' : !m ? '' : m.instrumentType === 'ETF' ? 'ETF' : m.instrumentType === 'EQUITY' ? 'action' : '';
+/* un montant en grand, centimes en petit */
+const lnBig = c => { const s = money(c), k = s.lastIndexOf(','); return k < 0 ? s : s.slice(0, k) + '<small>' + s.slice(k) + '</small>'; };
 function detailSheet() {
-  const d = ui.detail, h = S.invest.holdings[d.k], q = S.invest.cache[h.sym], m = d.data && d.data.meta, pts = d.data ? d.data.pts : [];
-  const cur = q ? (q.cur === 'EUR' ? '€' : q.cur) : '';
-  let chart = '';
-  if (pts.length > 1) {
-    const v = pts.map(p => p[1]), mn = Math.min(...v), mx = Math.max(...v), W = 340, H = 150, up = v[v.length - 1] >= v[0];
-    const path = pts.map((p, k) => (k ? 'L' : 'M') + (k / (pts.length - 1) * W).toFixed(1) + ' ' + (H - 6 - (p[1] - mn) / ((mx - mn) || 1) * (H - 12)).toFixed(1)).join('');
-    const ch = (v[v.length - 1] / v[0] - 1) * 100, f0 = new Date(pts[0][0] * 1000);
-    chart = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mut">Depuis le ${f0.getDate()} ${MOIS[f0.getMonth()]} ${f0.getFullYear()}</span>${unitPill('pfPct', !!S.settings.pfPct, 'Courbes de la Bourse en pourcentage')}<strong class="${up ? 'up' : 'down'}">${ch >= 0 ? '+' : '−'}${num(Math.abs(ch))} %</strong></div>` + scrubChart('dt', pts.map(p => ({ t: Math.floor(p[0] / 86400), v: p[1] })), { H: 150, unit: cur, label: S.settings.pfPct ? 'Variation du cours en pourcentage' : 'Évolution du cours', rel: !!S.settings.pfPct, bl: 'début' }) + `<div class="mut" style="display:flex;justify-content:space-between;font-size:12px"><span>min ${num(mn)} ${cur}</span><span>max ${num(mx)} ${cur}</span></div>`;
-  }
-  const stat = (l, v) => v == null || v === '' ? '' : `<div class="row" style="min-height:36px"><span class="grow mut">${l}</span><span>${v}</span></div>`;
-  const val = q ? q.price * h.qty : null, LE = lineEur(h, q), gain = LE ? LE.ge : null, pcur = h.pruCur === 'EUR' ? '€' : cur;
-  return head(esc(h.name || h.sym)) + `<div class="mut" style="display:flex;align-items:center;gap:8px">${bankBadge(h.bank, 22)}${envTag(envOf(h))}${h.bank ? esc(h.bank) + ' · ' : ''}${isUnlisted(h) ? 'non coté' : esc(h.sym)}${m ? ' · ' + esc(m.fullExchangeName || m.exchangeName || '') + ' · ' + esc(m.instrumentType === 'ETF' ? 'ETF' : m.instrumentType === 'EQUITY' ? 'Action' : m.instrumentType || '') : ''}</div>
-<div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><span class="num" style="font-size:44px;white-space:nowrap">${q ? num(q.price) + ' ' + esc(cur) : '–'}</span>${q && q.cur !== 'EUR' && fx(q.cur) ? `<span class="mut" style="white-space:nowrap">≈ ${num(q.price * fx(q.cur))} €</span>` : ''}${q && !q.manual ? `<span class="${tone(q.price - q.prev)}" style="white-space:nowrap">${q.price >= q.prev ? '+' : '−'}${num(Math.abs((q.price / q.prev - 1) * 100))} % aujourd'hui</span>` : ''}</div>
-${isUnlisted(h) ? `<div class="mut">Valorisation saisie le ${dm(h.unlisted.i)} ${E.parts(h.unlisted.i).y}. Mettez-la à jour avec « Modifier » quand vous avez un nouveau prix.</div>` : `<div class="segs">${RANGES.map(([k, l]) => `<button class="seg${d.range === k ? ' on' : ''}" data-a="detailRange" data-v="${k}" aria-pressed="${d.range === k}">${l}</button>`).join('')}</div>`}
-${isUnlisted(h) ? '' : d.busy ? '<div class="mut" style="height:150px">Chargement…</div>' : d.error ? `<div class="warn">${esc(d.error)}</div>` : chart + ((ui.clFail || []).includes(h.sym) && pts.length && clStale() !== null ? `<div class="mut" style="font-size:12px">Courbe arrêtée au ${dm(Math.floor(pts[pts.length - 1][0] / 86400))}, pas encore actualisée (pas de connexion ?).</div>` : '')}
-<div>${terOf(h) != null && val ? stat('Frais de gestion', num(terOf(h), 2) + ' % · ' + fmt(Math.round((LE ? LE.ve : 0) * terOf(h))) + ' par an') : ''}${m ? stat('Plus haut sur 52 semaines', num(m.fiftyTwoWeekHigh) + ' ' + cur) + stat('Plus bas sur 52 semaines', num(m.fiftyTwoWeekLow) + ' ' + cur) + stat('Écart au plus haut', m.fiftyTwoWeekHigh ? num((q.price / m.fiftyTwoWeekHigh - 1) * 100, 1) + ' %' : '') : ''}
-${stat('Quantité', num(h.qty, h.qty % 1 ? 3 : 0))}${stat('Valeur', val == null ? '' : q.cur === 'EUR' ? money(Math.round(val * 100)) : num(val) + ' ' + esc(cur) + (fx(q.cur) != null ? ' · ≈ ' + money(Math.round(val * fx(q.cur) * 100)) : ''))}${stat('Prix de revient unitaire', h.pru ? num(h.pru) + ' ' + pcur : 'non renseigné')}${LE && LE.ce != null && pcur !== '€' ? stat('Coût total en euros', money(Math.round(LE.ce * 100)) + (LE.fxKnown ? ((h.orders || []).every(o => o.fxSet) ? ' · montant du relevé' : ' · change du jour d\'achat') : ' · change du jour')) : ''}${LE && LE.gn != null ? `<div class="row" style="min-height:36px"><span class="grow mut">Plus-value en ${esc(cur)}</span><span class="${tone(LE.gn)}">${LE.gn >= 0 ? '+' : '−'}${num(Math.abs(LE.gn))} ${esc(cur)} · ${num(Math.abs(LE.gnp), 1)} %</span></div>` : ''}${gain == null ? '' : `<div class="row" style="min-height:36px"><span class="grow mut">Plus-value en euros${cur !== '€' ? '<span class="sub">change compris</span>' : ''}</span><span class="${tone(gain)}">${gain >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(gain * 100)))} · ${num(Math.abs(LE.gp), 1)} %</span></div>`}</div>
-${(() => { const P = E.position(h), os = (h.orders || []).slice().sort((a, b) => b.i - a.i); return `${P.real ? `<div class="row" style="min-height:36px"><span class="grow mut">Plus-value réalisée</span><span class="${tone(P.real)}">${P.real >= 0 ? '+' : '−'}${num(Math.abs(P.real))} ${esc(pcur)}${pcur !== '€' && LE ? ' · ' + (LE.realE >= 0 ? '+' : '−') + fmt(Math.abs(Math.round(LE.realE * 100))) : ''}</span></div>` : ''}
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><h2 style="margin:0">Ordres</h2><span style="display:flex;gap:6px"><button class="btn" data-a="newOrder" data-v="${d.k}" data-k="buy">Acheter</button><button class="btn" data-a="newOrder" data-v="${d.k}" data-k="sell">Vendre</button></span></div>
-${os.length ? orderRows(os.map(o => ({ o, h, k: d.k }))) : `<div class="mut">Aucun ordre : l'historique suppose la quantité actuelle depuis toujours.</div><button class="btn pri" data-a="datePos" data-v="${d.k}" style="align-self:flex-start">Dater ma position</button>`}`; })()}
-${divPart(h, d.k)}<h2 style="margin-top:8px">Alertes de cours</h2><div class="mut">Vérifiées chaque jour à l'heure de la notification.</div>
-<label class="lab" for="al-up">Si le cours dépasse (${esc(cur)})<input id="al-up" class="in" inputmode="decimal" placeholder="aucune" value="${h.above ? num(h.above) : ''}" data-ch="alert" data-v="above"></label>
-<label class="lab" for="al-dn">Si le cours passe sous (${esc(cur)})<input id="al-dn" class="in" inputmode="decimal" placeholder="aucune" value="${h.below ? num(h.below) : ''}" data-ch="alert" data-v="below"></label>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><a class="link" href="https://finance.yahoo.com/quote/${encodeURIComponent(h.sym)}">Voir sur Yahoo Finance</a><button class="btn pri" data-a="editHolding" data-v="${d.k}">Modifier</button></div>`;
+  const d = ui.detail, h = S.invest.holdings[d.k], q = S.invest.cache[h.sym], un = isUnlisted(h), P = d.P || [], L = lineEur(h, q), qty = E.position(h).qty, env = envOf(h), u = esc(lnCur(h, q)), c = lnCost(h, q);
+  const where = [env === 'Compte-titres' ? 'CTO' : env, h.bank].filter(Boolean).join(' '), g = L && L.ge != null ? Math.round(L.ge * 100) : null, day = q && !q.manual && q.prev ? (q.price / q.prev - 1) * 100 : null, foreign = q && q.cur !== 'EUR' && !un;
+  const nx = !un && P.length > 1 && !h.avId ? ordList().find(x => x.k === d.k && x.day >= T() && ['next', 'due', 'todo'].includes(x.state)) : null, f = lnFirst(h), C = P.length > 1 ? lnChart(h, q, P, nx, d.range === 'buy' ? dm(f) + ' ' + E.parts(f).y : '') : null;
+  const lg = C ? `<div class="ln-lg"><span><i class="l"></i>cours, ${lnPc(C.ch)}</span>${c ? `<span><i class="c"></i>prix payé en moyenne, ${num(c)} ${u}${C.out ? C.out < 0 ? ', plus bas' : ', plus haut' : ''}</span>` : ''}${C.buys ? `<span><i class="b"></i>un achat</span>` : ''}${C.sells ? '<span><i class="s"></i>une vente</span>' : ''}${nx ? `<span><i class="x"></i>le prochain, ${dm(nx.day)}</span>` : ''}</div>` : '';
+  const late = P.length && (ui.clFail || []).includes(h.sym) && clStale() !== null ? `<div class="mut" style="font-size:12px">Courbe arrêtée au ${dm(P[P.length - 1].t)}, pas encore actualisée (pas de connexion ?).</div>` : '';
+  const gone = !qty && L && (h.orders || []).length ? Math.round(L.realE * 100) : null; /* tout est vendu : ce que la ligne a rapporté */
+  const pill = gone != null ? `<span class="mut">${gone < 0 ? 'perdus' : 'gagnés'} sur vos ventes, tout est vendu</span>` : g == null || L.gp == null ? `<span class="mut">${L ? 'prix payé non renseigné' : q ? 'taux de change pas encore reçu' : 'cours pas encore reçu'}</span>` : `<b class="${tone(g)}">${S.settings.hidden ? '' : signed(g) + ' · '}${lnPc(L.gp)}</b>`;
+  return `<div><div class="ln-t"><strong>${esc(shortName(h))}</strong><button class="link" data-a="close">Fermer</button></div><div class="mut">${[qty ? lnParts(qty) : 'plus aucune part', where, lnKind(h, d.m)].filter(Boolean).map(esc).join(' · ')}</div></div>
+<div><div class="num ln-v">${gone != null ? (gone > 0 ? '+' : '') + lnBig(gone) : L ? lnBig(Math.round(L.ve * 100)) : '–'}</div><div class="ln-g">${pill}${day == null ? '' : `<span class="mut">${lnPc(day)} aujourd'hui</span>`}${foreign ? `<span class="mut">cours ${num(q.price)} ${u}${fx(q.cur) ? ', ≈ ' + num(q.price * fx(q.cur)) + ' €' : ''}</span>` : ''}</div></div>
+${un ? `<div class="mut">Une part vaut ${num(h.unlisted.price)} ${u}, prix saisi le ${dm(h.unlisted.i)} ${E.parts(h.unlisted.i).y}. <button class="link" data-a="editHolding" data-v="${d.k}">Le mettre à jour</button></div>` : `<div class="segs ln-rg">${LN_R.filter(([k]) => k !== 'buy' || lnFirst(h) != null).map(([k, l]) => `<button class="seg${d.range === k ? ' on' : ''}" data-a="detailRange" data-v="${k}" aria-pressed="${d.range === k}">${l}</button>`).join('')}</div>
+${C ? `<div>${C.html}${lg}</div>${late}` : d.busy ? '<div class="mut" style="height:196px">Chargement…</div>' : d.error ? `<div class="warn">${esc(d.error)}</div>` : '<div class="mut">Pas encore assez de cours sur cette période.</div>'}${lnYear(h, q)}`}
+${lnOrders(h, q, d)}${divPart(h, d.k)}${un ? '' : soRow(h, d.k)}${d.more ? lnMore(h, q, d) : ''}
+<div class="ln-bar"><button class="btn pri" data-a="newOrder" data-v="${d.k}" data-k="buy">Acheter</button><button class="btn" data-a="newOrder" data-v="${d.k}" data-k="sell">Vendre</button>${un ? '' : `<button class="btn ln-i${soOn(h) ? ' on' : ''}" data-a="soOpen" data-v="${d.k}" aria-label="Me prévenir quand le cours passe un prix">${LN_BELL}</button>`}<button class="btn ln-i" data-a="lnMore" aria-expanded="${!!d.more}" aria-label="Détails, modifier, dividende, Yahoo Finance">⋯</button></div>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  openDetail: v => { ui.detail = { k: Number(v), range: '1mo', data: null, busy: false, error: '' }; ui.sheet = 'detail'; loadDetail(); },
-  detailRange: v => { ui.detail.range = v; loadDetail(); }
+  openDetail: v => { const h = S.invest.holdings[Number(v)], f = h && lnFirst(h); ui.detail = { k: Number(v), range: f == null ? '1y' : T() - f < 14 ? '1mo' : 'buy', P: null, m: null, busy: false, error: '' }; ui.sheet = 'detail'; loadDetail(); },
+  detailRange: v => { ui.detail.range = v; loadDetail(); },
+  lnAll: () => { ui.detail.all = !ui.detail.all; },
+  lnMore: () => { const d = ui.detail; d.more = !d.more; render(); const e = d.more && document.getElementById('ln-more'); if (e) e.scrollIntoView({ block: 'end', behavior: 'smooth' }); return true; }
 });
-/* changements de cet écran (data-ch) */
-Object.assign(CHG, {
-  alert: (el, k) => { const n = E.copy(S); const v = Number(String(el.value).replace(',', '.')); n.invest.holdings[ui.detail.k][el.dataset.v] = v > 0 ? v : 0; prev = S; S = n; save(); ui.flash = ''; return render(); }
+/* Bourse · « Me prévenir » : l'alerte de cours d'une ligne (feuille ui.sheet = 'prevenir', ui.so : { k, side, v, once }), un trait à glisser sur la
+   courbe d'un an, sous le cours ou au-dessus ; le prix se tape aussi. L'app dit combien de fois il aurait sonné, avant de poser l'alerte.
+   Dépend de : E.alertHits, alertKey, alertFired (calc/ligne.js), clOf (clotures.js), lnCost, lnCur, lnPc, lnAxis (fiche.js), niceStep
+   (socle/graphe-doigt.js), BR.setAlerts (android/notifications.js), BR.alertsHit. Java : Alertes.java, la même règle.
+   Règles : une fois par jour, à l'heure de la notification, Android compare le cours ; l'alerte sonne quand il passe le prix, pas chaque jour tant
+   qu'il y reste. h.below, h.above : les prix ; h.below1, h.above1 : une seule fois (puis elle s'éteint) ; h.rang : la dernière qui a sonné. */
+const SO_H = 214, SO_P = 24 /* marge du dessin : la poignée y tient */, SO_S = ['below', 'above'], soAt = { below: 'sous ', above: 'au-dessus de ' };
+const soOn = h => h.below > 0 || h.above > 0;
+/* les alertes posées, pour Android */
+const soList = () => S.invest.holdings.filter(h => !isUnlisted(h)).reduce((L, h) => L.concat(SO_S.filter(s => h[s] > 0).map(s => ({ key: E.alertKey(h.sym, s, h[s], h[s + '1']), sym: h.sym, name: shortName(h), cur: curLab(natOf(h)), side: s, v: h[s], once: !!h[s + '1'] }))), []);
+/* au lancement et au retour dans l'app : celles qui ont sonné ; « une seule fois » s'éteint */
+function soPull() {
+  if (!BR || !BR.alertsHit || !S || demo) return; /* mode test : les alertes sont celles des vraies données */
+  let H; try { H = JSON.parse(BR.alertsHit() || '{}'); } catch (e) { return; } if (E.alertFired(S, H, E.toDay).length) keep();
+}
+/* dans la fiche : l'alerte posée, ou la dernière qui a sonné */
+function soRow(h, k) {
+  const u = esc(curLab(natOf(h))), L = SO_S.filter(s => h[s] > 0), r = h.rang, said = r ? `a sonné le ${dm(r.i)}, à ${num(r.p)} ${u}` : '';
+  const row = (s, v, sub) => `<button class="row" data-a="soOpen" data-v="${k}" data-k="${s}"><span class="so-b">${LN_BELL}</span><span class="grow">Alerte ${soAt[s]}${num(v)} ${u}<span class="sub">${sub}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
+  return L.length || r ? `<div>${L.map(s => row(s, h[s], (h[s + '1'] ? 'une seule fois' : 'à chaque passage') + (r && r.side === s ? ' · ' + said : ''))).join('')}${r && !L.includes(r.side) ? row(r.side, r.v, said + ', éteinte') : ''}</div>` : '';
+}
+/* ce que la feuille dessine : clôtures d'un an, cours, prix payé, échelle (de la place au-dessus pour une alerte haute) */
+function soData() {
+  const a = ui.so, h = S.invest.holdings[a.k], q = S.invest.cache[h.sym], s = clOf(h.sym), t = T(), P = []; (s ? s.d : []).forEach((d, n) => { if (d > t - 366) P.push({ t: d, v: s.c[n] }); });
+  const px = q ? q.price : P.length ? P[P.length - 1].v : 0, V = P.map(p => p.v).concat(px), up = a.side === 'above', c = lnCost(h, q), v = a.v > 0 ? a.v : px;
+  const lo = Math.min(...V, up ? px : px * .85, v), hi = Math.max(...V, up ? px * 1.2 : px, v), y = x => SO_P + (1 - (x - lo) / ((hi - lo) || 1)) * (SO_H - 2 * SO_P);
+  return { h, s, P, px, c, lo, hi, y, up, u: lnCur(h, q), step: niceStep(px * .0015), inv: p => lo + (1 - (p - SO_P) / (SO_H - 2 * SO_P)) * (hi - lo) };
+}
+/* le bon côté du cours : une alerte déjà franchie ne servirait à rien */
+const soOk = D => ui.so.v > 0 && (D.up ? ui.so.v > D.px : ui.so.v < D.px);
+function soSay(D) {
+  const a = ui.so; if (!(a.v > 0)) return 'Glissez le trait, ou tapez un prix.'; if (!soOk(D)) return `<span class="warn-t">Le cours est déjà ${D.up ? 'au-dessus' : 'en dessous'} : ${num(D.px)} ${esc(D.u)}.</span>`;
+  const g = D.c ? (a.v / D.c - 1) * 100 : null, r = g == null ? 0 : Math.round(Math.abs(g));
+  return `${lnPc((a.v / D.px - 1) * 100)} d'ici là${g == null ? '' : !r ? ', à votre prix payé' : g > 0 ? `, ${D.up ? '' : 'encore '}${r} % au-dessus de votre prix payé` : `, ${r} % sous votre prix payé`}`;
+}
+function soCard(D) {
+  const a = ui.so, t = T(), L = E.alertHits(D.s, t, a.v, a.side), n = L.length, since = D.P.length && D.P[0].t > t - 330 ? 'depuis le ' + dm(D.P[0].t) : 'en un an', S4 = n > 4 ? L.slice(-3) : L, last = S4.length - 1;
+  if (D.P.length < 2) return '<b>La courbe se charge</b>'; if (n) return `<b>Elle aurait sonné ${n === 1 ? 'une fois' : n + ' fois'} ${since}</b><span>${n > 4 ? 'dont les ' : ''}${S4.map((i, k) => (k && k === last ? ' et ' : k ? ', ' : '') + dm(i)).join('')}</span>`;
+  const R = E.yearRange(D.s, t, D.px); return `<b>Elle n'aurait pas sonné ${since}</b><span>${!R ? '' : D.up ? `Son plus haut : ${num(R.hi.v)} ${esc(D.u)}, ${R.hi.i === t ? 'aujourd\'hui' : 'le ' + dm(R.hi.i)}` : `Son plus bas : ${num(R.lo.v)} ${esc(D.u)}, ${R.lo.i === t ? 'aujourd\'hui' : 'le ' + dm(R.lo.i)}`}</span>`;
+}
+const soFr = D => i => D.P.length > 1 ? (i - D.P[0].t) / (D.P[D.P.length - 1].t - D.P[0].t) : 0;
+function soSvg(D) {
+  if (D.P.length < 2) return ''; const fr = soFr(D), f1 = x => x.toFixed(1), X = i => f1(Math.max(0, Math.min(1, fr(i))) * 1000), st = lnSteps(D.h, S.invest.cache[D.h.sym]).filter(x => x.v != null), x1 = D.P[D.P.length - 1].t, x0 = D.P[0].t;
+  const line = st.map((x, k) => { const a = Math.max(x0, x.i), b = Math.min(x1, k + 1 < st.length ? st[k + 1].i : x1), y = f1(Math.max(0, Math.min(SO_H, D.y(x.v)))); return b > a ? `M${X(a)} ${y}H${X(b)}` : ''; }).join(''), inn = D.c && D.y(D.c) > 0 && D.y(D.c) < SO_H;
+  return `<svg viewBox="0 0 1000 ${SO_H}" preserveAspectRatio="none" style="height:${SO_H}px" role="img" aria-label="Le cours sur un an">${line && inn ? `<path d="${line}" fill="none" stroke="#2236D9" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : ''}<path d="${D.P.map((p, k) => (k ? 'L' : 'M') + X(p.t) + ' ' + f1(D.y(p.v))).join('')}" fill="none" stroke="#101114" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const soDots = D => { const fr = soFr(D), y = D.y(ui.so.v).toFixed(1); return D.P.length > 1 ? E.alertHits(D.s, T(), ui.so.v, ui.so.side).map(i => `<i style="left:${(fr(i) * 100).toFixed(1)}%;top:${y}px"></i>`).join('') : ''; };
+/* pendant le geste ou la frappe : la courbe reste, le trait, les passages et les textes suivent */
+function soLive(typed) {
+  const a = ui.so, D = soData(), $i = id => document.getElementById(id), y = D.y(a.v > 0 ? a.v : D.px), box = $i('so-ch'); if (!box) return;
+  if (box.dataset.r !== D.lo + '|' + D.hi) { $i('so-svg').innerHTML = soSvg(D); box.dataset.r = D.lo + '|' + D.hi; }
+  $i('so-h').style.top = y + 'px'; $i('so-t').style.cssText = D.up ? `top:0;height:${y}px` : `top:${y}px;bottom:0`; $i('so-d').innerHTML = soDots(D); $i('so-say').innerHTML = soSay(D); $i('so-card').innerHTML = soCard(D); $i('so-ok').disabled = !soOk(D);
+  const txt = typed ? $i('so-v').value : num(a.v); if (!typed) $i('so-v').value = txt; $i('so-w').textContent = txt || '0'; const h = $i('so-h'); h.setAttribute('aria-valuenow', a.v); h.setAttribute('aria-valuetext', num(a.v || 0) + ' ' + D.u);
+}
+/* au pas, du bon côté du cours, dans le dessin ; une petite vibration quand le nombre de passages change */
+function soTo(v) {
+  const a = ui.so, D = soData(), k = D.step, r = x => Math.round(Math.round(x / k) * k * 1e4) / 1e4; let x = r(v); if (D.up) x = Math.max(x, r(Math.floor(D.px / k + 1) * k)); else x = Math.min(x, r(Math.ceil(D.px / k - 1) * k));
+  x = Math.max(r(Math.ceil(D.lo / k) * k), Math.min(r(Math.floor(D.hi / k) * k), x)); if (x === a.v) return; const n = E.alertHits(D.s, T(), a.v, a.side).length; a.v = x; soLive();
+  if (navigator.vibrate && E.alertHits(D.s, T(), x, a.side).length !== n) try { navigator.vibrate(6); } catch (e) {}
+}
+const soIn = txt => { const v = dec(txt); ui.so.v = v > 0 ? v : 0; soLive(true); };
+/* une alerte à proposer : à 6 % du cours */
+const soDef = (h, side) => { const q = S.invest.cache[h.sym], s = clOf(h.sym), px = q ? q.price : s ? s.c[s.c.length - 1] : 0, k = niceStep(px * .0015); return px ? Math.round(Math.round(px * (side === 'above' ? 1.06 : .94) / k) * k * 1e4) / 1e4 : 0; };
+const soSet = (h, k, side) => { ui.so = { k, side, v: h[side] > 0 ? h[side] : soDef(h, side), once: h[side] > 0 ? !!h[side + '1'] : true }; };
+function soSheet() {
+  const a = ui.so, D = soData(), h = D.h, had = h[a.side] > 0, y = D.y(a.v > 0 ? a.v : D.px), u = esc(D.u), n = S.notif, at = n.hour + ' h' + (n.minute ? ' ' + String(n.minute).padStart(2, '0') : ''), txt = num(a.v || 0);
+  return `<div><div class="ln-t"><strong>Me prévenir</strong><button class="link" data-a="soBack">Fermer</button></div><div class="mut">${esc(shortName(h))}, ${num(D.px)} ${u}</div></div>
+<div class="tr-ms" role="group" aria-label="Côté de l'alerte">${[['below', 'Sous un prix'], ['above', 'Au-dessus']].map(([k, l]) => `<button class="${a.side === k ? 'on' : ''}" data-a="soSide" data-v="${k}" aria-pressed="${a.side === k}">${l}</button>`).join('')}</div>
+<div><label class="so-v num"><span><b id="so-w" aria-hidden="true">${txt}</b><input id="so-v" type="text" inputmode="decimal" autocomplete="off" value="${txt}" data-in="so" aria-label="Prix de l'alerte"></span> ${u}</label><div class="mut" id="so-say">${soSay(D)}</div></div>
+<div><div class="so-ch" id="so-ch" data-r="${D.lo}|${D.hi}" style="height:${SO_H}px"><div id="so-svg">${soSvg(D)}</div><i class="so-t" id="so-t" style="${D.up ? `top:0;height:${y}px` : `top:${y}px;bottom:0`}"></i><div class="so-d" id="so-d">${soDots(D)}</div><div class="so-h" id="so-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Prix de l'alerte, à glisser" aria-valuemin="${D.lo}" aria-valuemax="${D.hi}" aria-valuenow="${a.v}" aria-valuetext="${txt} ${u}" style="top:${y}px"><b><svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l5-5 5 5M4 14l5 5 5-5"/></svg></b></div></div>
+<div class="ln-ax"><span style="left:0">${D.P.length ? dm(D.P[0].t) + ' ' + E.parts(D.P[0].t).y : ''}</span><span style="left:50%;transform:translateX(-50%)">glissez le trait</span><span style="right:0">aujourd'hui</span></div></div>
+<div class="so-c" id="so-card">${soCard(D)}</div>
+<label class="row" style="min-height:54px;border-top:0"><span class="grow">Une seule fois<span class="sub">${a.once ? 'Puis l\'alerte s\'éteint' : `Sonne à chaque passage ${D.up ? 'au-dessus' : 'en dessous'}`}</span></span><input class="sw" type="checkbox" role="switch" data-ch="soOnce" aria-label="Une seule fois" ${a.once ? 'checked' : ''}></label>
+<div class="mut" style="font-size:12.5px">${demo ? 'Mode test : aucune alerte ne part.' : !BR ? 'Les alertes sonnent dans l\'app Android.' : BR.notifAllowed && !BR.notifAllowed() ? 'Android bloque les notifications de Solde : autorisez-les pour être prévenu.' : `Cours vérifié une fois par jour, vers ${at}.`}</div>
+<div class="so-f">${had ? '<button class="btn danger" data-a="soDel">Retirer</button>' : '<span></span>'}<button class="btn pri" id="so-ok" data-a="soSave"${soOk(D) ? '' : ' disabled'}>${had ? 'Enregistrer' : 'Poser l\'alerte'}</button></div>`;
+}
+/* pose ou retire : la fiche revient, l'alerte s'y lit */
+function soKeep(f) { const n = E.copy(S), h = n.invest.holdings[ui.so.k]; f(h); delete h.rang; prev = S; S = n; save(); ui.flash = ''; ui.sheet = 'detail'; }
+Object.assign(A, {
+  soOpen: (v, el) => { const k = Number(v), h = S.invest.holdings[k], s = el && el.dataset.k; if (!ui.detail || ui.detail.k !== k) A.openDetail(v); soSet(h, k, s || (h.above > 0 && !(h.below > 0) ? 'above' : 'below')); ui.sheet = 'prevenir'; },
+  soSide: v => { soSet(S.invest.holdings[ui.so.k], ui.so.k, v); },
+  soBack: () => { ui.sheet = 'detail'; },
+  soDel: () => { const s = ui.so.side; soKeep(h => { h[s] = 0; delete h[s + '1']; }); },
+  soSave: () => { const a = ui.so; if (!soOk(soData())) return true; if (BR && !demo && BR.notifAllowed && !BR.notifAllowed()) BR.askNotif(); soKeep(h => { h[a.side] = Math.round(a.v * 1e4) / 1e4; if (a.once) h[a.side + '1'] = true; else delete h[a.side + '1']; }); }
 });
+Object.assign(CHG, { soOnce: el => { ui.so.once = el.checked; return render(); } });
+/* le trait se prend au doigt (toute sa largeur) ou aux flèches du clavier */
+let soDrag = null;
+document.addEventListener('pointerdown', ev => { const e = ui.so && ev.target.closest && ev.target.closest('#so-h'); if (!e) return; soDrag = { id: ev.pointerId, d: ev.clientY - e.parentNode.getBoundingClientRect().top - soData().y(ui.so.v || soData().px) }; });
+document.addEventListener('pointermove', ev => { if (!soDrag || ev.pointerId !== soDrag.id) return; const b = document.getElementById('so-ch'); if (b) soTo(soData().inv(ev.clientY - b.getBoundingClientRect().top - soDrag.d)); });
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { soDrag = null; }));
+document.addEventListener('keydown', ev => { if (!ui.so || !ev.target || ev.target.id !== 'so-h') return; const n = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[ev.key]; if (!n) return; ev.preventDefault(); soTo(ui.so.v + n * soData().step); });
 /* Bourse · écran principal : portefeuille par compte, courbe du portefeuille reconstituée jour par jour.
    Dépend de : cours (bourse/cours.js), lignes et comptes, E.position (calc/engine.js). */
 /* mini-courbe d'une ligne. pru : votre prix d'achat, en pointillés ; au-dessus vert, en dessous rouge. Trop loin de la courbe pour tenir
@@ -5158,17 +5322,17 @@ function clSync(force) {
     }
     const was = (ui.clFail || []).join(); ui.clFail = fail; if (!got && was === fail.join()) return;
     clSave(); ui.pfs = {}; if (ui.detail && ui.sheet === 'detail') detailFromStore();
-    if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport') render();
+    if (ui.tab === 'invest' || ui.view === 'patri' || ui.view === 'rapport' || ui.sheet === 'detail' || (ui.sheet === 'prevenir' && !soDrag)) render();
     if (ui.wrap) wrapDraw(false);
   })().finally(() => { clRun = null; });
   return clRun;
 }
-/* premier jour d'une période (1M, 6M, YTD, 1A, 5A) */
-const pfFrom = (range, t) => range === 'ytd' ? E.monthDay(E.parts(t).y, 0, 1) : t - ({ '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '5y': 1827 }[range] || 183);
-/* clôtures d'une période, [jour, clôture] ; 5 ans : la dernière de chaque semaine */
+/* premier jour d'une période (1M, 6M, YTD, 1A, 5A), ou ce jour même s'il est donné */
+const pfFrom = (range, t) => typeof range === 'number' ? range : range === 'ytd' ? E.monthDay(E.parts(t).y, 0, 1) : t - ({ '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '5y': 1827 }[range] || 183);
+/* clôtures d'une période, [jour, clôture] ; au-delà de trois ans : la dernière de chaque semaine */
 function clPts(s, range) {
   const from = pfFrom(range, T()), P = []; s.d.forEach((d, n) => { if (d >= from) P.push([d, s.c[n]]); });
-  return range === '5y' ? P.filter((p, k) => k === P.length - 1 || E.weekMon(P[k + 1][0]) !== E.weekMon(p[0])) : P;
+  return T() - from > 1100 ? P.filter((p, k) => k === P.length - 1 || E.weekMon(P[k + 1][0]) !== E.weekMon(p[0])) : P;
 }
 /* dernière clôture reçue des titres que la synchronisation n'a pas pu actualiser, si elle manque au moins la séance d'hier (null sinon :
    la séance du jour, elle, est dite par la ligne des cours) */
@@ -5305,7 +5469,7 @@ function divCard() {
 /* dans la fiche d'une ligne */
 function divPart(h, k) {
   if (h.avId) return ''; const L = divOf(h).slice().sort((a, b) => b.i - a.i), W = divDue().filter(d => d.sym === h.sym && (d.acc || '') === (h.acc || '')), y = T() - 365, tot = L.reduce((s, d) => s + d.a, 0), yr = L.filter(d => d.i > y).reduce((s, d) => s + d.a, 0);
-  if (!L.length && !W.length) return `<button class="link" data-a="divNew" data-v="${k}" style="align-self:flex-start;font-size:13px">Ajouter un dividende</button>`;
+  if (!L.length && !W.length) return ''; /* « Ajouter un dividende » est derrière « ⋯ » */
   return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><h2 style="margin:0">Dividendes</h2><button class="link" data-a="divNew" data-v="${k}">Ajouter</button></div>${L.length ? `<div class="mut">${money(tot)} reçus${yr !== tot ? `, dont ${money(yr)} sur un an` : ''}</div>` : ''}<div>${W.map(divRow).join('')}${L.map(d => `<button class="row" data-a="divEdit" data-v="${esc(d.id)}" style="min-height:44px"><span class="d">${dm(d.i)}</span><span class="grow">Reçu<span class="sub">${d.ex ? 'détaché le ' + dmy(d.ex) : 'saisi par vous'}${d.q && d.u ? ' · ' + divQ(d) : ''}</span></span><span class="up">+${money(d.a)}</span></button>`).join('')}</div>`;
 }
 function divSheet() {
@@ -7646,6 +7810,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.29', '24 déc.', ['Bourse : fiche d\'une ligne refaite, vos achats et votre prix payé sur la courbe.', 'Fiche d\'une ligne : ce que chaque achat a rapporté, et la place du cours sur un an.', 'Alerte de cours : glissez un trait sur la courbe, l\'app dit combien de fois il aurait sonné.', 'Alerte de cours : une seule fois ou à chaque passage, même sans notification du jour.', 'Correctif : une alerte ne sonne plus tous les jours tant que le cours reste passé.', 'Correctif : un titre introuvable n\'empêche plus les autres alertes.', 'Correctif : fiche d\'une ligne, le gain n\'est plus écrit deux fois.']],
   ['4.3.28', '24 déc.', ['Voyage ou projet : « Sur mesure », chaque règle se choisit.', 'Sur mesure : un montant par jour propre à ces jours, pris dans leur budget.', 'Grosse dépense : sur son jour, répartie sur tous les jours, ou à part.', '« Je pars » : vos dépenses sortent du budget, même sans les noter.', 'Page d\'un projet : ses jours un par un, et ce qu\'il reste pour aujourd\'hui.', 'Projet fini : ce qui n\'a pas servi part sur un livret d\'un toucher.', 'Correctif : les jours d\'un voyage ne changent plus votre quotidien habituel.']],
   ['4.3.27', '23 déc.', ['Voyage ou projet : « Je pars » ou « Je reste » ; chez vous, le quotidien continue.', 'Dépense d\'un projet : une opération comme une autre, à son nom dans l\'historique.', 'Mise à jour : elle se coche toute seule quand votre solde la montre.', 'Notée après coup : l\'app retrouve le jour où elle a été débitée.', 'Retiré : « Payé d\'avance », la date suffit.', 'Correctif : le budget mis de côté n\'est plus compté comme déjà dépensé dans le solde estimé.']],
   ['4.3.26', '23 déc.', ['Correctif : voyage ou projet, les jours restants se partagent ce qui reste du budget, comme sur sa page.', 'Correctif : voyage ou projet, une dépense notée ne compte plus comme un dépassement.']],
@@ -8617,7 +8782,7 @@ const GUIDES = {
       { s: '.bleed.blue', t: 'Votre portefeuille', x: 'La valeur de tous vos comptes, la plus-value depuis l\'achat et la variation du jour. Cours différés d\'environ 15 minutes.' },
       { s: () => gH2('Évolution'), t: 'Évolution', x: 'La valeur dans le temps, d\'après vos ordres datés, face à ce que vous avez versé. Choisissez la période et filtrez par compte.' },
       { s: 'button[data-a=openAcct]', t: 'Un compte', x: 'Chaque enveloppe (PEA, compte-titres, PER…) avec sa banque, ses règles (horloge des 5 ans, versements, espèces) et sa plus-value. Touchez-la pour sa fiche.' },
-      { s: 'button.row[data-a=openDetail]', t: 'Une ligne', x: 'Un titre : quantité, cours, plus-value et variation du jour. Touchez-le pour ses ordres, sa courbe et ses alertes.' },
+      { s: 'button.row[data-a=openDetail]', t: 'Une ligne', x: 'Un titre : quantité, cours, plus-value et variation du jour. Touchez-le pour sa courbe, ce que chaque achat a rapporté, et une alerte de cours.' },
       { s: '.wz-entry[data-a=bgOpenNew]', t: 'Ouvrir un compte', x: 'Le guide pas à pas : choisir le courtier, puis tout renseigner d\'un coup.' },
       { s: '.ai-card', t: 'Claude', x: 'Si l\'IA est active : l\'évolution de vos lignes expliquée, ou un avis sur votre répartition.' },
       { s: () => gH2('Répartition'), t: 'Répartition', x: 'Le poids de chaque ligne dans le portefeuille.' },
@@ -8753,7 +8918,7 @@ const HELP_FEATS = [
   { k: 'xray', t: 'Ce que vous possédez vraiment · BETA', p: ['En test, coupé d\'office : Réglages › Fonctions optionnelles › En test. Une ligne s\'ajoute alors à la page Bourse, et un lien sous l\'exposition d\'En chiffres.', 'À travers vos ETF : les dix premières entreprises de chaque indice, en euros (« via votre MSCI World, vous possédez 214 € d\'Apple »), additionnées d\'une ligne à l\'autre et avec vos actions en direct ; puis vos pays et vos secteurs.', 'Les chiffres viennent d\'une table embarquée, sans connexion : les ordres de grandeur des grands indices (MSCI World, S&P 500, Nasdaq-100, émergents, STOXX Europe 600, CAC 40), pas la composition exacte de votre fonds. Un ETF éligible au PEA suit son indice par un contrat d\'échange, un fonds ESG en écarte une partie, et les poids bougent chaque jour : la fiche de l\'émetteur fait foi. La table se met à jour avec les versions.', 'Une ligne que l\'app ne reconnaît pas compte en « Non classé ».'], go: [['Bourse', 'tab:invest']] },
   { k: 'sync', pre: 1, t: 'Synchro bancaire · BETA', p: ['Versions de test seulement, coupée d\'office : Réglages › Fonctions optionnelles › En test. Les livrets d\'abord ; les comptes courants et la Bourse viendront plus tard.', 'Il faut une application Enable Banking à votre nom (enablebanking.com) : son identifiant et sa clé privée (.pem) s\'enregistrent dans Réglages › Synchro bancaire. La clé est chiffrée sur le téléphone et n\'en sort pas. Accès en lecture seule.', 'Relier une banque : choisissez-la, donnez votre accord sur son site, puis collez dans l\'app l\'adresse de la page affichée ensuite. Choisissez enfin les livrets à suivre : un livret déjà saisi ou un nouveau.', 'Les opérations importées portent la mention « banque ». Une saisie à la main du même montant, à 4 jours près, est reconnue (« vue à la banque ✓ ») au lieu d\'être doublée. Si le solde de la banque diffère, un relevé « Solde à la banque » l\'aligne. Une opération importée que vous modifiez n\'est plus mise à jour ; supprimée, elle ne revient pas.', 'Synchro à l\'ouverture (toutes les 6 heures au plus) ou d\'un toucher. Point vert : elle marche ; orange : elle date ; rouge : l\'erreur. L\'accord de la banque dure 180 jours au plus.'], go: [['Fonctions optionnelles', 'sub:options']] },
   { k: 'wrap', t: 'Votre semaine en Bourse', p: ['Le vendredi vers 18 h 05, après la clôture de Paris, une notification donne la semaine de vos lignes cotées, puis la fiche « Votre semaine en Bourse » s\'ouvre une fois dans l\'app. Touchée, elle ouvre le récap en cartes : le chiffre, jour par jour, ce qui a fait la semaine, vous et le marché (CAC 40, S&P 500, effet du change), vos 52 dernières semaines, vos gestes. Touchez à droite pour avancer, à gauche pour revenir.', 'Tout est calculé sur le téléphone, d\'après vos ordres et les clôtures gardées : un achat ou une vente dans la semaine compte à son prix, pas comme un gain. Lignes cotées seulement, hors assurance vie. Les records (« plus forte hausse depuis… ») ne sont dits que pour une semaine qui a vraiment bougé.', 'Avec une clé Claude, en option (Réglages › IA) : le pourquoi de la semaine, d\'après les titres de la presse, et un chiffre marquant. Claude propose le calcul à partir de vos chiffres ; l\'app le refait et n\'affiche que le résultat vérifié.', 'Sur la page Bourse, la carte du récap et celle de l\'investissement programmé se partagent la même place : glissez de l\'une à l\'autre. Le récap passe devant du vendredi soir au lundi. L\'image à partager masque les montants d\'office. La notification se coupe dans Réglages › Notifications, la fiche dans Réglages › Fonctions optionnelles.'] },
-  { k: 'bourse', t: 'Bourse', p: ['Les courbes de la Bourse (portefeuille, compte, ligne) passent en % avec l\'interrupteur € / % : la plus-value rapportée au versé à chaque date, ou la variation depuis le début de la période. Un versement ou une vente ne fait plus sauter la courbe.', 'Le + de la Bourse propose d\'abord un ordre sur l\'un de vos titres (ceux d\'un versement programmé, puis les derniers traités), sinon un nouveau titre ou un compte.', 'Chaque ordre (achat, vente, frais) se saisit dans sa ligne ; Solde en déduit le prix de revient, la plus-value et les versements par compte.', 'Dividendes : quand un titre que vous détenez en détache un, la Bourse le propose (quantité détenue la veille × dividende). « Reçu » l\'ajoute aux espèces du compte ; il compte alors dans le gain et le rendement annuel. Brut dans un PEA ou un PER, net estimé du prélèvement forfaitaire (31,4 %) sur un compte-titres ; touchez la ligne pour corriger, ou « Pas reçu ». À la main : fiche du titre, Dividendes.', 'Courbes 1 mois à 5 ans, filtre par compte, « En chiffres » pour la performance réelle, les frais, l\'exposition et la fiscalité.', 'Cours Yahoo Finance différés ; conversion au taux de la BCE.', 'Les cours sont relus à chaque ouverture de la Bourse : le plus récent de la séance est toujours pris. Sans connexion, vous voyez les derniers reçus, et une ligne grise donne leur heure.', 'Les clôtures de chaque titre, jour par jour sur 5 ans, sont gardées sur le téléphone : les courbes (Bourse, Patrimoine, bilan PDF, fiche d\'une ligne) s\'affichent tout de suite, puis Solde ne télécharge que les derniers jours. Elles ne sont ni dans la sauvegarde ni envoyées au PC. Un doute sur un chiffre ? « Forcer la mise à jour des cours », en bas de la Bourse, retélécharge tout ; une série n\'est remplacée qu\'une fois reçue.', 'La mini-courbe de chaque ligne part de votre premier achat (un an au plus). Les pointillés sont votre prix d\'achat moyen : vert au-dessus, rouge en dessous. S\'il est trop loin de la courbe, il n\'est pas tracé et la courbe prend la couleur de votre gain.'], go: [['Aller à la Bourse', 'tab:invest']] },
+  { k: 'bourse', t: 'Bourse', p: ['La fiche d\'une ligne (touchez-la) : ce qu\'elle vaut et ce qu\'elle vous a rapporté. Sur la courbe, un rond bleu par achat, plus gros quand il pèse plus ; les pointillés sont votre prix payé en moyenne, frais compris, qui bouge à chaque achat. Vert : le cours est au-dessus ; rouge : en dessous. À droite, l\'emplacement hachuré du prochain ordre programmé.', '« Sur un an » : où se trouve le cours entre son plus bas et son plus haut. « Vos achats, aujourd\'hui » : ce que chacun a rapporté, au cours du jour, frais compris ; leur somme est le gain de la ligne. Après une vente, il en reste moins dans chaque achat, à parts égales. Titre, frais de gestion, dividendes à la main et modifications : le bouton « ⋯ ».', 'Être prévenu : la cloche d\'une ligne. Glissez le trait à votre prix (ou tapez-le), sous le cours ou au-dessus : Solde dit combien de fois il aurait sonné en un an. Une fois par jour, vers l\'heure de votre notification, même si celle-ci est coupée, le téléphone regarde le dernier cours. L\'alerte sonne quand il passe votre prix, pas chaque jour tant qu\'il y reste ; « Une seule fois », elle s\'éteint ensuite.', 'Les courbes du portefeuille et d\'un compte passent en % avec l\'interrupteur € / % : la plus-value rapportée au versé à chaque date. Un versement ou une vente ne fait plus sauter la courbe.', 'Le + de la Bourse propose d\'abord un ordre sur l\'un de vos titres (ceux d\'un versement programmé, puis les derniers traités), sinon un nouveau titre ou un compte.', 'Chaque ordre (achat, vente, frais) se saisit dans sa ligne ; Solde en déduit le prix de revient, la plus-value et les versements par compte.', 'Dividendes : quand un titre que vous détenez en détache un, la Bourse le propose (quantité détenue la veille × dividende). « Reçu » l\'ajoute aux espèces du compte ; il compte alors dans le gain et le rendement annuel. Brut dans un PEA ou un PER, net estimé du prélèvement forfaitaire (31,4 %) sur un compte-titres ; touchez la ligne pour corriger, ou « Pas reçu ». À la main : fiche du titre, « ⋯ », Ajouter un dividende.', 'Courbes 1 mois à 5 ans, filtre par compte, « En chiffres » pour la performance réelle, les frais, l\'exposition et la fiscalité.', 'Cours Yahoo Finance différés ; conversion au taux de la BCE.', 'Les cours sont relus à chaque ouverture de la Bourse : le plus récent de la séance est toujours pris. Sans connexion, vous voyez les derniers reçus, et une ligne grise donne leur heure.', 'Les clôtures de chaque titre, jour par jour sur 5 ans, sont gardées sur le téléphone : les courbes (Bourse, Patrimoine, bilan PDF, fiche d\'une ligne) s\'affichent tout de suite, puis Solde ne télécharge que les derniers jours. Elles ne sont ni dans la sauvegarde ni envoyées au PC. Un doute sur un chiffre ? « Forcer la mise à jour des cours », en bas de la Bourse, retélécharge tout ; une série n\'est remplacée qu\'une fois reçue.', 'La mini-courbe de chaque ligne part de votre premier achat (un an au plus). Les pointillés sont votre prix d\'achat moyen : vert au-dessus, rouge en dessous. S\'il est trop loin de la courbe, il n\'est pas tracé et la courbe prend la couleur de votre gain.'], go: [['Aller à la Bourse', 'tab:invest']] },
   { k: 'opt', t: 'Fonctions optionnelles', p: ['En tête, trois modèles d\'un seul geste : Simplifié (l\'essentiel, analyses et conseils coupés), Standard (les réglages d\'origine), Avancé (tout, fantôme, cône et inspection compris). Ils ne touchent ni l\'apparence, ni les collections, ni les fonctions en test.', 'Les fonctions qui vont ensemble partagent une ligne : l\'interrupteur coupe ou remet le groupe, chaque pastille règle une fonction. Remis, un groupe reprend ses fonctions d\'origine.', 'Le « i » dit ce que fait chaque fonction et où la trouver. Un toucher ailleurs ferme la bulle.', 'Coupée, une fonction disparaît entièrement : écran, liens et notification. Vos données restent.'], go: [['Fonctions optionnelles', 'sub:options']] },
   { k: 'ai', t: 'Intelligence artificielle', p: ['Avec votre clé API Claude, chiffrée et gardée sur ce téléphone : dépenses du quotidien par Claude Haiku, évolution expliquée et avis sur la répartition par Claude Sonnet.', 'Chaque fonction s\'active à part ; tout se coupe d\'un geste.'], go: [['Intelligence artificielle', 'sub:ai']] },
   { k: 'rapport', t: 'Bilan de patrimoine (PDF)', p: ['Un document à envoyer, à vos parents par exemple : Patrimoine › « Bilan PDF », ou Réglages › Sauvegarde et export. Deux modèles, mêmes chiffres. « Présentation » : la synthèse (total, répartition, évolution, chiffres clés, échéances et repères), puis une partie par bloc avec ses courbes. « Comptable » : un état du patrimoine dense, en tableaux seuls, au centime et sans couleur (récapitulatif par actifs disponibles et investis, comptes, livrets, comptes-titres, positions, mouvements, évolution fin de mois, échéances, notes).', 'Son total est celui de l\'écran Patrimoine, avec les mêmes réglages. « Essentiel » garde l\'essentiel ; « Complet » ajoute le détail ; touchez une partie pour composer le vôtre. Période de 6 mois, 1 an ou tout l\'historique, montants arrondis, noir et blanc pour l\'impression, sous-titre au choix.', 'Les variations partent du jour où tous les blocs ont une valeur : un bloc ajouté récemment ne passe pas pour un gain. Dans l\'évolution fin de mois du modèle Comptable, la variation est celle du total, apports compris. Le rendement annuel (TRI) n\'apparaît qu\'après un an de versements. La volatilité et la pire baisse se calculent sur la performance hors versements, comme dans Bourse › En chiffres.', 'Le PDF est fabriqué sur le téléphone : rien n\'est envoyé ailleurs avant que vous le partagiez.'], go: [['Ouvrir le bilan', 'rapport:']] },
@@ -9359,7 +9524,7 @@ function fullPlan() {
 function syncNotif() {
   if (!BR || !S || demo) return; /* mode test : les notifications restent celles des vraies données */
   try {
-    if (BR.setAlerts) BR.setAlerts(JSON.stringify(S.invest.holdings.filter(h => h.above || h.below).map(h => ({ sym: h.sym, name: h.name || h.sym, above: h.above || 0, below: h.below || 0 }))));
+    if (BR.setAlerts) BR.setAlerts(JSON.stringify(soList()));
     const n = S.notif, plan = fullPlan();
     if (BR.setReply) BR.setReply(JSON.stringify(replyBanks()));
     if (BR.setQuick) BR.setQuick(JSON.stringify(quickBanks()));
@@ -9367,7 +9532,7 @@ function syncNotif() {
   } catch (e) {}
   syncWidgets();
 }
-function syncNotifOff() { if (BR) try { BR.setPlan('[]', false, 8, 30, false); } catch (e) {} }
+function syncNotifOff() { if (BR) try { if (BR.setAlerts) BR.setAlerts('[]'); BR.setPlan('[]', false, 8, 30, false); } catch (e) {} }
 /* Android · saisir hors de l'app : boutons de la notification (ReplyReceiver.java), saisie rapide par-dessus une autre app (QuickEntry.java,
    ouverte par la tuile du volet QuickTile ou un raccourci de l'icône) ; puis l'enregistrement des soldes tapés, à l'ouverture.
    Dépend de : BR.setReply, BR.setQuick, BR.replyPull, BR.addTile, E.replyGroups, E.fromReply (calc/engine.js).
@@ -9463,6 +9628,7 @@ document.addEventListener('input', ev => {
   const el = ev.target, k = el.dataset.in; if (!k) return;
   if (el.inputMode === 'decimal') { const v = el.value.replace(/\./g, ',').replace(/[^\d,\-]/g, ''); if (v !== el.value) el.value = v; }
   if (k === 'pickq') { ui.picker.q = el.value; pickFilter(); return; }
+  if (k === 'so') { soIn(el.value); return; }
   if (k === 'syq') { if (ui.sy) { ui.sy.q = el.value; syFilter(); } return; }
   if (k === 'ebApp') { ebForm.app = el.value; return; }
   if (k === 'riText') { ui.ri.text = el.value; const b = document.querySelector('[data-a=riGo]'), ok = ui.ri.files.length || el.value.trim().length > 20; if (b) { b.disabled = !ok; b.innerHTML = 'Lire avec Claude' + (ok ? ' · ' + riEur(riCost()) : ''); } return; }
@@ -9507,13 +9673,13 @@ window.soldeInsets = (top, bot, kb) => {
   if (kb > 0) setTimeout(() => { const el = document.activeElement; if (el && el.matches('input')) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
 };
 window.soldeAction = a => { if (demo) { ui.flash = 'Mode test : quittez-le pour retrouver vos données.'; return render(); } if (S && a === 'bilan') { if (featOn('bilan')) A.bilanOpen(String(E.lastPay(S, T()))); else { ui.tab = 'home'; ui.view = null; ui.sheet = null; } render(); return; } if (S && a === 'invest') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'wrap') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); if (featOn('wrap')) wrapOpen(null); return; } if (S && a === 'savings') { ui.tab = 'savings'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'patri') { ui.tab = 'home'; ui.sheet = null; ui.view = 'patri'; render(); return; } if (S && a && a.startsWith('line:')) { const k = S.invest.holdings.findIndex(h => h.sym === a.slice(5)); ui.tab = 'invest'; ui.view = null; render(); if (k >= 0) { A.openDetail(String(k)); render(); } return; } if (S && a === 'update') { ui.tab = 'home'; ui.view = null; ui.coach = null; A.openUpdate(); render(); } if (S && a === 'week') { const t = T(), mon = E.weekMon(t); ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; A.weekOpen(t - mon >= 4 ? mon + 7 : mon); render(); return; } if (S && a === 'recap') { ui.tab = 'home'; ui.sheet = null; ui.coach = null; ui.view = 'recap'; render(); } };
-window.soldeBack = () => { if (ui.wrap) { A.wrapClose(); return true; } if (ui.bg) { ui.bg = null; render(); return true; } if (ui.bw) { ui.bw = null; render(); return true; } if (ui.av) { ui.av = null; render(); return true; } if (ui.pw) { ui.pw = null; render(); return true; } if (ui.picker) { ui.picker = null; render(); return true; } if (ui.wiz) { ui.wiz = null; render(); return true; } if (ui.sheet) { ui.sheet = null; render(); return true; } if (ui.bd && ui.tab === 'savings') { A.bdBack(); render(); return true; } if (ui.view === 'dort') { A.dortBack(); render(); return true; } if (ui.view === 'blocs') { ui.view = 'patri'; render(); return true; } if (ui.view === 'flux' && ui.fxPast) { A.fluxBack(); render(); return true; } if (ui.view) { ui.view = null; render(); return true; } if (ui.ri && ui.tab === 'settings' && ui.sub === 'data') { ui.ri = null; render(); return true; } if (S && ui.tab !== 'home') { ui.tab = 'home'; render(); return true; } return false; };
-window.soldeResume = () => { if (ui.picking && Date.now() - ui.picking < 300000) return; if (S) { try { replyPull(); } catch (e) {} try { dvAuto(); } catch (e) {} syncNotif(); syncShare(); try { sharePull(); } catch (e) {} if (colOn() && S.collect && S.collect.src === 'ZebraDex' && S.collect.ctx && Date.now() - (S.collect.t || 0) > 864e5 && BR && BR.zbRefresh && !ui.zbBusy) { ui.zbBusy = true; BR.zbRefresh(); } render(); if (ui.tab === 'invest' || ordToday().length) refresh(false); wrapCheck(); } };
+window.soldeBack = () => { if (ui.wrap) { A.wrapClose(); return true; } if (ui.bg) { ui.bg = null; render(); return true; } if (ui.bw) { ui.bw = null; render(); return true; } if (ui.av) { ui.av = null; render(); return true; } if (ui.pw) { ui.pw = null; render(); return true; } if (ui.picker) { ui.picker = null; render(); return true; } if (ui.wiz) { ui.wiz = null; render(); return true; } if (ui.sheet === 'prevenir') { ui.sheet = 'detail'; render(); return true; } if (ui.sheet) { ui.sheet = null; render(); return true; } if (ui.bd && ui.tab === 'savings') { A.bdBack(); render(); return true; } if (ui.view === 'dort') { A.dortBack(); render(); return true; } if (ui.view === 'blocs') { ui.view = 'patri'; render(); return true; } if (ui.view === 'flux' && ui.fxPast) { A.fluxBack(); render(); return true; } if (ui.view) { ui.view = null; render(); return true; } if (ui.ri && ui.tab === 'settings' && ui.sub === 'data') { ui.ri = null; render(); return true; } if (S && ui.tab !== 'home') { ui.tab = 'home'; render(); return true; } return false; };
+window.soldeResume = () => { if (ui.picking && Date.now() - ui.picking < 300000) return; if (S) { try { replyPull(); } catch (e) {} try { soPull(); } catch (e) {} try { dvAuto(); } catch (e) {} syncNotif(); syncShare(); try { sharePull(); } catch (e) {} if (colOn() && S.collect && S.collect.src === 'ZebraDex' && S.collect.ctx && Date.now() - (S.collect.t || 0) > 864e5 && BR && BR.zbRefresh && !ui.zbBusy) { ui.zbBusy = true; BR.zbRefresh(); } render(); if (ui.tab === 'invest' || ordToday().length) refresh(false); wrapCheck(); } };
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'wz-in' && ui.wiz) { ev.preventDefault(); A.wizNext(); render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) window.soldeResume(); });
 /* Socle · démarrage : chargement de S, premier rendu, envoi à Android, sauvegarde automatique, vérifications différées.
    Toujours le dernier fragment de build.py : il utilise tout le reste. */
-load(); if (S) { S.savings = (S.savings || []).map(E.migrateSaving); syncAccounts(S); try { replyPull(); } catch (e) {} } try { mirInit(); } catch (e) {} render(); syncNotif(); syncShare(); sharePull(); autoBackup(); dvAuto(); checkUpdate(false); try { syAuto().catch(() => {}); } catch (e) {}
+load(); if (S) { S.savings = (S.savings || []).map(E.migrateSaving); syncAccounts(S); try { replyPull(); } catch (e) {} try { soPull(); } catch (e) {} } try { mirInit(); } catch (e) {} render(); syncNotif(); syncShare(); sharePull(); autoBackup(); dvAuto(); checkUpdate(false); try { syAuto().catch(() => {}); } catch (e) {}
 /* Widgets : résumé envoyé au lancement, puis à chaque sauvegarde */
 setTimeout(() => { if (S && BR) loadInflation(false); try { bdRefresh(); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {} try { dailyAfterUpdate(); } catch (e) {} syncWidgets(); try { newsCheck(); } catch (e) {} try { yrCheck(); } catch (e) {} try { wrapCheck(); } catch (e) {} try { if (S && ordToday().length) refresh(false); } catch (e) {} }, 1500);
 window.soldeSnap = () => JSON.stringify(widgetSnap());

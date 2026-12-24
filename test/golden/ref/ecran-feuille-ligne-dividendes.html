@@ -369,113 +369,116 @@
 <div class="sheet" role="dialog" aria-modal="true">
 <div class="grab">
 </div>
-<div style="display:flex;justify-content:space-between;align-items:center">
-<strong style="font-size:18px">Apple Inc.</strong>
+<div>
+<div class="ln-t">
+<strong>Apple Inc.</strong>
 <button class="link" data-a="close">Fermer</button>
 </div>
-<div class="mut" style="display:flex;align-items:center;gap:8px">
-<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#0E8A9A;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">CTO</span>BoursoBank · AAPL · Paris · ETF</div>
-<div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap">
-<span class="num" style="font-size:44px;white-space:nowrap">231,50 USD</span>
-<span class="mut" style="white-space:nowrap">≈ 212,98 €</span>
-<span class="up" style="white-space:nowrap">+1,01 % aujourd'hui</span>
+<div class="mut">5 parts · CTO BoursoBank · ETF</div>
 </div>
-<div class="segs">
-<button class="seg on" data-a="detailRange" data-v="1mo" aria-pressed="true">1M</button>
+<div>
+<div class="num ln-v">1 064<small>,90&nbsp;€</small>
+</div>
+<div class="ln-g">
+<b class="up">+189,98&nbsp;€ · +21,7 %</b>
+<span class="mut">+1,0 % aujourd'hui</span>
+<span class="mut">cours 231,50 USD, ≈ 212,98 €</span>
+</div>
+</div>
+<div class="segs ln-rg">
+<button class="seg" data-a="detailRange" data-v="1mo" aria-pressed="false">1M</button>
 <button class="seg" data-a="detailRange" data-v="6mo" aria-pressed="false">6M</button>
-<button class="seg" data-a="detailRange" data-v="ytd" aria-pressed="false">YTD</button>
 <button class="seg" data-a="detailRange" data-v="1y" aria-pressed="false">1A</button>
 <button class="seg" data-a="detailRange" data-v="5y" aria-pressed="false">5A</button>
+<button class="seg on" data-a="detailRange" data-v="buy" aria-pressed="true">Depuis l'achat</button>
 </div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-<span class="mut">Depuis le 9 nov. 2026</span>
-<label class="u-sw">
-<input type="checkbox" role="switch" data-ch="pfPct" aria-label="Courbes de la Bourse en pourcentage">
-<i aria-hidden="true">
-</i>
-<span class="sel">€</span>
-<span>%</span>
-</label>
-<strong class="up">+0,42 %</strong>
-</div>
-<div class="scrub" data-sc="dt" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:6px">
-<svg viewBox="0 0 340 150" preserveAspectRatio="none" style="width:100%;height:150px;display:block;overflow:visible" role="img" aria-label="Évolution du cours">
-<line x1="0" x2="340" y1="98.0" y2="98.0" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
-</line>
-<line x1="0" x2="340" y1="46.6" y2="46.6" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
-</line>
-<path d="M0.0 32.9L16.2 45.0L32.4 56.8L48.6 68.7L64.8 80.0L81.0 110.3L97.1 118.8L113.3 126.0L129.5 132.4L145.7 137.3L161.9 144.0L178.1 143.2L194.3 141.2L210.5 137.6L226.7 132.7L242.9 109.8L259.0 99.8L275.2 88.7L291.4 76.6L307.6 63.8L323.8 22.4L340.0 8.0V150H0Z" fill="#0F7A36" fill-opacity=".09">
+<div>
+<div class="ln-ch">
+<div class="scrub" data-sc="ln" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
+<svg viewBox="0 0 1000 196" preserveAspectRatio="none" style="height:196px" role="img" aria-label="Le cours et le prix payé en moyenne">
+<defs>
+<clipPath id="ln-u">
+<path d="M29.3 0H1000.0V196.0H29.3Z">
 </path>
-<path d="M0.0 32.9L16.2 45.0L32.4 56.8L48.6 68.7L64.8 80.0L81.0 110.3L97.1 118.8L113.3 126.0L129.5 132.4L145.7 137.3L161.9 144.0L178.1 143.2L194.3 141.2L210.5 137.6L226.7 132.7L242.9 109.8L259.0 99.8L275.2 88.7L291.4 76.6L307.6 63.8L323.8 22.4L340.0 8.0" fill="none" stroke="#0F7A36" stroke-width="2" vector-effect="non-scaling-stroke">
+</clipPath>
+<clipPath id="ln-d">
+<path d="M29.3 196.0H1000.0V196H29.3Z">
+</path>
+</clipPath>
+</defs>
+<path d="M0.0 186.0L4.2 184.7L8.4 183.1L12.6 181.0L16.7 178.5L29.3 168.9L33.5 165.1L37.7 161.0L41.8 156.8L46.0 152.4L58.6 138.9L62.8 134.4L66.9 130.1L71.1 125.9L75.3 122.0L87.9 111.7L92.1 108.9L96.2 106.6L100.4 104.7L104.6 103.1L117.2 101.4L121.3 101.6L125.5 102.4L129.7 103.6L133.9 105.2L146.4 112.3L150.6 115.3L154.8 118.5L159.0 122.0L163.2 125.5L175.7 136.8L179.9 140.5L184.1 144.1L188.3 147.6L192.5 150.8L205.0 159.1L209.2 161.2L213.4 162.9L217.6 164.1L221.8 165.1L234.3 164.9L238.5 163.9L242.7 162.4L246.9 160.6L251.0 158.3L263.6 149.2L267.8 145.5L272.0 141.4L276.2 137.3L280.3 132.9L292.9 119.3L297.1 114.8L301.3 110.4L305.4 106.0L309.6 101.9L322.2 91.0L326.4 88.0L330.5 85.4L334.7 83.2L338.9 81.4L351.5 78.9L355.6 79.0L359.8 79.5L364.0 80.5L368.2 81.9L380.8 88.4L384.9 91.4L389.1 94.5L393.3 97.8L397.5 101.4L410.0 112.6L414.2 116.5L418.4 120.2L422.6 123.8L426.8 127.3L439.3 136.1L443.5 138.4L447.7 140.3L451.9 141.9L456.1 143.0L468.6 143.6L472.8 142.8L477.0 141.7L481.2 140.1L485.4 138.0L497.9 129.3L502.1 125.8L506.3 121.9L510.5 117.8L514.6 113.4L527.2 99.8L531.4 95.2L535.6 90.6L539.7 86.2L543.9 81.9L556.5 70.4L560.7 67.2L564.9 64.4L569.0 61.9L573.2 59.9L585.8 56.6L590.0 56.4L594.1 56.7L598.3 57.5L602.5 58.6L615.1 64.7L619.2 67.4L623.4 70.4L627.6 73.8L631.8 77.2L644.4 88.6L648.5 92.4L652.7 96.2L656.9 99.9L661.1 103.6L673.6 113.0L677.8 115.5L682.0 117.7L686.2 119.5L690.4 120.8L702.9 122.2L707.1 121.7L711.3 120.8L715.5 119.4L719.7 117.5L732.2 109.5L736.4 106.0L740.6 102.2L744.8 98.3L749.0 94.0L761.5 80.3L765.7 75.6L769.9 71.0L774.1 66.5L778.2 62.0L790.8 50.1L795.0 46.6L799.2 43.5L803.3 40.8L807.5 38.5L820.1 34.4L824.3 34.0L828.5 34.0L832.6 34.5L836.8 35.5L849.4 41.0L853.6 43.6L857.7 46.4L861.9 49.6L866.1 53.1L878.7 64.4L882.8 68.3L887.0 72.2L891.2 76.1L895.4 79.8L907.9 89.7L912.1 92.5L916.3 94.8L920.5 96.9L924.7 98.5L937.2 100.7L941.4 100.5L945.6 99.8L949.8 98.6L954.0 97.0L966.5 89.5L970.7 86.2L974.9 82.6L979.1 78.7L983.3 74.5L995.8 60.9L1000.0 56.2V196H0.0Z" fill="#0F7A36" fill-opacity=".16" clip-path="url(#ln-u)" data-z="up">
+</path>
+<path d="M0.0 186.0L4.2 184.7L8.4 183.1L12.6 181.0L16.7 178.5L29.3 168.9L33.5 165.1L37.7 161.0L41.8 156.8L46.0 152.4L58.6 138.9L62.8 134.4L66.9 130.1L71.1 125.9L75.3 122.0L87.9 111.7L92.1 108.9L96.2 106.6L100.4 104.7L104.6 103.1L117.2 101.4L121.3 101.6L125.5 102.4L129.7 103.6L133.9 105.2L146.4 112.3L150.6 115.3L154.8 118.5L159.0 122.0L163.2 125.5L175.7 136.8L179.9 140.5L184.1 144.1L188.3 147.6L192.5 150.8L205.0 159.1L209.2 161.2L213.4 162.9L217.6 164.1L221.8 165.1L234.3 164.9L238.5 163.9L242.7 162.4L246.9 160.6L251.0 158.3L263.6 149.2L267.8 145.5L272.0 141.4L276.2 137.3L280.3 132.9L292.9 119.3L297.1 114.8L301.3 110.4L305.4 106.0L309.6 101.9L322.2 91.0L326.4 88.0L330.5 85.4L334.7 83.2L338.9 81.4L351.5 78.9L355.6 79.0L359.8 79.5L364.0 80.5L368.2 81.9L380.8 88.4L384.9 91.4L389.1 94.5L393.3 97.8L397.5 101.4L410.0 112.6L414.2 116.5L418.4 120.2L422.6 123.8L426.8 127.3L439.3 136.1L443.5 138.4L447.7 140.3L451.9 141.9L456.1 143.0L468.6 143.6L472.8 142.8L477.0 141.7L481.2 140.1L485.4 138.0L497.9 129.3L502.1 125.8L506.3 121.9L510.5 117.8L514.6 113.4L527.2 99.8L531.4 95.2L535.6 90.6L539.7 86.2L543.9 81.9L556.5 70.4L560.7 67.2L564.9 64.4L569.0 61.9L573.2 59.9L585.8 56.6L590.0 56.4L594.1 56.7L598.3 57.5L602.5 58.6L615.1 64.7L619.2 67.4L623.4 70.4L627.6 73.8L631.8 77.2L644.4 88.6L648.5 92.4L652.7 96.2L656.9 99.9L661.1 103.6L673.6 113.0L677.8 115.5L682.0 117.7L686.2 119.5L690.4 120.8L702.9 122.2L707.1 121.7L711.3 120.8L715.5 119.4L719.7 117.5L732.2 109.5L736.4 106.0L740.6 102.2L744.8 98.3L749.0 94.0L761.5 80.3L765.7 75.6L769.9 71.0L774.1 66.5L778.2 62.0L790.8 50.1L795.0 46.6L799.2 43.5L803.3 40.8L807.5 38.5L820.1 34.4L824.3 34.0L828.5 34.0L832.6 34.5L836.8 35.5L849.4 41.0L853.6 43.6L857.7 46.4L861.9 49.6L866.1 53.1L878.7 64.4L882.8 68.3L887.0 72.2L891.2 76.1L895.4 79.8L907.9 89.7L912.1 92.5L916.3 94.8L920.5 96.9L924.7 98.5L937.2 100.7L941.4 100.5L945.6 99.8L949.8 98.6L954.0 97.0L966.5 89.5L970.7 86.2L974.9 82.6L979.1 78.7L983.3 74.5L995.8 60.9L1000.0 56.2V0H0.0Z" fill="#C8261B" fill-opacity=".15" clip-path="url(#ln-d)" data-z="dn">
+</path>
+<path d="M0.0 186.0L4.2 184.7L8.4 183.1L12.6 181.0L16.7 178.5L29.3 168.9L33.5 165.1L37.7 161.0L41.8 156.8L46.0 152.4L58.6 138.9L62.8 134.4L66.9 130.1L71.1 125.9L75.3 122.0L87.9 111.7L92.1 108.9L96.2 106.6L100.4 104.7L104.6 103.1L117.2 101.4L121.3 101.6L125.5 102.4L129.7 103.6L133.9 105.2L146.4 112.3L150.6 115.3L154.8 118.5L159.0 122.0L163.2 125.5L175.7 136.8L179.9 140.5L184.1 144.1L188.3 147.6L192.5 150.8L205.0 159.1L209.2 161.2L213.4 162.9L217.6 164.1L221.8 165.1L234.3 164.9L238.5 163.9L242.7 162.4L246.9 160.6L251.0 158.3L263.6 149.2L267.8 145.5L272.0 141.4L276.2 137.3L280.3 132.9L292.9 119.3L297.1 114.8L301.3 110.4L305.4 106.0L309.6 101.9L322.2 91.0L326.4 88.0L330.5 85.4L334.7 83.2L338.9 81.4L351.5 78.9L355.6 79.0L359.8 79.5L364.0 80.5L368.2 81.9L380.8 88.4L384.9 91.4L389.1 94.5L393.3 97.8L397.5 101.4L410.0 112.6L414.2 116.5L418.4 120.2L422.6 123.8L426.8 127.3L439.3 136.1L443.5 138.4L447.7 140.3L451.9 141.9L456.1 143.0L468.6 143.6L472.8 142.8L477.0 141.7L481.2 140.1L485.4 138.0L497.9 129.3L502.1 125.8L506.3 121.9L510.5 117.8L514.6 113.4L527.2 99.8L531.4 95.2L535.6 90.6L539.7 86.2L543.9 81.9L556.5 70.4L560.7 67.2L564.9 64.4L569.0 61.9L573.2 59.9L585.8 56.6L590.0 56.4L594.1 56.7L598.3 57.5L602.5 58.6L615.1 64.7L619.2 67.4L623.4 70.4L627.6 73.8L631.8 77.2L644.4 88.6L648.5 92.4L652.7 96.2L656.9 99.9L661.1 103.6L673.6 113.0L677.8 115.5L682.0 117.7L686.2 119.5L690.4 120.8L702.9 122.2L707.1 121.7L711.3 120.8L715.5 119.4L719.7 117.5L732.2 109.5L736.4 106.0L740.6 102.2L744.8 98.3L749.0 94.0L761.5 80.3L765.7 75.6L769.9 71.0L774.1 66.5L778.2 62.0L790.8 50.1L795.0 46.6L799.2 43.5L803.3 40.8L807.5 38.5L820.1 34.4L824.3 34.0L828.5 34.0L832.6 34.5L836.8 35.5L849.4 41.0L853.6 43.6L857.7 46.4L861.9 49.6L866.1 53.1L878.7 64.4L882.8 68.3L887.0 72.2L891.2 76.1L895.4 79.8L907.9 89.7L912.1 92.5L916.3 94.8L920.5 96.9L924.7 98.5L937.2 100.7L941.4 100.5L945.6 99.8L949.8 98.6L954.0 97.0L966.5 89.5L970.7 86.2L974.9 82.6L979.1 78.7L983.3 74.5L995.8 60.9L1000.0 56.2" fill="none" stroke="#101114" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke">
 </path>
 </svg>
-<span aria-hidden="true" style="position:absolute;right:0;top:83px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">228</span>
-<span aria-hidden="true" style="position:absolute;right:0;top:32px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">230</span>
+<i class="ln-b" style="left:2.9%;top:192.0px;width:11px;height:11px">
+</i>
+<b class="ln-now" style="right:0%;top:1.0px">231,50 USD</b>
 <i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
 </i>
-<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #0F7A36;display:none;pointer-events:none;transform:translate(-50%,-50%)">
+<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #101114;display:none;pointer-events:none;transform:translate(-50%,-50%)">
 </i>
 <div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
 </div>
 </div>
-<div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px">
-<span>9&nbsp;nov.</span>
-<span>23&nbsp;nov.</span>
-<span>8&nbsp;déc.</span>
 </div>
-<div class="mut" style="display:flex;justify-content:space-between;font-size:12px">
-<span>min 226,21 USD</span>
-<span>max 231,50 USD</span>
+<div class="ln-ax">
+<span style="left:0.0%">20&nbsp;avr. 2026</span>
+<span style="left:46.0%;transform:translateX(-50%)">août</span>
+<span style="left:71.5%;transform:translateX(-50%)">oct.</span>
+<span style="right:0">aujourd'hui</span>
+</div>
+<div class="ln-lg">
+<span>
+<i class="l">
+</i>cours, +7,1 %</span>
+<span>
+<i class="c">
+</i>prix payé en moyenne, 190,20 USD, plus bas</span>
+<span>
+<i class="b">
+</i>un achat</span>
+</div>
+</div>
+<div class="ln-h">
+<h2>Sur un an</h2>
+<span class="mut">à 1,1 % de son plus haut</span>
+</div>
+<div class="ln-y">
+<div class="ln-yb">
+<i class="f" style="width:88.7%">
+</i>
+<i class="n" style="left:88.7%">
+</i>
+</div>
+<span class="ln-yl">
+<b>210,82 USD</b>
+<br>19&nbsp;déc.<br>
+<em>payé 190,20 USD</em>
+</span>
+<span class="ln-yr">
+<b>234,14 USD</b>
+<br>28&nbsp;oct.</span>
+</div>
+<div class="ln-h">
+<h2>Vos achats, aujourd'hui</h2>
+<span class="mut">874,92&nbsp;€ versés</span>
 </div>
 <div>
-<div class="row" style="min-height:36px">
-<span class="grow mut">Plus haut sur 52 semaines</span>
-<span>234,14 USD</span>
-</div>
-<div class="row" style="min-height:36px">
-<span class="grow mut">Plus bas sur 52 semaines</span>
-<span>210,82 USD</span>
-</div>
-<div class="row" style="min-height:36px">
-<span class="grow mut">Écart au plus haut</span>
-<span>-1,1 %</span>
-</div>
-<div class="row" style="min-height:36px">
-<span class="grow mut">Quantité</span>
-<span>5</span>
-</div>
-<div class="row" style="min-height:36px">
-<span class="grow mut">Valeur</span>
-<span>1157,50 USD · ≈ 1 064,90&nbsp;€</span>
-</div>
-<div class="row" style="min-height:36px">
-<span class="grow mut">Prix de revient unitaire</span>
-<span>non renseigné</span>
-</div>
-<div class="row" style="min-height:36px">
-<span class="grow mut">Coût total en euros</span>
-<span>874,92&nbsp;€ · change du jour d'achat</span>
-</div>
-<div class="row" style="min-height:36px">
-<span class="grow mut">Plus-value en euros<span class="sub">change compris</span>
-</span>
-<span class="up">+189,98&nbsp;€ · 21,7 %</span>
-</div>
-</div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-<h2 style="margin:0">Ordres</h2>
-<span style="display:flex;gap:6px">
-<button class="btn" data-a="newOrder" data-v="2" data-k="buy">Acheter</button>
-<button class="btn" data-a="newOrder" data-v="2" data-k="sell">Vendre</button>
-</span>
-</div>
-<button class="row" data-a="editOrder" data-v="2" data-k="o5" style="min-height:46px">
+<button class="row ln-o" data-a="editOrder" data-v="2" data-k="o5">
 <span class="d">20&nbsp;avr.</span>
-<span class="grow">
-<span style="display:inline-block;padding:0 6px;border-radius:6px;background:#0E8A9A;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">CTO</span>Apple Inc.<span class="sub">Achat 5 × 190,00 USD · frais 1,00 USD</span>
+<span class="grow">5 parts à 190,00 USD<span class="sub">874,92&nbsp;€ frais compris</span>
 </span>
-<span class="down">−951,00 USD</span>
+<span class="ln-r">
+<b class="up">+189,98&nbsp;€</b>
+<span>
+<i class="up" style="width:54px">
+</i>+21,7 %</span>
+</span>
 </button>
+</div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
 <h2 style="margin:0">Dividendes</h2>
 <button class="link" data-a="divNew" data-v="2">Ajouter</button>
@@ -496,15 +499,16 @@
 <span class="mut" aria-hidden="true">›</span>
 </button>
 </div>
-<h2 style="margin-top:8px">Alertes de cours</h2>
-<div class="mut">Vérifiées chaque jour à l'heure de la notification.</div>
-<label class="lab" for="al-up">Si le cours dépasse (USD)<input id="al-up" class="in" inputmode="decimal" placeholder="aucune" value="" data-ch="alert" data-v="above">
-</label>
-<label class="lab" for="al-dn">Si le cours passe sous (USD)<input id="al-dn" class="in" inputmode="decimal" placeholder="aucune" value="" data-ch="alert" data-v="below">
-</label>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-<a class="link" href="https://finance.yahoo.com/quote/AAPL">Voir sur Yahoo Finance</a>
-<button class="btn pri" data-a="editHolding" data-v="2">Modifier</button>
+<div class="ln-bar">
+<button class="btn pri" data-a="newOrder" data-v="2" data-k="buy">Acheter</button>
+<button class="btn" data-a="newOrder" data-v="2" data-k="sell">Vendre</button>
+<button class="btn ln-i" data-a="soOpen" data-v="2" aria-label="Me prévenir quand le cours passe un prix">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0">
+</path>
+</svg>
+</button>
+<button class="btn ln-i" data-a="lnMore" aria-expanded="false" aria-label="Détails, modifier, dividende, Yahoo Finance">⋯</button>
 </div>
 </div>
 </div>

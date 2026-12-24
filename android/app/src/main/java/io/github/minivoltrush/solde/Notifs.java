@@ -14,10 +14,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 
 /* Notifications du reste à vivre : le texte de chaque jour est préparé par l'app. */
 final class Notifs {
@@ -39,39 +35,42 @@ final class Notifs {
     PendingIntent pi = alarmIntent(c);
     am.cancel(pi);
     SharedPreferences p = prefs(c);
-    if (!p.getBoolean("on", false)) return;
+    if (!p.getBoolean("on", false) && p.getString("alerts", "[]").length() < 3) return; /* ni notification du jour ni alerte de cours */
     LocalDateTime next = LocalDate.now().atTime(p.getInt("h", 20), p.getInt("m", 0));
     if (!next.isAfter(LocalDateTime.now())) next = next.plusDays(1);
     long at = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
     am.setInexactRepeating(AlarmManager.RTC_WAKEUP, at, AlarmManager.INTERVAL_DAY, pi);
   }
 
-  /* Alertes de cours : vérifiées au moment de la notification (réseau, hors fil principal) */
-  static String alerts(Context c) {
-    StringBuilder out = new StringBuilder();
+  /* Alertes de cours : vérifiées une fois par jour, à l'heure de la notification (réseau, hors fil principal). La règle est dans Alertes.java.
+     Un titre en échec n'arrête pas les autres : il sera relu le lendemain. L'état de chaque alerte ({ clé: { in, d, p } }) est gardé dans
+     « alertsHit », que l'app relit à l'ouverture (pont alertsHit). Une alerte envoyée avant la 4.3.29 ({ sym, name, above, below }) se lit encore. */
+  static void alerts(Context c) {
+    java.util.List<String> rung = new java.util.ArrayList<>(); String title = "", body = "", x = "";
     try {
-      JSONArray a = new JSONArray(prefs(c).getString("alerts", "[]"));
-      for (int i = 0; i < a.length(); i++) {
-        JSONObject o = a.getJSONObject(i);
-        HttpURLConnection h = (HttpURLConnection) new URL("https://query1.finance.yahoo.com/v8/finance/chart/" + java.net.URLEncoder.encode(o.getString("sym"), "UTF-8") + "?range=1d&interval=1d").openConnection();
-        h.setConnectTimeout(8000); h.setReadTimeout(8000); h.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) Chrome/124 Mobile");
-        InputStream in = h.getInputStream(); ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int k;
-        while ((k = in.read(buf)) > 0) bo.write(buf, 0, k); in.close();
-        double price = new JSONObject(bo.toString("UTF-8")).getJSONObject("chart").getJSONArray("result").getJSONObject(0).getJSONObject("meta").getDouble("regularMarketPrice");
-        double up = o.optDouble("above", 0), dn = o.optDouble("below", 0);
-        String name = o.optString("name", o.getString("sym"));
-        if (up > 0 && price >= up) out.append(name).append(" au-dessus de ").append(String.format(java.util.Locale.FRANCE, "%.2f", up)).append(" (").append(String.format(java.util.Locale.FRANCE, "%.2f", price)).append("). ");
-        if (dn > 0 && price <= dn) out.append(name).append(" sous ").append(String.format(java.util.Locale.FRANCE, "%.2f", dn)).append(" (").append(String.format(java.util.Locale.FRANCE, "%.2f", price)).append("). ");
-      }
+      JSONArray a = new JSONArray(prefs(c).getString("alerts", "[]")); if (a.length() == 0) return;
+      JSONObject st = new JSONObject(prefs(c).getString("alertsHit", "{}")); java.util.Map<String, Double> px = new java.util.HashMap<>(); long t0 = System.currentTimeMillis();
+      for (int i = 0; i < a.length(); i++) for (String side : new String[]{ "below", "above" }) try {
+        JSONObject o = a.getJSONObject(i); double v = !o.has("side") ? o.optDouble(side, 0) : side.equals(o.getString("side")) ? o.getDouble("v") : 0; if (!(v > 0)) continue;
+        String sym = o.getString("sym"), key = o.optString("key", sym + "|" + side), u = " " + o.optString("cur", "");
+        if (!px.containsKey(sym)) { px.put(sym, null); if (System.currentTimeMillis() - t0 < 30000) { JSONObject r = WidgetKit.yahoo(sym, "?range=1d&interval=1d"); if (r != null) px.put(sym, r.getJSONObject("meta").getDouble("regularMarketPrice")); } }
+        Double p = px.get(sym); if (p == null || !(p > 0)) continue;
+        JSONObject was = st.optJSONObject(key); Alertes.Etat e = new Alertes.Etat(); if (was != null) { e.in = was.optBoolean("in"); if (was.has("d")) { e.d = was.getString("d"); e.p = was.getDouble("p"); } }
+        boolean once = o.optBoolean("once"), ring = Alertes.controle(e, side, v, p, once, LocalDate.now().toString());
+        JSONObject now = new JSONObject().put("in", e.in); if (e.d != null) now.put("d", e.d).put("p", e.p); st.put(key, now);
+        if (!ring) continue;
+        title = o.optString("name", sym) + " " + Alertes.cote(side) + (WidgetKit.num(v, 2) + u).trim(); body = "Le cours est à " + (WidgetKit.num(p, 2) + u).trim() + "." + (once ? " L'alerte s'éteint." : ""); x = "line:" + sym;
+        rung.add(title + " (" + (WidgetKit.num(p, 2) + u).trim() + ")");
+      } catch (Exception e) { }
+      prefs(c).edit().putString("alertsHit", st.toString()).apply();
     } catch (Exception e) { }
-    return out.toString().trim();
+    if (rung.size() == 1) show(c, title, body, 2, false, x, ""); else if (!rung.isEmpty()) show(c, rung.size() + " alertes de cours", String.join("\n", rung), 2, false, "invest", "");
   }
 
-  static void fire(Context c) {
+  static void fire(Context c) { Widget.refresh(c); daily(c); alerts(c); }
+
+  static void daily(Context c) {
     SharedPreferences p = prefs(c);
-    Widget.refresh(c);
-    String al = alerts(c);
-    if (!al.isEmpty()) show(c, "Alerte de cours", al, 2, false);
     if (!p.getBoolean("on", false)) return;
     if (p.getBoolean("weekly", false) && LocalDate.now().getDayOfWeek() != DayOfWeek.MONDAY) return;
     String title = "Solde", body = "Ouvrez Solde pour actualiser votre reste à vivre.", x = "", bt = "";
@@ -142,7 +141,7 @@ final class Notifs {
     nm.createNotificationChannel(new NotificationChannel(CH, "Reste à vivre", NotificationManager.IMPORTANCE_DEFAULT));
     Intent oi = new Intent(c, MainActivity.class); if (!x.isEmpty()) oi.putExtra("action", x); else if (title.startsWith("🧾")) oi.putExtra("action", "recap");
     PendingIntent open = PendingIntent.getActivity(c, id == 1 ? 0 : 100 + id, oi, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-    Notification pub = new Notification.Builder(c, CH).setSmallIcon(R.drawable.ic_notif).setContentTitle("Solde").setContentText(id == WrapReceiver.ID ? "Votre semaine en Bourse est prête." : "Votre reste à vivre du jour est prêt.").build();
+    Notification pub = new Notification.Builder(c, CH).setSmallIcon(R.drawable.ic_notif).setContentTitle("Solde").setContentText(id == WrapReceiver.ID ? "Votre semaine en Bourse est prête." : id == 2 ? "Une alerte de cours a sonné." : "Votre reste à vivre du jour est prêt.").build();
     Notification n = new Notification.Builder(c, CH)
       .setSmallIcon(R.drawable.ic_notif).setColor(0xFF2236D9)
       .setContentTitle(title).setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body))

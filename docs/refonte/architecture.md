@@ -28,7 +28,7 @@ src/
     historique/   historique.js · detail.js · stats.js · inspection.js · reconstitution.js
     previsionnel/ recevoir.js · debiter.js · voyages.js · projet-jours.js · sur-mesure.js · courbe.js · page.js (Réglages › Prévisionnel)
     epargne/      epargne.js · graphiques.js · livret.js · projets.js · rendement-reel.js · reprise.js · parts-sociales.js · assurance-vie.js
-    bourse/       bourse.js · cours.js · lignes.js · fiche.js · ordres.js · comptes.js · guide-enveloppes.js · chiffres.js · frais.js
+    bourse/       bourse.js · cours.js · lignes.js · fiche.js · prevenir.js · ordres.js · comptes.js · guide-enveloppes.js · chiffres.js · frais.js
     patrimoine/   patrimoine.js · virements.js · paliers.js · collections-marche.js · collections-zebradex.js · collections-ecran.js
     reglages/     reglages.js · comptes.js · paies.js · notifications.js · donnees.js · premier-lancement.js · mise-a-jour-app.js · journal-des-versions.js (LOG)
     (chaque sous-page de Réglages est une fonction pageXxx dans le fichier de son domaine ; settings() garde l'accueil et la table)

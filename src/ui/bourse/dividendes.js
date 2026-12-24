@@ -21,7 +21,7 @@ function divCard() {
 /* dans la fiche d'une ligne */
 function divPart(h, k) {
   if (h.avId) return ''; const L = divOf(h).slice().sort((a, b) => b.i - a.i), W = divDue().filter(d => d.sym === h.sym && (d.acc || '') === (h.acc || '')), y = T() - 365, tot = L.reduce((s, d) => s + d.a, 0), yr = L.filter(d => d.i > y).reduce((s, d) => s + d.a, 0);
-  if (!L.length && !W.length) return `<button class="link" data-a="divNew" data-v="${k}" style="align-self:flex-start;font-size:13px">Ajouter un dividende</button>`;
+  if (!L.length && !W.length) return ''; /* « Ajouter un dividende » est derrière « ⋯ » */
   return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><h2 style="margin:0">Dividendes</h2><button class="link" data-a="divNew" data-v="${k}">Ajouter</button></div>${L.length ? `<div class="mut">${money(tot)} reçus${yr !== tot ? `, dont ${money(yr)} sur un an` : ''}</div>` : ''}<div>${W.map(divRow).join('')}${L.map(d => `<button class="row" data-a="divEdit" data-v="${esc(d.id)}" style="min-height:44px"><span class="d">${dm(d.i)}</span><span class="grow">Reçu<span class="sub">${d.ex ? 'détaché le ' + dmy(d.ex) : 'saisi par vous'}${d.q && d.u ? ' · ' + divQ(d) : ''}</span></span><span class="up">+${money(d.a)}</span></button>`).join('')}</div>`;
 }
 function divSheet() {

@@ -431,7 +431,17 @@ public class MainActivity extends Activity {
 
     @JavascriptInterface public void setPlan(String plan, boolean on, int h, int m, boolean weekly) { Notifs.save(MainActivity.this, plan, on, h, m, weekly); }
     @JavascriptInterface public void setWidgets(String json) { WidgetKit.save(MainActivity.this, json); WidgetKit.refreshQuotes(MainActivity.this, false); WrapReceiver.schedule(MainActivity.this); }
-    @JavascriptInterface public void setAlerts(String json) { Notifs.prefs(MainActivity.this).edit().putString("alerts", json).apply(); }
+    /* Alertes de cours ([{ key, sym, name, cur, side, v, once }], clé de E.alertKey) : l'état de celles qui ne sont plus posées s'oublie */
+    @JavascriptInterface public void setAlerts(String json) {
+      android.content.SharedPreferences p = Notifs.prefs(MainActivity.this); if (json.equals(p.getString("alerts", null))) return;
+      try {
+        org.json.JSONArray a = new org.json.JSONArray(json); JSONObject st = new JSONObject(p.getString("alertsHit", "{}")), kept = new JSONObject();
+        for (int i = 0; i < a.length(); i++) { String k = a.getJSONObject(i).getString("key"); if (st.has(k)) kept.put(k, st.get(k)); }
+        p.edit().putString("alerts", json).putString("alertsHit", kept.toString()).apply(); Notifs.schedule(MainActivity.this);
+      } catch (Exception e) { }
+    }
+    /* les alertes qui ont sonné : { clé: { in, d: jour, p: cours } } (Notifs.alerts) */
+    @JavascriptInterface public String alertsHit() { return Notifs.prefs(MainActivity.this).getString("alertsHit", "{}"); }
     @JavascriptInterface public boolean notifAllowed() { return Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
     @JavascriptInterface public void askNotif() { if (Build.VERSION.SDK_INT >= 33) runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2)); }
     /* Saisie depuis la notification : comptes proposés en boutons ([{ id, n }], vide = désactivé), puis file des soldes tapés (ReplyReceiver) */

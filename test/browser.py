@@ -34,7 +34,7 @@ with sync_playwright() as p:
             pg.click('.tab >> text=Bourse'); pg.click('.fab'); pg.wait_for_timeout(300); pg.fill('#q','msci world'); pg.click('text=Chercher'); pg.wait_for_timeout(300)
             pg.click('text=CW8.PA'); pg.fill('#h-qty','3'); pg.fill('#h-pru','500'); pg.click('text=Enregistrer'); pg.wait_for_timeout(600)
             t=pg.inner_text('body').replace(' ',' '); print('portefeuille 1 837,20 €:', '1 837,20' in t, '| +22,5 %:', '22,5 %' in t)
-            pg.click('button.row[data-a=openDetail]:has-text("MSCI World")'); pg.wait_for_timeout(400); print('fiche:', '52 semaines' in pg.inner_text('.sheet'), '| période', '+2,92 %' in pg.inner_text('.sheet')); pg.screenshot(path='shots/l.png')
+            pg.click('button.row[data-a=openDetail]:has-text("MSCI World")'); pg.wait_for_timeout(400); f=pg.inner_text('.sheet').replace('\u202f',' '); print('fiche:', 'Vos achats, aujourd\'hui' in f, '| période', 'cours, +2,9 %' in f, '| gain', '+337,20 €' in f); pg.screenshot(path='shots/l.png')
         print(mode,'scroll', pg.evaluate('document.documentElement.scrollWidth'))
         ctx.close()
     # mosaïque du patrimoine : de très petits montants à côté de gros, aucun bloc ne déborde ni n'en couvre un autre (4.3.9)

@@ -38,7 +38,7 @@ const GUIDES = {
       { s: '.bleed.blue', t: 'Votre portefeuille', x: 'La valeur de tous vos comptes, la plus-value depuis l\'achat et la variation du jour. Cours différés d\'environ 15 minutes.' },
       { s: () => gH2('Évolution'), t: 'Évolution', x: 'La valeur dans le temps, d\'après vos ordres datés, face à ce que vous avez versé. Choisissez la période et filtrez par compte.' },
       { s: 'button[data-a=openAcct]', t: 'Un compte', x: 'Chaque enveloppe (PEA, compte-titres, PER…) avec sa banque, ses règles (horloge des 5 ans, versements, espèces) et sa plus-value. Touchez-la pour sa fiche.' },
-      { s: 'button.row[data-a=openDetail]', t: 'Une ligne', x: 'Un titre : quantité, cours, plus-value et variation du jour. Touchez-le pour ses ordres, sa courbe et ses alertes.' },
+      { s: 'button.row[data-a=openDetail]', t: 'Une ligne', x: 'Un titre : quantité, cours, plus-value et variation du jour. Touchez-le pour sa courbe, ce que chaque achat a rapporté, et une alerte de cours.' },
       { s: '.wz-entry[data-a=bgOpenNew]', t: 'Ouvrir un compte', x: 'Le guide pas à pas : choisir le courtier, puis tout renseigner d\'un coup.' },
       { s: '.ai-card', t: 'Claude', x: 'Si l\'IA est active : l\'évolution de vos lignes expliquée, ou un avis sur votre répartition.' },
       { s: () => gH2('Répartition'), t: 'Répartition', x: 'Le poids de chaque ligne dans le portefeuille.' },

@@ -1,10 +1,13 @@
 [
  [
   {
+   "key": "CW8.PA|above|650",
    "sym": "CW8.PA",
-   "name": "Amundi MSCI World UCITS ETF",
-   "above": 650,
-   "below": 0
+   "name": "MSCI World",
+   "cur": "€",
+   "side": "above",
+   "v": 650,
+   "once": false
   }
  ]
 ]
