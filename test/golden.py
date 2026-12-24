@@ -300,6 +300,14 @@ WI1 = WI0 + [A('wiSave')]
 WI2 = WI1 + [A('wiNew'), ('f', '#wi-n', 'Vélo'), ('f', '#wi-a', '180'), A('wiSave')]
 PRE = ('js', "sessionStorage.setItem('pre', '1'); sessionStorage.setItem('eb', '1')")
 
+# Glisser une échéance d'À venir de dx pixels (droite : passée, gauche : plus tard) ; up=False : le doigt encore posé
+SW = lambda dx, up=True: ('js', """(() => { const l = document.querySelector('#c-list .row[data-a=editOp]'); l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect(), y = r.y + 24, go = (t, x) => (document.elementFromPoint(200, y) || document.body).dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: x, clientY: y }));
+  go('pointerdown', 200); [.3, .6, 1].forEach(f => go('pointermove', 200 + %d * f)); if (%d) go('pointerup', 200 + %d); })()""" % (dx, up, dx))
+def TARD(st): RICHE(st); st['notif'].update(hour=8)  # la notification à 8 h, les mises à jour vers 21 h
+# Dates marquantes : des soldes suivis depuis le 1er juillet ; un travail le 20 septembre, un vélo le 25 novembre (trop récent pour comparer)
+def DATES(*L):
+    def f(st): HAB()(st); st['settings']['marks'] = True; st['marks'] = [x for x in [{'id': 'k1', 'i': 20716, 'l': 'Nouveau travail'}, {'id': 'k2', 'i': 20782, 'l': 'Vélo'}, {'id': 'k3', 'i': 20200, 'l': 'Déménagement'}] if x['id'] in L]
+    return [('etat', f), A('view', 'patri')]
 def RI(k, lu=0):  # reprendre le passé : écran de choix, puis (lu) ce que le faux Claude a recopié
   return [A('tab', 'settings'), A('sub', 'data'), A('riOpen'), A('riKind', k), ('f', '#ri-t', 'Lignes fictives collées pour le golden')] + ([A('riGo'), ('js', 'new Promise(r => setTimeout(r, 300))')] if lu else [])
 def BK(last=0, **k):  # Drive relié ; last : jours depuis la dernière copie
@@ -311,6 +319,12 @@ SIT = [('etat', lambda s: s.update(sit={'ch': {'vie': 1200, 'pay': 210000}, 'add
 MES2 = lambda id, f0, f1, leve=True: ('mesure', id, f0, f1, leve)
 HM = SET('hist') + [MES2('hist', .3, .95)]
 SCENES = [
+  # 4.3.40 : calculer dans un montant, glisser une échéance, la notification au bon moment, dates marquantes, racheter pour voir
+  ('calcul', [A('newExtra'), ('f', '#f-amount', '100+49,90')]), ('calcul-suspens', [A('newExtra'), ('f', '#f-amount', '100+')]), ('calcul-impossible', [A('newExtra'), ('f', '#f-amount', '5/0')]), ('calcul-garde', [A('newExtra'), ('f', '#f-amount', '100+49,90'), ('c', '#calc .cl-r')]),
+  ('glisser-indice', [('etat', lambda s: s['settings'].pop('swipe'))]), ('glisser-tirer', [SW(70, False)]), ('glisser-passee', [SW(190)]), ('glisser-pas-encore', [SW(190), SW(190)]), ('glisser-plus-tard', [SW(-150)]), ('glisser-reportee', [SW(-150), ('c', '[data-a=swLater]')]), ('glisser-passee-maj', [SW(190), A('openUpdate')]),
+  ('heure', [('etat', TARD)] + SET('hour')), ('heure-trop-tot', SET('hour')), ('heure-carte', [('etat', TARD)]), ('heure-oui', [('etat', TARD), A('hourGo')]), ('heure-non', [('etat', TARD), A('hourKeep')]), ('heure-reglages', [('etat', TARD)] + SET('notif')),
+  ('dates', DATES('k1')), ('dates-aucune', DATES()), ('dates-recente', DATES('k1', 'k2')), ('dates-avant-suivi', DATES('k3') + [A('patriR', '5y')]), ('dates-masque', DATES('k1') + [A('hide')]), ('dates-feuille', DATES('k1', 'k2') + [A('dqOpen', 'k1')]), ('dates-feuille-recente', DATES('k1', 'k2') + [A('dqOpen', 'k2')]), ('dates-feuille-avant', DATES('k3') + [A('dqOpen', 'k3')]), ('dates-nouvelle', DATES() + [A('dqOpen')]), ('dates-sans-nom', DATES() + [A('dqOpen'), A('dqSave')]),
+  ('racheter', FI(0, A('raOpen', '0'))), ('racheter-glisser', FI(1, A('raOpen', '1'), ('js', "(() => { const e = document.getElementById('ra-r'); e.value = 700; e.dispatchEvent(new Event('input', { bubbles: true })); })()"))), ('racheter-dollars', FI(2, A('raOpen', '2'))), ('racheter-retour', FI(0, A('raOpen', '0'), A('raBack'))), ('racheter-noter', FI(1, A('raOpen', '1'), A('raNote'))),
   ('carte-accueil', CDT), ('carte-accueil-masque', CDT + [A('hide')]), ('carte-page', CDT + [A('view', 'carte')]), ('carte-deux-debits', [('etat', CARTE10)]), ('carte-debit', CDT + [('jour', 2026, 12, 31)]), ('carte-oubli', CDT + [('jour', 2027, 1, 14)]),
   ('carte-noter', CDT + [A('buyNew')]), ('carte-noter-demain', CDT + [A('buyNew'), A('formSet', 'd', k='day')]), ('carte-noter-janvier', CDT + [A('buyNew'), A('formSet', 'x', k='day'), ('f', '#buy-d', '2027-01-04')]), ('carte-corriger', CDT + [A('buyEdit', 'c3')]),
   ('carte-retrait', CDT + RET), ('carte-retrait-ecrit', CDT + [A('buyNew'), A('formSet', 'd', k='day'), ('f', '#buy-a', '100'), ('f', '[data-in=form][data-v=label]', 'retrait')]), ('carte-retrait-accueil', CDT + RET + [A('buySave')]), ('carte-retrait-page', CDT + RET + [A('buySave'), A('view', 'carte')]), ('carte-retrait-maj', CDT + RET + [A('buySave'), A('openUpdate')]),
@@ -440,7 +454,7 @@ CHANGES = [
   ('envies', WI1 + [CH('envies', chk=False)]), ('wiEnv', WI0 + [CH('wiEnv', chk=False)]), ('mixEnv', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen'), CH('mixEnv', chk=False)]), ('wiIco', WI0 + [CH('wiIco', val='🎻')]), ('wbDate', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), CH('wbDate', val='2026-12-01')]),
   ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('fisc', [CH('fisc', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
   ('compare', SET('hist') + [CH('compare', chk=False)]), ('dort', [A('tab', 'savings'), CH('dort', chk=False)]), ('aside', [CH('aside', chk=False)]), ('prog', [CH('prog', chk=False)]), ('mirror', SET('pc') + [CH('mirror', chk=False)]),
-  ('names', [CH('names', chk=True)]), ('share', [CH('share', chk=True)]), ('crop', [CH('crop', chk=True)]), ('frais', [CH('frais', chk=True)]), ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('mixQ', [A('mixOpen'), CH('mixQ', chk=True)]), ('mixPd', [A('mixOpen'), CH('mixPd', chk=True)]), ('mixMat', [A('mixOpen'), CH('mixMat', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
+  ('names', [CH('names', chk=True)]), ('marks', [CH('marks', chk=True)]), ('share', [CH('share', chk=True)]), ('crop', [CH('crop', chk=True)]), ('frais', [CH('frais', chk=True)]), ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('mixQ', [A('mixOpen'), CH('mixQ', chk=True)]), ('mixPd', [A('mixOpen'), CH('mixPd', chk=True)]), ('mixMat', [A('mixOpen'), CH('mixMat', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
   ('live', [CH('live', chk=True)]), ('surplus', [CH('surplus', chk=False)]),
   ('inspect', [CH('inspect', chk=False)]), ('aiOn', [CH('aiOn', chk=False)]), ('aiF', [CH('aiF:daily', chk=False)]), ('oled', [CH('oled', chk=True)]),
   ('featCol', [CH('featCol', chk=False)]), ('colOn', [CH('colOn', chk=False)]), ('patriCpt', [CH('patriCpt', chk=False)]), ('patriBorders', [CH('patriBorders', chk=True)]),
@@ -513,6 +527,8 @@ JOURNEYS = [
   ('parcours-voyage-avance-maj', [A('newTripOp', 't1'), ('f', '#f-amount', '120'), ('f', '#f-label', 'Billets'), ('f', '#f-date', '2026-12-01'), A('saveTripOp'), A('openUpdate')]),
   ('parcours-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3'), A('syRun', 'l4')]),
   ('parcours-synchro-relier', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple'), ('f', '#sy-ret', 'https://localhost/solde?code=c0de1234'), A('syCode'), ('ch', '[data-ch="syPick:acc-ldd-1"]', 'new'), A('syLinkDo')]),
+  ('parcours-dates', DATES() + [A('dqOpen'), A('formSet', 'Gros achat', k='name'), ('f', '#dq-d', '2026-09-20'), A('dqSave')]), ('parcours-dates-retirer', DATES('k1') + [A('dqOpen', 'k1'), A('dqDrop')]), ('parcours-calcul', [A('newExtra'), ('f', '#f-label', 'Cadeau'), ('f', '#f-amount', '3×12,50'), A('saveOp')]),
+  ('parcours-glisser', [SW(190), ('jour', 2026, 12, 9), A('openUpdate'), ('f', '#u-b1', '2330'), A('saveUpdate')]),
   ('parcours-recu', [A('openRecv', 'r1'), A('formSet', '1', k='gotOpen'), ('f', '#r-ga', '45'), ('f', '#r-gd', '2026-12-08'), A('recvGot')]),
   ('parcours-semaine', [('c', '[data-a=weekOpen]'), ('ch', 'input[name=wkm][value=perso]', None), A('wkStep', '50'), A('weekSave')]),
   ('parcours-ordre', [A('tab', 'invest'), A('newOrder', '1'), ('f', '#o-qty', '10'), ('f', '#o-price', '25,10'), ('f', '#o-fees', '1'), A('saveOrder')]),

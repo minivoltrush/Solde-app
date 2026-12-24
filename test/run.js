@@ -308,7 +308,7 @@ require('./history.js')(E, eq);
 require('./previsionnel.js')(eq);
 require('./flux.js')(E, eq);
 require('./budget.js')(E, eq, require('../src/calc/history.js'));
-require('./carte.js')(E, eq); require('./recherche.js')(E, eq);
+require('./carte.js')(E, eq); require('./recherche.js')(E, eq); require('./calcul.js')(E, eq); require('./echeance.js')(E, eq); require('./bonne-heure.js')(E, eq); require('./dates-marquantes.js')(E, eq);
 require('./programme.js')(E, eq);
 require('./voyages.js')(E, eq);
 require('./sur-mesure.js')(E, eq);

@@ -149,6 +149,7 @@ Object.assign(A, {
     /* aujourd'hui, après une saisie du jour : pas encore dans ce solde ; comptée dès maintenant (au plus tôt demain dans le calcul, comme une
        opération pas encore passée), montrée à sa date ; la prochaine mise à jour la propose comme passée */
     const after = i <= S.anchor, id = f.mode === 'occ' || f.id ? f.id : 'x' + Date.now();
+    if (/^pay@/.test(id) && !after) { const p = E.payMove(S, Number(id.slice(4)), i, sg * m); if (p) { commit(p, 'Paie attendue le ' + dmw(i)); return true; } } /* dans le calendrier : le cycle suit */
     if (f.mode === 'occ') { n.over[id] = Object.assign({}, n.over[id], { amount: sg * m, i }); delete n.over[id].late; }
     else if (f.id) { if (n.over[id]) { delete n.over[id].i; delete n.over[id].late; } Object.assign(n.extras.find(x => x.id === id), { i, amount: sg * m, label: f.label.trim(), dest: sg < 0 ? f.dest || '' : '' }); }
     else n.extras.push({ id, i, amount: sg * m, label: f.label.trim(), dest: sg < 0 ? f.dest || '' : '' });

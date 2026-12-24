@@ -47,4 +47,14 @@ module.exports = function (E, eq) {
   /* passée à « une seule fois » au même prix après avoir sonné : une autre alerte, encore armée */
   A1.below1 = true; eq('ligne : devenue « une seule fois »', [E.alertFired(st, H, E.toDay).length, A1.below, E.alertKey('BBB.PA', 'below', 20), E.alertKey('BBB.PA', 'below', 20, true)].join(), '0,20,BBB.PA|below|20,BBB.PA|below|20|1');
   eq('ligne : rien n\'a sonné', E.alertFired(st, null, E.toDay).length, 0);
+  /* racheter, pour voir : prix moyen, marge avant de perdre, part des titres ; le même prix moyen qu'un vrai ordre */
+  const r1 = x => Math.round(x * 10) / 10, BM = E.buyMore({ qty: 540, avg: 5.18, px: 5.95, k: 1, tot: 5267 }, 100);
+  eq('racheter : coût et prix moyen', BM.cost.toFixed(2) + '|' + BM.avg.toFixed(2), '595.00|5.30'); eq('racheter : baisse avant de perdre', r1(-BM.gap0) + '|' + r1(-BM.gap), '12.9|10.9'); eq('racheter : part des titres', r1(BM.part0) + '|' + r1(BM.part), '61|65');
+  const real = { orders: [{ i: 10, side: 'buy', qty: 540, price: 5.18, fees: 0 }, { i: 20, side: 'buy', qty: 100, price: 5.95, fees: 0 }] }; eq('racheter : comme un vrai ordre', Math.abs(E.position(real, 30).pru - BM.avg) < 1e-9, true);
+  const lose = E.buyMore({ qty: 10, avg: 120, px: 100, k: .5, tot: 500 }, 10); eq('racheter en perte : il doit remonter de moins', r1(lose.gap0) + '|' + r1(lose.gap) + '|' + lose.cost, '20|10|500'); eq('racheter : seule ligne, toujours 100 %', lose.part0 + '|' + lose.part, '100|100');
+  eq('racheter : prix moyen inconnu', [E.buyMore({ qty: 5, avg: null, px: 10, k: 1, tot: 200 }, 5).avg, E.buyMore({ qty: 5, avg: null, px: 10, k: 1, tot: 200 }, 5).gap].join('|'), '|');
+  /* le curseur : du premier au dernier cran, des nombres ronds, et l'aller-retour tombe juste */
+  eq('racheter : au bout, la ligne doublée ou 2 000 €', [E.buyTop(540, 5.95, 100), E.buyTop(3, 400, 1), E.buyTop(0.4, 4000, 0)].join('|'), '540|5|2'); eq('racheter : curseur au début et au bout', E.buyAt(0, 540, 5.95) + '|' + E.buyAt(1, 540, 5.95), '1|540');
+  eq('racheter : nombres ronds', [.2, .3, .43, .8].map(f => E.buyAt(f, 540, 5.95)).join('|'), '22|50|100|350'); eq('racheter : aller-retour', [1, 7, 25, 60, 100, 300].map(n => E.buyAt(E.buyPos(n, 540), 540, 5.95)).join('|'), '1|7|25|60|100|300');
+  eq('racheter : ligne à fractions, par sommes rondes', [0, .1, .3].map(f => (E.buyAt(f, 20, 100, true) * 100).toFixed(0)).join('|'), '5|20|180');
 };

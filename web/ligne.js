@@ -1,6 +1,7 @@
 /* Solde : la fiche d'une ligne de Bourse. Pur, testé sous Node (test/ligne.js).
    costSteps : le prix payé en moyenne au fil des ordres ; orderGains : ce que chaque achat vaut aujourd'hui et ce que chaque vente a rapporté ;
-   yearRange : la fourchette d'un an ; priceMove et heldMove : le cours, et l'argent de la ligne, entre deux jours ; alertHits : les jours où une alerte de cours aurait sonné ; alertFired : celles qui ont vraiment sonné.
+   yearRange : la fourchette d'un an ; priceMove et heldMove : le cours, et l'argent de la ligne, entre deux jours ; alertHits : les jours où une alerte de cours aurait sonné ; alertFired : celles qui ont vraiment sonné ;
+   buyMore, buyTop, buyAt, buyPos : racheter des parts, pour voir.
    Dépend de E (bourse.js : position). Cours et prix dans la devise de cotation, coûts et gains en euros, jours depuis 1970.
    Une série de clôtures s : { d: [jours], c: [clôtures] }, du plus ancien au plus récent. */
 (function (root) {
@@ -61,7 +62,23 @@ function heldMove(h, i0, v0, i1, v1) {
   const q0 = E.position(h, i0).qty, q1 = E.position(h, i1).qty, d = q1 * v1 - q0 * v0, put = (h.orders || []).reduce((t, o) => t + (o.i > i0 && o.i <= i1 ? (o.side === 'buy' ? 1 : -1) * o.qty * o.price + (o.fees || 0) : 0), 0);
   return { d, put, won: d - put, q0, q1 };
 }
-return { costSteps, orderGains, yearRange, alertHits, alertKey, alertFired, priceMove, heldMove };
+/* racheter n parts au cours du jour, pour voir (frais à part). L : { qty, avg (prix moyen, null : inconnu), px (cours), k (change vers l'euro),
+   tot (tous les titres, en euros) }. gap : l'écart du prix moyen au cours, en % du cours : négatif, le cours peut baisser d'autant avant de
+   perdre ; positif, il doit monter d'autant. Le prix moyen d'après reste entre l'ancien et le cours : il ne change jamais de côté. */
+function buyMore(L, n) {
+  const q = L.qty + n, avg = L.avg == null ? null : (L.avg * L.qty + L.px * n) / q, gap = a => a == null ? null : (a / L.px - 1) * 100, v = L.qty * L.px * L.k, cost = n * L.px * L.k, tot = Math.max(L.tot || 0, v);
+  return { q, cost, avg, gap0: gap(L.avg), gap: gap(avg), part0: tot ? v / tot * 100 : 0, part: tot + cost ? (v + cost) / (tot + cost) * 100 : 0 };
+}
+/* le curseur du nombre de parts (f de 0 à 1) : fin au début, large au bout, et des nombres ronds. top : les parts tout au bout (la ligne doublée, ou
+   2 000 €) ; pe : une part en euros ; frac : une ligne à fractions avance par sommes rondes, pas par parts */
+const buyTop = (qty, pe, last) => Math.max(2, Math.ceil(Math.max(qty, (last || 0) * 4, 2000 / pe)));
+const buyStep = x => x < 30 ? 1 : x < 100 ? 5 : x < 500 ? 10 : x < 2000 ? 50 : 100;
+function buyAt(f, top, pe, frac) {
+  const x = top * f * f, s = frac ? Math.max(5, buyStep(x * pe)) : buyStep(x);
+  return frac ? Number((Math.max(s, Math.round(x * pe / s) * s) / pe).toFixed(4)) : Math.max(1, Math.min(top, Math.round(x / s) * s));
+}
+const buyPos = (n, top) => Math.sqrt(Math.max(0, Math.min(1, n / top)));
+return { costSteps, orderGains, yearRange, alertHits, alertKey, alertFired, priceMove, heldMove, buyMore, buyTop, buyAt, buyPos };
 }
 if (typeof module !== 'undefined') module.exports = makeLigne; else Object.assign(root.Engine, makeLigne(root.Engine));
 })(this);

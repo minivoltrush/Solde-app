@@ -49,7 +49,7 @@ const isUnlisted = h => !!h.unlisted;
 function manualQuote(h) { const u = h.unlisted; return { price: u.price, prev: u.price, cur: u.cur || 'EUR', name: h.name, series: [u.price, u.price], t: Date.now(), manual: true, at: u.i }; }
 function syncPos(h) { if (h.orders && h.orders.length) { const p = E.position(h); h.qty = p.qty; h.pru = p.qty ? Math.round(p.pru * 10000) / 10000 : 0; } return h; }
 const oid = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-const dec = v => Number(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.'));
+const dec = v => typeof v === 'number' ? v : v == null || !String(v).trim() ? 0 : E.calcul(v);
 /* clôture d'un jour (ou la dernière des 7 jours d'avant) : dans les clôtures gardées si elles couvrent ce jour, sinon chez Yahoo */
 async function closeOn(sym, i) {
   const s = clOf(sym); if (s && s.d[0] <= i && s.d[s.d.length - 1] >= i) { let best = null; s.d.forEach((d, n) => { if (d <= i && d >= i - 7) best = { price: s.c[n], exact: d === i }; }); if (best) return best; }

@@ -14,7 +14,7 @@ function settings() {
       notif: n.on ? (n.weekly ? 'Le lundi' : 'Chaque jour') + ' à ' + n.hour + ' h' + (n.minute ? ' ' + String(n.minute).padStart(2, '0') : '') + ' · ' + kinds + ' types' : 'Désactivées',
       display: S.settings.hidden ? 'Montants masqués' : 'Montants visibles',
       ai: aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android',
-      options: () => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), k = L.filter(Boolean).length; return k ? k + ' activée' + (k > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; },
+      options: () => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.marks, S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), k = L.filter(Boolean).length; return k ? k + ' activée' + (k > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; },
       collect: S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine',
       data: 'Exporter, importer, export pour une IA', pc: () => mirRowSub(), help: 'Chercher, gestes courants, une page par sujet', log: 'Version ' + LOG[0][0] + ' · ' + LOG.length + ' mises à jour' };
     const on = { sync: syOn(), collect: colOn(), pc: mirAvail() }, beta = { sync: ' · BETA', collect: ' · BETA' };
@@ -24,9 +24,9 @@ function settings() {
   }
   if (ui.sub === 'help') { const v = helpView(); if (v) return v; }
   const title = ui.sub === 'data' && ui.ri ? 'Reprendre le passé' : PAGES[ui.sub] + (ui.sub === 'collect' ? ' · BETA' : '');
-  const page = { banks: pageBanks, monthly: pageMonthly, pay: pagePay, daily: pageDaily, notif: pageNotif, collect: pageCollect, trips: pageTrips, display: pageDisplay, hist: histPage, calc: pageCalc, ai: aiPage, help: helpPage, options: pageOptions, prog: pageProg, sync: pageSync, log: pageLog, sit: sitPage, data: pageData, pc: pagePC }[ui.sub], body = page ? page() : '';
+  const page = { banks: pageBanks, monthly: pageMonthly, pay: pagePay, daily: pageDaily, notif: pageNotif, hour: pageHour, collect: pageCollect, trips: pageTrips, display: pageDisplay, hist: histPage, calc: pageCalc, ai: aiPage, help: helpPage, options: pageOptions, prog: pageProg, sync: pageSync, log: pageLog, sit: sitPage, data: pageData, pc: pagePC }[ui.sub], body = page ? page() : '';
   const back = ui.sub === 'data' && ui.ri ? '<button class="link" data-a="riClose" style="align-self:flex-start">‹ Sauvegarde et export</button>' : backLink();
-  return `<main class="page">${back}<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">${icon(ui.sub).replace('class="ico"', 'class="ico big"')}<h1>${title}</h1></div>${ui.sub === 'hist' ? `<button class="row" data-a="view" data-v="cycles"><span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span></span><span class="mut">›</span></button>` : ''}${body}</main>`;
+  return `<main class="page">${back}<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">${icon(ui.sub === 'hour' ? 'notif' : ui.sub).replace('class="ico"', 'class="ico big"')}<h1>${title}</h1></div>${ui.sub === 'hist' ? `<button class="row" data-a="view" data-v="cycles"><span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span></span><span class="mut">›</span></button>` : ''}${body}</main>`;
 }
 /* sous-page Réglages › Affichage */
 function pageDisplay() {
@@ -94,6 +94,7 @@ const FEATS = [
       ['surplus', 'Surplus <span class="beta">BETA</span>', 'un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret.']]],
     ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Budget, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
     ['Biens et dettes', 'Logement, véhicule, prêts : votre patrimoine net', [['biens', '', 'En bas de l\'Épargne : la valeur d\'un bien, ce qu\'il reste à payer, et ce qui est vraiment à vous. Chaque prêt se calcule seul, relié à son échéance de Chaque mois.']]],
+    ['Dates marquantes', 'Un point sur la courbe du patrimoine', [['marks', '', 'Nouveau travail, déménagement, gros achat : un point discret sur la courbe, et votre rythme avant et depuis. Se note sous la courbe, dans Patrimoine.']]],
     ['Envies', 'Un achat qui peut attendre', [['envies', '', 'Un nom, un prix : l\'app dit à quelle paie l\'achat passe, et peut en mettre une part de côté d\'ici là. Dans Budget › Prévisionnel.']]],
     ['Récaps en cartes', 'Votre semaine en Bourse, votre année', [
       ['wrap', 'Semaine', 'le vendredi après la clôture de Paris, en tête de Bourse.'],
@@ -113,7 +114,7 @@ const FEATS = [
     ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]],
     ['Capture de votre banque <span class="beta">BETA</span>', 'Partagée à Solde, elle prépare la mise à jour', [['share', '', 'Dans l\'app de votre banque, faites une capture d\'écran, puis « Partager » › Solde : Claude y lit le solde avec votre clé (l\'image part chez Anthropic) et la mise à jour s\'ouvre préremplie. Certaines banques interdisent les captures.']]]]]
 ];
-const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share', 'marks'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : S.settings[k] !== false;
 /* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
 function featRow([l, sub, P0, where], gi) {
@@ -141,6 +142,7 @@ Object.assign(CHG, {
   cone: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wkAmt: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wkSep: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  marks: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   inspect: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   /* en test (BETA), coupées d'office : allumées seulement par true */
   age: (el, k) => { S.settings[k] = el.checked; save(); return render(); },

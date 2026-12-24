@@ -295,6 +295,39 @@ def projets(b, err):
     pg.close(); return n
 
 
+def divers(b, err):
+    """Dates marquantes, échéance glissée, calcul dans un montant, rachat simulé, heure de la notification : textes piégés et valeurs fausses."""
+    import golden as G
+    pg = b.new_page(viewport={'width': 412, 'height': 900}); pg.clock.set_fixed_time(G.NOW); pg.add_init_script(G.MOCK); n = 0
+    pg.on('pageerror', lambda e: err.append('page (divers), ' + OU[0] + ' : ' + str(e)))
+    url = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
+    def act(a, v=''):
+        pg.evaluate("([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }", [a, v]); pg.wait_for_timeout(60)
+    def vu(nom, txt=''):
+        nonlocal n; n += 1; OU[0] = nom
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('img[src=\"x\"], svg[onload], [onerror]').length > 0"): err.append('injection (divers) : ' + nom)
+        if txt and txt not in pg.evaluate("() => document.getElementById('app').textContent").replace("\u00a0", " ").replace("\u202f", " "): err.append('divers, ' + nom + ' : « ' + txt + ' » absent')
+    def depart(nom, f):
+        st = json.loads(G.STATE); f(st); st = pieger(st)[0]
+        OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
+    geste = lambda nom, L: [(act(*x[:2]), vu(nom + ' › ' + x[0], x[2] if len(x) > 2 else '')) for x in L]
+    def dates(L):
+        def f(st): G.HAB()(st); st['settings']['marks'] = True; st['marks'] = L; st['invest']['holdings'] = []
+        return f
+    depart('dates', dates([{'id': 'k1' + PIEGE, 'i': 20716, 'l': 'Travail' + PIEGE}, {'id': 'k2', 'i': 20782, 'l': PIEGE}])); act('view', 'patri'); vu('dates › patrimoine', 'comparaison dès le')
+    pg.locator('[data-a=dqOpen]').click(); pg.wait_for_timeout(60); vu('dates › feuille', 'il faut deux mois de recul'); pg.locator('.dq-p .hf').first.click(); pg.wait_for_timeout(60); vu('dates › première', 'Depuis le 20 sept.')
+    pg.locator('#dq-n').fill(PIEGE); act('dqSave'); vu('dates › renommée', 'Date marquante enregistrée'); geste('dates', [('dqOpen', 'k2', 'Supprimer'), ('dqDrop', '', 'Date marquante supprimée')])
+    for nom, L in [('dates fausses', [None, 3, 'x', {'id': PIEGE, 'i': PIEGE, 'l': PIEGE}, {'i': 20716}, {'id': 1, 'i': 99999, 'l': 4}]), ('dates sans liste', PIEGE)]: depart(nom, dates(L)); act('view', 'patri'); vu(nom); act('dqOpen'); vu(nom + ' › feuille')
+    depart('glisser', lambda st: st['settings'].pop('swipe')); vu('glisser', 'Glisser à droite'); pg.evaluate(G.SW(190)[1]); pg.wait_for_timeout(300); vu('glisser › passée', 'c\'est arrivé'); pg.evaluate(G.SW(-150)[1]); pg.wait_for_timeout(300); vu('glisser › plus tard')
+    act('newExtra')
+    for t in ['1+1', PIEGE, '5/0', '9' * 60 + '*9', '1+2', '((((']: pg.locator('#f-amount').fill(t); pg.wait_for_timeout(40); vu('calcul › ' + t[:12])
+    act('close')
+    for k in range(3): act('tab', 'invest'); act('openDetail', str(k)); vu('ligne ' + str(k)); act('raOpen', str(k)); vu('racheter ' + str(k), 'Noter cet achat'); act('raNote'); vu('racheter › ordre ' + str(k), 'Passer un ordre'); act('close')
+    depart('heure', G.TARD); vu('heure', 'Passer à'); act('tab', 'settings'); act('sub', 'hour'); vu('heure › page', 'Au bon moment'); act('hourGo'); vu('heure › changée')
+    for t in [{'tip': PIEGE}, {'hour': PIEGE, 'minute': PIEGE}]: depart('heure fausse', lambda st: (G.TARD(st), st['notif'].update(t))); act('tab', 'settings'); act('sub', 'hour'); vu('heure fausse › page')
+    pg.close(); return n
+
+
 def biens(b, err):
     """Biens et dettes : chaque page, chaque feuille et chaque étape du guide, sur un état à date figée dont tous les textes sont piégés, natures et identifiants compris."""
     import golden as G
@@ -393,6 +426,7 @@ def partie(km):
         elif k == 3: n = mode_test(b, err)  # les vraies données restent à l'écart
         elif k == 4: n = reprise(b, err)
         elif k == 5: n = envies(b, err)
+        elif k == 10: n = divers(b, err)
         elif k == 6: n = biens(b, err)
         elif k == 8: n = projets(b, err)
         else: n = drive(b, err)
@@ -401,10 +435,10 @@ def partie(km):
 
 
 def main():
-    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0)]))
+    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (10, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

@@ -421,7 +421,8 @@
   "surplus": true,
   "featCol": true,
   "live": false,
-  "workdays": false
+  "workdays": false,
+  "swipe": 1
  },
  "dailyHist": [
   {

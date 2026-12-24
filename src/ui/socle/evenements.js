@@ -7,10 +7,10 @@ document.addEventListener('click', ev => {
   if (f(el.dataset.v, el) !== true) render();
 });
 document.addEventListener('input', ev => {
-  const el = ev.target, k = el.dataset.in; if (!k) return;
-  if (el.inputMode === 'decimal') { const v = el.value.replace(/\./g, ',').replace(/[^\d,\-]/g, ''); if (v !== el.value) el.value = v; }
+  const el = ev.target, k = el.dataset.in; if (el.inputMode === 'decimal') clTidy(el); if (!k) return;
   if (k === 'pickq') { ui.picker.q = el.value; pickFilter(); return; }
   if (k === 'so') { soIn(el.value); return; }
+  if (k === 'again') { raIn(el); return; }
   if (k === 'syq') { if (ui.sy) { ui.sy.q = el.value; syFilter(); } return; }
   if (k === 'ebApp') { ebForm.app = el.value; return; }
   if (k === 'riText') { ui.ri.text = el.value; const b = document.querySelector('[data-a=riGo]'), ok = ui.ri.files.length || el.value.trim().length > 20; if (b) { b.disabled = !ok; b.innerHTML = 'Lire avec Claude' + (ok ? ' · ' + riEur(riCost()) : ''); } return; }
@@ -35,7 +35,7 @@ document.addEventListener('input', ev => {
   else if (k === 'ob') ui.ob[el.dataset.v] = el.value;
   else if (k === 'obBank') ui.ob.banks[Number(el.dataset.k)][el.dataset.v] = el.value;
 });
-document.addEventListener('focusin', ev => { const el = ev.target; if (el.matches && el.matches('input[inputmode=decimal]')) setTimeout(() => { if (document.activeElement !== el) return; /* select() reprendrait le curseur à un autre champ */ try { el.select(); } catch (e) {} }, 0); });
+document.addEventListener('focusin', ev => { const el = ev.target; if (!ui.refocus && el.matches && el.matches('input[inputmode=decimal]')) setTimeout(() => { if (document.activeElement !== el) return; /* select() reprendrait le curseur à un autre champ */ try { el.select(); } catch (e) {} }, 0); });
 document.addEventListener('keydown', ev => { if (ev.key !== 'Enter') return; if (ev.target.id === 'q') { ev.preventDefault(); search(); } else if (ev.target.id === 'hq') ev.target.blur(); });
 /* Gestionnaire « change » (data-ch) : chaque écran déclare ses cas dans la table CHG (socle/actions.js), clé exacte ou préfixe « xxx: ».
    Un cas qui renvoie false (valeur refusée) laisse l'écran se redessiner ; une clé inconnue aussi. */
@@ -52,7 +52,7 @@ document.addEventListener('change', ev => {
 window.soldeInsets = (top, bot, kb) => {
   const r = document.documentElement.style;
   r.setProperty('--top', top + 'px'); r.setProperty('--bot', (kb ? 0 : bot) + 'px'); r.setProperty('--kb', kb + 'px');
-  document.documentElement.classList.toggle('kb', kb > 0);
+  document.documentElement.classList.toggle('kb', kb > 0); clShow();
   if (kb > 0) setTimeout(() => { const el = document.activeElement; if (el && el.matches('input')) el.scrollIntoView({ block: el.id === 'hq' ? 'start' : 'center', behavior: 'smooth' }); /* l'Aide : les résultats restent visibles sous la recherche */ }, 80);
 };
 window.soldeAction = a => { if (demo) { ui.flash = 'Mode test : quittez-le pour retrouver vos données.'; return render(); } ui.nav = null; /* venu de l'extérieur : le chemin repart d'ici */ if (S && a === 'bilan') { if (featOn('bilan')) A.bilanOpen(String(E.lastPay(S, T()))); else { ui.tab = 'home'; ui.view = null; ui.sheet = null; } render(); return; } if (S && a === 'invest') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'wrap') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); if (featOn('wrap')) wrapOpen(null); return; } if (S && a === 'savings') { ui.tab = 'savings'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'patri') { ui.tab = 'home'; ui.sheet = null; ui.view = 'patri'; render(); return; } if (S && a && a.startsWith('line:')) { const k = S.invest.holdings.findIndex(h => h.sym === a.slice(5)); ui.tab = 'invest'; ui.view = null; render(); if (k >= 0) { A.openDetail(String(k)); render(); } return; } if (S && a === 'achat') { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; if (cdOn()) A.buyNew(); else A.openUpdate(); render(); return; } if (S && a === 'update') { ui.tab = 'home'; ui.view = null; ui.coach = null; A.openUpdate(); render(); } if (S && a === 'week') { const t = T(), mon = E.weekMon(t); ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; A.weekOpen(t - mon >= 4 ? mon + 7 : mon); render(); return; } if (S && a === 'recap') { ui.tab = 'home'; ui.sheet = null; ui.coach = null; ui.view = 'recap'; render(); } };

@@ -1,7 +1,7 @@
 /* Bourse · fiche d'une ligne (feuille ui.sheet = 'detail', ui.detail.k : son rang) : ce qu'elle vaut, le cours face au prix payé en moyenne (vert
    au-dessus, rouge en dessous), un rond par achat, la fourchette d'un an, ce que chaque achat vaut aujourd'hui.
    Dépend de : E.costSteps, orderGains, yearRange (calc/ligne.js), clôtures gardées (clotures.js), lineEur, shortName (lignes.js), ordList
-   (ordre-programme.js), divPart (dividendes.js), soRow, soOn (prevenir.js), scrubWrap (socle/graphe-doigt.js).
+   (ordre-programme.js), divPart (dividendes.js), raRow (racheter.js), soRow, soOn (prevenir.js), scrubWrap (socle/graphe-doigt.js).
    Règles : la fiche dit où en est la ligne ; symbole, frais, change et modifications sont derrière « ⋯ » (ui.detail.more). Les cours sont dans la
    devise de cotation, la valeur et les gains en euros. */
 const LN_R = [['1mo', '1M'], ['6mo', '6M'], ['1y', '1A'], ['5y', '5A'], ['buy', 'Depuis l\'achat']];
@@ -117,7 +117,7 @@ function detailSheet() {
 <div><div class="num ln-v">${gone != null ? (gone > 0 ? '+' : '') + lnBig(gone) : L ? lnBig(Math.round(L.ve * 100)) : '–'}</div><div class="ln-g">${pill}${day == null ? '' : `<span class="mut">${lnPc(day)} aujourd'hui</span>`}${foreign ? `<span class="mut">cours ${num(q.price)} ${u}${fx(q.cur) ? ', ≈ ' + num(q.price * fx(q.cur)) + ' €' : ''}</span>` : ''}</div></div>
 ${un ? `<div class="mut">Une part vaut ${num(h.unlisted.price)} ${u}, prix saisi le ${dm(h.unlisted.i)} ${E.parts(h.unlisted.i).y}. <button class="link" data-a="editHolding" data-v="${d.k}">Le mettre à jour</button></div>` : `<div class="segs ln-rg">${LN_R.filter(([k]) => k !== 'buy' || lnFirst(h) != null).map(([k, l]) => `<button class="seg${d.range === k ? ' on' : ''}" data-a="detailRange" data-v="${k}" aria-pressed="${d.range === k}">${l}</button>`).join('')}</div>
 ${C ? `<div>${C.html}${msCard('ln') || lg}</div>${late}` : d.busy ? '<div class="mut" style="height:196px">Chargement…</div>' : d.error ? `<div class="warn">${esc(d.error)}</div>` : '<div class="mut">Pas encore assez de cours sur cette période.</div>'}${lnYear(h, q)}`}
-${lnOrders(h, q, d)}${divPart(h, d.k)}${un ? '' : soRow(h, d.k)}${d.more ? lnMore(h, q, d) : ''}
+${lnOrders(h, q, d)}${raRow(h, q, d.k)}${divPart(h, d.k)}${un ? '' : soRow(h, d.k)}${d.more ? lnMore(h, q, d) : ''}
 <div class="ln-bar"><button class="btn pri" data-a="newOrder" data-v="${d.k}" data-k="buy">Acheter</button><button class="btn" data-a="newOrder" data-v="${d.k}" data-k="sell">Vendre</button>${un ? '' : `<button class="btn ln-i${soOn(h) ? ' on' : ''}" data-a="soOpen" data-v="${d.k}" aria-label="Me prévenir quand le cours passe un prix">${LN_BELL}</button>`}<button class="btn ln-i" data-a="lnMore" aria-expanded="${!!d.more}" aria-label="Détails, modifier, dividende, Yahoo Finance">⋯</button></div>`;
 }
 /* actions de cet écran (data-a) */

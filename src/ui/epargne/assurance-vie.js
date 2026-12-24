@@ -7,6 +7,8 @@ const AV_INS = ['Linxea', 'Lucya Cardif', 'Boursorama Vie', 'Fortuneo Vie', 'Pla
 const AV_GOLD = '#E0A100', AV_UC = '#2236D9';
 function avUcOf(id) { return S.invest.holdings.map((h, k) => ({ h, k })).filter(x => x.h.avId === id); }
 function ucVal(h) { return Math.round(E.position(h, T()).qty * (h.unlisted ? h.unlisted.price : 0) * 100); }
+/* unités de compte d'un contrat au jour d, au prix d'aujourd'hui (centimes) ; 0 pour un autre livret */
+const avUcAt = (a, d) => a.type !== 'av' ? 0 : avUcOf(a.id).reduce((s, z) => { const q = (S.invest.cache || {})[z.h.sym], fk = q ? fx(q.cur) || 1 : 1, pr = z.h.unlisted ? z.h.unlisted.price : q ? q.price : 0; return s + Math.round(E.position(z.h, d).qty * pr * fk * 100); }, 0);
 function openAv(k) {
   ui.search = { q: '', results: [], busy: false, error: '' };
   const a = k != null ? S.savings[k] : null;

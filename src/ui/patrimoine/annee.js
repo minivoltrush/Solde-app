@@ -18,12 +18,11 @@ const yrInk = c => { const n = parseInt(String(c).slice(1), 16); if (!(n >= 0)) 
 /* les valeurs de l'année : livrets (unités de compte comprises), Bourse par enveloppe (au cours du jour au bout), collection */
 function yrData(y) {
   const t = T(), days = E.yearDays(y, t), last = days.length - 1, today = days[last] >= t, D = patriData(), cache = S.invest.cache || {};
-  const uc = (a, d) => a.type !== 'av' ? 0 : avUcOf(a.id).reduce((s, z) => { const q = cache[z.h.sym], fk = q ? fx(q.cur) || 1 : 1, pr = z.h.unlisted ? z.h.unlisted.price : q ? q.price : 0; return s + Math.round(E.position(z.h, d).qty * pr * fk * 100); }, 0);
   let IV = { items: [], flows: [], inv: days.map(() => 0) };
   try { IV = E.yearInv(S, days, clLoad(), c => fx(c), envOf, h => (cache[h.sym] || {}).price || 0); } catch (e) {}
   if (today) D.pea.envs.forEach(e => { let x = IV.items.find(z => z.env === e.env); if (!x) IV.items.push(x = { id: 'e:' + e.env, g: 'inv', l: e.env, env: e.env, v: days.map(() => 0) }); x.v[last] = e.v; });
   IV.items.forEach(x => { x.l = x.env === 'Compte-titres' ? 'Compte-titres' : envName(x.env); x.c = ENVCOL[x.env] || '#9A9CA3'; });
-  const liv = E.yearLiv(S, days, t, uc); liv.forEach((x, k) => { const L = D.liv.find(z => 's:' + z.a.id === x.id); x.c = L ? L.col : PGREEN[k % PGREEN.length]; x.l = L ? L.label : x.l; });
+  const liv = E.yearLiv(S, days, t, avUcAt); liv.forEach((x, k) => { const L = D.liv.find(z => 's:' + z.a.id === x.id); x.c = L ? L.col : PGREEN[k % PGREEN.length]; x.l = L ? L.label : x.l; });
   const CH = (S.collect && S.collect.on !== false && S.collect.hist) || [], col = D.col ? [{ id: 'col', g: 'col', l: 'Collection', c: '#C2428A', v: days.map(d => { if (d >= t) return D.col; let v = 0; for (const h of CH) if (h.i <= d) v = h.v; return v; }) }] : [];
   /* clôtures manquantes (premier lancement, hors ligne) : la Bourse d'avant aujourd'hui n'est pas connue ; elle attend, plutôt qu'un faux
      chiffre (sa valeur entière comptée comme gain de l'année) */
