@@ -88,7 +88,7 @@ MOCK = r"""(() => {
     bkForget: () => { sessionStorage.removeItem('bk'); st(() => window.soldeBk({ op: 'forget', err: '' }), 1); }, bkHasCode: t => !/^SOLDE-COPIES 1 - /.test(t),
     bkOpen: (t, c) => st(() => window.soldeBk(c === 'bon' ? { op: 'open', err: '', days: ['2026-12-08', '2026-12-07', '2026-12-01', '2026-11-22'] } : { op: 'open', err: 'code' }), 1), bkTake: d => localStorage.getItem('solde.v2'),
     setShareIn: () => {}, sharePull: () => { const v = sessionStorage.getItem('cap') || ''; sessionStorage.removeItem('cap'); return v; },
-    setReply: j => { O.reply = JSON.parse(j); }, replyPull: () => '[]', setQuick: j => { O.quick = JSON.parse(j); }, canAddTile: () => true, addTile: () => O.notifs.push(['addTile']),
+    setReply: j => { O.reply = JSON.parse(j); }, replyPull: () => '[]', setQuick: j => { O.quick = JSON.parse(j); }, setVolet: j => { O.volet = JSON.parse(j); }, lockShows: () => !!window.__lockShows, canAddTile: () => true, addTile: () => O.notifs.push(['addTile']),
     mirrorState: mir, mirrorPut: () => {}, mirrorTake: () => '', mirrorSet: on => { M.on = on; M.wait = on; return mir(); },
     mirrorPair: o => { Object.assign(M, o ? { code: '482913', left: 120 } : { code: '', left: 0 }); return mir(); },
     mirrorForget: () => { Object.assign(M, { paired: false, on: false, wait: false, seen: 0, last: 0 }); return mir(); },
@@ -175,6 +175,12 @@ def INV(jour, sym='PAEEM.PA'):  # un versement de 150 € vers la Bourse : l'ord
         r = {'id': 'mo', 'day': jour, 'amount': -15000, 'label': 'Versement PEA', 'on': True, 'dest': 'bourse', 'destFrom': 20788, 'from': 20788}
         if sym: r['sym'] = sym
         st['monthly'].append(r)
+    return f
+def CIB(jour, *G):  # la cible : trois lignes sur un PEA (la troisième ajoutée ici), G : leurs parts voulues, 300 € programmés le jour dit
+    def f(st):
+        INV(jour, '')(st); st['monthly'][-1]['amount'] = -30000; st['settings']['cible'] = True; H = st['invest']['holdings']
+        H.insert(2, dict(H[1], sym='OR.PA', name='Europe 600', qty=12, orders=[{'id': 'cb1', 'i': 20600, 'side': 'buy', 'qty': 12, 'price': 44.5, 'fees': 1}]))
+        for h, g in zip(H, G): h['tgt'] = g
     return f
 ORD = lambda jour, sym='PAEEM.PA': [('etat', INV(jour, sym)), A('ordOpen', 'mo@24323')]
 # La fiche d'une ligne de Bourse : FI(k) l'ouvre ; LIGNES : la deuxième a neuf achats, un ordre programmé le 15 et un prix payé au-dessus du cours,
@@ -364,6 +370,9 @@ SCENES = [
   ('age', [('etat', lambda s: s['settings'].update(age=True)), A('ageOpen')]),
   ('age-historique', [('etat', lambda s: s['settings'].update(age=True))] + SET('hist')),
   ('vue-flux-passe', [('etat', RICHE), A('bilanOpen', '20784'), A('fluxPast', '20784'), A('fxPick', 'vie')]), ('vue-blocs', [A('blocsGo')]), ('vue-blocs-ligne', [A('blocsGo'), A('bkBy', 'line'), A('bkPick', 'h0')]), ('reprise', RI('cpt')), ('reprise-comptes', RI('cpt', 1)), ('reprise-livrets', RI('liv', 1)), ('reprise-bourse', RI('inv', 1)), ('feuille-bourse-ajouter', [A('tab', 'invest'), A('bourseAdd')]),
+  ('cible-premiere', [('etat', CIB(15)), A('tab', 'invest'), A('tgOpen')]), ('cible', [('etat', CIB(15, 50, 30, 20)), A('tab', 'invest'), A('tgOpen')]), ('cible-ligne', [('etat', CIB(15, 50, 30, 20)), A('tgOpen'), A('tgLine', '1'), A('tgPut', '1:1')]), ('cible-ligne-partie', [('etat', CIB(15, 50, 30)), A('tgOpen')]),
+  ('cible-achat', [('etat', CIB(15, 50, 30, 20)), A('ordOpen', 'mo@24323')]), ('cible-achat-jour', [('etat', CIB(8, 30, 45, 25)), A('ordOpen', 'mo@24323')]), ('cible-achat-petit', [('etat', CIB(8, 30, 45, 25)), A('ordOpen', 'mo@24323'), ('f', '#tg-m', '60')]), ('cible-suite', [('etat', CIB(15, 30, 45, 25)), A('tgOpen'), A('tgTab', 'suite')]),
+  ('bourse-cible', [('etat', CIB(15, 30, 45, 25)), A('tab', 'invest')]), ('accueil-cible', [('etat', CIB(8, 30, 45, 25))]), ('reglages-prog-cible', [('etat', CIB(15, 30, 45, 25)), A('progOpen', '')]), ('feuille-prog-cible', [('etat', CIB(15, 30, 45, 25)), A('progEdit', 'mo')]), ('feuille-ordre-minimum', [('etat', lambda s: (INV(15)(s), s['monthly'][-1].update(amount=-6000))), A('ordOpen', 'mo@24323')]),
   ('xray', [('etat', lambda s: s['settings'].update(xray=True)), A('tab', 'invest'), A('xrOpen')]),
   ('xray-masque', [('etat', lambda s: s['settings'].update(xray=True, hidden=True)), A('tab', 'invest'), A('xrOpen')]),
   ('annee-mosaique-avril', [A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), ('f', '#yr-range', '4')]),
@@ -454,11 +463,11 @@ CHANGES = [
   ('envies', WI1 + [CH('envies', chk=False)]), ('wiEnv', WI0 + [CH('wiEnv', chk=False)]), ('mixEnv', [('etat', ENVIE(AISE, 24900, 9000)), A('mixOpen'), CH('mixEnv', chk=False)]), ('wiIco', WI0 + [CH('wiIco', val='🎻')]), ('wbDate', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), CH('wbDate', val='2026-12-01')]),
   ('cascade', [CH('cascade', chk=False)]), ('abos', SET('monthly') + [CH('abos', chk=False)]), ('flux', SET('monthly') + [CH('flux', chk=False)]), ('frise', SET('trips') + [CH('frise', chk=False)]), ('fisc', [CH('fisc', chk=False)]), ('bilan', [A('view', 'cycles'), CH('bilan', chk=False)]),
   ('compare', SET('hist') + [CH('compare', chk=False)]), ('dort', [A('tab', 'savings'), CH('dort', chk=False)]), ('aside', [CH('aside', chk=False)]), ('prog', [CH('prog', chk=False)]), ('mirror', SET('pc') + [CH('mirror', chk=False)]),
-  ('names', [CH('names', chk=True)]), ('marks', [CH('marks', chk=True)]), ('share', [CH('share', chk=True)]), ('crop', [CH('crop', chk=True)]), ('frais', [CH('frais', chk=True)]), ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('mixQ', [A('mixOpen'), CH('mixQ', chk=True)]), ('mixPd', [A('mixOpen'), CH('mixPd', chk=True)]), ('mixMat', [A('mixOpen'), CH('mixMat', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
+  ('names', [CH('names', chk=True)]), ('marks', [CH('marks', chk=True)]), ('volet', SET('notif') + [CH('volet', chk=True)]), ('share', [CH('share', chk=True)]), ('crop', [CH('crop', chk=True)]), ('frais', [CH('frais', chk=True)]), ('ghost', [CH('ghost', chk=True)]), ('wkAmt', [CH('wkAmt', chk=False)]), ('wkSep', [CH('wkSep', chk=True)]), ('cone', [CH('cone', chk=True)]), ('pkCarry', [CH('pkCarry', chk=True)]), ('mixQ', [A('mixOpen'), CH('mixQ', chk=True)]), ('mixPd', [A('mixOpen'), CH('mixPd', chk=True)]), ('mixMat', [A('mixOpen'), CH('mixMat', chk=True)]), ('workdays', [CH('workdays', chk=True)]),
   ('live', [CH('live', chk=True)]), ('surplus', [CH('surplus', chk=False)]),
   ('inspect', [CH('inspect', chk=False)]), ('aiOn', [CH('aiOn', chk=False)]), ('aiF', [CH('aiF:daily', chk=False)]), ('oled', [CH('oled', chk=True)]),
   ('featCol', [CH('featCol', chk=False)]), ('colOn', [CH('colOn', chk=False)]), ('patriCpt', [CH('patriCpt', chk=False)]), ('patriBorders', [CH('patriBorders', chk=True)]),
-  ('age', SET('hist') + [CH('age', chk=True)]), ('xray', [A('tab', 'invest'), CH('xray', chk=True)]), ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('annee', [A('view', 'patri'), CH('annee', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
+  ('age', SET('hist') + [CH('age', chk=True)]), ('xray', [A('tab', 'invest'), CH('xray', chk=True)]), ('cible', [A('tab', 'invest'), CH('cible', chk=True)]), ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('annee', [A('view', 'patri'), CH('annee', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
   ('capsOn', [CH('capsOn', chk=True)]), ('wHide', [CH('wHide', chk=True)]), ('recapSpend', [CH('recapSpend', chk=True)]), ('lock', [CH('lock', chk=True)]),
   ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
   ('ruleOn', [CH('ruleOn', 'm0', chk=False)]), ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
@@ -468,6 +477,7 @@ CHANGES = [
   ('histNote', [CH('histNote:3', val='Cadeau')]), ('histExc', [CH('histExc:3', val='12')]), ('histErr', [CH('histErr:3', chk=True)]),
   ('histPct', SET('hist') + [CH('histPct', chk=True)]), ('walletIn', SET('banks') + [A('addWallet'), CH('walletIn', chk=False)]), ('pfPct', [A('tab', 'invest'), CH('pfPct', chk=True)]),
   ('pfPct-compte', [A('tab', 'invest'), CH('pfPct', chk=True), ('c', '[data-a=openAcct]')]), ('pfPct-fiche', [A('tab', 'invest'), CH('pfPct', chk=True), A('openDetail', '0')]), ('hAct0', [CH('hAct0', val='9')]), ('hAct1', [CH('hAct1', val='7')]), ('inconnu', [CH('zzz', val='1')]),
+  ('acctMin', [A('tab', 'invest'), ('c', '[data-a=openAcct]'), ('ch', '[data-ch^=acctMin]', '50')]),
   ('acctCash', [A('tab', 'invest'), ('c', '[data-a=openAcct]'), ('ch', '[data-ch^=acctCash]', '123,45')]),
   ('soOnce', FI(0, A('soOpen', '0', k='below'), CH('soOnce', chk=False), A('soSave'))),
   ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
@@ -485,6 +495,7 @@ JOURNEYS = [
   ('parcours-carte-total', CDT + [A('cardTot', '24323'), ('f', '#cd-t', '350'), A('cardTotGo')]), ('parcours-carte-arret', CDT + [A('cardOff')]), ('parcours-carte-regle', CDT + SET('monthly') + [A('editRule', 'm8'), CH('ruleCard', chk=True), A('saveOp')]),
   ('parcours-alerte', FI(0, A('soOpen', '0', k='below'), ('f', '#so-v', '575,5'), A('soSave'))), ('parcours-alerte-retiree', FI(0, A('soOpen', '0', k='above'), A('soDel'))),
   ('parcours-alerte-sonnee', [('etat', UNEFOIS), ('js', "sessionStorage.setItem('hits', JSON.stringify({ 'CW8.PA|below|560|1': { in: true, d: '2026-12-08', p: 558.4 } }))"), ('jour', 2026, 12, 9)] + FI(0)),
+  ('parcours-cible-achete', [('etat', CIB(8, 30, 45, 25)), A('ordOpen', 'mo@24323'), ('c', '[data-a=tgDone]')]), ('parcours-cible-choisie', [('etat', CIB(15)), A('tgOpen'), A('tgPut', '0:-5'), ('c', '[data-a=tgSet]')]), ('parcours-cible-retiree', [('etat', CIB(15, 50, 30, 20)), A('tgOpen'), ('c', '[data-a=tgOff]')]),
   ('parcours-ordre-programme', ORD(8) + [('f', '#od-price', '25,28'), ('f', '#od-fees', '1,5'), A('ordOk')]), ('parcours-ordre-programme-plus-tard', ORD(8) + [A('ordPaid'), ('c', '[data-a=ordOpen]'), A('ordNo')]),
   ('parcours-envie', WI1), ('parcours-envie-tout-de-suite', WI0 + [A('wiSave', 'buy'), A('wiBuyGo')]), ('parcours-envie-supprimee', [('etat', ENVIE(AISE, 24900, 9000)), A('wiOpen', 'v1'), ('c', '[data-a=wiDrop]')]), ('parcours-envie-achetee', [('etat', ENVIE(AISE, 24900, 9000)), A('wiBuy', 'v1'), ('f', '#wb-a', '229'), A('wiBuyGo')]),
   ('parcours-envie-paie', [('etat', ENVIE(AISE, 24900, 9000)), ('jour', 2026, 12, 29), A('openUpdate'), ('f', '#u-b1', '2300'), ('f', '#u-b2', '641'), A('saveUpdate'), A('updOk')]), ('parcours-envie-derape', [('etat', ENVIE(AISE, 80000, 60000)), A('openUpdate'), ('f', '#u-b1', '300'), ('f', '#u-b2', '641'), A('saveUpdate'), A('updOk')]), ('parcours-envie-reconnue', [('etat', ENVIE(AISE, 18000, 6000, 21000)), ('c', '[data-a=wiWas]')]),

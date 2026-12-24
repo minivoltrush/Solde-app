@@ -137,7 +137,7 @@ def visite(pg, url, etat, verifie, moitie):
 # pendant le mode test, un Drive relié dont la copie du jour n'est pas faite
 BRIDGE_LOG = BRIDGE.replace("const base = {", "const base = { bkState: () => JSON.stringify({ on: true, name: 'f.solde', where: 'drive', code: false, last: 1, n: 1, from: '2026-01-01', err: '', errAt: 0 }),").replace("window.AndroidBridge = new Proxy(base, { get: (t, k) => k in t ? t[k] : () => '' });",
   "window.__calls = []; window.AndroidBridge = new Proxy(base, { get: (t, k) => (...a) => { window.__calls.push(k); return k in t ? t[k](...a) : ''; } });")
-INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'mirrorPair', 'mirrorForget', 'replyPull', 'saveFile', 'shareFile', 'sharePdf', 'shareImage', 'ebSet', 'ebClear', 'ebCall', 'setShareIn', 'sharePull', 'bkLink', 'bkWrite', 'bkForget'}
+INTERDITS = {'setPlan', 'setWidgets', 'setAlerts', 'setReply', 'setQuick', 'setVolet', 'setLock', 'mirrorPut', 'mirrorSet', 'mirrorTake', 'mirrorPair', 'mirrorForget', 'replyPull', 'saveFile', 'shareFile', 'sharePdf', 'shareImage', 'ebSet', 'ebClear', 'ebCall', 'setShareIn', 'sharePull', 'bkLink', 'bkWrite', 'bkForget'}
 
 
 def mode_test(b, err):
@@ -317,6 +317,14 @@ def divers(b, err):
     depart('dates', dates([{'id': 'k1' + PIEGE, 'i': 20716, 'l': 'Travail' + PIEGE}, {'id': 'k2', 'i': 20782, 'l': PIEGE}])); act('view', 'patri'); vu('dates › patrimoine', 'comparaison dès le')
     pg.locator('[data-a=dqOpen]').click(); pg.wait_for_timeout(60); vu('dates › feuille', 'il faut deux mois de recul'); pg.locator('.dq-p .hf').first.click(); pg.wait_for_timeout(60); vu('dates › première', 'Depuis le 20 sept.')
     pg.locator('#dq-n').fill(PIEGE); act('dqSave'); vu('dates › renommée', 'Date marquante enregistrée'); geste('dates', [('dqOpen', 'k2', 'Supprimer'), ('dqDrop', '', 'Date marquante supprimée')])
+    def cible(T, mini=None):
+        def f(st):
+            G.CIB(8, *T)(st); st['invest']['accounts'] = [{'id': 'p' + PIEGE, 'env': 'PEA', 'bank': 'BoursoBank' + PIEGE, 'min': mini}]
+            for h in st['invest']['holdings'][:3]: h['acc'] = 'p' + PIEGE; h['name'] = 'Monde' + PIEGE
+        return f
+    for nom, T, m in [('cible', [30, 45, 25], None), ('cible fausse', [PIEGE, -5, 1e9], PIEGE), ('cible sans parts', [], -4)]:
+        depart(nom, cible(T, m)); vu(nom + ' › accueil'); act('tab', 'invest'); vu(nom + ' › Bourse'); act('tgOpen'); vu(nom + ' › page', 'Votre cible')
+        for a, v in [('tgLine', '0'), ('tgPut', '0:1'), ('tgTab', 'achat'), ('tgTab', 'suite'), ('tgTab', 'achat'), ('tgDone', ''), ('tab', 'invest'), ('openAcct', 'p' + PIEGE), ('progOpen', ''), ('progEdit', 'mo')]: act(a, v); vu(nom + ' › ' + a + ' ' + v)
     for nom, L in [('dates fausses', [None, 3, 'x', {'id': PIEGE, 'i': PIEGE, 'l': PIEGE}, {'i': 20716}, {'id': 1, 'i': 99999, 'l': 4}]), ('dates sans liste', PIEGE)]: depart(nom, dates(L)); act('view', 'patri'); vu(nom); act('dqOpen'); vu(nom + ' › feuille')
     depart('glisser', lambda st: st['settings'].pop('swipe')); vu('glisser', 'Glisser à droite'); pg.evaluate(G.SW(190)[1]); pg.wait_for_timeout(300); vu('glisser › passée', 'c\'est arrivé'); pg.evaluate(G.SW(-150)[1]); pg.wait_for_timeout(300); vu('glisser › plus tard')
     act('newExtra')

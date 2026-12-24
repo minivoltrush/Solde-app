@@ -9,7 +9,7 @@ function fullPlan() {
   if (featOn('bilan')) plan.forEach(p => { if (/^Paie aujourd'hui : fin de cycle/.test(p.t) && !p.x) p.x = 'bilan'; });
   const n = S.notif || {}, K = Object.assign({}, E.KINDS, n.kinds);
   /* jour d'un versement vers la Bourse : l'ordre qui le suit, au dernier cours connu */
-  if (K.prog) { const O = ordList(T() + 62).filter(x => x.n && (x.state === 'next' || x.state === 'due')); plan.forEach(p => { const d = E.toDay(p.d), L = O.filter(x => x.i === d && d > S.anchor); if (!L.length || !p.t) return; const tx = ' Puis l\'ordre : environ ' + L.map(x => ordP(x.n, x.frac) + ' de ' + shortName(ordH(x))).join(', ') + '.', b = p.b.replace(/Validez-les? dans Solde une fois faits?\./, m => m + tx); p.b = b === p.b ? p.b + tx : b; }); }
+  if (K.prog) { const O = ordList(T() + 62).filter(x => x.n && (x.state === 'next' || x.state === 'due')); plan.forEach(p => { const d = E.toDay(p.d), L = O.filter(x => x.i === d && d > S.anchor); if (!L.length || !p.t) return; const tx = ' Puis ' + (L.some(x => x.tg && ordMany(x).length > 1) ? 'les ordres' : 'l\'ordre') + ' : environ ' + L.map(ordSay).join(', ') + '.', b = p.b.replace(/Validez-les? dans Solde une fois faits?\./, m => m + tx); p.b = b === p.b ? p.b + tx : b; }); }
   const wd = n.weekly ? 0 : (n.wkDay == null ? 6 : n.wkDay);
   if (K.wk && S.daily && S.daily.on) plan.forEach(p => {
     const d = E.toDay(p.d); if ((d + 3) % 7 !== wd) return; const mon = n.weekly ? d : E.weekMon(d) + 7;
@@ -23,6 +23,7 @@ function fullPlan() {
   /* poche : connue seulement pour aujourd'hui (les dépenses des jours suivants ne le sont pas encore) */
   const pkN = K.pk && S.daily && S.daily.on && hasLog() ? pkNotif() : null;
   if (pkN) plan.forEach(p => { if (p.d !== E.iso(T())) return; if (!p.t) { p.t = pkN; } else p.b = (p.b ? p.b + ' ' : '') + pkN + '.'; });
+  plan.forEach(p => { p.u = vlDay(p.u); }); /* « 28 novembre », écrit tel quel dans le volet (Volet.java) */
   if (S.settings.hidden) plan.forEach(p => { p.w = 'Touchez pour voir'; p.n.forEach(x => { x.a = '••••'; }); });
   return plan;
 }
@@ -36,5 +37,6 @@ function syncNotif() {
     BR.setPlan(JSON.stringify(plan), n.on, n.hour, n.minute, n.weekly);
   } catch (e) {}
   syncWidgets();
+  try { syncVolet(); } catch (e) {} /* en dernier : Volet.java lit le plan et le résumé des widgets */
 }
-function syncNotifOff() { if (BR) try { if (BR.setAlerts) BR.setAlerts('[]'); BR.setPlan('[]', false, 8, 30, false); } catch (e) {} }
+function syncNotifOff() { if (BR) try { if (BR.setAlerts) BR.setAlerts('[]'); BR.setPlan('[]', false, 8, 30, false); if (BR.setVolet) BR.setVolet('{}'); } catch (e) {} }

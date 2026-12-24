@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.41', '24 déc.', ['Bourse : quoi acheter ce mois-ci, d\'après la part voulue de chaque ligne (option).', 'Bourse : un minimum par ordre pour chaque compte, 100 € d\'office chez BoursoBank.', 'Notifications : le reste à vivre gardé dans le volet, sans son (option).']],
   ['4.3.40', '24 déc.', ['Montants : tapez un calcul, le résultat se met à sa place.', 'À venir : glissez une échéance à droite, elle est passée ; à gauche, elle passera plus tard.', 'Notification du jour : proposée à l\'heure où vous mettez vraiment vos soldes à jour.', 'Bourse : « Et si vous en rachetiez ? » dans la fiche d\'une ligne.', 'Patrimoine : dates marquantes, en option, votre rythme avant et depuis.']],
   ['4.3.39', '24 déc.', ['Aide : une barre de recherche, qui répond pendant que vous tapez, même avec une faute de frappe.', 'Aide : les gestes courants, étape par étape, sous la recherche.', 'Aide : une page par sujet, avec des sous-titres ; toutes les pages se parcourent par thème.', 'Aide : un résultat ouvre la page au paragraphe qui répond.']],
   ['4.3.38', '24 déc.', ['Carte à débit différé : « Retrait d\'espèces », sorti du compte le jour même, pas avec la carte.', 'Correctif : un retrait ou un achat noté d\'avance baisse le reste à vivre dès qu\'il est noté, même pour le mois suivant.']],

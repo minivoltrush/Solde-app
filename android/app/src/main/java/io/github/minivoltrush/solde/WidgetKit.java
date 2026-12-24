@@ -356,12 +356,7 @@ public final class WidgetKit {
     if (!day.isEmpty()) { cv.drawText(day, W - pad, pad + 15 * D, pd); cv.drawText(when, W - pad, pad + 31 * D, sub); }
     /* la courbe : à droite du montant si le widget est très bas, sinon dessous ; l'échelle part de zéro (ou du plus bas sous zéro) */
     float left = side ? W * 0.48f : pad, right = W - pad, top = side ? pad : yb + 10 * D, bot = H - pad - (wide && tall ? 15 * D : 0); if (bot - top < 12 * D) return;
-    double lo = 0, hi = 1; for (int i = 0; i < n; i++) if (!p.isNull(i)) { double v = p.optDouble(i); lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    hi = hi * 1.06 + 1; float w = right - left, hh = bot - top; Path line = new Path(); float first = -1; float[] ys = new float[n]; java.util.Arrays.fill(ys, Float.NaN);
-    for (int i = 0; i < n; i++) {
-      if (p.isNull(i)) continue; float x = left + w * i / n, y = ys[i] = (float) (bot - (p.optDouble(i) - lo) / (hi - lo) * hh);
-      if (first < 0) { line.moveTo(x, y); first = x; } else line.lineTo(x, y); line.lineTo(left + w * (i + 1) / n, y);
-    }
+    float w = right - left, hh = bot - top; Path line = new Path(); float[] ys = new float[n], e = steps(p, new RectF(left, top, right, bot), line, ys); float first = e[0]; double lo = e[1], hi = e[2];
     if (first < 0) return; Path area = new Path(line); area.lineTo(right, bot); area.lineTo(first, bot); area.close();
     float cut = left + w * (today + 1) / n; Paint a = new Paint(Paint.ANTI_ALIAS_FLAG);
     cv.save(); cv.clipRect(left, top - D, cut, bot); a.setColor(0x38FFFFFF); cv.drawPath(area, a); cv.restore();
@@ -380,6 +375,19 @@ public final class WidgetKit {
       cv.drawText(on ? (s.optBoolean("card") ? "" : "veille de paie, ") + k.optString("to") : "au plus bas " + (hide ? "" : lt + " ") + "le " + k.optString("ld"), right, H - pad + 2 * D, ax);
     }
   }
+  /* Les marches de la courbe dans le cadre r, une par jour de p (null : pas de donnée) ; l'échelle part de zéro, ou du plus bas sous zéro. Remplit
+     le trait et la hauteur de chaque jour (NaN sans donnée) ; rend { abscisse du premier jour connu, −1 s'il n'y en a pas ; bas et haut de l'échelle }.
+     Aussi pour la courbe du volet (Volet.curve). */
+  static float[] steps(JSONArray p, RectF r, Path line, float[] ys) {
+    int n = p.length(); double lo = 0, hi = 1; for (int i = 0; i < n; i++) if (!p.isNull(i)) { double v = p.optDouble(i); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    hi = hi * 1.06 + 1; float first = -1; java.util.Arrays.fill(ys, Float.NaN);
+    for (int i = 0; i < n; i++) {
+      if (p.isNull(i)) continue; float x = r.left + r.width() * i / n, y = ys[i] = (float) (r.bottom - (p.optDouble(i) - lo) / (hi - lo) * r.height());
+      if (first < 0) { line.moveTo(x, y); first = x; } else line.lineTo(x, y); line.lineTo(r.left + r.width() * (i + 1) / n, y);
+    }
+    return new float[]{ first, (float) lo, (float) hi };
+  }
+
   /* L'étiquette du point bas, sur deux lignes : la place libre la plus proche de lui, dans le ciel au-dessus de la courbe ; sinon dans l'aire, sur un
      fond bleu. Ni la courbe, ni l'en-tête (montant à gauche jusqu'à xl et yl, par jour à droite depuis xr et jusqu'à yr) ne la touchent.
      ys : la hauteur de chaque jour, NaN sans donnée ; r : le cadre de la courbe. Rend false si rien ne convient : le texte va sous la courbe. */

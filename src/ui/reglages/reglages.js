@@ -93,6 +93,7 @@ const FEATS = [
       ['dort', 'Argent qui dort', 'ce que votre compte n\'utilise jamais, et où le placer.'],
       ['surplus', 'Surplus <span class="beta">BETA</span>', 'un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret.']]],
     ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Budget, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
+    ['Quoi acheter ce mois-ci', 'Combien de parts de chaque titre, selon votre cible', [['cible', '', 'Vous fixez la part voulue de chaque ligne d\'un compte ; à chaque versement, Solde compte les parts à acheter pour vous en rapprocher, sans rien vendre. Solde ne recommande aucun titre. En bas de la Bourse, sous Répartition.']]],
     ['Biens et dettes', 'Logement, véhicule, prêts : votre patrimoine net', [['biens', '', 'En bas de l\'Épargne : la valeur d\'un bien, ce qu\'il reste à payer, et ce qui est vraiment à vous. Chaque prêt se calcule seul, relié à son échéance de Chaque mois.']]],
     ['Dates marquantes', 'Un point sur la courbe du patrimoine', [['marks', '', 'Nouveau travail, déménagement, gros achat : un point discret sur la courbe, et votre rythme avant et depuis. Se note sous la courbe, dans Patrimoine.']]],
     ['Envies', 'Un achat qui peut attendre', [['envies', '', 'Un nom, un prix : l\'app dit à quelle paie l\'achat passe, et peut en mettre une part de côté d\'ici là. Dans Budget › Prévisionnel.']]],
@@ -114,7 +115,7 @@ const FEATS = [
     ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]],
     ['Capture de votre banque <span class="beta">BETA</span>', 'Partagée à Solde, elle prépare la mise à jour', [['share', '', 'Dans l\'app de votre banque, faites une capture d\'écran, puis « Partager » › Solde : Claude y lit le solde avec votre clé (l\'image part chez Anthropic) et la mise à jour s\'ouvre préremplie. Certaines banques interdisent les captures.']]]]]
 ];
-const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share', 'marks'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share', 'marks', 'cible'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : S.settings[k] !== false;
 /* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
 function featRow([l, sub, P0, where], gi) {
@@ -143,6 +144,7 @@ Object.assign(CHG, {
   wkAmt: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wkSep: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   marks: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  cible: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'cible') ui.view = null; save(); return render(); },
   inspect: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   /* en test (BETA), coupées d'office : allumées seulement par true */
   age: (el, k) => { S.settings[k] = el.checked; save(); return render(); },

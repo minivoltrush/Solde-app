@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
     if (pendingAction == null) return;
     final String a = pendingAction; pendingAction = null;
     /* l'activité est exportée : une autre app peut l'ouvrir avec n'importe quel « action ». Liste blanche, puis texte échappé. */
-    if (!a.matches("update|achat|recap|week|bilan|invest|savings|patri|wrap|line:[A-Za-z0-9.=^_-]{1,30}")) return;
+    if (!a.matches("update|achat|depense|recap|week|bilan|invest|savings|patri|wrap|line:[A-Za-z0-9.=^_-]{1,30}")) return;
     web.postDelayed(() -> web.evaluateJavascript("window.soldeAction && window.soldeAction(" + JSONObject.quote(a) + ")", null), 400);
   }
 
@@ -445,6 +445,8 @@ public class MainActivity extends Activity {
     @JavascriptInterface public boolean notifAllowed() { return Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
     @JavascriptInterface public void askNotif() { if (Build.VERSION.SDK_INT >= 33) runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2)); }
     /* Saisie depuis la notification : comptes proposés en boutons ([{ id, n }], vide = désactivé), puis file des soldes tapés (ReplyReceiver) */
+    @JavascriptInterface public void setVolet(String json) { Volet.set(MainActivity.this, json); } /* le reste à vivre dans le volet */
+    @JavascriptInterface public boolean lockShows() { return Volet.lockShows(MainActivity.this); }
     @JavascriptInterface public void setReply(String json) { Notifs.prefs(MainActivity.this).edit().putString("reply", json).apply(); }
     @JavascriptInterface public String replyPull() {
       String q = ReplyReceiver.pull(MainActivity.this);

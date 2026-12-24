@@ -62,7 +62,7 @@ public class ReplyReceiver extends BroadcastReceiver {
       try {
         JSONArray q = new JSONArray(p.getString("replies", "[]"));
         q.put(new JSONObject().put("id", id).put("a", a).put("l", l).put("t", System.currentTimeMillis()).put("s", src));
-        p.edit().putString("replies", q.toString()).commit(); return true;
+        p.edit().putString("replies", q.toString()).commit(); Volet.sync(c, false); return true;
       } catch (Exception e) { return false; }
     }
   }

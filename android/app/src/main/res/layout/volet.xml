@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- le reste à vivre dans le volet, déplié (Volet.java) ; les textes prennent les styles des notifications, clairs ou sombres selon le volet -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical">
+    <TextView android:id="@+id/vl_amt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:textSize="32sp" android:includeFontPadding="false" android:maxLines="1"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical" android:gravity="end">
+      <TextView android:id="@+id/vl_to" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@android:style/TextAppearance.Material.Notification" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
+      <TextView android:id="@+id/vl_per" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" android:textStyle="bold" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+  </LinearLayout>
+  <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+    <ImageView android:id="@+id/vl_area" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/vl_line" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:tint="@color/volet_trait" android:importantForAccessibility="no"/>
+  </FrameLayout>
+</LinearLayout>

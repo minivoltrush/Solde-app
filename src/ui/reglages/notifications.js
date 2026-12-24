@@ -28,10 +28,11 @@ ${n.on ? `<label class="lab" for="nhour">Heure<input id="nhour" class="in" type=
 ${n.on ? `<section><h2>Ce qu'elle contient</h2><div class="mut">Touchez une ligne pour l'activer ou la couper, la pastille pour ses options.</div>
 <div class="glass nc"><div class="nc-h"><strong>Solde</strong><span>${String(n.hour).padStart(2, '0')}:${String(n.minute).padStart(2, '0')}</span></div>${L.map(line).join('')}${replyBtn()}</div>${replySub()}
 <div class="sub" style="margin-top:8px;font-size:12.5px">${ex ? 'Prochaine le ' + esc(ex.d.split('-').reverse().slice(0, 2).join('/')) + ' : ' + esc(ex.t) + (ex.bt === 'week' ? ' · bouton Fixer la semaine' : '') : 'Rien à signaler dans les 60 jours.'}</div>${BR ? '<button class="btn" data-a="testNotif" style="align-self:flex-start;margin-top:8px">Envoyer un essai</button>' : ''}</section>` : ''}
+${voletSection()}
 ${quickSection()}
 <section><h2>Autres notifications</h2>${featOn('wrap') ? sw('Votre semaine en Bourse', 'wrapN', S.settings.wrapN !== false, 'Le vendredi vers 18 h 05, après la clôture de Paris : la semaine de vos lignes, puis le récap en cartes.') : ''}${sw('Caps symboliques', 'capsOn', S.settings.caps !== false, 'Quand un compte, votre Bourse ou votre patrimoine passe 1 000 €, 5 000 €, 10 000 €…')}${S.settings.caps !== false ? `<button class="row" data-a="capsReset" style="min-height:48px;padding-left:14px"><span class="grow">${ui.capsArm ? 'Toucher encore pour confirmer' : 'Repartir de mes montants actuels'}<span class="sub">Oublie les paliers déjà franchis.</span></span></button>` : ''}
 <label class="lab" for="rday">Rappel d'investissement : jour du mois (vide : aucun)<input id="rday" class="in" inputmode="numeric" value="${S.invest.remindDay || ''}" data-ch="remindDay"></label><div class="mut">Les alertes de cours se règlent sur la fiche de chaque ligne, dans Investissement.</div></section>
-<section><h2>Écran verrouillé et widgets</h2><div class="mut">Sur l'écran verrouillé, les montants restent masqués.</div>${sw('Widgets discrets', 'wHide', !!S.settings.wHide, 'Les widgets de l\'écran d\'accueil affichent •••• à la place des montants.')}</section>`;
+<section><h2>Écran verrouillé et widgets</h2><div class="mut">${vlLock()}</div>${sw('Widgets discrets', 'wHide', !!S.settings.wHide, 'Les widgets de l\'écran d\'accueil affichent •••• à la place des montants.')}</section>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {

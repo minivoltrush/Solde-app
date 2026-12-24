@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- le trait de la courbe dans le volet : encre, clair quand le volet est sombre (values-night) -->
+<resources><color name="volet_trait">#101114</color></resources>
