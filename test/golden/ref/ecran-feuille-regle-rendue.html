@@ -279,14 +279,21 @@
 </div>
 <label class="lab" for="f-label">Libellé<input id="f-label" class="in" type="text" value="Loyer" data-in="form" data-v="label">
 </label>
+<button class="lab dg-l" data-a="formSet" data-k="dayOpen" data-v="1" aria-expanded="false">
+<span>Jour du mois</span>
+<b>le 5<i class="" aria-hidden="true">
+</i>
+</b>
+</button>
+<div class="dg-f">
+<span>Chaque</span>
 <div class="segs">
-<button class="seg on" data-a="formSet" data-k="every" data-v="1" aria-pressed="true">Mois</button>
-<button class="seg" data-a="formSet" data-k="every" data-v="3" aria-pressed="false">Trimestre</button>
-<button class="seg" data-a="formSet" data-k="every" data-v="6" aria-pressed="false">Semestre</button>
-<button class="seg" data-a="formSet" data-k="every" data-v="12" aria-pressed="false">An</button>
+<button class="seg on" data-a="ruleEv" data-v="1" aria-pressed="true">mois</button>
+<button class="seg" data-a="ruleEv" data-v="3" aria-pressed="false">trimestre</button>
+<button class="seg" data-a="ruleEv" data-v="6" aria-pressed="false">semestre</button>
+<button class="seg" data-a="ruleEv" data-v="12" aria-pressed="false">an</button>
 </div>
-<label class="lab" for="f-day">Jour du mois<input id="f-day" class="in" type="text" value="5" data-in="form" data-v="day" inputmode="numeric">
-</label>
+</div>
 <label class="lab" for="f-dest">Destination<select id="f-dest" class="in" style="flex:0 1 210px;text-align:right;font-size:14px" data-in="form" data-v="dest">
 <option value="">Dépense</option>
 <option value="l1">Vers Livret A · LCL</option>

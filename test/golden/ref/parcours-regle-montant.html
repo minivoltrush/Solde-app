@@ -280,14 +280,21 @@
 </div>
 <label class="lab" for="f-label">Libellé<input id="f-label" class="in" type="text" value="Assurance auto" data-in="form" data-v="label">
 </label>
+<button class="lab dg-l" data-a="formSet" data-k="dayOpen" data-v="1" aria-expanded="false">
+<span>Prochaine échéance</span>
+<b>mar. 15&nbsp;déc.<i class="" aria-hidden="true">
+</i>
+</b>
+</button>
+<div class="dg-f">
+<span>Chaque</span>
 <div class="segs">
-<button class="seg" data-a="formSet" data-k="every" data-v="1" aria-pressed="false">Mois</button>
-<button class="seg on" data-a="formSet" data-k="every" data-v="3" aria-pressed="true">Trimestre</button>
-<button class="seg" data-a="formSet" data-k="every" data-v="6" aria-pressed="false">Semestre</button>
-<button class="seg" data-a="formSet" data-k="every" data-v="12" aria-pressed="false">An</button>
+<button class="seg" data-a="ruleEv" data-v="1" aria-pressed="false">mois</button>
+<button class="seg on" data-a="ruleEv" data-v="3" aria-pressed="true">trimestre</button>
+<button class="seg" data-a="ruleEv" data-v="6" aria-pressed="false">semestre</button>
+<button class="seg" data-a="ruleEv" data-v="12" aria-pressed="false">an</button>
 </div>
-<label class="lab" for="f-next">Prochaine échéance<input id="f-next" class="in" type="date" value="2026-12-15" data-in="form" data-v="next" min="2026-12-08">
-</label>
+</div>
 <label class="lab" for="f-dest">Destination<select id="f-dest" class="in" style="flex:0 1 210px;text-align:right;font-size:14px" data-in="form" data-v="dest">
 <option value="">Dépense</option>
 <option value="l1">Vers Livret A · LCL</option>
@@ -299,7 +306,7 @@
 </select>
 </label>
 <div class="rv-blk">
-<div id="rule-eff" class="rv-blk">
+<div class="rv-blk">
 <div class="rv-l">Montant, jour ou fréquence changés : à partir de l'échéance du</div>
 <div class="segs">
 <button class="seg on" data-a="formSet" data-k="effN" data-v="0" aria-pressed="true">15&nbsp;déc.</button>

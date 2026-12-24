@@ -20,7 +20,16 @@
 <span class="mut">Reste à vivre jusqu'au 22&nbsp;déc.</span>
 <i aria-hidden="true">?</i>
 </button>
-<button class="link" data-a="hide">Masquer</button>
+<span class="hm-s">
+<button class="tb-set" data-a="tab" data-v="settings" aria-label="Réglages de l'app">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065">
+</path>
+<circle cx="12" cy="12" r="3">
+</circle>
+</svg>
+</button>
+</span>
 </div>
 <button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:#101114">
 <span style="font-size:86px">1 870</span>
@@ -403,25 +412,89 @@
 <strong style="font-size:18px">Nouvelle échéance régulière</strong>
 <button class="link" data-a="close">Fermer</button>
 </div>
-<div class="amount minus">
-<span class="num" style="font-size:36px">−</span>
-<input id="f-amount" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="amount" data-auto="" aria-label="Montant">
-<span class="num" style="font-size:24px">€</span>
-</div>
 <div class="segs">
 <button class="seg r on" data-a="formSet" data-k="sign" data-v="out" aria-pressed="true">Dépense</button>
 <button class="seg g" data-a="formSet" data-k="sign" data-v="in" aria-pressed="false">Rentrée</button>
 </div>
-<label class="lab" for="f-label">Libellé<input id="f-label" class="in" type="text" value="" data-in="form" data-v="label">
+<label class="lab" for="f-label">Libellé<input id="f-label" class="in" type="text" value="" data-in="form" data-v="label" placeholder="choisir ou écrire">
 </label>
-<div class="segs">
-<button class="seg on" data-a="formSet" data-k="every" data-v="1" aria-pressed="true">Mois</button>
-<button class="seg" data-a="formSet" data-k="every" data-v="3" aria-pressed="false">Trimestre</button>
-<button class="seg" data-a="formSet" data-k="every" data-v="6" aria-pressed="false">Semestre</button>
-<button class="seg" data-a="formSet" data-k="every" data-v="12" aria-pressed="false">An</button>
+<div class="tr-chs ex" role="group" aria-label="Exemples">
+<div>
+<button class="tr-ch" data-a="tpl" data-v="Transports" aria-pressed="false">Transports</button>
+<button class="tr-ch" data-a="tpl" data-v="Crédit" aria-pressed="false">Crédit</button>
+<button class="tr-ch" data-a="tpl" data-v="Charges" aria-pressed="false">Charges</button>
+<button class="tr-ch" data-a="tpl" data-v="Eau" aria-pressed="false">Eau<small>tous les 6 mois</small>
+</button>
+<button class="tr-ch" data-a="tpl" data-v="Taxe foncière" aria-pressed="false">Taxe foncière<small>par an</small>
+</button>
+<button class="tr-ch" data-a="tpl" data-v="Loyer" aria-pressed="false">Loyer</button>
+<button class="tr-ch" data-a="tpl" data-v="Internet" aria-pressed="false">Internet</button>
+<button class="tr-ch" data-a="tpl" data-v="Mutuelle" aria-pressed="false">Mutuelle</button>
+<button class="tr-ch" data-a="tpl" data-v="Musique" aria-pressed="false">Musique</button>
 </div>
-<label class="lab" for="f-day">Jour du mois<input id="f-day" class="in" type="text" value="8" data-in="form" data-v="day" inputmode="numeric">
-</label>
+<div>
+<button class="tr-ch" data-a="tpl" data-v="Streaming" aria-pressed="false">Streaming</button>
+<button class="tr-ch" data-a="tpl" data-v="Impôts" aria-pressed="false">Impôts</button>
+<button class="tr-ch" data-a="tpl" data-v="Sport" aria-pressed="false">Sport</button>
+<button class="tr-ch" data-a="tpl" data-v="Cantine" aria-pressed="false">Cantine</button>
+<button class="tr-ch" data-a="tpl" data-v="Don" aria-pressed="false">Don</button>
+<button class="tr-ch" data-a="tpl" data-v="Électricité" aria-pressed="false">Électricité</button>
+<button class="tr-ch" data-a="tpl" data-v="Mobile" aria-pressed="false">Mobile</button>
+<button class="tr-ch" data-a="tpl" data-v="Assurance" aria-pressed="false">Assurance</button>
+</div>
+</div>
+<div class="amount minus">
+<span class="num" style="font-size:36px">−</span>
+<input id="f-amount" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="amount" aria-label="Montant">
+<span class="num" style="font-size:24px">€</span>
+</div>
+<div class="dg-h">
+<span>Quel jour du mois ?</span>
+<b aria-live="polite">
+</b>
+</div>
+<div class="dg" role="group" aria-label="Jour du mois">
+<button class="dg-d" data-a="formSet" data-k="day" data-v="1" aria-pressed="false">1</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="2" aria-pressed="false">2</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="3" aria-pressed="false">3</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="4" aria-pressed="false">4</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="5" aria-pressed="false">5</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="6" aria-pressed="false">6</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="7" aria-pressed="false">7</button>
+<button class="dg-d now" data-a="formSet" data-k="day" data-v="8" aria-pressed="false">8</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="9" aria-pressed="false">9</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="10" aria-pressed="false">10</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="11" aria-pressed="false">11</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="12" aria-pressed="false">12</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="13" aria-pressed="false">13</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="14" aria-pressed="false">14</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="15" aria-pressed="false">15</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="16" aria-pressed="false">16</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="17" aria-pressed="false">17</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="18" aria-pressed="false">18</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="19" aria-pressed="false">19</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="20" aria-pressed="false">20</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="21" aria-pressed="false">21</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="22" aria-pressed="false">22</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="23" aria-pressed="false">23</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="24" aria-pressed="false">24</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="25" aria-pressed="false">25</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="26" aria-pressed="false">26</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="27" aria-pressed="false">27</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="28" aria-pressed="false">28</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="29" aria-pressed="false">29</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="30" aria-pressed="false">30</button>
+<button class="dg-d" data-a="formSet" data-k="day" data-v="31" aria-pressed="false">31</button>
+</div>
+<div class="dg-f">
+<span>Chaque</span>
+<div class="segs">
+<button class="seg on" data-a="ruleEv" data-v="1" aria-pressed="true">mois</button>
+<button class="seg" data-a="ruleEv" data-v="3" aria-pressed="false">trimestre</button>
+<button class="seg" data-a="ruleEv" data-v="6" aria-pressed="false">semestre</button>
+<button class="seg" data-a="ruleEv" data-v="12" aria-pressed="false">an</button>
+</div>
+</div>
 <label class="lab" for="f-dest">Destination<select id="f-dest" class="in" style="flex:0 1 210px;text-align:right;font-size:14px" data-in="form" data-v="dest">
 <option value="">Dépense</option>
 <option value="l1">Vers Livret A · LCL</option>
@@ -432,19 +505,6 @@
 <option value="i:amxeqkxc01">Vers Compte-titres · BoursoBank</option>
 </select>
 </label>
-<div class="mut" style="margin-top:4px">Modèles</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px">
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Loyer" data-d="5" data-s="out">Loyer</button>
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Électricité" data-d="1" data-s="out">Électricité</button>
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Internet" data-d="19" data-s="out">Internet</button>
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Mobile" data-d="30" data-s="out">Mobile</button>
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Assurance" data-d="5" data-s="out">Assurance</button>
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Mutuelle" data-d="3" data-s="out">Mutuelle</button>
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Streaming" data-d="16" data-s="out">Streaming</button>
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Transport" data-d="1" data-s="out">Transport</button>
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Remboursement coloc" data-d="4" data-s="in">Remboursement coloc</button>
-<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="Aide CAF" data-d="5" data-s="in">Aide CAF</button>
-</div>
 <div style="display:flex;justify-content:space-between;align-items:center">
 <span>
 </span>
