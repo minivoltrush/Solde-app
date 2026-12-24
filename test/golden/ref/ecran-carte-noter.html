@@ -415,8 +415,12 @@
 <strong style="font-size:18px">Noter un achat</strong>
 <button class="link" data-a="close">Fermer</button>
 </div>
+<div class="segs cd-k" role="group" aria-label="Achat ou retrait">
+<button class="seg on" data-a="buyKind" data-v="" aria-pressed="true">Par carte</button>
+<button class="seg" data-a="buyKind" data-v="c" aria-pressed="false">Retrait d'espèces</button>
+</div>
 <div class="amount ">
-<input id="buy-a" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="amount" data-auto="" aria-label="Montant de l'achat">
+<input id="buy-a" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="amount" data-auto="" aria-label="Montant">
 <span class="num" style="font-size:24px">€</span>
 </div>
 <input class="in" placeholder="Où ? (facultatif)" maxlength="60" value="" data-in="form" data-v="label" aria-label="Où, ou pour quoi (facultatif)">
@@ -434,7 +438,7 @@
 <input class="sw" type="checkbox" role="switch" data-ch="buyDaily" checked="">
 </label>
 <div class="cd-go">
-<button class="link" data-a="newExtra">Retrait, chèque, virement ?</button>
+<button class="link" data-a="newExtra">Chèque, virement ?</button>
 <button class="btn pri big" data-a="buySave">Enregistrer</button>
 </div>
 </div>
