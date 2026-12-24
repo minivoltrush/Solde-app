@@ -64,7 +64,7 @@ function statsView() {
   if (RK) {
     const { idx, vol, dd, ddT, best, worst, twr, per } = RK;
     risk = `<section><h2>Performance et risque, 1 an</h2><div class="mut" style="font-size:12.5px;margin-top:-6px">Rendement pondéré par le temps : vos versements ne comptent pas comme un gain.</div>
-${scrubChart('tw', idx.map(p => ({ t: p.t, v: p.v })), { H: 130, unit: 'base 100', label: 'Rendement pondéré par le temps' })}
+${scrubChart('tw', idx.map(p => ({ t: p.t, v: p.v })), { H: 130, unit: 'base 100', label: 'Rendement pondéré par le temps', ms: { val: (a, b) => { const r = (idx[b].v / idx[a].v - 1) * 100; return { t: msPct(r), c: tone(Math.round(r * 10)) }; }, sub: (a, b) => 'hors versements, en ' + msLen(idx[b].t - idx[a].t) } })}${msCard('tw')}
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${[['Rendement sur 1 an', pc(twr), tone(twr), 'hors versements'], ['Volatilité', num(vol, 1) + ' %', '', 'annualisée'], ['Pire baisse', pc(dd * 100), 'down', ddT ? 'creux le ' + dm(ddT) : ''], [per === 'semaine' ? 'Meilleure semaine' : 'Meilleur jour', pc(best.r * 100, 2), 'up', dm(best.t) + ' · pire ' + pc(worst.r * 100, 2) + ' le ' + dm(worst.t)]].map(([l, v, cl, sub]) => `<div style="border:1.5px solid #E3E4E8;border-radius:14px;padding:10px 12px"><div class="mut" style="font-size:12px">${l}</div><div class="num ${cl}" style="font-size:24px">${v}</div><div class="mut" style="font-size:12px">${sub}</div></div>`).join('')}</div></section>`;
   } else risk = `<section><h2>Performance et risque, 1 an</h2><div class="mut">${d && d.busy ? 'Chargement des cours…' : BR ? 'Pas assez d\'historique.' : 'Se calcule dans l\'app Android.'}</div></section>`;
   /* habitudes */

@@ -270,7 +270,14 @@ def BK(last=0, **k):  # Drive relié ; last : jours depuis la dernière copie
   return [('js', "sessionStorage.setItem('bk', " + json.dumps(json.dumps(x)) + ")")]
 BKF = SET('data') + [('fichier', '[data-ch=file]', 'test/sauvegarde/exemple.solde'), ('w', '#bk-o')]
 SIT = [('etat', lambda s: s.update(sit={'ch': {'vie': 1200, 'pay': 210000}, 'add': [{'id': 'n1', 'l': 'Assurance habitation', 'a': -1800}, {'id': 'n2', 'l': 'Loyer en plus', 'a': -23000}], 'cost': 160000}))]
+# mesurer entre deux jours : appui long sur une courbe à f0 de sa largeur, puis glisser jusqu'à f1 ; levé : le doigt se relève
+MES2 = lambda id, f0, f1, leve=True: ('mesure', id, f0, f1, leve)
+HM = SET('hist') + [MES2('hist', .3, .95)]
 SCENES = [
+  ('feuille-mesure', HM), ('feuille-mesure-tout', SET('hist') + [A('histRange', 'all'), MES2('hist', .05, .9), A('msAll')]), ('feuille-mesure-masque', [A('hide')] + HM), ('feuille-mesure-projet', MES() + HM), ('reglages-hist-mesure', HM + [A('close')]), ('reglages-hist-mesure-pct', SET('hist') + [CH('histPct', chk=True), MES2('hist', .3, .95), A('close')]),
+  ('mesure-en-cours', [A('tab', 'invest'), A('openDetail', '0'), MES2('ln', .2, .6, False)]), ('mesure-ligne', [A('tab', 'invest'), A('openDetail', '0'), MES2('ln', .2, .9)]), ('mesure-portefeuille', [A('tab', 'invest'), MES2('pf', .2, .9)]), ('mesure-compte', [A('tab', 'invest'), ('c', '[data-a=openAcct]'), MES2('ac', .2, .9)]),
+  ('mesure-patrimoine', [A('view', 'patri'), MES2('pt', .3, .95)]), ('mesure-patrimoine-part', [A('view', 'patri'), A('ptIso', 'liv'), MES2('pti', .2, .9)]), ('mesure-epargne', [A('tab', 'savings'), MES2('sv', .3, .7)]), ('mesure-livret', [A('tab', 'savings'), A('openSaving', '0'), MES2('sv', .3, .95)]),
+  ('mesure-cycles', [('etat', RICHE), A('view', 'cmp'), MES2('cmp', .1, .5)]), ('mesure-banque', SET('hist') + [A('histBank', 'LCL'), MES2('hbank', .2, .9)]),
   ('drive-relier', SET('data') + [A('dvNew')]), ('drive-relie', SET('data') + [A('dvNew'), ('f', '#bk-c', 'bon code'), A('dvGo'), ('js', 'new Promise(r => setTimeout(r, 300))')]), ('drive-code-court', SET('data') + [A('dvNew'), ('f', '#bk-c', 'abc'), A('dvGo')]), ('drive-copies', BK(0) + SET('data')), ('drive-arreter', BK(0) + SET('data') + [A('dvStop')]), ('drive-telephone', BK(1, where='tel', code=False) + SET('data')), ('drive-perdu', BK(20, err='acces') + SET('data')), ('accueil-drive-ancien', BK(20, err='acces') + [A('tab', 'home')]),
   ('drive-code', BKF), ('drive-mauvais-code', BKF + [('f', '#bk-o', 'non'), A('dvUnlock'), ('w', '.warn')]), ('drive-choisir', BKF + [('f', '#bk-o', 'bon'), A('dvUnlock'), ('w', '[data-a=dvPick]')]), ('drive-reprendre', BKF + [('f', '#bk-o', 'bon'), A('dvUnlock'), ('w', '[data-a=dvPick]'), A('dvPick', '2026-12-07')]),
   ('situation', SET('sit')), ('situation-change', SIT + SET('sit')), ('situation-manque', [('etat', lambda s: s.update(sit={'ch': {'pay': 60000}, 'add': [], 'cost': 90000}))] + SET('sit')), ('situation-masque', SIT + SET('sit') + [A('hide')]), ('situation-ligne', SIT + SET('sit') + [A('sitEdit', 'pay')]), ('situation-quotidien', SIT + SET('sit') + [A('sitEdit', 'vie')]), ('situation-charge', SET('sit') + [A('sitAdd', 'out'), ('f', '#si-l', 'Assurance auto'), ('f', '#si-a', '45')]), ('situation-charge-faite', SET('sit') + [A('sitAdd', 'out'), ('f', '#si-l', 'Assurance auto'), ('f', '#si-a', '45'), A('sitSave')]), ('situation-depart', SIT + SET('sit') + [A('sitEdit', '$cost')]), ('situation-reglages', SIT + [A('tab', 'settings')]),
@@ -456,7 +463,7 @@ def mine(L): return [x for i, x in enumerate(L) if PART is None or i % PARTS == 
 
 def run_all(out):
     os.makedirs(out, exist_ok=True)
-    P = [subprocess.Popen([sys.executable, os.path.abspath(__file__), '--part=%d' % k, '--out=' + out]) for k in range(PARTS)]
+    P = [subprocess.Popen([sys.executable, os.path.abspath(__file__), '--part=%d' % k, '--out=' + out] + (['--only=' + ONLY] if ONLY else [])) for k in range(PARTS)]
     if any([p.wait() for p in P]): sys.exit('GOLDEN : une part a échoué, rien à comparer')
     E = [os.path.join(out, 'erreurs-%d.txt' % k) for k in range(PARTS)]
     open(os.path.join(out, 'erreurs.txt'), 'w', encoding='utf-8').write(''.join(open(f, encoding='utf-8').read() for f in E))
@@ -507,6 +514,10 @@ def run(out):
                 el = pg.locator(s[1]).first
                 if s[2] is None: el.evaluate("e => { e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); }")
                 else: el.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }", s[2])
+            elif k == 'mesure':  # courbe dont le nom commence par s[1], la dernière affichée (une feuille passe devant la page)
+                P = """([id, f, t]) => { const e = [...document.querySelectorAll('.scrub')].filter(x => x.dataset.sc.startsWith(id)).pop(), r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'touch', clientX: r.left + r.width * f, clientY: r.top + r.height / 2 })); }"""
+                pg.evaluate(P, [s[1], s[2], 'pointerdown']); pg.wait_for_timeout(80); pg.evaluate(P, [s[1], (s[2] + s[3]) / 2, 'pointermove']); pg.evaluate(P, [s[1], s[3], 'pointermove'])
+                if s[4]: pg.evaluate(P, [s[1], s[3], 'pointerup'])
             elif k == 'fichier': pg.set_input_files(s[1], s[2])
             elif k == 'js': pg.evaluate(s[1])
             elif k == 'recharge': pg.wait_for_timeout(250); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)  # la page s'est rechargée (mode test)
@@ -588,7 +599,7 @@ if __name__ == '__main__':
     if inconnu: sys.exit('golden.py : option inconnue ' + ' '.join(inconnu) + ' (--check, --only=<motif>) ; sans option, les références sont réécrites')
     if PART is not None: run(next(a[6:] for a in sys.argv if a.startswith('--out='))); sys.exit(0)
     if ONLY:  # mise au point : quelques scènes, dans un dossier temporaire
-        tmp = tempfile.mkdtemp(); run(tmp); print('GOLDEN (--only) : ' + tmp); sys.exit(0)
+        tmp = tempfile.mkdtemp(); run_all(tmp); print('GOLDEN (--only) : ' + tmp); sys.exit(0)
     if '--check' not in sys.argv:
         if os.path.exists(REF): shutil.rmtree(REF)
         run_all(REF); print('GOLDEN : références écrites dans test/golden/ref/ (%d fichiers)' % len(os.listdir(REF))); sys.exit(0)

@@ -29,6 +29,7 @@ function render() {
   coach(); guideShow();
   const auto = !ui.guide && document.querySelector('.sheet.enter [data-auto]'); if (auto) setTimeout(() => auto.focus(), 60); /* pas de clavier pendant un guide */
   try { segsFix(); } catch (e) {}
+  try { msPaint(); } catch (e) {}
   try { carFix(); } catch (e) {}
   if (fid) { const el = document.querySelector(fid); if (el) { el.focus({ preventScroll: true }); try { if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } catch (e) {} } }
 }

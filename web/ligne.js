@@ -1,6 +1,6 @@
 /* Solde : la fiche d'une ligne de Bourse. Pur, testé sous Node (test/ligne.js).
    costSteps : le prix payé en moyenne au fil des ordres ; orderGains : ce que chaque achat vaut aujourd'hui et ce que chaque vente a rapporté ;
-   yearRange : la fourchette d'un an ; alertHits : les jours où une alerte de cours aurait sonné ; alertFired : celles qui ont vraiment sonné.
+   yearRange : la fourchette d'un an ; priceMove et heldMove : le cours, et l'argent de la ligne, entre deux jours ; alertHits : les jours où une alerte de cours aurait sonné ; alertFired : celles qui ont vraiment sonné.
    Dépend de E (bourse.js : position). Cours et prix dans la devise de cotation, coûts et gains en euros, jours depuis 1970.
    Une série de clôtures s : { d: [jours], c: [clôtures] }, du plus ancien au plus récent. */
 (function (root) {
@@ -50,7 +50,18 @@ function alertFired(st, hits, toDay) {
   }));
   return R;
 }
-return { costSteps, orderGains, yearRange, alertHits, alertKey, alertFired };
+/* entre deux points d'une série P [{ t, v }] (a avant b, ses index) : la variation en %, et après une baisse le premier jour où le cours est revenu
+   au prix de départ (back : ce jour, null s'il n'y est pas encore) */
+function priceMove(P, a, b) {
+  const v0 = P[a].v, v1 = P[b].v, r = P.slice(b + 1).find(p => p.v >= v0); return { pct: v0 ? (v1 / v0 - 1) * 100 : 0, back: v1 < v0 && r ? r.t : null };
+}
+/* la valeur d'une ligne entre deux jours (cours v0 le jour i0, v1 le jour i1), dans la devise de ses prix : d = put (versé en ordres, frais compris,
+   ventes en moins) + won (ce que les cours ont apporté, ou pris). q0, q1 : les parts détenues à chaque bout. */
+function heldMove(h, i0, v0, i1, v1) {
+  const q0 = E.position(h, i0).qty, q1 = E.position(h, i1).qty, d = q1 * v1 - q0 * v0, put = (h.orders || []).reduce((t, o) => t + (o.i > i0 && o.i <= i1 ? (o.side === 'buy' ? 1 : -1) * o.qty * o.price + (o.fees || 0) : 0), 0);
+  return { d, put, won: d - put, q0, q1 };
+}
+return { costSteps, orderGains, yearRange, alertHits, alertKey, alertFired, priceMove, heldMove };
 }
 if (typeof module !== 'undefined') module.exports = makeLigne; else Object.assign(root.Engine, makeLigne(root.Engine));
 })(this);

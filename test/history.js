@@ -126,6 +126,28 @@ module.exports = function (E, eq) {
   H.clear(); eq('m: vidé', H.hChain() !== a1, true);
 
 
+  /* entre deux mises à jour : de quoi est faite la différence de leurs soldes, au centime. 14 € par jour, un loyer, une saisie en erreur dont
+     l'opération passe à la suivante, 50 € exceptionnels, 200 € entrés sans explication, 6 € de plus que prévu le dernier jour */
+  const Ed = base([mk('2026-11-20', 8, 100000), mk('2026-11-21', 8, 48600, { pass: [{ l: 'Loyer', a: -50000, k: '' }] }), mk('2026-11-22', 8, 1, { err: true, pass: [{ l: 'Transport', a: -3000, k: '' }] }),
+    mk('2026-11-23', 8, 37800, { exc: 5000 }), mk('2026-11-24', 8, 56400), mk('2026-11-25', 8, 51400, { pass: [{ l: 'Transport', a: -3000, k: '' }] })]);
+  const btw = (a, b) => run(Ed, () => H.hBetween(a, b)), sure = M => M.v1 - M.v0 === M.in - M.out + M.rise + M.gap - M.spend - M.exc, m1 = btw(0, 5);
+  eq('e: toute la période', [m1.v0, m1.v1, m1.d, m1.days, m1.in, m1.out, m1.exc, m1.rise, m1.gap, m1.spend, m1.plan].join(), '100000,51400,-48600,5,0,56000,5000,20000,0,7600,7000');
+  eq('e: opérations regroupées, la plus grosse d\'abord', m1.ops.map(o => [o.l, o.a, o.n].join(' ')).join() + ' ' + m1.nOps, 'Loyer -50000 1,Transport -6000 2 3'); eq('e: les mises à jour de la période', m1.L.map(x => x.k).join(), '1,3,4,5');
+  eq('e: toutes les paires, au centime', [0, 1, 3, 4, 5].every(a => [0, 1, 3, 4, 5].every(b => b <= a || sure(btw(a, b)))), true);
+  eq('e: rien si l\'une manque, est en erreur, ou à l\'envers', [btw(0, 2), btw(2, 5), btw(0, 9), btw(5, 0), btw(3, 3)].join(), ',,,,'); eq('e: sans opération', [btw(3, 4).nOps, btw(3, 4).out].join(), '0,0');
+  eq('e: rentrée reconnue, sans la mention', run(P([mk('2026-11-30', 22, 100000), mk('2026-12-02', 8, 248600)]), () => { const M = H.hBetween(0, 1); return [M.ops[0].l, M.in, M.spend, sure(M)].join(); }), 'Salaire,150000,1400,true');
+  /* soldes repris d'un relevé, puis un trou : pas de prévu, ce que rien n'explique est dit à part */
+  const Eg = base([mk('2026-11-01', 20, 90000, { rec: true, ops: [] }), mk('2026-11-05', 20, 80000, { rec: true, ops: [{ l: 'Virement reçu', a: 5000 }] }), mk('2026-11-12', 8, 60000), mk('2026-11-13', 8, 58600)]), mg = run(Eg, () => H.hBetween(0, 3));
+  eq('e: relevés puis trou', [mg.in, mg.spend, mg.gap, mg.plan, sure(mg)].join(), '5000,16400,-20000,,true');
+  /* la même période au cycle d'avant : paie le 1er, loyer le 5 en novembre et le 6 en décembre (juste après la limite), 14 € par jour puis 20 € */
+  const Eb = P([mk('2026-10-31', 20, 100000), mk('2026-11-02', 20, 247200, { pass: [{ l: 'Salaire', a: 150000, k: 'paie' }] }), mk('2026-11-04', 20, 244400), mk('2026-11-06', 20, 191600, { pass: [{ l: 'Loyer', a: -50000, k: '' }] }), mk('2026-11-12', 20, 183200),
+    mk('2026-12-01', 20, 156600), mk('2026-12-02', 20, 304600, { pass: [{ l: 'Salaire', a: 150000, k: 'paie' }] }), mk('2026-12-04', 20, 300600), mk('2026-12-05', 20, 248600, { pass: [{ l: 'Loyer', a: -50000, k: '' }] }), mk('2026-12-12', 20, 234600)]);
+  Eb.monthly = [{ id: 'l', label: 'Loyer', amount: -50000, day: 5, on: true }]; Eb.pay = { day: 1, salary: 150000, list: [{ i: E.toDay('2026-11-01'), amount: 150000 }, { i: E.toDay('2026-12-01'), amount: 150000 }] }; today = E.toDay('2026-12-12'); nowTs = ts('2026-12-12', 21);
+  const bf = (a, b) => run(Eb, () => H.hBefore(a, b)), b1 = bf(7, 9), b2 = bf(6, 9);
+  eq('e: cycle d\'avant, mêmes jours, même loyer', [E.iso(b1.i0), E.iso(b1.i1), b1.out, b1.spend, run(Eb, () => H.hBetween(7, 9)).spend].join(), '2026-11-04,2026-11-12,50000,11200,16000');
+  eq('e: loyer passé au bord, compté des deux côtés', [b2.out, b2.spend].join(), '50000,14000'); eq('e: moins de 5 jours, ou plus d\'un cycle : pas de comparaison', [bf(7, 8), bf(1, 9)].join(), ',');
+  eq('e: pas suivi au cycle d\'avant', bf(1, 4), null); today = E.toDay('2026-12-05'); nowTs = ts('2026-12-05', 13);
+
   /* statistiques tirées de l'historique */
   eq('t: virement interne', JSON.stringify(run(base([]), () => H.hTransfers({ banks: [{ name: 'A', before: 100000, after: 90000 }, { name: 'B', before: 0, after: 10000 }] }))), JSON.stringify([{ from: 'A', to: 'B', v: 10000 }]));
   eq('t: trop petit pour un virement', run(base([]), () => H.hTransfers({ banks: [{ name: 'A', before: 100000, after: 98500 }, { name: 'B', before: 0, after: 1500 }] })).length, 0);

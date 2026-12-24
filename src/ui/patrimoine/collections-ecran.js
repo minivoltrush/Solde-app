@@ -5,7 +5,7 @@ function colSnap(list, pick) { const c = colOf(); c.snaps = (c.snaps || []).conc
 function collectView() {
   const c = S.collect || {}, t = T(), r = ui.colR || '3m', G = colGain(c), v = colVal(c), parts = fmt(v).split(',');
   const span = { '1m': 31, '3m': 92, '1y': 366 }[r], cut = L => (L || []).filter(h => !span || h.i >= t - span);
-  const curve = (id, L, label, empty) => { const P = cut(L).map(h => ({ t: h.i, v: h.v / 100 })); if (P.length && P[P.length - 1].t < t) P.push({ t, v: P[P.length - 1].v }); return P.length > 1 ? scrubChart(id, P, { H: 150, label }) : `<div class="mut" style="padding:14px 0">${empty}</div>`; };
+  const curve = (id, L, label, empty) => { const P = cut(L).map(h => ({ t: h.i, v: h.v / 100 })); if (P.length && P[P.length - 1].t < t) P.push({ t, v: P[P.length - 1].v }); return P.length > 1 ? scrubChart(id, P, { H: 150, label, ms: { val: msEur(P) } }) + msCard(id) : `<div class="mut" style="padding:14px 0">${empty}</div>`; };
   const costNow = G ? G.cost : null, cost0 = (() => { const L = cut(c.costHist); return L.length ? L[0].v : null; })();
   return `<main class="page" style="gap:0">
 <div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="view" data-v="">‹ Solde</button><button class="btn" data-a="colSettings">Réglages</button></div>

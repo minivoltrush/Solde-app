@@ -19,6 +19,8 @@ module.exports = function (E, eq0) {
   const W = {}; ch.forEach(c => { const w = H.ecartWord(c.tot); W[w] = (W[w] || 0) + 1; });
   eq('demo: dépassements, marges et dans le prévu', ['dépassement', 'marge', 'dans le prévu'].every(w => W[w] >= 5), true);
   eq('demo: paies reconnues', S.log.filter(l => l.pass.some(p => p.k === 'paie')).length >= 5, true);
+  /* entre deux mises à jour, quelles qu'elles soient : les opérations, le quotidien et le reste font la différence des soldes, au centime */
+  const all = H.hChain(), ko = all.reduce((n, a, x) => n + all.slice(x + 1).filter(b => { const M = H.hBetween(a.k, b.k, all); return M.v1 - M.v0 !== M.in - M.out + M.rise + M.gap - M.spend - M.exc; }).length, 0); eq('demo: entre deux mises à jour, au centime', ko, 0);
   /* chaque volet est rempli */
   const past = S.trips.find(x => x.end < t), next = S.trips.find(x => x.start > t);
   eq('demo: un voyage passé, un à venir', !!past && !!next, true);

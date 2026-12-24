@@ -216,6 +216,43 @@ function hCycleStats(start, end, CH) {
   return { n: In.length, ecart: G.length ? G[G.length - 1].v : null, G, spend: r ? Math.round(r.v) : null, plan: nd ? Math.round(plan / nd) : null, weeks: W, worst, best,
     big: big ? { k: big.k, i: big.l.i, ord: big.ord, note: big.l.note || '' } : null, late: [...new Set(In.flatMap(c => c.l.late || []))].length };
 }
+/* Entre deux mises à jour (index de S.log, k0 avant k1) : ce qui explique la différence de leurs soldes, au centime.
+   v1 − v0 = opérations + rentrées probables + sans détail − quotidien − dépenses exceptionnelles.
+   ops : les opérations regroupées par libellé [{ l, a, n (combien de fois), k, x }], les rentrées d'abord puis les sorties, de la plus grosse à la
+   plus petite ; nOps : leur nombre ; in, out : les totaux de chaque sens (out positif). spend : le quotidien réel, plan : le prévu, ou null si une
+   partie n'a pas de prévu (soldes reconstitués). exc : dépenses exceptionnelles. rise : ce qui est entré sans opération (hRise), le quotidien de
+   ces intervalles valant alors le prévu. gap : variation qu'aucune saisie n'explique (trou après des relevés). L : les mises à jour de la période,
+   celle de départ exclue. null si l'une des deux manque ou est marquée en erreur. */
+function hBetween(k0, k1, CH) {
+  CH = (CH || hChain()).filter(c => !c.err); const a = CH.find(c => c.k === k0), b = CH.find(c => c.k === k1); if (!a || !b || !(k1 > k0)) return null;
+  const L = CH.filter(c => c.k > k0 && c.k <= k1), G = {}; let spend = 0, plan = 0, exc = 0, rise = 0, gap = 0, rec = false;
+  L.forEach(c => {
+    if (c.gap) { gap += c.real; rec = true; return; }
+    (c.pass || []).forEach(o => { if (!o.a) return; const l = String(o.l).replace(/ \((reconnu|date supposée)\)$/, ''), id = (o.a > 0 ? '+' : '-') + l, g = G[id] = G[id] || { l, a: 0, n: 0, k: o.k || '', x: o.x || null }; g.a += o.a; g.n++; });
+    if (c.rec) { spend += -c.daily; rec = true; return; }
+    plan += -c.daily; exc += c.exc || 0; if (hRise(c)) { spend += -c.daily; rise += c.ord; } else spend += hSpend(c);
+  });
+  const ops = Object.values(G).sort((x, y) => (y.a > 0) - (x.a > 0) || Math.abs(y.a) - Math.abs(x.a)), sum = f => ops.reduce((t, o) => t + (f(o) ? o.a : 0), 0);
+  return { a: a.l, b: b.l, v0: a.l.after, v1: b.l.after, d: b.l.after - a.l.after, days: b.l.i - a.l.i, L, ops, nOps: ops.reduce((t, o) => t + o.n, 0), in: sum(o => o.a > 0), out: -sum(o => o.a < 0) || 0,
+    spend: Math.round(spend), plan: rec ? null : Math.round(plan), exc, rise, gap, trip: L.some(c => c.sh > 0) };
+}
+/* La même période au cycle de paie d'avant : les mêmes heures, décalées de l'écart entre les deux dernières paies (i0, i1 : ses jours). Son quotidien est
+   réparti sur ces heures, comme celui d'une semaine ; ses opérations (ops, in, out, exc, rise, comme hBetween) sont celles passées entre les deux mises à
+   jour les plus proches, à 3 jours près, choisies pour contenir les mêmes échéances du mois : un loyer passé la veille ou le lendemain de la limite reste
+   du bon côté. null : moins de 5 jours, plus d'un cycle, ou soldes pas suivis à ce moment-là. */
+function hBefore(k0, k1, CH) {
+  CH = (CH || hChain()).filter(c => !c.err); const M = hBetween(k0, k1, CH); if (!M || M.days < 5) return null;
+  const p = E.lastPay(S, M.b.i), sh = p - E.lastPay(S, p - 1); if (!(sh > 20 && sh < 45) || M.days > sh) return null;
+  const back = x => { const d = new Date(x); d.setDate(d.getDate() - sh); return d.getTime(); }, w0 = back(hTs(M.a)), w1 = back(hTs(M.b)), all = hActHours(w0, w1); let sp = 0, H = 0;
+  CH.forEach(c => { if (!c.prev || c.gap || !(c.H > 0)) return; const h = hActHours(Math.max(hTs(c.prev.l), w0), Math.min(hTs(c.l), w1)); if (h > 0) { sp += (hRise(c) ? -c.daily : hSpend(c)) * h / c.H; H += h; } });
+  if (!(all > 0) || H < all * .9) return null;
+  const mth = l => (S.monthly || []).some(r => r.label === l && !(r.every > 1)), near = i => CH.filter(c => Math.abs(c.l.i - i + sh) <= 3), has = X => new Set(X.ops.filter(o => mth(o.l)).map(o => o.l)), hm = has(M); let best = null;
+  near(M.a.i).forEach(x => near(M.b.i).forEach(y => {
+    const X = y.k > x.k && y.k <= k1 ? hBetween(x.k, y.k, CH) : null; if (!X || X.gap) return; const hx = has(X), off = L => L.reduce((t, o) => t + (mth(o.l) && !(hm.has(o.l) && hx.has(o.l)) ? Math.abs(o.a) : 0), 0);
+    const s = Math.abs(X.a.i - M.a.i + sh) + Math.abs(X.b.i - M.b.i + sh) + 3 * Math.abs(X.days - M.days) + 20 * (off(M.ops) + off(X.ops)) / Math.max(10000, M.out + M.in); if (!best || s < best.s) best = { s, X };
+  }));
+  return best && Object.assign(best.X, { i0: M.a.i - sh, i1: M.b.i - sh, spend: Math.round(sp), plan: null });
+}
 /* L'argent qui dort, côté historique : sur les n derniers cycles terminés (3 saisies au moins chacun), le plus bas du compte et son jour,
    puis le plancher (le plus bas de tous) ; sur les 6 derniers, le plus gros imprévu : le creux le plus profond de l'écart cumulé
    depuis la paie (hGhost). pts : le solde jour par jour de chaque cycle, pour la coupe du compte. null avec moins de 2 cycles. */
@@ -314,7 +351,7 @@ function dailyStats() {
   const lo = Math.max(0, r50(Math.min(med, trim, rec)) - 100), hi = r50(Math.max(med, trim, rec)) + 100;
   return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
 }
-  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep };
+  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hGhost, hSpread, hCone, hCycleStats, hSleep, hBetween, hBefore };
   const out = { clear: () => { memo = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = getS(); return api[n].apply(null, arguments); }; });
   return out;

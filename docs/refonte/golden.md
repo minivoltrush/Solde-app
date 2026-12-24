@@ -1,6 +1,6 @@
 # Le golden (étape 3)
 
-`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (651 fichiers) » ou les différences. Environ 3 min 30.
+`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (667 fichiers) » ou les différences. Environ 3 min 30.
 Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement voulu, expliqué dans le commit).
 `--only=<motif>` : quelques scènes seulement, dans un dossier temporaire (mise au point).
 
@@ -15,7 +15,7 @@ Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement
 - **Date et heure** : mardi 8 décembre 2026, 14 h 30, heure de Paris. `Math.random` tiré d'une suite fixe ; minuteries accélérées 20 fois (ordre gardé).
 - **Réseau** : cours Yahoo, change, recherche, inflation et réponse de Claude fictifs et constants ; GitHub répond 404.
 - **Biens et dettes** (`BIENS(…)`, `BD`, `BW`) : un appartement et son prêt relié à Chaque mois, une voiture et son crédit, un prêt de famille ; variantes `sous` (la voiture vaut moins que son crédit), `fini`, `montre`, `etud` (différé total), `ev` (remboursement en avance, estimation). L'Insee répond un indice trimestriel fictif.
-- **Sorties** (651 fichiers) :
+- **Sorties** (667 fichiers) :
   - HTML normalisé (une balise par ligne) de 4 onglets, 10 vues de l'accueil (dont « Mettre de côté » : ambitieux au-delà de la marge, prudent, rien en prudent, masqué, ramené), 17 sous-pages de Réglages et leurs variantes, 51 feuilles, 6 guides, la visite, le premier lancement et l'import ;
   - vers Android : le plan des notifications (`android-plan.json`, et masqué), le résumé des widgets (`soldeSnap`), les alertes de cours, le nombre d'appels et les adresses demandées ;
   - l'export Markdown pour une IA ;
@@ -27,7 +27,7 @@ Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement
 ## Ce qui n'est pas couvert, et pourquoi
 
 - **Java** (notifications, widgets, clé IA, verrou, ZebraDex, partage du bilan PDF) : pas d'émulateur Android ici. Preuve : compilation de l'APK par la CI et relecture du diff Java.
-- **Gestes au doigt** (courbes lues au doigt, frise zoomable glissée, signature) : seuls leurs états de départ sont figés ; le golden touche des boutons, il ne glisse pas.
+- **Gestes au doigt** (courbes lues au doigt, frise zoomable glissée, signature) : seuls leurs états de départ sont figés. Exception : la mesure entre deux jours, étape `('mesure', id, f0, f1, levé)` (deux fractions de la largeur ; `levé` à `False` : le doigt encore posé). Le vrai toucher est joué par `test/browser.py` (événements CDP).
 - **Cas `change` non joués** : `file`, `rbfile` et `rb*` (fichiers, reconstitution désactivée), `avOpen` et `pwReinvest` (aucune assurance vie ni parts sociales dans l'état).
 - **Réponses réelles** de Yahoo, de Claude, d'Enable Banking et des sources ouvertes : remplacées par des réponses fixes ; les cas d'erreur réseau ne sont pas joués.
 - **Appels à l'IA réussis** (quotidien par Haiku, commentaires Sonnet) : seule la réponse fictive minimale passe ; le contenu des prompts n'est pas figé.

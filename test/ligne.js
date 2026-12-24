@@ -29,6 +29,13 @@ module.exports = function (E, eq) {
   const t = d('2026-11-19'), s = { d: [t - 400, t - 300, t - 200, t - 100, t - 50, t - 1], c: [1, 5, 4.6, 5.75, 4.6, 5.7] }, y = E.yearRange(s, t, 5.71);
   eq('ligne : fourchette d\'un an', [y.lo.v, t - y.lo.i, y.hi.v, t - y.hi.i].join(), '4.6,50,5.75,100'); eq('ligne : un record aujourd\'hui', (z => [z.hi.v, t - z.hi.i].join())(E.yearRange(s, t, 6)), '6,0');
   eq('ligne : fourchette, sans clôture', [E.yearRange(null, t, 5), E.yearRange({ d: [t - 3], c: [4] }, t, 5)].join(), ',');
+  /* entre deux jours : la variation, et le premier jour où le cours est revenu à son prix de départ après une baisse */
+  const Pm = [[1, 10], [2, 9], [3, 8], [4, 9.5], [5, 10], [6, 11]].map(([t, v]) => ({ t, v })), pm = (a, b) => { const m = E.priceMove(Pm, a, b); return r2(m.pct) + ' ' + m.back; };
+  eq('ligne : entre deux jours, le cours', [pm(0, 2), pm(1, 2), pm(2, 5), pm(0, 4), E.priceMove(Pm.slice(0, 4), 0, 2).back].join(), '-20 5,-11.11 4,37.5 null,0 null,');
+  /* l'argent de la ligne : un achat de 10 à 12 € et 1 € de frais entre les deux jours, une vente de 5 à 13 € */
+  const hm = (x => [x.d, x.put, x.won, x.q0, x.q1].map(r2).join(' ')), Lh = { sym: 'D', orders: [B('2026-01-05', 10, 10, 0), B('2026-02-05', 10, 12, 1), V('2026-03-05', 5, 13, 0)] };
+  eq('ligne : versé et gagné entre deux jours', hm(E.heldMove(Lh, d('2026-01-20'), 11, d('2026-02-20'), 13)), '150 121 29 10 20'); eq('ligne : avec une vente', hm(E.heldMove(Lh, d('2026-01-20'), 11, d('2026-03-20'), 14)), '100 56 44 10 15');
+  eq('ligne : avant le premier achat', hm(E.heldMove(Lh, d('2025-12-20'), 9, d('2026-01-20'), 11)), '110 100 10 0 10'); eq('ligne : rien d\'acheté ni de vendu', hm(E.heldMove(Lh, d('2026-01-10'), 11, d('2026-01-20'), 10)), '-10 0 -10 10 10');
   /* passages : la clôture au prix même compte, pas deux jours de suite, le premier jour de la série non plus */
   const a = { d: [1, 2, 3, 4, 5, 6, 7].map(x => t - 8 + x), c: [5, 4, 4, 5, 4.5, 5, 3] }, days = L => L.map(i => i - t + 8).join();
   eq('ligne : passages sous un prix', days(E.alertHits(a, t, 4.5, 'below')), '2,5,7'); eq('ligne : passages au-dessus', days(E.alertHits(a, t, 5, 'above')), '4,6'); eq('ligne : jamais passé', [E.alertHits(a, t, 1, 'below').length, E.alertHits(null, t, 1, 'below').length].join(), '0,0');

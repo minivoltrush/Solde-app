@@ -32,7 +32,11 @@ ${ticks.map(v => `<span aria-hidden="true" class="cmp-ax" style="top:${(Y(v) - 1
   const PD = Array.from({ length: maxD + 1 }, (_, d) => ({ t: cur.start + d, v: 0 }));
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + (S.settings.hidden ? '••' : fmt(Math.abs(v)).replace(/,00\s?€$/, ' €'));
   const tip = (p, d) => { const c0 = at(0, d), v0 = c0 ? val(0, c0) : null; return `<span style="opacity:.75">${d + 1}${d ? 'e' : 'er'} jour du cycle · ${dm(cur.start + d)}</span>` + sel.map(([k, l, col]) => { const x = at(k, d); if (!x) return ''; const v = val(k, x), dv = k && v0 != null ? v0 - v : null; return `<br><span style="color:${k ? col === '#101114' ? '#fff' : col : '#9FB0FF'}">●</span> ${l} <strong>${evo ? sg(v) : money(v)}</strong>${!k && x.est ? ' <span style="opacity:.6">prévu</span>' : ''}${dv != null && Math.abs(dv) >= 100 ? ` <span style="color:${dv > 0 ? '#9FE0B4' : '#FF9A8F'}">ce cycle ${sg(dv)}</span>` : ''}`; }).join(''); };
-  const chart = scrubWrap('cmp', `<div style="position:relative">${svg}</div>`, PD, { fx: d => d / Math.max(1, maxD), tip });
+  /* mesure entre deux jours du cycle : ce que chaque cycle choisi a gagné ou perdu entre les deux, et l'écart avec celui-ci */
+  const nth = d => d + 1 + (d ? 'e' : 'er'), mv = (k, a, b) => { const x = at(k, a), y = at(k, b); return x && y ? { d: y.v - x.v, est: !k && y.est } : null; };
+  const ms = { hollow: true, veil: true, tag: d => nth(d) + ' jour', title: (a, b) => `Du ${nth(a)} au ${nth(b)} jour`, sub: (a, b) => (m => m ? 'ce cycle' + (m.est ? ', prévu à partir d\'aujourd\'hui' : '') : 'ce cycle, pas encore de solde')(mv(0, a, b)), val: (a, b) => { const m = mv(0, a, b); return m ? { t: signed(m.d), c: tone(m.d) } : { t: '–', c: '' }; },
+    body: (a, b) => { const m = mv(0, a, b); return sel.filter(([k]) => k).map(([k, l, col]) => { const x = mv(k, a, b); if (!x) return ''; const e = m ? m.d - x.d : null; return `<div class="ms-l"><i style="background:${col}"></i><span>${l}<span class="sub">${signed(x.d)}</span></span>${e == null ? '' : `<b class="${Math.abs(e) <= 1000 ? '' : tone(e)}">${Math.abs(e) <= 1000 ? 'pareil' : 'ce cycle ' + signed(e)}</b>`}</div>`; }).join(''); } };
+  const chart = scrubWrap('cmp', `<div style="position:relative">${svg}</div>`, PD, { fx: d => d / Math.max(1, maxD), tip, ms });
   /* pastilles cumulables : le cycle en cours est fixe */
   const chips = avail.map(([k, l, col]) => `<button class="hf cmp-c${!k || C.on[k] ? ' on' : ''}" data-a="cmpTog" data-v="${k}" aria-pressed="${!k || !!C.on[k]}" ${k ? '' : 'disabled'}><i style="background:${col}"></i>${l}</button>`).join('');
   const segs = `<div class="segs">${[['evo', 'Depuis la paie'], ['bal', 'Solde']].map(([v, l]) => `<button class="seg${(evo ? 'evo' : 'bal') === v ? ' on' : ''}" data-a="cmpMode" data-v="${v}" aria-pressed="${(evo ? 'evo' : 'bal') === v}">${l}</button>`).join('')}</div>`;
@@ -44,7 +48,7 @@ ${ticks.map(v => `<span aria-hidden="true" class="cmp-ax" style="top:${(Y(v) - 1
   return `<main class="page">${back}
 ${head1 ? `<div class="cmp-h">${head1}</div>` : ''}
 ${segs}<div class="cmp-chips">${chips}</div>
-<section>${chart}<div class="mut" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px"><span>jour de paie</span><span>${Math.round(maxD / 2) + 1}e jour</span><span>veille de paie</span></div>
+<section>${chart}<div class="mut" data-ax="cmp" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px"><span>jour de paie</span><span>${Math.round(maxD / 2) + 1}e jour</span><span>veille de paie</span></div>${msCard('cmp')}
 ${legend}<div class="sub" style="margin-top:6px">${evo ? 'Chaque courbe part de 0 à la première mise à jour du cycle : on compare ce qui a été dépensé ou reçu depuis.' : 'Le solde de chaque cycle, jour par jour.'} Ce cycle est en bleu, réel jusqu'à la dernière mise à jour, prévu ensuite en pointillés. Glissez le doigt pour lire un jour.</div></section>
 ${rows ? `<section><h2>Au même jour, le ${dT + 1}${dT ? 'e' : 'er'}</h2>${rows}</section>` : ''}
 </main>`;

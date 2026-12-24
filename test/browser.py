@@ -66,5 +66,26 @@ with sync_playwright() as p:
         for x in L: act(*x)
         large(n)
     ctx.close()
+    # mesurer entre deux jours (4.3.30), avec de vrais doigts : glisser tout de suite lit un jour, glisser en hauteur fait défiler, un appui long mesure ; une
+    # poignée se reprend, un toucher bref efface, deux doigts ne mesurent pas, et la page ne défile pas pendant la mesure
+    ctx=b.new_context(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('mesure: '+str(e)))
+    pg.goto(url); pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",G.STATE); pg.goto(url); pg.wait_for_timeout(400); act('tab','settings'); act('sub','hist')
+    cdp=ctx.new_cdp_session(pg); T=lambda t,*p:(cdp.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':n} for n,(x,y) in enumerate(p)]}),pg.wait_for_timeout(20)); txt=lambda s:pg.evaluate("s=>[...document.querySelectorAll(s)].map(e=>e.innerText.replace(/\\s+/g,' ')).join('|')",s)
+    def bx(): pg.evaluate("()=>document.querySelector('[data-sc=hist]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(80); return pg.evaluate("()=>{const r=document.querySelector('[data-sc=hist]').getBoundingClientRect();return [r.left,r.top,r.width,r.height]}")
+    def va(n,c): (None if c else errs.append('mesure : '+n))
+    def geste(f0,f1,attente=0,leve=True,dy=0):
+        x,y,w,h=bx(); y+=h/2; T('touchStart',(x+w*f0,y)); pg.wait_for_timeout(attente)
+        for k in range(1,7): T('touchMove',(x+w*(f0+(f1-f0)*k/6),y+dy*k/6))
+        if leve: T('touchEnd'); pg.wait_for_timeout(150)
+    geste(.2,.6,leve=False); va('un doigt ne lit plus un jour',txt('.sc-tip')!='' and not txt('.ms-t')); T('touchEnd'); pg.wait_for_timeout(1400)
+    y0=pg.evaluate('scrollY'); bx(); y0=pg.evaluate('scrollY'); geste(.4,.4,dy=-90); pg.wait_for_timeout(300); va('la page ne défile plus depuis la courbe',pg.evaluate('scrollY')>y0+30)
+    bx(); y0=pg.evaluate('scrollY'); geste(.1,.9,attente=520,leve=False,dy=-60); va('pas de bulle : '+txt('.ms-u'),'en ' in txt('.ms-u')); va('la page défile pendant la mesure',abs(pg.evaluate('scrollY')-y0)<2); T('touchEnd'); pg.wait_for_timeout(200)
+    # la feuille : le départ, chaque ligne et la fin s'additionnent au centime
+    act('msAll'); L=[float(v.split('|')[0].replace(' ','').replace('\u202f','').replace('\xa0','').replace('€','').replace('−','-').replace('+','').replace(',','.')) for v in pg.evaluate("()=>[...document.querySelectorAll('.ms-r')].map(e=>e.lastElementChild.textContent)")]
+    print('mesure :', txt('.sheet strong').split('|')[0], ',', len(L)-2, 'lignes,', L[0], '->', L[-1]); va('la cascade ne tombe pas juste '+str(L),len(L)>3 and abs(sum(L[:-1])-L[-1])<.005)
+    act('close'); c=txt('.ms-cd'); va('pas de carte',c!='' and 'Voir ce qui' in c); bx(); e=pg.evaluate("()=>[...document.querySelectorAll('.ms-o')].map(o=>{const r=o.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})")
+    T('touchStart',tuple(e[1])); [T('touchMove',(e[1][0]-k*18,e[1][1])) for k in range(1,6)]; T('touchEnd'); pg.wait_for_timeout(200); act('close'); va('la poignée ne suit pas',txt('.ms-cd') not in ('',c))
+    x,y,w,h=bx(); T('touchStart',(x+w*.98,y+h/2)); T('touchEnd'); pg.wait_for_timeout(200); act('close'); va('un toucher bref n\'efface pas',not txt('.ms-cd') and not txt('.ms-t'))
+    x,y,w,h=bx(); T('touchStart',(x+60,y+50)); T('touchStart',(x+60,y+50),(x+200,y+50)); pg.wait_for_timeout(520); va('deux doigts mesurent',not txt('.ms-u')); T('touchEnd'); ctx.close()
     b.close()
 print('ERREURS:', errs or 'aucune')

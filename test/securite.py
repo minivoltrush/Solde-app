@@ -6,7 +6,7 @@
 2. Injection : dist/solde.html (sans CSP, pour ne rien masquer) chargée avec une sauvegarde piégée : chaque texte libre
    de l'état du golden (comptes, échéances, voyages, livrets, lignes, notes…) reçoit du HTML actif. Aucun écran ni
    aucune feuille ouverte ne doit l'exécuter ni l'insérer tel quel : c'est ce que ferait un fichier de sauvegarde reçu
-   d'un inconnu, ou un envoi du PC.
+   d'un inconnu, ou un envoi du PC. Chaque courbe y est aussi mesurée entre deux jours (socle/mesure.js).
 3. Mode test (socle/mode-test.js), dans web/index.html : les vraies données ne sont ni lues ni écrites pendant le test, rien ne
    part vers Android (notifications, widgets, saisie depuis la notification, sauvegardes, Miroir, verrou), chaque écran
    s'ouvre sous la CSP, et « Tout effacer » ramène aux vraies données au lieu de les effacer.
@@ -76,6 +76,11 @@ def pieger(st):
     return remplace(st), len(orig)
 
 
+# mesurer entre deux jours sur une courbe (socle/mesure.js) : appui long, glisser, lever ; rend vrai si la mesure a donné sa carte ou sa feuille
+MESURE = """async c => { const q = () => document.querySelector('.scrub[data-sc="' + CSS.escape(c) + '"]'), f = (t, x) => { const e = q(), r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'touch', clientX: r.left + r.width * x, clientY: r.top + r.height / 2 })); };
+  f('pointerdown', .15); await new Promise(r => setTimeout(r, 450)); f('pointermove', .5); f('pointermove', .92); f('pointerup', .92); return !!document.querySelector('.ms-cd, .ms-w'); }"""
+
+
 def visite(pg, url, etat, verifie, moitie):
     """Ouvre chaque onglet, chaque sous-page des réglages, chaque vue et les feuilles qu'ouvrent leurs lignes ; moitie : 0 à 3, un écran sur quatre."""
     pg.goto('about:blank'); pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(etat))
@@ -84,21 +89,27 @@ def visite(pg, url, etat, verifie, moitie):
         pg.evaluate("""([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v;
           (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }""", [a, v])
         pg.wait_for_timeout(120)
-    n, rang, ou = 0, 0, OU
+    n, rang, ou, vues = 0, 0, OU, set()
     act('tab', 'settings')  # la liste des sous-pages se lit d'abord : une feuille ouverte en route peut la cacher
     subs = pg.evaluate("() => [...new Set([...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v))]")
     assert len(subs) > 10, 'sous-pages des réglages introuvables'
+    def mesure(nom):
+        """Chaque courbe encore jamais vue : la mesurer, puis revérifier l'écran, la feuille et toutes ses lignes."""
+        for c in pg.evaluate("() => [...document.querySelectorAll('.scrub')].map(e => e.dataset.sc)"):
+            if c in vues: continue
+            vues.add(c); ou[0] = nom + ' › mesure ' + c; fait = pg.evaluate(MESURE, c); verifie(ou[0]); act('msAll'); verifie(ou[0]); act('close')
+            assert fait or c not in ('hist', 'cmp', 'pt'), 'mesure sans résultat : ' + c
     def lieu(nom, aller):
         """Un écran : le vérifier, puis ouvrir une à une les feuilles de ses lignes (vrai clic, avec tous leurs data-*)."""
         nonlocal n, rang
         rang += 1
         if rang % 4 != moitie: return
-        aller(); ou[0] = nom; n += 1; verifie(nom)
+        aller(); ou[0] = nom; n += 1; verifie(nom); mesure(nom)
         k = pg.evaluate("() => [...document.querySelectorAll('#app [data-a]')].filter(e => RX.test(e.dataset.a)).length".replace('RX', LIGNES))
         for i in range(min(k, 30)):
             aller()
             a = pg.evaluate("i => { const e = [...document.querySelectorAll('#app [data-a]')].filter(e => RX.test(e.dataset.a))[i]; if (!e) return ''; e.click(); return e.dataset.a + ' ' + (e.dataset.v || ''); }".replace('RX', LIGNES), i)
-            pg.wait_for_timeout(120); ou[0] = nom + ' › ' + a; verifie(ou[0]); act('close')
+            pg.wait_for_timeout(120); ou[0] = nom + ' › ' + a; verifie(ou[0]); mesure(ou[0]); act('close')
     for t in ['home', 'savings', 'invest', 'settings']:
         lieu(t, lambda t=t: act('tab', t))
     for v in VUES:
