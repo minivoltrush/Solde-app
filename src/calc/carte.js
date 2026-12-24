@@ -50,9 +50,19 @@ function index(st) {
 }
 /* ce qui est noté au quotidien le jour i */
 const cardNoted = (st, i) => Math.max(0, index(st).q[i] || 0);
-/* le montant du jour encore attendu le jour i : ce qui y est déjà noté n'est pas compté deux fois, achat prévu compris (un achat peut être daté d'un
-   jour à venir : il pèse sur le reste à vivre dès qu'il est noté) */
-const cardLeft = (st, i) => Math.max(0, E.dailyOf(st, i) - (cardOn(st) ? cardNoted(st, i) : 0));
+/* Le quotidien encore attendu, jour par jour, du jour a au jour b : le montant de chaque jour moins ce qui y est déjà noté, achat prévu compris (il pèse
+   sur le reste à vivre dès qu'il est noté, et ne compte pas deux fois). Un achat plus gros que son jour est payé comme par le budget de la semaine : par ce
+   que les jours d'avant, à partir de a, n'auront pas dépensé, du plus proche au plus lointain ; ce qui manque encore est un dépassement. Un jour de projet
+   a son propre budget. Rend { jour : centimes } ; cardRest : leur total a, et n, les jours où il reste quelque chose. Sans carte, le montant du jour. */
+function cardDays(st, a, b) {
+  const L = {}, on = cardOn(st);
+  for (let i = a; i <= b; i++) {
+    let x = E.dailyOf(st, i) - (on ? cardNoted(st, i) : 0); if (x < 0 && !E.tripAt(st, i)) for (let j = i - 1; x < 0 && j >= a && E.weekMon(j) === E.weekMon(i); j--) { const g = Math.min(-x, L[j]); L[j] -= g; x += g; }
+    L[i] = Math.max(0, x);
+  }
+  return L;
+}
+const cardRest = (st, a, b) => { const V = Object.values(cardDays(st, a, b)); return { a: sum(V, x => x), n: V.filter(x => x > 0).length }; };
 /* les échéances de Chaque mois payées avec la carte, du jour a au jour b ; celles d'avant le départ sont dans le total « déjà sur la carte » */
 function cardRules(st, a, b) {
   const out = []; (st.monthly || []).forEach(r => { if (r.card == null) return; for (let k = mkey(a) - 1; k <= mkey(b) + 1; k++) E.ruleOcc(st, r, k).forEach(o => {
@@ -87,11 +97,11 @@ function cardDebits(st, from, to) {
    les notifications des jours suivants, dont les achats sont alors attendus au montant prévu */
 const cardKnown = (st, t) => Math.max(st.anchor, Math.min(t, st.card.seen != null ? st.card.seen : t));
 const cardSeen = (st, day) => Object.assign({}, st, { card: Object.assign({}, st.card, { seen: day }) });
-/* les achats attendus, jour par jour, à partir du dernier jour connu : le montant du jour moins ce qui y est déjà noté, et la vie d'un projet (est).
-   d : le jour où ils quittent le compte ; seulement les débits d'ici until */
+/* les achats attendus, jour par jour, à partir du dernier jour connu : le quotidien encore attendu (cardDays, jamais d'un débit à l'autre) et la vie d'un
+   projet (est). d : le jour où ils quittent le compte ; seulement les débits d'ici until */
 function cardExp(st, until, day, est) {
   const out = [], t0 = cardKnown(st, day);
-  for (let p = cardPer(st, t0), g = 0; p.d <= until && g < 60; p = cardK(st, p.k + 1), g++) for (let i = Math.max(t0, p.c0); i <= p.c1; i++) { const a = cardLeft(st, i) + ((est || {})[i] || 0); if (a) out.push({ i, d: p.d, a }); }
+  for (let p = cardPer(st, t0), g = 0; p.d <= until && g < 60; p = cardK(st, p.k + 1), g++) { const a = Math.max(t0, p.c0), L = cardDays(st, a, p.c1); for (let i = a; i <= p.c1; i++) { const x = L[i] + ((est || {})[i] || 0); if (x) out.push({ i, d: p.d, a: x }); } }
   return out;
 }
 /* ---------- Modifier : chaque fonction rend une copie ---------- */
@@ -193,7 +203,7 @@ function cardView(st, t, now, act) {
   const keep = m => !(first && m > cut && m <= C.at);
   return Object.assign({}, st, { log: out, moves: (st.moves || []).filter(m => m.prog || !m.t || keep(m.t)), recv: (st.recv || []).filter(r => !r.got || !r.got.t || keep(r.got.t)) });
 }
-return { cardOn, cardK, cardPer, cardSpan, cardNoted, cardLeft, cardRules, cardOps, cardInit, cardItems, cardSum, cardDebits, cardKnown, cardSeen, cardExp, cardStart, cardWait, cardStop, cardPut, cardDrop, cardFix, cardSet, cardRule, cardBank, cardBal, cardUpdate, cardPass, cardLast, cardChecked, cardView, cardShut: shut, CARD_LABEL: LABEL };
+return { cardOn, cardK, cardPer, cardSpan, cardNoted, cardDays, cardRest, cardRules, cardOps, cardInit, cardItems, cardSum, cardDebits, cardKnown, cardSeen, cardExp, cardStart, cardWait, cardStop, cardPut, cardDrop, cardFix, cardSet, cardRule, cardBank, cardBal, cardUpdate, cardPass, cardLast, cardChecked, cardView, cardShut: shut, CARD_LABEL: LABEL };
 }
 if (typeof module !== 'undefined') module.exports = makeCarte; else Object.assign(root.Engine, makeCarte(root.Engine));
 })(this);

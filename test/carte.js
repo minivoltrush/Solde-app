@@ -43,13 +43,24 @@ eq('carte : jours ouvrés, le 5 un samedi, le lundi', per(base({ day: 5, set: { 
 
 /* ---------- un achat prévu (« dans deux jours »), du quotidien ---------- */
 { const S = base(), t = d('2026-12-09'), f = t + 2, S1 = buy(S, f, 4500, 0, 'Coiffeur'), s0 = E.summary(S, t), s1 = E.summary(S1, t), z = d('2026-12-31');
-  eq('prévu : retiré du reste à vivre dès qu\'il est noté', s0.rav - s1.rav, 4500); eq('prévu : dans le quotidien, pas en plus', E.project(S1, z, t).v[z] - E.project(S, z, t).v[z], -(4500 - 2000));
+  eq('prévu : retiré du reste à vivre dès qu\'il est noté', s0.rav - s1.rav, 4500); eq('prévu : dans le quotidien, la semaine le paie', E.project(S1, z, t).v[z] - E.project(S, z, t).v[z], 0);
+  eq('prévu : plus gros que ces jours, le reste en plus', E.project(buy(S, f, 10000), z, t).v[z] - E.project(S, z, t).v[z], -(10000 - 3 * 2000));
   eq('prévu : pas du quotidien, en plus', E.project(buy(S, f, 4500, 1), z, t).v[z] - E.project(S, z, t).v[z], -4500);
   eq('prévu : pas encore sur la carte', [E.cardSum(S1, E.cardPer(S1, t).k, t).a, E.cardSum(S1, E.cardPer(S1, t).k, t).next, E.cardSum(S1, E.cardPer(S1, f).k, f).a].join(), '0,4500,4500');
   eq('prévu : le jour venu, rien ne saute', E.summary(S1, f).rav, s1.rav);
   /* la semaine (lundi 7 au dimanche 13) : l'argent de l'achat est gardé dès qu'il est noté */
   const mon = d('2026-12-07'), P0 = HX(S, t).pocket(mon), P1 = HX(S1, t).pocket(mon); eq('prévu : semaine, sans achat prévu', [P0.now, P0.free].join(), '6000,6000'); eq('prévu : semaine, 45 € vendredi', [P1.now, P1.free, P1.end].join(), [6000, 5500, 14000 - 4500].join());
   eq('prévu : semaine, le jour venu', [HX(S1, f).pocket(mon).now, HX(S1, f).pocket(mon).free].join(), '5500,5500');
+  /* Composer retire déjà le quotidien : le chiffre ne baisse que de ce que la semaine ne peut pas payer (60 € disponibles, et 20 € par jour), et ne saute
+     pas le jour venu */
+  const net = (x, i) => { const y = E.copy(x); y.settings.mix = { q: true }; return E.ravMix(y, E.summary(y, i), { wk: HX(y, i).ravWk() }).v; }, n0 = net(S, t);
+  eq('prévu, quotidien retiré : la semaine paie', [4500, 10000, 15000, 16000].map(a => n0 - net(buy(S, f, a), t)).join(), '0,0,5000,6000'); eq('prévu, quotidien retiré : deux achats', n0 - net(buy(buy(S, f, 7000), f + 1, 6000), t), 1000);
+  eq('prévu, quotidien retiré : le jour venu, rien ne saute', [4500, 10000, 15000].map(a => net(buy(S, f, a), t) - net(buy(S, f, a), f)).join(), '0,0,0'); eq('prévu, quotidien retiré : pas du quotidien, en plus', n0 - net(buy(S, f, 4500, 1), t), 4500);
+  { const R = HX(buy(S, f, 10000), t).pkRav(); eq('prévu : le budget disponible garde de quoi payer', [R.P, R.F, R.P + R.F].join(), [0, 20 * 2000, 6000 + 22 * 2000 - 10000].join()); }
+  /* après l'arrêté, dans la même semaine : ni l'argent d'avant, ni le chiffre ne bougent */
+  { const u = d('2026-12-30'), N = net(S, u); eq('prévu : la période suivante ne prend rien à celle-ci', [N - net(buy(S, '2027-01-02', 8000), u), E.cardRest(buy(S, '2027-01-02', 8000), u, d('2026-12-31')).a].join(), '0,4000'); }
+  /* un jour de voyage : son budget paie, pas la semaine */
+  { const V = E.copy(S); V.trips.push({ id: 'v', name: 'Noël', start: f, end: f + 2, budget: 15000, use: {} }); const a = E.summary(V, t).rav, b = net(V, t); eq('prévu un jour de voyage : pris sur son budget', [4500, 15000, 18000].map(x => a - E.summary(buy(V, f, x), t).rav).join(), '0,0,3000'); eq('prévu un jour de voyage : pas du quotidien, en plus', a - E.summary(buy(V, f, 4500, 1), t).rav, 4500); eq('prévu un jour de voyage : le quotidien ne paie rien', [4500, 18000].map(x => b - net(buy(V, f, x), t)).join(), '0,3000'); }
   /* le mois d'après : il ne pèse pas encore */
   eq('prévu : après l\'arrêté, le débit suivant', E.summary(buy(S, '2027-01-03', 4500), t).rav, s0.rav); }
 

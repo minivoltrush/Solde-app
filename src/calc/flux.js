@@ -78,10 +78,11 @@ function flux(st, t, mode, opt) {
   let gone = 0, plan = 0, left = 0;
   if (real) {
     gone = Math.round(real.sp || 0); vie = 0; if (CD) gone += E.cardInit(st, from, to); else for (let i = Math.max(from, st.anchor + 1); i < first; i++) gone += E.dailyOf(st, i);
-    for (let i = from; i <= to; i++) { const a = Math.max(0, day(i)), tr = CD && i > now && E.tripAt(st, i), own = tr && E.tripReal(tr), q = !CD || i < now || own ? 0 : Math.max(a, E.cardNoted(st, i));
+    const LD = CD ? E.cardDays(st, now, to) : null;
+    for (let i = from; i <= to; i++) { const a = Math.max(0, day(i)), tr = CD && i > now && E.tripAt(st, i), own = tr && E.tripReal(tr), q = !CD || i < now || own ? 0 : E.cardNoted(st, i) + LD[i];
       if (own && E.cardNoted(st, i)) add('use', 'trip', tr.id, tr.name, E.cardNoted(st, i), i, false); /* prévu pendant un voyage : pris sur son budget (E.tripRun, held) */
-      /* carte : aujourd'hui, ce qui est noté est parti, le reste du montant attend ; un achat prévu d'ici la fin prend la place du montant de son jour */
-      if (CD ? i < now : i < first) plan += a; else if (!CD) { vie += a; if (a) left++; } else { const z = i > now ? 0 : Math.min(q, E.cardNoted(st, i)); plan += Math.min(a, z); vie += q - z; if (q - z) left++; } }
+      /* carte : aujourd'hui, ce qui est noté est parti, le reste du montant attend ; un achat prévu d'ici la fin prend la place du quotidien de sa semaine (E.cardDays) */
+      if (CD ? i < now : i < first) plan += a; else if (!CD) { vie += a; if (a) left++; } else { const z = i > now ? 0 : Math.min(q, E.cardNoted(st, i)); plan += Math.min(a, z); vie += q - z; if (q - z || (i > now && a)) left++; } }
     if (gone < 0) { add('src', 'excIn', 'plus', 'Rentrées non expliquées', -gone, from, true); gone = 0; } vie += gone;
     if (real.exc > 0) add('use', 'exc', 'xc', real.note || 'Dépense exceptionnelle', real.exc, from, true);
   }

@@ -26,6 +26,8 @@ const { hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, h
 /* l'historique d'un autre état que S : ce que donnerait une saisie (mise à jour), une dépense de projet pas encore rattachée (voyages.js) */
 let hxS = null;
 const HXO = makeHistory(E, () => hxS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) }), chainOf = st => { hxS = st; HXO.clear(); try { return HXO.hChain(); } finally { hxS = null; } };
+/* lire l'historique de cet autre état : f reçoit ses fonctions (HX) */
+const histOf = (st, f) => { hxS = st; HXO.clear(); try { return f(HXO); } finally { hxS = null; HXO.clear(); } };
 /* dépenses de projet d'avant la 4.3.27 : rattachées une fois à la saisie où elles sont sorties (E.tripOld) ; au chargement et à chaque import */
 const tripUp = st => { try { return st && st.banks ? E.tripOld(st, T(), chainOf) : st; } catch (e) { return st; } };
 /* la vraie dépense des projets (tr.use), relue dans l'historique d'un état : une copie avant de s'en servir ; S à chaque save(), par HX */

@@ -173,21 +173,24 @@ function pkUnk(a) {
 }
 /* Le budget dans le reste à vivre. L'argent du budget n'est pas créé : chaque matin, le montant du jour sort de la réserve du reste à
    vivre. Reste à vivre = budget disponible + réserve des jours suivants (montant du jour de chacun jusqu'à la veille de la paie) + marge
-   (négative : ce qui manque). Rend { rav, P : budget disponible, F : réserve, n : jours qu'elle couvre, free : ce que le reste à vivre
+   (négative : ce qui manque). Carte à débit différé : un achat prévu d'ici la fin de la période est payé par la réserve de sa semaine, puis par le
+   budget disponible, qui garde alors de quoi le payer (un jour de projet a son propre budget). Rend { rav, P : budget disponible, P0 : le même, crédit
+   de ce matin compris avant l'heure, F : réserve, n : jours qu'elle couvre, free : ce que le reste à vivre
    laisse dépenser d'ici demain matin sans entamer la réserve, G : marge une fois le budget dépensé (reste à vivre − budget positif − réserve),
    stale : dernière saisie d'avant-hier ou plus (le reste à vivre compte alors les jours sans saisie au montant prévu, le budget ne voit pas
    encore leurs dépenses : on ne les relie pas), trip : voyage en cours (son budget est à part) }. */
 function pkRav(CH) {
-  const t = T(), s = E.summary(S, t), first = s.first, P = pocket(E.weekMon(t), CH).now;
-  let F = 0, n = 0; for (let i = Math.max(first, t + 1); i < s.pay.i; i++) { const d = E.cardLeft(S, i); F += d; if (d > 0) n++; }
-  return { rav: s.rav, P, F, n, free: s.rav - F, G: s.rav - Math.max(0, P) - F, stale: seenI() < t - 1, trip: !!E.tripAt(S, t), pay: s.pay.i, d: E.dailyOf(S, t + 1) };
+  const t = T(), s = E.summary(S, t), first = s.first, k = pocket(E.weekMon(t), CH), { a: F, n } = E.cardRest(S, Math.max(first, t + 1), s.pay.i - 1);
+  const P1 = k.now + (pkOpen(t) ? 0 : pkCred(t)); let x = P1, low = P1; k.days.forEach(d => { if (d.i > t && d.i < s.pay.i && !E.tripAt(S, d.i)) { x += d.cr - d.pl; low = Math.min(low, x); } });
+  const P0 = low < P1 ? Math.round(low) : P1, P = Math.min(k.now, P0);
+  return { rav: s.rav, P, P0, F, n, free: s.rav - F, G: s.rav - Math.max(0, P) - F, stale: seenI() < t - 1, trip: !!E.tripAt(S, t), pay: s.pay.i, d: E.dailyOf(S, t + 1) };
 }
 /* La semaine en cours pour composer le reste à vivre (E.ravMix, o.wk) : P, le budget encore disponible (le crédit de ce matin compris, même
    avant le début des heures actives), F et n, le montant des jours suivants et leur nombre. null si le budget n'est pas relié au reste à
    vivre (quotidien non estimé, aucune saisie, dernière saisie d'avant-hier ou plus, voyage) : le moteur compte alors chaque jour au montant prévu. */
 function ravWk(CH) {
   if (!S.daily || !S.daily.on || !(S.log || []).some(l => !l.err && l.after != null)) return null; const R = pkRav(CH), t = T(); if (R.stale || R.trip) return null;
-  return { P: R.P + (pkOpen(t) ? 0 : pkCred(t)), F: R.F, n: R.n };
+  return { P: R.P0, F: R.F, n: R.n };
 }
 /* Le budget semaine par semaine sur une période (Budget › Montant par jour : le cycle de paie). Chaque semaine coupée à la période :
    from, to ; all : son budget entier, cr : crédité à ce jour (matins passés), sp : dépensé (weekDays) ; st : 'done' (finie, et une saisie

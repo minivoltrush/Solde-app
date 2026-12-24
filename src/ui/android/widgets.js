@@ -15,7 +15,7 @@ function weekSnap() {
   const val = k => Math.round(av < 0 ? av : Math.max(0, Math.min(kept(k), cap == null ? Infinity : cap))), nxt = i => { const d = days.find(x => x.i >= i && x.cr > 0 && !(x.i <= t && x.open)); return d ? { cr: d.cr, at: at(d.i) } : null; };
   const tl = [{ at: 0, v: val(t - mon - (days[t - mon].open ? 0 : 1)), w: 0, nx: nxt(t) }];
   days.forEach((d, k) => { if (k === 7) { av = 0; tl.push({ at: dayTs(d.i), v: 0, w: 1, nx: nxt(d.i) }); } if (d.open || d.i < t) return;
-    av += d.cr - d.pl; if (cap != null) { if (d.i >= R.pay) cap = null; else if (d.i > t) cap += E.cardLeft(S, d.i); } tl.push({ at: at(d.i), v: val(k), w: k < 7 ? 0 : 1, nx: nxt(d.i + 1) }); });
+    av += d.cr - d.pl; if (cap != null) { if (d.i >= R.pay) cap = null; else if (d.i > t) cap = R.rav - E.cardRest(S, d.i + 1, R.pay - 1).a; } tl.push({ at: at(d.i), v: val(k), w: k < 7 ? 0 : 1, nx: nxt(d.i + 1) }); });
   return { tl, end: dayTs(mon + 14), mon: dayTs(mon), sv: dm(CD ? E.cardLast(S, t) : l.i), svT: CD ? at(E.cardLast(S, t)) + 43200000 : Math.round(hTs(l)), wk: P.map((p, k) => ({ c: p.days.map(d => [d.cr, Math.max(0, Math.round(d.sp))].concat(d.pl || [])), sp: p.days.reduce((x, d) => x + Math.max(0, Math.round(d.sp)), 0), bud: p.days.reduce((x, d) => x + d.cr, 0) + (k ? 0 : Math.max(0, p.carry)) })) };
 }
 /* « La courbe » : le solde de chaque jour jusqu'à la veille de la paie (E.curveSeries). x0 et end : minuit du premier jour et du lendemain du
