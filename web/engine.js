@@ -201,7 +201,7 @@ function tripRun(st, tr, t) {
   const lived = sum(D.map(d => d.life)), est = sum(D.map(d => d.est)), rest = tr.budget - out - lived - est, r = x => x == null ? null : Math.round(x); if (life === 'share' && D.some(d => d.i >= t)) next = Math.max(0, rest - keep);
   days.forEach(d => { d.plan = r(d.plan); d.cr = r(d.cr); }); next = r(next);
   /* carte : un achat du quotidien prévu pour un de ces jours est déjà dans son débit ; il sort de la réserve sans attendre, sinon il compterait deux fois */
-  const buy = d => real && api.cardOn(st) ? Math.max(0, api.cardNoted(st, d.i) - (tr.use[d.i] || 0)) : 0, B = sum(D.map(buy)), bn = sum(D.map(d => Math.min(buy(d), d.cr)));
+  const buy = d => real && api.cardOn(st) ? Math.max(0, api.cardNoted(st, d.i) - (tr.use[d.i] || 0)) : 0, B = sum(D.map(buy)), bn = sum(D.map(d => Math.max(0, Math.min(buy(d), d.cr)))); /* cr est négatif un jour où un dépassement se reporte */
   return { life, real, keep, days, by, mode, out, lived, est, left: r(left), was: r(was), per: r(per), rest, next, free: rest - next, held: life === 'own' ? Math.max(rest - B, next - bn) : rest - B };
 }
 /* ce qui reste du budget : dépenses notées et vie comptées ; day : les jours passés depuis la dernière saisie estimés jusqu'à la veille de day */

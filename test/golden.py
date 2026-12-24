@@ -444,7 +444,7 @@ CHANGES = [
   ('soOnce', FI(0, A('soOpen', '0', k='below'), CH('soOnce', chk=False), A('soSave'))),
   ('wkMode', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto')]), ('wkAll', [('c', '[data-a=weekOpen]'), CH('wkMode', val='auto'), CH('wkAll', chk=True)]),
   ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
-  ('tripIco', [A('newTrip'), CH('tripIco', val='🎄🎁')]), ('tmSw', TR() + [A('tmOpen'), CH('tmSw', 'real', chk=False)]), ('tmDay', TR(dict(FETE, days={'20797': 3000})) + [A('tmOpen'), ('ch', '.tr-sel', '20798')]), ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('featGrp', SET('options') + [CH('featGrp', v='0.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
+  ('tripIco', [A('newTrip'), CH('tripIco', val='🎄🎁')]), ('tmSw', TR() + [A('tmOpen'), CH('tmSw', 'real', chk=False)]), ('tmDay', TR(dict(FETE, days={'20797': 3000})) + [A('tmOpen'), ('ch', '.tr-sel', '20798')]), ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('featGrp', SET('options') + [CH('featGrp', v='1.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
   ('virement-champ', [A('moveNew'), ('chs-in', 'lab', 'Essai')]),
   ('obDaily', [CH('obDaily', chk=False)]), ('obNotif', [CH('obNotif', chk=False)]),
   ('bgOpen', [A('tab', 'invest'), A('bgOpenNew'), CH('bgOpen', val='2025-01-01')]), ('bgRetire', [A('tab', 'invest'), A('bgOpenNew'), CH('bgRetire', val='a2040')]),

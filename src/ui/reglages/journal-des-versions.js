@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.35', '24 déc.', ['Correctif : reste à vivre trop bas avec un projet « Sur mesure » qui reporte un dépassement (depuis la 4.3.34).']],
   ['4.3.34', '24 déc.', ['Carte à débit différé : une option pour noter ses achats, prélevés en une fois.', 'Accueil, notification, tuile et widget : « Noter un achat ».', 'Achat prévu dans quelques jours : retiré du reste à vivre dès qu\'il est noté.', 'Mise à jour avec cette carte : aucun solde à saisir.']],
   ['4.3.33', '24 déc.', ['Budget : le bouton « Réglages de l\'app » se voit.', 'Épargne, Bourse : une roue mène aux réglages.']],
   ['4.3.32', '24 déc.', ['Nouvel onglet Budget : ce que devient votre paie, poste par poste, et ce qui en reste libre.', 'Budget : ce qui est déjà parti en plein, ce qui doit encore partir en hachuré.', 'Budget : opérations de chaque mois, paies, quotidien, historique et prévisionnel y sont réunis.', 'Réglages : derrière la roue, en haut de Budget.', 'Retour : « ‹ » et le bouton du téléphone ramènent à la page d\'où vous venez.', 'Cash flow : « Ce cycle » compte ce que vous avez vraiment dépensé depuis la paie.', 'Correctif : Cash flow, une paie arrivée en retard n\'est plus comptée deux fois.', 'Correctif : certains liens vers une page de réglages ne faisaient rien.']],

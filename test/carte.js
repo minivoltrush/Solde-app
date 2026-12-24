@@ -130,6 +130,11 @@ eq('carte : jours ouvrés, le 5 un samedi, le lundi', per(base({ day: 5, set: { 
   eq('cash flow : quotidien, parti et à venir', [g('vie').g, g('vie').a].join(), [7100, 7100 + 0 + 21 * 2000 + 5000].join()); eq('cash flow : lunettes à part', [g('exc').a, g('exc').g].join(), '9000,9000'); eq('cash flow : tout tombe juste', F.tin, F.tout);
   const V = E.budget(S, t, { real }); eq('budget : la période de la carte', [V.mode, V.n, V.days, V.eve.ok].join(), 'cycle,9,31,false'); eq('budget : libre', V.free, 180000 - 70000 - 9000 - g('vie').a); }
 
+/* ---------- sans la carte, rien ne change : un projet « Sur mesure » dont le dépassement se reporte ---------- */
+{ const S = base(), t = d('2026-12-10'), U = {}; S.settings.carte = false; delete S.card; S.anchor = t; S.log = [{ i: d('2026-12-01'), at: 0, after: 150000 }, { i: t, at: 1, after: 150000 }]; for (let i = 0; i < 10; i++) U[d('2026-12-01') + i] = 2500;
+  S.trips = [{ id: 'n', name: 'Noël', start: d('2026-12-01'), end: d('2026-12-26'), budget: 25000, adv: { life: 'own', big: 'day', per: 1000, real: 1, carry: 1 }, use: U }]; const V = E.tripRun(S, S.trips[0], t);
+  eq('projet sans la carte : jour en dépassement reporté', V.days[9].cr < 0, true); eq('projet sans la carte : la réserve reste la vie à venir', V.held, Math.max(V.rest, V.next)); eq('projet sans la carte : 16 jours à 10 €', V.held, 16000); }
+
 /* ---------- un voyage payé avec la carte ---------- */
 { const S = base(); S.trips = [{ id: 'v', name: 'Lyon', start: d('2026-12-12'), end: d('2026-12-14'), budget: 30000 }]; let t = d('2026-12-10'); const s0 = E.summary(base(), t).rav; eq('voyage : son budget est réservé', s0 - E.summary(S, t).rav, 30000);
   { const P = E.tripUsed(buy(S, '2026-12-13', 8000), HX(buy(S, '2026-12-13', 8000), t).tripUse()), F = E.flux(P, t, 'cycle', { real: HX(P, t).hSince(d('2026-12-01')) }), g = F.use.find(x => x.k === 'trip');
