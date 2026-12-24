@@ -1,11 +1,12 @@
 """Captures d'écran et animations du README (docs/), sur des données et des cours fictifs.
-   python3 build.py && python3 test/screens.py        (ajouter --no-gif pour les seules captures)"""
+   python3 build.py && python3 test/screens.py        (--no-gif : les seules captures ; --gif=courbe,semaine : ces seules animations)"""
 import json, os, shutil, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'docs')
 os.makedirs(OUT, exist_ok=True)
+GIF = next((a[6:].split(',') for a in sys.argv if a.startswith('--gif=')), None)  # les captures ne sont pas refaites
 # cours fictifs : le faux AndroidBridge répond aux requêtes Yahoo par une série calculée
 MOCK = r"""(() => {
   try { localStorage.getItem('solde.news') || localStorage.setItem('solde.news', '999'); } catch (e) {}
@@ -64,16 +65,19 @@ with sync_playwright() as p:
     S['pend'] = [{'id': 'd1', 'name': 'Restaurant', 'a': 3800, 'i': T - 2, 'bank': '', 'done': None}]
     S.setdefault('settings', {})['tour'] = 1
     S['settings']['caps'] = False
+    S['yrSeen'] = S['invest']['wrapSeen'] = 99999  # ni « Votre année », ni le récap de la semaine par-dessus les captures
     pg.add_init_script(MOCK)
     pg.evaluate("s=>{localStorage.setItem('solde.v2',s);location.reload()}", json.dumps(S)); pg.wait_for_timeout(1500)
     pg.add_style_tag(content='.flash{display:none!important}')
     pg.evaluate("document.querySelectorAll('[data-a=obHide],[data-a=tourEnd]').forEach(b=>b.click())"); pg.wait_for_timeout(200)
-    pg.screenshot(path=os.path.join(OUT, 'accueil.png'))
-    act(pg, 'tab', 'settings'); act(pg, 'sub', 'hist'); pg.screenshot(path=os.path.join(OUT, 'historique.png'))
-    act(pg, 'sub', 'trips'); pg.screenshot(path=os.path.join(OUT, 'previsionnel.png'))
-    act(pg, 'tab', 'savings'); pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(OUT, 'epargne.png'))
-    act(pg, 'tab', 'invest'); pg.wait_for_timeout(2500); pg.screenshot(path=os.path.join(OUT, 'bourse.png'))
-    act(pg, 'view', 'patri'); act(pg, 'patriR', '6mo'); pg.wait_for_timeout(1500); pg.screenshot(path=os.path.join(OUT, 'patrimoine.png'))
+    if GIF is None:
+        pg.screenshot(path=os.path.join(OUT, 'accueil.png'))
+        act(pg, 'tab', 'budget'); pg.screenshot(path=os.path.join(OUT, 'budget.png'))
+        act(pg, 'sub', 'hist'); pg.screenshot(path=os.path.join(OUT, 'historique.png'))
+        act(pg, 'tab', 'budget'); act(pg, 'sub', 'trips'); pg.screenshot(path=os.path.join(OUT, 'previsionnel.png'))
+        act(pg, 'tab', 'savings'); pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(OUT, 'epargne.png'))
+        act(pg, 'tab', 'invest'); pg.wait_for_timeout(2500); pg.screenshot(path=os.path.join(OUT, 'bourse.png'))
+        act(pg, 'view', 'patri'); act(pg, 'patriR', '6mo'); pg.wait_for_timeout(1500); pg.screenshot(path=os.path.join(OUT, 'patrimoine.png'))
     STATE = json.dumps(S)
 
     def glide(pg, sel, y=.5, a=.05, b2=.95, steps=40, back=True):
@@ -121,11 +125,11 @@ with sync_playwright() as p:
         def g_maj(pg):
             act(pg, 'openUpdate'); pg.wait_for_timeout(600)
             pg.locator('.sheet input.big').first.click(); pg.keyboard.type('786,20', delay=110); pg.wait_for_timeout(500)
-            tap(pg, '[data-a=saveUpdate]', 1200); act(pg, 'tab', 'settings'); act(pg, 'sub', 'hist'); pg.wait_for_timeout(500)
+            tap(pg, '[data-a=saveUpdate]', 1200); act(pg, 'tab', 'budget'); act(pg, 'sub', 'hist'); pg.wait_for_timeout(500)
             pg.evaluate("document.querySelector('.hl:last-of-type') && document.querySelectorAll('[data-a=histSel]')[0].scrollIntoView({block:'center'})"); pg.wait_for_timeout(500)
             tap(pg, '[data-a=histSel]', 1800)
         def g_semaine(pg):
-            tap(pg, '.wk-line', 900); glide(pg, '.scrub[data-sc=pk]', .5, .05, .95, 40)
+            tap(pg, '.wb', 900); glide(pg, '.scrub[data-sc=pk]', .5, .05, .95, 40)
         def g_patri(pg):
             act(pg, 'view', 'patri'); act(pg, 'patriR', '6mo'); pg.wait_for_timeout(1200)
             sc = '.scrub[data-sc=pt]'; bb = pg.locator(sc).bounding_box()
@@ -137,6 +141,7 @@ with sync_playwright() as p:
             for l in ['1M', '1A', '5A']: tap(pg, '[data-a=pfRange] >> text="%s"' % l, 1100)
             pg.evaluate("document.querySelector('[data-a=openDetail]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(500)
             tap(pg, '[data-a=openDetail]', 3200)
-        for n, f in [('courbe', g_courbe), ('mise-a-jour', g_maj), ('semaine', g_semaine), ('patrimoine', g_patri), ('bourse', g_bourse)]: rec(n, f)
+        for n, f in [('courbe', g_courbe), ('mise-a-jour', g_maj), ('semaine', g_semaine), ('patrimoine', g_patri), ('bourse', g_bourse)]:
+            if GIF is None or n in GIF: rec(n, f)
     b.close()
 print('docs/ : captures et animations')

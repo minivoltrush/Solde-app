@@ -99,7 +99,11 @@ MOCK = r"""(() => {
 # Gestes : ('a', action, v, {data-*}) bouton data-a touché ; ('c', sélecteur) premier élément touché ; ('f', sélecteur, valeur) saisie ;
 #          ('ch', sélecteur, valeur|None) changement (case, liste, radio) ; ('fichier', sélecteur, chemin)
 A = lambda a, v='', **k: ('a', a, v, k)
-SET = lambda sub: [A('tab', 'settings'), A('sub', sub)]
+BUD = ('monthly', 'pay', 'daily', 'hist', 'trips', 'prog', 'sit')  # les pages de l'onglet Budget ; les autres s'ouvrent depuis Réglages, derrière sa roue
+SET = lambda sub: [A('tab', 'budget' if sub in BUD else 'settings'), A('sub', sub)]
+# l'onglet Budget sur un état changé ; PLUS : une opération exceptionnelle le 20 décembre, dans le cycle en cours
+BU = lambda f: [('etat', f), A('tab', 'budget')]
+PLUS = lambda l, a: lambda s: (RICHE(s), s['extras'].append({'id': 'zz', 'i': 20807, 'label': l, 'amount': a}))
 # État riche, sans hasard : quatre cycles de saisies (27 août → 7 déc. 2026), paie le 27, loyer le 5, un imprévu le 12 octobre,
 # un virement « réveillé » vers le LEP. Pour les vues qui ont besoin d'historique : l'argent qui dort, le bilan d'un cycle rempli.
 def RICHE(st):
@@ -329,7 +333,7 @@ SCENES = [
   ('annee-mosaique-avril', [A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), ('f', '#yr-range', '4')]),
   ('annee-masque', [('etat', lambda s: s['settings'].update(hidden=True)), A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), A('wrapGo', '1')]),
   ('annee-montants-image', [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * 4 + [A('wrapImgAmt')]),
-  ('mode-test-accueil', [A('demoStart'), ('recharge',)]), ('mode-test-historique', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'hist')]),
+  ('mode-test-accueil', [A('demoStart'), ('recharge',)]), ('mode-test-historique', [A('demoStart'), ('recharge',), A('tab', 'budget'), A('sub', 'hist')]),
   ('mode-test-sauvegarde', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'data')]), ('mode-test-aide', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'help')]),
   ('accueil-tour', [A('replayTour')]), ('accueil-tour-3', [A('replayTour'), A('tourNext'), A('tourNext')]), ('accueil-guide', [A('showGuide')]),
   ('vue-patrimoine', [A('view', 'patri')]), ('vue-patrimoine-1a', [A('view', 'patri'), A('patriR', '1y')]), ('vue-ticket', [A('view', 'recap')]), ('vue-cycles', [A('view', 'cycles')]), ('vue-comparer', [A('view', 'cmp')]), ('vue-abos', [A('aboGo')]), ('vue-flux', [A('fluxGo')]), ('vue-flux-mois', [A('fluxGo'), A('fxMode', 'month')]), ('vue-flux-cycle', [A('fluxGo'), A('fxMode', 'cycle')]), ('vue-flux-choix', [A('fluxGo'), A('fxMode', 'cycle'), A('fxPick', 'fixe')]), ('vue-flux-libre', [A('fluxGo'), A('fxPick', 'free')]), ('vue-flux-regle', [A('fluxGo'), A('fxPick', 'r:m6')]), ('vue-abos-sans', [A('aboGo'), A('aboTog', 'm8'), A('aboTog', 'm7')]), ('feuille-abo', [A('aboGo'), A('aboOpen', 'm8')]), ('vue-abos-ecartees', [A('aboGo'), A('aboOutGo')]), ('feuille-abo-riche', [('etat', RICHE), A('aboGo'), A('aboOpen', 'm8')]), ('vue-bilan', [A('bilanOpen', '20784')]), ('vue-bilan-riche', [('etat', RICHE), A('bilanOpen', '20784')]), ('vue-bilan-deplie', [('etat', RICHE), A('bilanOpen', '20784'), A('foldAll', 'bl-j,bl-e,bl-k,bl-o,bl-d,bl-v,bl-b,bl-m', k='1')]), ('vue-cycles-riche', [('etat', RICHE), A('view', 'cycles')]), ('accueil-fin-de-cycle', [('etat', PAIE_RECUE)]), ('accueil-fin-masquee', [('etat', PAIE_RECUE), A('cycHide', '20792')]), ('vue-dort', [('etat', RICHE), A('dortOpen')]), ('vue-dort-vide', [A('dortOpen')]), ('epargne-dort', [('etat', RICHE), A('tab', 'savings')]),
@@ -354,7 +358,11 @@ SCENES = [
   ('accueil-sous-zero', [('etat', SOUS_ZERO)]), ('accueil-sous-zero-voir', [('etat', SOUS_ZERO), ('c', '[data-a=alSee]')]), ('feuille-sous-zero-virer', [('etat', SOUS_ZERO), ('c', '[data-a=alMove]')]), ('accueil-soldes-anciens', [('etat', SOLDES_ANCIENS)]),
   ('epargne', [A('tab', 'savings')]), ('epargne-tout', [A('tab', 'savings'), A('svPeriod', 'all')]), ('epargne-2025', [A('tab', 'savings'), A('svYear', '2025')]),
   ('bourse', [A('tab', 'invest')]), ('bourse-stats', [A('tab', 'invest'), A('openStats')]),
-  ('reglages', [A('tab', 'settings')]),
+  ('reglages', [A('tab', 'settings')]), ('budget', [A('tab', 'budget')]), ('budget-riche', BU(RICHE)), ('budget-masque', [('etat', RICHE), A('hide'), A('tab', 'budget')]), ('budget-mois-type', BU(lambda s: s.update(log=[], history=[]))),
+  ('budget-vide', BU(lambda s: s.update(log=[], history=[], monthly=[], extras=[], trips=[], recv=[], pend=[], savings=[], sit=None, pay={'day': 28, 'salary': 0, 'list': [], 'status': ''}, daily={'on': False, 'amount': 0}))),
+  ('budget-depasse', BU(PLUS('Réparation de la voiture', -190000))), ('budget-rentree', BU(PLUS('Remboursement', 5000))), ('budget-projet', MES() + [A('tab', 'budget')]), ('budget-composer', BU(lambda s: (RICHE(s), s['settings'].update(mix={'q': True, 'mat': True})))),
+  ('budget-sans-options', BU(lambda s: (RICHE(s), s['settings'].update(abos=False, flux=False, compare=False, prog=False)))), ('budget-poste', BU(PLUS('Réparation de la voiture', -9000)) + [A('buGo', 'exc')]),
+  ('parcours-retour', SET('monthly') + [A('fluxGo'), A('sitOpen'), A('navBack'), A('navBack')]), ('parcours-retour-aide', SET('help') + [A('sub', 'pay')]), ('parcours-retour-bilan', SET('hist') + [A('view', 'cycles'), A('bilanOpen', '20784')]),
 ] + [('reglages-' + s, SET(s)) for s in ['banks', 'monthly', 'prog', 'pay', 'daily', 'calc', 'notif', 'trips', 'collect', 'ai', 'options', 'display', 'data', 'pc', 'help', 'hist', 'log']] + [
   ('reglages-daily-anticiper', SET('daily') + [A('envStep', '20801:100'), A('envStep', '20801:100')]), ('reglages-daily-cycle-suivant', SET('daily') + [A('cycNav', '1'), A('envStep', '20829:100')]), ('reglages-pc-appairage', SET('pc') + [A('mirPair', '1')]), ('reglages-pc-oublie', SET('pc') + [A('mirForget')]),
   ('reglages-notif-low', SET('notif') + [A('kindOpt', 'low')]), ('reglages-notif-saisie', SET('notif') + [A('replyTog')]), ('reglages-notif-tuile', SET('notif') + [A('addTile')]), ('feuille-hist-banque', SET('hist') + [A('histBank', 'LCL')]), ('feuille-hist-banque-tout', SET('hist') + [A('histBank', 'BoursoBank'), A('hbRange', 'all')]), ('feuille-banque-historique', SET('banks') + [A('editBank', 'b1'), A('histBank', 'LCL')]), ('reglages-hist-stats', SET('hist') + [A('histView', 'stats')]),

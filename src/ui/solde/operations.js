@@ -9,7 +9,7 @@ function opSheet() {
     (f.mode === 'rule' && !f.id ? `<div class="mut" style="margin-top:4px">Modèles</div><div style="display:flex;flex-wrap:wrap;gap:6px">${[['Loyer', 5, 'out'], ['Électricité', 1, 'out'], ['Internet', 19, 'out'], ['Mobile', 30, 'out'], ['Assurance', 5, 'out'], ['Mutuelle', 3, 'out'], ['Streaming', 16, 'out'], ['Transport', 1, 'out'], ['Remboursement coloc', 4, 'in'], ['Aide CAF', 5, 'in']].map(([l, d, sg]) => `<button class="btn" style="min-height:30px;font-size:12px;padding:0 10px" data-a="tpl" data-v="${l}" data-d="${d}" data-s="${sg}">${l}</button>`).join('')}</div>` : '') +
     (f.mode === 'extra' && !f.id && wiOn() && f.sign === 'out' ? '<button class="row" data-a="wiNew" style="min-height:48px"><span class="grow">Un achat qui peut attendre ?<span class="sub">L\'app dit à quelle paie il passe</span></span><span class="mut">›</span></button>' : '') +
     (f.mode === 'extra' && !f.id ? '<button class="row" data-a="moveNew" data-v="" style="min-height:48px"><span class="grow">C\'est un virement vers un livret ou un compte ?<span class="sub">Immédiat, et jamais compté comme une dépense</span></span><span class="mut">›</span></button><div class="mut">Pour les montants qui sortent de l\'ordinaire, prévus ou à venir. Pas les petits achats : ils sont dans les dépenses du quotidien.</div>' : '') +
-    (f.mode === 'occ' ? `<div class="mut">Change seulement l'échéance du ${dm(f.origin)}. Pour tous les mois : Réglages.</div>` : '') +
+    (f.mode === 'occ' ? `<div class="mut">Change seulement l'échéance du ${dm(f.origin)}. Pour tous les mois : Budget › Chaque mois.</div>` : '') +
     (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') +
     (f.mode === 'rule' && f.id ? ruleActs(f) : `<div style="display:flex;justify-content:space-between;align-items:center">${f.id ? `<button class="btn danger" data-a="deleteOp">${f.mode === 'occ' ? 'Pas ce mois-ci' : 'Supprimer'}</button>` : '<span></span>'}<button class="btn pri" data-a="saveOp">Enregistrer</button></div>`);
 }
@@ -67,7 +67,7 @@ function ruleActs(f) {
   return rf + (on ? '' : `<div class="rv-blk"><div class="rv-l">Reprendre à partir de l'échéance du</div><div class="segs">${R.map((i, n) => `<button class="seg${n === k ? ' on' : ''}" data-a="formSet" data-k="resN" data-v="${n}" aria-pressed="${n === k}">${dmy(i)}</button>`).join('')}</div><div class="mut" style="font-size:12.5px">Les mois arrêtés restent vides.</div></div>`) +
     `<div style="display:flex;justify-content:space-between;align-items:center">${on ? '<button class="btn" data-a="formSet" data-k="act" data-v="stop">Arrêter</button>' : '<button class="btn" data-a="ruleResumeGo">Reprendre</button>'}<button class="btn pri" data-a="saveOp">Enregistrer</button></div><button class="link" data-a="formSet" data-k="act" data-v="del" style="align-self:flex-start;color:#C8261B">Supprimer complètement…</button>`;
 }
-/* ligne de Réglages › Chaque mois : le montant de la prochaine échéance, et le changement de montant le plus proche */
+/* ligne de Budget › Chaque mois : le montant de la prochaine échéance, et le changement de montant le plus proche */
 function ruleNote(r) {
   const L = E.amtLog(r), t = T(); if (L.length < 2) return ''; const nx = L.find(e => e.i > t);
   if (nx) return ` · <span class="${tone(nx.a - E.amtAt(r, t))}">${money(Math.abs(nx.a))} à partir du ${dmy(nx.i)}</span>`;
@@ -77,7 +77,7 @@ function nextDue(r) { const t = T(); for (let k = E.mkey(t); k < E.mkey(t) + 25;
 /* premier jour possible d'une opération : le lendemain de la dernière saisie, ou aujourd'hui (après la saisie du jour) */
 const opMin = () => Math.min(T(), S.anchor + 1);
 function opFrom(id) { const s = E.summary(S, T()); return E.ops(S, S.anchor, s.next.i + 40).find(e => e.id === id); }
-/* sous-page Réglages › Chaque mois */
+/* sous-page Budget › Chaque mois */
 function pageMonthly() {
   const sw = setSw;
   const pays = E.paydays(S, T() + 100).filter(p => p.i > Math.max(T(), S.anchor)).slice(0, 4);

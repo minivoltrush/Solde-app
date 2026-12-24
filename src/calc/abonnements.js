@@ -1,5 +1,5 @@
 /* Solde : analyse des abonnements et des échéances régulières. Pur, testé sous Node.
-   Les échéances sortantes en cours (Réglages › Chaque mois), hors versements vers l'épargne ou la Bourse : leur coût sur les 12 mois à venir
+   Les échéances sortantes en cours (Budget › Chaque mois), hors versements vers l'épargne ou la Bourse : leur coût sur les 12 mois à venir
    (changements de prix, fréquences et arrêts compris), ce qu'elles ont déjà coûté, leur part des rentrées régulières (l'année « jusqu'au
    jour où vous êtes libre »), leur place dans le cycle de paie, et ce que changerait leur absence : le reste à vivre est recalculé par
    summary sur une copie où elles s'arrêtent aujourd'hui (le calcul fait foi, aucune approximation).

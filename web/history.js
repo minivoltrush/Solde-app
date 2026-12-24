@@ -176,7 +176,7 @@ function ravWk(CH) {
   if (!S.daily || !S.daily.on || !(S.log || []).some(l => !l.err && l.after != null)) return null; const R = pkRav(CH), t = T(); if (R.stale || R.trip) return null;
   return { P: R.P + (pkOpen(t) ? 0 : pkCred(t)), F: R.F, n: R.n };
 }
-/* Le budget semaine par semaine sur une période (Réglages › Montant par jour : le cycle de paie). Chaque semaine coupée à la période :
+/* Le budget semaine par semaine sur une période (Budget › Montant par jour : le cycle de paie). Chaque semaine coupée à la période :
    from, to ; all : son budget entier, cr : crédité à ce jour (matins passés), sp : dépensé (weekDays) ; st : 'done' (finie, et une saisie
    la suit), 'now' (en cours ou en attente d'une saisie), 'next' (à venir). Totaux des semaines done et now : cr, sp, net (cr − sp : ce que
    le quotidien a ajouté ou retiré au reste à vivre), over et nOver (dépassements de plus de 10 € : somme et semaines) ; ok sur done :
@@ -221,6 +221,13 @@ function hCycleStats(start, end, CH) {
   const big = In.filter(c => c.ord < -1000 && !hRise(c)).sort((a, b) => a.ord - b.ord)[0] || null;
   return { n: In.length, ecart: G.length ? G[G.length - 1].v : null, G, spend: r ? Math.round(r.v) : null, plan: nd ? Math.round(plan / nd) : null, weeks: W, worst, best,
     big: big ? { k: big.k, i: big.l.i, ord: big.ord, note: big.l.note || '' } : null, late: [...new Set(In.flatMap(c => c.l.late || []))].length };
+}
+/* Depuis le jour a (une paie), d'après les mises à jour : sp, ce que le quotidien a vraiment coûté, sans les jours d'un projet (ils ont leur budget) ;
+   négatif si le solde a monté sans opération ; exc, les dépenses exceptionnelles notées dans l'historique, et note, leur nom s'il n'y en a qu'une ;
+   n : mises à jour depuis. Pour le budget de la paie (E.budget) et « Ce cycle » du Cash flow. */
+function hSince(a, CH) {
+  CH = CH || hChain(); const D = S.anchor >= a ? weekDays(a, S.anchor - a + 1, CH) : [], L = CH.filter(c => c.tot != null && c.l.i >= a), X = L.filter(c => c.exc > 0);
+  return { sp: Math.round(D.reduce((t, d) => t + (E.tripAt(S, d.i) ? 0 : d.spent), 0)), exc: Math.round(X.reduce((t, c) => t + c.exc, 0)), note: X.length === 1 && X[0].l.note || '', n: L.length };
 }
 /* Entre deux mises à jour (index de S.log, k0 avant k1) : ce qui explique la différence de leurs soldes, au centime.
    v1 − v0 = opérations + rentrées probables + sans détail − quotidien − dépenses exceptionnelles.
@@ -384,7 +391,7 @@ function dailyStats() {
   const lo = Math.max(0, r50(Math.min(med, trim, rec)) - 100), hi = r50(Math.max(med, trim, rec)) + 100;
   return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
 }
-  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hBetween, hBefore };
+  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
   const out = { clear: () => { memo = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = getS(); return api[n].apply(null, arguments); }; });
   return out;

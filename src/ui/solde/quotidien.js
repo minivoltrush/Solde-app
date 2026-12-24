@@ -1,4 +1,4 @@
-/* Solde · le quotidien : estimation d'après les mises à jour de soldes (calcul simple, sans IA), et la page Réglages › Montant par jour :
+/* Solde · le quotidien : estimation d'après les mises à jour de soldes (calcul simple, sans IA), et la page Budget › Montant par jour :
    le montant, le cycle (navigable : ruban, semaine par semaine, total), votre vrai quotidien.
    Dépend de : dailyEstimate, dailyStats, pkSpan, pkCycle, pkUnk, ravWk, weekDays, pkCred (calc/history.js), E.dailyOf, E.summary,
    ravNow (solde/composer.js), scrubWrap (socle/graphe-doigt.js). */

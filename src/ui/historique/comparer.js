@@ -1,11 +1,11 @@
 /* Historique · comparer les cycles (vue ui.view = 'cmp') : le cycle en cours et les précédents superposés, alignés sur le jour du cycle.
    Courbes cumulables (pastilles), en évolution depuis la paie ou en solde ; avance en vert et retard en rouge sur le premier cycle choisi (E.curveGap) ; lecture au doigt ; bilan « au même jour ».
-   Dépend de : E.cycleCurves, E.curveGap (calc/engine.js), scrubWrap (socle/graphe-doigt.js). Ouverte depuis l'historique des soldes et les fins de cycle.
+   Dépend de : E.cycleCurves, E.curveGap (calc/engine.js), scrubWrap (socle/graphe-doigt.js). Ouverte depuis Budget (vignette), l'historique des soldes et les fins de cycle.
    Règle : le cycle en cours est réel jusqu'à la dernière saisie, prévu ensuite (pointillés) ; un cycle sans saisie n'est pas proposé. */
 const CMP_S = [[0, 'Ce cycle', '#2236D9'], [1, 'Cycle précédent', '#101114'], [2, 'Il y a 2 cycles', '#8A8D96'], [3, 'Il y a 3 cycles', '#B9BBC2'], [12, 'Il y a un an', '#0F7A36']];
 function cmpView() {
   const t = T(), C = ui.cmp = ui.cmp || { on: { 1: true }, mode: 'evo' }, K = E.cycleCurves(S, t, 13), evo = C.mode !== 'bal';
-  const back = `<button class="link" data-a="goHist" style="align-self:flex-start">‹ Historique des soldes</button><h1>Comparer les cycles</h1>`;
+  const back = `${backLink()}<h1>Comparer les cycles</h1>`;
   const avail = CMP_S.filter(([k]) => K[k] && K[k].pts.length > (k ? 1 : 0)), cur = K[0];
   if (!cur.pts.length || avail.length < 2) return `<main class="page">${back}<div class="mut">Il faut au moins une mise à jour dans ce cycle et dans un cycle précédent pour comparer.</div></main>`;
   /* séries choisies : le cycle en cours toujours, les autres au choix ; en évolution, chaque point moins le premier du cycle */

@@ -307,6 +307,7 @@ const h2={qty:0,pruCur:'EUR',orders:[{i:10,side:'buy',qty:2,price:50}]};eq('prix
 require('./history.js')(E, eq);
 require('./previsionnel.js')(eq);
 require('./flux.js')(E, eq);
+require('./budget.js')(E, eq, require('../src/calc/history.js'));
 require('./programme.js')(E, eq);
 require('./voyages.js')(E, eq);
 require('./sur-mesure.js')(E, eq);

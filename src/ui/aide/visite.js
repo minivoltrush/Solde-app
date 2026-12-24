@@ -8,7 +8,7 @@ const TOUR = [
   ['.fab', 'Un imprévu ?', 'Une grosse dépense ou une rentrée à venir s\'ajoute avec +. Pas les petits achats.'],
   ['.tab[data-v=savings]', 'Épargne', 'Vos livrets : plafonds, taux et intérêts de l\'année. Ils n\'entrent pas dans le reste à vivre.'],
   ['.tab[data-v=invest]', 'Bourse', 'Vos ETF et actions : cours, courbe, alertes. Facultatif.'],
-  ['.tab[data-v=settings]', 'Ce qui revient chaque mois', 'Loyer, abonnements, remboursements : à ajouter dans Réglages. On commence ?']];
+  ['.tab[data-v=budget]', 'Ce qui revient chaque mois', 'Loyer, abonnements, remboursements : à ajouter dans Budget. On commence ?']];
 function coach() {
   let el = document.getElementById('coach');
   if (ui.coach === null || !S || ui.tab !== 'home' || ui.sheet) { if (el) el.remove(); return; }

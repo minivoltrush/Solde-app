@@ -22,17 +22,19 @@ src/
                                (imprévus inhabituels, virements internes, ponctualité, rythme réel, dépense du quotidien)
     previsionnel.js            à recevoir et à débiter : montants retenus, rapprochement d'une hausse, retards
     selon-le-jour.js           ce que coûte chaque jour de la semaine, lu dans les mises à jour (complète E)
+    flux.js · budget.js        le cash flow, et la paie en cours de l'onglet Budget (complètent E)
   ui/
     socle/        etat.js (S, ui, save, commit, audit) · formats.js · reseau.js · icones.js · rendu.js · formulaires.js
-                  graphe-doigt.js · mesure.js · banques.js · actions.js (l'objet A et les actions générales ; chaque écran y ajoute les siennes) · evenements.js · demarrage.js
+                  graphe-doigt.js · mesure.js · banques.js · actions.js (l'objet A et les actions générales ; chaque écran y ajoute les siennes) · navigation.js (le chemin suivi, les retours) · evenements.js · demarrage.js
     solde/        accueil.js · mise-a-jour.js · operations.js · semaine.js · quotidien.js · selon-le-jour.js · etsi.js · calendrier.js · cycles.js · ticket.js
+    budget/       budget.js (l'onglet Budget) · apercus.js (ses lignes et ses vignettes)
     historique/   historique.js · entre-deux.js · detail.js · stats.js · inspection.js · reconstitution.js
-    previsionnel/ recevoir.js · debiter.js · voyages.js · projet-jours.js · sur-mesure.js · courbe.js · page.js (Réglages › Prévisionnel)
+    previsionnel/ recevoir.js · debiter.js · voyages.js · projet-jours.js · sur-mesure.js · courbe.js · page.js (Budget › Prévisionnel)
     epargne/      epargne.js · graphiques.js · livret.js · projets.js · rendement-reel.js · reprise.js · parts-sociales.js · assurance-vie.js
     bourse/       bourse.js · cours.js · lignes.js · fiche.js · prevenir.js · ordres.js · comptes.js · guide-enveloppes.js · chiffres.js · frais.js
     patrimoine/   patrimoine.js · virements.js · paliers.js · collections-marche.js · collections-zebradex.js · collections-ecran.js
     reglages/     reglages.js · comptes.js · paies.js · notifications.js · donnees.js · premier-lancement.js · mise-a-jour-app.js · journal-des-versions.js (LOG)
-    (chaque sous-page de Réglages est une fonction pageXxx dans le fichier de son domaine ; settings() garde l'accueil et la table)
+    (chaque sous-page de Budget ou de Réglages est une fonction pageXxx dans le fichier de son domaine ; settings() garde l'accueil et la table)
     aide/         visite.js · guides.js (GUIDES) · guides-pas-a-pas.js · aide.js · fonctions.js (HELP_FEATS)
     ia/           ia.js · page.js · quotidien.js · bourse.js · export.js
     android/      notifications.js (fullPlan, syncNotif) · widgets.js (widgetSnap)

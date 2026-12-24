@@ -30,16 +30,16 @@ function helpPage() {
 Object.assign(A, {
   helpOpen: v => { ui.help = ui.help === v ? '' : v; },
   helpGo: v => { const [k, x] = v.split(':'), y = v.slice(k.length + 1);
-    if (k === 'sub') { ui.sub = y; window.scrollTo(0, 0); return; }
+    if (k === 'sub') return A.sub(y);
     if (k === 'view') { ui.tab = 'home'; ui.sub = ''; ui.view = y; window.scrollTo(0, 0); return; }
     if (k === 'demo') return demo ? A.demoQuit() : A.demoStart();
-    if (k === 'tab') { ui.tab = y; ui.sub = ''; ui.view = null; window.scrollTo(0, 0); return; }
+    if (k === 'tab') return A.tab(y);
     if (k === 'add') { ui.tab = 'savings'; ui.sub = ''; A.newSaving(); ui.form.type = y; return; }
     if (k === 'bg') { openBg(null); A.bgKind(y); return; }
     if (k === 'av') { openAv(null); return; }
     if (k === 'parts') { openParts(null); return; }
     if (k === 'move') return A.moveNew('');
-    if (k === 'prog') return A.progOpen('');
+    if (k === 'prog') return A.progOpen();
     if (k === 'rapport') return A.rpOpen('help');
     if (k === 'wif') { ui.tab = 'home'; ui.view = null; ui.sub = ''; return A.wifOpen(); }
     if (k === 'proj') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; return A.projNew(); }

@@ -25,7 +25,7 @@ function ageCurve(M) {
 <text x="0" y="${H + 13}" font-size="10" fill="#8A8D96">${dm(i0)}</text><text x="${W}" y="${H + 13}" text-anchor="end" font-size="10" fill="#8A8D96">${dm(i1)}</text></svg>`;
 }
 function ageView() {
-  const t = T(), M = ageData(), back = '<button class="link" data-a="goHist" style="align-self:flex-start">‹ Historique des soldes</button><h1>L\'âge de votre argent <span class="beta">BETA</span></h1>';
+  const t = T(), M = ageData(), back = backLink() + '<h1>L\'âge de votre argent <span class="beta">BETA</span></h1>';
   if (!M) return `<main class="page">${back}<div class="mut">Il faut au moins quatre mises à jour, dont une dépense dans les 30 derniers jours, pour savoir depuis combien de temps votre argent attend avant d'être dépensé.</div></main>`;
   const cyc = ageCyc(M), dv = M.before != null ? M.age - M.before : null;
   const verdict = M.age >= cyc ? `Votre argent attend plus d'un cycle de paie (${days(cyc)}) : vous dépensez l'argent d'une paie précédente, pas celui de la dernière.`

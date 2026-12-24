@@ -34,7 +34,7 @@ function cyBar(d, big) {
 function cyclesView() {
   const { rows, skip } = cycleRows(), bl = featOn('bilan'), R = rows.slice(-12), n = R.length;
   const why = 'Seuls vos soldes réellement saisis sont montrés, jamais d\'estimation. Le prévu est celui noté par l\'app au début de chaque cycle. Pour un chiffre plus juste, mettez vos soldes à jour la veille de la paie.' + (skip ? ' ' + skip + ' cycle' + (skip > 1 ? 's' : '') + ' sans saisie, non affiché' + (skip > 1 ? 's' : '') + '.' : '');
-  const top = `<main class="page"><button class="link" data-a="view" data-v="" style="align-self:flex-start">‹ Solde</button><h1>Fins de cycle</h1>`;
+  const top = `<main class="page">${backLink()}<h1>Fins de cycle</h1>`;
   if (!n) return `${top}<div class="mut">Pas encore de fin de cycle avec un solde saisi.</div></main>`;
   /* barres : le solde de fin ; trait : le prévu. Au doigt, le cycle se lit au-dessus ; un toucher bref ouvre son bilan */
   const H = 120, all = R.flatMap(r => [r.v, r.f || 0]).concat(0), hi = Math.max(...all, 1), lo = Math.min(...all, 0), Y = v => 6 + (hi - v) / (hi - lo) * (H - 12), slot = 1 / Math.max(n, 6), x = k => (k + .5) * slot;
@@ -49,7 +49,7 @@ ${featOn('compare') ? '<button class="row" data-a="view" data-v="cmp" style="min
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  cycHide: v => { const n = E.copy(S); n.cycSeen = Number(v); commit(n, 'Masqué. Le bilan reste dans Réglages › Historique › Fins de cycle'); return true; },
+  cycHide: v => { const n = E.copy(S); n.cycSeen = Number(v); commit(n, 'Masqué. Le bilan reste dans Budget › Historique › Fins de cycle'); return true; },
   surplusGo: v => { const L = E.cycleEnd(S, Number(v)), sp = L && L.diff ? Math.floor(L.diff / 1000) * 1000 : 0, best = bestLivret(sp), cc = (S.banks || [])[0]; ui.form = Object.assign(nf(), { from: cc ? 'cc:' + cc.id : '', to: best ? 's:' + best.id : '', amount: plain(sp), date: E.iso(T()), lab: 'Surplus du cycle', rule: false, seen: false, surplusFor: Number(v) }); ui.sheet = 'move'; },
   surplusNo: v => { S.surplusDone = Object.assign({}, S.surplusDone, { [v]: true }); save(); }
 });

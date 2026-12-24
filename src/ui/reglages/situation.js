@@ -1,4 +1,4 @@
-/* Réglages · Changer de situation : le mois type d'aujourd'hui et celui d'après, côte à côte. Ouvert depuis Réglages › Avancé et le cash flow.
+/* Budget · Changer de situation : le mois type d'aujourd'hui et celui d'après, côte à côte. Ouvert depuis Budget (vignette) et le cash flow.
    Dépend de : E.situation (calc/situation.js), FX (solde/flux.js, couleurs des familles), blE, blD (solde/bilan.js), amountBox, field.
    Règle : une simulation, gardée dans S.sit pour y revenir ; ni les opérations ni le reste à vivre ne changent. */
 const SI_N = { fixe: 'Échéances', abo: 'Abonnements', vie: 'Quotidien', sav: 'Épargne', inv: 'Bourse' };
@@ -34,7 +34,7 @@ function sitSheet() {
 const siPut = fn => { const n = E.copy(S), s = siSit(n); fn(s); if (!Object.keys(s.ch).length && !s.add.length && !s.cost) delete n.sit; commit(n, ''); return true; };
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  sitOpen: () => { ui.tab = 'settings'; ui.view = ''; ui.sub = 'sit'; window.scrollTo(0, 0); },
+  sitOpen: () => A.sub('sit'),
   sitEdit: v => {
     if (v === '$cost') { ui.form = { error: '', id: v, a: S.sit && S.sit.cost ? plain(S.sit.cost) : '' }; ui.sheet = 'sit'; return; }
     const x = E.situation(S, T(), S.sit).lines.find(y => y.id === v); if (!x) return;

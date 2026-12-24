@@ -21,7 +21,7 @@ const tripModeOf = tr => E.tripAdv(tr) ? '2' : tr.home ? '1' : '0';
 /* où en est une dépense du projet, pour sa ligne */
 const tripWhere = e => { const Z = E.tripState(S, e, T()), g = e.amount > 0; return Z.s === 'in' ? (Z.i === e.i ? '' : (g ? 'reçue le ' : 'débitée le ') + dm(Z.i)) : Z.s === 'wait' ? `<span class="tr-w">pas encore ${g ? 'reçue' : 'débitée'}</span>` : Z.s === 'next' ? 'prévue' : ''; };
 /* « du 18 déc. au 29 déc. », « le mar. 22 déc. » pour un seul jour */
-const tripFrom = tr => tr.start === tr.end ? 'le ' + dmw(tr.start) : `du ${dm(tr.start)} au ${dm(tr.end)}`;
+const tripFrom = tr => tr.start === tr.end ? 'le ' + dmw(tr.start) : `du ${E.parts(tr.start).m === E.parts(tr.end).m && tr.end - tr.start < 31 ? dm(tr.start).split(' ')[0] : dm(tr.start)} au ${dm(tr.end)}`;
 /* « 18 → 22 », ou « 28 déc. → 3 janv. » d'un mois à l'autre */
 const tripSpan = (a, b) => { const p = E.parts(a), q = E.parts(b); return a === b ? dm(a) : p.m === q.m && p.y === q.y ? p.d + ' → ' + q.d : dm(a) + ' → ' + dm(b); };
 /* le bandeau bleu : ce qu'il reste pour aujourd'hui, avant le départ ce que chaque jour aura, à la fin le bilan */
@@ -54,7 +54,7 @@ function tripView() {
   const seen = R.days.filter(d => d.on && d.life > 0), wait = R.days.filter(d => d.est > 0), rng = L => tripSpan(L[0].i, L[L.length - 1].i), n = R.by.split && len;
   const lifeRow = (L, v, l, s, a) => L.length ? `<${a ? `button data-a="${a}"` : 'div'} class="row"><span class="d">${rng(L)}</span><span class="grow">${l}<span class="sub">${s}</span></span><span class="${a ? 'down' : 'mut'}">−${money(v)}</span></${a ? 'button' : 'div'}>` : '';
   const how = e => { const m = R.mode[e.id], one = A && !hab && e.sp && e.sp !== A.big; return m === 'split' ? `répartie : ${trE(Math.round(Math.abs(e.amount) / n))} par jour` : one ? (m === 'day' ? 'sur son jour' : 'à part') : ''; };
-  return `<main class="page" style="gap:0"><div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="view" data-v="">‹ Solde</button><button class="btn" data-a="editTrip" data-v="${tr.id}">Modifier</button></div>
+  return `<main class="page" style="gap:0"><div style="display:flex;justify-content:space-between;align-items:center">${backLink()}<button class="btn" data-a="editTrip" data-v="${tr.id}">Modifier</button></div>
 <div style="margin-top:8px;font-size:13px" class="mut">${tripIco(tr)} ${esc(tr.name)} · ${tripFrom(tr)} · ${status}</div>
 <div class="num" style="white-space:nowrap;color:${R.rest < 0 ? '#C8261B' : '#101114'}">${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : `<span style="font-size:86px">${parts[0]}</span><span style="font-size:38px">,${parts[1]}</span>`}</div>
 <div class="mut">${R.rest < 0 ? 'au-delà des' : over ? 'pas dépensés sur' : 'restent sur'} ${money(tr.budget)} de budget${hab && !over && R.rest > 0 ? ', mis de côté jusqu\'au ' + dm(tr.end) : ''}</div>
@@ -128,7 +128,7 @@ Object.assign(A, {
   tripSweep: v => { const tr = tripOf(ui.tripId), m = Number(v), best = bestLivret(m), cc = (S.banks || [])[0]; if (!tr || !best || !cc) return; ui.form = Object.assign(nf(), { from: 'cc:' + cc.id, to: 's:' + best.id, amount: plain(m), date: E.iso(T()), lab: 'Reste : ' + tr.name, rule: false, seen: false, tripFor: tr.id }); ui.sheet = 'move'; },
   tripSweepNo: () => { const n = E.copy(S), tr = n.trips.find(x => x.id === ui.tripId); if (!tr) return; tr.swept = T(); commit(n, 'Laissé sur le compte'); return true; },
   /* ses dépenses déjà débitées restent dans l'historique : l'argent est bien sorti ces jours-là */
-  deleteTrip: () => { const n = E.copy(S), id = ui.form.id; n.extras.forEach(e => { if (e.trip === id) delete n.over[e.id]; }); n.trips = n.trips.filter(x => x.id !== id); n.extras = n.extras.filter(e => e.trip !== id); ui.view = null; commit(n, 'Supprimé'); return true; },
+  deleteTrip: () => { const n = E.copy(S), id = ui.form.id; n.extras.forEach(e => { if (e.trip === id) delete n.over[e.id]; }); n.trips = n.trips.filter(x => x.id !== id); n.extras = n.extras.filter(e => e.trip !== id); navBack(); commit(n, 'Supprimé'); return true; },
   newTripOp: v => { const tr = tripOf(v); ui.form = Object.assign(nf(), { tid: v, sign: 'out', amount: '', label: '', st: '', sp: '', date: E.iso(Math.min(T(), tr.end)) }); ui.sheet = 'tripop'; },
   editTripOp: v => { const e = S.extras.find(x => x.id === v); ui.form = Object.assign(nf(), { tid: e.trip, id: e.id, sign: e.amount > 0 ? 'in' : 'out', amount: plain(Math.abs(e.amount)), label: e.label, st: '', sp: e.sp || '', date: E.iso(e.i) }); ui.sheet = 'tripop'; },
   saveTripOp: () => {

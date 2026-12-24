@@ -1,6 +1,6 @@
-/* Prévisionnel · page Réglages › Prévisionnel : à recevoir, à débiter, voyages, avec la règle du prévisionnel.
+/* Prévisionnel · page Budget › Prévisionnel : à recevoir, à débiter, voyages, avec la règle du prévisionnel.
    Dépend de : previsionnel/recevoir.js, debiter.js, voyages.js, courbe.js (la courbe en tête). */
-/* sous-page Réglages › Prévisionnel (à recevoir, à débiter, voyages) */
+/* sous-page Budget › Prévisionnel (à recevoir, à débiter, voyages) */
 function pageTrips() {
   const P = rvPend().slice().sort((a, b) => rvLate(b) - rvLate(a) || (a.dueI == null) - (b.dueI == null) || (a.dueI || 0) - (b.dueI || 0)), G = (S.recv || []).filter(r => r.got).sort((a, b) => b.got.i - a.got.i), rt = rvTot(), TR = (S.trips || []).slice().sort((a, b) => b.start - a.start);
     const rvRow = r => `<button class="row rv-row" data-a="openRecv" data-v="${r.id}"><span class="grow">${esc(r.name)}<span class="sub${rvLate(r) ? ' rv-late' : ''}">${r.got ? 'Reçue le ' + dm(r.got.i) : (rvLate(r) ? 'En retard · ' : '') + rvDueTxt(r)}${r.bank && !r.got ? ' · ' + esc(r.bank) : ''}</span></span><span class="rv-amt${r.got ? ' got' : ''}">${r.got ? '+' + money(r.got.a) : rvAmt(r)}<span class="sub">${r.got ? 'reçue' : r.mode === 'sure' ? 'montant sûr' : r.mode === 'about' ? 'environ' : 'fourchette'}</span></span></button>`;

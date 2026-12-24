@@ -5,6 +5,7 @@ Une app d'information avant tout : tout reste sur le téléphone, sans compte ni
 
 <p>
 <img src="docs/accueil.png" width="200" alt="Accueil : reste à vivre et courbe jusqu'à la paie">
+<img src="docs/budget.png" width="200" alt="Budget : ce que devient la paie, poste par poste">
 <img src="docs/historique.png" width="200" alt="Historique des soldes : réel et attendu">
 <img src="docs/previsionnel.png" width="200" alt="Prévisionnel : à recevoir, à débiter, voyages">
 </p>
@@ -30,6 +31,7 @@ Une app d'information avant tout : tout reste sur le téléphone, sans compte ni
 ## Ce qu'elle fait
 
 - **Reste à vivre** jusqu'à la paie, et par jour : solde saisi, opérations mensuelles et exceptionnelles, dépense quotidienne prévue. La courbe montre le point bas et la veille de paie.
+- **Budget** : ce que devient chaque paie, poste par poste (parti, à venir), et ce qui en reste libre.
 - **Mise à jour des soldes** en quelques secondes. L'app compare au solde attendu et explique l'écart : dépassement, marge ou « dans le prévu ».
 - **Budget de la semaine** : le montant du jour crédité chaque matin, la dépense réelle déduite.
 - **Prévisionnel** : voyages (budget réservé), sommes à recevoir (comptées une fois arrivées), dépenses pas encore débitées.

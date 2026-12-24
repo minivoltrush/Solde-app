@@ -81,6 +81,14 @@ MESURE = """async c => { const q = () => document.querySelector('.scrub[data-sc=
   f('pointerdown', .15); await new Promise(r => setTimeout(r, 450)); f('pointermove', .5); f('pointermove', .92); f('pointerup', .92); return !!document.querySelector('.ms-cd, .ms-w'); }"""
 
 
+def pages(pg, act):
+    """Toutes les sous-pages : celles que listent l'onglet Budget et les Réglages, derrière sa roue."""
+    out = []
+    for t in ('budget', 'settings'): act('tab', t); out += pg.evaluate("() => [...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v)")
+    assert 'monthly' in out and 'notif' in out and len(set(out)) > 14, 'sous-pages introuvables : ' + ', '.join(out)
+    return list(dict.fromkeys(out + ['sit']))
+
+
 def visite(pg, url, etat, verifie, moitie):
     """Ouvre chaque onglet, chaque sous-page des réglages, chaque vue et les feuilles qu'ouvrent leurs lignes ; moitie : 0 à 3, un écran sur quatre."""
     pg.goto('about:blank'); pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(etat))
@@ -90,9 +98,7 @@ def visite(pg, url, etat, verifie, moitie):
           (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }""", [a, v])
         pg.wait_for_timeout(120)
     n, rang, ou, vues = 0, 0, OU, set()
-    act('tab', 'settings')  # la liste des sous-pages se lit d'abord : une feuille ouverte en route peut la cacher
-    subs = pg.evaluate("() => [...new Set([...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v))]")
-    assert len(subs) > 10, 'sous-pages des réglages introuvables'
+    subs = pages(pg, act)  # la liste des sous-pages se lit d'abord : une feuille ouverte en route peut la cacher
     def mesure(nom):
         """Chaque courbe encore jamais vue : la mesurer, puis revérifier l'écran, la feuille et toutes ses lignes."""
         for c in pg.evaluate("() => [...document.querySelectorAll('.scrub')].map(e => e.dataset.sc)"):
@@ -110,14 +116,14 @@ def visite(pg, url, etat, verifie, moitie):
             aller()
             a = pg.evaluate("i => { const e = [...document.querySelectorAll('#app [data-a]')].filter(e => RX.test(e.dataset.a))[i]; if (!e) return ''; e.click(); return e.dataset.a + ' ' + (e.dataset.v || ''); }".replace('RX', LIGNES), i)
             pg.wait_for_timeout(120); ou[0] = nom + ' › ' + a; verifie(ou[0]); mesure(ou[0]); act('close')
-    for t in ['home', 'savings', 'invest', 'settings']:
+    for t in ['home', 'budget', 'savings', 'invest', 'settings']:
         lieu(t, lambda t=t: act('tab', t))
     for v in VUES:
         lieu('vue ' + v, lambda v=v: (act('tab', 'home'), act('view', v)))
     for a in ['wiOpen', 'wiBuy', 'mixOpen']:
         lieu('envie › ' + a, lambda a=a: (act('tab', 'home'), act(a, 'v1')))
     for s in subs:
-        lieu('réglages › ' + s, lambda s=s: (act('tab', 'settings'), act('sub', s)))
+        lieu('réglages › ' + s, lambda s=s: act('sub', s))
     return n
 
 
@@ -150,11 +156,9 @@ def mode_test(b, err):
         v = pg.evaluate('() => window.__csp.splice(0)')
         if v: err.append('CSP, mode test › ' + nom + ' : ' + '; '.join(sorted(set(v))))
         if len(texte()) < 200: err.append('mode test › ' + nom + ' : écran vide')
-    for t in ['home', 'savings', 'invest', 'settings']: act('tab', t); vu(t)
+    for t in ['home', 'budget', 'savings', 'invest', 'settings']: act('tab', t); vu(t)
     for v in VUES: act('tab', 'home'); act('view', v); vu('vue ' + v)
-    act('tab', 'settings')
-    for sub in pg.evaluate("() => [...new Set([...document.querySelectorAll('#app [data-a=sub]')].map(e => e.dataset.v))]"):
-        act('tab', 'settings'); act('sub', sub); vu('réglages › ' + sub)
+    for sub in pages(pg, act): act('sub', sub); vu('réglages › ' + sub)
     act('tab', 'savings'); act('yrOpen'); pg.wait_for_timeout(200); act('yrShare'); pg.wait_for_timeout(600); act('wrapClose')  # l'image de l'année ne sort pas
     act('tab', 'settings'); act('sub', 'pc'); vu('réglages › pc'); act('mirPair', '1'); act('mirForget')  # le Miroir reste celui des vraies données
     act('tab', 'settings'); act('sub', 'data')

@@ -5,7 +5,7 @@ function paySheet() {
   return head('Paie') + `<div class="mut">${f.assumed ? 'Date et montant supposés : corrigez-les si vous les connaissez.' : f.orig == null ? 'Date à laquelle le salaire est arrivé sur le compte.' : 'Paie confirmée.'}</div>` + amountBox('p-amt', f.amount, 'data-in="form" data-v="amount" data-auto aria-label="Montant"', 'plus', '+') + field('Date', 'p-date', 'date', 'date', '') +
     (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') + `<div style="display:flex;justify-content:space-between;align-items:center">${f.assumed || f.orig == null ? '<span></span>' : `<button class="btn danger" data-a="delPay">Retirer</button>`}<button class="btn pri" data-a="savePay">Enregistrer</button></div>`;
 }
-/* sous-page Réglages › Paies */
+/* sous-page Budget › Paies */
 /* statut : jour fixe, ou calendrier des agents de l'État (E.payEtat) ; avec ce dernier, les paies des 12 prochains mois, il ne reste que les montants */
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 function pagePay() {

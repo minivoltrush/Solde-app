@@ -2,9 +2,10 @@
    Dépend de : tous les domaines.
    Règle : une action qui renvoie true gère son rendu elle-même ; sinon le gestionnaire de clic appelle render(). */
 const A = {
-  sub: v => { ui.sub = v; ui.resetArm = false; ui.dvArm = false; ui.ri = null; if (v === 'hist') ui.hview = ''; window.scrollTo(0, 0); },
+  /* une page de Budget ou de Réglages, d'où qu'on l'ouvre */
+  sub: v => { ui.tab = 'settings'; ui.view = null; ui.sheet = null; ui.sub = v; ui.resetArm = false; ui.dvArm = false; ui.ri = null; if (v === 'hist') ui.hview = ''; window.scrollTo(0, 0); },
   view: v => { ui.view = v || null; if (v) ui.tab = 'home'; window.scrollTo(0, 0); },
-  tab: v => { ui.view = null; ui.bd = null; ui.pan = 0; ui.upAll = false; if (v === 'settings' && ui.tab === 'settings') ui.sub = ''; ui.tab = v; ui.flash = ''; ui.resetArm = false; window.scrollTo(0, 0); if (v === 'invest') refresh(false); },
+  tab: v => { ui.view = null; ui.bd = null; ui.pan = 0; ui.upAll = false; if (v === 'settings') ui.sub = ''; ui.tab = v; ui.flash = ''; ui.resetArm = false; window.scrollTo(0, 0); if (v === 'invest') refresh(false); },
   hide: () => { S.settings.hidden = !S.settings.hidden; save(); },
   undo: () => { if (prev) { S = prev; prev = null; save(); ui.flash = 'Annulé'; } },
   noflash: () => { ui.flash = ''; },

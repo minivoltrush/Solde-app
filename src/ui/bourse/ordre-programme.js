@@ -1,6 +1,6 @@
 /* Bourse · l'ordre programmé : la fiche de l'ordre qui suit un versement vers la Bourse (feuille ui.sheet = 'ord', ui.form.occ : son échéance).
    Avant le jour : le nombre de parts estimé et ce qui peut le changer. Le jour venu : la même fiche, à valider (prix payé facultatif).
-   Ouverte depuis la ligne discrète de l'accueil le jour même, « À venir », la carte de Bourse et Réglages › Épargne programmée.
+   Ouverte depuis la ligne discrète de l'accueil le jour même, « À venir », la carte de Bourse et Budget › Épargne programmée.
    Le dessin : le cours du dernier mois, posé sur des bandes ; chaque bande est un nombre de parts, celui que l'argent du versement permet à ce
    cours. À droite, d'aujourd'hui au jour de l'ordre, où le cours peut aller.
    Dépend de : E.progOrders, ordQty, ordPx, pxMove, ordPlace (calc/ordre.js), clOf (clotures.js), acctCashC (comptes.js), shortName, oid, syncPos
@@ -31,7 +31,7 @@ function ordHome() { const L = ordToday(); return L.length ? `<div class="od-hom
 function ordCard() {
   const P = E.progPlans(S, T()).filter(p => p.kind === 'inv'), O = ordList(), L = P.map(p => ({ p, x: O.find(x => x.rule === p.id && ['todo', 'due', 'next'].includes(x.state)) })); if (!L.some(l => l.x)) return progCard('inv');
   const tot = P.reduce((s, p) => s + p.month, 0);
-  return `<div class="od-card"><button class="od-ct" data-a="progOpen" data-v="invest"><span class="dt-k">Investissement programmé</span><span class="mut">${blE(tot)} par mois ›</span></button>${L.slice(0, 3).map(({ p, x }) => x ? ordRow(x) : `<button class="od-r" data-a="progEdit" data-v="${esc(p.id)}"><span class="grow"><b>${blE(p.a)} vers ${esc(pgName(p.dest))}</b><span class="sub">Choisissez le titre à acheter</span></span><span class="mut" aria-hidden="true">›</span></button>`).join('')}</div>`;
+  return `<div class="od-card"><button class="od-ct" data-a="progOpen"><span class="dt-k">Investissement programmé</span><span class="mut">${blE(tot)} par mois ›</span></button>${L.slice(0, 3).map(({ p, x }) => x ? ordRow(x) : `<button class="od-r" data-a="progEdit" data-v="${esc(p.id)}"><span class="grow"><b>${blE(p.a)} vers ${esc(pgName(p.dest))}</b><span class="sub">Choisissez le titre à acheter</span></span><span class="mut" aria-hidden="true">›</span></button>`).join('')}</div>`;
 }
 /* Le cours sur ses bandes : une bande par nombre de parts, celle de l'ordre en bleu ; x : l'ordre, n : ses parts */
 function ordChart(x, n) {

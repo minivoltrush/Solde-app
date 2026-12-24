@@ -5,7 +5,8 @@
    Tout vient du moteur (ops, dailyOf, et les virements déjà faits, appliqués aux soldes sans passer par ops) : les montants sont ceux du
    reste à vivre et de la courbe, rien n'est estimé à part.
    Pas de catégories (rejetées) : des familles tirées de ce que l'app sait déjà (nature de l'opération, abonnement ou pas, destination).
-   Périodes : 'type' (le mois type : un mois ordinaire, voir fluxType), 'cycle' (de la dernière paie à la veille de la suivante, passé compris),
+   Périodes : 'type' (le mois type : un mois ordinaire, voir fluxType), 'cycle' (de la dernière paie à la veille de la suivante, passé compris ;
+   avec opt.real, ce qui est déjà parti est au réel : la page Budget, calc/budget.js, et « Ce cycle » disent alors le même chiffre),
    'month' (l'année / 12), 'year' (les 365 jours à venir ; plus montré, il sert au mois moyen), 'past' (un cycle terminé, au réel : fluxPast).
    Dépend de E (engine.js : ops, dailyOf, summary, lastPay, paydays, segs, ruleActive, shapeNext, amtAt ; abonnements.js : isAbo ;
    programme.js : progKind). Montants en centimes, jours depuis 1970. */
@@ -15,6 +16,11 @@ function makeFlux(E) {
 /* familles, dans l'ordre du dessin (haut en bas) */
 const SRC = ['paie', 'reg', 'excIn', 'savIn', 'short'], USE = ['fixe', 'abo', 'vie', 'trip', 'exc', 'sav', 'inv', 'rest', 'free'];
 /* période : { from, to } jours inclus. Cycle : depuis la dernière paie (à défaut un mois avant la prochaine), jusqu'à la veille de la prochaine. */
+/* le premier jour qui n'est pas encore passé, au jour t : aujourd'hui, demain le jour d'une saisie */
+const dayNext = (st, t) => { const now = Math.max(t, st.anchor); return now === st.anchor ? now + 1 : now; };
+/* une opération déjà partie du compte (ou arrivée) : son jour est passé, elle a été comptée par une mise à jour, ou validée ; la réserve d'un
+   voyage n'est jamais partie */
+function opGone(st, o, first) { const w = (st.over || {})[o.id] || {}; return o.kind !== 'voyage' && (o.i < first || !!w.done || w.ok != null); }
 function fluxSpan(st, t, mode) {
   if (mode !== 'cycle') return { from: t, to: t + 364 };
   const next = E.summary(st, t).pay.i; let from = E.lastPay(st, t);
@@ -33,33 +39,50 @@ function fluxKind(st, o, abos) {
 }
 /* Le cash flow d'une période. opt : { abos (sépare les abonnements, défaut vrai), day (montant du quotidien d'un jour, défaut E.dailyOf) }.
    Rend { mode, from, to, days, src: [{k, a, items}], use: [...], tin, tout } ; items : [{ id, label, a, n, i }] regroupés par échéance
-   (ou par libellé), du plus gros au plus petit. tin = tout toujours : 'rest' ou 'short' équilibre. Familles vides absentes. */
+   (ou par libellé), du plus gros au plus petit. tin = tout toujours : 'rest' ou 'short' équilibre. Familles vides absentes.
+   opt.real, cycle en cours seulement : { sp : le quotidien vraiment dépensé depuis la paie, exc : les dépenses exceptionnelles de l'historique, note },
+   d'après les mises à jour (hSince, calc/history.js). Chaque famille et chaque ligne disent alors g, ce qui en est déjà parti ou arrivé, et nx, le
+   jour de la prochaine échéance. Le quotidien vaut alors ce qui a été dépensé (g), plus le montant des jours qui restent, comme sur la courbe ;
+   plan : son budget pour les jours déjà passés, nx : combien de jours restent. */
 function flux(st, t, mode, opt) {
   opt = opt || {}; const abos = opt.abos !== false, day = opt.day || (i => E.dailyOf(st, i));
   if (mode === 'type') return fluxType(st, t, opt);
   if (mode === 'month') return fluxMonth(flux(st, t, 'year', opt));
   const { from, to, pay } = opt.span || fluxSpan(st, t, mode), G = { src: {}, use: {} };
-  const add = (side, k, key, label, a, i) => { const g = G[side][k] = G[side][k] || { k, a: 0, items: {} }, it = g.items[key] = g.items[key] || { id: key, label, a: 0, n: 0, i }; g.a += a; it.a += a; it.n++; };
-  const O = E.ops(st, from - 1, to, true);
+  /* au réel : est parti ce qui précède le premier jour encore à vivre (celui du reste à vivre, summary), ou ce qui est validé ou débité en avance */
+  const real = mode === 'cycle' && opt.real || null, now = Math.max(t, st.anchor), first = dayNext(st, t);
+  const add = (side, k, key, label, a, i, gone, dest) => { const g = G[side][k] = G[side][k] || { k, a: 0, items: {} }, it = g.items[key] = g.items[key] || { id: key, label, a: 0, n: 0, i }; g.a += a; it.a += a; it.n++;
+    if (!real) return; if (dest) it.dest = dest; g.g = g.g || 0; it.g = it.g || 0; if (gone) { g.g += a; it.g += a; } else if (it.nx == null || i < it.nx) it.nx = i; };
+  const O = E.ops(st, from - 1, to, true, real ? now : undefined);
   /* les virements déjà faits entre un compte courant et l'épargne ou la Bourse (le moteur les applique aux soldes, hors ops) */
   (st.moves || []).forEach(m => { const f = /^cc:/.test(m.from), t2 = /^cc:/.test(m.to); if (m.prog || f === t2 || m.i < from || m.i > to) return; O.push({ id: 'mv@' + m.id, i: m.i, amount: f ? -m.amount : m.amount, label: m.lab || 'Virement', kind: 'move', move: m.id }); });
   /* les sommes à recevoir, une fois arrivées (S.recv, hors ops elles aussi) */
   (st.recv || []).forEach(r => { const g = r.got; if (g && g.i >= from && g.i <= to) O.push({ id: 'rv@' + r.id, i: g.i, amount: g.a, label: r.name, kind: 'recv' }); });
   /* la paie qui ouvre le cycle : le moteur ne suppose pas une paie déjà passée (il part de la dernière saisie) ; on la compte, au montant
-     de la liste si elle y est, sinon à celui de la paie suivante */
-  if (pay != null && !O.some(o => o.kind === 'paie' && o.i === pay)) { const L = (st.pay.list || []).find(p => p.i === pay), nx = E.paydays(st, to + 40).find(p => p.i > pay), a = opt.payA != null ? opt.payA : L ? L.amount : nx ? nx.amount : st.pay.salary; if (a) O.unshift({ id: 'pay@' + pay, i: pay, amount: a, label: 'Salaire', kind: 'paie' }); }
+     de la liste si elle y est, sinon à celui de la paie suivante. Une paie marquée « pas encore passée » a changé de jour : c'est la même */
+  if (pay != null && !O.some(o => o.kind === 'paie' && Math.abs(o.i - pay) <= 12)) { const L = (st.pay.list || []).find(p => p.i === pay), nx = E.paydays(st, to + 40).find(p => p.i > pay), a = opt.payA != null ? opt.payA : L ? L.amount : nx ? nx.amount : st.pay.salary; if (a) O.unshift({ id: 'pay@' + pay, i: pay, amount: a, label: 'Salaire', kind: 'paie' }); }
   const trip = id => (st.trips || []).find(x => x.id === id);
-  O.forEach(o => { if (!o.amount) return; const [side, k] = fluxKind(st, o, abos), tr = k === 'trip' && trip(o.trip); add(side, k, o.rule || o.trip || o.label, tr ? tr.name : o.label.replace(/ \(date supposée\)$/, ''), Math.abs(o.amount), o.i); });
+  O.forEach(o => { if (!o.amount) return; const [side, k] = fluxKind(st, o, abos), tr = k === 'trip' && trip(o.trip), mv = o.move && (st.moves || []).find(m => m.id === o.move);
+    add(side, k, o.rule || o.trip || o.label, tr ? tr.name : o.label.replace(/ \(date supposée\)$/, ''), Math.abs(o.amount), o.i, opGone(st, o, first), o.dest || (mv ? (o.amount < 0 ? mv.to : mv.from).replace(/^s:/, '') : '')); });
   /* la vie d'un projet qui remplace le quotidien : déjà sortie de son budget (E.tripRun), elle reste de sa famille ; un cycle terminé la compte au réel */
-  if (opt.delta == null) (st.trips || []).forEach(tr => { if (E.tripStay(tr) || tr.start > to || tr.end < from) return; const a = E.tripRun(st, tr, st.anchor + 1).days.reduce((s, d) => s + (d.i >= from && d.i <= to ? d.life : 0), 0); if (a > 0) add('use', 'trip', tr.id, tr.name, a, Math.max(from, tr.start)); });
+  if (opt.delta == null) (st.trips || []).forEach(tr => { if (E.tripStay(tr) || tr.start > to || tr.end < from) return; const a = E.tripRun(st, tr, real ? now : st.anchor + 1).days.reduce((s, d) => s + (d.i >= from && d.i <= to ? d.life + (real ? d.est : 0) : 0), 0); if (a > 0) add('use', 'trip', tr.id, tr.name, a, Math.max(from, tr.start), true); });
   /* le quotidien : le budget de chaque jour de la période (suspendu pendant un voyage, montant propre à une semaine compris) */
   let vie = 0, nd = 0; for (let i = from; i <= to; i++) { const a = day(i); if (a > 0) { vie += a; nd++; } }
   /* cycle terminé (delta : ce que le solde a gagné ou perdu) : le quotidien est ce que les opérations n'expliquent pas ; négatif, c'est une rentrée */
   if (opt.delta != null) { vie = Object.values(G.src).reduce((s, g) => s + g.a, 0) - Object.values(G.use).reduce((s, g) => s + g.a, 0) - opt.delta; nd = to - from + 1; if (vie < 0) { add('src', 'excIn', 'plus', 'Rentrées non expliquées', -vie, from); vie = 0; } }
-  if (vie > 0) G.use.vie = { k: 'vie', a: vie, items: { vie: { id: 'vie', label: 'Le quotidien', a: vie, n: nd, i: from } } };
+  /* cycle en cours, au réel : dépensé d'après les mises à jour, puis le montant de chaque jour écoulé depuis la dernière (comme le solde estimé), puis
+     celui des jours qui restent ; un solde monté sans opération, au-delà de ce qui a été dépensé, est une rentrée */
+  let gone = 0, plan = 0, left = 0;
+  if (real) {
+    gone = Math.round(real.sp || 0); vie = 0; for (let i = Math.max(from, st.anchor + 1); i < first; i++) gone += E.dailyOf(st, i);
+    for (let i = from; i <= to; i++) { const a = Math.max(0, day(i)); if (i < first) plan += a; else { vie += a; if (a) left++; } }
+    if (gone < 0) { add('src', 'excIn', 'plus', 'Rentrées non expliquées', -gone, from, true); gone = 0; } vie += gone;
+    if (real.exc > 0) add('use', 'exc', 'xc', real.note || 'Dépense exceptionnelle', real.exc, from, true);
+  }
+  if (vie > 0) G.use.vie = Object.assign({ k: 'vie', a: vie, items: { vie: { id: 'vie', label: 'Le quotidien', a: vie, n: nd, i: from } } }, real ? { g: gone, plan, nx: left } : {});
   const sum = side => Object.values(G[side]).reduce((s, g) => s + g.a, 0), tin = sum('src'), tout = sum('use');
   if (tin > tout) G.use.rest = { k: 'rest', a: tin - tout, items: {} }; else if (tout > tin) G.src.short = { k: 'short', a: tout - tin, items: {} };
-  const list = (side, order) => order.filter(k => G[side][k]).map(k => { const g = G[side][k]; return { k, a: g.a, items: Object.values(g.items).sort((x, y) => y.a - x.a || x.label.localeCompare(y.label)) }; });
+  const list = (side, order) => order.filter(k => G[side][k]).map(k => { const g = G[side][k]; return Object.assign({ k, a: g.a, items: Object.values(g.items).sort((x, y) => y.a - x.a || x.label.localeCompare(y.label)) }, real ? { g: g.g || 0 } : {}, g.plan != null ? { plan: g.plan, nx: g.nx } : {}); });
   return { mode, from, to, days: to - from + 1, src: list('src', SRC), use: list('use', USE), tin: Math.max(tin, tout), tout: Math.max(tin, tout) };
 }
 /* Le mois type : un mois ordinaire, tel que l'app le voit aujourd'hui, sans rien qui bouge. La paie habituelle ; les échéances en cours,
@@ -73,7 +96,7 @@ function fluxType(st, t, opt) {
   if (sal > 0) src.push({ k: 'paie', a: sal, items: [{ id: 'pay', label: 'Salaire', a: sal, n: 1 }] });
   (st.monthly || []).filter(r => E.ruleActive(r)).forEach(r => {
     const G = E.segs(r), g = G[G.length - 1], ev = g.every || 1, i = E.shapeNext(g, Math.max(t - 1, (g.from || 0) - 1), 1, st)[0], a0 = E.amtAt(r, i != null ? i : t), a = Math.round(Math.abs(a0) / ev);
-    if (!a) return; const it = { id: r.id, label: r.label, a, n: 1 / ev, every: ev, full: Math.abs(a0), i: i != null ? i : null, day: g.day, ap: !!g.ap };
+    if (!a) return; const it = { id: r.id, label: r.label, a, n: 1 / ev, every: ev, full: Math.abs(a0), i: i != null ? i : null, day: g.day, ap: !!g.ap, dest: r.dest };
     const one = f => ({ k: 'r:' + r.id, f, l: r.label, a, items: [it] });
     if (a0 > 0) reg.push(one('reg')); else if (r.dest) (E.progKind(r.dest) === 'inv' ? inv : sav).push(one(E.progKind(r.dest))); else if (abos && E.isAbo(r)) { AB.a += a; AB.items.push(it); } else use.push(one('fixe'));
   });
@@ -101,7 +124,7 @@ function fluxMonth(Y) {
   if (tin > tout) use.push({ k: 'rest', a: tin - tout, items: [] }); else if (tout > tin) src.push({ k: 'short', a: tout - tin, items: [] });
   return Object.assign({}, Y, { mode: 'month', src, use, tin: Math.max(tin, tout), tout: Math.max(tin, tout) });
 }
-return { flux, fluxPast, fluxSpan, fluxKind, fluxType, FLUX_SRC: SRC, FLUX_USE: USE };
+return { flux, fluxPast, fluxSpan, fluxKind, fluxType, dayNext, opGone, FLUX_SRC: SRC, FLUX_USE: USE };
 }
 if (typeof module !== 'undefined') module.exports = makeFlux; else Object.assign(root.Engine, makeFlux(root.Engine));
 })(this);

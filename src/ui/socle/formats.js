@@ -10,6 +10,8 @@ const signed = c => (c > 0 ? '+' : '') + money(c);
 const tone = c => c > 0 ? 'up' : c < 0 ? 'down' : '';
 const plain = c => (c / 100).toFixed(2).replace('.', ',');
 function dm(i) { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' ' + MOIS[p.m]; }
+/* un jour dans une phrase : « demain », « hier », « le 25 nov. » */
+const dWhen = i => { const t = T(); return i === t ? 'aujourd\'hui' : i === t + 1 ? 'demain' : i === t - 1 ? 'hier' : 'le ' + dm(i); };
 function parse(s) { const t = String(s).replace(/[\s €]/g, '').replace(',', '.'); if (t === '' || !/^-?\d*\.?\d*$/.test(t)) return NaN; return Math.round(Number(t) * 100); }
 const days = n => n + (n > 1 ? ' jours' : ' jour');
 const num = (v, d) => v.toFixed(d === undefined ? 2 : d).replace('.', ',');

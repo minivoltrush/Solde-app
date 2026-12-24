@@ -1,5 +1,5 @@
 /* Socle · rendu : render() redessine tout l'écran depuis S et ui, rangées défilantes, icônes des réglages.
-   Dépend de : écrans de chaque domaine (home, savings, invest, settings, onboarding), sheetHTML, guides et visite.
+   Dépend de : écrans de chaque domaine (home, budget, savings, invest, settings, onboarding), sheetHTML, guides et visite, navSee (navigation.js).
    Règle : l'écran est une fonction de S et ui ; render() vide le mémo de l'historique avant de dessiner. */
 /* rangée de périodes défilante : la période choisie est amenée à l'écran, des fondus et une flèche montrent qu'on peut faire glisser */
 function segsFix() {
@@ -19,10 +19,10 @@ function render() {
   const sh = document.querySelector('.sheet'), top = sh ? sh.scrollTop : 0;
   if (!S) app.innerHTML = onboarding() + sheetHTML();
   else {
-    const tabs = [['home', 'Solde'], ['savings', 'Épargne'], ['invest', 'Bourse'], ['settings', 'Réglages']], k = tabs.findIndex(t => t[0] === ui.tab);
-    app.innerHTML = { home, savings, invest, settings }[ui.tab]() +
+    navSee(); const page = { home, budget, savings, invest, settings }[ui.tab](), tabs = Object.entries(TABS), on = navTab(), k = tabs.findIndex(t => t[0] === on);
+    app.innerHTML = page +
       (ui.flash && !ui.sheet ? `<div class="flash glass" role="status"><span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">${ui.flash.startsWith('AI:') ? aiIco(18).replace('currentColor', '#C96442') + esc(ui.flash.slice(3)) : esc(ui.flash)}</span>${prev ? '<button class="btn pri" data-a="undo">Annuler</button>' : ''}<button class="btn" data-a="noflash" aria-label="Fermer">×</button></div>` : '') +
-      `<nav class="tabs" aria-label="Navigation"><div class="bar glass"><div class="pill" style="transform:translateX(${k * 100}%)"></div>${tabs.map(([id, l]) => `<button class="tab" data-a="tab" data-v="${id}" aria-current="${ui.tab === id ? 'page' : 'false'}">${l}</button>`).join('')}</div>${ui.tab === 'home' && !ui.view ? '<button class="fab glass" data-a="newExtra" aria-label="Ajouter une opération exceptionnelle">+</button>' : ui.tab === 'invest' ? '<button class="fab glass" data-a="bourseAdd" aria-label="Ajouter un ordre, une ligne ou un compte">+</button>' : ui.tab === 'savings' && !ui.bd ? '<button class="fab glass" data-a="newSaving" aria-label="Ajouter un livret">+</button>' : ''}</nav>` + sheetHTML();
+      `<nav class="tabs" aria-label="Navigation"><div class="bar glass"><div class="pill" style="transform:translateX(${k * 100}%)"></div>${tabs.map(([id, l]) => `<button class="tab" data-a="tab" data-v="${id}" aria-current="${on === id ? 'page' : 'false'}">${l}</button>`).join('')}</div>${ui.tab === 'budget' || (ui.tab === 'home' && !ui.view) ? '<button class="fab glass" data-a="newExtra" aria-label="Ajouter une opération exceptionnelle">+</button>' : ui.tab === 'invest' ? '<button class="fab glass" data-a="bourseAdd" aria-label="Ajouter un ordre, une ligne ou un compte">+</button>' : ui.tab === 'savings' && !ui.bd ? '<button class="fab glass" data-a="newSaving" aria-label="Ajouter un livret">+</button>' : ''}</nav>` + sheetHTML();
   }
   if (S) { app.insertAdjacentHTML('beforeend', (demo ? demoBand() : '') + wizHTML() + pwHTML() + avHTML() + bgHTML() + bwHTML() + pickerHTML()); ui.wizSeen = !!(ui.wiz || ui.pw || ui.av || ui.bg || ui.bw); if (ui.picker) pickFilter(); }
   const s2 = document.querySelector('.sheet'); if (s2 && top) s2.scrollTop = top;
@@ -31,6 +31,7 @@ function render() {
   try { segsFix(); } catch (e) {}
   try { msPaint(); } catch (e) {}
   try { carFix(); } catch (e) {}
+  if (ui.navY != null) { const y = ui.navY; ui.navY = null; window.scrollTo(0, y); }
   if (fid) { const el = document.querySelector(fid); if (el) { el.focus({ preventScroll: true }); try { if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } catch (e) {} } }
 }
 const icon = k => k === 'ai' && typeof claudeLogo === 'function' && claudeLogo() ? `<img class="ico" src="${claudeLogo()}" alt="" aria-hidden="true" style="object-fit:cover;background:#fff;box-shadow:0 0 0 1px #E3E4E8">` : `<span class="ico" style="background:${ICOL[k]}" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg></span>`;

@@ -1,4 +1,4 @@
-/* Solde · analyse des abonnements (vue ui.view = 'abos', feuille ui.sheet = 'abo'), ouverte depuis Réglages › Chaque mois.
+/* Solde · analyse des abonnements (vue ui.view = 'abos', feuille ui.sheet = 'abo'), ouverte depuis Budget (vignette, bande) et Chaque mois.
    Seulement les abonnements, comparés entre eux : loyer, charges, assurances, crédits et ce qui dépasse 100 € par mois sont écartés d'office
    (E.aboGuess), et l'on corrige d'un toucher (r.abo).
    Dépend de : E.aboList, aboIncome, aboYear, aboCycle, aboWithout, aboInterest (calc/abonnements.js), bestLivret (epargne/projets.js),
@@ -51,8 +51,8 @@ function aboSumHTML(D) {
   return `<div class="ab-sum"><div class="ab-sh">Sans ${names.length > 2 ? names.length + ' abonnements' : names.join(' et ')}</div>${lines.map(l => `<p>${l}</p>`).join('')}<button class="link" data-a="aboReset">Tout remettre</button></div>`;
 }
 function aboView() {
-  const D = aboData(), back = '<button class="link" data-a="aboBack" style="align-self:flex-start">‹ Chaque mois</button><div class="bl-nav"><span>Vos abonnements</span></div>';
-  if (!D) return `<main class="page" style="gap:0">${back}<p class="bl-lede" style="margin-top:14px">Aucun abonnement pour l'instant. Ajoutez-les dans Réglages › Chaque mois (musique, vidéo, forfait, box, cloud, salle de sport…) : l'app vous montrera ce qu'ils pèsent sur une année, et ce que changerait leur absence.</p></main>`;
+  const D = aboData(), back = backLink() + '<div class="bl-nav"><span>Vos abonnements</span></div>';
+  if (!D) return `<main class="page" style="gap:0">${back}<p class="bl-lede" style="margin-top:14px">Aucun abonnement pour l'instant. Ajoutez-les dans Budget › Chaque mois (musique, vidéo, forfait, box, cloud, salle de sport…) : l'app vous montrera ce qu'ils pèsent sur une année, et ce que changerait leur absence.</p></main>`;
   /* écartées : loyer, charges, assurances… (devinées) ou choisies ; on les remet d'un toucher */
   const outRows = D.out.map(o => `<div class="ab-r"><span class="ab-m st"><span class="ab-l">${esc(o.label)}<span class="sub">${blE(o.year)} par an${o.guessed ? '' : ' · écartée par vous'}</span></span></span><button class="btn ab-in-b" data-a="aboSet" data-v="${o.id}:1" aria-label="${esc(o.label)} : c'est un abonnement">Remettre</button></div>`).join('');
   const outSec = D.out.length ? `<section class="bl-sec" id="ab-out"><details${ui.aboOutOpen ? ' open' : ''}><summary class="ab-os"><span class="bl-h" style="margin:0">Écartées de l'analyse (${D.out.length})</span><span class="mut">${D.out.slice(0, 2).map(o => esc(o.label)).join(', ')}${D.out.length > 2 ? '…' : ''}</span></summary><div class="bl-sub" style="margin:2px 0 6px">Loyer, charges, assurances, crédits et ce qui dépasse 100 € par mois ne se comparent pas à un abonnement : l'app les écarte d'office. Un abonnement parmi elles ? Remettez-le.</div><div class="ab-list">${outRows}</div></details></section>` : '';
@@ -68,7 +68,7 @@ ${blW('Et sans… ?', aboSumHTML(D) + `<div class="ab-list">${rows}</div>`)}
 ${aboCycleHTML(D)}
 ${typeof aboAIHTML === 'function' ? aboAIHTML(D) : ''}
 ${outSec}
-<div class="bl-sub" style="padding:14px 0 24px">Abonnements de Réglages › Chaque mois en cours. Montants des 12 prochains mois, changements de prix compris.</div></main>`;
+<div class="bl-sub" style="padding:14px 0 24px">Abonnements de Budget › Chaque mois en cours. Montants des 12 prochains mois, changements de prix compris.</div></main>`;
 }
 /* fiche d'un abonnement : ce qu'il coûte, ce qu'elle a coûté, ce que changerait son absence */
 function aboSheet() {
@@ -95,7 +95,7 @@ ${D.Y ? (g => `<div class="ab-in"><div class="ab-k2">Sa place dans votre année<
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="btn" data-a="aboStop" data-v="${a.id}">Arrêter…</button><button class="btn pri" data-a="aboEdit" data-v="${a.id}">Modifier</button></div>
 <button class="link" data-a="aboSet" data-v="${a.id}:0" style="align-self:flex-start">Ce n'est pas un abonnement</button>`;
 }
-/* entrée, en tête de Réglages › Chaque mois : le total, la bande de l'année en petit, le jour libre */
+/* entrée, en tête de Budget › Chaque mois : le total, la bande de l'année en petit, le jour libre */
 function aboCard() {
   if (!featOn('abos')) return ''; const D = aboData(); if (!D || D.empty) return '';
   return `<button class="dt-card ab-card" data-a="aboGo"><span class="grow"><span class="dt-k">Vos abonnements</span><strong>${blE(D.tot)} par an</strong><span class="sub">${D.L.length} abonnement${D.L.length > 1 ? 's' : ''}, ${blD(Math.round(D.tot / 12))} par mois · ce que changerait leur absence</span>${D.Y ? aboYearHTML(D, true) : ''}</span><span class="mut" aria-hidden="true">›</span></button>`;
@@ -103,7 +103,6 @@ function aboCard() {
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   aboGo: () => { ui.view = 'abos'; ui.tab = 'home'; ui.sheet = null; ui.aboOff = []; window.scrollTo(0, 0); },
-  aboBack: () => { ui.view = null; ui.tab = 'settings'; ui.sub = 'monthly'; window.scrollTo(0, 0); },
   aboTog: v => { const o = ui.aboOff = (ui.aboOff || []).slice(), k = o.indexOf(v); if (k < 0) o.push(v); else o.splice(k, 1); },
   aboReset: () => { ui.aboOff = []; },
   aboOpen: v => { ui.form = Object.assign(nf(), { id: v }); ui.sheet = 'abo'; },

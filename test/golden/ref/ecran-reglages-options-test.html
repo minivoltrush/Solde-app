@@ -1,6 +1,6 @@
 <div id="app">
 <main class="page">
-<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Réglages</button>
 <div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
 <span class="ico big" style="background:#101114" aria-hidden="true">
 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -45,7 +45,7 @@
 <span class="grow">
 <span class="ft-t">Dépenses fixes<button class="ib" type="button" data-a="info" data-v="Abonnements : ce que chacun coûte sur un an, et ce que changerait son absence. Loyer et charges écartés.
 Cash flow : de la paie au quotidien en un diagramme : mois type, ce cycle ou mois moyen.
-En tête de Réglages › Chaque mois." aria-label="En savoir plus">i</button>
+En tête de Budget › Chaque mois." aria-label="En savoir plus">i</button>
 </span>
 <span class="sub">Vos abonnements et où va l'argent</span>
 </span>
@@ -102,7 +102,7 @@ Comparaison : les courbes de vos cycles superposées, jour après jour." aria-la
 <div class="ft">
 <div class="ft-r">
 <span class="grow">
-<span class="ft-t">Frise du prévisionnel<button class="ib" type="button" data-a="info" data-v="En tête de Réglages › Prévisionnel : la courbe du solde prévu, puis les sommes en attente et le moment où chacune compte." aria-label="En savoir plus">i</button>
+<span class="ft-t">Frise du prévisionnel<button class="ib" type="button" data-a="info" data-v="En tête de Budget › Prévisionnel : la courbe du solde prévu, puis les sommes en attente et le moment où chacune compte." aria-label="En savoir plus">i</button>
 </span>
 <span class="sub">La courbe à venir, et chaque somme à sa date</span>
 </span>
@@ -185,7 +185,7 @@ Surplus : un cycle fini au-dessus de la prévision : la différence est proposé
 <div class="ft">
 <div class="ft-r">
 <span class="grow">
-<span class="ft-t">Épargne programmée<button class="ib" type="button" data-a="info" data-v="Vers un livret ou la Bourse. Réglé dans Réglages, compté dès aujourd'hui, rappelé dans la notification le jour venu." aria-label="En savoir plus">i</button>
+<span class="ft-t">Épargne programmée<button class="ib" type="button" data-a="info" data-v="Vers un livret ou la Bourse. Réglé dans Budget, compté dès aujourd'hui, rappelé dans la notification le jour venu." aria-label="En savoir plus">i</button>
 </span>
 <span class="sub">Un versement par mois, validé d'un toucher</span>
 </span>
@@ -209,7 +209,7 @@ Surplus : un cycle fini au-dessus de la prévision : la différence est proposé
 <div class="ft">
 <div class="ft-r">
 <span class="grow">
-<span class="ft-t">Envies<button class="ib" type="button" data-a="info" data-v="Un nom, un prix : l'app dit à quelle paie l'achat passe, et peut en mettre une part de côté d'ici là. Dans Réglages › Prévisionnel." aria-label="En savoir plus">i</button>
+<span class="ft-t">Envies<button class="ib" type="button" data-a="info" data-v="Un nom, un prix : l'app dit à quelle paie l'achat passe, et peut en mettre une part de côté d'ici là. Dans Budget › Prévisionnel." aria-label="En savoir plus">i</button>
 </span>
 <span class="sub">Un achat qui peut attendre</span>
 </span>
@@ -371,12 +371,12 @@ Sur l'accueil." aria-label="En savoir plus">i</button>
 </main>
 <nav class="tabs" aria-label="Navigation">
 <div class="bar glass">
-<div class="pill" style="transform:translateX(300%)">
+<div class="pill" style="transform:translateX(0%)">
 </div>
-<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
 <button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
 <button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
-<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
 </div>
 </nav>
 </div>

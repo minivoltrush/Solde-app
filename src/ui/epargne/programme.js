@@ -1,5 +1,5 @@
-/* Épargne · l'épargne programmée : sa page de réglages (Réglages › Épargne programmée, ui.sub = 'prog'), ouverte aussi depuis la carte
-   d'Épargne, celle de Bourse et le cash flow (retour vers l'écran d'où l'on vient : ui.pgFrom). Feuille ui.sheet = 'prog' : programmer ou
+/* Épargne · l'épargne programmée : sa page (Budget › Épargne programmée, ui.sub = 'prog'), ouverte aussi depuis la carte d'Épargne, celle de
+   Bourse et le cash flow. Feuille ui.sheet = 'prog' : programmer ou
    modifier un versement. C'est de la configuration, réglable tout le mois ; sur l'accueil, seulement les versements à valider le jour venu
    (le conseil « Mettre de côté », lui, reste dans la zone bleue : solde/de-cote.js).
    Un versement programmé est une échéance de Chaque mois dirigée vers un livret ou un compte de Bourse (r.dest ; r.sym : la ligne visée,
@@ -17,14 +17,13 @@ const pgLine = sym => { const h = (S.invest.holdings || []).find(x => x.sym === 
 function pgCols(P) { const k = { sav: 0, inv: 0 }; return P.map(p => { const n = k[p.kind]++; return { c: PG_COL[p.kind], o: Math.max(.38, 1 - n * .22) }; }); }
 /* le cycle en cours : de la dernière paie à la veille de la prochaine */
 function pgCycle() { const t = T(), s = E.summary(S, t), lp = E.lastPay(S, t), nx = s.pay.i; return { t, from: isFinite(lp) && lp < nx && nx - lp <= 62 ? lp : nx - 31, to: nx - 1, pay: nx }; }
-const pgWhen = (i, t) => i === t ? 'aujourd\'hui' : i === t - 1 ? 'hier' : i === t + 1 ? 'demain' : 'le ' + dm(i);
 
 /* À valider : une carte par échéance passée depuis la dernière saisie ; compacte sur l'accueil */
 function progDueHTML(home) {
   if (!featOn('prog')) return ''; const t = T(), O = home ? ordList(t).filter(x => x.state === 'due').map(x => x.id) : [], D = E.progDue(S, t).filter(o => !O.includes(o.id)); if (!D.length) return ''; /* un versement suivi d'un ordre a sa propre ligne (ordHome) */
-  const card = o => `<div class="pg-dc${home ? ' home' : ''}"><div class="pg-dt"><i class="pg-ic" style="--c:${PG_COL[o.kind]}"></i><span class="grow"><span class="pg-k">Virement programmé · ${pgWhen(o.i, t)}${o.late != null ? ', prévu le ' + dm(o.late) : ''}</span><b>${blE(o.a)} vers ${esc(pgName(o.dest))}</b><span class="sub">Faites-le depuis votre banque, puis validez : Solde le compte déjà.</span></span></div>
+  const card = o => `<div class="pg-dc${home ? ' home' : ''}"><div class="pg-dt"><i class="pg-ic" style="--c:${PG_COL[o.kind]}"></i><span class="grow"><span class="pg-k">Virement programmé · ${dWhen(o.i)}${o.late != null ? ', prévu le ' + dm(o.late) : ''}</span><b>${blE(o.a)} vers ${esc(pgName(o.dest))}</b><span class="sub">Faites-le depuis votre banque, puis validez : Solde le compte déjà.</span></span></div>
 <div class="pg-db"><button class="btn pri" data-a="progOk" data-v="${esc(o.id)}">C'est fait</button><button class="btn" data-a="progLater" data-v="${esc(o.id)}">Demain</button><button class="link" data-a="progSkip" data-v="${esc(o.id)}">Pas ce mois</button></div></div>`;
-  return home ? D.slice(0, 2).map(card).join('') + (D.length > 2 ? `<button class="link" data-a="progOpen" data-v="home" style="align-self:flex-start">${D.length - 2} autre${D.length > 3 ? 's' : ''} à valider ›</button>` : '') : `<section class="bl-sec pg-sec"><div class="bl-h">À valider</div>${D.map(card).join('')}</section>`;
+  return home ? D.slice(0, 2).map(card).join('') + (D.length > 2 ? `<button class="link" data-a="progOpen" style="align-self:flex-start">${D.length - 2} autre${D.length > 3 ? 's' : ''} à valider ›</button>` : '') : `<section class="bl-sec pg-sec"><div class="bl-h">À valider</div>${D.map(card).join('')}</section>`;
 }
 /* La frise du cycle : chaque échéance à sa date, faite, à valider, à venir ou sautée ; aujourd'hui et la paie */
 function pgFrise(C, O) {
@@ -62,8 +61,7 @@ function pgPlansHTML(P) {
   const grp = k => { const L = P.map((p, j) => [p, j]).filter(([p]) => p.kind === k); return L.length ? `<div class="pg-g">${PG_KIND[k]}</div>${L.map(([p, j]) => row(p, j)).join('')}` : ''; };
   return `<section class="bl-sec pg-sec"><div class="bl-h">Chaque mois</div>${grp('sav')}${grp('inv')}<button class="btn pri pg-new" data-a="progNew">Programmer un versement</button></section>`;
 }
-/* Réglages › Épargne programmée : ce qui part chaque mois, ce qui reste à valider, ce cycle, les versements */
-const PG_BACK = { savings: 'Épargne', invest: 'Bourse', flux: 'Cash flow', home: 'Solde' };
+/* Budget › Épargne programmée : ce qui part chaque mois, ce qui reste à valider, ce cycle, les versements */
 function pageProg() {
   const t = T(), P = E.progPlans(S, t), tot = P.reduce((s, p) => s + p.month, 0), pay = S.pay.salary || 0, cols = pgCols(P);
   let hero;
@@ -77,9 +75,9 @@ function pageProg() {
 function progCard(k) {
   if (!featOn('prog')) return ''; const t = T(), P = E.progPlans(S, t).filter(p => p.kind === k), D = E.progDue(S, t).filter(o => o.kind === k);
   if (k === 'inv' && !P.length && !(S.invest.accounts || []).some(a => a.env !== 'Assurance vie')) return '';
-  if (!P.length) return `<button class="dt-card pg-card off" data-a="progOpen" data-v="${k === 'inv' ? 'invest' : 'savings'}"><span class="grow"><span class="dt-k">${k === 'inv' ? 'Investir chaque mois' : 'Épargne programmée'}</span><span class="sub">${k === 'inv' ? 'Un versement vers votre compte de Bourse, chaque mois, validé d\'un toucher le jour venu.' : 'Un versement vers un livret, chaque mois, compté dès aujourd\'hui et validé d\'un toucher le jour venu.'}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
+  if (!P.length) return `<button class="dt-card pg-card off" data-a="progOpen"><span class="grow"><span class="dt-k">${k === 'inv' ? 'Investir chaque mois' : 'Épargne programmée'}</span><span class="sub">${k === 'inv' ? 'Un versement vers votre compte de Bourse, chaque mois, validé d\'un toucher le jour venu.' : 'Un versement vers un livret, chaque mois, compté dès aujourd\'hui et validé d\'un toucher le jour venu.'}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
   const tot = P.reduce((s, p) => s + p.month, 0), nx = E.progOcc(S, t, t, t + 62).find(o => o.kind === k && o.state === 'next'), cols = pgCols(P);
-  return `<button class="dt-card pg-card" data-a="progOpen" data-v="${k === 'inv' ? 'invest' : 'savings'}"><span class="pg-cb" aria-hidden="true">${P.map((p, j) => `<i style="flex:${p.month};background:${cols[j].c};opacity:${cols[j].o}"></i>`).join('')}</span><span class="grow"><span class="dt-k">${k === 'inv' ? 'Investissement programmé' : 'Épargne programmée'}</span><strong>${blE(tot)} chaque mois</strong><span class="sub">${D.length ? `<b class="pg-warn">${D.length} à valider</b> · ` : ''}${esc([...new Set(P.map(p => pgName(p.dest)))].join(', '))}${nx ? ' · prochain le ' + dm(nx.i) : ''}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
+  return `<button class="dt-card pg-card" data-a="progOpen"><span class="pg-cb" aria-hidden="true">${P.map((p, j) => `<i style="flex:${p.month};background:${cols[j].c};opacity:${cols[j].o}"></i>`).join('')}</span><span class="grow"><span class="dt-k">${k === 'inv' ? 'Investissement programmé' : 'Épargne programmée'}</span><strong>${blE(tot)} chaque mois</strong><span class="sub">${D.length ? `<b class="pg-warn">${D.length} à valider</b> · ` : ''}${esc([...new Set(P.map(p => pgName(p.dest)))].join(', '))}${nx ? ' · prochain le ' + dm(nx.i) : ''}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
 }
 
 /* La feuille : programmer ou modifier un versement. Montant, destination (livrets, comptes de Bourse), ligne visée, jour ; le conseil, et
@@ -126,8 +124,7 @@ ${f.id ? `<div class="mut" style="font-size:12.5px">Les changements valent à pa
 const pgLabel = f => { const n = pgName(f.dest), l = f.sym ? pgLine(f.sym) : ''; return l ? n + ' · ' + l : n; };
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  progOpen: v => { if (!featOn('prog')) return; ui.pgFrom = PG_BACK[v] ? v : ''; ui.view = null; ui.tab = 'settings'; ui.sub = 'prog'; ui.sheet = null; window.scrollTo(0, 0); },
-  progBack: () => { const b = ui.pgFrom; ui.pgFrom = ''; ui.sub = ''; ui.view = b === 'flux' && featOn('flux') ? 'flux' : null; ui.tab = b === 'savings' || b === 'invest' ? b : b === 'flux' || b === 'home' ? 'home' : 'settings'; window.scrollTo(0, 0); },
+  progOpen: () => { if (featOn('prog')) A.sub('prog'); },
   progNew: (v, el) => { const d = el && el.dataset && el.dataset.k || ((S.savings || [])[0] ? S.savings[0].id : ''), G = E.progSuggest(S, T(), { abos: featOn('abos') }), a = el && el.dataset && el.dataset.amt ? Number(el.dataset.amt) : G.amt;
     ui.form = Object.assign(nf(), { dest: pgDests().some(x => x.d === d) ? d : (pgDests()[0] || {}).d || '', amount: a ? plain(a) : '', day: String(pgDayOpts()[0][0]), sym: '' }); ui.sheet = 'prog'; ui.flash = ''; },
   progEdit: v => { const r = S.monthly.find(x => x.id === v); if (!r) return; const p = E.progPlans(S, T()).find(x => x.id === v);

@@ -1,4 +1,4 @@
-/* Prévisionnel · la courbe en tête de Réglages › Prévisionnel : le solde prévu cycle par cycle, et dessous, à leur date, les voyages et projets,
+/* Prévisionnel · la courbe en tête de Budget › Prévisionnel : le solde prévu cycle par cycle, et dessous, à leur date, les voyages et projets,
    les envies puis les sommes attendues. Le jour d'une envie, la courbe baisse de son prix ; en pointillés, ce qu'elle serait sans. Un doigt lit un jour, deux font défiler (panChart, socle/graphe-doigt.js). Un repère touché ouvre sa feuille.
    Dépend de : E.project, E.paydays (calc/engine.js), rvPend, rvLate (recevoir.js), tripIco (voyages.js), wiIco, wiBuys (envies/envies.js).
    Règle : le solde vient du moteur ; une somme à recevoir se place sous la courbe, jamais dedans. */

@@ -1,38 +1,30 @@
-/* Réglages · l'écran des réglages et toutes ses sous-pages (settings).
-   Dépend de : presque tous les domaines (résumés des catégories, pages Historique, IA, Aide). */
+/* Réglages · la liste des réglages, ouverte par la roue de Budget, et toutes les sous-pages (settings), celles de l'onglet Budget comprises
+   (ui.tab = 'settings', ui.sub).
+   Dépend de : presque tous les domaines (résumés des catégories, pages Historique, IA, Aide), PAGES, backLink (socle/navigation.js). */
 /* interrupteur d'une ligne de réglage (libellé, data-ch, état, sous-titre, attributs) */
 const setSw = (label, a, on, sub, extra) => `<label class="row"><span class="grow">${label}${sub ? `<span class="sub">${sub}</span>` : ''}</span><input class="sw" type="checkbox" role="switch" data-ch="${a}" ${on ? 'checked' : ''} ${extra || ''}></label>`;
 function settings() {
-  const n = S.notif, pays = E.paydays(S, T() + 100).filter(p => p.i > Math.max(T(), S.anchor)).slice(0, 4);
-    const cats = [
-    ['banks', 'Comptes', S.banks.length + (S.banks.length > 1 ? ' banques · ' : ' banque · ') + money(E.total(S))],
-    ['monthly', 'Chaque mois', S.monthly.length ? S.monthly.filter(r => r.on).length + ' opérations et le salaire · ' + signed(Math.round(S.monthly.filter(r => r.on).reduce((t, r) => t + r.amount / (r.every || 1), 0)) + (pays[0] ? pays[0].amount : 0)) + ' par mois' : 'Salaire seul pour l\'instant'],
-    ...(featOn('prog') ? [['prog', 'Épargne programmée', (() => { const t = T(), P = E.progPlans(S, t), d = E.progDue(S, t).length; return P.length ? blE(P.reduce((s, p) => s + p.month, 0)) + ' par mois · ' + [...new Set(P.map(p => pgName(p.dest)))].join(', ') + (d ? ' · ' + d + ' à valider' : '') : 'Chaque mois vers un livret ou la Bourse'; })()]] : []),
-    ...(syOn() ? [['sync', 'Synchro bancaire · BETA', (() => { const L = syLinked(), ko = L.filter(({ a }) => (syStatus(a) || {}).c === 'ko').length; return !ebHint() ? 'Vos livrets mis à jour depuis la banque' : L.length ? L.length + ' livret' + (L.length > 1 ? 's' : '') + (ko ? ' · ' + ko + ' en échec' : ' · à jour') : 'Application enregistrée · aucun livret'; })()]] : []),
-    ['pay', 'Paies', pays.length ? 'Prochaine le ' + dm(pays[0].i) + ' · ' + money(pays[0].amount) : 'À renseigner'],
-    ['daily', 'Dépenses du quotidien', S.daily.on ? plain(S.daily.amount) + ' € par jour' + (wdOn() ? ' en moyenne, selon le jour' : '') : 'Non estimées'],
-    ['calc', 'Calculs et budgets', (S.settings.wkLine === 'ecart' ? 'Semaine : écart au prévu' : 'Semaine : budget disponible') + (S.daily.carry ? ' · reste gardé' : '') + ' · ' + hActW().join(' h–') + ' h'],
-    ['notif', 'Notifications', n.on ? (n.weekly ? 'Le lundi' : 'Chaque jour') + ' à ' + n.hour + ' h' + (n.minute ? ' ' + String(n.minute).padStart(2, '0') : '') + ' · ' + Object.keys(E.KINDS).filter(k => Object.assign({}, E.KINDS, n.kinds)[k]).length + ' types' : 'Désactivées'],
-    ['trips', 'Prévisionnel', (() => { const n = (S.trips || []).length, r = rvTot(), a = [n ? n + ' voyage' + (n > 1 ? 's' : '') : '', r.n ? (r.approx ? '≈ ' : '') + money(r.v) + ' à recevoir' : '', pdPend().length ? money(pdTot()) + ' à débiter' : '']; return a.filter(Boolean).join(' · ') || 'Voyages et sommes en attente'; })()],
-    ...(colOn() ? [['collect', 'Collections · BETA', S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine']] : []),
-    ['ai', 'Intelligence artificielle', aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android'],
-    ['options', 'Fonctions optionnelles', (() => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), n = L.filter(Boolean).length; return n ? n + ' activée' + (n > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; })()],
-    ['sit', 'Changer de situation', (() => { const X = E.situation(S, T(), S.sit); return X.n ? 'Libre par mois : ' + blE(X.now.free) + ' → ' + blE(X.next.free) : 'Déménagement, autre salaire : votre mois avant et après'; })()],
-    ['display', 'Affichage', S.settings.hidden ? 'Montants masqués' : 'Montants visibles'],
-    ['data', 'Sauvegarde et export', 'Exporter, importer, export pour une IA'],
-    ...(mirAvail() ? [['pc', 'PC', mirRowSub()]] : []),
-    ['help', 'Aide et guides', 'Visite, guides d\'ouverture, fiches par placement et par fonction'],
-    ['hist', 'Historique des soldes', (S.log || []).length ? ((() => { const n = S.log.filter(l => !l.rec).length; return n + ' mise' + (n > 1 ? 's' : '') + ' à jour'; })() + ' · dernière le ' + dm(S.log[S.log.length - 1].i)) : 'Aucune mise à jour pour l\'instant'],
-    ['log', 'Journal des versions', 'Version ' + LOG[0][0] + ' · ' + LOG.length + ' mises à jour']];
-  /* ordre : ce qu'on touche souvent d'abord, puis ce qu'on règle de temps en temps, l'app, enfin données et aide */
-  const GROUPS = [['Au fil des jours', ['banks', 'sync', 'hist', 'trips']], ['Budget', ['monthly', 'prog', 'pay', 'daily', 'calc']], ['L\'app', ['notif', 'display', 'ai', 'collect']], ['Avancé', ['options', 'sit']], ['Données et aide', ['data', 'pc', 'help', 'log']]];
-  const setRow = ([k, l, sub]) => `<button class="row" style="min-height:58px;gap:12px" data-a="sub" data-v="${k}">${icon(k)}<span class="grow" style="font-size:15px;font-weight:650">${l}<span class="sub" style="font-weight:400">${esc(sub)}</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`;
-  if (!ui.sub) { ui.pgFrom = ''; return `<main class="page"><h1>Réglages</h1>${GROUPS.map(([g, ks]) => { const R = ks.map(k => cats.find(c => c[0] === k)).filter(Boolean); return R.length ? `<section class="set-g"><h2>${g}</h2><div>${R.map(setRow).join('')}</div></section>` : ''; }).join('')}<div class="mut" style="font-size:12px">Solde, version ${LOG[0][0]}.</div></main>`; }
-  const title = ui.sub === 'pc' ? 'PC' : ui.sub === 'sync' ? 'Synchro bancaire' : ui.sub === 'data' && ui.ri ? 'Reprendre le passé' : cats.find(c => c[0] === ui.sub)[1];
-  let body = '';
-  const page = { banks: pageBanks, monthly: pageMonthly, pay: pagePay, daily: pageDaily, notif: pageNotif, collect: pageCollect, trips: pageTrips, display: pageDisplay, hist: histPage, calc: pageCalc, ai: aiPage, help: helpPage, options: pageOptions, prog: pageProg, sync: pageSync, log: pageLog, sit: sitPage, data: pageData, pc: pagePC }[ui.sub];
-  if (page) body = page();
-  const back = ui.sub === 'prog' && ui.pgFrom ? `<button class="link" data-a="progBack" style="align-self:flex-start">‹ ${PG_BACK[ui.pgFrom]}</button>` : ui.sub === 'data' && ui.ri ? '<button class="link" data-a="riClose" style="align-self:flex-start">‹ Sauvegarde et export</button>' : '<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>';
+  /* la liste : ce qui parle de l'app ; ce qui parle de votre argent est dans l'onglet Budget (BUDGET_SUBS, socle/navigation.js) */
+  if (!ui.sub) {
+    const n = S.notif, kinds = Object.keys(E.KINDS).filter(k => Object.assign({}, E.KINDS, n.kinds)[k]).length;
+    const sub = {
+      banks: S.banks.length + (S.banks.length > 1 ? ' banques · ' : ' banque · ') + money(E.total(S)),
+      sync: () => { const L = syLinked(), ko = L.filter(({ a }) => (syStatus(a) || {}).c === 'ko').length; return !ebHint() ? 'Vos livrets mis à jour depuis la banque' : L.length ? L.length + ' livret' + (L.length > 1 ? 's' : '') + (ko ? ' · ' + ko + ' en échec' : ' · à jour') : 'Application enregistrée · aucun livret'; },
+      calc: (S.settings.wkLine === 'ecart' ? 'Semaine : écart au prévu' : 'Semaine : budget disponible') + (S.daily.carry ? ' · reste gardé' : '') + ' · ' + hActW().join(' h–') + ' h',
+      notif: n.on ? (n.weekly ? 'Le lundi' : 'Chaque jour') + ' à ' + n.hour + ' h' + (n.minute ? ' ' + String(n.minute).padStart(2, '0') : '') + ' · ' + kinds + ' types' : 'Désactivées',
+      display: S.settings.hidden ? 'Montants masqués' : 'Montants visibles',
+      ai: aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android',
+      options: () => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), k = L.filter(Boolean).length; return k ? k + ' activée' + (k > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; },
+      collect: S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine',
+      data: 'Exporter, importer, export pour une IA', pc: () => mirRowSub(), help: 'Visite, guides d\'ouverture, fiches par placement et par fonction', log: 'Version ' + LOG[0][0] + ' · ' + LOG.length + ' mises à jour' };
+    const on = { sync: syOn(), collect: colOn(), pc: mirAvail() }, beta = { sync: ' · BETA', collect: ' · BETA' };
+    const GROUPS = [['Votre argent', ['banks', 'sync', 'calc']], ['L\'app', ['notif', 'display', 'ai', 'options', 'collect']], ['Données et aide', ['data', 'pc', 'help', 'log']]];
+    const row = k => { const x = sub[k]; return `<button class="row" style="min-height:58px;gap:12px" data-a="sub" data-v="${k}">${icon(k)}<span class="grow" style="font-size:15px;font-weight:650">${PAGES[k]}${beta[k] || ''}<span class="sub" style="font-weight:400">${esc(typeof x === 'function' ? x() : x)}</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`; };
+    return `<main class="page">${backLink()}<h1 style="margin-top:-12px">Réglages</h1>${GROUPS.map(([g, ks]) => `<section class="set-g"><h2>${g}</h2><div>${ks.filter(k => on[k] !== false).map(row).join('')}</div></section>`).join('')}<div class="mut" style="font-size:12px">Solde, version ${LOG[0][0]}.</div></main>`;
+  }
+  const title = ui.sub === 'data' && ui.ri ? 'Reprendre le passé' : PAGES[ui.sub] + (ui.sub === 'collect' ? ' · BETA' : '');
+  const page = { banks: pageBanks, monthly: pageMonthly, pay: pagePay, daily: pageDaily, notif: pageNotif, collect: pageCollect, trips: pageTrips, display: pageDisplay, hist: histPage, calc: pageCalc, ai: aiPage, help: helpPage, options: pageOptions, prog: pageProg, sync: pageSync, log: pageLog, sit: sitPage, data: pageData, pc: pagePC }[ui.sub], body = page ? page() : '';
+  const back = ui.sub === 'data' && ui.ri ? '<button class="link" data-a="riClose" style="align-self:flex-start">‹ Sauvegarde et export</button>' : backLink();
   return `<main class="page">${back}<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">${icon(ui.sub).replace('class="ico"', 'class="ico big"')}<h1>${title}</h1></div>${ui.sub === 'hist' ? `<button class="row" data-a="view" data-v="cycles"><span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span></span><span class="mut">›</span></button>` : ''}${body}</main>`;
 }
 /* sous-page Réglages › Affichage */
@@ -78,12 +70,12 @@ const FEATS = [
     ['Calcul du reste à vivre', 'Le « ? » de l\'accueil, pas à pas', [['cascade', '', 'Le « ? » à côté du reste à vivre ouvre le calcul en cascade, puis une case par jour jusqu\'à la paie.']]],
     ['Dépenses fixes', 'Vos abonnements et où va l\'argent', [
       ['abos', 'Abonnements', 'ce que chacun coûte sur un an, et ce que changerait son absence. Loyer et charges écartés.'],
-      ['flux', 'Cash flow', 'de la paie au quotidien en un diagramme : mois type, ce cycle ou mois moyen.']], 'En tête de Réglages › Chaque mois.'],
+      ['flux', 'Cash flow', 'de la paie au quotidien en un diagramme : mois type, ce cycle ou mois moyen.']], 'En tête de Budget › Chaque mois.'],
     ['Cycles de paie', 'Le bilan de chaque cycle, et leur comparaison', [
       ['bilan', 'Bilan', 'ce que le cycle a coûté et laissé, à la paie et dans Fins de cycle.'],
       ['compare', 'Comparaison', 'les courbes de vos cycles superposées, jour après jour.']]],
     ['Fiscalité', 'Ce qui est à déclarer, et les frais payés', [['fisc', '', 'Une ligne sur l\'accueil toute l\'année, dépliée au printemps : les cases de la déclaration, chaque enveloppe, les frais et le calendrier.']]],
-    ['Frise du prévisionnel', 'La courbe à venir, et chaque somme à sa date', [['frise', '', 'En tête de Réglages › Prévisionnel : la courbe du solde prévu, puis les sommes en attente et le moment où chacune compte.']]]]],
+    ['Frise du prévisionnel', 'La courbe à venir, et chaque somme à sa date', [['frise', '', 'En tête de Budget › Prévisionnel : la courbe du solde prévu, puis les sommes en attente et le moment où chacune compte.']]]]],
   ['Courbe de l\'accueil', [
     ['Semaines', 'Leur budget et leurs limites sur la courbe', [
       ['wkAmt', 'Budget', 'le budget de chaque semaine en bas de la courbe, celui en cours en gras.'],
@@ -96,9 +88,9 @@ const FEATS = [
       ['aside', 'Mettre de côté', 'sur l\'accueil, ce qui peut partir sur un livret sans descendre trop bas d\'ici la paie suivante.'],
       ['dort', 'Argent qui dort', 'ce que votre compte n\'utilise jamais, et où le placer.'],
       ['surplus', 'Surplus <span class="beta">BETA</span>', 'un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret.']]],
-    ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Réglages, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
+    ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Budget, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
     ['Biens et dettes', 'Logement, véhicule, prêts : votre patrimoine net', [['biens', '', 'En bas de l\'Épargne : la valeur d\'un bien, ce qu\'il reste à payer, et ce qui est vraiment à vous. Chaque prêt se calcule seul, relié à son échéance de Chaque mois.']]],
-    ['Envies', 'Un achat qui peut attendre', [['envies', '', 'Un nom, un prix : l\'app dit à quelle paie l\'achat passe, et peut en mettre une part de côté d\'ici là. Dans Réglages › Prévisionnel.']]],
+    ['Envies', 'Un achat qui peut attendre', [['envies', '', 'Un nom, un prix : l\'app dit à quelle paie l\'achat passe, et peut en mettre une part de côté d\'ici là. Dans Budget › Prévisionnel.']]],
     ['Récaps en cartes', 'Votre semaine en Bourse, votre année', [
       ['wrap', 'Semaine', 'le vendredi après la clôture de Paris, en tête de Bourse.'],
       ['wrapPop', 'Ouverture automatique', 'le récap de la semaine s\'ouvre seul une fois, du vendredi soir au lundi.', 'wrap'],
@@ -160,7 +152,7 @@ Object.assign(CHG, {
   wrapPop: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   annee: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wrapN: (el, k) => { S.settings[k] = el.checked; save(); syncWidgets(); return render(); },
-  prog: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.sub === 'prog') ui.sub = ''; save(); return render(); },
+  prog: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.tab === 'settings' && ui.sub === 'prog') ui.tab = 'budget'; save(); return render(); },
   envies: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   biens: (el, k) => { S.settings[k] = el.checked; if (!el.checked) ui.bd = null; save(); syncWidgets(); return render(); },
   abos: (el, k) => { S.settings[k] = el.checked; save(); return render(); },

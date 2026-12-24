@@ -1,6 +1,6 @@
 <div id="app">
 <main class="page">
-<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Réglages</button>
 <div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
 <span class="ico big" style="background:#7B3FB8" aria-hidden="true">
 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -212,6 +212,12 @@
 <div class="help-it">
 <button class="row" data-a="helpOpen" data-v="f:auth" aria-expanded="false" style="min-height:58px">
 <span class="grow">Une copie authentique</span>
+<span class="mut help-chev">›</span>
+</button>
+</div>
+<div class="help-it">
+<button class="row" data-a="helpOpen" data-v="f:budget" aria-expanded="false" style="min-height:58px">
+<span class="grow">L'onglet Budget</span>
 <span class="mut help-chev">›</span>
 </button>
 </div>
@@ -443,12 +449,12 @@
 </main>
 <nav class="tabs" aria-label="Navigation">
 <div class="bar glass">
-<div class="pill" style="transform:translateX(300%)">
+<div class="pill" style="transform:translateX(0%)">
 </div>
-<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
 <button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
 <button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
-<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
 </div>
 </nav>
 <div class="demo-band" role="status">

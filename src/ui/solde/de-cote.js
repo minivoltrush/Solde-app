@@ -1,5 +1,5 @@
 /* Solde · mettre de côté : dans la zone bleue de l'accueil, ce qui peut partir sur un livret aujourd'hui, une fois, et la courbe jusqu'à
-   la fin du cycle suivant, avant et après le virement. Les versements programmés (epargne/programme.js, réglés dans Réglages › Épargne programmée) sont
+   la fin du cycle suivant, avant et après le virement. Les versements programmés (epargne/programme.js, réglés dans Budget › Épargne programmée) sont
    déjà dans la courbe prévue : ce montant vient en plus, et la place du livret les compte. ± 50 € pour choisir, un verdict d'un mot, trois profils (prudent, équilibré, ambitieux), un toucher pour virer.
    Dépend de : E.aside, E.asideVerdict (calc/epargne.js), E.progPlans, E.progOcc (calc/programme.js), hSpread, hSleep, realPace (calc/history.js), E.matelas, bestLivret (epargne/projets.js),
    dtLiv, dtRate (epargne/dort.js), blE (solde/bilan.js), le virement (patrimoine/virements.js).

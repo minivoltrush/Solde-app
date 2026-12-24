@@ -1,0 +1,41 @@
+/* Socle · navigation : le chemin suivi (ui.nav), pour que « ‹ » et le bouton retour du téléphone ramènent d'où l'on vient, à la même hauteur
+   de page. Une page a une clé : 'home', 'budget', 'savings', 'invest' (les onglets), 's:' (Réglages), 's:<page>' (une page de Budget ou de
+   Réglages, ui.sub), 'v:<vue>' (ui.view, avec ce qu'elle montre).
+   render() appelle navSee() : un onglet recommence le chemin, une page déjà dedans y fait revenir, sinon elle s'ajoute au bout.
+   Dépend de : ui (tab, sub, view), tripOf (previsionnel/voyages.js).
+   Règle : une action change ui.tab, ui.sub ou ui.view, rien d'autre à faire. Sans chemin (page ouverte par Android), le retour mène à la page
+   au-dessus (navUp). Le nom d'une page est écrit ici, une seule fois. */
+const PAGES = { monthly: 'Chaque mois', pay: 'Paies', daily: 'Dépenses du quotidien', hist: 'Historique des soldes', trips: 'Prévisionnel', prog: 'Épargne programmée', sit: 'Changer de situation',
+  banks: 'Comptes', sync: 'Synchro bancaire', calc: 'Calculs et budgets', notif: 'Notifications', display: 'Affichage', ai: 'Intelligence artificielle', collect: 'Collections', options: 'Fonctions optionnelles', data: 'Sauvegarde et export', pc: 'PC', help: 'Aide et guides', log: 'Journal des versions' };
+/* celles de l'onglet Budget (elles parlent de votre argent) ; les autres sont dans Réglages, derrière la roue */
+const BUDGET_SUBS = ['monthly', 'pay', 'daily', 'hist', 'trips', 'prog', 'sit'];
+const TABS = { home: 'Solde', budget: 'Budget', savings: 'Épargne', invest: 'Bourse' };
+const VIEWS = { flux: 'Cash flow', abos: 'Vos abonnements', cmp: 'Comparer les cycles', cycles: 'Fins de cycle', bilan: 'Le bilan', trip: 'Le projet', age: 'L\'âge de votre argent', patri: 'Patrimoine', blocs: 'Les blocs', dort: 'L\'argent qui dort', fisc: 'Fiscalité', rapport: 'Bilan de patrimoine', recap: 'Ticket de la semaine', collect: 'Collections', stats: 'En chiffres', xray: 'Contenu de vos ETF' };
+const navKey = () => ui.tab === 'settings' ? 's:' + (ui.sub || '') : ui.tab === 'savings' && ui.bd ? 'bd' : !ui.view ? ui.tab : 'v:' + ui.view + (ui.view === 'flux' ? ui.fxPast ? ':' + ui.fxPast : '' : ui.view === 'trip' ? ':' + ui.tripId : ui.view === 'bilan' ? ':' + ui.bilan : '');
+/* la page au-dessus d'une autre, quand on n'est passé par nulle part */
+const navUp = k => k === 's:' ? 'budget' : /^s:/.test(k) ? BUDGET_SUBS.includes(k.slice(2)) ? 'budget' : 's:' : /^v:(flux|bilan):/.test(k) ? 'v:cycles' : { 'v:flux': 'budget', 'v:abos': 'budget', 'v:cmp': 's:hist', 'v:cycles': 's:hist', 'v:age': 's:hist', 'v:dort': 'savings', bd: 'savings', 'v:blocs': 'v:patri', 'v:stats': 'invest', 'v:xray': 'invest' }[k] || 'home';
+const navName = k => TABS[k] || (k === 's:' ? 'Réglages' : k === 'bd' ? 'Biens et dettes' : /^s:/.test(k) ? PAGES[k.slice(2)] : /^v:trip:/.test(k) ? (tripOf(k.slice(7)) || {}).name || VIEWS.trip : /^v:flux:/.test(k) ? 'Entrées et sorties' : VIEWS[k.split(':')[1]]) || 'Solde';
+/* la page montrée rejoint le chemin ; celle d'avant garde sa hauteur (ui.navAt, notée au toucher) */
+function navSee() {
+  const k = navKey(), N = ui.nav || (ui.nav = []), last = N[N.length - 1], at = N.findIndex(x => x.k === k); if (last && last.k === k) { last.bd = ui.bd; return; }
+  if (last && /^v:bilan:/.test(k) && /^v:bilan:/.test(last.k)) { last.k = k; return; } /* d'un bilan à l'autre (‹ ›) : la même page */
+  if (last) last.y = ui.navAt || 0; if (TABS[k]) ui.nav = [{ k }]; else if (at >= 0) N.length = at + 1; else N.push({ k, bd: ui.bd });
+}
+const navPrev = () => { const N = ui.nav || []; return N.length > 1 ? N[N.length - 2] : { k: navUp(navKey()) }; };
+/* l'onglet d'où part le chemin, allumé dans la barre du bas */
+const navTab = () => { const k = ((ui.nav || [])[0] || {}).k || navKey(); return TABS[k] ? k : k === 'bd' ? 'savings' : /^s:/.test(k) ? 'budget' : TABS[ui.tab] ? ui.tab : 'home'; };
+/* bd : le bien ou le prêt ouvert (epargne/biens.js) */
+function navTo(k, bd) {
+  const v = k.split(':')[1], x = k.split(':').slice(2).join(':'); ui.sheet = null; ui.view = null; ui.bd = k === 'bd' ? bd || null : null; ui.ri = null; ui.flash = '';
+  if (/^s:/.test(k)) { ui.tab = 'settings'; ui.sub = v; } else if (/^v:/.test(k)) { ui.tab = v === 'stats' || v === 'xray' ? 'invest' : 'home'; ui.view = v; if (v === 'flux') ui.fxPast = x ? Number(x) : null; if (v === 'trip') ui.tripId = x; if (v === 'bilan') ui.bilan = Number(x); } else ui.tab = k === 'bd' ? 'savings' : TABS[k] ? k : 'home';
+}
+/* revient à la page d'avant, à la hauteur où on l'a laissée (ui.navY, lu par render) ; faux s'il n'y a plus rien derrière */
+function navBack() { if (navKey() === 'home') return false; const p = navPrev(); navTo(p.k, p.bd); ui.navY = p.y || 0; return true; }
+/* le lien de retour d'une page */
+const backLink = () => `<button class="link" data-a="navBack" style="align-self:flex-start">‹ ${esc(navName(navPrev().k))}</button>`;
+/* actions (data-a) */
+Object.assign(A, {
+  navBack: () => { navBack(); },
+  /* monte à une page au-dessus, à la place de celle qu'on quitte : le retour ne repasse pas par elle */
+  navUp: v => { const N = ui.nav || []; if (N.length && !N.some(x => x.k === v)) N[N.length - 1] = { k: v }; navTo(v); window.scrollTo(0, 0); }
+});

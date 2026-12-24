@@ -1,6 +1,6 @@
 <div id="app">
 <main class="page">
-<button class="link" data-a="sub" data-v="" style="align-self:flex-start">‹ Réglages</button>
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Réglages</button>
 <div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
 <span class="ico big" style="background:#575A63" aria-hidden="true">
 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -31,8 +31,24 @@
 </div>
 <section style="border-top:1px solid #E3E4E8;padding-top:10px">
 <div style="display:flex;justify-content:space-between;align-items:baseline">
-<h2 style="margin:0">Version 4.3.31 <span class="badge up" style="border:1px solid #0F7A36">installée</span>
+<h2 style="margin:0">Version 4.3.32 <span class="badge up" style="border:1px solid #0F7A36">installée</span>
 </h2>
+<span class="mut">24 déc.</span>
+</div>
+<ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5">
+<li>Nouvel onglet Budget : ce que devient votre paie, poste par poste, et ce qui en reste libre.</li>
+<li>Budget : ce qui est déjà parti en plein, ce qui doit encore partir en hachuré.</li>
+<li>Budget : opérations de chaque mois, paies, quotidien, historique et prévisionnel y sont réunis.</li>
+<li>Réglages : derrière la roue, en haut de Budget.</li>
+<li>Retour : « ‹ » et le bouton du téléphone ramènent à la page d'où vous venez.</li>
+<li>Cash flow : « Ce cycle » compte ce que vous avez vraiment dépensé depuis la paie.</li>
+<li>Correctif : Cash flow, une paie arrivée en retard n'est plus comptée deux fois.</li>
+<li>Correctif : certains liens vers une page de réglages ne faisaient rien.</li>
+</ul>
+</section>
+<section style="border-top:1px solid #E3E4E8;padding-top:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<h2 style="margin:0">Version 4.3.31</h2>
 <span class="mut">24 déc.</span>
 </div>
 <ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5">
@@ -1845,12 +1861,12 @@
 </main>
 <nav class="tabs" aria-label="Navigation">
 <div class="bar glass">
-<div class="pill" style="transform:translateX(300%)">
+<div class="pill" style="transform:translateX(0%)">
 </div>
-<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
 <button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
 <button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
-<button class="tab" data-a="tab" data-v="settings" aria-current="page">Réglages</button>
 </div>
 </nav>
 </div>

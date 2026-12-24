@@ -1,4 +1,4 @@
-/* Historique des soldes · la page (Réglages › Historique) : périodes, courbe, bilan, jours, saisies, export CSV.
+/* Historique des soldes · la page (Budget › Historique) : périodes, courbe, bilan, jours, saisies, export CSV.
    Dépend de : hChain et la semaine (calc/history.js), détail, statistiques, inspection. */
 function hRange() { if (ui.hr === '7d') ui.hr = '14d'; const r = ui.hr || '3m', t = T(); if (r === 'w') return E.weekMon(t); const d = { '3d': 2, '7d': 6, '14d': 13, '1m': 31, '3m': 92 }[r]; return d != null ? t - d : -1e9; }
 function histPage() {
