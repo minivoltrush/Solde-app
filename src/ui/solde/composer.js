@@ -20,7 +20,7 @@ function mixSheet() {
   const line = (l, v, sub, c) => `<div class="mx-l${c ? ' ' + c : ''}"><span class="mx-op">${v < 0 ? '−' : '+'}</span><span class="mx-n">${l}${sub ? `<span class="sub">${sub}</span>` : ''}</span><b>${H(Math.abs(v))}</b></div>`;
   const nOps = R.ops.length, pay = dm(s.last) + (s.pay.assumed ? ' (supposée)' : '');
   const base = `<div class="mx-l first"><span class="mx-op"></span><span class="mx-n">Solde estimé<span class="sub">${s.card ? 'sur le compte aujourd\'hui' : s.age === 0 ? 'saisi aujourd\'hui' : 'ce matin, saisi il y a ' + days(s.age)}</span></span><b>${H(R.base)}</b></div>
-${line(s.card ? 'Échéances et carte' : 'Échéances d\'ici la paie', ops, nOps ? nOps + ' opération' + (nOps > 1 ? 's' : '') + ', jusqu\'au ' + dm(s.to) : 'aucune d\'ici là')}${R.saving ? line('Mis de côté', -R.saving, 'pour la fin du cycle') : ''}
+${line(s.card ? 'Échéances et carte' : 'Échéances d\'ici la paie', ops, nOps ? nOps + ' opération' + (nOps > 1 ? 's' : '') + ', jusqu\'au ' + dm(s.to) : 'aucune d\'ici là')}${R.saving ? line('Mis de côté', -R.saving, 'pour la fin du cycle') : ''}${R.later ? line('Noté d\'avance', -R.later, 'pour après le ' + dm(R.pay.i - 1)) : ''}
 <div class="mx-l sum"><span class="mx-op"></span><span class="mx-n">Reste à vivre de base</span><b>${H(base0)}</b></div>`;
   /* les parts au choix : interrupteur à gauche, montant dans la colonne des chiffres */
   const chip = c => `<i class="mx-c ${c}" aria-hidden="true"></i>`;

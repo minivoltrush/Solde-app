@@ -56,7 +56,7 @@ function flux(st, t, mode, opt) {
     if (!real) return; if (dest) it.dest = dest; g.g = g.g || 0; it.g = it.g || 0; if (gone) { g.g += a; it.g += a; } else if (it.nx == null || i < it.nx) it.nx = i; };
   let O = E.ops(st, from - 1, to, true, real ? now : undefined);
   /* carte à débit différé : un achat compte le jour où il est fait, jamais le jour du débit */
-  const CD = E.cardOn(st); if (CD) O = O.filter(o => o.kind !== 'carte').concat(E.cardOps(st, from, to));
+  const CD = E.cardOn(st); if (CD) O = O.filter(o => o.kind !== 'carte' && o.kind !== 'retrait').concat(E.cardOps(st, from, to)); /* un retrait compte comme un achat, à son jour */
   /* les virements déjà faits entre un compte courant et l'épargne ou la Bourse (le moteur les applique aux soldes, hors ops) */
   (st.moves || []).forEach(m => { const f = /^cc:/.test(m.from), t2 = /^cc:/.test(m.to); if (m.prog || f === t2 || m.i < from || m.i > to) return; O.push({ id: 'mv@' + m.id, i: m.i, amount: f ? -m.amount : m.amount, label: m.lab || 'Virement', kind: 'move', move: m.id }); });
   /* les sommes à recevoir, une fois arrivées (S.recv, hors ops elles aussi) */

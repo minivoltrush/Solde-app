@@ -1,13 +1,16 @@
 /* Solde : la carte à débit différé (option settings.carte, coupée d'office). Pur, testé sous Node (test/carte.js).
    La banque prélève d'un coup, une fois par mois, tous les achats du mois. On les note un à un (S.card.ops) ; leur total est une seule opération
    prévue, « Carte à débit différé » (card@<mois du débit>), rendue par E.ops : reste à vivre, courbe, À venir et mise à jour la voient donc comme
-   les autres. Un achat noté baisse le reste à vivre tout de suite, et le compte seulement le jour du débit.
+   les autres. Un achat noté baisse le reste à vivre tout de suite, et le compte seulement le jour du débit. Prévu après la fin de la période, il est mis
+   de côté dès qu'il est noté (cardLater). Un retrait d'espèces (o.c) n'attend pas : la banque le débite le jour même. C'est une opération du compte
+   (E.ops, kind « retrait »), hors de tout débit ; il se note, se corrige et compte dans les dépenses comme un achat. Règle tenue et testée : tout ce
+   qui est noté d'avance baisse le reste à vivre de son montant exact, dès maintenant, sauf ce qu'un projet ou le quotidien déjà retiré paie.
    La période d'un débit : du lendemain d'un arrêté au suivant (cut : le dernier jour d'achat compté ; 0 : le jour du débit).
    Le reste à vivre (E.summary, s.card) : ce qu'on peut encore mettre sur ce débit sans que le compte passe sous zéro avant le débit suivant. C'est le
    solde et les opérations jusqu'à son point le plus bas entre les deux débits (s.to), partagés entre aujourd'hui et le dernier jour de la période.
    S.card = { day : jour du débit (31 : fin du mois), cut, bank : le compte débité, from, at, b0 : jour, heure (ms) et total des comptes au départ,
      ops : [{ id, i : jour d'achat, at, a : centimes, l : libellé, x : 1 si ce n'est pas du quotidien, k : mois de son débit, init : 1 si c'est le
-     total déjà sur la carte au départ, fix : 1 si c'est la différence avec le total de la banque }], paid : { [k] : { i, at, a, n, d } } : les débits
+     total déjà sur la carte au départ, fix : 1 si c'est la différence avec le total de la banque, c : 1 si c'est un retrait (alors sans k) }], paid : { [k] : { i, at, a, n, d } } : les débits
      passés dans une mise à jour }.
    Une échéance de Chaque mois payée avec la carte (r.card : à partir de ce jour) n'est plus une opération du compte : elle rejoint le total du mois.
    Dépend de E (engine.js). Montants en centimes, jours depuis 1970, k = année × 12 + mois. */
@@ -46,7 +49,7 @@ function cardSpan(st, t) {
 const IX = new WeakMap(), NONE = [];
 function index(st) {
   const L = st.card.ops || NONE, c = IX.get(L); if (c && c.n === L.length) return c; const x = { n: L.length, k: {}, q: {} };
-  L.forEach(o => { (x.k[o.k] = x.k[o.k] || []).push(o); if (!o.x && !o.init) x.q[o.i] = (x.q[o.i] || 0) + o.a; }); IX.set(L, x); return x;
+  L.forEach(o => { if (!o.c) (x.k[o.k] = x.k[o.k] || []).push(o); if (!o.x && !o.init) x.q[o.i] = (x.q[o.i] || 0) + o.a; }); IX.set(L, x); return x;
 }
 /* ce qui est noté au quotidien le jour i */
 const cardNoted = (st, i) => Math.max(0, index(st).q[i] || 0);
@@ -73,7 +76,7 @@ function cardRules(st, a, b) {
 /* les achats qui ne sont pas du quotidien et les échéances de la carte, du jour a au jour b, comme des opérations du jour de l'achat : la dépense a
    lieu ce jour-là, même si le compte ne bouge que le jour du débit (cash flow, budget, historique) */
 function cardOps(st, a, b) {
-  return (st.card.ops || NONE).filter(o => o.x && !o.init && o.i >= a && o.i <= b).map(o => ({ id: o.id, i: o.i, amount: -o.a, label: o.l || 'Achat', kind: 'exceptionnel', buy: 1 }))
+  return (st.card.ops || NONE).filter(o => o.x && !o.init && o.i >= a && o.i <= b).map(o => ({ id: o.id, i: o.i, amount: -o.a, label: o.l || (o.c ? 'Retrait' : 'Achat'), kind: 'exceptionnel', buy: 1 }))
     .concat(cardRules(st, a, b).map(o => ({ id: o.id, i: o.i, amount: -o.a, label: o.l, kind: 'mensuel', rule: o.rule, buy: 1 })));
 }
 /* ce qui était déjà sur la carte au départ, pour les achats du jour a au jour b : du quotidien, sans en connaître les jours (budget) ; un achat du
@@ -92,7 +95,33 @@ function cardDebits(st, from, to) {
   }
   return out;
 }
+/* ---------- Les retraits d'espèces ---------- */
+const CASH = /^\s*retraits?(?![\wÀ-ÿ])|\b(dab|distributeur)\b/i, cardCash = l => CASH.test(l || '');
+/* les opérations du compte qu'ils sont, pour E.ops ; notés le jour d'une saisie, ils n'y sont pas encore : comptés au plus tôt le lendemain (over) */
+const cardDraws = st => (st.card.ops || NONE).filter(o => o.c).map(o => ({ id: o.id, i: o.i, amount: -o.a, label: o.l || 'Retrait', kind: 'retrait' }));
+/* jour où un retrait sort du compte ; -1 s'il a été annulé */
+const drawAt = (st, o) => { const w = (st.over || {})[o.id] || {}; return w.cancel ? -1 : w.i != null ? w.i : o.i; };
+/* pas encore passé dans une mise à jour : il se corrige encore */
+const cardOpen = (st, o) => !!o.c && drawAt(st, o) > st.anchor;
+/* un retrait du jour i serait-il déjà dans le solde ? Oui si un solde a été tapé un jour d'après ; rend ce jour, ou 0 */
+const cardSeenBy = (st, i) => { const c = cardChecked(st); return c > i ? c : 0; };
+/* 4.3.38, une seule fois (card.cv) : un retrait à venir noté comme un achat sort du compte le jour même, en plus du quotidien. Modifie st */
+function cardOld(st) {
+  if (!st || !st.card || st.card.cv) return st; st.card.cv = 1;
+  st.card.ops = (st.card.ops || []).map(o => { if (o.init || o.fix || o.c || !/^\s*retraits?(?![\wÀ-ÿ])/i.test(o.l || '') || o.i <= st.anchor || shut(st, o.k)) return o; const q = Object.assign({}, o, { c: 1, x: 1 }); delete q.k; return q; });
+  return st;
+}
 /* ---------- Ce qui reste à dépenser ---------- */
+/* Notés d'avance pour après la période p : achats du débit suivant, retraits d'après ce débit-ci. Mis de côté dès qu'ils sont notés (E.summary,
+   later), quelle que soit la suite : une paie qui arrive entre-temps ne les cache pas. Un achat du quotidien pris sur un projet n'y est que si le
+   budget de ce projet est déjà mis de côté : cette réserve vient d'en être réduite (tripRun, held). Un remboursement attendu ne compte qu'une fois
+   arrivé dans sa période. */
+const cardAfter = (st, p) => (st.card.ops || NONE).filter(o => !o.init && o.a > 0 && (o.c ? drawAt(st, o) > p.d : o.k > p.k));
+/* une opération du compte entre-t-elle dans le calcul jusqu'au jour le plus bas ? Pas ces retraits-là : ils sont déjà dans later */
+const cardIn = (p, e) => e.kind !== 'retrait' || e.i <= p.d;
+function cardLater(st, t, p) {
+  return sum(cardAfter(st, p), o => { const tr = o.x ? null : E.tripAt(st, o.i); return tr && E.tripReal(tr) && E.tripReserve(st, tr, t) > t ? 0 : o.a; });
+}
 /* le dernier jour connu, vu du jour t : avec la carte, tout achat est noté, donc aujourd'hui ; seen (posé par cardSeen) : le jour où l'on prépare
    les notifications des jours suivants, dont les achats sont alors attendus au montant prévu */
 const cardKnown = (st, t) => Math.max(st.anchor, Math.min(t, st.card.seen != null ? st.card.seen : t));
@@ -108,7 +137,7 @@ function cardExp(st, until, day, est) {
 /* activer. o : { day, cut, bank, init : { [k] : total déjà sur la carte, à prélever ce mois-là } } */
 function cardStart(st, t, at, o) {
   const n = E.copy(st), old = n.card || {}; n.settings.carte = true;
-  n.card = Object.assign({}, old, { day: o.day, cut: o.cut || 0, bank: o.bank || '', from: t, at, b0: E.total(n), ops: old.ops || [], paid: old.paid || {} });
+  n.card = Object.assign({}, old, { day: o.day, cut: o.cut || 0, bank: o.bank || '', from: t, at, b0: E.total(n), ops: old.ops || [], paid: old.paid || {}, cv: 1 });
   Object.keys(o.init || {}).forEach(k => { const a = o.init[k]; if (a > 0) n.card.ops = n.card.ops.concat({ id: 'c' + at + '-' + k, i: Math.min(t, cutAt(n, Number(k))), at, a, l: 'Déjà sur la carte', x: 1, init: 1, k: Number(k) }); });
   return n;
 }
@@ -116,18 +145,19 @@ function cardStart(st, t, at, o) {
 function cardWait(st, t) { const p = cardPer(st, t), b = cardK(st, p.k - 1); return (b.d > st.anchor && b.d >= t && !paidAt(st, b.k) ? [b] : []).concat(p); }
 /* couper. Ce qui n'est pas encore prélevé devient une opération prévue le jour de son débit (keep), sinon s'efface */
 function cardStop(st, t, keep) {
-  const n = E.copy(st), K = new Set(cardWait(st, t).map(p => p.k).concat((st.card.ops || []).filter(o => !shut(st, o.k)).map(o => o.k)));
-  if (keep) (st.card.ops || []).forEach(o => { if (o.i > t && o.x) n.extras.push({ id: 'x' + o.id, i: o.i, amount: -o.a, label: o.l || 'Achat', dest: '' }); });
+  const n = E.copy(st), K = new Set(cardWait(st, t).map(p => p.k).concat((st.card.ops || []).filter(o => !o.c && !shut(st, o.k)).map(o => o.k)));
+  if (keep) (st.card.ops || []).forEach(o => { if (o.c ? !cardOpen(st, o) : !(o.i > t && o.x)) return; const w = n.over[o.id]; if (o.c && w) { n.over['x' + o.id] = w; delete n.over[o.id]; } n.extras.push({ id: 'x' + o.id, i: o.i, amount: -o.a, label: o.l || (o.c ? 'Retrait' : 'Achat'), dest: '' }); });
   K.forEach(k => { const a = sum(cardItems(st, k).filter(o => o.i <= t && (!o.auto || o.i <= st.anchor)), o => o.a); if (keep && a > 0) n.extras.push({ id: 'x' + st.card.at + '-' + k, i: Math.max(dueAt(st, k), st.anchor + 1), amount: -a, label: LABEL, dest: '' }); });
-  n.card.ops = (n.card.ops || []).filter(o => shut(st, o.k)); n.settings.carte = false; return n;
+  n.card.ops = (n.card.ops || []).filter(o => o.c ? !cardOpen(st, o) : shut(st, o.k)); n.settings.carte = false; return n;
 }
-/* noter ou corriger un achat p { id, i, a, l, x } ; il rejoint le débit de son jour, sauf s'il est déjà parti. at : l'heure */
+/* noter ou corriger un achat p { id, i, a, l, x, c } ; il rejoint le débit de son jour, sauf s'il est déjà parti ; un retrait (c), aucun. at : l'heure */
 function cardPut(st, p, at) {
-  const n = E.copy(st), was = n.card.ops.find(o => o.id === p.id), per = cardPer(n, p.i), k = was && was.i === p.i && !shut(n, was.k) ? was.k : per.k;
-  const o = { id: p.id || 'c' + at, i: p.i, at: was ? was.at : at, a: p.a, l: String(p.l || '').trim(), k }; if (p.x) o.x = 1; ['init', 'fix'].forEach(f => { if (was && was[f]) o[f] = 1; });
+  const n = E.copy(st), was = n.card.ops.find(o => o.id === p.id), per = cardPer(n, p.i), k = was && !was.c && was.i === p.i && !shut(n, was.k) ? was.k : per.k;
+  const o = { id: p.id || 'c' + at, i: p.i, at: was ? was.at : at, a: p.a, l: String(p.l || '').trim() }; if (p.c) { o.c = 1; if (/^retraits?$/i.test(o.l)) o.l = ''; } else o.k = k; if (p.x) o.x = 1;
+  if (p.c && p.i <= n.anchor && !cardSeenBy(n, p.i)) n.over[o.id] = { i: n.anchor + 1, late: p.i }; else if (p.c || (was && was.c)) delete n.over[o.id]; ['init', 'fix'].forEach(f => { if (was && was[f]) o[f] = 1; });
   n.card.ops = was ? n.card.ops.map(q => q.id === was.id ? o : q) : n.card.ops.concat(o); return n;
 }
-const cardDrop = (st, id) => { const n = E.copy(st); n.card.ops = n.card.ops.filter(o => o.id !== id); return n; };
+const cardDrop = (st, id) => { const n = E.copy(st); if ((n.card.ops.find(o => o.id === id) || {}).c) delete n.over[id]; n.card.ops = n.card.ops.filter(o => o.id !== id); return n; };
 /* le total de la banque pour le débit k : la différence avec ce qui est noté devient un achat du quotidien, « Achats non notés » */
 function cardFix(st, k, total, t, at) {
   const d = total - cardSum(st, k, t).a; if (!d) return st; const n = E.copy(st);
@@ -135,7 +165,7 @@ function cardFix(st, k, total, t, at) {
 }
 /* autre jour de débit, autre arrêté, autre compte : les achats pas encore prélevés rejoignent le débit de leur jour */
 function cardSet(st, o) {
-  const n = E.copy(st), open = new Set(n.card.ops.filter(q => !full(st, q.k)).map(q => q.id)); Object.assign(n.card, o);
+  const n = E.copy(st), open = new Set(n.card.ops.filter(q => !q.c && !full(st, q.k)).map(q => q.id)); Object.assign(n.card, o);
   n.card.ops = n.card.ops.map(q => open.has(q.id) ? Object.assign({}, q, { k: cardPer(n, q.i).k }) : q); return n;
 }
 /* payer l'échéance id avec la carte (on) à partir de la prochaine, ou de nouveau par le compte : ce que la carte a déjà payé, et qu'une mise à jour a
@@ -161,18 +191,23 @@ function cardBal(st, today, bal, late, passed) {
 function cardUpdate(st, today, bal, late, passed, np, at) { const B = cardBal(st, today, bal, late, passed), n = E.update(st, today, B.bal, late || [], passed || [], np, at); if (B.calc) n.log[n.log.length - 1].calc = 1; return n; }
 /* jour du dernier achat noté, au plus tard t ; à défaut le départ */
 const cardLast = (st, t) => (st.card.ops || NONE).reduce((m, o) => !o.init && !o.fix && o.i <= t ? Math.max(m, o.i) : m, st.card.from);
-/* débits passés dans cette mise à jour (E.update) : leur mois se ferme. L : les opérations passées */
-function cardPass(n, L, today, at) { L.filter(o => o.kind === 'carte').forEach(o => { n.card.paid = Object.assign({}, n.card.paid, { [o.card]: { i: today, at: at || 0, a: -o.amount, n: o.n || 0, d: o.origin } }); }); }
+/* débits passés dans cette mise à jour (E.update) : leur mois se ferme ; un retrait prévu plus tard et coché « déjà passé » a eu lieu aujourd'hui.
+   L : les opérations passées */
+function cardPass(n, L, today, at) {
+  const W = new Set(L.filter(o => o.kind === 'retrait' && o.i > today).map(o => o.id)); if (W.size) n.card.ops = n.card.ops.map(o => W.has(o.id) ? Object.assign({}, o, { i: today }) : o);
+  L.filter(o => o.kind === 'carte').forEach(o => { n.card.paid = Object.assign({}, n.card.paid, { [o.card]: { i: today, at: at || 0, a: -o.amount, n: o.n || 0, d: o.origin } }); });
+}
 /* la dernière fois que le compte de la carte a vraiment été vérifié : jour d'une saisie avec son solde tapé, sinon le départ */
 function cardChecked(st) { const L = (st.log || []).filter(l => !l.err && !l.calc && l.after != null); return Math.max(st.card.from, L.length ? L[L.length - 1].i : 0); }
 /* ---------- L'historique vu à travers la carte ----------
    history.js compare deux saisies : ce que le compte a perdu en dehors des opérations est la dépense réelle. Avec la carte, le compte ne bouge pas : on
    lui rend un journal où chaque jour, depuis le départ, se ferme sur le solde moins les achats notés. Ses calculs (semaine, rythme réel, dépense d'un
-   projet, selon le jour) valent alors tels quels, au jour près. Le débit y est neutre : ses achats ont déjà compté, le jour où ils ont été faits.
+   projet, selon le jour) valent alors tels quels, au jour près. Le débit y est neutre : ses achats ont déjà compté, le jour où ils ont été faits ; un
+   retrait aussi.
    Un jour sans achat est un jour sans dépense. Un solde tapé qui ne colle pas dit ce qui n'a pas été noté : cet écart compte le jour de la saisie.
    now : l'heure (ms) ; act : heures actives [début, fin]. Les entrées d'avant le départ sont gardées ; k0 : le rang d'origine dans S.log. */
 function cardView(st, t, now, act) {
-  const C = st.card, L = st.log || [], at = (i, h) => { const d = new Date(E.iso(i) + 'T00:00:00'); d.setHours(h, 0, 0, 0); return d.getTime(); }, ts = l => l.at > 1e11 ? l.at : at(l.i, 12), SIX = 36e4, cc = a => /^cc:/.test(a || '');
+  const C = st.card, L = st.log || [], at = (i, h) => { const d = new Date(E.iso(i) + 'T00:00:00'); d.setHours(h, 0, 0, 0); return d.getTime(); }, ts = l => l.at > 1e11 ? l.at : at(l.i, 12), SIX = 36e4, cc = a => /^cc:/.test(a || ''), gone = o => o.k === 'carte' || o.k === 'retrait';
   /* ce qui change le total des comptes hors d'une saisie : virements immédiats, sommes reçues (mêmes règles que hChainRaw) */
   const MV = (st.moves || []).filter(m => !m.prog && m.t).map(m => ({ t: m.t, a: (cc(m.to) ? m.amount : 0) - (cc(m.from) ? m.amount : 0) })).concat((st.recv || []).filter(r => r.got && r.got.t).map(r => ({ t: r.got.t, a: r.got.a })));
   const K = L.map((l, k) => ({ l, k, t: ts(l) })), old = L.length >= 200 ? L[0].i + 1 : 0, start = Math.max(C.from, t - 400, old), first = start === C.from;
@@ -191,7 +226,7 @@ function cardView(st, t, now, act) {
     marks.forEach((m, j) => {
       if (j === best && has) { adj -= has.a; hold = hold.concat(has.P); }
       if (j < own.length) { const x = own[j], l = x.l, e = Object.assign({}, l, { k0: x.k });
-        if (Array.isArray(l.pass)) { l.pass.forEach(o => { if (o.k === 'carte') adj -= o.a; }); e.pass = l.pass.filter(o => o.k !== 'carte').concat(hold); hold = []; }
+        if (Array.isArray(l.pass)) { l.pass.forEach(o => { if (gone(o)) adj -= o.a; }); e.pass = l.pass.filter(o => !gone(o)).concat(hold); hold = []; }
         if (l.after != null) { e.after = l.after + adj; if (!l.err) { bank = l.after; tb = x.t; } } lastT = Math.max(lastT, x.t); out.push(e); return; }
       /* la fin du jour : rien à fermer s'il vient d'y avoir une saisie, si le jour n'a pas commencé, ou si la prochaine saisie tombe avant qu'il
          ne reprenne le lendemain (elle ferme alors les deux) */
@@ -203,7 +238,7 @@ function cardView(st, t, now, act) {
   const keep = m => !(first && m > cut && m <= C.at);
   return Object.assign({}, st, { log: out, moves: (st.moves || []).filter(m => m.prog || !m.t || keep(m.t)), recv: (st.recv || []).filter(r => !r.got || !r.got.t || keep(r.got.t)) });
 }
-return { cardOn, cardK, cardPer, cardSpan, cardNoted, cardDays, cardRest, cardRules, cardOps, cardInit, cardItems, cardSum, cardDebits, cardKnown, cardSeen, cardExp, cardStart, cardWait, cardStop, cardPut, cardDrop, cardFix, cardSet, cardRule, cardBank, cardBal, cardUpdate, cardPass, cardLast, cardChecked, cardView, cardShut: shut, CARD_LABEL: LABEL };
+return { cardOn, cardK, cardPer, cardSpan, cardNoted, cardDays, cardRest, cardRules, cardOps, cardInit, cardItems, cardSum, cardDebits, cardKnown, cardSeen, cardExp, cardLater, cardAfter, cardIn, cardCash, cardDraws, cardOpen, cardSeenBy, cardOld, cardStart, cardWait, cardStop, cardPut, cardDrop, cardFix, cardSet, cardRule, cardBank, cardBal, cardUpdate, cardPass, cardLast, cardChecked, cardView, cardShut: shut, CARD_LABEL: LABEL };
 }
 if (typeof module !== 'undefined') module.exports = makeCarte; else Object.assign(root.Engine, makeCarte(root.Engine));
 })(this);

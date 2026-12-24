@@ -2,7 +2,7 @@
    Dépend de : dvBlock, dvIs, dvRead (drive.js), BR.saveFile, E.fromLegacy, E.migrateSaving, E.normPay, mirLost et mirClock (reglages/miroir.js). */
 /* une sauvegarde lue (fichier, ou envoi du PC : legacy faux) : les données prêtes, ou null si elle n'est pas reconnue */
 function impParse(o, legacy) {
-  const n = o && o.app === 'solde' && o.v === 2 ? (o.savings = (o.savings || []).map(E.migrateSaving), E.normPay(o)) : legacy && o && o.historique_quotidien ? E.fromLegacy(o, T()) : null;
+  const n = o && o.app === 'solde' && o.v === 2 ? (o.savings = (o.savings || []).map(E.migrateSaving), E.cardOld(E.normPay(o))) : legacy && o && o.historique_quotidien ? E.fromLegacy(o, T()) : null;
   return n && n.banks ? n : null;
 }
 /* feuille « Remplacer les données ? » ; envoyées par le PC (ui.impPC) : l'heure, ce que ce téléphone perdrait, Refuser */

@@ -57,12 +57,57 @@ eq('carte : jours ouvrés, le 5 un samedi, le lundi', per(base({ day: 5, set: { 
   eq('prévu, quotidien retiré : la semaine paie', [4500, 10000, 15000, 16000].map(a => n0 - net(buy(S, f, a), t)).join(), '0,0,5000,6000'); eq('prévu, quotidien retiré : deux achats', n0 - net(buy(buy(S, f, 7000), f + 1, 6000), t), 1000);
   eq('prévu, quotidien retiré : le jour venu, rien ne saute', [4500, 10000, 15000].map(a => net(buy(S, f, a), t) - net(buy(S, f, a), f)).join(), '0,0,0'); eq('prévu, quotidien retiré : pas du quotidien, en plus', n0 - net(buy(S, f, 4500, 1), t), 4500);
   { const R = HX(buy(S, f, 10000), t).pkRav(); eq('prévu : le budget disponible garde de quoi payer', [R.P, R.F, R.P + R.F].join(), [0, 20 * 2000, 6000 + 22 * 2000 - 10000].join()); }
-  /* après l'arrêté, dans la même semaine : ni l'argent d'avant, ni le chiffre ne bougent */
-  { const u = d('2026-12-30'), N = net(S, u); eq('prévu : la période suivante ne prend rien à celle-ci', [N - net(buy(S, '2027-01-02', 8000), u), E.cardRest(buy(S, '2027-01-02', 8000), u, d('2026-12-31')).a].join(), '0,4000'); }
+  /* après l'arrêté, dans la même semaine : le quotidien de cette période ne le paie pas, il est retiré en entier */
+  { const u = d('2026-12-30'), N = net(S, u); eq('prévu : la période suivante ne prend rien au quotidien de celle-ci', [N - net(buy(S, '2027-01-02', 8000), u), E.cardRest(buy(S, '2027-01-02', 8000), u, d('2026-12-31')).a].join(), '8000,4000'); }
   /* un jour de voyage : son budget paie, pas la semaine */
   { const V = E.copy(S); V.trips.push({ id: 'v', name: 'Noël', start: f, end: f + 2, budget: 15000, use: {} }); const a = E.summary(V, t).rav, b = net(V, t); eq('prévu un jour de voyage : pris sur son budget', [4500, 15000, 18000].map(x => a - E.summary(buy(V, f, x), t).rav).join(), '0,0,3000'); eq('prévu un jour de voyage : pas du quotidien, en plus', a - E.summary(buy(V, f, 4500, 1), t).rav, 4500); eq('prévu un jour de voyage : le quotidien ne paie rien', [4500, 18000].map(x => b - net(buy(V, f, x), t)).join(), '0,3000'); }
-  /* le mois d'après : il ne pèse pas encore */
-  eq('prévu : après l\'arrêté, le débit suivant', E.summary(buy(S, '2027-01-03', 4500), t).rav, s0.rav); }
+  /* après la période : débité plus tard, mais mis de côté dès qu'il est noté ; la courbe du compte, elle, ne le voit qu'à son débit */
+  { const n1 = d('2027-01-03'), A = buy(S, n1, 4500), a = E.summary(A, t), R = E.ravSteps(A, t); eq('prévu après la période : retiré tout de suite', [s0.rav - a.rav, a.later, a.low.v - s0.low.v].join(), '4500,4500,0');
+    eq('prévu après la période : pas à pas', R.base + R.ops.reduce((x, o) => x + o.amount, 0) - R.saving - R.res - R.later, R.rav); eq('prévu après la période : pas du quotidien, pareil', s0.rav - E.summary(buy(S, n1, 4500, 1), t).rav, 4500);
+    eq('prévu après la période : quotidien retiré, retiré aussi', net(S, t) - net(A, t), 4500); eq('prévu après la période : un remboursement attend', E.summary(buy(S, n1, -4500), t).rav, s0.rav);
+    /* le dernier jour de la période : l'achat du lendemain pèse déjà ; le lendemain, il est dans le débit de sa période */
+    const v = d('2026-12-31'), B = buy(S, v + 1, 10000, 0, 'Demain'); eq('prévu le lendemain de l\'arrêté : la veille, il pèse déjà', E.summary(S, v).rav - E.summary(B, v).rav, 10000);
+    eq('prévu le lendemain de l\'arrêté : le jour venu, une seule fois', [E.summary(S, v + 1).rav - E.summary(B, v + 1).rav, E.summary(B, v + 1).later].join(), '10000,0');
+    /* deux périodes plus loin, et avec un achat dans la période */
+    eq('prévu : une fois chacun', s0.rav - E.summary(buy(buy(A, f, 1000), '2027-02-10', 2000), t).rav, 7500);
+    /* un projet : son budget, mis de côté dans sa période, paie ses achats du quotidien ; à cheval ou mis de côté d'avance, sa réserve pèse déjà */
+    const V = (x, o) => { const n = E.copy(x); n.trips.push(Object.assign({ id: 'v', name: 'Ski', start: d('2027-01-02'), end: d('2027-01-05'), budget: 40000, use: {} }, o)); return n; }, k = (o, b) => E.summary(V(S, o), t).rav - E.summary(buy(V(S, o), n1, 4500, b), t).rav;
+    eq('prévu après la période, un jour de projet : son budget paiera', [k({}), k({ start: d('2026-12-30') }), k({ now: true })].join(), '0,0,0'); eq('prévu après la période, un jour de projet : pas du quotidien, en plus', [k({}, 1), k({ start: d('2026-12-30') }, 1)].join(), '4500,4500'); } }
+
+/* ---------- un retrait d'espèces : débité le jour même, jamais avec la carte ---------- */
+{ const S = base(), t = d('2026-12-09'), z = d('2026-12-31'), draw = (st, i, a, x, now) => E.cardPut(st, { i, a, x, c: 1, l: '' }, at(now == null ? t : now, 12) + (buy.n = (buy.n || 0) + 1)), s0 = E.summary(S, t);
+  const R1 = draw(S, t + 1, 10000, 1), s1 = E.summary(R1, t), id = R1.card.ops[0].id, P0 = E.project(S, z + 1, t).v, P1 = E.project(R1, z + 1, t).v;
+  eq('retrait prévu demain : retiré du reste à vivre dès qu\'il est noté', s0.rav - s1.rav, 10000); eq('retrait : sort du compte son jour, pas avant', [P1[t] - P0[t], P1[t + 1] - P0[t + 1], P1[z] - P0[z]].join(), '0,-10000,-10000');
+  eq('retrait : jamais sur la carte', [E.cardSum(R1, E.cardPer(R1, t).k, z).a, E.cardDebits(R1, t, z).length].join(), '0,0'); eq('retrait : une opération du compte', J(E.ops(R1, t, z).filter(o => o.kind === 'retrait').map(o => [E.iso(o.i), o.amount, o.label])), J([['2026-12-10', -10000, 'Retrait']]));
+  const net = (x, i) => { const y = E.copy(x); y.settings.mix = { q: true }; return E.ravMix(y, E.summary(y, i), { wk: HX(y, i).ravWk() }).v; }; eq('retrait, quotidien retiré : retiré aussi', net(S, t) - net(R1, t), 10000);
+  { const V = E.copy(S); V.trips.push({ id: 'v', name: 'Noël', start: t, end: t + 5, budget: 30000, use: {} }); eq('retrait un jour de projet : en plus de son budget', E.summary(V, t).rav - E.summary(draw(V, t + 1, 10000, 1), t).rav, 10000); }
+  eq('retrait la veille d\'une nouvelle période : il pèse déjà', E.summary(S, z).rav - E.summary(draw(S, z + 1, 10000, 1), z).rav, 10000);
+  /* après le débit, avec une paie entre les deux : le jour le plus bas est avant elle, le retrait pèse quand même, seul ou à plusieurs, et la courbe le voit son jour */
+  { const V = E.copy(S); V.monthly = []; V.pay = Object.assign({}, V.pay, { day: 2, list: [{ i: d('2027-01-02'), amount: 200000 }] }); const v = E.summary(V, t).rav, a = d('2027-01-02'), b = d('2027-01-20'), one = draw(V, a, 10000, 1), two = draw(draw(one, b, 5000, 1), d('2027-03-03'), 700, 1), x = E.summary(two, t), R = E.ravSteps(two, t);
+    eq('retrait après le débit, une paie entre les deux', [v - E.summary(one, t).rav, v - x.rav, x.later, E.project(V, b, t).v[b] - E.project(two, b, t).v[b]].join(), '10000,15700,15700,15000'); eq('retrait après le débit : pas à pas', R.base + R.ops.reduce((y, o) => y + o.amount, 0) - R.saving - R.res - R.later, R.rav); eq('retrait après le débit : pas compté deux fois', R.ops.filter(o => o.kind === 'retrait').length, 0); }
+  /* du quotidien, si on le dit : pris sur ses jours, comme un achat */
+  { const Q = draw(S, t, 3000, 0); eq('retrait du quotidien : pris sur le quotidien du jour', [E.cardNoted(Q, t), E.cardRest(S, t, z).a - E.cardRest(Q, t, z).a, s0.rav - E.summary(Q, t).rav].join(), '3000,2000,3000'); }
+  /* le jour d'une saisie : pas encore dans ce solde, compté dès maintenant ; d'avant un solde tapé : déjà dedans */
+  { const U = E.update(S, t, { b: 80000 }, [], [], null, at(t, 10)), W = draw(U, t, 5000, 1), o = E.ops(W, U.anchor, t + 3).find(x => x.kind === 'retrait'); eq('retrait après la saisie du jour : compté', [E.summary(U, t).rav - E.summary(W, t).rav, o && o.i - t, o && o.late - t].join(), '5000,1,0'); eq('retrait d\'avant un solde tapé : déjà dedans', [E.cardSeenBy(U, t - 1), E.cardSeenBy(U, t), E.ops(draw(U, t - 1, 5000, 1), U.anchor, z).filter(x => x.kind === 'retrait').length].join(), [t, 0, 0].join()); }
+  /* la mise à jour, sans solde tapé : il part du compte, une fois ; puis il ne se corrige plus */
+  { const u = t + 1, U = E.cardUpdate(R1, u, {}, [], [], null, at(u, 20)), o = R1.card.ops[0]; eq('retrait : validé, le compte baisse', [E.total(U) - E.total(E.cardUpdate(S, u, {}, [], [], null, at(u, 20))), E.ops(U, u, z).filter(x => x.kind === 'retrait').length].join(), '-10000,0'); eq('retrait : plus à corriger une fois passé', [E.cardOpen(R1, o), E.cardOpen(U, U.card.ops[0])].join(), 'true,false');
+    eq('retrait : le reste à vivre ne bouge pas en le validant', E.summary(U, u).rav, E.summary(R1, u).rav);
+    const L = E.cardUpdate(R1, u, {}, [id], [], null, at(u, 20)); eq('retrait : pas encore passé, reporté au lendemain', E.ops(L, u, z).filter(x => x.kind === 'retrait').map(x => [x.i - u, x.late - u].join()).join(), '1,0'); }
+  /* prévu plus tard, coché « déjà passé » : il a eu lieu aujourd'hui */
+  { const A = draw(S, t + 3, 6000, 1), U = E.cardUpdate(A, t, {}, [], [A.card.ops[0].id], null, at(t, 20)); eq('retrait : fait en avance', [U.card.ops[0].i - t, E.ops(U, t, z).filter(x => x.kind === 'retrait').length, E.cardOpen(U, U.card.ops[0])].join(), '0,0,false'); }
+  /* l'historique : une dépense de son jour, une seule fois ; son passage au compte est neutre */
+  { const spent = (x, i, q) => { const X = q ? draw(x, t, 6000, 0) : draw(x, t, 6000, 1), U = E.cardUpdate(X, t + 1, {}, [], [], null, at(t + 1, 20)); return HX(U, t + 2, 21).weekStat(d('2026-12-07')).spent; };
+    eq('retrait : historique, du quotidien compte dans la semaine, sinon non', [spent(S, t, true), spent(S, t, false)].join(), '6000,0'); }
+  /* corriger, changer d'avis, supprimer */
+  { const o = R1.card.ops[0], K = E.cardPut(R1, { id: o.id, i: o.i, a: 10000, l: 'Marché', x: 0 }, 1), B = E.cardPut(K, { id: o.id, i: o.i, a: 8000, l: '', x: 1, c: 1 }, 2); eq('retrait devenu achat, et l\'inverse', [E.ops(K, t, z).filter(x => x.kind === 'retrait').length, K.card.ops[0].k === E.cardPer(S, o.i).k, B.card.ops[0].k === undefined, -E.ops(B, t, z).find(x => x.kind === 'retrait').amount].join(), '0,true,true,8000'); eq('retrait supprimé', E.summary(E.cardDrop(R1, o.id), t).rav, s0.rav);
+    eq('retrait : libellé qui répète le mot, effacé', ['retrait', ' Retraits ', 'Retrait gare'].map(l => E.cardPut(S, { i: t, a: 1000, l, c: 1 }, 3).card.ops[0].l).join('|'), '||Retrait gare'); eq('retrait : reconnu dans le libellé', ['Retrait', 'retraits banque', 'DAB gare', 'Distributeur', 'Retraite aux flambeaux', 'Boulangerie', ''].map(l => +E.cardCash(l)).join(''), '1111000'); }
+  /* autre jour de débit ; carte arrêtée : il reste prévu, au même jour */
+  eq('retrait : un autre jour de débit n\'y change rien', E.cardSet(R1, { day: 5 }).card.ops[0].k, undefined); { const X = E.cardStop(R1, t, true); eq('retrait : carte arrêtée, il reste prévu', [X.extras.map(x => [E.iso(x.i), x.amount, x.label].join(' ')).join('|'), X.card.ops.length].join(), '2026-12-10 -10000 Retrait,0'); }
+  /* le cash flow le compte une fois, à son jour */
+  { const F = x => E.flux(x, t, 'cycle', {}), g = x => F(x).use.filter(u => !['free', 'rest', 'short'].includes(u.k)).reduce((a, u) => a + u.a, 0); eq('retrait : cash flow, une seule fois', g(R1) - g(S), 10000); }
+  /* celui qu'on avait noté comme un achat (avant la 4.3.38) : converti une seule fois, s'il n'est pas passé */
+  { const O = E.copy(buy(buy(buy(S, t + 1, 10000, 0, 'Retrait '), t + 1, 900, 0, 'Retraite aux flambeaux'), t, 1200, 0, 'Pain')), a = E.summary(O, t).rav; delete O.card.cv; E.cardOld(O); const C = O.card.ops.map(o => [o.c || 0, o.x || 0, o.k === undefined].join('')).join(); eq('ancien retrait noté en achat : converti', [C, E.summary(O, t).rav - a].join(), '11true,00false,00false,0');
+    O.card.ops[1].l = 'Retrait'; E.cardOld(O); eq('ancien retrait : une seule fois', O.card.ops[1].c, undefined); } }
 
 /* ---------- dépenser tout le reste à vivre amène le compte à zéro, pas en dessous ; mois après mois, on retrouve ce qui rentre moins les charges ---------- */
 { const CAS = [['fin de mois, paie le 28', {}], ['fin de mois, paie le 2', { pay: 2 }], ['le 5, achats du mois d\'avant', { day: 5, cut: 31 }], ['fin de mois, arrêté le 25', { cut: 25 }], ['le 5, paie le 28', { day: 5 }], ['le 1er', { day: 1 }]];

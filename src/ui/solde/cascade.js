@@ -19,6 +19,7 @@ function ravSheet() {
   if (R.ops.length) R.ops.forEach(op); else rows.push({ none: 'Aucune opération prévue d\'ici là.' });
   if (R.saving) step(-R.saving, 'Mis de côté<em>fin du cycle</em>', '', 'm');
   if (R.res) step(-R.res, 'Mis de côté<em>vos envies</em>', '', 'm');
+  if (R.later) step(-R.later, 'Noté d\'avance<em>pour après le ' + dm(R.pay.i - 1) + '</em>', '', 'm');
   /* les parts choisies dans Composer (E.ravMix) : le chiffre affiché, pas seulement celui du moteur */
   const X = ravNow(), Q = X.parts;
   if (X.any) { rows.push({ tot: 's', v: R.rav, label: 'Reste à vivre de base' }, { hd: 'Retiré au choix' });

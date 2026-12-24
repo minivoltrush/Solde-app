@@ -52,7 +52,7 @@ let mirLive = false;
 const DEMO_ON = 'solde.demoOn', DEMO_KEY = 'solde.demo';
 let demo = false;
 function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.normPay(JSON.parse(t)); } catch (e) {} if (!st || !(st.anchor >= T() - 7)) { st = E.demo(T()); try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} } S = tripLive(tripUp(st)); }
-function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); E.enOld(S, T()); S = tripLive(tripUp(S)); } } catch (e) { storageOk = false; } }
+function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); E.enOld(S, T()); E.cardOld(S); S = tripLive(tripUp(S)); } } catch (e) { storageOk = false; } }
 function keep() { const t = JSON.stringify(S); if (demo) { localStorage.setItem(DEMO_KEY, t); return; } if (mirLive) try { BR.mirrorPut(t); } catch (e) {} localStorage.setItem(KEY, t); }
 function dailyHistTrack() { if (!S || !S.daily) return; const H = S.dailyHist || (S.dailyHist = []), a = S.daily.on ? S.daily.amount : 0, t = T(), last = H[H.length - 1]; if (last && last.a === a) return; if (last && last.i === t) last.a = a; else H.push({ i: t, a }); }
 function save() {

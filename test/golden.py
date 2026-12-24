@@ -287,6 +287,7 @@ def CARTE10(st):  # débit le 10, achats du mois d'avant : deux débits attenden
 def CDPREV(st):  # quotidien déjà retiré du reste à vivre (Composer), achats comptés jusqu'au 25, un week-end les 12 et 13
     CARTE(st, cut=25); st['settings']['mix'] = {'q': True}; st['trips'].append({'id': 'wk', 'name': 'Week-end à Lyon', 'start': 20799, 'end': 20800, 'budget': 16000, 'use': {}})
 PREV = lambda d, a: [A('buyNew'), A('formSet', 'x', k='day'), ('f', '#buy-d', d), ('f', '#buy-a', a)]
+RET = [A('buyNew'), A('buyKind', 'c'), ('f', '#buy-a', '100'), A('formSet', 'd', k='day')]  # un retrait prévu demain
 BD = lambda *k: [('etat', BIENS(*k)), A('tab', 'savings')]
 BW = lambda t: [A('tab', 'savings'), A('bwOpen'), A('bwPick', t)]
 BWG = BW('home') + [('f', '#bw-G-v', '186000'), ('f', '#bw-G-i', '2021-06-14'), ('f', '#bw-G-fee', '14600'), ('ch', '#bw-zone', 'ara'), ('js', 'new Promise(r => setTimeout(r, 300))')]
@@ -312,6 +313,8 @@ HM = SET('hist') + [MES2('hist', .3, .95)]
 SCENES = [
   ('carte-accueil', CDT), ('carte-accueil-masque', CDT + [A('hide')]), ('carte-page', CDT + [A('view', 'carte')]), ('carte-deux-debits', [('etat', CARTE10)]), ('carte-debit', CDT + [('jour', 2026, 12, 31)]), ('carte-oubli', CDT + [('jour', 2027, 1, 14)]),
   ('carte-noter', CDT + [A('buyNew')]), ('carte-noter-demain', CDT + [A('buyNew'), A('formSet', 'd', k='day')]), ('carte-noter-janvier', CDT + [A('buyNew'), A('formSet', 'x', k='day'), ('f', '#buy-d', '2027-01-04')]), ('carte-corriger', CDT + [A('buyEdit', 'c3')]),
+  ('carte-retrait', CDT + RET), ('carte-retrait-ecrit', CDT + [A('buyNew'), A('formSet', 'd', k='day'), ('f', '#buy-a', '100'), ('f', '[data-in=form][data-v=label]', 'retrait')]), ('carte-retrait-accueil', CDT + RET + [A('buySave')]), ('carte-retrait-page', CDT + RET + [A('buySave'), A('view', 'carte')]), ('carte-retrait-maj', CDT + RET + [A('buySave'), A('openUpdate')]),
+  ('carte-rav-apres', [('etat', CDPREV)] + PREV('2026-12-28', '30') + [A('buySave'), A('ravOpen')]), ('carte-mix-apres', [('etat', CDPREV)] + PREV('2026-12-28', '30') + [A('buySave'), A('mixOpen')]),
   # un achat prévu que le reste à vivre ne paie pas : un voyage ce jour-là, le quotidien déjà retiré (Composer), le débit suivant
   ('carte-prevu-voyage', [('etat', CDPREV)] + PREV('2026-12-12', '45')), ('carte-prevu-quotidien', [('etat', CDPREV)] + PREV('2026-12-11', '20')), ('carte-prevu-depasse', [('etat', CDPREV)] + PREV('2026-12-11', '150')),
   ('carte-prevu-apres', [('etat', CDPREV)] + PREV('2026-12-28', '30')), ('carte-accueil-apres', [('etat', CDPREV)] + PREV('2026-12-28', '30') + [A('buySave')]), ('carte-page-apres', [('etat', CDPREV)] + PREV('2026-12-28', '30') + [A('buySave'), A('view', 'carte')]), ('carte-total', CDT + [A('cardTot', '24323')]),
@@ -460,7 +463,7 @@ CHANGES = [
   ('rpSub', [A('rpOpen'), CH('rpSub', val='Pour Papa et Maman')]), ('rpRound', [A('rpOpen'), CH('rpRound', chk=True)]), ('rpMono', [A('rpOpen'), CH('rpMono', chk=True)]),
 ]
 JOURNEYS = [
-  ('parcours-carte-activer', [A('cardSetOpen'), A('cardGo')]), ('parcours-carte-achat', CDT + [A('buyNew'), ('f', '#buy-a', '12,50'), A('buySave')]), ('parcours-carte-achat-voyage', [('etat', CDPREV)] + PREV('2026-12-12', '45') + [A('buySave')]), ('parcours-carte-achat-prevu', CDT + [A('buyNew'), ('f', '#buy-a', '30'), A('formSet', 'x', k='day'), A('buySave')]),
+  ('parcours-carte-activer', [A('cardSetOpen'), A('cardGo')]), ('parcours-carte-retrait', CDT + RET + [A('buySave')]), ('parcours-carte-achat', CDT + [A('buyNew'), ('f', '#buy-a', '12,50'), A('buySave')]), ('parcours-carte-achat-voyage', [('etat', CDPREV)] + PREV('2026-12-12', '45') + [A('buySave')]), ('parcours-carte-achat-prevu', CDT + [A('buyNew'), ('f', '#buy-a', '30'), A('formSet', 'x', k='day'), A('buySave')]),
   ('parcours-carte-maj', CDT + [A('openUpdate'), A('saveUpdate')]), ('parcours-carte-maj-solde', CDT + [A('openUpdate'), ('f', '#u-b1', '1850'), A('saveUpdate')]), ('parcours-carte-oui', CDT + [('jour', 2026, 12, 31), A('cardYes', '24323')]),
   ('parcours-carte-total', CDT + [A('cardTot', '24323'), ('f', '#cd-t', '350'), A('cardTotGo')]), ('parcours-carte-arret', CDT + [A('cardOff')]), ('parcours-carte-regle', CDT + SET('monthly') + [A('editRule', 'm8'), CH('ruleCard', chk=True), A('saveOp')]),
   ('parcours-alerte', FI(0, A('soOpen', '0', k='below'), ('f', '#so-v', '575,5'), A('soSave'))), ('parcours-alerte-retiree', FI(0, A('soOpen', '0', k='above'), A('soDel'))),

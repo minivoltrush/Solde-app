@@ -59,9 +59,9 @@ BRIDGE = """(() => {
 
 
 def avec_carte(st):
-    """L'état avec la carte à débit différé, des achats hier, aujourd'hui et après-demain (libellés piégés ensuite)."""
+    """L'état avec la carte à débit différé, des achats hier, aujourd'hui et après-demain, des retraits aujourd'hui et demain (libellés piégés ensuite)."""
     st = json.loads(json.dumps(st)); t = int(time.time() // 86400); k = lambda i: (lambda g: g.tm_year * 12 + g.tm_mon - 1)(time.gmtime(i * 86400)); st['settings']['carte'] = True
-    st['card'] = {'day': 31, 'cut': 0, 'bank': st['banks'][0]['id'], 'from': t - 20, 'at': (t - 20) * 86400000, 'b0': 227000, 'paid': {}, 'ops': [{'id': 'c%d' % d, 'i': t + d, 'at': (t + d) * 86400000, 'a': 1250 + d, 'l': 'Achat %d' % d, 'x': d % 2, 'k': k(t + d)} for d in (-1, 0, 2)]}
+    st['card'] = {'day': 31, 'cut': 0, 'bank': st['banks'][0]['id'], 'from': t - 20, 'at': (t - 20) * 86400000, 'b0': 227000, 'paid': {}, 'ops': [{'id': 'c%d' % d, 'i': t + d, 'at': (t + d) * 86400000, 'a': 1250 + d, 'l': 'Achat %d' % d, 'x': d % 2, 'k': k(t + d)} for d in (-1, 0, 2)] + [{'id': 'r%d' % d, 'i': t + d, 'at': (t + d) * 86400000, 'a': 6000, 'l': 'Retrait %d' % d, 'x': 1, 'c': 1} for d in (0, 1)]}
     return st
 
 

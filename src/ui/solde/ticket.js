@@ -17,7 +17,7 @@ function recap() {
   }
   sec.push(cap('PASSÉ CETTE SEMAINE') + (fixed.length ? fixed.map(e => L(esc(e.label.replace(' (date supposée)', '')), amt(e.amount) + ' ✓')).join('') : '<div>rien de prévu</div>'));
   const h0 = S.history.filter(h => h.i < ws).pop(), h1 = S.history.filter(h => h.i <= we).pop();
-  if (s.card) { const B = S.card.ops.filter(o => !o.init && o.i >= ws && o.i <= we), n = B.filter(o => !o.fix).length, p = cdWait().pop();
+  if (s.card) { const B = S.card.ops.filter(o => !o.init && !o.c && o.i >= ws && o.i <= we), n = B.filter(o => !o.fix).length, p = cdWait().pop();
     sec.push(cap('ACHATS PAR CARTE') + L(n ? cdN(n) + ' cette semaine' : 'aucun cette semaine', B.length ? amt(-B.reduce((x, o) => x + o.a, 0)) : '') + L('à débiter le ' + dm(p.d), money(p.a), true));
   } else if (h1 && h1.i >= ws) sec.push(cap('SOLDES SAISIS') + (h0 ? L('le ' + dm(h0.i), money(h0.v)) : '') + L('le ' + dm(h1.i), money(h1.v), true) + (h0 ? L('écart', `<span style="color:${h1.v >= h0.v ? '#0F7A36' : '#C8261B'}">${signed(h1.v - h0.v)}</span>`) : ''));
   const X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? E.dayMean(S, s).a : 1300, diff = X.perDay === null || qOn ? null : X.perDay - ref;

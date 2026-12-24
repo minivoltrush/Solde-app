@@ -229,8 +229,8 @@ function ops(st, from, to, keepDone, day) {
     const A = tripAdv(tr), end = tripLife(tr) === 'share' && !tripReal(tr) ? Math.min(day || 0, tr.end) : day || 0, i = Math.max(A && A.now ? 0 : tr.start, st.anchor + 1, end), j = CD ? Math.max(i, api.cardPer(st, i).d) : i; if (tr.end < i || j <= from || j > to) return; /* payé par la carte : le jour de son débit */
     const rest = tripRun(st, tr, i).held; if (rest > 0) out.push({ id: 'trip@' + tr.id, origin: j, i: j, amount: -rest, label: tr.name + ' : reste du budget', kind: 'voyage', trip: tr.id });
   });
-  /* carte à débit différé (calc/carte.js) : les achats notés, en un seul débit par mois */
-  if (CD) api.cardDebits(st, from, to).forEach(b => add(b.id, { i: b.i, amount: -b.a, label: api.CARD_LABEL, kind: 'carte', card: b.k, n: b.n }));
+  /* carte à débit différé (calc/carte.js) : les achats notés, en un seul débit par mois ; un retrait, le jour même */
+  if (CD) { api.cardDebits(st, from, to).forEach(b => add(b.id, { i: b.i, amount: -b.a, label: api.CARD_LABEL, kind: 'carte', card: b.k, n: b.n })); api.cardDraws(st).forEach(o => add(o.id, o)); }
   /* Mouvements programmés entre comptes : côté compte courant, ils entrent dans la projection comme une opération (jamais demandée à la mise à jour) */
   (st.moves || []).forEach(m => { if (!m.prog) return; const f = /^cc:/.test(m.from), t2 = /^cc:/.test(m.to); if (f === t2) return; add('mv@' + m.id, { i: m.i, amount: f ? -m.amount : m.amount, label: m.lab || 'Virement', kind: 'move', move: m.id }); });
   paydays(st, to).forEach(p => { if (p.amount) add('pay@' + p.i, { wd: p.wd, i: p.i, amount: p.amount, label: 'Salaire' + (p.assumed ? ' (date supposée)' : ''), kind: 'paie' }); });
@@ -259,33 +259,34 @@ function held(st, i, all) {
    from : premier jour dont les opérations sont encore à venir ; first : premier jour qui partage le reste ; pay.i : le jour qui ferme la période ;
    to : dernier jour dont les opérations comptent, la veille de la paie ; last : le jour nommé à l'écran ; x1 et x2 : jusqu'où vont la courbe et « À
    venir », pour une ou deux périodes. Avec une carte à débit différé (card, E.cardSpan) : la période est celle des achats, ouverte dès aujourd'hui ; to
-   est le jour le plus bas entre son débit et le suivant ; eve est le jour du débit ; age vaut 0 (le solde se calcule). */
+   est le jour le plus bas entre son débit et le suivant ; eve est le jour du débit ; age vaut 0 (le solde se calcule) ; later, ce qui est noté d'avance pour
+   après la période, achats et retraits, mis de côté. */
 function summary(st, today) {
   const t = Math.max(today, st.anchor), K = api.cardOn(st) ? api.cardSpan(st, t) : null, pays = K ? null : paydays(st, t + 40).filter(p => p.i > t);
   const pay = K ? K.end : pays[0], next = K ? K.next : pays[1], P = project(st, K ? K.until : next.i, t);
   const from = t === st.anchor ? t + 1 : t, first = K ? t : from, base = P.v[from - 1];
-  let to = pay.i - 1; if (K) { to = K.d; for (let i = K.d + 1; i < K.d2; i++) if (P.v[i] < P.v[to]) to = i; }
+  let to = pay.i - 1; if (K) { const W = ops(st, K.d, K.d2 - 1, false, t).filter(e => !api.cardIn(K, e)); let m = P.v[to = K.d]; for (let i = K.d + 1; i < K.d2; i++) { const v = P.v[i] - sum(W.map(e => e.i <= i ? e.amount : 0)); if (v < m) { m = v; to = i; } } }
   /* achats attendus entre le dernier jour noté et t (une notification des jours suivants) : dépensés, pas encore débités */
   const gone = K ? sum(P.exp.filter(e => e.i < t && e.d >= from && e.d <= to).map(e => e.a)) : 0;
-  const raw = base + sum(ops(st, from - 1, to, false, t).map(e => e.amount)) - gone, saving = st.saving || 0, res = held(st, t), rav = raw - saving - res;
+  const raw = base + sum(ops(st, from - 1, to, false, t).filter(e => !K || api.cardIn(K, e)).map(e => e.amount)) - gone, saving = st.saving || 0, res = held(st, t), later = K ? api.cardLater(st, t, K) : 0, rav = raw - saving - res - later;
   const days = pay.i - first, tripD = days > 0 ? [...Array(days)].filter((_, k) => tripAt(st, first + k)).length : 0, perDay = days > 0 ? Math.round(rav / Math.max(1, days - tripD)) : null;
   const weekDays = Math.min(7 - parts(first).wd, days), x1 = K ? to : pay.i, x2 = K ? K.until : next.i, eve = K ? K.d : to;
   let low = null; for (let i = from - 1; i <= to; i++) if (!low || P.v[i] < low.v) low = { i, v: P.v[i] };
   let neg = null; for (let i = t; i <= x2; i++) if (P.v[i] < 0) { neg = i; break; }
   /* nowOk : le solde estimé, moins ce qui a été validé aujourd'hui (« C'est fait ») */
   const nowOk = base + sum(ops(st, from - 1, t).filter(e => isOk(st, e.id)).map(e => e.amount));
-  return { today: t, age: K ? 0 : t - st.anchor, now: base, nowOk, raw, saving, res, rav, days, tripD, perDay, week: perDay === null ? null : perDay * weekDays, weekDays, pay, next, low, eve: { i: eve, v: P.v[eve] }, neg, P, from, first, to, last: K ? K.c1 : pay.i, x1, x2, card: K };
+  return { today: t, age: K ? 0 : t - st.anchor, now: base, nowOk, raw, saving, res, later, rav, days, tripD, perDay, week: perDay === null ? null : perDay * weekDays, weekDays, pay, next, low, eve: { i: eve, v: P.v[eve] }, neg, P, from, first, to, last: K ? K.c1 : pay.i, x1, x2, card: K };
 }
 
 /* Le reste à vivre pas à pas (« D'où vient ce chiffre ? ») : le solde saisi, le quotidien estimé et les opérations attendues depuis la saisie
    (jusqu'à la veille du premier jour compté) donnent le solde estimé ; puis chaque opération jusqu'à la veille de la paie, la mise de côté,
-   la réserve des envies (res), le reste à vivre et les jours qui le partagent (un jour de voyage n'en prend pas). Deux égalités tenues au
-   centime (testées) : saisi + Σ avant − quotidien = estimé ; estimé + Σ opérations − mise de côté − réserve = reste à vivre. */
+   la réserve des envies (res), ce qui est noté d'avance pour après la période de la carte (later), le reste à vivre et les jours qui le partagent (un jour de voyage n'en prend pas). Deux égalités tenues au
+   centime (testées) : saisi + Σ avant − quotidien = estimé ; estimé + Σ opérations − mise de côté − réserve − noté d'avance = reste à vivre. */
 function ravSteps(st, today) {
   const s = summary(st, today), first = s.first, from = s.from;
   const est = tripEst(st, s.today); let dly = 0; if (!s.card) for (let i = st.anchor + 1; i <= from - 1; i++) dly += dailyOf(st, i) + (est[i] || 0);
   const days = []; for (let i = first; i < s.pay.i; i++) days.push({ i, trip: !!tripAt(st, i) });
-  return { saisi: total(st), anchor: st.anchor, before: ops(st, st.anchor, from - 1, false, s.today), dly, base: s.now, first, ops: ops(st, from - 1, s.to, false, s.today), saving: s.saving, res: s.res, rav: s.rav, pay: s.pay, to: s.to, days, perDay: s.perDay, card: s.card };
+  return { saisi: total(st), anchor: st.anchor, before: ops(st, st.anchor, from - 1, false, s.today), dly, base: s.now, first, ops: ops(st, from - 1, s.to, false, s.today).filter(e => !s.card || api.cardIn(s.card, e)), saving: s.saving, res: s.res, later: s.later, rav: s.rav, pay: s.pay, to: s.to, days, perDay: s.perDay, card: s.card };
 }
 /* Composer le reste à vivre (feuille Composer, ouverte en touchant le grand chiffre) : le reste à vivre du moteur (summary), moins ce que
    l'utilisateur choisit d'y compter, st.settings.mix = { q, pd, mat } (rien par défaut) ; jamais un montant saisi, chaque part est calculée :

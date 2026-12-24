@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.38', '24 déc.', ['Carte à débit différé : « Retrait d\'espèces », sorti du compte le jour même, pas avec la carte.', 'Correctif : un retrait ou un achat noté d\'avance baisse le reste à vivre dès qu\'il est noté, même pour le mois suivant.']],
   ['4.3.37', '24 déc.', ['Carte à débit différé : un achat prévu dit ce qui le paie, reste à vivre, voyage ou quotidien.', 'Achats prévus pour le débit suivant : visibles sur l\'accueil et la page de la carte.', 'Correctif : de grosses courses prévues ne passent plus pour un dépassement si la semaine peut les payer.', 'Correctif : un achat payé par le budget d\'un voyage n\'est plus annoncé comme retiré du reste à vivre.']],
   ['4.3.36', '24 déc.', ['Accueil : la roue des Réglages remplace « Masquer », passé en haut de Réglages.', 'Nouvelle échéance régulière : les exemples en premier, sans toucher au jour choisi.', 'Jour du prélèvement : une grille de 1 à 31, et la prochaine date affichée.', 'Par trimestre, semestre ou an : le jour, puis le mois.', 'Correctif : une échéance trimestrielle le 31 gardait mal son jour une fois modifiée.']],
   ['4.3.35', '24 déc.', ['Correctif : reste à vivre trop bas avec un projet « Sur mesure » qui reporte un dépassement (depuis la 4.3.34).']],

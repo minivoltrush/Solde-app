@@ -2,7 +2,7 @@
    ouverte par la tuile du volet QuickTile ou un raccourci de l'icône) ; puis l'enregistrement des soldes tapés, à l'ouverture.
    Dépend de : BR.setReply, BR.setQuick, BR.replyPull, BR.addTile, E.replyGroups, E.fromReply (calc/engine.js).
    Règle : une saisie tapée dans la notification vaut une mise à jour faite dans l'app, avec ses choix par défaut ; elle s'annule comme elle. Un achat
-   aussi : du quotidien, le jour où il a été tapé (E.cardPut). */
+   aussi : du quotidien, le jour où il a été tapé (E.cardPut) ; « retrait » écrit dans son libellé en fait un retrait d'espèces, comme dans l'app. */
 /* comptes proposés : les banques (pas les cartes prépayées), si l'option est active ; Android n'en montre que si tous tiennent (3 boutons en tout) */
 /* saisie rapide : toutes les banques avec leur solde actuel ; soldes masqués si l'app masque ses montants ou se verrouille */
 const quickBanks = () => cdOn() ? { card: 1, banks: [] } : ({ banks: S.banks.filter(b => !isWallet(b)).map(b => ({ id: b.id, n: b.name, b: b.balance })), hid: !!(S.settings.hidden || S.settings.lock) });
@@ -14,7 +14,7 @@ function replyPull() {
   if (!R.length) return false;
   const day = t => { const d = new Date(t); return E.monthDay(d.getFullYear(), d.getMonth(), d.getDate()); };
   let n = S; const got = {}, B = cdOn() ? R.filter(r => r.id === 'card' && r.a) : []; R = R.filter(r => r.id !== 'card');
-  B.forEach((r, j) => { n = E.cardPut(n, { i: day(r.t), a: r.a, l: r.l }, r.t + j); });
+  B.forEach((r, j) => { n = E.cardPut(n, Object.assign({ i: day(r.t), a: r.a, l: r.l }, E.cardCash(r.l) ? { c: 1, x: 1 } : {}), r.t + j); });
   const bought = !B.length ? '' : B.length > 1 ? cdN(B.length) + ' notés hors de l\'app' : money(B[0].a) + ' notés ' + (B[0].s === 'q' ? 'depuis la saisie rapide' : 'depuis la notification');
   E.replyGroups(R, day).forEach(g => { const m = E.fromReply(n, g); if (m) { n = tripLive(m); Object.assign(got, g.bal); } });
   const ids = Object.keys(got); if (!ids.length) { if (!bought) return false; auditSrc = 'Notification'; commit(n, bought); return true; }
