@@ -1,6 +1,6 @@
 # Le golden (étape 3)
 
-`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (781 fichiers) » ou les différences. Environ 3 min 30.
+`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (790 fichiers) » ou les différences. Environ 3 min 30.
 Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement voulu, expliqué dans le commit).
 `--only=<motif>` : quelques scènes seulement, dans un dossier temporaire (mise au point).
 
@@ -15,7 +15,7 @@ Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement
 - **Date et heure** : mardi 8 décembre 2026, 14 h 30, heure de Paris. `Math.random` tiré d'une suite fixe ; minuteries accélérées 20 fois (ordre gardé).
 - **Réseau** : cours Yahoo, change, recherche, inflation et réponse de Claude fictifs et constants ; GitHub répond 404.
 - **Biens et dettes** (`BIENS(…)`, `BD`, `BW`) : un appartement et son prêt relié à Chaque mois, une voiture et son crédit, un prêt de famille ; variantes `sous` (la voiture vaut moins que son crédit), `fini`, `montre`, `etud` (différé total), `ev` (remboursement en avance, estimation). L'Insee répond un indice trimestriel fictif.
-- **Sorties** (781 fichiers) :
+- **Sorties** (790 fichiers) :
   - HTML normalisé (une balise par ligne) de 4 onglets et des Réglages, de l'onglet Budget dans dix états (`BU`, `PLUS` : dépassé, compte neuf, vide, masqué…), 10 vues de l'accueil (dont « Mettre de côté » : ambitieux au-delà de la marge, prudent, rien en prudent, masqué, ramené), 17 sous-pages de Budget et de Réglages et leurs variantes, les retours en arrière, 51 feuilles, 6 guides, la visite, le premier lancement et l'import ;
   - vers Android : le plan des notifications (`android-plan.json`, et masqué), le résumé des widgets (`soldeSnap`), les alertes de cours, le nombre d'appels et les adresses demandées ;
   - l'export Markdown pour une IA ;
