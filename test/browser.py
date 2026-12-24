@@ -98,5 +98,25 @@ with sync_playwright() as p:
     act('wdSet','0'); act('tab','home'); pg.wait_for_timeout(100)
     if pg.locator('main').inner_text()!=r0: errs.append('selon le jour : « Pareil » ne rend pas l\'accueil d\'avant')
     ctx.close()
+    # l'Aide (4.3.39), à 320 px, sans puis avec la carte à débit différé : chaque page se dessine sans déborder, propose une suite, et chacun de ses boutons mène
+    # quelque part (sauf le mode test, qui recharge) ; la recherche répond en tapant, la page s'ouvre au paragraphe trouvé et le retour rend les résultats
+    AIDE="""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},all=s=>[...document.querySelectorAll(s)],
+      ouvre=p=>{go('tab','settings');go('sub','help');if(p)go('helpOpen',p)},out=[],P=[];let n=0; ouvre('*'); for(const t of all('[data-a=helpTh]').map(b=>b.dataset.v)){go('helpTh',t);P.push(...all('.hp-in [data-a=helpOpen]').map(b=>b.dataset.v))}
+      for(const p of P){ouvre(p);const h=document.querySelector('main.hp h1');if(!h){out.push(p+' : pas dessinée');continue} if(document.documentElement.scrollWidth>innerWidth)out.push(p+' : déborde');
+        const V=all('main.hp .hp-l [data-a=helpOpen]').map(b=>b.dataset.v);if(!V.length||V.includes(p)||V.some(v=>!P.includes(v)))out.push(p+' : voir aussi '+V);
+        for(const [a,v,l] of all('main.hp .hp-go button, main.hp .hp-g').map(b=>[b.dataset.a,b.dataset.v,b.textContent])){n++;if(v.startsWith('demo'))continue;ouvre(p);const av=document.querySelector('main').outerHTML;go(a,v);await 0;
+          const m=document.querySelector('main'),autre=all('body *').some(e=>e.children.length<9&&getComputedStyle(e).position==='fixed'&&!e.closest('.tabs'));if(m&&m.outerHTML===av&&!autre)out.push(p+' : « '+l+' » ('+v+') ne mène nulle part');
+          go('close');go('guideEnd');go('tourEnd');go('bgClose');go('avClose');go('pwClose')}}
+      return {pages:P.length,boutons:n,out}}"""
+    for nom in ['sans la carte','avec la carte']:
+        ctx=b.new_context(viewport={'width':320,'height':640},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('aide: '+str(e)))
+        st=json.loads(G.STATE); nom.startswith('avec') and G.CARTE(st); pg.goto(url); pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300)
+        r=pg.evaluate(AIDE); print('aide', nom, ':', r['pages'], 'pages,', r['boutons'], 'boutons'); errs+=['aide '+nom+' : '+x for x in r['out']]
+        if nom.startswith('avec'): ctx.close(); continue
+        va=lambda n,c:None if c else errs.append('aide : '+n); pg.goto(url); pg.wait_for_timeout(300); act('tab','settings'); act('sub','help'); pg.click('#hq'); pg.keyboard.type('annulée puis rendue',delay=5)
+        va('le champ perd le clavier en tapant',pg.evaluate("document.activeElement.id")=='hq'); va('rien de trouvé en tapant',pg.locator('#hq-r [data-at]').count()>0); pg.keyboard.press('Enter'); va('Entrée garde le clavier',pg.evaluate("document.activeElement.id")!='hq')
+        pg.locator('#hq-r .hp-r').first.click(); pg.wait_for_timeout(150); y=pg.evaluate("(document.getElementById('hp-at')||document.body).getBoundingClientRect().top"); va('la page ne s\'ouvre pas au paragraphe trouvé (%d)'%y,0<=y<=90 and pg.locator('#hp-at mark').count()>0)
+        act('navBack'); va('le retour perd la recherche',pg.input_value('#hq')=='annulée puis rendue' and pg.locator('#hq-r mark').count()>0); pg.click('[data-a=hqClear]'); va('« × » ne vide pas',pg.input_value('#hq')=='' and pg.evaluate("document.activeElement.id")=='hq' and 'Toute l\'aide' in pg.inner_text('#hq-r'))
+        ctx.close()
     b.close()
 print('ERREURS:', errs or 'aucune')

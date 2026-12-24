@@ -41,6 +41,7 @@ Une app d'information avant tout : tout reste sur le téléphone, sans compte ni
 - **Biens et dettes** : un logement (indice officiel des prix de sa zone), un véhicule, des prêts calculés au centime ; ce qui est vraiment à vous.
 - **Patrimoine** : comptes, livrets et Bourse empilés dans le temps, lecture au doigt, une catégorie isolée d'un toucher.
 - **IA facultative** (Claude, avec votre propre clé, chiffrée sur le téléphone) pour ajuster la dépense quotidienne.
+- **Aide** : une recherche, les gestes courants étape par étape, une page par sujet.
 - **Mode test** : six mois de données fictives pour tout essayer avant de saisir les siennes (premier lancement, ou Réglages › Aide). Vos données n'y sont jamais mêlées.
 
 ## Installer, et vérifier que c'est la bonne

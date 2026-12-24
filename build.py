@@ -3,7 +3,7 @@
    UI : fragments de l'interface, assemblés dans cet ordre en une seule IIFE (web/app.js) ; ils partagent la même portée.
    Règle d'ordre : le socle d'abord (état, formats…), chaque domaine ensuite, les événements puis le démarrage en dernier (il utilise tout le reste)."""
 import base64, os, shutil
-CALC = ['engine', 'carte', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'budget', 'situation', 'programme', 'voyages', 'ordre', 'ligne', 'biens', 'selon-le-jour', 'envies', 'fiscal', 'bourse-semaine', 'mosaique', 'annee', 'age', 'xray', 'rapport', 'reprise', 'demo', 'history', 'previsionnel', 'pdf']
+CALC = ['engine', 'carte', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'budget', 'situation', 'programme', 'voyages', 'ordre', 'ligne', 'biens', 'selon-le-jour', 'envies', 'fiscal', 'bourse-semaine', 'mosaique', 'annee', 'age', 'xray', 'rapport', 'reprise', 'recherche', 'demo', 'history', 'previsionnel', 'pdf']
 UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'navigation', 'replis', 'mesure', 'mode-test']),
   ('solde', ['accueil', 'courbe', 'alertes', 'operations', 'mise-a-jour', 'capture', 'semaine', 'etsi', 'quotidien', 'selon-le-jour', 'cycles', 'bilan', 'cascade', 'composer', 'abonnements', 'flux', 'de-cote', 'ticket']),
@@ -17,7 +17,7 @@ UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('patrimoine', ['paliers', 'virements', 'collections-marche', 'collections-zebradex', 'collections-ecran', 'patrimoine', 'net', 'blocs', 'annee', 'rapport', 'rapport-compta', 'rapport-page']),
   ('fiscalite', ['fiscalite']),
   ('reglages', ['journal-des-versions', 'mise-a-jour-app', 'reglages', 'notifications', 'premier-lancement', 'paies', 'comptes', 'donnees', 'miroir', 'drive', 'situation']),
-  ('aide', ['visite', 'guides', 'guides-pas-a-pas', 'aide', 'fonctions']),
+  ('aide', ['visite', 'guides', 'guides-pas-a-pas', 'gestes', 'aide', 'fonctions']),
   ('ia', ['ia', 'quotidien', 'page', 'bourse', 'semaine', 'abonnements', 'reprise', 'export']),
   ('android', ['notifications', 'reponse', 'widgets']),
   ('socle', ['evenements', 'demarrage']),
@@ -42,6 +42,8 @@ open('dist/solde.html', 'w', encoding='utf-8').write(page('<style>' + css.replac
 for n in CALC: open(f'web/{n}.js', 'w', encoding='utf-8').write(calc[n])
 open('web/app.js', 'w', encoding='utf-8').write(app)
 for f in ['style.css', 'archivo.woff2', 'archivo-OFL.txt', 'zb.js']: shutil.copy(f'{src}/{f}', 'web/' + f)
+# images et vidéos de l'Aide (src/aide/, citées par img et vid dans src/ui/aide/) : rien pour l'instant
+if os.path.isdir(f'{src}/aide'): shutil.copytree(f'{src}/aide', 'web/aide', dirs_exist_ok=True)
 open('web/banks.js', 'w', encoding='utf-8').write(banks)
 open('web/pdff.js', 'w', encoding='utf-8').write(pdff)
 # Politique de contenu de l'APK : la page n'a aucun accès réseau (tout passe par le pont Java, qui filtre les hôtes),

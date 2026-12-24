@@ -355,6 +355,7 @@ def drive(b, err):
     vu('accueil, copie ancienne', 'Dernière copie'); act('dvSee'); vu('réglages, relié', 'copies'); act('dvNew'); vu('emplacement', 'Drive'); act('close'); fichier('réglages'); act('close')
     act('sitOpen'); vu('situation', 'Parking')
     for v in ['pay', 'vie', 'n2', PIEGE, '$cost']: act('sitEdit', v); vu('situation › ligne'); act('close')
+    act('tab', 'settings'); act('sub', 'help'); pg.locator('#hq').fill(PIEGE); vu('aide › recherche piégée'); act('tab', 'budget'); act('sitOpen')
     act('sitAdd', 'out'); pg.locator('#si-l').fill(PIEGE); pg.locator('#si-a').fill('12'); act('sitSave'); vu('situation › charge piégée')
     if pg.evaluate('() => window.__w'): err.append('drive : une copie écrite alors que l\'accès est perdu')
     pg.evaluate("() => localStorage.removeItem('solde.v2')"); pg.reload(); pg.wait_for_timeout(300); fichier('premier lancement'); pg.close(); return n
