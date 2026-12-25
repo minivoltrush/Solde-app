@@ -113,7 +113,7 @@ function enOut(st, t, id, o) {
 function enBuy(st, t, id, price, x, o, day) {
   const V = enSet(st); if (!V.list.some(e => e.id === id)) return null; const { e, got } = enOut(st, t, id, o);
   if (x) st.extras = st.extras.concat({ id: x.id, i: x.i, amount: -price, label: e.name, dest: '' });
-  V.past = V.past.concat({ id: e.id, name: e.name, ico: e.ico, a: e.a, paid: price, i: day != null ? day : t }).slice(-60);
+  V.past = V.past.concat({ id: e.id, name: e.name, ico: e.ico, a: e.a, paid: price, i: day != null ? day : t }).slice(-600);
   enKeep(st, t, o); return { got, e };
 }
 /* supprimer : sa part revient au reste à vivre ; rend ce montant */

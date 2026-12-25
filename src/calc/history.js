@@ -39,7 +39,9 @@ const hActHours = (t0, t1) => hActSplit(t0, t1).reduce((t, x) => t + x.h, 0);
    vaut pareil). hWSplit : comme hActSplit, avec ce poids, g ; hWSum : leur somme ; c.G : celle de tout l'intervalle. */
 const hWSplit = (t0, t1) => hActSplit(t0, t1).map(x => { x.g = x.h * (E.tripAt(S, x.i) ? 1 : Math.max(.1, E.wdShare(S, x.i))); return x; });
 const hWSum = (t0, t1) => hWSplit(t0, t1).reduce((t, x) => t + x.g, 0);
-const hPlanned = o => o.k !== 'voyage' && !o.t && !/ : reste du budget$/.test(o.l) && (!!o.x || !(S.extras || []).some(e => e.trip && !e.pre && e.label === o.l && e.amount === o.a));
+/* les dépenses notées d'un projet ne sont pas des opérations attendues ; leur table est faite une fois par calcul (dix ans de saisies) */
+const hPlanner = () => { const T = new Set((S.extras || []).filter(e => e.trip && !e.pre).map(e => e.amount + '\n' + e.label)); return o => o.k !== 'voyage' && !o.t && !/ : reste du budget$/.test(o.l) && (!!o.x || !T.has(o.a + '\n' + o.l)); };
+const hPlanned = o => hPlanner()(o);
 /* projet qui remplace le quotidien : la part prévue du jour (E.tripPlan) ; null chez soi et hors projet */
 const tripDly = i => { const tr = E.tripAt(S, i); return tr ? E.tripPlan(S, tr, i) : null; };
 /* dépenses notées et prises sur la part de leur jour (E.tripBig 'day', E.tripPlans out) : des opérations, l'attendu du jour en baisse d'autant */
@@ -87,12 +89,13 @@ function hChainRaw() {
   const L = S.log || [], out = [], len = hActLen(); let prev = null, carry = [];
   const MV = (S.moves || []).filter(m => !m.prog && m.t).map(m => ({ t: m.t, a: (/^cc:/.test(m.to) ? m.amount : 0) - (/^cc:/.test(m.from) ? m.amount : 0), l: m.lab || 'Virement', k: 'move' })).filter(x => x.a);
   const RV = (S.recv || []).filter(r => r.got && r.got.t).map(r => ({ t: r.got.t, a: r.got.a, l: r.name + ' (reçu)' }));
+  const planned = hPlanner();
   L.forEach((l, n) => {
     const k = l.k0 != null ? l.k0 : n; if (l.after == null) return; const pass = carry.concat(hPass(l, n));
     if (l.err) { carry = pass; out.push({ l, k, err: true }); return; }
     if (!prev || l.cut) { out.push({ l, k, first: true }); prev = { l, k }; carry = []; return; }
     const t0 = hTs(prev.l), t1 = hTs(l), mv = MV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'move' })); pass.push(...mv, ...RV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'recv' })));
-    let ops = pass.filter(hPlanned).reduce((t, o) => t + o.a, 0); const SP = hWSplit(hTs(prev.l), hTs(l)), H = SP.reduce((t, x) => t + x.h, 0), G = SP.reduce((t, x) => t + x.g, 0), dd = SP.map(x => dlyDay(x.i, l)), dly = dd.length && dd.every(v => v === dd[0]) ? dd[0] : (l.dly != null ? l.dly : S.daily.amount), dlyVar = dd.some(v => v !== dd[0]), real = l.after - prev.l.after; let daily = -Math.round(SP.reduce((t, x, z) => t + dd[z] * x.h, 0) / len), tot = real - ops - daily;
+    let ops = pass.filter(planned).reduce((t, o) => t + o.a, 0); const SP = hWSplit(hTs(prev.l), hTs(l)), H = SP.reduce((t, x) => t + x.h, 0), G = SP.reduce((t, x) => t + x.g, 0), dd = SP.map(x => dlyDay(x.i, l)), dly = dd.length && dd.every(v => v === dd[0]) ? dd[0] : (l.dly != null ? l.dly : S.daily.amount), dlyVar = dd.some(v => v !== dd[0]), real = l.after - prev.l.after; let daily = -Math.round(SP.reduce((t, x, z) => t + dd[z] * x.h, 0) / len), tot = real - ops - daily;
     /* soldes reconstitués : les sorties sont des dépenses, sauf les opérations mensuelles déclarées ; les rentrées n'en sont pas */
     if (l.rec) { const P = (l.ops || []).filter(o => o.mv || o.a > 0 || rbIsMonthly(Object.assign({ d: l.i }, o))).map(o => ({ l: o.l, a: o.a, k: 'op' })), po = P.reduce((t, o) => t + o.a, 0); out.push({ l, k, prev, real, ops: po, daily: real - po, tot: 0, exc: 0, ord: 0, H, G, dly, pass: P, rec: true }); prev = { l, k }; carry = []; return; }
     /* trou entre la fin des relevés et la première saisie : rien à comparer */
@@ -103,7 +106,7 @@ function hChainRaw() {
        opérations, le quotidien attendu baisse d'autant, jamais sous zéro. Tout noter ou ne rien noter donne ainsi le même attendu. */
     const sh = Math.round(SP.reduce((t, x, z) => t + (E.tripAt(S, x.i) ? dd[z] * x.h : 0), 0) / len), nx = sh ? Math.min(sh, pass.reduce((t, o) => t - (o.x && tripSite(o.x) ? o.a : 0), 0)) : 0; daily += nx; tot -= nx;
     const exc = l.exc ? l.exc : l.ex ? Math.max(0, -tot) : 0;
-    out.push({ l, k, prev, real, ops, daily, tot, exc, ord: tot + exc, H, G, dly, dlyVar, sh, nx, pass: pass.filter(hPlanned) }); prev = { l, k }; carry = [];
+    out.push({ l, k, prev, real, ops, daily, tot, exc, ord: tot + exc, H, G, dly, dlyVar, sh, nx, pass: pass.filter(planned) }); prev = { l, k }; carry = [];
   });
   return out;
 }

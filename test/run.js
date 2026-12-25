@@ -17,11 +17,6 @@ const late=due.find(e=>e.label==='Remboursement Hugo').id;
 const U=E.update(S,d,{b1:70000,b2:25000},[late],[],null);eq('ancre',E.total(U),95000);
 eq('hugo demain',E.iso(E.ops(U,d,d+1)[0].i)+' '+E.ops(U,d,d+1)[0].label,'2026-12-09 Remboursement Hugo');
 eq('journal',JSON.stringify([U.log.length,U.log[0].est,U.log[0].after,U.log[0].late.length,U.log[0].banks[0].before]),JSON.stringify([1,114376,95000,1,177690]));eq('pas de double',E.ops(U,U.anchor,d).length,0);
-// mises à jour gardées : un peu plus d'un an, 200 au moins, 1 500 au plus ; les plus récentes, dans l'ordre
-{ const keep=(n,i)=>{const X=E.blank(T);X.banks=[{id:'b',name:'B',balance:100}];X.log=Array.from({length:n},(_,k)=>({i:i(k),after:k}));const L=E.update(X,T,{b:100},[],[],null).log;return [L.length,L[0].i-T,L[L.length-1].i-T].join();};
-  eq('journal : une par jour, 400 jours',keep(600,k=>T-600+k),'401,-400,0');eq('journal : une tous les cinq jours, les 200 dernières',keep(300,k=>T-1500+5*k),'200,-995,0');
-  eq('journal : huit par jour, les 1 500 dernières',keep(3200,k=>T-400+Math.floor(k/8)),'1500,-188,0');eq('journal : un mois, tout',keep(30,k=>T-30+k),'31,-30,0');
-  const X=E.blank(T);X.banks=[{id:'b',name:'B',balance:100}];X.history=Array.from({length:2500},(_,k)=>({i:T-2500+k,v:k}));eq('soldes jour par jour : cinq ans',E.update(X,T,{b:100},[],[],null).history.length,2000); }
 // montant d'une paie passée : la liste, sinon ce qu'une mise à jour a vu passer, sinon le montant habituel
 { const X=E.blank(T);X.pay={day:28,salary:214000,list:[{i:T-40,amount:200000}]};X.log=[{i:T-69,after:1,pass:[{l:'Salaire',a:208000,k:'paie'}]}];
   eq('paie passée',[E.payAmt(X,T-40),E.payAmt(X,T-70),E.payAmt(X,T-100)].join(),'200000,208000,214000'); }
@@ -404,4 +399,29 @@ eq('rel : plus-value de 10 % sur le versé',E.relPct(1100,1000),10);
   eq('sauvegarde : identifiant et références, toujours égaux',[X.extras[0].trip===X.trips[0].id,X.moves[0].from==='cc:'+X.banks[0].id,Object.keys(X.over)[0].startsWith('m1')].join(),'true,true,true');
   eq('sauvegarde : plus de quoi écrire dans une page, hors des textes libres',/[<"]/.test([X.trips[0].id,X.banks[0].id,X.extras[0].i,X.moves[0].from,X.n[1],Object.keys(X.over)[0]].join('')),false);
   eq('sauvegarde : les textes libres gardent tout',[X.banks[0].name,X.trips[0].name,X.extras[0].label,X.moves[0].lab,X.log[0].done[0]===X.extras[0].label,X.log[0].late[0],X.extras[0].id,X.k].join('|'),'Banque "A" <1>|L\'été|a < b|"x"|true|a < b 480.00|3|'); }
+/* L'historique est gardé dix ans ; au-delà de 5 000 lignes les vieux jours sont condensés ; un envoi du PC, coupé, n'efface rien */
+{ const t=E.toDay('2026-12-08'),mk=(i,h,x)=>Object.assign({i,at:i*864e5+h*36e5,after:1000,banks:[{name:'A',before:1000,after:1000}],pass:[],done:[],late:[],early:[]},x||{});
+  const jours=(a,n,par)=>{const L=[];for(let d=t-a;d<=t;d+=n)for(let k=0;k<(par||1);k++)L.push(mk(d,8+4*k));return L;};
+  const dix=E.keepLog(jours(12*365,1),t);
+  eq('dix ans : une mise à jour par jour, les dix dernières années restent',[dix.length,dix[0].i>=t-3660,dix[0].i<=t-3652,dix[dix.length-1].i===t].join(),'3661,true,true,true');
+  eq('dix ans : peu de saisies, tout reste, même plus ancien',E.keepLog(jours(20*365,30),t).length,jours(20*365,30).length);
+  eq('dix ans : une horloge loin dans l\'avenir n\'efface pas tout',E.keepLog(jours(3000,1),t+20000).length,2000);
+  const gros=E.keepLog(jours(8*365,1,2),t),parJour=a=>new Set(a.map(l=>l.i)).size;
+  eq('dix ans : au-delà de 5 000, les vieux jours tiennent en une ligne, les deux dernières années en détail',[jours(8*365,1,2).length>5000,gros.length<=5000,parJour(gros),gros.filter(l=>l.i>=t-730).length,gros.filter(l=>l.i<t-730).length===parJour(gros.filter(l=>l.i<t-730))+1].join(),'true,true,'+(8*365+1)+',1462,true');
+  const a=mk(100,8,{banks:[{name:'A',before:500,after:400},{name:'B',before:70,after:70,same:1}],after:470,est:480,adj:-5,done:['Loyer'],pass:[{l:'Loyer',a:-50,k:''}],exc:30,note:'un'}),
+    b=mk(100,18,{banks:[{name:'A',before:400,after:400,same:1},{name:'B',before:70,after:60}],after:460,est:465,late:['x 1.00'],pass:[{l:'Gaz',a:-9,k:''}],exc:20,note:'deux'});
+  const [,m,...reste]=E.squeezeLog([mk(99,9),a,b],200);
+  eq('condensé : soldes d\'avant de la première, d\'après de la dernière',JSON.stringify(m.banks),'[{"name":"A","before":500,"after":400},{"name":"B","before":70,"after":60}]');
+  eq('condensé : une seule ligne, tout est gardé',[reste.length,m.at===b.at,m.after,m.adj,m.exc,m.note,m.done.join('|'),m.late.join('|'),m.pass.map(p=>p.l).join('|'),m.after-m.est].join(),'0,true,460,-5,50,un · deux,Loyer,x 1.00,Loyer|Gaz,'+((a.after-a.est)+(b.after-b.est)));
+  eq('condensé : erreur, reconstitution, coupure, tout exceptionnel restent à part',['err','rec','cut','ex'].map(f=>E.squeezeLog([mk(99,9),mk(100,8),mk(100,18,{[f]:true})],200).length).join()+','+E.squeezeLog([mk(99,9),mk(100,8),mk(100,18)],100).length,'3,3,3,3,3');
+  eq('condensé : la première saisie et les jours d\'un projet restent à part',E.squeezeLog([mk(100,8),mk(100,18)],200).length+','+E.squeezeLog([mk(98,9),mk(100,8),mk(100,18)],200,{trips:[{start:99,end:101}]}).length,'2,3');
+  const tel={log:jours(900,1),history:jours(900,1).map(l=>({i:l.i,v:1}))},pc={log:tel.log.slice(-200),history:tel.history.slice(-120)};
+  const r=E.keepOlder(tel,JSON.parse(JSON.stringify(pc)));
+  eq('envoi du PC : ses 200 mises à jour et 120 soldes, les plus anciens du téléphone restent',[r.log.length,r.history.length,r.log[0].i===tel.log[0].i].join(),tel.log.length+','+tel.history.length+',true');
+  const autre=E.keepOlder(tel,{log:[mk(t+1,9)],history:[]});
+  eq('envoi : d\'autres données (rien en commun) ne reçoivent rien de l\'ancien',autre.log.length+','+autre.history.length,'1,0');
+  eq('envoi : rien sur ce téléphone, rien ne change',E.keepOlder(null,{log:pc.log}).log.length,200);
+  const S=E.blank(t-1);S.banks=[{id:'a',name:'A',balance:1000}];S.history=[{i:t-4000,v:1},{i:t-3000,v:2}];S.log=jours(3900,1).filter(l=>l.i<t);
+  const n=E.update(S,t,{a:900},[],[],null,t*864e5);
+  eq('mise à jour : dix ans gardés, et le solde de chaque jour',[n.log.length,n.log[0].i>=t-3660,n.history.length].join(),'3661,true,3'); }
 console.log(ok+' réussis, '+ko+' échecs');process.exit(ko?1:0);

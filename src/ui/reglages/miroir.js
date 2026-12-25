@@ -24,6 +24,8 @@ function mirIn(quiet) {
   if (!o) return;
   const n = o.s && impParse(o.s, false);
   if (!n) { ui.flash = 'Données du PC non reconnues'; if (!quiet) render(); return; }
+  /* le PC coupe l'historique : les mises à jour plus anciennes que les siennes restent (E.keepOlder) */
+  E.keepOlder(S, n);
   Object.assign(ui, { importing: n, impPC: { at: o.at || Date.now(), lost: mirLost(S, n) }, sheet: 'import', error: '' });
   if (!quiet) render();
 }

@@ -37,6 +37,7 @@ function readFile(file) {
     try {
       const n = impParse(JSON.parse(rd.result), true);
       if (!n) throw new Error();
+      E.keepOlder(S, n); /* un fichier du PC, dont l'historique est coupé, n'efface pas l'ancien */
       ui.importing = n; ui.impPC = null; ui.sheet = 'import'; ui.error = '';
     } catch (e) { ui.error = 'Fichier non reconnu.'; ui.flash = S ? ui.error : ''; }
     render();

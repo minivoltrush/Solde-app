@@ -227,5 +227,17 @@ module.exports = function (E, eq) {
     eq('g: à cheval, au prorata', G([mk('2026-11-30', 8, 100000), mk('2026-12-01', 22, 95200)])[0].v, -1000);
     eq('g: rentrée probable écartée', G([mk('2026-12-01', 8, 100000), mk('2026-12-01', 22, 140000), mk('2026-12-02', 22, 138000)]).map(g => g.v).join(), '-600'); }
 
+  /* historique condensé (dix ans, engine.js squeezeLog) : une ligne par jour, les mêmes totaux au centime, projet compris */
+  {
+    const L = []; let v = 900000;
+    for (let k = 0; k < 40; k++) { const d = E.iso(E.toDay('2026-09-01') + k);
+      [[10, 0], [15, 30], [20, 0]].forEach(([h, m], n) => { const sortie = 300 + 70 * ((k * 3 + n) % 11), loyer = k === 4 && n === 1, paie = k === 27 && n === 2; v += (paie ? 200000 : 0) - sortie - (loyer ? 60000 : 0);
+        L.push(mk(d, h, v, { at: ts(d, h, m), pass: loyer ? [{ l: 'Loyer', a: -60000, k: '' }] : [] })); }); }
+    const st = base(L); st.pay = { day: 28, salary: 200000, list: [] }; st.trips = [{ id: 't', name: 'P', start: E.toDay('2026-09-12'), end: E.toDay('2026-09-14'), budget: 20000 }]; st.moves = [{ id: 'm', t: ts('2026-09-08', 12), from: 'cc:b', to: 's1', amount: 5000 }];
+    const sommes = l => run(Object.assign({}, st, { log: l }), () => H.hChain().filter(c => c.tot != null).reduce((a, c) => [a[0] + c.tot, a[1] + c.daily, a[2] + c.ops], [0, 0, 0]).join());
+    const C = E.squeezeLog(L, E.toDay('2026-12-01'), st);
+    eq('h: condensé, une ligne par jour hors des jours du projet', C.length + ' ' + L.length, '47 120');
+    eq('h: condensé, écarts, quotidien et opérations au centime', sommes(C), sommes(L));
+  }
   if (TZ === undefined) delete process.env.TZ; else process.env.TZ = TZ;
 };

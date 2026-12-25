@@ -504,12 +504,53 @@ function update(st, today, balances, lateIds, passedIds, nextPay, at) {
     if (pd && (early || today - st.anchor <= 1)) n.pay.list = n.pay.list.filter(p => p.i !== pd.i && Math.abs(p.i - today) > 12).concat({ i: today, amount: pd.amount }).sort((a, b) => a.i - b.i); }
   if (api.cardOn(n)) api.cardPass(n, list.filter(o => (o.i <= today && !(lateIds || []).includes(o.id)) || (passedIds || []).includes(o.id)), today, at);
   entry.after = n.banks.filter(counted).reduce((t, b) => t + (balances[b.id] !== undefined ? balances[b.id] : b.balance), 0);
-  n.log = keepLog((n.log || []).concat(entry), today);
-  n.history = n.history.filter(h => h.i !== today).concat({ i: today, v: total(n) }).sort((a, b) => a.i - b.i).slice(-2000);
+  n.log = keepLog((n.log || []).concat(entry), today, n);
+  n.history = tenYears(n.history.filter(h => h.i !== today).concat({ i: today, v: total(n) }).sort((a, b) => a.i - b.i), today);
   return n;
 }
-/* les mises à jour gardées : un peu plus d'un an (« Votre année » les relit toutes), 200 au moins, 1 500 au plus */
-function keepLog(L, t) { const n = L.length, k = L.findIndex(l => l.i >= t - 400); return L.slice(Math.max(0, n - 1500, Math.min(k < 0 ? n : k, n - 200))); }
+
+/* Les mises à jour et le solde de chaque jour sont gardés dix ans ; les 2 000 dernières lignes restent quoi qu'il arrive (une horloge
+   déréglée n'efface rien). Au-delà de 5 000 mises à jour (plusieurs par jour pendant des années), les jours les plus anciens sont condensés
+   en une ligne par jour : les montants ne changent pas, et le téléphone n'offre qu'environ 5 millions de caractères pour tout garder. */
+const KEEP_DAYS = 3660, LOG_MAX = 5000;
+function tenYears(A, t) { const n = A.length, k = A.findIndex(x => x.i >= t - KEEP_DAYS); return A.slice(Math.min(k < 0 ? n : k, Math.max(0, n - 2000))); }
+function keepLog(L, t, st) {
+  let R = tenYears(L, t);
+  for (const age of [730, 365, 90]) if (R.length > LOG_MAX) R = squeezeLog(R, t - age, st);
+  return R;
+}
+/* les lignes d'un même jour d'avant « before » n'en font plus qu'une : soldes d'avant de la première, d'après de la dernière, toutes les
+   opérations, notes et montants exceptionnels. Restent à part : la toute première (le point de départ), erreur, reconstitution, coupure,
+   intervalle tout exceptionnel, jour de projet. */
+function squeezeLog(L, before, st) {
+  const plain = l => l.i < before && l.after != null && !!l.pass && !l.err && !l.cut && !l.rec && !l.ex && !l.ops && !(st && tripAt(st, l.i));
+  /* une banque se reconnaît à son nom et à son rang parmi les homonymes */
+  const keyed = A => { const seen = {}; return (A || []).map(x => [x.name + '\n' + (seen[x.name] = (seen[x.name] || 0) + 1), x]); };
+  const join = (a, b) => {
+    const m = Object.assign({}, a, b), B = new Map(keyed(a.banks).map(([k, x]) => [k, Object.assign({}, x)]));
+    keyed(b.banks).forEach(([k, x]) => { const y = B.get(k); if (!y) return B.set(k, Object.assign({}, x)); y.after = x.after; if (!x.same) delete y.same; });
+    m.banks = [...B.values()];
+    ['done', 'late', 'early', 'pass'].forEach(f => { if (a[f] || b[f]) m[f] = (a[f] || []).concat(b[f] || []); });
+    ['adj', 'exc'].forEach(f => { if (a[f] || b[f]) m[f] = (a[f] || 0) + (b[f] || 0); });
+    if (a.note || b.note) m.note = [a.note, b.note].filter(Boolean).join(' · ');
+    if (a.rq) m.rq = a.rq;
+    if (a.est != null && b.est != null) m.est = a.est + b.est - a.after;
+    return m;
+  };
+  const out = [];
+  L.forEach(l => { const p = out[out.length - 1]; if (p && out.length > 1 && p.i === l.i && plain(p) && plain(l)) out[out.length - 1] = join(p, l); else out.push(l); });
+  return out;
+}
+/* Des données venues d'un appareil qui coupe l'historique (le PC et l'iPhone ne gardent que 200 mises à jour et 120 jours de soldes) : ce que
+   « mine » a de plus ancien qu'eux est remis, si ce sont bien les mêmes données (une mise à jour au moins en commun). Rend « theirs ». */
+function keepOlder(mine, theirs) {
+  const key = l => l.i + ':' + (l.at || 0), M = (mine && mine.log) || [], K = new Set(M.map(key)), L = theirs.log || [];
+  if (!L.some(l => K.has(key(l)))) return theirs;
+  const f = L[0], h = theirs.history || [], h0 = h.length ? h[0].i : Infinity;
+  theirs.log = M.filter(l => l.i < f.i || (l.i === f.i && (l.at || 0) < (f.at || 0))).concat(L);
+  theirs.history = (mine.history || []).filter(x => x.i < h0).concat(h);
+  return theirs;
+}
 
 /* Fin de cycle : solde estimé la veille de la paie « payI », et prévision notée au début */
 function cycleEnd(st, payI) {
@@ -579,7 +620,7 @@ function fromLegacy(data, today) {
   st.pay.salary = sal.length ? cents(sal[sal.length - 1].montant) : 0;
   st.pay.list = data.paies.map(toDay).filter(i => i > st.anchor).map(i => ({ i, amount: st.pay.salary }));
   const ref = data.regles && data.regles.depense_jour_reference; if (ref) st.daily.amount = cents(ref);
-  st.history = h.slice(-60).map(x => ({ i: toDay(x.date), v: cents(x.total !== undefined ? x.total : x.lcl + x.bourso) }));
+  st.history = h.slice(-KEEP_DAYS).map(x => ({ i: toDay(x.date), v: cents(x.total !== undefined ? x.total : x.lcl + x.bourso) }));
   return st;
 }
 
@@ -616,7 +657,7 @@ function monthState(st, t) {
   });
   return { by, left };
 }
-const api = { safeIn, monthState, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
+const api = { safeIn, keepLog, squeezeLog, keepOlder, monthState, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les envies (calc/envies.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./selon-le-jour.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);
