@@ -7956,7 +7956,7 @@ function patri() {
   const IS = ptSeries(D, Z, ui.ptIso), isoK = IS ? ui.ptIso : null;
   const pill = (v, l) => `<span class="badge ${v >= 0 ? 'up' : 'down'}">${signed(v)} ${l}</span>`, last = IS ? IS.v[Z.days.length - 1] : tot;
   /* le gain part du premier jour où tout ce qui compte aujourd'hui était déjà suivi (E.baseDay, comme le bilan PDF) ; jamais avec des cours manquants */
-  const BK = IS ? [{ v: last, V: IS.v }] : [{ v: D.cpt, V: Z.cpt }, ...D.liv.map((x, i) => ({ v: x.v, V: Z.liv[i] })), { v: D.pea.v, V: Z.pea }, { v: D.col, V: Z.col }], sum = k => BK.reduce((t, b) => t + b.V[k], 0);
+  const livB = D.liv.map((x, i) => ({ v: x.v, V: Z.liv[i] })), BK = isoK === 'liv' ? livB : IS ? [{ v: last, V: IS.v }] : [{ v: D.cpt, V: Z.cpt }, ...livB, { v: D.pea.v, V: Z.pea }, { v: D.col, V: Z.col }], sum = k => BK.reduce((t, b) => t + b.V[k], 0);
   const wait = (!IS || /^(pea|env)/.test(isoK)) && D.pea.v > 0 && (!Z.loaded || Z.part), kb = wait ? null : E.baseDay(BK), k30 = Z.days.findIndex(d => d >= T() - 30), since = i => 'depuis le ' + dm(i) + (E.parts(i).y === E.parts(T()).y ? '' : ' ' + E.parts(i).y);
   const gains = kb == null ? (wait ? '<span class="mut" style="font-size:12px">Évolution affichée une fois tous les cours chargés.</span>' : '') : pill(last - sum(kb), kb ? since(Z.days[kb]) : { '1mo': 'sur 1 mois', '3mo': 'sur 3 mois', '6mo': 'sur 6 mois', '1y': 'sur 1 an', '3y': 'sur 3 ans', '5y': 'sur 5 ans', ytd: 'depuis le 1er janvier' }[r] || since(Z.days[0])) + (r === '1mo' || k30 <= kb ? '' : pill(last - sum(k30), 'sur 30 jours'));
   /* début du suivi (E.trackDay) : comptes et livrets seulement, la Bourse est exacte d'après les ordres */
