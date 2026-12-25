@@ -142,8 +142,18 @@
 </section>
 <section>
 <div style="display:flex;justify-content:space-between;align-items:center">
+<span style="display:flex;align-items:center">
 <h2 style="margin:0">Journal</h2>
+<button class="ib" type="button" data-a="info" data-v="Les mises à jour sont rangées par paie : touchez une paie pour l'ouvrir ou la refermer. À droite d'une saisie, l'écart depuis la précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins, en gris sous 10 € (dans le prévu). Le total d'une paie additionne les écarts de ses saisies ; l'argent entré sans opération prévue (marqué « rentrée ») n'y compte pas. Touchez une saisie pour le détail, puis le crayon pour la modifier." aria-label="En savoir plus">i</button>
+</span>
 <button class="link" data-a="histCsv" style="font-size:13px">Exporter (CSV)</button>
+</div>
+<div class="hy-h">
+<span>Année</span>
+<span>10 ans gardés</span>
+</div>
+<div class="hy">
+<button class="hf on" data-a="histYear" data-v="2026" aria-pressed="true">2026</button>
 </div>
 <div class="hf-row">
 <button class="hf on" data-a="histFilter" data-v="all">Toutes</button>
@@ -151,7 +161,14 @@
 <button class="hf" data-a="histFilter" data-v="late">Opérations décalées</button>
 <button class="hf" data-a="histFilter" data-v="note">Notes et exceptions</button>
 </div>
-<div class="sub" style="margin:2px 0 4px">À droite, l'écart depuis la saisie précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins ; en gris quand il fait moins de 10 € (dans le prévu). Touchez une saisie pour le détail, puis le crayon pour la modifier.</div>
+<button class="row hj open" data-a="histCyc" data-v="20784" aria-expanded="true">
+<span class="grow">
+<b>Paie du 27&nbsp;nov.</b>
+<span class="sub">en cours · 5 mises à jour</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">+1,70&nbsp;€</span>
+<span class="hj-c" aria-hidden="true">⌄</span>
+</button>
 <div class="hl" id="hl-67">
 <button class="row" data-a="histSel" data-v="67" aria-expanded="false" style="min-height:58px;gap:12px">
 <span class="hl-date">
@@ -185,402 +202,67 @@
 <span class="badge " style="background:#EEEFF2;color:#575A63">+4,55&nbsp;€</span>
 </button>
 </div>
-<div class="hl" id="hl-64">
-<button class="row" data-a="histSel" data-v="64" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>29</strong>
-<span>nov.</span>
+<button class="row hj-more" data-a="histAll" data-v="20784">Voir les 2 autres mises à jour de ce cycle</button>
+<button class="row hj" data-a="histCyc" data-v="20753" aria-expanded="false">
+<span class="grow">
+<b>Paie du 27&nbsp;oct.</b>
+<span class="sub">13 mises à jour</span>
 </span>
-<span class="grow">2 904,36&nbsp;€<span class="sub">21 h 30 · attendu 2 905,36&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−1,00&nbsp;€</span>
+<svg viewBox="0 0 68 26" width="68" height="26" aria-hidden="true" style="display:block">
+<path d="M0.0 3.0H5.7V6.5H11.3V6.8H17.0V7.7H22.7V9.4H28.3V11.7H34.0V13.2H39.7V16.5H45.3V16.7H51.0V17.4H56.7V19.7H62.3V21.7H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
+</path>
+</svg>
+<span class="badge up">+10,54&nbsp;€</span>
+<span class="hj-c" aria-hidden="true">›</span>
 </button>
-</div>
-<div class="hl" id="hl-63">
-<button class="row" data-a="histSel" data-v="63" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>28</strong>
-<span>nov.</span>
+<button class="row hj" data-a="histCyc" data-v="20723" aria-expanded="false">
+<span class="grow">
+<b>Paie du 27&nbsp;sept.</b>
+<span class="sub">13 mises à jour</span>
 </span>
-<span class="grow">2 914,25&nbsp;€<span class="sub">21 h 30 · attendu 2 915,40&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−1,15&nbsp;€</span>
+<svg viewBox="0 0 68 26" width="68" height="26" aria-hidden="true" style="display:block">
+<path d="M0.0 3.0H5.7V4.1H11.3V7.4H17.0V7.9H22.7V8.7H28.3V10.6H34.0V12.8H39.7V14.1H45.3V17.5H51.0V17.9H56.7V18.5H62.3V20.6H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
+</path>
+</svg>
+<span class="badge " style="background:#EEEFF2;color:#575A63">+1,27&nbsp;€</span>
+<span class="hj-c" aria-hidden="true">›</span>
 </button>
-</div>
-<div class="hl" id="hl-62">
-<button class="row" data-a="histSel" data-v="62" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>25</strong>
-<span>nov.</span>
+<button class="row hj" data-a="histCyc" data-v="20692" aria-expanded="false">
+<span class="grow">
+<b>Paie du 27&nbsp;août</b>
+<span class="sub">13 mises à jour</span>
 </span>
-<span class="grow">2 979,58&nbsp;€<span class="sub">21 h 30 · attendu 2 978,97&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+0,61&nbsp;€</span>
+<svg viewBox="0 0 68 26" width="68" height="26" aria-hidden="true" style="display:block">
+<path d="M0.0 3.0H5.7V5.3H11.3V6.6H17.0V9.9H22.7V10.2H28.3V11.0H34.0V13.0H39.7V15.2H45.3V16.6H51.0V20.1H56.7V20.2H62.3V20.9H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
+</path>
+</svg>
+<span class="badge up">+12,30&nbsp;€</span>
+<span class="hj-c" aria-hidden="true">›</span>
 </button>
-</div>
-<div class="hl" id="hl-61">
-<button class="row" data-a="histSel" data-v="61" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>22</strong>
-<span>nov.</span>
+<button class="row hj" data-a="histCyc" data-v="20661" aria-expanded="false">
+<span class="grow">
+<b>Paie du 27&nbsp;juil.</b>
+<span class="sub">13 mises à jour</span>
 </span>
-<span class="grow">3 003,90&nbsp;€<span class="sub">21 h 30 · attendu 3 003,04&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+0,86&nbsp;€</span>
+<svg viewBox="0 0 68 26" width="68" height="26" aria-hidden="true" style="display:block">
+<path d="M0.0 3.0H5.7V5.0H11.3V7.3H17.0V8.7H22.7V11.9H28.3V12.3H34.0V13.0H39.7V15.2H45.3V17.3H51.0V18.4H56.7V22.1H62.3V22.4H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
+</path>
+</svg>
+<span class="badge up">+14,86&nbsp;€</span>
+<span class="hj-c" aria-hidden="true">›</span>
 </button>
-</div>
-<div class="hl" id="hl-60">
-<button class="row" data-a="histSel" data-v="60" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>20</strong>
-<span>nov.</span>
+<button class="row hj" data-a="histCyc" data-v="20631" aria-expanded="false">
+<span class="grow">
+<b>Paie du 27&nbsp;juin</b>
+<span class="sub">11 mises à jour</span>
 </span>
-<span class="grow">3 044,33&nbsp;€<span class="sub">21 h 30 · attendu 3 046,59&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−2,26&nbsp;€</span>
+<svg viewBox="0 0 68 26" width="68" height="26" aria-hidden="true" style="display:block">
+<path d="M0.0 3.0H6.8V5.6H13.6V7.3H20.4V11.0H27.2V11.3H34.0V12.1H40.8V14.7H47.6V17.1H54.4V18.5H61.2V22.4H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
+</path>
+</svg>
+<span class="badge down">−12,08&nbsp;€</span>
+<span class="hj-c" aria-hidden="true">›</span>
 </button>
-</div>
-<div class="hl" id="hl-59">
-<button class="row" data-a="histSel" data-v="59" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>17</strong>
-<span>nov.</span>
-</span>
-<span class="grow">3 088,30&nbsp;€<span class="sub">21 h 30 · attendu 3 086,83&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+1,47&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-58">
-<button class="row" data-a="histSel" data-v="58" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>15</strong>
-<span>nov.</span>
-</span>
-<span class="grow">3 101,83&nbsp;€<span class="sub">21 h 30 · attendu 3 097,37&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+4,46&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-57">
-<button class="row" data-a="histSel" data-v="57" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>14</strong>
-<span>nov.</span>
-</span>
-<span class="grow">3 106,26&nbsp;€<span class="sub">21 h 30 · attendu 3 105,03&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+1,23&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-56">
-<button class="row" data-a="histSel" data-v="56" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>11</strong>
-<span>nov.</span>
-</span>
-<span class="grow">3 169,21&nbsp;€<span class="sub">21 h 30 · attendu 3 173,22&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−4,01&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-55">
-<button class="row" data-a="histSel" data-v="55" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>8</strong>
-<span>nov.</span>
-</span>
-<span class="grow">3 198,15&nbsp;€<span class="sub">21 h 30 · attendu 3 200,34&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−2,19&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-54">
-<button class="row" data-a="histSel" data-v="54" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>6</strong>
-<span>nov.</span>
-</span>
-<span class="grow">3 241,66&nbsp;€<span class="sub">21 h 30 · attendu 3 233,61&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+8,05&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-53">
-<button class="row" data-a="histSel" data-v="53" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>3</strong>
-<span>nov.</span>
-</span>
-<span class="grow">3 276,25&nbsp;€<span class="sub">21 h 30 · attendu 3 278,79&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−2,54&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-52">
-<button class="row" data-a="histSel" data-v="52" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>1</strong>
-<span>nov.</span>
-</span>
-<span class="grow">3 292,86&nbsp;€<span class="sub">21 h 30 · attendu 3 289,01&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+3,85&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-51">
-<button class="row" data-a="histSel" data-v="51" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>31</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 298,83&nbsp;€<span class="sub">21 h 30 · attendu 3 303,19&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−4,36&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-50">
-<button class="row" data-a="histSel" data-v="50" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>28</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 366,40&nbsp;€<span class="sub">21 h 30 · attendu 3 361,03&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+5,37&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-49">
-<button class="row" data-a="histSel" data-v="49" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>25</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 385,96&nbsp;€<span class="sub">21 h 30 · attendu 3 392,23&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−6,27&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-48">
-<button class="row" data-a="histSel" data-v="48" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>23</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 432,55&nbsp;€<span class="sub">21 h 30 · attendu 3 429,08&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+3,47&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-47">
-<button class="row" data-a="histSel" data-v="47" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>20</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 471,76&nbsp;€<span class="sub">21 h 30 · attendu 3 469,41&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+2,35&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-46">
-<button class="row" data-a="histSel" data-v="46" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>18</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 484,45&nbsp;€<span class="sub">21 h 30 · attendu 3 482,14&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+2,31&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-45">
-<button class="row" data-a="histSel" data-v="45" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>17</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 491,96&nbsp;€<span class="sub">21 h 30 · attendu 3 493,94&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−1,98&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-44">
-<button class="row" data-a="histSel" data-v="44" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>14</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 557,15&nbsp;€<span class="sub">21 h 30 · attendu 3 556,37&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+0,78&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-43">
-<button class="row" data-a="histSel" data-v="43" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>11</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 581,33&nbsp;€<span class="sub">21 h 30 · attendu 3 583,71&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−2,38&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-42">
-<button class="row" data-a="histSel" data-v="42" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>9</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 624,00&nbsp;€<span class="sub">21 h 30 · attendu 3 618,15&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+5,85&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-41">
-<button class="row" data-a="histSel" data-v="41" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>6</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 660,83&nbsp;€<span class="sub">21 h 30 · attendu 3 661,60&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−0,77&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-40">
-<button class="row" data-a="histSel" data-v="40" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>4</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 676,60&nbsp;€<span class="sub">21 h 30 · attendu 3 676,83&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−0,23&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-39">
-<button class="row" data-a="histSel" data-v="39" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>3</strong>
-<span>oct.</span>
-</span>
-<span class="grow">3 685,65&nbsp;€<span class="sub">21 h 30 · attendu 3 685,17&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+0,48&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-38">
-<button class="row" data-a="histSel" data-v="38" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>30</strong>
-<span>sept.</span>
-</span>
-<span class="grow">3 748,46&nbsp;€<span class="sub">21 h 30 · attendu 3 744,37&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+4,09&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-37">
-<button class="row" data-a="histSel" data-v="37" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>27</strong>
-<span>sept.</span>
-</span>
-<span class="grow">3 770,26&nbsp;€<span class="sub">21 h 30 · attendu 3 776,69&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−6,43&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-36">
-<button class="row" data-a="histSel" data-v="36" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>25</strong>
-<span>sept.</span>
-</span>
-<span class="grow">3 816,01&nbsp;€<span class="sub">21 h 30 · attendu 3 814,78&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+1,23&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-35">
-<button class="row" data-a="histSel" data-v="35" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>22</strong>
-<span>sept.</span>
-</span>
-<span class="grow">3 857,46&nbsp;€<span class="sub">21 h 30 · attendu 3 853,27&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+4,19&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-34">
-<button class="row" data-a="histSel" data-v="34" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>20</strong>
-<span>sept.</span>
-</span>
-<span class="grow">3 869,31&nbsp;€<span class="sub">21 h 30 · attendu 3 863,15&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+6,16&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-33">
-<button class="row" data-a="histSel" data-v="33" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>19</strong>
-<span>sept.</span>
-</span>
-<span class="grow">3 872,90&nbsp;€<span class="sub">21 h 30 · attendu 3 878,04&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−5,14&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-32">
-<button class="row" data-a="histSel" data-v="32" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>16</strong>
-<span>sept.</span>
-</span>
-<span class="grow">3 940,33&nbsp;€<span class="sub">21 h 30 · attendu 3 940,79&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−0,46&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-31">
-<button class="row" data-a="histSel" data-v="31" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>13</strong>
-<span>sept.</span>
-</span>
-<span class="grow">3 966,75&nbsp;€<span class="sub">21 h 30 · attendu 3 969,29&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−2,54&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-30">
-<button class="row" data-a="histSel" data-v="30" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>11</strong>
-<span>sept.</span>
-</span>
-<span class="grow">4 008,58&nbsp;€<span class="sub">21 h 30 · attendu 4 004,97&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+3,61&nbsp;€</span>
-</button>
-</div>
-<div class="hl" id="hl-29">
-<button class="row" data-a="histSel" data-v="29" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
-<strong>8</strong>
-<span>sept.</span>
-</span>
-<span class="grow">4 047,65&nbsp;€<span class="sub">21 h 30 · attendu 4 046,51&nbsp;€</span>
-</span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+1,14&nbsp;€</span>
-</button>
-</div>
 </section>
 <section>
 <button class="row" data-a="histView" data-v="stats" style="min-height:60px;gap:12px">

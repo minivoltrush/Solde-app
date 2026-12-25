@@ -106,7 +106,7 @@
 <div class="sub">série de 2 semaines</div>
 </div>
 </div>
-<button class="row" data-a="histFilter" data-v="todo" style="min-height:52px">
+<button class="row" data-a="histOdd" data-v="1" style="min-height:52px">
 <span class="grow">1 écart inhabituel<span class="sub">Bien plus grands que vos écarts habituels. Rien à justifier : jetez un œil, ou touchez « C'était normal ».</span>
 </span>
 <span class="mut">›</span>
@@ -141,8 +141,18 @@
 </section>
 <section>
 <div style="display:flex;justify-content:space-between;align-items:center">
+<span style="display:flex;align-items:center">
 <h2 style="margin:0">Journal</h2>
+<button class="ib" type="button" data-a="info" data-v="Les mises à jour sont rangées par paie : touchez une paie pour l'ouvrir ou la refermer. À droite d'une saisie, l'écart depuis la précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins, en gris sous 10 € (dans le prévu). Le total d'une paie additionne les écarts de ses saisies ; l'argent entré sans opération prévue (marqué « rentrée ») n'y compte pas. Touchez une saisie pour le détail, puis le crayon pour la modifier." aria-label="En savoir plus">i</button>
+</span>
 <button class="link" data-a="histCsv" style="font-size:13px">Exporter (CSV)</button>
+</div>
+<div class="hy-h">
+<span>Année</span>
+<span>10 ans gardés</span>
+</div>
+<div class="hy">
+<button class="hf on" data-a="histYear" data-v="2026" aria-pressed="true">2026</button>
 </div>
 <div class="hf-row">
 <button class="hf on" data-a="histFilter" data-v="all">Toutes</button>
@@ -151,7 +161,14 @@
 <button class="hf" data-a="histFilter" data-v="late">Opérations décalées</button>
 <button class="hf" data-a="histFilter" data-v="note">Notes et exceptions</button>
 </div>
-<div class="sub" style="margin:2px 0 4px">À droite, l'écart depuis la saisie précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins ; en gris quand il fait moins de 10 € (dans le prévu). Touchez une saisie pour le détail, puis le crayon pour la modifier.</div>
+<button class="row hj open" data-a="histCyc" data-v="20784" aria-expanded="true">
+<span class="grow">
+<b>Paie du 27&nbsp;nov.</b>
+<span class="sub">en cours · 5 mises à jour</span>
+</span>
+<span class="badge " style="background:#EEEFF2;color:#575A63">−3,86&nbsp;€</span>
+<span class="hj-c" aria-hidden="true">⌄</span>
+</button>
 <div class="hl" id="hl-4">
 <button class="row" data-a="histSel" data-v="4" aria-expanded="false" style="min-height:58px;gap:12px">
 <span class="hl-date">
@@ -176,6 +193,7 @@
 </span>
 <span class="grow">1 728,00&nbsp;€<span class="sub">2 saisies · 1 771,00&nbsp;€ → 1 728,00&nbsp;€</span>
 </span>
+<span class="hl-ex">rentrée</span>
 <span class="badge up" style="">+212,58&nbsp;€</span>
 </button>
 <div class="dj-frise" role="img" aria-label="2 saisies entre 8 h et 22 h">
@@ -204,7 +222,7 @@
 </span>
 <span class="grow">1 771,00&nbsp;€<span class="sub">20 h 00 · attendu 1 689,37&nbsp;€</span>
 </span>
-<span class="hl-ask">inhabituel</span>
+<span class="hl-ex">rentrée</span>
 <span class="badge up" style="">+81,63&nbsp;€</span>
 </button>
 </div>

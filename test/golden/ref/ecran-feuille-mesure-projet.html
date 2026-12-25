@@ -129,7 +129,7 @@
 <div class="sub">série de 3 semaines</div>
 </div>
 </div>
-<button class="row" data-a="histFilter" data-v="todo" style="min-height:52px">
+<button class="row" data-a="histOdd" data-v="1" style="min-height:52px">
 <span class="grow">1 écart inhabituel<span class="sub">Bien plus grands que vos écarts habituels. Rien à justifier : jetez un œil, ou touchez « C'était normal ».</span>
 </span>
 <span class="mut">›</span>
@@ -164,17 +164,18 @@
 </section>
 <section>
 <div style="display:flex;justify-content:space-between;align-items:center">
+<span style="display:flex;align-items:center">
 <h2 style="margin:0">Journal de ces 5 jours</h2>
+<button class="ib" type="button" data-a="info" data-v="Les mises à jour sont rangées par paie : touchez une paie pour l'ouvrir ou la refermer. À droite d'une saisie, l'écart depuis la précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins, en gris sous 10 € (dans le prévu). Le total d'une paie additionne les écarts de ses saisies ; l'argent entré sans opération prévue (marqué « rentrée ») n'y compte pas. Touchez une saisie pour le détail, puis le crayon pour la modifier." aria-label="En savoir plus">i</button>
+</span>
 <button class="link" data-a="msClear" style="font-size:13px">Tout voir</button>
 </div>
 <div class="hf-row">
 <button class="hf on" data-a="histFilter" data-v="all">Toutes</button>
-<button class="hf" data-a="histFilter" data-v="todo">Inhabituels · 1</button>
 <button class="hf" data-a="histFilter" data-v="big">Écarts de plus de 20 €</button>
 <button class="hf" data-a="histFilter" data-v="late">Opérations décalées</button>
 <button class="hf" data-a="histFilter" data-v="note">Notes et exceptions</button>
 </div>
-<div class="sub" style="margin:2px 0 4px">À droite, l'écart depuis la saisie précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins ; en gris quand il fait moins de 10 € (dans le prévu). Touchez une saisie pour le détail, puis le crayon pour la modifier.</div>
 <button class="row hl-trip" data-a="openTrip" data-v="tn" style="min-height:44px">
 <span class="grow">🎄 Noël<span class="sub">du 1er&nbsp;déc. au 12&nbsp;déc. · 15&nbsp;€ par jour, pris dans son budget</span>
 </span>
