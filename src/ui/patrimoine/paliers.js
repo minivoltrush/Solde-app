@@ -19,7 +19,7 @@ function checkCaps() {
     if (idx > S.caps[k]) { S.caps[k] = idx; ch = true; if (!msg || CAPS[idx] > msg.c) msg = { c: CAPS[idx], label }; }
   });
   if (ch) try { keep(); } catch (e) {}
-  if (msg) { const t = `${msg.label} passe ${fmt(msg.c).replace(',00', '')}`, b = 'Nouveau palier franchi.'; ui.flash = t; if (BR && BR.test) try { BR.test(t, b); } catch (e) {} }
+  if (msg) { const t = `${msg.label} passe ${fmt(msg.c).replace(',00', '')}`, b = 'Nouveau palier franchi.'; ui.flash = ui.flash ? ui.flash.replace(/\.$/, '') + '. ' + t : t; /* sans effacer un message pas encore lu */ if (BR && BR.test) try { BR.test(t, b); } catch (e) {} }
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
