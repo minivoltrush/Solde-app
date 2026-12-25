@@ -53,7 +53,7 @@ Dépôt : `minivoltrush/Solde-app` (public), branche `main` ; versions de test s
 python3 build.py               # src/ → web/ (embarqué dans l'APK) et dist/solde.html (fichier unique, police en base64)
 node test/run.js               # tests Node : moteur, historique, prévisionnel, invariants ; doit finir par « 0 échecs »
 python3 test/browser.py        # rendu dans Chrome headless, doit finir par « ERREURS: aucune »
-python3 test/golden.py --check # golden (≈ 1 min 45, quatre parts en parallèle) : « GOLDEN : identique (880 fichiers) » ; sans --check, réécrit les références
+python3 test/golden.py --check # golden (≈ 1 min 45, quatre parts en parallèle) : « GOLDEN : identique (882 fichiers) » ; sans --check, réécrit les références
 python3 test/screens.py        # captures et GIF du README (docs/), données et cours fictifs ; --no-gif : captures seules
 python3 test/securite.py       # sécurité de la page (CSP, sauvegarde piégée, mode test, document piégé, envies, biens et dettes piégés), ≈ 1 min 10 : « SÉCURITÉ : tout va bien »
 node test/miroir.js            # serveur du Miroir vers le PC (Miroir.java) lancé sur la JVM : « MIROIR : tout va bien » (javac requis)
