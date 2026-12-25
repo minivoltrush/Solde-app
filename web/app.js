@@ -185,7 +185,7 @@ function dayGrid(key, sel, label) { const now = E.parts(T()).d; return `<div cla
 function signChips() { const f = ui.form; return `<div class="segs">${[['out', 'Dépense', 'r'], ['in', 'Rentrée', 'g']].map(([k, l, c]) => `<button class="seg ${c}${f.sign === k ? ' on' : ''}" data-a="formSet" data-k="sign" data-v="${k}" aria-pressed="${f.sign === k}">${l}</button>`).join('')}</div>`; }
 
 const nf = () => ({ error: '' });
-/* Socle · calculer dans un montant : au-dessus du clavier, une bande avec + − × ÷ et le résultat, pour tous les champs inputmode="decimal".
+/* Socle · calculer dans un montant (option calcBar, coupée d'office : sans elle, pas de bande ; un calcul tapé au clavier se résout quand même) : au-dessus du clavier, une bande avec + − × ÷ et le résultat, pour tous les champs inputmode="decimal".
    Dépend de : E.calcul, E.calcOps, E.calcTidy, E.calcPut (calc/calcul.js) ; soldeInsets (socle/evenements.js) dit quand le clavier s'ouvre.
    Règle : la bande vit hors de #app (render() ne l'efface pas), n'est créée qu'à la première fois, et ne prend jamais le curseur au champ. Le calcul
    reste dans le champ tant qu'on tape ; son résultat le remplace dès qu'on en sort. parse() et dec() le comprennent aussi, au cas où. */
@@ -198,9 +198,10 @@ function clTxt(el, v) {
 }
 /* la bande : clavier ouvert, ou un calcul en cours (clavier d'ordinateur) */
 function clShow() {
-  const el = clEl && clEl.isConnected && document.activeElement === clEl ? clEl : null, n = el ? E.calcOps(el.value) : 0, on = !!el && (n > 0 || document.documentElement.classList.contains('kb')); let b = document.getElementById('calc');
-  document.documentElement.classList.toggle('calc', on); document.querySelectorAll('.cl').forEach(x => x.classList.remove('cl')); if (!on) return;
+  const el = clEl && clEl.isConnected && document.activeElement === clEl ? clEl : null, n = el ? E.calcOps(el.value) : 0, on = !!el && !!S && S.settings.calcBar === true && (n > 0 || document.documentElement.classList.contains('kb')); let b = document.getElementById('calc');
+  document.documentElement.classList.toggle('calc', on); document.querySelectorAll('.cl').forEach(x => x.classList.remove('cl'));
   if (n) (el.closest('.amount') || el).classList.add('cl'); /* « − 42 + 18 » se lirait 24 en moins : le signe du sens s'efface pendant le calcul */
+  if (!on) return;
   if (!b) {
     b = document.createElement('div'); b.id = 'calc'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'Calculer dans ce montant');
     b.innerHTML = [['+', 'plus'], ['−', 'moins'], ['×', 'fois'], ['÷', 'divisé par']].map(([o, l]) => `<button class="cl-k" data-cl="${o}" aria-label="${l}">${o}</button>`).join('') + '<button class="cl-r" data-cl="=" aria-live="polite"></button>';
@@ -9021,6 +9022,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.42', '25 déc.', ['Montants : les touches + − × ÷ au-dessus du clavier deviennent une option, coupée d\'office.']],
   ['4.3.41', '24 déc.', ['Bourse : quoi acheter ce mois-ci, d\'après la part voulue de chaque ligne (option).', 'Bourse : un minimum par ordre pour chaque compte, 100 € d\'office chez BoursoBank.', 'Notifications : le reste à vivre gardé dans le volet, sans son (option).']],
   ['4.3.40', '24 déc.', ['Montants : tapez un calcul, le résultat se met à sa place.', 'À venir : glissez une échéance à droite, elle est passée ; à gauche, elle passera plus tard.', 'Notification du jour : proposée à l\'heure où vous mettez vraiment vos soldes à jour.', 'Bourse : « Et si vous en rachetiez ? » dans la fiche d\'une ligne.', 'Patrimoine : dates marquantes, en option, votre rythme avant et depuis.']],
   ['4.3.39', '24 déc.', ['Aide : une barre de recherche, qui répond pendant que vous tapez, même avec une faute de frappe.', 'Aide : les gestes courants, étape par étape, sous la recherche.', 'Aide : une page par sujet, avec des sous-titres ; toutes les pages se parcourent par thème.', 'Aide : un résultat ouvre la page au paragraphe qui répond.']],
@@ -9388,6 +9390,7 @@ const FEATS = [
       ['frais', 'Fraîcheur', 'quatre jours après la dernière saisie, le reste à vivre perd ses centimes ; après une semaine, il devient hachuré.']], 'Sur l\'accueil.'],
     ['Mode sombre OLED', 'Fond noir intégral', [['oled', '', 'Économise la batterie des écrans OLED et repose les yeux le soir.']]],
     ['Chiffre vivant', 'Il s\'affine au fil du cycle', [['live', '', 'Le reste à vivre est large après la paie, puis s\'affine jusqu\'à la suivante ; le bleu de l\'app se ternit et vire à l\'orage au point bas.']]],
+    ['Calculer dans un montant', 'Les touches + − × ÷ au-dessus du clavier', [['calcBar', '', 'Quand vous remplissez un montant : tapez 100 + 49,90, le résultat s\'affiche à côté et prend la place du calcul.']]],
     ['Mode inspection', 'Pour comprendre un écart', [['inspect', '', 'Écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement avec les opérations de la banque.']]],
     ['Collections Pokémon', 'Cartes et scellés, depuis ZebraDex', [['featCol', '', 'La valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.']]]]],
   ['En test', [
@@ -9395,7 +9398,7 @@ const FEATS = [
     ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]],
     ['Capture de votre banque <span class="beta">BETA</span>', 'Partagée à Solde, elle prépare la mise à jour', [['share', '', 'Dans l\'app de votre banque, faites une capture d\'écran, puis « Partager » › Solde : Claude y lit le solde avec votre clé (l\'image part chez Anthropic) et la mise à jour s\'ouvre préremplie. Certaines banques interdisent les captures.']]]]]
 ];
-const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share', 'marks', 'cible'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share', 'marks', 'cible', 'calcBar'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : S.settings[k] !== false;
 /* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
 function featRow([l, sub, P0, where], gi) {
@@ -9424,6 +9427,7 @@ Object.assign(CHG, {
   wkAmt: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wkSep: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   marks: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  calcBar: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   cible: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'cible') ui.view = null; save(); return render(); },
   inspect: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   /* en test (BETA), coupées d'office : allumées seulement par true */
@@ -10149,7 +10153,7 @@ const HELP_DO = [
   { k: 'livret', t: 'Ajouter un livret', s: 'Son taux et son plafond sont déjà remplis', th: 'epargne', kw: 'livret a ldds lep pel cel épargne nouveau compte créer',
     e: ['Dans Épargne, touchez « + », en bas à droite.', 'Choisissez son type.', 'Indiquez la banque, le solde et la date de ce solde, puis enregistrez.'], go: [['Ajouter un livret', 'add:livretA']], see: ['a:la', 'f:int'] },
   { k: 'calcul', t: 'Faire un calcul dans un montant', s: 'Additionner deux achats, retirer une part', th: 'app', kw: 'calculatrice calculer addition soustraire plus moins diviser multiplier somme total partager',
-    e: ['Touchez n\'importe quel montant à remplir : quatre touches, + − × ÷, apparaissent au-dessus du clavier.', 'Tapez le calcul, par exemple 100 + 49,90. Le résultat s\'affiche à côté.', 'Touchez le résultat, ou passez au champ suivant : il remplace le calcul.'], see: ['d:maj'] },
+    e: ['Allumez l\'option, une seule fois : Réglages › Fonctions optionnelles › Calculer dans un montant.', 'Touchez n\'importe quel montant à remplir : quatre touches, + − × ÷, apparaissent au-dessus du clavier.', 'Tapez le calcul, par exemple 100 + 49,90. Le résultat s\'affiche à côté.', 'Touchez le résultat, ou passez au champ suivant : il remplace le calcul.'], see: ['d:maj'] },
   { k: 'glisser', t: 'Dire qu\'une échéance est passée', s: 'Ou qu\'elle passera plus tard', th: 'solde', kw: 'glisser balayer swipe pointer débité prélevé reporter repousser retard décaler jour à venir',
     e: ['Sur Solde, dans « À venir », glissez la ligne vers la droite : elle est passée. À la prochaine mise à jour, elle est déjà cochée.', 'Glissez-la vers la gauche : elle passera plus tard, à un jour proposé ou à une date de votre choix.', 'Une erreur ? Touchez « Annuler » dans le bandeau, ou glissez de nouveau vers la droite.'], go: [['Voir mes échéances', 'view:']], see: ['f:upd', 'f:month'] },
   { k: 'cacher', t: 'Cacher mes montants', s: 'En public, ou derrière une empreinte', th: 'app', kw: 'masquer verrouiller code empreinte secret confidentiel discret montrer afficher',

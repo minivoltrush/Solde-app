@@ -1,4 +1,4 @@
-/* Socle · calculer dans un montant : au-dessus du clavier, une bande avec + − × ÷ et le résultat, pour tous les champs inputmode="decimal".
+/* Socle · calculer dans un montant (option calcBar, coupée d'office : sans elle, pas de bande ; un calcul tapé au clavier se résout quand même) : au-dessus du clavier, une bande avec + − × ÷ et le résultat, pour tous les champs inputmode="decimal".
    Dépend de : E.calcul, E.calcOps, E.calcTidy, E.calcPut (calc/calcul.js) ; soldeInsets (socle/evenements.js) dit quand le clavier s'ouvre.
    Règle : la bande vit hors de #app (render() ne l'efface pas), n'est créée qu'à la première fois, et ne prend jamais le curseur au champ. Le calcul
    reste dans le champ tant qu'on tape ; son résultat le remplace dès qu'on en sort. parse() et dec() le comprennent aussi, au cas où. */
@@ -11,9 +11,10 @@ function clTxt(el, v) {
 }
 /* la bande : clavier ouvert, ou un calcul en cours (clavier d'ordinateur) */
 function clShow() {
-  const el = clEl && clEl.isConnected && document.activeElement === clEl ? clEl : null, n = el ? E.calcOps(el.value) : 0, on = !!el && (n > 0 || document.documentElement.classList.contains('kb')); let b = document.getElementById('calc');
-  document.documentElement.classList.toggle('calc', on); document.querySelectorAll('.cl').forEach(x => x.classList.remove('cl')); if (!on) return;
+  const el = clEl && clEl.isConnected && document.activeElement === clEl ? clEl : null, n = el ? E.calcOps(el.value) : 0, on = !!el && !!S && S.settings.calcBar === true && (n > 0 || document.documentElement.classList.contains('kb')); let b = document.getElementById('calc');
+  document.documentElement.classList.toggle('calc', on); document.querySelectorAll('.cl').forEach(x => x.classList.remove('cl'));
   if (n) (el.closest('.amount') || el).classList.add('cl'); /* « − 42 + 18 » se lirait 24 en moins : le signe du sens s'efface pendant le calcul */
+  if (!on) return;
   if (!b) {
     b = document.createElement('div'); b.id = 'calc'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'Calculer dans ce montant');
     b.innerHTML = [['+', 'plus'], ['−', 'moins'], ['×', 'fois'], ['÷', 'divisé par']].map(([o, l]) => `<button class="cl-k" data-cl="${o}" aria-label="${l}">${o}</button>`).join('') + '<button class="cl-r" data-cl="=" aria-live="polite"></button>';

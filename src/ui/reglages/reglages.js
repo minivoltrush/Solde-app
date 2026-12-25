@@ -108,6 +108,7 @@ const FEATS = [
       ['frais', 'Fraîcheur', 'quatre jours après la dernière saisie, le reste à vivre perd ses centimes ; après une semaine, il devient hachuré.']], 'Sur l\'accueil.'],
     ['Mode sombre OLED', 'Fond noir intégral', [['oled', '', 'Économise la batterie des écrans OLED et repose les yeux le soir.']]],
     ['Chiffre vivant', 'Il s\'affine au fil du cycle', [['live', '', 'Le reste à vivre est large après la paie, puis s\'affine jusqu\'à la suivante ; le bleu de l\'app se ternit et vire à l\'orage au point bas.']]],
+    ['Calculer dans un montant', 'Les touches + − × ÷ au-dessus du clavier', [['calcBar', '', 'Quand vous remplissez un montant : tapez 100 + 49,90, le résultat s\'affiche à côté et prend la place du calcul.']]],
     ['Mode inspection', 'Pour comprendre un écart', [['inspect', '', 'Écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement avec les opérations de la banque.']]],
     ['Collections Pokémon', 'Cartes et scellés, depuis ZebraDex', [['featCol', '', 'La valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.']]]]],
   ['En test', [
@@ -115,7 +116,7 @@ const FEATS = [
     ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]],
     ['Capture de votre banque <span class="beta">BETA</span>', 'Partagée à Solde, elle prépare la mise à jour', [['share', '', 'Dans l\'app de votre banque, faites une capture d\'écran, puis « Partager » › Solde : Claude y lit le solde avec votre clé (l\'image part chez Anthropic) et la mise à jour s\'ouvre préremplie. Certaines banques interdisent les captures.']]]]]
 ];
-const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share', 'marks', 'cible'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'sync', 'share', 'marks', 'cible', 'calcBar'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : S.settings[k] !== false;
 /* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
 function featRow([l, sub, P0, where], gi) {
@@ -144,6 +145,7 @@ Object.assign(CHG, {
   wkAmt: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   wkSep: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   marks: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  calcBar: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   cible: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'cible') ui.view = null; save(); return render(); },
   inspect: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   /* en test (BETA), coupées d'office : allumées seulement par true */

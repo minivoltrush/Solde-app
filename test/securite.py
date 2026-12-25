@@ -326,7 +326,7 @@ def divers(b, err):
         depart(nom, cible(T, m)); vu(nom + ' › accueil'); act('tab', 'invest'); vu(nom + ' › Bourse'); act('tgOpen'); vu(nom + ' › page', 'Votre cible')
         for a, v in [('tgLine', '0'), ('tgPut', '0:1'), ('tgTab', 'achat'), ('tgTab', 'suite'), ('tgTab', 'achat'), ('tgDone', ''), ('tab', 'invest'), ('openAcct', 'p' + PIEGE), ('progOpen', ''), ('progEdit', 'mo')]: act(a, v); vu(nom + ' › ' + a + ' ' + v)
     for nom, L in [('dates fausses', [None, 3, 'x', {'id': PIEGE, 'i': PIEGE, 'l': PIEGE}, {'i': 20716}, {'id': 1, 'i': 99999, 'l': 4}]), ('dates sans liste', PIEGE)]: depart(nom, dates(L)); act('view', 'patri'); vu(nom); act('dqOpen'); vu(nom + ' › feuille')
-    depart('glisser', lambda st: st['settings'].pop('swipe')); vu('glisser', 'Glisser à droite'); pg.evaluate(G.SW(190)[1]); pg.wait_for_timeout(300); vu('glisser › passée', 'c\'est arrivé'); pg.evaluate(G.SW(-150)[1]); pg.wait_for_timeout(300); vu('glisser › plus tard')
+    depart('glisser', lambda st: (st['settings'].pop('swipe'), st['settings'].update(calcBar=True))); vu('glisser', 'Glisser à droite'); pg.evaluate(G.SW(190)[1]); pg.wait_for_timeout(300); vu('glisser › passée', 'c\'est arrivé'); pg.evaluate(G.SW(-150)[1]); pg.wait_for_timeout(300); vu('glisser › plus tard')
     act('newExtra')
     for t in ['1+1', PIEGE, '5/0', '9' * 60 + '*9', '1+2', '((((']: pg.locator('#f-amount').fill(t); pg.wait_for_timeout(40); vu('calcul › ' + t[:12])
     act('close')
