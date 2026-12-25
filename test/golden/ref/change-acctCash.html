@@ -12,11 +12,13 @@
 </button>
 </div>
 <div class="bleed blue" style="padding:18px">
-<div class="mut">Valeur du portefeuille</div>
+<div class="mut" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+<span>Valeur du portefeuille</span>
+<span style="font-size:12px;text-align:right">cours d'il y a 1 min</span>
+</div>
 <div class="num" style="font-size:64px;margin:4px 0 8px">4 037,95&nbsp;€</div>
 <span class="badge up">+541,03&nbsp;€ · 16,0 %</span>
 <span class="badge up">Jour +38,99&nbsp;€</span>
-<div class="mut" style="margin-top:12px;font-size:12px">Cours d'il y a 0 min, différés. Lignes hors euro converties au taux du jour.</div>
 </div>
 <section class="in-c">
 <div class="in-h">
@@ -45,44 +47,6 @@
 </div>
 <div class="mut" style="font-size:12px">Reçu, il rejoint les espèces du compte. Un montant diffère ? Touchez sa ligne.</div>
 </section>
-<div class="car-b">
-<div class="car" data-car="invest" data-ids="prog,wrap" data-k="0">
-<button class="dt-card pg-card off" data-a="progOpen">
-<span class="grow">
-<span class="dt-k">Investir chaque mois</span>
-<span class="sub">Un versement vers votre compte de Bourse, chaque mois, validé d'un toucher le jour venu.</span>
-</span>
-<span class="mut" aria-hidden="true">›</span>
-</button>
-<button class="dt-card wr-card" data-a="wrapOpen" data-v="20787">
-<span class="wr-mini" aria-hidden="true">
-<i class="up" style="height:42.4%">
-</i>
-<i class="up" style="height:50.0%">
-</i>
-<i class="up" style="height:20.6%">
-</i>
-<i class="up" style="height:21.8%">
-</i>
-<i class="up" style="height:22.9%">
-</i>
-</span>
-<span class="grow">
-<span class="dt-k">La semaine dernière en Bourse</span>
-<strong>
-<span class="up">+1,5 %</span> · +56,37&nbsp;€</strong>
-<span class="sub">Du 30&nbsp;nov. au 4&nbsp;déc. · le récap en cartes</span>
-</span>
-<span class="mut" aria-hidden="true">›</span>
-</button>
-</div>
-<div class="car-dots" aria-hidden="true">
-<i class="on">
-</i>
-<i>
-</i>
-</div>
-</div>
 <section>
 <div style="display:flex;justify-content:space-between;align-items:center">
 <h2 style="margin:0">Évolution</h2>
@@ -94,12 +58,12 @@
 <button class="seg" data-a="pfRange" data-v="5y" style="padding:0 8px">5A</button>
 </div>
 </div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<div style="display:flex;gap:6px;flex-wrap:wrap">
 <button class="btn" data-a="pfEnv" data-v="" style="min-height:30px;font-size:12px;padding:0 10px;background:#101114;border-color:#101114;color:#fff">Tout</button>
 <button class="btn" data-a="pfEnv" data-v="PEA" style="min-height:30px;font-size:12px;padding:0 10px;">PEA</button>
 <button class="btn" data-a="pfEnv" data-v="Compte-titres" style="min-height:30px;font-size:12px;padding:0 10px;">Compte-titres</button>
 </div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">
 <label class="u-sw">
 <input type="checkbox" role="switch" data-ch="pfPct" aria-label="Courbes de la Bourse en pourcentage">
 <i aria-hidden="true">
@@ -107,10 +71,6 @@
 <span class="sel">€</span>
 <span>%</span>
 </label>
-<span>
-<strong class="up">+628,98&nbsp;€ · +19,14 %</strong>
-<span class="mut" style="font-size:12px"> vs versé</span>
-</span>
 </div>
 <div class="scrub" data-sc="pf" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:6px">
 <svg viewBox="0 0 340 150" preserveAspectRatio="none" style="width:100%;height:150px;display:block;overflow:visible" role="img" aria-label="Évolution du portefeuille">
@@ -142,20 +102,17 @@
 <span>7&nbsp;sept.</span>
 <span>8&nbsp;déc.</span>
 </div>
-<div class="mut" style="font-size:12px;margin-top:4px">Trait plein : la valeur · pointillés : le versé.</div>
-<div class="mut" style="font-size:12px">Quantités détenues à chaque date, d'après vos ordres.</div>
+<div class="mut pf-leg">
+<span>Trait plein : la valeur</span>
+<span>pointillés : le versé, ventes déduites, <b>3 285,52&nbsp;€</b>
+</span>
+</div>
 </section>
 <section style="gap:6px">
 <div style="display:flex;justify-content:space-between;align-items:center">
 <h2 style="margin:0">Lignes</h2>
 <button class="btn" data-a="refresh">Actualiser</button>
 </div>
-<button data-a="bgOpenNew" class="wz-entry" style="margin:8px 0">
-<span class="wz-ico" aria-hidden="true">+</span>
-<span class="grow" style="text-align:left">Ajouter un compte avec le guide<span class="sub">PEA, compte-titres, PER, assurance vie</span>
-</span>
-<span class="mut" aria-hidden="true">›</span>
-</button>
 <div>
 <button data-a="openAcct" data-v="amxeqkxc00" style="display:flex;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid #E0A100;font:inherit;color:inherit;align-items:center;gap:10px;margin-top:4px;padding:6px 0">
 <span class="grow">
@@ -266,35 +223,43 @@
 </button>
 </div>
 </section>
-<div class="ai-card" style="margin-top:4px">
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-<span class="ai-tag">
-<svg class="ai-mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-<path fill="currentColor" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z">
-</path>
-<path fill="currentColor" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55">
-</path>
-</svg>Claude Sonnet</span>
+<div class="car-b">
+<div class="car" data-car="invest" data-ids="prog,wrap" data-k="0">
+<button class="dt-card pg-card off" data-a="progOpen">
 <span class="grow">
+<span class="dt-k">Investir chaque mois</span>
+<span class="sub">Un versement vers votre compte de Bourse, chaque mois, validé d'un toucher le jour venu.</span>
 </span>
-<button class="link" data-a="aiBRefresh" style="font-size:13px">Actualiser</button>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="dt-card wr-card" data-a="wrapOpen" data-v="20787">
+<span class="wr-mini" aria-hidden="true">
+<i class="up" style="height:42.4%">
+</i>
+<i class="up" style="height:50.0%">
+</i>
+<i class="up" style="height:20.6%">
+</i>
+<i class="up" style="height:21.8%">
+</i>
+<i class="up" style="height:22.9%">
+</i>
+</span>
+<span class="grow">
+<span class="dt-k">La semaine dernière en Bourse</span>
+<strong>
+<span class="up">+1,5 %</span> · +56,37&nbsp;€</strong>
+<span class="sub">Du 30&nbsp;nov. au 4&nbsp;déc. · le récap en cartes</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
 </div>
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-<span class="ai-segs">
-<button class="ai-seg on" data-a="aiBSet" data-k="mode" data-v="news">Évolution</button>
-<button class="ai-seg" data-a="aiBSet" data-k="mode" data-v="mix">Répartition</button>
-</span>
-<span class="ai-segs">
-<button class="ai-seg" data-a="aiBSet" data-k="per" data-v="day">Jour</button>
-<button class="ai-seg on" data-a="aiBSet" data-k="per" data-v="week">Semaine</button>
-</span>
+<div class="car-dots" aria-hidden="true">
+<i class="on">
+</i>
+<i>
+</i>
 </div>
-<div class="mut">Pas encore de commentaire.</div>
-<div class="warn" style="font-size:13px">Réponse inattendue (end_turn) : Réponse fictive du golden.</div>
-<details style="font-size:12px">
-<summary class="mut">Détails techniques</summary>
-<pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:220px;overflow:auto">{"content":[{"type":"text","text":"Réponse fictive du golden."}],"stop_reason":"end_turn"}</pre>
-</details>
 </div>
 <section>
 <h2>Répartition</h2>
@@ -353,6 +318,36 @@
 </button>
 <button class="link" data-a="allOrders" style="align-self:flex-start;margin-top:6px">Voir les 5 ordres</button>
 </section>
+<div class="ai-card" style="margin-top:4px">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<span class="ai-tag">
+<svg class="ai-mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+<path fill="currentColor" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z">
+</path>
+<path fill="currentColor" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55">
+</path>
+</svg>Claude Sonnet</span>
+<span class="grow">
+</span>
+<button class="link" data-a="aiBRefresh" style="font-size:13px">Actualiser</button>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<span class="ai-segs">
+<button class="ai-seg on" data-a="aiBSet" data-k="mode" data-v="news">Évolution</button>
+<button class="ai-seg" data-a="aiBSet" data-k="mode" data-v="mix">Répartition</button>
+</span>
+<span class="ai-segs">
+<button class="ai-seg" data-a="aiBSet" data-k="per" data-v="day">Jour</button>
+<button class="ai-seg on" data-a="aiBSet" data-k="per" data-v="week">Semaine</button>
+</span>
+</div>
+<div class="mut">Pas encore de commentaire.</div>
+<div class="warn" style="font-size:13px">Réponse inattendue (end_turn) : Réponse fictive du golden.</div>
+<details style="font-size:12px">
+<summary class="mut">Détails techniques</summary>
+<pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:220px;overflow:auto">{"content":[{"type":"text","text":"Réponse fictive du golden."}],"stop_reason":"end_turn"}</pre>
+</details>
+</div>
 <section>
 <button class="row" data-a="openStats" style="min-height:56px">
 <span class="grow">
@@ -362,7 +357,13 @@
 <span class="mut" aria-hidden="true">›</span>
 </button>
 </section>
-<div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information. Le portefeuille n'entre pas dans le reste à vivre.</div>
+<button data-a="bgOpenNew" class="wz-entry">
+<span class="wz-ico" aria-hidden="true">+</span>
+<span class="grow" style="text-align:left">Ajouter un compte avec le guide<span class="sub">PEA, compte-titres, PER, assurance vie</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information, différés ; lignes hors euro converties au taux du jour. Le portefeuille n'entre pas dans le reste à vivre.</div>
 <button class="link mut" data-a="clForce" style="align-self:flex-start;font-size:12px;min-height:44px;font-weight:500">Forcer la mise à jour des cours</button>
 </main>
 <nav class="tabs" aria-label="Navigation">
