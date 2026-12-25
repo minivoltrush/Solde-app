@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.51', '25 déc.', ['Épargne : vos livrets juste sous le total.']],
   ['4.3.50', '25 déc.', ['Historique : le journal est rangé par paie, avec le total des écarts et la courbe de chaque cycle.', 'Historique : choisissez l\'année en haut du journal.']],
   ['4.3.49', '25 déc.', ['Historique : vos mises à jour et le solde de chaque jour sont gardés dix ans.', 'Correctif : un envoi du PC n\'efface plus vos anciennes mises à jour.']],
   ['4.3.48', '25 déc.', ['Votre année : vos voyages et projets, ensemble puis un par un ; touchez-en un pour revoir son récap.', 'Votre année : vos paies, où est passé l\'argent, vos plus grosses dépenses.', 'Votre année : votre quotidien semaine par semaine, votre solde, l\'année en dates.', 'Votre année : d\'où vient la hausse, vos versements à part.', 'Votre année : aussi sans livret ni Bourse.', 'Correctif : un livret ajouté en cours d\'année passait pour un gain dans « Votre année ».', 'Correctif : après une augmentation, les anciens cycles gardent leur vraie paie.', 'Correctif : une fiche qui s\'ouvre toute seule ne passe plus par-dessus la page où vous êtes.', 'Correctif : un fichier de sauvegarde trafiqué ne peut plus rien écrire dans les pages.']],
