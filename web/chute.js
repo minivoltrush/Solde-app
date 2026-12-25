@@ -1,31 +1,38 @@
 /* Solde : « Et si le marché chutait ? » (Bourse). Pur, testé sous Node (test/chute.js).
-   fall : ce que devient le portefeuille après une baisse, et le nombre de mois pour revenir à sa valeur d'aujourd'hui, avec et sans les
-   versements ; fallAt : sa valeur n mois après ; fallSpan : la durée à montrer ; fallPast : les vraies baisses de l'indice Monde.
-   Montants en centimes, baisse en %, durées en mois. */
+   Une crise c : { p, d, r }. Le marché perd p % en d mois, régulièrement, puis gagne r % par an.
+   crLevel : le niveau du marché dans n mois (1 aujourd'hui) ; crPath : le portefeuille mois par mois, avec des versements ; crisis : le
+   constat, avec et sans versements ; CRISES : quatre vraies crises de l'indice Monde.
+   Règle : la perte se mesure sur tout ce qui a été mis, la valeur du jour et chaque versement depuis. Un versement n'est jamais compté
+   comme un gain, sinon le portefeuille « remonte » du seul fait qu'on y ajoute de l'argent.
+   Montants en centimes, durées en mois. */
 (function (root) {
 'use strict';
-/* hypothèse prudente, dite à l'écran : après la baisse, la Bourse remonte de 5 % par an, régulièrement. Toutes les baisses de FALLS ont été
-   effacées plus vite (vérifié par test/chute.js) : le texte de la page le dit, à revoir si une nouvelle baisse l'infirme. */
-const FALL_RATE = 5, FALL_MAX = 600;
-/* Les baisses d'au moins 10 % de l'indice MSCI World depuis 2004, en euros et hors dividendes : p, la baisse en %, i, le jour du plus bas,
-   m, les mois écoulés du plus bas au retour. Clôtures de Yahoo (^990100-USD-STRD et EURUSD=X, change lissé sur 7 jours), relevées le
-   25 décembre 2026 ; à compléter quand une nouvelle baisse d'au moins 10 % est effacée. */
-const FALLS = [{ p: 12, y: 2006, m: 5, b: 4 }, { p: 55, y: 2009, m: 2, b: 58 }, { p: 22, y: 2016, m: 1, b: 10 }, { p: 16, y: 2018, m: 11, b: 3 }, { p: 34, y: 2020, m: 2, b: 10 }, { p: 17, y: 2022, m: 5, b: 18 }, { p: 21, y: 2025, m: 3, b: 7 }];
-const FALLS_FROM = 2004;
-const grow = r => Math.pow(1 + (r == null ? FALL_RATE : r) / 100, 1 / 12);
-/* o : { v : valeur du portefeuille, cash : sa part en espèces (elle ne baisse pas), month : versé chaque mois, r : % par an } */
-const fallAt = (o, p, n, put) => { const g = grow(o.r); let m = (o.v - (o.cash || 0)) * (1 - p / 100); for (let k = 0; k < n; k++) m = m * g + (put ? o.month || 0 : 0); return Math.round(m + (o.cash || 0)); };
-/* low : la valeur au plus bas ; lost : ce qui manque ; back : mois avant de retrouver v avec les versements (null sans versement), put : ce
-   qu'on aura versé d'ici là ; alone : mois sans rien verser. Plus de 50 ans : null. */
-function fall(o, p) {
-  const low = fallAt(o, p, 0), n = put => { const g = grow(o.r), cash = o.cash || 0, goal = o.v - cash; let m = goal * (1 - p / 100), k = 0; while (m < goal - .5 && k < FALL_MAX) { m = m * g + (put ? o.month : 0); k++; } return m < goal - .5 ? null : k; };
-  const back = o.month > 0 ? n(true) : null; return { low, lost: o.v - low, back, put: back == null ? 0 : back * o.month, alone: n(false) };
+/* CR_MAX : au-delà de 50 ans, on ne donne plus de date ; CR_SEE : l'horizon du constat, 10 ans */
+const CR_MAX = 600, CR_SEE = 120;
+/* Quatre crises de l'indice MSCI World, en euros et hors dividendes, mesurées de sommet à plus bas : k, l'année où elle commence ; p, la
+   baisse en % ; d, les mois de chute ; i, le mois du plus bas ; b, les mois du plus bas au retour. Clôtures de Yahoo (^990100-USD-STRD) et
+   taux de change de la Banque centrale européenne, depuis 1999 ; relevé du 25 décembre 2026. Après 2000, 2008 est passé par là : le
+   sommet de septembre 2000 n'a été retrouvé qu'en février 2015. */
+const CRISES = [{ k: 2000, p: 59, d: 30, i: [2003, 2], b: 144 }, { k: 2008, p: 55, d: 21, i: [2009, 2], b: 58 }, { k: 2020, p: 34, d: 1, i: [2020, 2], b: 10 }, { k: 2025, p: 21, d: 2, i: [2025, 3], b: 7 }];
+/* ce que le marché a repris par an, du plus bas au retour */
+const crRate = x => (Math.pow(100 / (100 - x.p), 12 / x.b) - 1) * 100;
+const crLevel = (c, n) => { const low = 1 - c.p / 100; return n <= 0 ? 1 : n <= c.d ? Math.pow(low, n / c.d) : low * Math.pow(1 + c.r / 100, (n - c.d) / 12); };
+/* o : { v : ce que valent les titres, month : versé chaque mois, le premier dans un mois }. [[valeur, tout ce qu'on a mis, niveau du marché]…] */
+function crPath(o, c, N) {
+  const L = [[o.v, o.v, 1]]; let w = o.v, m = 1;
+  for (let n = 1; n <= N; n++) { const k = crLevel(c, n); w = w * k / m + (o.month || 0); m = k; L.push([w, o.v + (o.month || 0) * n, k]); }
+  return L;
 }
-/* la durée montrée à droite d'aujourd'hui : le retour y tombe toujours, à 80 % de la largeur au plus */
-const SPANS = [6, 12, 18, 24, 36, 60, 84, 120, 180, 240, 300, 360, 480, FALL_MAX];
-const fallSpan = f => { const b = f.back != null ? f.back : f.alone; return b == null ? FALL_MAX : SPANS.find(n => n * .8 >= b) || FALL_MAX; };
-/* combien de fois l'indice Monde a perdu au moins p % depuis 2004, et la baisse qui porte exactement ce nombre */
-const fallPast = p => ({ n: FALLS.filter(x => x.p >= p).length, from: FALLS_FROM, same: FALLS.find(x => x.p === p) || null });
-const api = { fall, fallAt, fallSpan, fallPast, FALLS, FALL_RATE };
+/* w : avec les versements ; a : sans rien verser (le portefeuille suit le marché).
+   low : la perte au plus bas, en centimes et en % ; back : mois, crise comprise, avant d'avoir rattrapé la perte (null : plus de 50 ans) ;
+   mk : de combien de % le marché est encore sous son niveau d'aujourd'hui quand la perte est rattrapée avec les versements ;
+   end : le gain ou la perte dans 10 ans, et ce qu'il aurait été sans la crise (w0, a0). */
+function crisis(o, c) {
+  const L = crPath(o, c, CR_MAX), Z = crPath(o, { p: 0, d: 0, r: c.r }, CR_SEE), of = (P, n) => ({ w: Math.round(P[n][0] - P[n][1]), a: Math.round(o.v * (P[n][2] - 1)) });
+  const first = f => { for (let n = c.d; n <= CR_MAX; n++) if (f(L[n])) return n; return null; };
+  const w = first(x => x[0] > x[1] - .5), a = first(x => x[2] > 1 - 1e-9), l = of(L, c.d), e = of(L, CR_SEE), z = of(Z, CR_SEE);
+  return { low: Object.assign(l, { wp: (L[c.d][0] / L[c.d][1] - 1) * 100, ap: -c.p }), back: { w, a }, mk: w == null ? null : (1 - L[w][2]) * 100, end: Object.assign(e, { w0: z.w, a0: z.a }) };
+}
+const api = { crLevel, crPath, crisis, crRate, CRISES, CR_SEE };
 if (typeof module !== 'undefined') module.exports = api; else Object.assign(root.Engine, api);
 })(this);

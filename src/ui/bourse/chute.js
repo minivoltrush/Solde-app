@@ -1,99 +1,122 @@
-/* Bourse · « Et si le marché chutait ? » (option settings.chute, activée d'office ; vue ui.view = 'chute', onglet Bourse). On tire le rond
-   rouge vers le bas : ce que vaudrait le portefeuille, et le jour où il retrouverait sa valeur d'aujourd'hui, avec et sans les versements.
-   ui.chP : la baisse choisie, en %. L'entrée est la dernière carte du carrousel, après les lignes (bourseTop, bourse/semaine.js) : jamais
-   sous la courbe ni en haut de la page, ce n'est pas une fonction de tous les jours.
-   Dépend de : E.fall, fallAt, fallSpan, fallPast, FALL_RATE (calc/chute.js), E.progPlans (calc/programme.js), loadPf (bourse.js), lineEur, cashAll,
-   acctCash (comptes.js), ucVal (epargne/assurance-vie.js), projInfo (epargne/projets.js), patriData, ntTotal (patrimoine), blE (solde/bilan.js).
-   Règles : la même baisse pour toutes les lignes ; les espèces, les livrets et les comptes ne bougent pas. Une simulation : rien n'est
-   enregistré. Les baisses passées sont de vrais chiffres (FALLS, calc/chute.js), jamais arrondis pour faire joli. */
-const CH_MIN = 10, CH_MAX = 60, CH_H = 214, CH_TOP = 1.35, CH_X0 = 96, CH_X1 = 132, CH_W = 340;
-/* les raccourcis : un creux ordinaire, puis trois vraies baisses de l'indice Monde */
-const CH_P = [[10, 'un creux'], [21, 'avril 2025'], [34, 'mars 2020'], [55, '2008']];
-const chHand = () => Math.max(CH_MIN, Math.min(CH_MAX, ui.chP || 34));
-/* ce qui baisse (les lignes) et ce qui ne bouge pas (espèces, collection classée en Bourse), en centimes ; versé chaque mois vers la Bourse */
+/* Bourse · « Et si le marché chutait ? » (option settings.chute, activée d'office ; vue ui.view = 'chute', onglet Bourse). Une crise étalée
+   dans le temps, puis un rendement au choix : le temps qu'il faudrait pour rattraper la perte, avec et sans versements, côte à côte.
+   Quatre réglages, dans ui.ch : p, la baisse en % ; d, sa durée en mois ; r, le rendement ensuite, en % par an ; m, versé par mois, en
+   centimes (au départ, les versements programmés vers la Bourse, sinon 100 €). Le rond de la courbe règle p et d d'un seul geste.
+   L'entrée est la dernière carte du carrousel, après les lignes (bourseTop, bourse/semaine.js) : jamais sous la courbe ni en haut de la page.
+   Dépend de : E.crisis, crPath, crRate, CRISES, CR_SEE (calc/chute.js), E.progPlans (calc/programme.js), lineEur, acctCash (comptes.js), ucVal
+   (epargne/assurance-vie.js), projInfo (epargne/projets.js), patriData, ntTotal (patrimoine), blE (solde/bilan.js).
+   Règles : la perte se mesure sur tout ce qui a été mis, la valeur du jour et chaque versement depuis ; un versement n'est jamais montré
+   comme un gain, ni une valeur qui remonte parce qu'on a ajouté de l'argent. La même baisse pour toutes les lignes ; les espèces, les
+   livrets et les comptes ne bougent pas. Une simulation : rien n'est enregistré. Les vraies crises sont des chiffres mesurés (CRISES). */
+const CH_D = [1, 2, 3, 6, 9, 12, 18, 24, 30, 36], CH_LIM = { p: [10, 60], d: [1, 36], r: [1, 12], m: [2500, 1000000] };
+/* le graphe : 10 ans, de +35 % à −74 % de ce qui a été mis ; aujourd'hui à 9 % de la largeur, l'échelle à sa gauche. Elle ne bouge pas : le rond suit le doigt */
+const CH_H = 250, CH_HI = 35, CH_LO = -74, CH_X0 = 9, CH_W = 340;
+const chX = n => CH_X0 + n / E.CR_SEE * (100 - CH_X0), chY = v => (CH_HI - v) / (CH_HI - CH_LO) * CH_H;
+/* ce qui baisse : la valeur des lignes, en centimes ; versé chaque mois vers la Bourse d'après l'épargne programmée */
 function chData() {
-  const t = T(), CI = colOn() && S.collect && S.collect.on !== false && S.collect.cat === 'invest' && S.collect.v ? colVal(S.collect) : 0;
-  const m = Math.round(S.invest.holdings.reduce((s, h) => { const L = h.avId ? null : lineEur(h, S.invest.cache[h.sym]); return s + (L ? L.ve : 0); }, 0) * 100), cash = Math.round(cashAll() * 100) + CI;
-  return { v: m + cash, m, cash, month: E.progPlans(S, t).filter(p => p.kind === 'inv').reduce((s, p) => s + p.month, 0) };
+  const v = Math.round(S.invest.holdings.reduce((s, h) => { const L = h.avId ? null : lineEur(h, S.invest.cache[h.sym]); return s + (L ? L.ve : 0); }, 0) * 100);
+  return { v, month: E.progPlans(S, T()).filter(p => p.kind === 'inv').reduce((s, p) => s + p.month, 0) };
 }
+const chSet = D => Object.assign({ p: 30, d: 12, r: 6, m: D.month || 10000 }, ui.ch), chRun = (D, c) => E.crisis({ v: D.v, month: c.m }, c);
 const chOn = () => featOn('chute') && S.invest.holdings.length > 0;
 const chWhen = n => { const P = E.parts(T()), m = P.m + n; return MOIS_C[m % 12] + ' ' + (P.y + Math.floor(m / 12)); };
-const chDur = n => { const y = Math.floor(n / 12), m = n % 12; return n < 24 ? n + ' mois' : y + ' ans' + (m ? ' et ' + m + ' mois' : ''); };
-const chPc = p => '−' + p + '\u00a0%';
-/* la carte du carrousel : le temps pour remonter d'abord */
+/* 1 an, 18 mois, 4 ans et 2 mois ; court : 30 mois */
+const chDur = n => { const y = Math.floor(n / 12), m = n % 12; return n === 12 ? '1 an' : n < 24 ? n + ' mois' : y + ' ans' + (m ? ' et ' + m + ' mois' : ''); };
+const chDurC = n => n % 12 ? n + ' mois' : n === 12 ? '1 an' : n / 12 + ' ans', chYear = n => n < 24 ? chDur(n) : Math.round(n / 12) + ' ans';
+const chPc = v => (v < 0 ? '−' : '+') + Math.abs(Math.round(v)) + '\u00a0%', chGain = v => (v < 0 ? '−' : '+') + blE(Math.abs(v));
+/* la carte du carrousel : la réponse, puis la crise dont on parle */
 function chCard() {
-  if (!chOn()) return ''; const D = chData(); if (!(D.m > 0)) return ''; const f = E.fall(D, 34);
-  return `<button class="dt-card" data-a="chOpen"><svg class="ch-i" width="44" height="38" viewBox="0 0 44 38" aria-hidden="true"><path d="M2 14l7-3 6 2 5-6" stroke="#0F7A36"/><path d="M20 7l4 10 2-3 4 16" stroke="#C8261B"/><path d="M30 30l12-15" stroke="#2236D9"/></svg><span class="grow"><span class="dt-k">Et si le marché chutait ?</span><strong>À ${chPc(34)}, ${f.back != null ? 'remonté en ' + chDur(f.back) : 'il resterait ' + blE(f.low)}</strong><span class="sub">${f.back != null ? `avec vos ${blE(D.month)} par mois` : 'et le temps pour remonter'}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
+  if (!chOn()) return ''; const D = chData(); if (!(D.v > 0)) return ''; const c = chSet(D), b = chRun(D, c).back, n = D.month ? b.w : b.a;
+  return `<button class="dt-card" data-a="chOpen"><svg class="ch-i" width="44" height="38" viewBox="0 0 44 38" aria-hidden="true"><path d="M2 14l7-3 6 2 5-6" stroke="#0F7A36"/><path d="M20 7l4 10 2-3 4 16" stroke="#C8261B"/><path d="M30 30l12-15" stroke="#2236D9"/></svg><span class="grow"><span class="dt-k">Et si le marché chutait ?</span><strong>${n == null ? 'Plus de 50 ans' : chYear(n)} pour s'en remettre</strong><span class="sub">${chPc(-c.p)} en ${chDurC(c.d)}${D.month && b.a != null ? ' ; ' + chYear(b.a) + ' sans verser' : ''}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
 }
 /* ---------- la page ---------- */
-const chY = (D, v) => CH_H - v / (D.v * CH_TOP) * CH_H;
-/* les six derniers mois du portefeuille, jusqu'à sa valeur du jour ; [[part de la largeur, centimes]] */
-function chPast(D) {
-  const d = loadPf('6mo'), P = (d.pts || []).map(p => [E.toDay(p[0]), Math.round(p[1] * 100) + D.cash - Math.round(cashAll() * 100)]).filter(p => p[1] > 0), t = T(), a = P.length ? P[0][0] : t - 183;
-  return { from: a, L: P.length < 2 ? [[0, D.v], [1, D.v]] : P.map(([i, v]) => [(i - a) / Math.max(1, t - a), v]).concat([[1, D.v]]) };
+const chBig = n => { const u = (v, l) => `${v}<small>${l}</small>`; if (n == null) return `<span class="num"><small class="a">plus de</small>${u(50, 'ans')}</span>`; const y = Math.floor(n / 12), m = n % 12; return `<span class="num">${n < 24 && n !== 12 ? u(n, 'mois') : u(y, y > 1 ? 'ans' : 'an') + (m ? u(m, 'mois') : '')}</span>`; };
+const chHead = (D, c, x) => `<div class="mut ch-t"><span>Pour rattraper la perte, crise comprise</span><span>sur ${blE(D.v)}</span></div><div class="ch-2"><div>${chBig(x.back.w)}<span><i class="ch-k"></i>en versant ${blE(c.m)}/mois</span></div><div>${chBig(x.back.a)}<span><i class="ch-k d"></i>sans rien verser</span></div></div>`;
+function chSvg(D, c, x) {
+  const L = E.crPath({ v: D.v, month: c.m }, c, E.CR_SEE), X = n => (chX(n) * CH_W / 100).toFixed(1), Y = v => chY(v).toFixed(1), z = Y(0), at = (f, a, b) => L.slice(a, b + 1).map((q, k) => X(a + k) + ' ' + Y(f(q) * 100 - 100)).join('L');
+  const me = at(q => q[0] / q[1], 0, E.CR_SEE), mk = q => q[2], ln = (d, s, x) => `<path d="M${d}" fill="none" stroke="${s}" ${x} stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`, area = `M${me}L${CH_W} ${z}L${X(0)} ${z}Z`;
+  return `<svg viewBox="0 0 ${CH_W} ${CH_H}" preserveAspectRatio="none" role="img" aria-label="Gain ou perte sur 10 ans, avec et sans versements"><clipPath id="ch-up"><rect width="${CH_W}" height="${z}"/></clipPath><clipPath id="ch-dn"><rect y="${z}" width="${CH_W}" height="${CH_H}"/></clipPath><rect x="${X(0)}" width="${(X(c.d) - X(0)).toFixed(1)}" height="${CH_H}" fill="#F4F5F7"/>${[-25, -50].map(v => `<line x1="${X(0)}" x2="${CH_W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E4E8" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>`).join('')}<path d="${area}" fill="#0F7A36" fill-opacity=".1" clip-path="url(#ch-up)"/><path d="${area}" fill="#C8261B" fill-opacity=".1" clip-path="url(#ch-dn)"/><line x1="${X(0)}" x2="${CH_W}" y1="${z}" y2="${z}" stroke="#101114" vector-effect="non-scaling-stroke"/>${ln(at(mk, c.d, Math.min(x.back.a || E.CR_SEE, E.CR_SEE)), '#8A8D96', 'stroke-width="2" stroke-dasharray="5 4"')}${ln(at(mk, 0, c.d), '#C8261B', 'stroke-width="2.4"')}${ln(me, '#2236D9', 'stroke-width="2.6"')}</svg>`;
 }
-function chSvg(D, p, f) {
-  const n1 = x => x.toFixed(1), Y = v => n1(chY(D, v)), N = E.fallSpan(f), X = n => CH_X1 + n / N * (CH_W - CH_X1), put = f.back != null, K = [], q = Math.max(1, Math.ceil(N / 60)); for (let n = 0; n < N; n += q) K.push(n); K.push(N);
-  const road = w => K.map(n => n1(X(n)) + ' ' + Y(E.fallAt(D, p, n, w))).join('L'), past = chPast(D).L.map(([x, v]) => n1(x * CH_X0) + ' ' + Y(v)).join('L'), dv = D.v - f.low, w = CH_X1 - CH_X0;
-  const drop = [[0, 0], [.24, .16], [.42, .44], [.58, .35], [1, 1]].map(([x, k]) => n1(CH_X0 + x * w) + ' ' + Y(D.v - k * dv)).join('L'), A = road(put), sv = (d, c, x) => `<path d="M${d}" fill="none" stroke="${c}" ${x || 'stroke-width="2.4"'} stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
-  return `<svg viewBox="0 0 ${CH_W} ${CH_H}" preserveAspectRatio="none" role="img" aria-label="Le portefeuille après une baisse de ${p} %"><line x1="0" x2="${CH_W}" y1="${Y(D.v)}" y2="${Y(D.v)}" stroke="#8A8D96" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><path d="M0 ${CH_H}L${past}L${CH_X0} ${CH_H}Z" fill="#0F7A36" fill-opacity=".09"/><path d="M${A}L${CH_W} ${CH_H}L${CH_X1} ${CH_H}Z" fill="#2236D9" fill-opacity=".07"/>${sv(past, '#0F7A36', 'stroke-width="2"')}${put ? sv(road(false), '#8A8D96', 'stroke-width="2" stroke-dasharray="5 4"') : ''}${sv(drop, '#C8261B')}${sv(A, '#2236D9', 'stroke-width="2.6"')}<line x1="${CH_X0}" x2="${CH_X0}" y1="0" y2="${CH_H}" stroke="#101114" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>`;
+/* le jour où chaque cas a rattrapé sa perte : au-dessus de la ligne en versant, en dessous sans verser ; hors du cadre, au bout de sa courbe */
+function chMarks(D, c, x) {
+  const e = E.crPath({ v: D.v, month: c.m }, c, E.CR_SEE)[E.CR_SEE], ew = (e[0] / e[1] - 1) * 100, z = chY(0), one = (n, v, up) => {
+    if (n != null && n <= E.CR_SEE) { const X = chX(n); return `<i class="ch-d${up ? '' : ' g'}" style="left:${X.toFixed(1)}%;top:${z.toFixed(1)}px"></i><span class="ch-m${up ? ' u' : ''}" style="${up ? `right:${Math.max(0, 97 - X).toFixed(1)}%;top:${(z - 9).toFixed(1)}px` : X > 78 ? `right:0;top:${(z + 11).toFixed(1)}px` : `left:${(X - 2).toFixed(1)}%;top:${(z + 11).toFixed(1)}px`}">${chWhen(n)}</span>`; }
+    const y = Math.max(16, chY(v)), over = up || y - chY(ew) > 50; return `<span class="ch-m${up ? ' u' : over ? ' u g' : ''}" style="right:0;top:${(over ? y - 7 : y + 20).toFixed(1)}px">${n == null ? 'après ' + (E.parts(T()).y + 50) : chWhen(n)} ›</span>`;
+  };
+  return one(x.back.w, ew, true) + one(x.back.a, (e[2] - 1) * 100, false);
 }
-/* le point du retour, et sa date */
-function chMark(D, f) {
-  const b = f.back != null ? f.back : f.alone; if (b == null) return ''; const x = (CH_X1 + b / E.fallSpan(f) * (CH_W - CH_X1)) / CH_W * 100, y = chY(D, D.v).toFixed(1);
-  return `<i class="ch-d" style="left:${x.toFixed(1)}%;top:${y}px"></i><span class="ch-m" style="left:${Math.max(46, Math.min(86, x - 4)).toFixed(1)}%;top:${y}px"><b>${blE(D.v)}</b>${chWhen(b)}</span>`;
+function chAxis() { const P = E.parts(T()), L = []; for (let y = P.y + 1; L.length < 5; y++) { const n = (y - P.y) * 12 - P.m; if (n > E.CR_SEE * .96) break; if (chX(n) > 24 && (!L.length || y - L[L.length - 1][0] === 2)) L.push([y, chX(n)]); } return `<b>aujourd'hui</b>${L.map(([y, x]) => `<span style="left:${x.toFixed(1)}%">${y}</span>`).join('')}`; }
+/* les quatre réglages : ils se lisent comme une phrase */
+const CH_T = [['p', 'Le marché perd', 'Chute moins forte', 'Chute plus forte', c => c.p + '\u00a0%'], ['d', 'étalés sur', 'Crise plus courte', 'Crise plus longue', c => chDurC(c.d).replace(/ (\D+)$/, '<small>$1</small>')], ['r', 'puis gagne, par an', 'Rendement plus faible', 'Rendement plus fort', c => c.r + '\u00a0%'], ['m', 'Vous versez, par mois', 'Verser moins', 'Verser plus', c => blE(c.m)]];
+const chTiles = c => CH_T.map(([k, l, a, b, v]) => `<div class="ch-c" role="group" aria-label="${l}"><span>${l}</span><div><button class="wk-pm" id="ch-v-${k}-" data-a="chStep" data-v="${k}:-1" aria-label="${a}"${c[k] <= CH_LIM[k][0] ? ' disabled' : ''}>−</button><b class="num${v(c).length > 6 && k === 'm' ? ' l' : ''}" id="ch-v-${k}" aria-live="polite">${v(c)}</b><button class="wk-pm" id="ch-v-${k}+" data-a="chStep" data-v="${k}:1" aria-label="${b}"${c[k] >= CH_LIM[k][1] ? ' disabled' : ''}>+</button></div></div>`).join('');
+const chIs = c => E.CRISES.find(x => x.p === c.p && x.d === c.d);
+const chPills = c => E.CRISES.map(x => { const on = chIs(c) === x; return `<button data-a="chPick" data-v="${x.k}" aria-pressed="${on}"${on ? ' class="on"' : ''}><b>${x.k}</b>${chPc(-x.p)}</button>`; }).join('');
+/* le vrai chiffre à côté de l'hypothèse */
+function chSay(c) {
+  const x = chIs(c), a = E.CRISES[0]; if (!x) return `Pour choisir le rendement : après la crise de ${a.k}, la plus longue, l'indice Monde a repris environ ${Math.round(E.crRate(a))} % par an.`;
+  return `En vrai, l'indice Monde a perdu ${x.p} % en ${chDur(x.d)}, puis a mis ${chDur(x.b)} à remonter${x.b >= 24 ? `, soit environ ${Math.round(E.crRate(x))} % par an` : ''}.`;
 }
-function chSay(p) {
-  const x = E.fallPast(p), s = x.same; if (s) return `L'indice Monde a perdu ${p} % jusqu'en ${MOIS_L[s.m]} ${s.y}, puis a mis ${chDur(s.b)} à remonter.`;
-  return x.n ? `Depuis ${x.from}, l'indice Monde a perdu au moins ${p} % ${x.n > 1 ? 'à ' + x.n + ' reprises' : 'une seule fois, en 2008'}.` : `Depuis ${x.from}, l'indice Monde n'a jamais perdu autant.`;
+function chTable(D, c, x, A) {
+  const far = 'après ' + (E.parts(T()).y + 50), day = n => n == null ? far : chWhen(n), col = v => v < 0 ? ' class="down"' : ' class="up"', gain = (v, w) => `<b${col(v)}>${chGain(v)}</b><small>${chGain(w)}</small>`, part = v => chPc(Math.min(0, (v - A.uc * c.p / 100) / A.was * 100));
+  const row = (l, s, a, b) => `<tr><th scope="row">${l}${s ? `<small>${s}</small>` : ''}</th><td>${a}</td><td>${b}</td></tr>`;
+  return `<table class="ch-tb"><thead><tr><td></td><th scope="col">En versant</th><th scope="col">Sans verser</th></tr></thead><tbody>${row('Au plus bas', chWhen(c.d), `<b class="down">${chGain(x.low.w)}</b><small>${chPc(x.low.wp)}</small>`, `<b class="down">${chGain(x.low.a)}</b><small>${chPc(x.low.ap)}</small>`)}${A.was > 0 ? row('Votre patrimoine', 'au plus bas', `<b>${part(x.low.w)}</b>`, `<b>${part(x.low.a)}</b>`) : ''}${row('Perte rattrapée', '', `<b>${day(x.back.w)}</b>`, `<b>${day(x.back.a)}</b>`)}${row('Dans 10 ans', 'et sans la crise', gain(x.end.w, x.end.w0), gain(x.end.a, x.end.a0))}</tbody></table>`;
 }
-const chAll = D => { const uc = S.invest.holdings.reduce((s, h) => s + (h.avId ? ucVal(h) : 0), 0); return { was: ntTotal(patriData()), uc }; };
+/* pourquoi l'écart entre les deux colonnes, et quand il est mince */
+function chWhy(D, c, x) {
+  const { w, a } = x.back, base = `<b>Un versement n'est jamais compté comme un gain.</b> La perte se mesure sur vos ${blE(D.v)} et sur tout ce que vous ajoutez.`;
+  return base + (w == null ? '' : a != null && a - w <= a * .15 ? ` À côté de votre portefeuille, ${blE(c.m)} par mois pèsent peu : ${a > w ? 'la date n\'avance que ' + (a - w === 12 ? 'd\'un an' : 'de ' + chDur(a - w)) : 'la date ne bouge pas'}.` : ` En ${chWhen(w)}, vos achats à bas prix l'ont rattrapée, alors que le marché est encore ${Math.round(x.mk)} % sous son niveau d'aujourd'hui.`);
+}
+const chAll = () => ({ was: ntTotal(patriData()), uc: S.invest.holdings.reduce((s, h) => s + (h.avId ? ucVal(h) : 0), 0) });
 /* les projets d'épargne : ceux qui comptent sur la Bourse un par un, les autres ensemble */
 function chProj() {
   const L = (S.projects || []).map(p => { const x = projInfo(p); return { nm: p.name || 'Projet', goal: p.goal, cur: x.cur, on: x.L.length + x.B.length > 0, m: x.bv - x.B.reduce((s, a) => s + Math.round(acctCash(a) * 100), 0) }; }).filter(x => x.on && x.goal > 0);
   return { hit: L.filter(x => x.m > 0).slice(0, 4), safe: L.filter(x => !(x.m > 0)) };
 }
 const chRow = (l, s, v, w) => `<div class="ch-r"><span class="grow"><b>${l}</b><span class="sub">${s}</span></span><span class="ch-v">${v}<small>${w}</small></span></div>`;
-function chRows(D, p, f, A, P) {
-  const b = f.back != null ? f.back : f.alone, no = 'plus de 50 ans', far = f.alone == null ? no : f.alone > 24 ? String(E.parts(T()).y + Math.floor((E.parts(T()).m + f.alone) / 12)) : chWhen(f.alone);
-  return chRow('Revenir à ' + blE(D.v), f.back != null ? `dont ${blE(f.put)} versés par vous` : `sans rien verser, à ${E.FALL_RATE} % par an`, b == null ? no : chWhen(b), f.back != null ? 'sans rien verser : ' + far : b == null ? '' : 'dans ' + chDur(b)) +
-    chRow('Votre patrimoine', 'vos livrets et vos comptes ne bougent pas', blE(A.was - f.lost - Math.round(A.uc * p / 100)), 'au lieu de ' + blE(A.was)) +
-    (D.month > 0 ? chRow('Vos prochains achats', `les mêmes ${blE(D.month)} par mois`, `+${Math.round((100 / (100 - p) - 1) * 100)} % de parts`, 'des cours plus bas') : '') +
-    P.hit.map(x => { const v = x.cur - Math.round(x.m * p / 100), ok = v >= x.goal; return chRow(`Projet « ${esc(x.nm)} »`, 'en partie en Bourse', ok ? 'Toujours atteint' : blE(v), ok ? blE(v) + ' pour ' + blE(x.goal) : (x.cur >= x.goal ? 'pour ' + blE(x.goal) : 'au lieu de ' + blE(x.cur))); }).join('') +
-    (P.safe.length ? chRow(P.safe.length > 1 ? P.safe.length + ' projets' : `Projet « ${esc(P.safe[0].nm)} »`, P.safe.length > 1 ? 'leur argent est sur vos livrets' : 'son argent est sur vos livrets', P.safe.length > 1 ? 'Pas touchés' : 'Pas touché', P.safe.length > 1 ? P.safe.slice(0, 2).map(x => esc(x.nm)).join(', ') + (P.safe.length > 2 ? '…' : '') : 'objectif : ' + blE(P.safe[0].goal)) : '');
+function chRows(c, P) {
+  return P.hit.map(x => { const v = x.cur - Math.round(x.m * c.p / 100), ok = v >= x.goal; return chRow(`Projet «&nbsp;${esc(x.nm)}&nbsp;»`, 'en partie en Bourse, au plus bas', ok ? 'Toujours atteint' : blE(v), ok ? blE(v) + ' pour ' + blE(x.goal) : (x.cur >= x.goal ? 'pour ' + blE(x.goal) : 'au lieu de ' + blE(x.cur))); }).join('') +
+    (P.safe.length ? chRow(P.safe.length > 1 ? P.safe.length + ' projets' : `Projet «&nbsp;${esc(P.safe[0].nm)}&nbsp;»`, P.safe.length > 1 ? 'leur argent est sur vos livrets' : 'son argent est sur vos livrets', P.safe.length > 1 ? 'Pas touchés' : 'Pas touché', P.safe.length > 1 ? P.safe.slice(0, 2).map(x => esc(x.nm)).join(', ') + (P.safe.length > 2 ? '…' : '') : 'objectif : ' + blE(P.safe[0].goal)) : '');
 }
-const chHead = (D, p, f, A) => `<div class="mut ch-t"><span>Votre portefeuille à ${chPc(p)}</span><span>${blE(D.v)} aujourd'hui</span></div><div class="num" style="font-size:64px;margin:4px 0 8px">${blE(f.low)}</div><span class="badge down">−${blE(f.lost)}</span>${A.was > 0 ? ` <span class="badge down">Patrimoine ${chPc(Math.round((f.lost + A.uc * p / 100) / A.was * 100))}</span>` : ''}`;
-const chPills = p => CH_P.map(([k, l]) => `<button data-a="chPick" data-v="${k}" aria-pressed="${k === p}"${k === p ? ' class="on"' : ''}><b>${chPc(k)}</b>${l}</button>`).join('');
+const chHandL = c => `${chPc(-c.p)} en ${chDurC(c.d)}`;
 let chNow = null; /* ce que la page montre, gardé le temps d'un geste */
 function chView() {
-  const D = chData(), back = `${backLink()}<h1>Et si le marché chutait ?</h1>`;
-  if (!(D.m > 0)) return `<main class="page">${back}<div class="mut">Vos lignes de Bourse n'ont pas encore de cours : revenez ici une fois connecté.</div></main>`;
-  const p = chHand(), f = E.fall(D, p), A = chAll(D), P = chProj(), y = chY(D, f.low).toFixed(1), G = chPast(D); chNow = { D, A, P };
+  const D = chData(), back = `${backLink()}<h1>Et si le marché chutait&nbsp;?</h1>`;
+  if (!(D.v > 0)) return `<main class="page">${back}<div class="mut">Vos lignes de Bourse n'ont pas encore de cours : revenez ici une fois connecté.</div></main>`;
+  const c = chSet(D), x = chRun(D, c), A = chAll(), P = chProj(); chNow = { D, A, P };
   return `<main class="page ch">${back}
-<div class="bleed blue" id="ch-top" style="padding:16px 18px">${chHead(D, p, f, A)}</div>
-<section><div class="ch-g" id="ch-g"><div id="ch-svg">${chSvg(D, p, f)}</div><div id="ch-mk">${chMark(D, f)}</div>
-<div class="ch-h" id="ch-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Baisse du marché, à glisser" aria-valuemin="${CH_MIN}" aria-valuemax="${CH_MAX}" aria-valuenow="${p}" aria-valuetext="moins ${p} %" style="top:${y}px"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path d="M5 8l5-5 5 5M5 16l5 5 5-5M10 3v18"/></svg><span>glissez</span></div></div>
-<div class="ch-ax"><span>${dm(G.from)}</span><b style="left:${(CH_X0 / CH_W * 100).toFixed(1)}%">aujourd'hui</b><span id="ch-end">${chWhen(E.fallSpan(f))}</span></div>
-<div class="mut pf-leg">${f.back != null ? `<span>Trait plein : avec vos ${blE(D.month)} par mois</span><span>pointillés : sans rien verser</span>` : '<span>Trait bleu : la remontée, sans rien verser</span>'}</div>
-<div class="ch-p" id="ch-p" role="group" aria-label="Baisses déjà vues">${chPills(p)}</div><p class="ch-s" id="ch-s">${chSay(p)}</p></section>
-<section><h2>Ce que ça change pour vous</h2><div id="ch-r">${chRows(D, p, f, A, P)}</div></section>
-<div class="mut" style="font-size:12px">La même baisse pour toutes vos lignes, puis une remontée prudente de ${E.FALL_RATE} % par an : depuis ${E.fallPast(0).from}, chaque baisse de l'indice Monde a été effacée plus vite. Indice Monde : MSCI World en euros, hors dividendes. Une simulation, pas une prévision ni un conseil.</div></main>`;
+<div class="bleed blue" id="ch-top" style="padding:16px 18px">${chHead(D, c, x)}</div>
+<section><div class="mut ch-t"><span>Gain ou perte, sur tout ce que vous avez mis</span></div>
+<div class="ch-g" id="ch-g"><div id="ch-svg">${chSvg(D, c, x)}</div>${[0, -25, -50].map(v => `<span class="ch-y" style="top:${chY(v).toFixed(1)}px">${v ? chPc(v) : '0\u00a0%'}</span>`).join('')}<div id="ch-mk">${chMarks(D, c, x)}</div>
+<div class="ch-h" id="ch-h" role="slider" tabindex="0" aria-label="La crise, à glisser : vers le bas, plus forte ; vers la droite, plus longue" aria-valuemin="${CH_LIM.p[0]}" aria-valuemax="${CH_LIM.p[1]}" aria-valuenow="${c.p}" aria-valuetext="${chHandL(c)}" style="left:${chX(c.d).toFixed(1)}%;top:${chY(-c.p).toFixed(1)}px"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v18M2 11h18M8 5l3-3 3 3M8 17l3 3 3-3M5 8l-3 3 3 3M17 8l3 3-3 3"/></svg><span id="ch-hl">${chHandL(c)}</span></div></div>
+<div class="ch-ax">${chAxis()}</div><div class="mut" style="font-size:12.5px;margin-top:4px">Tirez le rond pour changer la force et la durée de la crise.</div>
+<div class="ch-cs">${chTiles(c)}</div>
+<div class="ch-l">Une vraie crise, comme en</div><div class="ch-p" id="ch-p" role="group" aria-label="Une vraie crise">${chPills(c)}</div><p class="ch-s" id="ch-s">${chSay(c)}</p></section>
+<section><h2>Ce que ça change pour vous</h2><div id="ch-tb">${chTable(D, c, x, A)}</div><p class="ch-s" id="ch-w">${chWhy(D, c, x)}</p><div id="ch-r">${chRows(c, P)}</div></section>
+<div class="mut" style="font-size:12px">La même baisse pour toutes vos lignes, étalée régulièrement, puis le même rendement chaque année : la réalité est plus heurtée. Vos espèces ne bougent pas. Indice Monde : MSCI World en euros, hors dividendes. Une simulation, pas une prévision ni un conseil.</div></main>`;
 }
-/* pendant le geste : le rond reste, le reste suit ; une petite vibration sur une baisse qui a vraiment eu lieu */
-function chTo(p) {
-  p = Math.max(CH_MIN, Math.min(CH_MAX, Math.round(p))); if (!chNow || p === chHand()) return; ui.chP = p; const $i = id => document.getElementById(id), h = $i('ch-h'); if (!h) return;
-  const { D, A, P } = chNow, f = E.fall(D, p); h.style.top = chY(D, f.low).toFixed(1) + 'px'; h.setAttribute('aria-valuenow', p); h.setAttribute('aria-valuetext', 'moins ' + p + ' %');
-  $i('ch-top').innerHTML = chHead(D, p, f, A); $i('ch-svg').innerHTML = chSvg(D, p, f); $i('ch-mk').innerHTML = chMark(D, f); $i('ch-end').textContent = chWhen(E.fallSpan(f)); $i('ch-p').innerHTML = chPills(p); $i('ch-s').textContent = chSay(p); $i('ch-r').innerHTML = chRows(D, p, f, A, P);
-  if (navigator.vibrate && E.fallPast(p).same) try { navigator.vibrate(6); } catch (e) {}
+/* un réglage change, au doigt, au bouton ou au clavier : tout se redessine, le rond et les boutons restent en place */
+function chTo(o) {
+  if (!chNow) return; const { D, A, P } = chNow, was = chSet(D), c = Object.assign({}, was); Object.keys(o).forEach(k => { c[k] = Math.max(CH_LIM[k][0], Math.min(CH_LIM[k][1], Math.round(o[k]))); });
+  const $i = id => document.getElementById(id), h = $i('ch-h'); if (!h || Object.keys(c).every(k => c[k] === was[k])) return; ui.ch = c; const x = chRun(D, c);
+  h.style.left = chX(c.d).toFixed(1) + '%'; h.style.top = chY(-c.p).toFixed(1) + 'px'; h.setAttribute('aria-valuenow', c.p); h.setAttribute('aria-valuetext', chHandL(c)); $i('ch-hl').textContent = chHandL(c);
+  CH_T.forEach(([k, , , , v]) => { const e = $i('ch-v-' + k); e.innerHTML = v(c); e.classList.toggle('l', k === 'm' && v(c).length > 6); $i('ch-v-' + k + '-').disabled = c[k] <= CH_LIM[k][0]; $i('ch-v-' + k + '+').disabled = c[k] >= CH_LIM[k][1]; });
+  $i('ch-top').innerHTML = chHead(D, c, x); $i('ch-svg').innerHTML = chSvg(D, c, x); $i('ch-mk').innerHTML = chMarks(D, c, x); $i('ch-p').innerHTML = chPills(c); $i('ch-s').textContent = chSay(c); $i('ch-tb').innerHTML = chTable(D, c, x, A); $i('ch-w').innerHTML = chWhy(D, c, x); $i('ch-r').innerHTML = chRows(c, P);
+}
+/* le réglage d'après ou d'avant : par 5 points, à la durée voisine, par point de rendement, par 50 € (25 € sous 100 €) */
+function chNext(c, k, s) {
+  if (k === 'p') return s > 0 ? Math.floor(c.p / 5) * 5 + 5 : Math.ceil(c.p / 5) * 5 - 5; if (k === 'r') return c.r + s;
+  if (k === 'd') return s > 0 ? CH_D.find(n => n > c.d) || c.d : CH_D.filter(n => n < c.d).pop() || c.d;
+  const q = c.m < 10000 || (s < 0 && c.m === 10000) ? 2500 : 5000; return s > 0 ? Math.floor(c.m / q) * q + q : Math.ceil(c.m / q) * q - q;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  chOpen: () => { ui.view = 'chute'; ui.tab = 'invest'; ui.sheet = null; ui.chP = 0; window.scrollTo(0, 0); },
-  chPick: v => { chTo(Number(v)); return true; }
+  chOpen: () => { ui.view = 'chute'; ui.tab = 'invest'; ui.sheet = null; window.scrollTo(0, 0); },
+  chStep: v => { const [k, s] = v.split(':'); if (chNow && CH_LIM[k]) chTo({ [k]: chNext(chSet(chNow.D), k, Number(s)) }); return true; },
+  chPick: v => { const x = E.CRISES.find(k => String(k.k) === v); if (x) chTo({ p: x.p, d: x.d }); return true; }
 });
-/* le rond se prend au doigt ou aux flèches du clavier : vers le bas, la baisse grandit */
+/* le rond se prend au doigt, dans les deux sens, ou aux flèches du clavier */
 let chDrag = null;
-document.addEventListener('pointerdown', ev => { const e = ui.view === 'chute' && chNow && ev.target.closest && ev.target.closest('#ch-h'); if (!e) return; chDrag = { id: ev.pointerId, y: ev.clientY, p: chHand() }; });
-document.addEventListener('pointermove', ev => { if (!chDrag || ev.pointerId !== chDrag.id || !chNow) return; const { D } = chNow; chTo(chDrag.p + (ev.clientY - chDrag.y) / CH_H * CH_TOP * D.v / D.m * 100); });
+document.addEventListener('pointerdown', ev => { const e = ui.view === 'chute' && chNow && ev.target.closest && ev.target.closest('#ch-h'); if (!e) return; const c = chSet(chNow.D); chDrag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, p: c.p, d: c.d, w: document.getElementById('ch-g').clientWidth * (100 - CH_X0) / 100 }; });
+document.addEventListener('pointermove', ev => { const g = chDrag; if (!g || ev.pointerId !== g.id || !chNow) return; chTo({ p: g.p + (ev.clientY - g.y) / CH_H * (CH_HI - CH_LO), d: g.d + (ev.clientX - g.x) / g.w * E.CR_SEE }); });
 ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { chDrag = null; }));
-document.addEventListener('keydown', ev => { if (ui.view !== 'chute' || !ev.target || ev.target.id !== 'ch-h') return; const n = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10 }[ev.key]; if (!n) return; ev.preventDefault(); chTo(chHand() + n); });
+document.addEventListener('keydown', ev => { if (ui.view !== 'chute' || !chNow || !ev.target || ev.target.id !== 'ch-h') return; const n = { ArrowDown: ['p', 1], ArrowUp: ['p', -1], ArrowRight: ['d', 1], ArrowLeft: ['d', -1] }[ev.key]; if (!n) return; ev.preventDefault(); chTo({ [n[0]]: chSet(chNow.D)[n[0]] + n[1] }); });
