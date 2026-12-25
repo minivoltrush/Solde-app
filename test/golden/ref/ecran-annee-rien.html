@@ -1,0 +1,70 @@
+<div id="app">
+<main class="page">
+<div class="tb-h">
+<h1>Investissement</h1>
+<button class="tb-set" data-a="tab" data-v="settings" aria-label="Réglages de l'app">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065">
+</path>
+<circle cx="12" cy="12" r="3">
+</circle>
+</svg>
+</button>
+</div>
+<div class="bleed blue" style="padding:18px">
+<div class="mut" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+<span>Valeur du portefeuille</span>
+<span style="font-size:12px;text-align:right">
+</span>
+</div>
+<div class="num" style="font-size:64px;margin:4px 0 8px">0,00&nbsp;€</div>
+</div>
+<section style="gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0">Lignes</h2>
+<button class="btn" data-a="refresh">Actualiser</button>
+</div>
+<button data-a="bgOpenNew" class="wz-entry" style="margin:8px 0">
+<span class="wz-ico" aria-hidden="true">+</span>
+<span class="grow" style="text-align:left">Ajouter un compte avec le guide<span class="sub">PEA, compte-titres, PER, assurance vie</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<div>
+<div class="mut">Ajoutez un ETF ou une action avec +. Cherchez par nom, symbole ou ISIN.</div>
+</div>
+</section>
+<div class="mut" style="font-size:12px">Cours issus de Yahoo Finance, source non officielle, à titre d'information, différés. Le portefeuille n'entre pas dans le reste à vivre.</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(300%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="page">Bourse</button>
+</div>
+<button class="fab glass" data-a="bourseAdd" aria-label="Ajouter un ordre, une ligne ou un compte">+</button>
+</nav>
+</div>
+<div id="wrap" role="dialog" aria-modal="true" aria-label="Votre année 2026" class="wr-blue wr-yr">
+<div class="wr-segs" aria-hidden="true">
+<i class="cur">
+</i>
+</div>
+<div class="wr-top">
+<span>1er janv. – 8&nbsp;déc. 2026</span>
+<button class="wr-x" data-a="wrapClose" aria-label="Fermer le récap">×</button>
+</div>
+<button class="wr-tap wr-l" data-a="wrapGo" data-v="-1" aria-label="Carte précédente">
+</button>
+<button class="wr-tap wr-r" data-a="wrapGo" data-v="1" aria-label="Fermer le récap">
+</button>
+<div class="wr-body">
+<div class="wr-k">Votre année 2026</div>
+<div class="wr-h">Rien à raconter pour l'instant.</div>
+<div class="wr-note">Mettez vos soldes à jour, notez un voyage, ajoutez un livret : l'année se dessinera d'elle-même.</div>
+</div>
+<div class="wr-pos" aria-live="polite">1 / 1</div>
+</div>
