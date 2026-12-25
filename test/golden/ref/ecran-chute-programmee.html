@@ -1,103 +1,204 @@
 <div id="app">
 <main class="page ch">
 <button class="link" data-a="navBack" style="align-self:flex-start">‹ Bourse</button>
-<h1>Et si le marché chutait ?</h1>
+<h1>Et si le marché chutait&nbsp;?</h1>
 <div class="bleed blue" id="ch-top" style="padding:16px 18px">
 <div class="mut ch-t">
-<span>Votre portefeuille à −34&nbsp;%</span>
-<span>3 915&nbsp;€ aujourd'hui</span>
+<span>Pour rattraper la perte, crise comprise</span>
+<span>sur 3 915&nbsp;€</span>
 </div>
-<div class="num" style="font-size:64px;margin:4px 0 8px">2 584&nbsp;€</div>
-<span class="badge down">−1 331&nbsp;€</span>
-<span class="badge down">Patrimoine −5&nbsp;%</span>
+<div class="ch-2">
+<div>
+<span class="num">4<small>ans</small>3<small>mois</small>
+</span>
+<span>
+<i class="ch-k">
+</i>en versant 150&nbsp;€/mois</span>
+</div>
+<div>
+<span class="num">7<small>ans</small>2<small>mois</small>
+</span>
+<span>
+<i class="ch-k d">
+</i>sans rien verser</span>
+</div>
+</div>
 </div>
 <section>
+<div class="mut ch-t">
+<span>Gain ou perte, sur tout ce que vous avez mis</span>
+</div>
 <div class="ch-g" id="ch-g">
 <div id="ch-svg">
-<svg viewBox="0 0 340 214" preserveAspectRatio="none" role="img" aria-label="Le portefeuille après une baisse de 34 %">
-<line x1="0" x2="340" y1="55.5" y2="55.5" stroke="#8A8D96" stroke-dasharray="3 4" vector-effect="non-scaling-stroke">
+<svg viewBox="0 0 340 250" preserveAspectRatio="none" role="img" aria-label="Gain ou perte sur 10 ans, avec et sans versements">
+<clipPath id="ch-up">
+<rect width="340" height="80.3">
+</rect>
+</clipPath>
+<clipPath id="ch-dn">
+<rect y="80.3" width="340" height="250">
+</rect>
+</clipPath>
+<rect x="30.6" width="30.9" height="250" fill="#F4F5F7">
+</rect>
+<line x1="30.6" x2="340" y1="137.6" y2="137.6" stroke="#E3E4E8" stroke-dasharray="2 4" vector-effect="non-scaling-stroke">
 </line>
-<path d="M0 214L0.0 40.9L0.5 40.8L1.0 40.7L1.6 40.5L2.1 40.3L3.7 39.4L4.2 39.1L4.7 38.7L5.2 38.3L5.8 37.9L7.3 36.6L7.9 36.2L8.4 35.8L8.9 35.4L9.4 35.0L11.0 34.0L11.5 33.7L12.1 33.4L12.6 33.2L13.1 33.1L14.7 32.8L15.2 32.8L15.7 32.9L16.3 33.0L16.8 33.1L18.4 33.7L18.9 34.0L19.4 34.3L19.9 34.6L20.5 34.9L22.0 36.0L22.6 36.4L23.1 36.7L23.6 37.0L24.1 37.4L25.7 38.2L26.2 38.4L26.8 38.6L27.3 38.7L27.8 38.9L29.4 38.9L29.9 38.8L30.4 38.7L31.0 38.6L31.5 38.4L33.0 37.6L33.6 37.2L34.1 36.9L34.6 36.5L35.1 36.1L36.7 34.8L37.2 34.4L37.8 33.9L38.3 33.5L38.8 33.1L40.4 32.0L40.9 31.7L41.4 31.5L42.0 31.2L42.5 31.0L44.1 30.7L44.6 30.7L45.1 30.7L45.6 30.8L46.2 30.9L47.7 31.5L48.3 31.7L48.8 32.0L49.3 32.3L49.8 32.7L51.4 33.7L51.9 34.1L52.5 34.5L53.0 34.8L53.5 35.1L55.1 36.0L55.6 36.3L56.1 36.5L56.7 36.6L57.2 36.8L58.8 36.9L59.3 36.9L59.8 36.8L60.3 60.6L60.9 60.5L62.4 59.8L63.0 59.5L63.5 59.2L64.0 58.9L64.5 58.6L66.1 57.4L66.6 57.1L67.1 56.7L67.7 56.3L68.2 56.0L69.8 55.0L70.3 54.7L70.8 54.5L71.3 54.2L71.9 54.0L73.4 53.7L74.0 53.7L74.5 53.7L75.0 53.7L75.5 53.8L77.1 54.2L77.6 54.5L78.2 54.7L78.7 54.9L79.2 55.2L80.8 56.2L81.3 56.5L81.8 56.8L82.4 57.1L82.9 57.4L84.5 58.2L85.0 58.4L85.5 58.6L86.0 58.8L86.6 58.9L88.1 59.1L88.7 59.1L89.2 59.0L89.7 58.9L90.2 58.8L91.8 58.2L92.3 57.9L92.9 57.6L93.4 57.3L93.9 57.0L95.5 55.9L96.0 55.5L96.0 55.5L96 214Z" fill="#0F7A36" fill-opacity=".09">
-</path>
-<path d="M132.0 109.4L149.3 102.9L166.7 96.4L184.0 89.8L201.3 83.2L218.7 76.6L236.0 70.0L253.3 63.3L270.7 56.6L288.0 49.9L305.3 43.2L322.7 36.4L340.0 29.6L340 214L132 214Z" fill="#2236D9" fill-opacity=".07">
-</path>
-<path d="M0.0 40.9L0.5 40.8L1.0 40.7L1.6 40.5L2.1 40.3L3.7 39.4L4.2 39.1L4.7 38.7L5.2 38.3L5.8 37.9L7.3 36.6L7.9 36.2L8.4 35.8L8.9 35.4L9.4 35.0L11.0 34.0L11.5 33.7L12.1 33.4L12.6 33.2L13.1 33.1L14.7 32.8L15.2 32.8L15.7 32.9L16.3 33.0L16.8 33.1L18.4 33.7L18.9 34.0L19.4 34.3L19.9 34.6L20.5 34.9L22.0 36.0L22.6 36.4L23.1 36.7L23.6 37.0L24.1 37.4L25.7 38.2L26.2 38.4L26.8 38.6L27.3 38.7L27.8 38.9L29.4 38.9L29.9 38.8L30.4 38.7L31.0 38.6L31.5 38.4L33.0 37.6L33.6 37.2L34.1 36.9L34.6 36.5L35.1 36.1L36.7 34.8L37.2 34.4L37.8 33.9L38.3 33.5L38.8 33.1L40.4 32.0L40.9 31.7L41.4 31.5L42.0 31.2L42.5 31.0L44.1 30.7L44.6 30.7L45.1 30.7L45.6 30.8L46.2 30.9L47.7 31.5L48.3 31.7L48.8 32.0L49.3 32.3L49.8 32.7L51.4 33.7L51.9 34.1L52.5 34.5L53.0 34.8L53.5 35.1L55.1 36.0L55.6 36.3L56.1 36.5L56.7 36.6L57.2 36.8L58.8 36.9L59.3 36.9L59.8 36.8L60.3 60.6L60.9 60.5L62.4 59.8L63.0 59.5L63.5 59.2L64.0 58.9L64.5 58.6L66.1 57.4L66.6 57.1L67.1 56.7L67.7 56.3L68.2 56.0L69.8 55.0L70.3 54.7L70.8 54.5L71.3 54.2L71.9 54.0L73.4 53.7L74.0 53.7L74.5 53.7L75.0 53.7L75.5 53.8L77.1 54.2L77.6 54.5L78.2 54.7L78.7 54.9L79.2 55.2L80.8 56.2L81.3 56.5L81.8 56.8L82.4 57.1L82.9 57.4L84.5 58.2L85.0 58.4L85.5 58.6L86.0 58.8L86.6 58.9L88.1 59.1L88.7 59.1L89.2 59.0L89.7 58.9L90.2 58.8L91.8 58.2L92.3 57.9L92.9 57.6L93.4 57.3L93.9 57.0L95.5 55.9L96.0 55.5L96.0 55.5" fill="none" stroke="#0F7A36" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke">
-</path>
-<path d="M132.0 109.4L149.3 109.0L166.7 108.5L184.0 108.1L201.3 107.7L218.7 107.2L236.0 106.8L253.3 106.4L270.7 105.9L288.0 105.5L305.3 105.0L322.7 104.6L340.0 104.1" fill="none" stroke="#8A8D96" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" vector-effect="non-scaling-stroke">
-</path>
-<path d="M96.0 55.5L104.6 64.1L111.1 79.2L116.9 74.3L132.0 109.4" fill="none" stroke="#C8261B" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke">
-</path>
-<path d="M132.0 109.4L149.3 102.9L166.7 96.4L184.0 89.8L201.3 83.2L218.7 76.6L236.0 70.0L253.3 63.3L270.7 56.6L288.0 49.9L305.3 43.2L322.7 36.4L340.0 29.6" fill="none" stroke="#2236D9" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke">
-</path>
-<line x1="96" x2="96" y1="0" y2="214" stroke="#101114" stroke-width="1.2" vector-effect="non-scaling-stroke">
+<line x1="30.6" x2="340" y1="195.0" y2="195.0" stroke="#E3E4E8" stroke-dasharray="2 4" vector-effect="non-scaling-stroke">
 </line>
+<path d="M30.6 80.3L33.2 86.7L35.8 92.8L38.3 98.5L40.9 103.9L43.5 109.0L46.1 113.8L48.6 118.3L51.2 122.6L53.8 126.7L56.4 130.7L59.0 134.4L61.5 138.0L64.1 135.7L66.7 133.5L69.3 131.4L71.9 129.3L74.4 127.3L77.0 125.4L79.6 123.5L82.2 121.7L84.7 119.9L87.3 118.2L89.9 116.5L92.5 114.8L95.1 113.2L97.6 111.7L100.2 110.1L102.8 108.6L105.4 107.1L108.0 105.7L110.5 104.3L113.1 102.9L115.7 101.5L118.3 100.2L120.8 98.8L123.4 97.5L126.0 96.2L128.6 95.0L131.2 93.7L133.7 92.5L136.3 91.2L138.9 90.0L141.5 88.8L144.0 87.7L146.6 86.5L149.2 85.3L151.8 84.2L154.4 83.0L156.9 81.9L159.5 80.8L162.1 79.7L164.7 78.6L167.3 77.5L169.8 76.4L172.4 75.4L175.0 74.3L177.6 73.2L180.1 72.2L182.7 71.1L185.3 70.1L187.9 69.1L190.5 68.0L193.0 67.0L195.6 66.0L198.2 65.0L200.8 64.0L203.3 62.9L205.9 61.9L208.5 60.9L211.1 59.9L213.7 59.0L216.2 58.0L218.8 57.0L221.4 56.0L224.0 55.0L226.6 54.0L229.1 53.0L231.7 52.1L234.3 51.1L236.9 50.1L239.4 49.2L242.0 48.2L244.6 47.2L247.2 46.3L249.8 45.3L252.3 44.3L254.9 43.4L257.5 42.4L260.1 41.4L262.6 40.5L265.2 39.5L267.8 38.6L270.4 37.6L273.0 36.7L275.5 35.7L278.1 34.7L280.7 33.8L283.3 32.8L285.9 31.9L288.4 30.9L291.0 30.0L293.6 29.0L296.2 28.0L298.7 27.1L301.3 26.1L303.9 25.2L306.5 24.2L309.1 23.2L311.6 22.3L314.2 21.3L316.8 20.4L319.4 19.4L322.0 18.4L324.5 17.5L327.1 16.5L329.7 15.5L332.3 14.6L334.8 13.6L337.4 12.6L340.0 11.6L340 80.3L30.6 80.3Z" fill="#0F7A36" fill-opacity=".1" clip-path="url(#ch-up)">
+</path>
+<path d="M30.6 80.3L33.2 86.7L35.8 92.8L38.3 98.5L40.9 103.9L43.5 109.0L46.1 113.8L48.6 118.3L51.2 122.6L53.8 126.7L56.4 130.7L59.0 134.4L61.5 138.0L64.1 135.7L66.7 133.5L69.3 131.4L71.9 129.3L74.4 127.3L77.0 125.4L79.6 123.5L82.2 121.7L84.7 119.9L87.3 118.2L89.9 116.5L92.5 114.8L95.1 113.2L97.6 111.7L100.2 110.1L102.8 108.6L105.4 107.1L108.0 105.7L110.5 104.3L113.1 102.9L115.7 101.5L118.3 100.2L120.8 98.8L123.4 97.5L126.0 96.2L128.6 95.0L131.2 93.7L133.7 92.5L136.3 91.2L138.9 90.0L141.5 88.8L144.0 87.7L146.6 86.5L149.2 85.3L151.8 84.2L154.4 83.0L156.9 81.9L159.5 80.8L162.1 79.7L164.7 78.6L167.3 77.5L169.8 76.4L172.4 75.4L175.0 74.3L177.6 73.2L180.1 72.2L182.7 71.1L185.3 70.1L187.9 69.1L190.5 68.0L193.0 67.0L195.6 66.0L198.2 65.0L200.8 64.0L203.3 62.9L205.9 61.9L208.5 60.9L211.1 59.9L213.7 59.0L216.2 58.0L218.8 57.0L221.4 56.0L224.0 55.0L226.6 54.0L229.1 53.0L231.7 52.1L234.3 51.1L236.9 50.1L239.4 49.2L242.0 48.2L244.6 47.2L247.2 46.3L249.8 45.3L252.3 44.3L254.9 43.4L257.5 42.4L260.1 41.4L262.6 40.5L265.2 39.5L267.8 38.6L270.4 37.6L273.0 36.7L275.5 35.7L278.1 34.7L280.7 33.8L283.3 32.8L285.9 31.9L288.4 30.9L291.0 30.0L293.6 29.0L296.2 28.0L298.7 27.1L301.3 26.1L303.9 25.2L306.5 24.2L309.1 23.2L311.6 22.3L314.2 21.3L316.8 20.4L319.4 19.4L322.0 18.4L324.5 17.5L327.1 16.5L329.7 15.5L332.3 14.6L334.8 13.6L337.4 12.6L340.0 11.6L340 80.3L30.6 80.3Z" fill="#C8261B" fill-opacity=".1" clip-path="url(#ch-dn)">
+</path>
+<line x1="30.6" x2="340" y1="80.3" y2="80.3" stroke="#101114" vector-effect="non-scaling-stroke">
+</line>
+<path d="M61.5 149.1L64.1 148.3L66.7 147.5L69.3 146.7L71.9 145.9L74.4 145.1L77.0 144.3L79.6 143.5L82.2 142.7L84.7 141.9L87.3 141.1L89.9 140.3L92.5 139.4L95.1 138.6L97.6 137.8L100.2 137.0L102.8 136.1L105.4 135.3L108.0 134.4L110.5 133.6L113.1 132.7L115.7 131.8L118.3 131.0L120.8 130.1L123.4 129.2L126.0 128.4L128.6 127.5L131.2 126.6L133.7 125.7L136.3 124.8L138.9 123.9L141.5 123.0L144.0 122.1L146.6 121.2L149.2 120.3L151.8 119.3L154.4 118.4L156.9 117.5L159.5 116.5L162.1 115.6L164.7 114.7L167.3 113.7L169.8 112.8L172.4 111.8L175.0 110.8L177.6 109.9L180.1 108.9L182.7 107.9L185.3 106.9L187.9 106.0L190.5 105.0L193.0 104.0L195.6 103.0L198.2 102.0L200.8 100.9L203.3 99.9L205.9 98.9L208.5 97.9L211.1 96.9L213.7 95.8L216.2 94.8L218.8 93.7L221.4 92.7L224.0 91.6L226.6 90.6L229.1 89.5L231.7 88.4L234.3 87.4L236.9 86.3L239.4 85.2L242.0 84.1L244.6 83.0L247.2 81.9L249.8 80.8L252.3 79.7" fill="none" stroke="#8A8D96" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+</path>
+<path d="M30.6 80.3L33.2 87.0L35.8 93.5L38.3 99.8L40.9 106.0L43.5 111.9L46.1 117.7L48.6 123.4L51.2 128.8L53.8 134.1L56.4 139.2L59.0 144.2L61.5 149.1" fill="none" stroke="#C8261B" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+</path>
+<path d="M30.6 80.3L33.2 86.7L35.8 92.8L38.3 98.5L40.9 103.9L43.5 109.0L46.1 113.8L48.6 118.3L51.2 122.6L53.8 126.7L56.4 130.7L59.0 134.4L61.5 138.0L64.1 135.7L66.7 133.5L69.3 131.4L71.9 129.3L74.4 127.3L77.0 125.4L79.6 123.5L82.2 121.7L84.7 119.9L87.3 118.2L89.9 116.5L92.5 114.8L95.1 113.2L97.6 111.7L100.2 110.1L102.8 108.6L105.4 107.1L108.0 105.7L110.5 104.3L113.1 102.9L115.7 101.5L118.3 100.2L120.8 98.8L123.4 97.5L126.0 96.2L128.6 95.0L131.2 93.7L133.7 92.5L136.3 91.2L138.9 90.0L141.5 88.8L144.0 87.7L146.6 86.5L149.2 85.3L151.8 84.2L154.4 83.0L156.9 81.9L159.5 80.8L162.1 79.7L164.7 78.6L167.3 77.5L169.8 76.4L172.4 75.4L175.0 74.3L177.6 73.2L180.1 72.2L182.7 71.1L185.3 70.1L187.9 69.1L190.5 68.0L193.0 67.0L195.6 66.0L198.2 65.0L200.8 64.0L203.3 62.9L205.9 61.9L208.5 60.9L211.1 59.9L213.7 59.0L216.2 58.0L218.8 57.0L221.4 56.0L224.0 55.0L226.6 54.0L229.1 53.0L231.7 52.1L234.3 51.1L236.9 50.1L239.4 49.2L242.0 48.2L244.6 47.2L247.2 46.3L249.8 45.3L252.3 44.3L254.9 43.4L257.5 42.4L260.1 41.4L262.6 40.5L265.2 39.5L267.8 38.6L270.4 37.6L273.0 36.7L275.5 35.7L278.1 34.7L280.7 33.8L283.3 32.8L285.9 31.9L288.4 30.9L291.0 30.0L293.6 29.0L296.2 28.0L298.7 27.1L301.3 26.1L303.9 25.2L306.5 24.2L309.1 23.2L311.6 22.3L314.2 21.3L316.8 20.4L319.4 19.4L322.0 18.4L324.5 17.5L327.1 16.5L329.7 15.5L332.3 14.6L334.8 13.6L337.4 12.6L340.0 11.6" fill="none" stroke="#2236D9" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+</path>
 </svg>
 </div>
+<span class="ch-y" style="top:80.3px">0&nbsp;%</span>
+<span class="ch-y" style="top:137.6px">−25&nbsp;%</span>
+<span class="ch-y" style="top:195.0px">−50&nbsp;%</span>
 <div id="ch-mk">
-<i class="ch-d" style="left:84.7%;top:55.5px">
+<i class="ch-d" style="left:47.7%;top:80.3px">
 </i>
-<span class="ch-m" style="left:80.7%;top:55.5px">
-<b>3 915&nbsp;€</b>sept. 2027</span>
+<span class="ch-m u" style="right:49.3%;top:71.3px">mars 2031</span>
+<i class="ch-d g" style="left:74.2%;top:80.3px">
+</i>
+<span class="ch-m" style="left:72.2%;top:91.3px">févr. 2034</span>
 </div>
-<div class="ch-h" id="ch-h" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Baisse du marché, à glisser" aria-valuemin="10" aria-valuemax="60" aria-valuenow="34" aria-valuetext="moins 34 %" style="top:109.4px">
-<svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true">
-<path d="M5 8l5-5 5 5M5 16l5 5 5-5M10 3v18">
+<div class="ch-h" id="ch-h" role="slider" tabindex="0" aria-label="La crise, à glisser : vers le bas, plus forte ; vers la droite, plus longue" aria-valuemin="10" aria-valuemax="60" aria-valuenow="30" aria-valuetext="−30&nbsp;% en 1 an" style="left:18.1%;top:149.1px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+<path d="M11 2v18M2 11h18M8 5l3-3 3 3M8 17l3 3 3-3M5 8l-3 3 3 3M17 8l3 3-3 3">
 </path>
 </svg>
-<span>glissez</span>
+<span id="ch-hl">−30&nbsp;% en 1 an</span>
 </div>
 </div>
 <div class="ch-ax">
-<span>8&nbsp;juin</span>
-<b style="left:28.2%">aujourd'hui</b>
-<span id="ch-end">déc. 2027</span>
+<b>aujourd'hui</b>
+<span style="left:28.0%">2029</span>
+<span style="left:46.2%">2031</span>
+<span style="left:64.4%">2033</span>
+<span style="left:82.6%">2035</span>
 </div>
-<div class="mut pf-leg">
-<span>Trait plein : avec vos 150&nbsp;€ par mois</span>
-<span>pointillés : sans rien verser</span>
+<div class="mut" style="font-size:12.5px;margin-top:4px">Tirez le rond pour changer la force et la durée de la crise.</div>
+<div class="ch-cs">
+<div class="ch-c" role="group" aria-label="Le marché perd">
+<span>Le marché perd</span>
+<div>
+<button class="wk-pm" id="ch-v-p-" data-a="chStep" data-v="p:-1" aria-label="Chute moins forte">−</button>
+<b class="num" id="ch-v-p" aria-live="polite">30&nbsp;%</b>
+<button class="wk-pm" id="ch-v-p+" data-a="chStep" data-v="p:1" aria-label="Chute plus forte">+</button>
 </div>
-<div class="ch-p" id="ch-p" role="group" aria-label="Baisses déjà vues">
-<button data-a="chPick" data-v="10" aria-pressed="false">
-<b>−10&nbsp;%</b>un creux</button>
-<button data-a="chPick" data-v="21" aria-pressed="false">
-<b>−21&nbsp;%</b>avril 2025</button>
-<button data-a="chPick" data-v="34" aria-pressed="true" class="on">
-<b>−34&nbsp;%</b>mars 2020</button>
-<button data-a="chPick" data-v="55" aria-pressed="false">
-<b>−55&nbsp;%</b>2008</button>
 </div>
-<p class="ch-s" id="ch-s">L'indice Monde a perdu 34 % jusqu'en mars 2020, puis a mis 10 mois à remonter.</p>
+<div class="ch-c" role="group" aria-label="étalés sur">
+<span>étalés sur</span>
+<div>
+<button class="wk-pm" id="ch-v-d-" data-a="chStep" data-v="d:-1" aria-label="Crise plus courte">−</button>
+<b class="num" id="ch-v-d" aria-live="polite">1<small>an</small>
+</b>
+<button class="wk-pm" id="ch-v-d+" data-a="chStep" data-v="d:1" aria-label="Crise plus longue">+</button>
+</div>
+</div>
+<div class="ch-c" role="group" aria-label="puis gagne, par an">
+<span>puis gagne, par an</span>
+<div>
+<button class="wk-pm" id="ch-v-r-" data-a="chStep" data-v="r:-1" aria-label="Rendement plus faible">−</button>
+<b class="num" id="ch-v-r" aria-live="polite">6&nbsp;%</b>
+<button class="wk-pm" id="ch-v-r+" data-a="chStep" data-v="r:1" aria-label="Rendement plus fort">+</button>
+</div>
+</div>
+<div class="ch-c" role="group" aria-label="Vous versez, par mois">
+<span>Vous versez, par mois</span>
+<div>
+<button class="wk-pm" id="ch-v-m-" data-a="chStep" data-v="m:-1" aria-label="Verser moins">−</button>
+<b class="num" id="ch-v-m" aria-live="polite">150&nbsp;€</b>
+<button class="wk-pm" id="ch-v-m+" data-a="chStep" data-v="m:1" aria-label="Verser plus">+</button>
+</div>
+</div>
+</div>
+<div class="ch-l">Une vraie crise, comme en</div>
+<div class="ch-p" id="ch-p" role="group" aria-label="Une vraie crise">
+<button data-a="chPick" data-v="2000" aria-pressed="false">
+<b>2000</b>−59&nbsp;%</button>
+<button data-a="chPick" data-v="2008" aria-pressed="false">
+<b>2008</b>−55&nbsp;%</button>
+<button data-a="chPick" data-v="2020" aria-pressed="false">
+<b>2020</b>−34&nbsp;%</button>
+<button data-a="chPick" data-v="2025" aria-pressed="false">
+<b>2025</b>−21&nbsp;%</button>
+</div>
+<p class="ch-s" id="ch-s">Pour choisir le rendement : après la crise de 2000, la plus longue, l'indice Monde a repris environ 8 % par an.</p>
 </section>
 <section>
 <h2>Ce que ça change pour vous</h2>
+<div id="ch-tb">
+<table class="ch-tb">
+<thead>
+<tr>
+<td>
+</td>
+<th scope="col">En versant</th>
+<th scope="col">Sans verser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Au plus bas<small>déc. 2027</small>
+</th>
+<td>
+<b class="down">−1 438&nbsp;€</b>
+<small>−25&nbsp;%</small>
+</td>
+<td>
+<b class="down">−1 174&nbsp;€</b>
+<small>−30&nbsp;%</small>
+</td>
+</tr>
+<tr>
+<th scope="row">Votre patrimoine<small>au plus bas</small>
+</th>
+<td>
+<b>−5&nbsp;%</b>
+</td>
+<td>
+<b>−4&nbsp;%</b>
+</td>
+</tr>
+<tr>
+<th scope="row">Perte rattrapée</th>
+<td>
+<b>mars 2031</b>
+</td>
+<td>
+<b>févr. 2034</b>
+</td>
+</tr>
+<tr>
+<th scope="row">Dans 10 ans<small>et sans la crise</small>
+</th>
+<td>
+<b class="up">+6 558&nbsp;€</b>
+<small>+9 467&nbsp;€</small>
+</td>
+<td>
+<b class="up">+715&nbsp;€</b>
+<small>+3 096&nbsp;€</small>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="ch-s" id="ch-w">
+<b>Un versement n'est jamais compté comme un gain.</b> La perte se mesure sur vos 3 915&nbsp;€ et sur tout ce que vous ajoutez. En mars 2031, vos achats à bas prix l'ont rattrapée, alors que le marché est encore 15 % sous son niveau d'aujourd'hui.</p>
 <div id="ch-r">
 <div class="ch-r">
 <span class="grow">
-<b>Revenir à 3 915&nbsp;€</b>
-<span class="sub">dont 1 350&nbsp;€ versés par vous</span>
-</span>
-<span class="ch-v">sept. 2027<small>sans rien verser : 2035</small>
-</span>
-</div>
-<div class="ch-r">
-<span class="grow">
-<b>Votre patrimoine</b>
-<span class="sub">vos livrets et vos comptes ne bougent pas</span>
-</span>
-<span class="ch-v">25 444&nbsp;€<small>au lieu de 26 775&nbsp;€</small>
-</span>
-</div>
-<div class="ch-r">
-<span class="grow">
-<b>Vos prochains achats</b>
-<span class="sub">les mêmes 150&nbsp;€ par mois</span>
-</span>
-<span class="ch-v">+52 % de parts<small>des cours plus bas</small>
-</span>
-</div>
-<div class="ch-r">
-<span class="grow">
-<b>Projet « Voiture »</b>
+<b>Projet «&nbsp;Voiture&nbsp;»</b>
 <span class="sub">son argent est sur vos livrets</span>
 </span>
 <span class="ch-v">Pas touché<small>objectif : 12 000&nbsp;€</small>
@@ -105,7 +206,7 @@
 </div>
 </div>
 </section>
-<div class="mut" style="font-size:12px">La même baisse pour toutes vos lignes, puis une remontée prudente de 5 % par an : depuis 2004, chaque baisse de l'indice Monde a été effacée plus vite. Indice Monde : MSCI World en euros, hors dividendes. Une simulation, pas une prévision ni un conseil.</div>
+<div class="mut" style="font-size:12px">La même baisse pour toutes vos lignes, étalée régulièrement, puis le même rendement chaque année : la réalité est plus heurtée. Vos espèces ne bougent pas. Indice Monde : MSCI World en euros, hors dividendes. Une simulation, pas une prévision ni un conseil.</div>
 </main>
 <nav class="tabs" aria-label="Navigation">
 <div class="bar glass">
