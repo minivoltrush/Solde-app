@@ -325,6 +325,7 @@ def divers(b, err):
     for nom, T, m in [('cible', [30, 45, 25], None), ('cible fausse', [PIEGE, -5, 1e9], PIEGE), ('cible sans parts', [], -4)]:
         depart(nom, cible(T, m)); vu(nom + ' › accueil'); act('tab', 'invest'); vu(nom + ' › Bourse'); act('tgOpen'); vu(nom + ' › page', 'Votre cible')
         for a, v in [('tgLine', '0'), ('tgPut', '0:1'), ('tgTab', 'achat'), ('tgTab', 'suite'), ('tgTab', 'achat'), ('tgDone', ''), ('tab', 'invest'), ('openAcct', 'p' + PIEGE), ('progOpen', ''), ('progEdit', 'mo')]: act(a, v); vu(nom + ' › ' + a + ' ' + v)
+    depart('prochain achat', lambda st: (cible([30, 45, 25])(st), st['monthly'][-1].update(day=15))); act('tab', 'invest'); vu('prochain achat › Bourse', 'Prochain achat')
     for nom, L in [('dates fausses', [None, 3, 'x', {'id': PIEGE, 'i': PIEGE, 'l': PIEGE}, {'i': 20716}, {'id': 1, 'i': 99999, 'l': 4}]), ('dates sans liste', PIEGE)]: depart(nom, dates(L)); act('view', 'patri'); vu(nom); act('dqOpen'); vu(nom + ' › feuille')
     depart('glisser', lambda st: (st['settings'].pop('swipe'), st['settings'].update(calcBar=True))); vu('glisser', 'Glisser à droite'); pg.evaluate(G.SW(190)[1]); pg.wait_for_timeout(300); vu('glisser › passée', 'c\'est arrivé'); pg.evaluate(G.SW(-150)[1]); pg.wait_for_timeout(300); vu('glisser › plus tard')
     act('newExtra')

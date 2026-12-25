@@ -10,7 +10,7 @@ const divH = d => S.invest.holdings.find(h => h.sym === d.sym && (h.acc || '') =
 /* jour où il entre dans les espèces : aujourd'hui ; déjà compris si les espèces du compte ont été saisies après le détachement */
 const divAcc = id => (S.invest.accounts || []).find(a => a.id === id);
 const divIn = d => { const a = divAcc(d.acc); return a && a.cash != null && a.cashI >= d.ex ? d.ex : T(); };
-const divQ = d => `${num(d.q, d.q % 1 ? 3 : 0)} × ${num(d.u, d.u < .1 ? 4 : 2)} ${esc(d.cur === 'EUR' ? '€' : d.cur)}`;
+const divQ = d => `${lnQty(d.q)} × ${num(d.u, d.u < .1 ? 4 : 2)} ${esc(d.cur === 'EUR' ? '€' : d.cur)}`;
 const divRow = d => `<button class="row" data-a="divOpen" data-v="${esc(d.key)}" style="min-height:52px"><span class="grow">${envTag(envOf(divH(d)))}${esc(shortName(divH(d)))}<span class="sub">détaché le ${dm(d.ex)} · ${divQ(d)}${d.a !== d.g ? ' · net estimé' : ''}</span></span><strong class="up">+${money(d.a)}</strong><span class="mut" aria-hidden="true">›</span></button>`;
 /* en tête de Bourse, dès qu'un titre détenu a détaché un dividende */
 function divCard() {

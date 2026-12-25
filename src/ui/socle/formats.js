@@ -7,6 +7,8 @@ const lateTxt = (e, t) => { const n = Math.max(0, t - e.late); return n ? n + ' 
 function fmt(c) { const n = (Math.abs(c) / 100).toFixed(2).split('.'); return (c < 0 ? '−' : '') + n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + n[1] + ' €'; }
 const money = c => S.settings.hidden ? '•••• €' : fmt(c);
 const signed = c => (c > 0 ? '+' : '') + money(c);
+/* un gain de Bourse (en euros, pas en centimes), avec son signe ; masqué avec les autres montants */
+const gnE = v => (v < 0 ? '−' : '+') + (S.settings.hidden ? '••\u00a0€' : fmt(Math.abs(Math.round(v * 100))));
 const tone = c => c > 0 ? 'up' : c < 0 ? 'down' : '';
 const plain = c => (c / 100).toFixed(2).replace('.', ',');
 function dm(i) { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' ' + MOIS[p.m]; }

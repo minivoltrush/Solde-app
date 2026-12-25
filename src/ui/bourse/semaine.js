@@ -213,9 +213,9 @@ function wrapSnap() {
   return { on: true, hid: !!S.settings.hidden, last, seen: S.invest.wrapSeen != null ? S.invest.wrapSeen : -1, lines: Object.values(L) };
 }
 
-/* la place du haut de la page Bourse, partagée en carrousel (socle/carrousel.js) : le récap devant tant qu'il est frais (du vendredi après
-   la clôture au lundi), l'investissement programmé ensuite */
-function bourseTop() { const R = ['wrap', wrapCard()], P = ['prog', ordCard()]; return carousel('invest', T() - wrapMonNow() <= 7 ? [R, P] : [P, R]); }
+/* la place des cartes de la Bourse, partagée en carrousel (socle/carrousel.js) : le récap devant tant qu'il est frais (du vendredi après
+   la clôture au lundi), l'investissement programmé ensuite ; un ordre à passer (now) prend le devant */
+function bourseTop(now) { const R = ['wrap', wrapCard()], P = ['prog', ordCard()]; return carousel('invest', !now && T() - wrapMonNow() <= 7 ? [R, P] : [P, R]); }
 
 /* ---------- l'image à partager : 1080 × 1350, le chiffre, la courbe, les indices ; montants masqués d'office ---------- */
 async function wrapImage(w, amt) {

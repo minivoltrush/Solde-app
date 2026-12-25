@@ -1,6 +1,7 @@
 /* Bourse · l'ordre programmé : la fiche de l'ordre qui suit un versement vers la Bourse (feuille ui.sheet = 'ord', ui.form.occ : son échéance).
    Avant le jour : le nombre de parts estimé et ce qui peut le changer. Le jour venu : la même fiche, à valider (prix payé facultatif).
-   Ouverte depuis la ligne discrète de l'accueil le jour même, « À venir », la carte de Bourse et Budget › Épargne programmée.
+   Ouverte depuis la ligne discrète de l'accueil le jour même, « À venir », Budget › Épargne programmée et, dans la Bourse, la ligne
+   « Prochain achat » du bloc bleu (ordNext) ou la carte (ordCard).
    Le dessin : le cours du dernier mois, posé sur des bandes ; chaque bande est un nombre de parts, celui que l'argent du versement permet à ce
    cours. À droite, d'aujourd'hui au jour de l'ordre, où le cours peut aller.
    Un compte qui a sa cible (option « cible ») : plusieurs titres à la fois, l'écran de bourse/cible.js remplace cette feuille.
@@ -21,7 +22,7 @@ const ordCur = c => curLab(c);
 /* un compte qui a sa cible (bourse/cible.js) : les lignes qui reçoivent quelque chose, et leur texte */
 const ordMany = x => x.tg.filter(l => l.n > 0).sort((a, b) => b.cost - a.cost);
 const ordTx = x => x.tg ? tgAnd(ordMany(x).map(l => ordN(l.n, x.frac) + ' ' + esc(shortName(S.invest.holdings[l.k])))) : '≈ ' + ordP(x.n, x.frac);
-const ordSay = x => x.tg ? tgAnd(ordMany(x).map(l => ordP(l.n, x.frac) + ' ' + xrDe(shortName(S.invest.holdings[l.k])))) : ordP(x.n, x.frac) + ' de ' + shortName(ordH(x));
+const ordSay = x => x.tg ? tgAnd(ordMany(x).map(l => ordP(l.n, x.frac) + ' ' + xrDe(shortName(S.invest.holdings[l.k])))) : ordP(x.n, x.frac) + ' ' + xrDe(shortName(ordH(x)));
 /* l'ordre concerne-t-il la ligne k ? */
 const ordFor = (x, k) => x.tg ? x.tg.some(l => l.k === k && l.n > 0) : x.k === k;
 const ordLong = i => JOURS[(i + 3) % 7] + ' ' + (E.parts(i).d === 1 ? '1er' : E.parts(i).d) + ' ' + MOIS_L[E.parts(i).m];
@@ -31,7 +32,7 @@ function ordRow(x, home) {
   const t = T(), nm = esc(shortName(ordH(x))), when = x.day === t ? (home ? 'Ordre du jour' : 'aujourd\'hui') : x.day < t ? 'Ordre du ' + dm(x.day) : ordLong(x.day);
   const sub = x.state === 'todo' ? 'Virement fait, ordre à passer' : x.day > t && x.i <= t ? 'Bourse fermée, ordre le ' + dm(x.day) : when;
   if (x.tg) { const L = ordMany(x), C = partCol(); return `<button class="od-r${home ? ' home' : ''}" data-a="ordOpen" data-v="${esc(x.id)}"><span class="grow">${L.length ? `<span class="od-tg">${L.map(l => `<span><i style="background:${C(l.k, 0)}"></i><b class="num">${ordN(l.n, x.frac)}</b><b>${esc(shortName(S.invest.holdings[l.k]))}</b></span>`).join('')}</span>` : `<b>Versement de ${money(x.a)}</b>`}<span class="sub">${L.length ? sub + ' · ≈\u00a0' + money(x.cost) : x.p ? ordNot(x, true) + ', l\'argent attend' : sub}</span></span><span class="mut" aria-hidden="true">›</span></button>`; }
-  return `<button class="od-r${home ? ' home' : ''}" data-a="ordOpen" data-v="${esc(x.id)}">${x.n ? `<span class="num od-rn">${ordN(x.n, x.frac)}</span><span class="grow"><b>${x.n >= 2 ? 'parts' : 'part'} de ${nm}</b><span class="sub">${sub} · ≈\u00a0${money(x.cost)}</span></span>` : `<span class="grow"><b>${nm}</b><span class="sub">${x.p ? 'Versement de ' + money(x.a) + ' · ' + ordNot(x) : sub + ' · ' + money(x.a)}</span></span>`}<span class="mut" aria-hidden="true">›</span></button>`;
+  return `<button class="od-r${home ? ' home' : ''}" data-a="ordOpen" data-v="${esc(x.id)}">${x.n ? `<span class="num od-rn">${ordN(x.n, x.frac)}</span><span class="grow"><b>${x.n >= 2 ? 'parts' : 'part'} ${esc(xrDe(shortName(ordH(x))))}</b><span class="sub">${sub} · ≈\u00a0${money(x.cost)}</span></span>` : `<span class="grow"><b>${nm}</b><span class="sub">${x.p ? 'Versement de ' + money(x.a) + ' · ' + ordNot(x) : sub + ' · ' + money(x.a)}</span></span>`}<span class="mut" aria-hidden="true">›</span></button>`;
 }
 /* accueil : les ordres du jour, et ceux des derniers jours restés à passer */
 const ordToday = () => ordList(T()).filter(x => x.i <= T() && (x.state === 'due' || x.state === 'todo' && x.day <= T() && (x.n || !x.p))); /* leur cours est relu au lancement (demarrage.js, soldeResume) */
@@ -41,6 +42,15 @@ function ordCard() {
   const P = E.progPlans(S, T()).filter(p => p.kind === 'inv'), O = ordList(), L = P.map(p => ({ p, x: O.find(x => x.rule === p.id && ['todo', 'due', 'next'].includes(x.state)) })); if (!L.some(l => l.x)) return progCard('inv');
   const tot = P.reduce((s, p) => s + p.month, 0);
   return `<div class="od-card"><button class="od-ct" data-a="progOpen"><span class="dt-k">Investissement programmé</span><span class="mut">${blE(tot)} par mois ›</span></button>${L.slice(0, 3).map(({ p, x }) => x ? ordRow(x) : `<button class="od-r" data-a="progEdit" data-v="${esc(p.id)}"><span class="grow"><b>${blE(p.a)} vers ${esc(pgName(p.dest))}</b><span class="sub">Choisissez le titre à acheter</span></span><span class="mut" aria-hidden="true">›</span></button>`).join('')}</div>`;
+}
+/* Bourse, dans le bloc bleu : le prochain achat en une ligne, qui ouvre sa fiche sans descendre jusqu'à la carte. L'argent d'un versement qui
+   n'achète pas encore une part attend : c'est alors le prochain versement. Le jour venu, la carte est en haut de la page et la remplace. */
+function ordNext() {
+  const P = featOn('prog') ? E.progPlans(S, T()).filter(p => p.kind === 'inv') : []; if (!P.length) return '';
+  const t = T(), x = ordList().filter(o => o.state === 'next' || o.state === 'todo' && o.day > t && (o.n || !o.p)).sort((a, b) => a.day - b.day)[0], go = (a, v, l, b) => `<button class="od-nx" data-a="${a}"${v ? ` data-v="${esc(v)}"` : ''}><span class="grow"><span>${l}</span><b>${b}</b></span><span aria-hidden="true">›</span></button>`;
+  if (!x) return go('progOpen', '', 'Investissement programmé', blE(P.reduce((s, p) => s + p.month, 0)) + ' par mois');
+  const n = x.tg ? ordMany(x).length : x.n ? 1 : 0, what = n > 1 ? ordTx(x) : n ? esc(ordSay(x)) : x.tg || x.p ? '' : esc(shortName(ordH(x)));
+  return what ? go('ordOpen', x.id, 'Prochain achat, ' + ordLong(x.day) + ' · ' + (n ? '≈\u00a0' + money(x.cost) : money(x.a)), what) : go('ordOpen', x.id, 'Prochain versement, ' + ordLong(x.i), money(x.a) + ' · ' + ordNot(x));
 }
 /* Le cours sur ses bandes : une bande par nombre de parts, celle de l'ordre en bleu ; x : l'ordre, n : ses parts */
 function ordChart(x, n) {

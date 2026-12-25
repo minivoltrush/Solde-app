@@ -29,7 +29,7 @@ function hDetail(c) {
 <div class="hl-calc-box">
 ${line('Variation réelle', c.real, 'de ' + money(c.prev.l.after) + ' à ' + money(l.after))}
 ${line('Attendu · opérations passées', c.ops, c.pass.length ? c.pass.map(passL).join(' · ') : 'aucune')}
-${line(expLab(c.prev.l.i, c.l.i), c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : fmt(c.dly) + ' / jour') + nxNote(c.nx))}
+${line(expLab(c.prev.l.i, c.l.i), c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : money(c.dly) + ' / jour') + nxNote(c.nx))}
 ${line((Math.abs(c.ord) <= 1000 ? 'Écart' : c.ord < 0 ? 'Dépassement' : 'Marge') + ' = réel − attendu', c.tot, Math.abs(c.ord) <= 1000 ? 'dans le prévu, à moins de 10 € près' : c.ord < 0 ? 'vous avez dépensé plus que prévu' : 'vous avez dépensé moins que prévu, ou reçu un peu plus', true)}
 ${c.exc ? line('dont dépense exceptionnelle', -c.exc, 'hors calcul de la dépense quotidienne') : ''}
 </div>

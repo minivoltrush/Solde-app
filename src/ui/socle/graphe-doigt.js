@@ -1,7 +1,8 @@
 /* Socle · graphiques lisibles au doigt (scrubChart, scrubWrap) et leurs écouteurs.
    Dépend de : ui, formats. Utilisé par Épargne, Bourse, Historique, Patrimoine, la semaine.
    Option ms (SC[id].ms) : la courbe se mesure entre deux jours d'un appui long (mesure.js) ; data-ax : la ligne des dates, cachée pendant la mesure. */
-/* Courbe avec échelle discrète et lecture au doigt : glisser sur la courbe affiche la date et la valeur */
+/* Courbe avec échelle discrète et lecture au doigt : glisser sur la courbe affiche la date et la valeur. Montants masqués : pas d'échelle en
+   euros, et la bulle ne garde que les pourcentages. */
 const SC = {};
 function niceStep(r) { const e = Math.pow(10, Math.floor(Math.log10(r || 1))), f = r / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
 /* o.rel : courbe en %, chaque point rapporté à sa référence (p.b s'il existe, sinon le premier point) par E.relPct ; ligne 0 % = la référence.
@@ -19,7 +20,7 @@ function scrubChart(id, P, o) {
   const mid = P[Math.floor((P.length - 1) / 2)], dl = i => dm(i) + (P[P.length - 1].t - P[0].t > 300 ? ' ' + String(E.parts(i).y).slice(2) : '');
   return `<div class="scrub" data-sc="${id}" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:6px">
 <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block;overflow:visible" role="img" aria-label="${esc(o.label || 'Évolution')}">${ticks.map(t => `<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="#E3E4E8" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`).join('')}<path d="${path}V${H}H0Z" fill="${col}" fill-opacity=".09"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>${bp ? `<path d="${bp}" fill="none" stroke="#575A63" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ''}</svg>
-${ticks.map(t => `<span aria-hidden="true" style="position:absolute;right:0;top:${(Y(t) - 15).toFixed(0)}px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">${ax(t)}</span>`).join('')}
+${(unit === '€' && S.settings.hidden ? [] : ticks).map(t => `<span aria-hidden="true" style="position:absolute;right:0;top:${(Y(t) - 15).toFixed(0)}px;font-size:10.5px;color:#9A9CA3;background:#FDFDFCcc;padding:0 2px;border-radius:3px">${ax(t)}</span>`).join('')}
 <i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none"></i><i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid ${col};display:none;pointer-events:none;transform:translate(-50%,-50%)"></i>
 <div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2"></div>
 </div><div class="mut" data-ax="${id}" style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px"><span>${dl(P[0].t)}</span><span>${dl(mid.t)}</span><span>${dl(P[P.length - 1].t)}</span></div>`;
@@ -40,14 +41,14 @@ function scrubAt(el, clientX) {
   const p = C.P[k], x = (C.fx ? C.fx(k) : k / (n - 1)) * r.width;
   if (navigator.vibrate && C.lastK != null && C.lastK !== k && E.parts(C.P[C.lastK].t).m !== E.parts(p.t).m) try { navigator.vibrate(6); } catch (e) {}
   C.lastK = k; el.classList.add('on');
-  const ln = el.querySelector('.sc-line'), dot = el.querySelector('.sc-dot'), tip = el.querySelector('.sc-tip'), v = C.unit === '€' ? fmt(Math.round(p.v * 100)) : num(p.v) + ' ' + C.unit;
+  const ln = el.querySelector('.sc-line'), dot = el.querySelector('.sc-dot'), tip = el.querySelector('.sc-tip'), v = C.unit === '€' ? money(Math.round(p.v * 100)) : num(p.v) + ' ' + C.unit;
   ln.style.display = 'block'; ln.style.left = x + 'px'; if (dot) { dot.style.display = 'block'; dot.style.left = x + 'px'; dot.style.top = C.Y(p.v, k) + 'px'; }
   if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.panelFn(k); pn.classList.add('on'); } return; }
   tip.style.display = 'block';
   if (C.tip) { tip.innerHTML = C.tip(p, k); tip.style.left = Math.max(tip.offsetWidth / 2, Math.min(r.width - tip.offsetWidth / 2, x)) + 'px'; return; }
-  if (C.u0) { const fu = x => C.u0 === '€' ? fmt(Math.round(x * 100)) : num(x) + ' ' + C.u0; tip.innerHTML = `<strong>${p.v > 0 ? '+' : p.v < 0 ? '−' : ''}${num(Math.abs(p.v), 2)} %</strong> <span style="opacity:.7">vs ${C.bl}</span><br><span style="opacity:.75">${dm(p.t)} ${E.parts(p.t).y} · ${fu(p.ov)} · ${C.bl} ${fu(p.ob)}</span>`; tip.style.left = Math.max(tip.offsetWidth / 2, Math.min(r.width - tip.offsetWidth / 2, x)) + 'px'; return; }
+  if (C.u0) { const fu = x => C.u0 === '€' ? money(Math.round(x * 100)) : num(x) + ' ' + C.u0; tip.innerHTML = `<strong>${p.v > 0 ? '+' : p.v < 0 ? '−' : ''}${num(Math.abs(p.v), 2)} %</strong> <span style="opacity:.7">vs ${C.bl}</span><br><span style="opacity:.75">${dm(p.t)} ${E.parts(p.t).y} · ${fu(p.ov)} · ${C.bl} ${fu(p.ob)}</span>`; tip.style.left = Math.max(tip.offsetWidth / 2, Math.min(r.width - tip.offsetWidth / 2, x)) + 'px'; return; }
   const ch = p.b != null ? (p.b ? (p.v / p.b - 1) * 100 : 0) : C.P[0].v ? (p.v / C.P[0].v - 1) * 100 : 0;
-  tip.innerHTML = `<strong>${v}</strong> <span style="opacity:.7">${ch >= 0 ? '+' : '−'}${num(Math.abs(ch), 1)} %${p.b != null ? ' vs versé' : ''}</span><br><span style="opacity:.75">${dm(p.t)} ${E.parts(p.t).y}${p.b != null ? ' · ' + C.bl + ' ' + fmt(Math.round(p.b * 100)) : ''}</span>`;
+  tip.innerHTML = `<strong>${v}</strong> <span style="opacity:.7">${ch >= 0 ? '+' : '−'}${num(Math.abs(ch), 1)} %${p.b != null ? ' vs versé' : ''}</span><br><span style="opacity:.75">${dm(p.t)} ${E.parts(p.t).y}${p.b != null ? ' · ' + C.bl + ' ' + money(Math.round(p.b * 100)) : ''}</span>`;
   tip.style.left = Math.max(tip.offsetWidth / 2, Math.min(r.width - tip.offsetWidth / 2, x)) + 'px';
 }
 function scrubEnd(el) { el.classList.remove('on'); ['.sc-line', '.sc-dot', '.sc-tip'].forEach(c => { const n = el.querySelector(c); if (n) n.style.display = 'none'; }); const C = SC[el.dataset.sc]; if (C) { C.lastK = null; if (C.panel) { const pn = document.getElementById(C.panel); if (pn) { pn.innerHTML = C.rest ? C.rest() : C.panelFn(C.P.length - 1); pn.classList.remove('on'); } } } }
