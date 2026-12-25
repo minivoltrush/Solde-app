@@ -333,6 +333,7 @@ require('./interets.js')(E, eq);
 require('./dividendes.js')(E, eq);
 require('./fiscal.js')(E, eq);
 require('./rapport.js')(E, eq);
+require('./chute.js')(E, eq);
 require('./invariants.js')(E, eq);
 // avancée du cycle de paie (accueil « chiffre vivant » et widgets)
 { const Sp=E.copy(S);Sp.pay.list=[{i:E.toDay('2026-11-26'),amount:152000},{i:E.toDay('2026-12-22'),amount:152000}];

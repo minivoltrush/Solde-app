@@ -215,7 +215,7 @@ function wrapSnap() {
 
 /* la place des cartes de la Bourse, partagée en carrousel (socle/carrousel.js) : le récap devant tant qu'il est frais (du vendredi après
    la clôture au lundi), l'investissement programmé ensuite ; un ordre à passer (now) prend le devant */
-function bourseTop(now) { const R = ['wrap', wrapCard()], P = ['prog', ordCard()]; return carousel('invest', !now && T() - wrapMonNow() <= 7 ? [R, P] : [P, R]); }
+function bourseTop(now) { const R = ['wrap', wrapCard()], P = ['prog', ordCard()], C = ['chute', now ? '' : chCard()]; return carousel('invest', !now && T() - wrapMonNow() <= 7 ? [R, P, C] : [P, R, C]); }
 
 /* ---------- l'image à partager : 1080 × 1350, le chiffre, la courbe, les indices ; montants masqués d'office ---------- */
 async function wrapImage(w, amt) {

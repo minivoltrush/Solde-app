@@ -38,7 +38,7 @@ function pageDisplay() {
    Ils ne règlent que les fonctions d'usage : ni l'apparence (OLED, chiffre vivant), ni les collections, ni le miroir,
    ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible,
    les biens et dettes et les envies s'il y en a : leur réserve ne disparaît pas d'un changement de modèle. */
-const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc', 'wrap', 'annee', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
+const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc', 'wrap', 'annee', 'chute', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
 const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
   ['std', 'Standard', 'Analyses et conseils compris.'],
@@ -94,6 +94,7 @@ const FEATS = [
       ['surplus', 'Surplus <span class="beta">BETA</span>', 'un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret.']]],
     ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Budget, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
     ['Quoi acheter ce mois-ci', 'Combien de parts de chaque titre, selon votre cible', [['cible', '', 'Vous fixez la part voulue de chaque ligne d\'un compte ; à chaque versement, Solde compte les parts à acheter pour vous en rapprocher, sans rien vendre. Solde ne recommande aucun titre. En bas de la Bourse, sous Répartition.']]],
+    ['Et si le marché chutait ?', 'Votre portefeuille après une baisse, et le temps pour remonter', [['chute', '', 'Dans la Bourse, la dernière des cartes à faire glisser, après vos lignes. Vous choisissez la baisse d\'un doigt : ce qui resterait, et quand votre portefeuille retrouverait sa valeur. Rien n\'est enregistré.']]],
     ['Biens et dettes', 'Logement, véhicule, prêts : votre patrimoine net', [['biens', '', 'En bas de l\'Épargne : la valeur d\'un bien, ce qu\'il reste à payer, et ce qui est vraiment à vous. Chaque prêt se calcule seul, relié à son échéance de Chaque mois.']]],
     ['Dates marquantes', 'Un point sur la courbe du patrimoine', [['marks', '', 'Nouveau travail, déménagement, gros achat : un point discret sur la courbe, et votre rythme avant et depuis. Se note sous la courbe, dans Patrimoine.']]],
     ['Envies', 'Un achat qui peut attendre', [['envies', '', 'Un nom, un prix : l\'app dit à quelle paie l\'achat passe, et peut en mettre une part de côté d\'ici là. Dans Budget › Prévisionnel.']]],
@@ -160,6 +161,7 @@ Object.assign(CHG, {
   compare: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   dort: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   aside: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  chute: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'chute') ui.view = null; save(); return render(); },
   wrap: (el, k) => { S.settings[k] = el.checked; save(); syncWidgets(); return render(); },
   wrapPop: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   annee: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
