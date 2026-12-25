@@ -117,6 +117,40 @@ with sync_playwright() as p:
     lance(recap(fin='2026-12-04')); pg.evaluate("window.soldeAction('update')"); pg.wait_for_timeout(200); va('une action d\'Android ne passe pas devant',vg()==0 and pg.locator('#u-b1').count()==1)
     pg.fill('#u-b1','351,20'); pg.click('.sheet [data-a=saveUpdate]'); pg.wait_for_timeout(250); va('ne revient pas après la saisie',vg('.play')==1); pg.wait_for_timeout(2700); va('reste à finir : '+txt('.vg-un')+txt('#vg-n'),txt('.vg-un')=='' and vg('.end')==1 and txt('.vg-a')=='Dépensé en tout')
     s=recap(); s['settings']['vgPop']=False; lance(s); va('s\'ouvre option coupée',vg()==0); ctx.close()
+    # « Votre année » (4.3.48), l'année entière : sur trois tailles d'écran, montants visibles ou masqués, avec un projet, six ou vingt-huit, aucune carte ne déborde ni
+    # n'est coupée ; un projet ouvert ramène à la même carte ; l'image à partager se fabrique, avec et sans épargne
+    ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris',reduced_motion='reduce'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.set_default_timeout(3000); pg.on('pageerror',lambda e:errs.append('année: '+str(e)))
+    CARTE="""()=>{const b=document.querySelector('.wr-body'),r=b.getBoundingClientRect(),o=[]; if(b.scrollHeight>b.clientHeight+1)o.push('trop haute, '+b.scrollHeight+' sur '+b.clientHeight);
+      for(const e of b.querySelectorAll('*')){if(e.ownerSVGElement)continue;const q=e.getBoundingClientRect(),s=getComputedStyle(e);if(q.width&&(q.left<-1||q.right>innerWidth+1))o.push('hors de l\\'écran : '+e.textContent.slice(0,30));
+        if(e.clientWidth&&e.scrollWidth>e.clientWidth+1&&s.overflowX!=='visible'&&s.textOverflow!=='ellipsis')o.push('coupé : '+e.textContent.slice(0,30))} return o}"""
+    def plein(st):
+        d0=20458  # 5 janv. 2026 : un petit projet deux fois par mois, en plus des six
+        for m in range(11):
+            for q in (0,1): a=d0+m*30+q*13; k='x%d%d'%(m,q); st['trips'].append({'id':k,'name':'Randonnée dans les gorges','ico':'🥾','start':a,'end':a+1+m%4,'budget':15000+m*2500,'seen':1}); st['extras'].append({'id':'e'+k,'label':'Billets','amount':-(9000+m*3100+q*4000),'i':a,'trip':k})
+    def ouvre(f=None,**o):
+        st=json.loads(G.STATE); G.ANNEE(f,**o)(st); pg.goto(url); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(250); act('tab','invest')
+    tot=0
+    for nom,f,o,n in [('six projets',None,{},13),('montants masqués',G.CACHE,{},13),('vingt-huit projets',plein,{},13),('un projet',None,{'trips':[1]},12),('sans épargne',G.SANS_EPARGNE,{},10),('suivi en août',None,{'from':'2026-08-13'},13)]:
+        ouvre(f,**o)
+        for w,h in [(390,844),(360,640),(320,568)] if n==13 and not o else [(320,568)]:
+            pg.set_viewport_size({'width':w,'height':h}); act('yrOpen','2026'); k=pg.locator('.wr-segs i').count(); tot+=k
+            if k!=n: errs.append('année, %s : %d cartes au lieu de %d'%(nom,k,n))
+            for j in range(k):
+                if j: pg.evaluate("()=>{const x=document.createElement('button');x.dataset.a='wrapGo';x.dataset.v='1';document.body.appendChild(x);x.click();x.remove()}"); pg.wait_for_timeout(25)
+                errs+=['année, %s, %d × %d, carte %d (%s) : %s'%(nom,w,h,j+1,pg.locator('.wr-k').first.inner_text(),x) for x in pg.evaluate(CARTE)]
+            act('wrapClose')
+        pg.set_viewport_size({'width':390,'height':844})
+        if nom in ('six projets','sans épargne'):
+            pg.evaluate("()=>{window.__im=null;window.AndroidBridge.shareImage=(n,d)=>{window.__im=[n,d]}}"); act('yrOpen','2026'); act('yrShare'); pg.wait_for_timeout(700)
+            im=pg.evaluate("()=>new Promise(r=>{if(!window.__im)return r(null);const i=new Image();i.onload=()=>r([window.__im[0],i.width,i.height]);i.onerror=()=>r(null);i.src='data:image/png;base64,'+window.__im[1]})"); im==['solde-annee-2026.png',1080,1350] or errs.append('année, %s : image %s'%(nom,im)); act('wrapClose')
+        if nom=='six projets':
+            act('yrOpen','2026'); [act('wrapGo','1') for _ in range(5)]; pg.click('[data-a=yrTrip][data-v=p2]'); pg.wait_for_timeout(120); av=pg.locator('[data-a=navBack]').first.inner_text(); pg.locator('[data-a=navBack]').first.click(); pg.wait_for_timeout(120); 'Votre année' in av and pg.locator('.wr-k').first.inner_text().upper()=='UN PAR UN' or errs.append('année : le retour d\'un projet ('+av+') ne ramène pas à sa carte')
+    # la fiche du 26 décembre : sur l'accueil seulement ; déjà dans une autre page, elle ne passe pas par-dessus, n'est pas comptée comme vue et revient à l'ouverture suivante
+    ctx.clock.set_fixed_time(G.datetime(2026,12,26,14,30,tzinfo=G.ZoneInfo('Europe/Paris'))); pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const v=sessionStorage.getItem('ailleurs');if(!v)return;for(const [a,x] of JSON.parse(v)){const e=document.createElement('button');e.dataset.a=a;e.dataset.v=x;document.body.appendChild(e);e.click();e.remove()}})")
+    for ici,ou in [('Réglages',[['tab','settings'],['sub','data']]),('un livret',[['tab','savings'],['openSaving','0']]),('le patrimoine',[['view','patri']]),('',None)]:
+        st=json.loads(G.STATE); G.ANNEE(G.INVITE)(st); pg.goto(url); pg.evaluate("([s,v])=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s);v?sessionStorage.setItem('ailleurs',v):sessionStorage.removeItem('ailleurs')}",[json.dumps(st),json.dumps(ou) if ou else '']); pg.goto(url); pg.wait_for_timeout(400)
+        la=pg.locator('.yr-pop').count(); vu=pg.evaluate("()=>JSON.parse(localStorage.getItem('solde.v2')).yrSeen"); (la,vu)==((0,0) if ou else (1,2026)) or errs.append('année : la fiche, %s, %d ouverte, vue %s'%(ici or 'accueil',la,vu))
+    print('année :',tot,'cartes, trois tailles'); ctx.close()
     # l'Aide (4.3.39), à 320 px, sans puis avec la carte à débit différé : chaque page se dessine sans déborder, propose une suite, et chacun de ses boutons mène
     # quelque part (sauf le mode test, qui recharge) ; la recherche répond en tapant, la page s'ouvre au paragraphe trouvé et le retour rend les résultats
     AIDE="""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},all=s=>[...document.querySelectorAll(s)],

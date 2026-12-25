@@ -304,6 +304,22 @@ def RECAP(k='lis', seen=1, fin='2026-12-07', plus=(), **tr):
     def f(st): st.clear(); st.update(json.loads(subprocess.check_output(['node', '-e', RJS, json.dumps({'trips': L, 'ops': ops, 'fin': fin})], cwd=ROOT, text=True)))
     return f
 RC = lambda *a, **k: [('etat', RECAP(*a, **k)), A('openTrip', 'tp')]
+# ANNEE() : l'année entière de test/annee-etat.js (fictive), vue le 8 déc., pour « Votre année » ; o : from (suivi commencé en route), trips (les projets gardés, par
+# rang) ; f : une retouche de l'état. YA(n) : le récap ouvert à la carte n
+AJS = """process.env.TZ = 'Europe/Paris'; const E = require('./src/calc/engine.js'), t = E.toDay('2026-12-08'), S = require('./test/annee-etat.js')(E, t, JSON.parse(process.argv[1]));
+E.tripUsed(S, require('./src/calc/history.js')(E, () => S, () => t, { now: () => new Date('2026-12-08T14:30:00').getTime() }).tripUse()); process.stdout.write(JSON.stringify(S));"""
+AN = {}
+def ANNEE(f=None, **o):
+    def g(st):
+        k = json.dumps(o)
+        if k not in AN: AN[k] = subprocess.check_output(['node', '-e', AJS, k], cwd=ROOT, text=True)
+        st.clear(); st.update(json.loads(AN[k])); f and f(st)
+    return g
+def INVITE(st): st.update(yrSeen=0); [tr.update(seen=1) for tr in st['trips']]  # le récap d'un projet tout juste fini passerait devant
+def SANS_EPARGNE(st): st.update(savings=[], moves=[], projects=[]); st['invest'].update(holdings=[]); st['monthly'] = [m for m in st['monthly'] if not m.get('dest')]
+def RIEN(st): SANS_EPARGNE(st); st.update(log=[], history=[], trips=[], extras=[], envies={'list': [], 'log': [], 'plan': [], 'past': []})
+CACHE = lambda st: st['settings'].update(hidden=True)
+YA = lambda n, f=None, **o: [('etat', ANNEE(f, **o)), A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * n
 # Carte à débit différé (fictive) : suivie depuis la mise à jour du 5 déc., débitée à la fin du mois ; 182,40 € au départ, quatre achats notés, un prévu vendredi
 def CARTE(st, **k):
     O = lambda n, i, a, l, x=0, **z: dict({'id': 'c%d' % n, 'i': i, 'at': i * 86400000 + 43200000, 'a': a, 'l': l, 'x': x, 'k': 24323}, **z)
@@ -389,7 +405,12 @@ SCENES = [
   ('reglages-trips-envies', WI2 + SET('trips')), ('reglages-trips-envie', [('etat', ENVIE(AISE, 60000, 9000))] + SET('trips')), ('reglages-trips-envies-liste', WI2 + SET('options') + [CH('frise', chk=False)] + SET('trips')), ('accueil-envie-prete', [('etat', ENVIE(AISE, 9000, 9000))]), ('accueil-envie-reconnue', [('etat', ENVIE(AISE, 18000, 6000, 21000))]),
   ('recap-bourse-semaine-avant', [A('tab', 'invest'), A('wrapOpen'), A('wrapWeek', '-1')]),
 ] + [('recap-bourse-' + str(n), [A('tab', 'invest'), A('wrapOpen')] + [A('wrapGo', '1')] * n) for n in range(7)] + [
-] + [('annee-' + str(n), [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * n) for n in range(5)] + [
+] + [('annee-' + str(n), [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * n) for n in range(6)] + [
+] + [('annee-pleine-%02d' % n, YA(n)) for n in range(13)] + [('annee-pleine-masque-%02d' % n, YA(n, CACHE)) for n in range(13)] + [('annee-suivi-aout-%02d' % n, YA(n, **{'from': '2026-08-13'})) for n in (4, 5, 6, 7, 9, 10, 11)] + [
+  ('annee-un-projet', YA(4, trips=[0])), ('annee-un-projet-maison', YA(4, trips=[4])), ('annee-un-projet-en-cours', YA(4, trips=[5])), ('annee-un-projet-en-partie', YA(4, trips=[3], **{'from': '2026-08-13'})), ('annee-sans-projet', YA(4, trips=[])), ('annee-sans-epargne', YA(0, SANS_EPARGNE)), ('annee-sans-epargne-fin', YA(9, SANS_EPARGNE)), ('annee-rien', YA(0, RIEN)),
+  ('annee-carte', [('etat', ANNEE()), A('view', 'patri')]), ('annee-carte-sans-epargne', [('etat', ANNEE(SANS_EPARGNE)), A('tab', 'savings')]), ('annee-projet', YA(5) + [A('yrTrip', 'p2')]), ('annee-projet-retour', YA(5) + [A('yrTrip', 'p2'), A('navBack')]), ('annee-projet-detour', YA(5) + [A('yrTrip', 'p2'), A('tab', 'budget'), A('openTrip', 'p2')]),
+  ('annee-invitation', [('etat', ANNEE(INVITE)), ('jour', 2026, 12, 26)]), ('annee-invitation-sans-epargne', [('etat', ANNEE(lambda s: (SANS_EPARGNE(s), INVITE(s)))), ('jour', 2026, 12, 26)]),
+  ('annee-janvier', [('etat', ANNEE()), ('jour', 2027, 1, 5), A('yrOpen')]), ('annee-janvier-projets', [('etat', ANNEE()), ('jour', 2027, 1, 5), A('yrOpen')] + [A('wrapGo', '1')] * 4),
   ('age', [('etat', lambda s: s['settings'].update(age=True)), A('ageOpen')]),
   ('age-historique', [('etat', lambda s: s['settings'].update(age=True))] + SET('hist')),
   ('vue-flux-passe', [('etat', RICHE), A('bilanOpen', '20784'), A('fluxPast', '20784'), A('fxPick', 'vie')]), ('vue-blocs', [A('blocsGo')]), ('vue-blocs-ligne', [A('blocsGo'), A('bkBy', 'line'), A('bkPick', 'h0')]), ('reprise', RI('cpt')), ('reprise-comptes', RI('cpt', 1)), ('reprise-livrets', RI('liv', 1)), ('reprise-bourse', RI('inv', 1)), ('feuille-bourse-ajouter', [A('tab', 'invest'), A('bourseAdd')]),
@@ -402,7 +423,7 @@ SCENES = [
   ('xray-masque', [('etat', lambda s: s['settings'].update(xray=True, hidden=True)), A('tab', 'invest'), A('xrOpen')]),
   ('annee-mosaique-avril', [A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), ('f', '#yr-range', '4')]),
   ('annee-masque', [('etat', lambda s: s['settings'].update(hidden=True)), A('tab', 'invest'), A('yrOpen', '2026'), A('wrapGo', '1'), A('wrapGo', '1')]),
-  ('annee-montants-image', [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * 4 + [A('wrapImgAmt')]),
+  ('annee-montants-image', [A('tab', 'invest'), A('yrOpen', '2026')] + [A('wrapGo', '1')] * 5 + [A('wrapImgAmt')]),
   ('mode-test-accueil', [A('demoStart'), ('recharge',)]), ('mode-test-historique', [A('demoStart'), ('recharge',), A('tab', 'budget'), A('sub', 'hist')]),
   ('mode-test-sauvegarde', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'data')]), ('mode-test-aide', [A('demoStart'), ('recharge',), A('tab', 'settings'), A('sub', 'help')]),
   ('accueil-tour', [A('replayTour')]), ('accueil-tour-3', [A('replayTour'), A('tourNext'), A('tourNext')]), ('accueil-guide', [A('showGuide')]),

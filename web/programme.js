@@ -72,9 +72,9 @@ function invIn(st, t, dest) {
    frais compris), at }].
    Montant saisi (acc.cash, le jour cashI, à l'heure cashT) : on part de lui, avec ce qui est arrivé ou enregistré après.
    Versements déclarés (acc.dep) : tout depuis le début. Ni l'un ni l'autre : on part de zéro au premier virement ou à la première validation,
-   et un achat payé avec un argent inconnu ne passe pas sous zéro. null : rien pour le suivre. */
-function invCash(st, t, acc, orders) {
-  const F = invIn(st, t, 'i:' + acc.id), V = (((st.invest || {}).divs) || []).filter(d => d.acc === acc.id && d.i <= t).map(d => ({ i: d.i, a: d.a, at: d.at || 0, sure: true })), sum = L => L.reduce((x, o) => x + o.a, 0), O = orders.filter(o => o.i <= t);
+   et un achat payé avec un argent inconnu ne passe pas sous zéro. null : rien pour le suivre. FT : invIn, déjà lu jusqu'à t ou plus tard. */
+function invCash(st, t, acc, orders, FT) {
+  const F = FT ? FT.filter(o => o.i <= t) : invIn(st, t, 'i:' + acc.id), V = (((st.invest || {}).divs) || []).filter(d => d.acc === acc.id && d.i <= t).map(d => ({ i: d.i, a: d.a, at: d.at || 0, sure: true })), sum = L => L.reduce((x, o) => x + o.a, 0), O = orders.filter(o => o.i <= t);
   if (acc.cash != null) { const d = acc.cashI || 0, T0 = acc.cashT || 0, after = o => o.i > d || (T0 && o.at > T0); return Math.max(0, acc.cash + sum(F.filter(after)) + sum(O.concat(V).filter(o => o.i > d || (T0 && o.i === d && o.at > T0)))); }
   if (acc.dep) return Math.max(0, acc.dep + sum(F) + sum(O) + sum(V));
   F.push(...V); F.sort((a, b) => a.i - b.i); const f0 = F.find(o => o.sure); if (!f0) return null;

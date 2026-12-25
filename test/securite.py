@@ -16,7 +16,8 @@
    chaque étape du guide, le patrimoine net et le bilan ; l'offre lue par Claude revient piégée.
 7. Sauvegardes dans Drive (reglages/drive.js) et changement de situation (reglages/situation.js) : nom du fichier, jours et copies piégés, libellés piégés.
 8. Projets « Sur mesure » (previsionnel/sur-mesure.js, projet-jours.js, voyages.js) : noms, émoji et réglages piégés, la page, le panneau, la feuille d'une dépense.
-Les huit parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
+9. « Votre année » (patrimoine/annee.js, annee-vie.js) : l'année entière aux textes, émojis et identifiants piégés, chaque carte, le récap d'un projet et le retour, l'image, l'invitation.
+Les neuf parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
 """
 import json, os, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -41,9 +42,10 @@ ETAT['envies'] = {'list': [{'id': 'v1', 'name': 'Machine à café', 'ico': '', '
                   'fix': [{'key': 'mq', 'id': '', 'log': [], 'plan': [], 'rel': 0}], 'past': [{'id': 'v0', 'name': 'Casque', 'ico': '🎧', 'a': 8000, 'paid': 7900, 'i': 20750}], 'cyc': 20784}
 # un versement vers la Bourse sans titre choisi : la fiche de l'ordre et ses titres proposés
 ETAT['monthly'].append({'id': 'mo', 'day': 12, 'amount': -15000, 'label': 'Versement PEA', 'on': True, 'dest': 'bourse', 'destFrom': 20700, 'from': 20700})
-for tr in ETAT['trips']: tr['seen'] = 1  # ces écrans prennent la date du jour : un voyage tout juste fini ouvrirait son récap à la place de l'accueil (vu dans projets)
+for tr in ETAT['trips']: tr['seen'] = 1  # ces écrans prennent la date du jour : un voyage tout juste fini ouvrirait son récap à la place de l'accueil (vu dans projets),
+ETAT['yrSeen'] = 9999  # et du 20 décembre à la fin de janvier, la fiche « Votre année » s'ouvrirait par-dessus (vue dans annee)
 PIEGE = '<img src=x onerror="window.__x=1"><svg onload="window.__x=1"></svg>"\'><b>'
-TEXTES = {'name', 'label', 'l', 'note', 'lab'}
+TEXTES = {'name', 'label', 'l', 'note', 'lab', 'bank', 'text'}; LISTES = {'done', 'late', 'early'}  # les textes libres que E.safeIn (engine.js, FREE) laisse passer tels quels : tous piégés ici
 VUES = ['abos', 'age', 'bilan', 'blocs', 'cmp', 'collect', 'cycles', 'dort', 'fisc', 'flux', 'patri', 'rapport', 'recap', 'trecap', 'trip']
 LIGNES = r'/^(edit|open)|Open$|Edit$|^hist|^day/'
 
@@ -73,10 +75,11 @@ def pieger(st):
         if isinstance(x, dict):
             for k, v in x.items():
                 if k in TEXTES and isinstance(v, str) and v.strip(): orig.add(v)
+                if k in LISTES and isinstance(v, list): orig.update(x for x in v if isinstance(x, str) and x.strip())
                 collecte(v)
         elif isinstance(x, list):
             for v in x: collecte(v)
-    collecte(st)
+    collecte(st); orig -= {b['id'] for b in st['banks']}  # « bank » est tantôt un nom, tantôt l'identifiant d'un compte : ceux-là sont piégés par la vraie porte d'entrée (partie 9)
     def remplace(x):
         if isinstance(x, dict): return {k: remplace(v) for k, v in x.items()}
         if isinstance(x, list): return [remplace(v) for v in x]
@@ -390,6 +393,66 @@ def biens(b, err):
     act('bwNext'); vu('guide › offre lue, suite'); pg.close(); return n
 
 
+def annee(b, err, m):
+    """« Votre année » (ui/patrimoine/annee.js, annee-vie.js), à date figée : l'année entière aux noms, émojis et identifiants piégés, chaque carte, montants visibles ou masqués ; le récap
+    d'un projet ouvert depuis sa ligne et le retour ; l'image à partager (m = 0) ; la même par un fichier importé, puis une sauvegarde aux valeurs fausses (m = 1)."""
+    import golden as G
+    pg = b.new_page(viewport={'width': 412, 'height': 900}); pg.set_default_timeout(3000); pg.clock.set_fixed_time(G.NOW); pg.add_init_script(G.MOCK); n = 0
+    pg.on('pageerror', lambda e: err.append('page (année), ' + OU[0] + ' : ' + str(e)))
+    url = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
+    def act(a, v=''):
+        pg.evaluate("([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }", [a, v]); pg.wait_for_timeout(50)
+    def vu(nom):
+        nonlocal n; n += 1; OU[0] = nom
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('img[src=\"x\"], svg[onload], [onerror]').length > 0"): err.append('injection par « Votre année » : ' + nom)
+    def depart(nom, st):
+        OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab', 'invest')
+    def etat(f=None, **o):
+        st = {}; G.ANNEE(f, **o)(st); st['settings']['marks'] = True; st['marks'] = [{'id': 'k1' + PIEGE, 'i': 20716, 'l': 'Travail' + PIEGE}]; st = pieger(st)[0]
+        for e in st['extras']: e.update(trip=e['trip'] + PIEGE) if e.get('trip') else None
+        for tr in st['trips']: tr.update(id=tr['id'] + PIEGE, ico=PIEGE)
+        for e in st['envies']['past']: e['ico'] = PIEGE
+        for a in st['savings']: a['id'] += PIEGE
+        for h in st['invest']['holdings']: h['env'] = PIEGE
+        return st
+    def cartes(nom):
+        act('yrOpen', '2026'); k = pg.locator('.wr-segs i').count(); L = []
+        for j in range(k):
+            if j: act('wrapGo', '1')
+            vu(f'{nom} › carte {j + 1}'); L += [pg.locator('.wr-k').first.inner_text().lower()] if 'onerror=' in pg.evaluate("() => document.getElementById('wrap').textContent") else []
+        return k, L
+    if not m:
+        depart('année', etat()); k, L = cartes('année')
+        if k != 13 or len(L) < 7: err.append(f'année : {k} cartes, textes piégés affichés tels quels sur {len(L)} seulement ({", ".join(L)})')
+        pg.evaluate("() => { window.__im = null; window.AndroidBridge.shareImage = (n, d) => { window.__im = d; }; }"); act('wrapImgAmt'); act('yrShare'); pg.wait_for_timeout(600); vu('année › image')
+        if not pg.evaluate('() => !!window.__im'): err.append('année : pas d\'image à partager')
+        act('wrapClose'); act('yrOpen', '2026'); [act('wrapGo', '1') for _ in range(5)]; pg.locator('[data-a=yrTrip]').first.click(); pg.wait_for_timeout(100); vu('année › récap d\'un projet')
+        if 'Le récap' not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('année : le récap du projet ne s\'ouvre pas')
+        act('navBack'); vu('année › retour'); act('wrapClose'); act('view', 'patri'); vu('année › Patrimoine'); act('tab', 'savings'); vu('année › Épargne')
+        depart('année masquée', etat(G.CACHE)); cartes('année masquée'); depart('année, un projet', etat(trips=[1])); cartes('année, un projet')
+        st = etat(G.SANS_EPARGNE); st['yrSeen'] = 0; [tr.update(seen=1) for tr in st['trips']]; pg.clock.set_fixed_time(G.datetime(2026, 12, 26, 14, 30, tzinfo=G.ZoneInfo('Europe/Paris'))); depart('année, invitation', st); vu('année, invitation'); pg.clock.set_fixed_time(G.NOW)
+        pg.close(); return n
+    # par la vraie porte d'entrée (un fichier importé), avec des identifiants, des jours et des types piégés partout : les anciennes pages non plus n'en écrivent rien
+    pg.goto('about:blank'); st = etat(); ids = set()
+    def cherche(x):
+        if isinstance(x, dict): [ids.add(v) for k, v in x.items() if k == 'id' and isinstance(v, str)]; [cherche(v) for v in x.values()]
+        elif isinstance(x, list): [cherche(v) for v in x]
+    cherche(st); Q = lambda s: (lambda a, b: a + PIEGE + b if a in ids and PIEGE not in a else s)(*((s.split('@')[0], s[len(s.split('@')[0]):]))) if ':' not in s else s.split(':', 1)[0] + ':' + Q(s.split(':', 1)[1])
+    R = lambda x: {Q(k): R(v) for k, v in x.items()} if isinstance(x, dict) else [R(v) for v in x] if isinstance(x, list) else Q(x) if isinstance(x, str) else x
+    st = R(st); st.update(app='solde', v=2, recv=[{'id': 'r1' + PIEGE, 'name': 'Prime', 'mode': 'sure', 'a': 5000, 'due': 'none', 'bank': 'b1' + PIEGE, 'got': None}], pend=[{'id': 'p1' + PIEGE, 'name': 'Courses', 'a': 900, 'i': PIEGE, 'bank': 'b1' + PIEGE, 'done': None}]); st['pay']['status'] = PIEGE; st['savings'][1]['type'] = 'ldds' + PIEGE; OU[0] = 'année, import'
+    pg.goto(url); pg.evaluate("() => { localStorage.clear(); localStorage.setItem('solde.news', '999'); }"); pg.goto(url); pg.wait_for_timeout(200)
+    pg.locator('input[type=file]').first.set_input_files({'name': 'sauvegarde.json', 'mimeType': 'application/json', 'buffer': json.dumps(st).encode()}); pg.wait_for_timeout(300); act('confirmImport'); pg.wait_for_timeout(300); vu('import › accueil')
+    if 'À venir' not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('année : la sauvegarde piégée ne s\'importe pas')
+    for nom, a, v in [('Budget', 'tab', 'budget'), ('Prévisionnel', 'sub', 'trips'), ('Chaque mois', 'sub', 'monthly'), ('Paies', 'sub', 'pay'), ('Historique', 'sub', 'hist'), ('Épargne', 'tab', 'savings'), ('un livret', 'openSaving', '0'), ('Bourse', 'tab', 'invest'), ('Patrimoine', 'view', 'patri'), ('fiscalité', 'fiscOpen', ''), ('cash flow', 'view', 'flux'), ('mise à jour', 'openUpdate', '')]: act(a, v); vu('import › ' + nom)
+    act('close'); k, L = cartes('import')
+    if k < 12: err.append(f'année : {k} cartes après l\'import piégé')
+    # des valeurs fausses, comme en aurait une sauvegarde modifiée à la main : rien ne s'exécute, le récap s'ouvre
+    st = etat(); st['trips'][0].update(budget=PIEGE); st['trips'][1].update(use=PIEGE); st['envies']['past'] = [{'id': PIEGE, 'i': PIEGE, 'name': PIEGE, 'paid': PIEGE}, {'id': 'e', 'i': 20700, 'name': PIEGE, 'paid': 100, 'ico': 5}]; st['projects'] = [{'id': PIEGE, 'name': PIEGE, 'goal': PIEGE, 'accts': PIEGE, 'hit': PIEGE}, {'id': 'g', 'name': PIEGE, 'goal': 5, 'accts': [], 'hit': 20700}]; st['history'] = [{'i': 20400, 'v': PIEGE}] + st['history']
+    depart('année, valeurs fausses', st)
+    if not cartes('année, valeurs fausses')[0]: err.append('année : des valeurs fausses empêchent le récap')
+    pg.close(); return n
+
+
 def drive(b, err):
     """Un fichier de sauvegardes venu d'ailleurs : nom, jours et contenu piégés ; puis la page Changer de situation avec des libellés piégés."""
     pg = b.new_page(viewport={'width': 412, 'height': 900}); n = 0; st = pieger(ETAT)[0]
@@ -416,7 +479,7 @@ def drive(b, err):
 
 
 def partie(km):
-    """Une des huit parties (indépendantes, chacune son navigateur ; les deux premières en quatre parts). Rend (partie, écrans, échecs)."""
+    """Une des neuf parties (indépendantes, chacune son navigateur ; les deux premières en quatre parts). Rend (partie, écrans, échecs)."""
     k, m = km; err = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -448,6 +511,7 @@ def partie(km):
         elif k == 4: n = reprise(b, err)
         elif k == 5: n = envies(b, err)
         elif k == 10: n = divers(b, err)
+        elif k == 11: n = annee(b, err, m)
         elif k == 6: n = biens(b, err)
         elif k == 8: n = projets(b, err, m)
         else: n = drive(b, err)
@@ -456,10 +520,11 @@ def partie(km):
 
 
 def main():
-    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (8, 1), (10, 0)]))
+    # les parties attendent bien plus qu'elles ne calculent (≈ 1 min de processeur en tout) : douze à la fois, les plus longues d'abord
+    with ProcessPoolExecutor(12) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(10, 0), (6, 0), (3, 0), (8, 0), (8, 1), (11, 0), (11, 1), (4, 0), (5, 0), (7, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(11)} de « Votre année » piégée, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

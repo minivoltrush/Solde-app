@@ -1,7 +1,9 @@
 /* Réglages · données : sauvegarde automatique, export, import d'un fichier ou des données envoyées par le PC, sélecteur de fichiers Android.
-   Dépend de : dvBlock, dvIs, dvRead (drive.js), BR.saveFile, E.fromLegacy, E.migrateSaving, E.normPay, mirLost et mirClock (reglages/miroir.js). */
-/* une sauvegarde lue (fichier, ou envoi du PC : legacy faux) : les données prêtes, ou null si elle n'est pas reconnue */
+   Dépend de : dvBlock, dvIs, dvRead (drive.js), BR.saveFile, E.fromLegacy, E.migrateSaving, E.normPay, E.safeIn, mirLost et mirClock (reglages/miroir.js). */
+/* une sauvegarde lue (fichier, copie de Drive, ou envoi du PC : legacy faux) : les données prêtes, ou null si elle n'est pas reconnue. La seule porte d'entrée de données venues
+   d'ailleurs : E.safeIn y retire de quoi écrire dans une page */
 function impParse(o, legacy) {
+  if (o && o.app === 'solde') o = E.safeIn(o);
   const n = o && o.app === 'solde' && o.v === 2 ? (o.savings = (o.savings || []).map(E.migrateSaving), E.cardOld(E.normPay(o))) : legacy && o && o.historique_quotidien ? E.fromLegacy(o, T()) : null;
   return n && n.banks ? n : null;
 }

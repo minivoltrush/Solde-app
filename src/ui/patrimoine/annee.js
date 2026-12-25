@@ -1,12 +1,15 @@
-/* « Votre année » : le récap de l'année en cartes plein écran (le moteur de #wrap, bourse/semaine.js, avec ui.wrap = { yr, k, amt, mk }),
-   le patrimoine rejoué mois par mois en mosaïque (calc/annee.js : un bloc par placement, sa surface suit son montant, la mosaïque grandit avec
-   le patrimoine ; rejouée d'elle-même à l'ouverture, puis au doigt), sa carte en tête de Patrimoine et d'Épargne en décembre et en janvier,
-   la feuille d'invitation une fois par an (du 20 décembre à fin janvier) et l'image à partager.
-   Règles : tout est calculé sur le téléphone (livrets, ordres et clôtures), rien n'est demandé à Claude ; les comptes courants n'y sont
-   pas (leur solde suit la paie, pas le patrimoine : demandé par l'auteur) ; montants masqués :
-   pourcentages seuls ; l'image se partage montants masqués d'office ; option « annee » (featOn), coupée : tout disparaît.
-   Dépend de : E.yearOf, yearFresh, yearDays, yearLiv, yearInv, yearBook, mosaic, yearInterest, yearSaved, dietz ;
-   patriData, PAMBER, PGREEN (patrimoine.js), avUcOf, clLoad, clSync, fx, envOf, ENVCOL, wrE0, wrPc, wrHid, wrBars, wrapDraw, carousel. */
+/* « Votre année » : le récap de l'année en cartes plein écran (le moteur de #wrap, bourse/semaine.js, avec ui.wrap = { yr, k, amt, mk }).
+   D'abord le patrimoine : le chiffre, l'année rejouée mois par mois en mosaïque (calc/annee.js : un bloc par placement, sa surface suit son montant, la
+   mosaïque grandit avec le patrimoine ; rejouée d'elle-même à l'ouverture, puis au doigt), d'où vient la hausse, ce qui a le plus bougé. Puis la vie de
+   tous les jours (patrimoine/annee-vie.js). Sa carte est en tête de Patrimoine et d'Épargne en décembre et en janvier ; la feuille d'invitation vient une
+   fois par an (du 20 décembre à fin janvier) ; l'image se partage.
+   Règles : tout est calculé sur le téléphone, rien n'est demandé à Claude ; les comptes courants ne sont pas dans le patrimoine de l'année (leur solde
+   suit la paie : demandé par l'auteur) ; ce qui existait avant d'être ajouté à Solde n'est pas un gain (E.yearOwn, E.yearCash) ; sans livret ni Bourse, les
+   cartes du patrimoine n'y sont pas ; montants masqués : pourcentages seuls ; l'image se partage montants masqués d'office ; option « annee »
+   (featOn), coupée : tout disparaît.
+   Dépend de : E.yearOf, yearFresh, yearDays, yearOwn, yearLiv, yearCash, yearInv, yearMarket, yearBook, yearRise, mosaic, yearInterest, intPaid, dietz ;
+   ylData, ylCards, ylCounts, ylAny (annee-vie.js) ; patriData, PAMBER, PGREEN (patrimoine.js), avUcOf, avUcAt, acctOrds, hChain, clLoad, clSync, fx, envOf,
+   ENVCOL, wrE0, wrPc, wrHid, wrBars, wrapDraw, carousel. */
 const YR_M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const YR_W = 340, YR_H = 284, YR_AR = YR_W / YR_H;
 const yrOn = () => featOn('annee');
@@ -15,30 +18,37 @@ const yrFam = g => ({ liv: ['Épargne', '#0F7A36'], inv: ['Bourse', PAMBER], col
 /* encre lisible sur la couleur d'un bloc */
 const yrInk = c => { const n = parseInt(String(c).slice(1), 16); if (!(n >= 0)) return '#fff'; const L = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; return L > 0.62 ? '#101114' : '#fff'; };
 
-/* les valeurs de l'année : livrets (unités de compte comprises), Bourse par enveloppe (au cours du jour au bout), collection */
+/* les valeurs de l'année : livrets (unités de compte comprises), Bourse par enveloppe (espèces comprises, au cours du jour au bout), collection.
+   L'année part du 1er janvier dès qu'une chose était connue avant lui (ou ne valait rien : un livret ouvert avec votre argent, une ligne achetée) ; sinon,
+   du premier jour connu */
 function yrData(y) {
-  const t = T(), days = E.yearDays(y, t), last = days.length - 1, today = days[last] >= t, D = patriData(), cache = S.invest.cache || {};
-  let IV = { items: [], flows: [], inv: days.map(() => 0) };
-  try { IV = E.yearInv(S, days, clLoad(), c => fx(c), envOf, h => (cache[h.sym] || {}).price || 0); } catch (e) {}
-  if (today) D.pea.envs.forEach(e => { let x = IV.items.find(z => z.env === e.env); if (!x) IV.items.push(x = { id: 'e:' + e.env, g: 'inv', l: e.env, env: e.env, v: days.map(() => 0) }); x.v[last] = e.v; });
-  IV.items.forEach(x => { x.l = x.env === 'Compte-titres' ? 'Compte-titres' : envName(x.env); x.c = ENVCOL[x.env] || '#9A9CA3'; });
-  const liv = E.yearLiv(S, days, t, avUcAt); liv.forEach((x, k) => { const L = D.liv.find(z => 's:' + z.a.id === x.id); x.c = L ? L.col : PGREEN[k % PGREEN.length]; x.l = L ? L.label : x.l; });
-  const CH = (S.collect && S.collect.on !== false && S.collect.hist) || [], col = D.col ? [{ id: 'col', g: 'col', l: 'Collection', c: '#C2428A', v: days.map(d => { if (d >= t) return D.col; let v = 0; for (const h of CH) if (h.i <= d) v = h.v; return v; }) }] : [];
+  const t = T(), y0 = E.monthDay(y, 0, 1) - 1, D = patriData(), cache = S.invest.cache || {}, L0 = S.savings || [], HC = hChain(), own = a => E.yearOwn(S, a, HC), CH = (S.collect && S.collect.on !== false && S.collect.hist) || [];
+  const from = S.invest.holdings.some(h => !h.avId) || L0.some(a => !a.start || a.start.i <= y0 || own(a)) ? null : Math.min(...L0.map(a => a.start.i), ...(D.col && CH.length ? [CH[0].i] : []), t);
+  const days = E.yearDays(y, t, from), last = days.length - 1, today = days[last] >= t;
+  let IV = { items: [], flows: [], inv: days.map(() => 0), lines: days.map(() => 0) };
+  try { IV = E.yearInv(S, days, clLoad(), c => fx(c), envOf, h => (cache[h.sym] || {}).price || 0, E.yearCash(S, days, t, acctOrds)); } catch (e) {}
+  if (today) { D.pea.envs.forEach(e => { let x = IV.items.find(z => z.env === e.env); if (!x) IV.items.push(x = { id: 'e:' + e.env, g: 'inv', l: e.env, env: e.env, v: days.map(() => 0), c: days.map(() => 0), put: 0 }); x.v[last] = e.v; }); IV.lines[last] = IV.items.reduce((s, x) => s + x.v[last] - x.c[last], 0); }
+  E.yearMarket(S, IV.items, days);
+  IV.items.forEach(x => { x.l = x.env === 'Compte-titres' ? 'Compte-titres' : envName(x.env); x.col = ENVCOL[x.env] || '#9A9CA3'; });
+  const put = (a, d) => a.type !== 'av' ? 0 : avUcOf(a.id).reduce((s, z) => { const q = cache[z.h.sym]; return s + Math.round(E.position(z.h, d, q ? fx(q.cur) || 1 : 1).investedE * 100); }, 0);
+  const liv = E.yearLiv(S, days, t, avUcAt, { own, put }); liv.forEach((x, k) => { const L = D.liv.find(z => 's:' + z.a.id === x.id); x.col = L ? L.col : PGREEN[k % PGREEN.length]; x.l = L ? L.label : x.l; });
+  const col = D.col ? [{ id: 'col', g: 'col', l: 'Collection', col: '#C2428A', v: days.map(d => d >= t || !CH.length ? D.col : Math.max(0, E.yearStepAt(CH, Math.max(d, CH[0].i)))) }] : [];
   /* clôtures manquantes (premier lancement, hors ligne) : la Bourse d'avant aujourd'hui n'est pas connue ; elle attend, plutôt qu'un faux
      chiffre (sa valeur entière comptée comme gain de l'année) */
   const invOk = clSyms().every(s => clOf(s)), wait = !invOk && IV.items.some(x => x.v.some(v => v > 0));
   const items = liv.concat(invOk ? IV.items : [], col), B = E.yearBook(items, days);
-  return { y, t, days, last, today, items, B, IV, wait };
+  return { y, t, days, last, today, items, B, IV, wait, on: B.order.length > 0 };
 }
-/* ce qui ne sert qu'aux cartes : intérêts, Bourse hors versements, versé sur les livrets */
+/* ce qui ne sert qu'aux cartes : d'où vient la hausse (R), le rendement de la Bourse hors versements, dividendes compris (pct), les intérêts de l'année pas
+   encore comptés dans les livrets (due) */
 function yrMore(Y) {
-  if (Y.more) return Y.more;
-  const inv = Y.items.filter(x => x.g === 'inv'), sum = k => inv.reduce((s, x) => s + x.v[k], 0);
-  return Y.more = { I: (S.savings || []).length ? E.yearInterest(S, Y.y, Y.t) : null, G: inv.length ? E.dietz(sum(0), sum(Y.last), Y.IV.flows, Y.days[0], Y.days[Y.last]) : null, wait: Y.wait,
-    saved: (S.savings || []).length ? E.yearSaved(S, Y.y, Y.t) : 0 };
+  if (Y.more) return Y.more; const inv = Y.items.filter(x => x.g === 'inv'), div = inv.reduce((s, x) => s + (x.div || 0), 0), IV = Y.IV, y0 = E.monthDay(Y.y, 0, 1), y1 = E.monthDay(Y.y, 11, 31);
+  const G = inv.length ? E.dietz(IV.lines[0], IV.lines[Y.last] + div, IV.flows, Y.days[0], Y.days[Y.last]) : null, I = (S.savings || []).length ? E.yearInterest(S, Y.y, Y.t) : { by: [] };
+  return Y.more = { R: E.yearRise(Y.B), pct: G && G.pct != null ? G.pct : null, uc: Y.items.filter(x => x.g === 'liv').reduce((s, x) => s + x.mk, 0),
+    due: (S.savings || []).reduce((s, a) => { const q = I.by.find(x => x.id === 's:' + a.id); return s + (q && E.intFreq(a) !== 'n' ? Math.max(0, Math.round(q.total) - E.intPaid(a, y0, y1, E.savingOps(S, a, y1)).a) : 0); }, 0) };
 }
 const yrMonth = (Y, k) => YR_M[E.parts(Y.days[k]).m];
-const yrWhen = (Y, k) => k === 0 ? '1er janvier' : k === Y.last ? (Y.today ? 'Aujourd\'hui, ' + dm(Y.t) : '31 décembre') : 'Fin ' + yrMonth(Y, k);
+const yrJan = Y => Y.days[0] < E.monthDay(Y.y, 0, 1), yrWhen = (Y, k) => k === 0 ? (yrJan(Y) ? '1er janvier' : vgD(Y.days[0])) : k === Y.last ? (Y.today ? 'Aujourd\'hui, ' + dm(Y.t) : '31 décembre') : 'Fin ' + yrMonth(Y, k);
 const yrWho = x => x.g === 'col' ? 'Votre collection' : x.g === 'inv' ? ({ 'PEA': 'Votre PEA', 'Compte-titres': 'Votre compte-titres', 'Assurance vie': 'Votre assurance vie', 'PER': 'Votre PER' }[x.env] || 'Votre Bourse') : 'Votre ' + esc(x.l);
 
 /* ---------- la mosaïque ---------- */
@@ -58,7 +68,7 @@ function yrCls(Y, x, r, k, s) { const pw = r.w * YR_W * s, ph = r.h * YR_H * s; 
 const yrAmt = (x, k) => wrHid() ? '' : yrA(x.v[k]);
 function yrMosaic(Y, k) {
   const R = yrRects(Y, k);
-  return `<div class="yr-box" id="yr-box" style="width:${(R.scale * 100).toFixed(2)}%;height:${(R.scale * 100).toFixed(2)}%">${Y.B.order.map(x => { const r = R.at[x.id]; return `<div class="${yrCls(Y, x, r, k, R.scale)}" data-id="${esc(x.id)}" style="${yrPos(r)};--c:${x.c};color:${yrInk(x.c)}"><b>${esc(x.l)}</b><span>${yrAmt(x, k)}</span></div>`; }).join('')}</div>`;
+  return `<div class="yr-box" id="yr-box" style="width:${(R.scale * 100).toFixed(2)}%;height:${(R.scale * 100).toFixed(2)}%">${Y.B.order.map(x => { const r = R.at[x.id]; return `<div class="${yrCls(Y, x, r, k, R.scale)}" data-id="${esc(x.id)}" style="${yrPos(r)};--c:${x.col};color:${yrInk(x.col)}"><b>${esc(x.l)}</b><span>${yrAmt(x, k)}</span></div>`; }).join('')}</div>`;
 }
 /* repeint la mosaïque à l'instantané k, sans refaire la carte : les blocs glissent (transitions CSS) */
 let YR = null, yrTimer = null;
@@ -85,7 +95,7 @@ document.addEventListener('input', ev => { if (ev.target.id !== 'yr-range' || !u
 /* la mosaïque de la fin de l'année en petit (cartes, feuille, dernière carte) */
 function yrMini(Y, cls) {
   const R = yrRects(Y, Y.last), W = 120, H = 100;
-  return `<svg class="${cls}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${Y.B.order.map(x => { const r = R.at[x.id]; return r.off ? '' : `<rect x="${(r.x * W + 1).toFixed(1)}" y="${(r.y * H + 1).toFixed(1)}" width="${Math.max(0, r.w * W - 2).toFixed(1)}" height="${Math.max(0, r.h * H - 2).toFixed(1)}" rx="3" fill="${x.c}"/>`; }).join('')}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${Y.B.order.map(x => { const r = R.at[x.id]; return r.off ? '' : `<rect x="${(r.x * W + 1).toFixed(1)}" y="${(r.y * H + 1).toFixed(1)}" width="${Math.max(0, r.w * W - 2).toFixed(1)}" height="${Math.max(0, r.h * H - 2).toFixed(1)}" rx="3" fill="${x.col}"/>`; }).join('')}</svg>`;
 }
 /* la courbe du patrimoine, fin de mois par fin de mois */
 function yrCurve(Y) {
@@ -97,55 +107,71 @@ ${V.map((v, k) => `<circle class="wr-dot" cx="${X(k).toFixed(1)}" cy="${Yv(v).to
 ${Y.days.map((dd, k) => k && dd - Y.days[k - 1] >= 10 ? `<text x="${((X(k) + X(k - 1)) / 2).toFixed(1)}" y="${H + 16}">${yrMonth(Y, k)[0].toUpperCase()}</text>` : '').join('')}</svg>`;
 }
 /* ---------- les cartes ---------- */
+/* d'où vient la hausse : ce que vous avez versé (R.put), ce que vos placements ont ajouté (R.own). Deux blocs à l'échelle quand les deux montent ; quand
+   l'un reprend ce que l'autre a mis, un seul, hachuré sur la part reprise. Bleu : vous ; vert : vos placements, comme les barres dessous */
+function yrShare(R) {
+  const { put, own } = R, top = Math.max(put, own); if (!(top > 0) || !put || !own) return ''; const both = put > 0 && own > 0, pc = v => (v / (both ? put + own : top) * 100).toFixed(2) + '%';
+  const lab = (l, v, c) => `<div><span><i style="background:${c}"></i>${l}</span>${wrHid() ? '' : `<b class="num">${v < 0 ? '−' : ''}${yrA(Math.abs(v))}</b>`}</div>`, me = ['Vous', put, YR_ME], pl = ['Vos placements', own, YR_PL], A = both || put > 0 ? [me, pl] : [pl, me];
+  return `<div class="yr-sh wr-in" style="--d:140ms"><div class="yr-sl">${A.map(x => lab(...x)).join('')}</div><div class="yr-sb">${both ? A.map(x => `<i style="width:${pc(x[1])};background:${x[2]}"></i>`).join('') : `<i style="width:100%;background:${A[0][2]}"><u style="width:${pc(Math.min(top, -A[1][1]))}"></u></i>`}</div></div>`;
+}
+const YR_ME = '#2236D9', YR_PL = '#0F7A36';
+function yrRiseCard(Y) {
+  const M = yrMore(Y), R = M.R, B = Y.B, hid = wrHid(), { put, own } = R, bo = R.mk - M.uc, F = [], pp = put > 0 && own > 0 ? Math.round(put / (put + own) * 100) : 0;
+  const add = (l, s2, v, c) => { if (v) F.push([l, s2, v, hid ? '' : yrE(v), '', v > 0 ? c : '']); };
+  add('Vos livrets', R.liv > 0 ? 'versé, moins retiré' : 'retiré, moins versé', R.liv, YR_ME); add('Votre Bourse', R.inv > 0 ? 'investi, moins retiré' : 'retiré, moins investi', R.inv, YR_ME); add('Intérêts', 'versés par vos livrets', R.int);
+  add(bo < 0 ? 'Perte de la Bourse' : 'Gain de la Bourse', M.pct != null ? wrPc(M.pct) + ' hors versements' : 'hors versements', bo); add('Unités de compte', 'assurance vie, hors versements', M.uc); add('Collection', 'sa valeur', R.col);
+  if (!F.length && !M.due) return []; const min = v => yrA(Math.abs(v));
+  const h = put > 0 && own > 0 ? `${pp}\u00a0% viennent de vous, ${100 - pp}\u00a0% de vos placements.` : put > 0 && own < 0 ? (hid ? 'Vous avez versé, vos placements ont reculé.' : `Vous avez ajouté ${min(put)}, vos placements ont perdu ${min(own)}.`)
+    : put < 0 && own > 0 ? (hid ? 'Vous avez retiré, vos placements ont grandi.' : `Vous avez retiré ${min(put)}, vos placements ont ajouté ${min(own)}.`) : put > 0 ? 'Tout vient de vos versements.' : own > 0 ? 'Tout vient de vos placements.'
+    : put < 0 ? (own < 0 ? 'Vous avez retiré, et vos placements ont reculé.' : hid ? 'Vous avez retiré plus que versé.' : `Vous avez retiré ${min(put)} de plus que versé.`) : own < 0 ? 'Vos placements ont reculé.' : 'Rien n\'a encore bougé.';
+  const due = !M.due || hid ? '' : Y.today && Y.t < E.monthDay(Y.y, 11, 31) ? `Et vers le 31 décembre, environ ${yrA(M.due)} d'intérêts.` : `Intérêts de ${Y.y} pas encore comptés dans vos livrets : environ ${yrA(M.due)}.`;
+  return [{ th: 'white', id: 'rise', html: `<div class="wr-k wr-in">D'où vient la ${B.delta < 0 ? 'baisse' : 'hausse'}</div><div class="wr-h wr-in" style="--d:60ms">${h}</div>${yrShare(R)}<div>${wrBars(F, 'wr-pod')}</div>
+${due || Y.wait ? `<div class="wr-note">${[due, Y.wait ? 'Bourse : cours en chargement.' : ''].filter(Boolean).join(' ')}</div>` : ''}` }];
+}
 function yrCards(Y) {
-  const C = [], B = Y.B, hid = wrHid(), y = Y.y, M = yrMore(Y), k = ui.wrap && ui.wrap.mk != null ? Math.min(ui.wrap.mk, Y.last) : Y.last;
-  const fam = B.groups.map(g => yrFam(g)[0].toLowerCase()), scope = (fam.length > 1 ? fam.slice(0, -1).join(', ') + ' et ' + fam[fam.length - 1] : fam[0] || 'patrimoine');
-  /* 1. le chiffre de l'année */
-  const up = B.delta >= 0, h1 = hid ? (B.pct != null ? `Votre patrimoine a ${up ? 'progressé' : 'reculé'} de ${num(Math.abs(B.pct), 1)}\u00a0%.` : 'Votre patrimoine, mois par mois.') : `Votre patrimoine est passé de ${yrA(B.start)} à ${yrA(B.end)}.`;
-  C.push({ th: 'blue', html: `<div class="wr-k wr-in">Votre année ${y}</div>
+  const life = ylCards(Y); if (!Y.on && !life.length) return yrEmpty(Y.y);
+  const C = [], B = Y.B, hid = wrHid(), y = Y.y, V = ylData(Y), k = ui.wrap && ui.wrap.mk != null ? Math.min(ui.wrap.mk, Y.last) : Y.last, jan = yrJan(Y), day0 = jan ? '1er janvier' : vgD(Y.days[0]);
+  const fam = B.groups.map(g => g === 'inv' ? 'Bourse' : yrFam(g)[0].toLowerCase()), scope = (fam.length > 1 ? fam.slice(0, -1).join(', ') + ' et ' + fam[fam.length - 1] : fam[0] || 'patrimoine'), up = B.delta >= 0;
+  /* 1. le chiffre de l'année ; sans livret ni Bourse, ce dont elle est faite */
+  if (!Y.on) C.push({ th: 'blue', id: 'cover', html: `<div class="wr-k wr-in">Votre année</div><div class="yr-big num wr-in" style="--d:60ms;font-size:118px">${y}</div><div class="wr-h wr-in" style="--d:140ms">Ce que vos mises à jour en racontent.</div>${ylCount(ylCounts(V), 260)}<div class="wr-note wr-in" style="--d:400ms">${wrDot(Y.today ? 'Du 1er janvier au ' + dm(Y.t) : 'Du 1er janvier au 31 décembre')}</div>` });
+  else {
+    const h1 = hid ? (B.pct != null ? `Votre patrimoine a ${up ? 'progressé' : 'reculé'} de ${num(Math.abs(B.pct), 1)}\u00a0%.` : 'Votre patrimoine, mois par mois.') : `Votre patrimoine est passé de ${yrA(B.start)} à ${yrA(B.end)}.`;
+    C.push({ th: 'blue', id: 'cover', html: `<div class="wr-k wr-in">Votre année ${y}</div>
 <div class="yr-big num wr-in" style="--d:60ms" ${hid ? `data-cu="${B.pct || 0}" data-f="pct"` : `data-cu="${B.delta / 100}" data-f="eur0"`}>${hid ? (B.pct != null ? wrPc(B.pct) : '—') : yrE(B.delta)}</div>
 ${!hid && B.pct != null ? `<div class="wr-eur wr-in" style="--d:120ms">${wrPc(B.pct)}</div>` : ''}${yrCurve(Y)}
-<div class="wr-h wr-in" style="--d:500ms">${h1}</div>
-<div class="wr-note wr-in" style="--d:600ms">${wrDot(scope[0].toUpperCase() + scope.slice(1) + ', du 1er janvier ' + (Y.today ? 'au ' + dm(Y.t) : 'au 31 décembre'))} Hors comptes courants.${Y.wait ? ' Bourse : cours en chargement.' : ''}</div>` });
-  /* 2. l'année rejouée */
-  C.push({ th: 'dark', id: 'mo', html: `<div class="wr-k">Rejouer l'année</div>
+<div class="wr-h wr-in" style="--d:500ms">${h1}</div>${ylCount(ylCounts(V), 560)}
+<div class="wr-note wr-in" style="--d:640ms">${wrDot(scope[0].toUpperCase() + scope.slice(1) + ', du ' + day0 + ' ' + (Y.today ? 'au ' + dm(Y.t) : 'au 31 décembre'))} Hors comptes courants.${Y.wait ? ' Bourse : cours en chargement.' : ''}</div>` });
+    /* 2. l'année rejouée */
+    C.push({ th: 'dark', id: 'mo', html: `<div class="wr-k">Rejouer l'année</div>
 <div class="yr-hd"><span id="yr-when">${yrWhen(Y, k)}</span><strong id="yr-tot" class="num">${hid ? (B.tot[0] > 0 ? wrPc((B.tot[k] / B.tot[0] - 1) * 100) : '') : yrA(B.tot[k])}</strong></div>
 <div class="yr-mo" role="img" aria-label="La mosaïque de votre patrimoine, un bloc par placement : ${B.order.filter(x => x.v[Y.last] > 0).map(x => esc(x.l) + (hid ? '' : ' ' + yrA(x.v[Y.last]))).join(', ')}">${yrMosaic(Y, k)}</div>
 <div class="yr-ctl"><button class="yr-play" data-a="yrPlay" aria-label="Rejouer l'année">▶</button><input id="yr-range" class="yr-range" type="range" min="0" max="${Y.last}" step="1" value="${k}" aria-label="Mois affiché"></div>
 <div class="yr-leg">${B.groups.map(g => `<span><i style="background:${yrFam(g)[1]}"></i>${yrFam(g)[0]}</span>`).join('')}</div>
 <div class="wr-note">Un bloc par placement, sa surface suit son montant ; la mosaïque grandit avec votre patrimoine. Glissez pour revoir un mois.</div>` });
-  /* 3. ce qui a le plus bougé */
-  const G = B.grow.slice(0, 5).sort((a, b) => b.d - a.d), lead = B.grow.find(x => x.d > 0);
-  if (G.length) {
-    const v0 = x => (Y.items.find(z => z.id === x.id) || { v: [0] }).v[0];
-    const bm = B.best && B.best.d > 0 ? B.best : null, wm = B.worst && B.worst.d < 0 ? B.worst : null;
-    C.push({ th: 'white', html: `<div class="wr-k wr-in">Ce qui a le plus bougé</div><div class="wr-h wr-in" style="--d:60ms">${lead ? `${yrWho(Y.items.find(z => z.id === lead.id) || lead)} a le plus grandi${hid ? '' : ' : ' + yrE(lead.d)}.` : 'Une année de recul.'}</div>
+    /* 3. d'où vient la hausse */
+    C.push(...yrRiseCard(Y));
+    /* 4. ce qui a le plus bougé */
+    const G = B.grow.slice(0, 5).sort((a, b) => b.d - a.d), lead = B.grow.find(x => x.d > 0);
+    if (G.length) {
+      const v0 = x => (Y.items.find(z => z.id === x.id) || { v: [0] }).v[0];
+      const bm = B.best && B.best.d > 0 ? B.best : null, wm = B.worst && B.worst.d < 0 ? B.worst : null;
+      C.push({ th: 'white', id: 'grow', html: `<div class="wr-k wr-in">Ce qui a le plus bougé</div><div class="wr-h wr-in" style="--d:60ms">${lead ? `${yrWho(Y.items.find(z => z.id === lead.id) || lead)} a le plus grandi${hid ? '' : ' : ' + yrE(lead.d)}.` : 'Une année de recul.'}</div>
 <div>${wrBars(G.map(x => [esc(x.l), yrFam(x.g)[0], x.d, hid ? (v0(x) > 0 ? wrPc(x.d / v0(x) * 100) : 'nouveau') : yrE(x.d)]), 'wr-pod')}</div>
 <div class="wr-facts wr-in" style="--d:600ms">${bm ? `<div>Meilleur mois : ${YR_M[E.parts(bm.i).m]}${hid ? '' : `<span>${yrE(bm.d)} pour tout le patrimoine</span>`}</div>` : ''}${wm ? `<div>Mois le plus dur : ${YR_M[E.parts(wm.i).m]}${hid ? '' : `<span>${yrE(wm.d)}</span>`}</div>` : ''}</div>` });
+    }
   }
-  /* 4. ce que votre argent a rapporté : intérêts des livrets, Bourse hors versements */
-  if (M.I || M.G || M.wait) {
-    const I = M.I ? M.I.total : 0, g = M.G ? M.G.gain : 0, tt = I + g, end = Y.today && Y.t < E.monthDay(y, 11, 31), R = [];
-    if (M.I) R.push(['Intérêts', 'livrets, ' + (end ? 'attendus' : 'versés') + ' le 31 déc.', I, hid ? '' : yrE(I)]);
-    if (M.G) R.push(['Bourse', 'hors versements' + (M.G.pct != null ? ' · ' + wrPc(M.G.pct) : ''), g, hid ? (M.G.pct != null ? wrPc(M.G.pct) : '') : yrE(g)]);
-    if (M.wait) R.push(['Bourse', 'cours en chargement…', 0, '']);
-    const F = []; if (M.I && M.saved) F.push([`Versé sur vos livrets : ${hid ? '••' : yrE(M.saved)}`, 'net des retraits']); if (M.G && M.G.net) F.push([`Investi en Bourse : ${hid ? '••' : yrE(M.G.net)}`, 'achats moins ventes']);
-    C.push({ th: 'white', html: `<div class="wr-k wr-in">Ce que votre argent a rapporté</div>
-${hid ? '' : `<div class="yr-big num wr-in ${tt >= 0 ? 'pos' : 'neg'}" style="--d:60ms" data-cu="${tt / 100}" data-f="eur0">${yrE(tt)}</div>`}
-<div class="wr-h wr-in" style="--d:120ms">${hid ? 'Vos placements, cette année.' : tt >= 0 ? `Vos placements vous ont rapporté ${yrA(tt)}.` : `Vos placements ont perdu ${yrA(-tt)}.`}</div>
-<div>${wrBars(R, 'wr-pod wr-mk')}</div>${F.length ? `<div class="wr-facts wr-in" style="--d:500ms">${F.map(([a, b]) => `<div>${a}<span>${b}</span></div>`).join('')}</div>` : ''}
-<div class="wr-note">Intérêts : règle des quinzaines, au taux de chaque livret. Bourse : vos ordres et les clôtures, versements déduits.</div>` });
-  }
-  /* 5. partager */
-  C.push({ th: 'dark', html: `<div class="wr-k wr-in">Mon année ${y}</div><div class="yr-big num wr-in" style="--d:60ms">${B.pct != null ? wrPc(B.pct) : hid ? '—' : yrE(B.delta)}</div><div class="wr-h wr-in" style="--d:120ms">${up ? 'Mon patrimoine a grandi.' : 'Mon patrimoine a reculé.'}</div>
-${yrMini(Y, 'yr-fin wr-in')}
-<div class="wr-acts wr-in" style="--d:200ms"><button class="wr-btn" data-a="yrShare">Partager mon année</button><button class="wr-sw" data-a="wrapImgAmt" aria-pressed="${ui.wrap && ui.wrap.amt ? 'true' : 'false'}">Montants dans l'image : ${ui.wrap && ui.wrap.amt ? 'visibles' : 'masqués'}</button></div>
-<div class="wr-nav wr-in" style="--d:260ms"><button class="wr-ghost" data-a="yrReplay">Revoir la mosaïque</button></div>
-<div class="wr-note">Calculé sur le téléphone : livrets, ordres et clôtures, hors comptes courants. Pas un conseil en investissement.</div>` });
+  /* 5. la vie de tous les jours (annee-vie.js) */
+  C.push(...life);
+  /* 6. partager */
+  C.push({ th: 'dark', id: 'share', html: `<div class="wr-k wr-in">Mon année</div><div class="yr-big num wr-in" style="--d:60ms">${!Y.on ? y : B.pct != null ? wrPc(B.pct) : hid ? '—' : yrE(B.delta)}</div><div class="wr-h wr-in" style="--d:120ms">${!Y.on ? 'Vue par Solde.' : up ? `En ${y}, mon patrimoine a grandi.` : `En ${y}, mon patrimoine a reculé.`}</div>
+${Y.on ? yrMini(Y, 'yr-fin wr-in') : ''}${ylCount(ylBest(V), 180)}
+<div class="wr-acts wr-in" style="--d:240ms"><button class="wr-btn" data-a="yrShare">Partager mon année</button><button class="wr-sw" data-a="wrapImgAmt" aria-pressed="${ui.wrap && ui.wrap.amt ? 'true' : 'false'}">Montants dans l'image : ${ui.wrap && ui.wrap.amt ? 'visibles' : 'masqués'}</button></div>
+<div class="wr-nav wr-in" style="--d:300ms"><button class="wr-ghost" data-a="yrReplay">${Y.on ? 'Revoir la mosaïque' : 'Revoir depuis le début'}</button></div>
+<div class="wr-note">Calculé sur le téléphone : mises à jour, livrets, ordres et clôtures.${Y.on ? ' Patrimoine hors comptes courants. Pas un conseil en investissement.' : ''}</div>` });
   return C;
 }
 /* une seule carte quand l'année n'a rien à montrer */
-const yrEmpty = y => [{ th: 'blue', html: `<div class="wr-k">Votre année ${y}</div><div class="wr-h">Rien à rejouer pour l'instant.</div><div class="wr-note">Ajoutez vos livrets ou vos lignes de Bourse : l'année se dessinera d'elle-même.</div>` }];
+const yrEmpty = y => [{ th: 'blue', html: `<div class="wr-k">Votre année ${y}</div><div class="wr-h">Rien à raconter pour l'instant.</div><div class="wr-note">Mettez vos soldes à jour, notez un voyage, ajoutez un livret : l'année se dessinera d'elle-même.</div>` }];
 const yrRange = Y => Y.today ? '1er janv. – ' + dm(Y.t) + ' ' + Y.y : 'Année ' + Y.y;
 
 /* ouvrir : les clôtures se complètent en arrière-plan, puis la carte est redessinée */
@@ -155,47 +181,67 @@ function yrOpen(y) {
   ui.wrap = { yr: yy, k: 0, amt: false, mk: null }; YR = null;
   if (yy === E.yearOf(t) && (S.yrSeen || 0) < yy && E.yearFresh(t)) { S.yrSeen = yy; save(); }
   wrapDraw(true);
-  if (typeof clSync === 'function' && clSyms().length) clSync(false).then(() => { if (ui.wrap && ui.wrap.yr === yy) { YR = null; wrapDraw(false); } }, () => {});
+  if (typeof clSync === 'function' && clSyms().length) clSync(false).then(() => {
+    if (!ui.wrap || ui.wrap.yr !== yy) return; const c = YR && yrCards(YR)[ui.wrap.k]; YR = yrData(yy);
+    const k = c ? yrCards(YR).findIndex(x => x.id === c.id) : -1; if (k >= 0) ui.wrap.k = k; wrapDraw(false); /* la même carte sous les yeux, même si d'autres s'ajoutent */
+  }, () => {});
 }
+/* douze mois en petit : l'année sans livret ni Bourse */
+const yrCal = (y, t, cls) => { const m = E.parts(t).y > y ? 11 : E.parts(t).m; return `<svg class="${cls}" viewBox="0 0 120 100" aria-hidden="true">${MOIS_L.map((_, k) => `<rect x="${k % 4 * 30 + 3}" y="${Math.floor(k / 4) * 33 + 3}" width="24" height="27" rx="5" fill="${k <= m ? '#2236D9' : '#E3E4E8'}" fill-opacity="${k <= m ? (.4 + k * .05).toFixed(2) : 1}"/>`).join('')}</svg>`; };
+/* ce que le récap raconte, en une ligne */
+const yrSub = y => (S.trips || []).some(x => E.parts(x.start).y === y) ? 'Voyages et projets, paies, quotidien : le récap en cartes' : 'Paies, quotidien, patrimoine : le récap en cartes';
 /* la carte de Patrimoine et d'Épargne, en décembre et en janvier */
 function yrCard() {
   const t = T(); if (!S || !yrOn() || !E.yearFresh(t)) return '';
-  let Y; try { Y = yrData(E.yearOf(t)); } catch (e) { return ''; } if (!Y.B.order.length) return '';
-  const B = Y.B, hid = wrHid();
-  return `<button class="dt-card wr-card yr-card" data-a="yrOpen" data-v="${Y.y}">${yrMini(Y, 'yr-mini')}<span class="grow"><span class="dt-k">Votre année ${Y.y}</span><strong>${B.pct != null ? `<span class="${tone(B.delta)}">${wrPc(B.pct)}</span>` : ''}${hid ? '' : (B.pct != null ? ' · ' : '') + yrE(B.delta)}</strong><span class="sub">Votre patrimoine rejoué, mois par mois</span></span><span class="mut" aria-hidden="true">›</span></button>`;
+  let Y; try { Y = yrData(E.yearOf(t)); if (!Y.on && !ylAny(Y.y)) return ''; } catch (e) { return ''; }
+  const B = Y.B, hid = wrHid(), v = !Y.on || Y.wait ? 'Le récap est prêt' : `${B.pct != null ? `<span class="${tone(B.delta)}">${wrPc(B.pct)}</span>` : ''}${hid ? '' : (B.pct != null ? ' · ' : '') + yrE(B.delta)}`;
+  return `<button class="dt-card wr-card yr-card" data-a="yrOpen" data-v="${Y.y}">${Y.on ? yrMini(Y, 'yr-mini') : yrCal(Y.y, t, 'yr-mini')}<span class="grow"><span class="dt-k">Votre année ${Y.y}</span><strong>${v}</strong><span class="sub">${yrSub(Y.y)}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
 }
-/* la feuille d'invitation : une fois par an, du 20 décembre à la fin de janvier */
+/* la feuille d'invitation : une fois par an, du 20 décembre à la fin de janvier, sur l'accueil (navCalme) */
 function yrCheck() {
-  if (!S || !yrOn() || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide || vgTop()) return;
+  if (!S || !yrOn() || !navCalme()) return;
   const t = T(), p = E.parts(t), y = E.yearOf(t); if (!(p.m === 11 && p.d >= 20 || p.m === 0) || (S.yrSeen || 0) >= y) return;
-  let Y; try { Y = yrData(y); } catch (e) { return; } if (!Y.B.order.length) return;
+  try { if (!yrData(y).on && !ylAny(y)) return; } catch (e) { return; }
   S.yrSeen = y; save(); ui.sheet = 'yrPop'; render();
 }
 function yrPopSheet() {
-  const y = E.yearOf(T()), Y = yrData(y), B = Y.B;
-  return head('Votre année ' + y) + `<div class="yr-pop">${yrMini(Y, 'yr-pm')}<div><div class="num" style="font-size:40px">${B.pct != null ? `<span class="${tone(B.delta)}">${wrPc(B.pct)}</span>` : wrHid() ? '' : yrE(B.delta)}</div><div class="mut" style="font-size:14px">Votre patrimoine, rejoué mois par mois, et ce que l'année a donné.</div></div></div>
+  const t = T(), y = E.yearOf(t), Y = yrData(y), B = Y.B;
+  return head('Votre année ' + y) + `<div class="yr-pop">${Y.on ? yrMini(Y, 'yr-pm') : yrCal(y, t, 'yr-pm')}<div>${Y.on && !Y.wait ? `<div class="num" style="font-size:40px">${B.pct != null ? `<span class="${tone(B.delta)}">${wrPc(B.pct)}</span>` : wrHid() ? '' : yrE(B.delta)}</div>` : ''}<div class="mut" style="font-size:14px">${Y.on ? 'Votre patrimoine rejoué mois par mois, puis vos' : 'Vos'} ${/^Voy/.test(yrSub(y)) ? 'voyages et projets, vos paies' : 'paies'}, votre quotidien et les dates qui ont compté.</div></div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" data-a="yrOpen" data-v="${y}">Voir mon année</button><button class="btn" data-a="close">Plus tard</button></div>
 <div class="mut" style="font-size:12.5px;margin-top:10px">Elle reste dans Patrimoine et Épargne jusqu'à la fin de janvier.</div>`;
 }
 
-/* ---------- l'image à partager : 1080 × 1350, le pourcentage et la mosaïque ; montants masqués d'office ---------- */
+/* ---------- l'image à partager : 1080 × 1350 ; le pourcentage et la mosaïque, le relief des voyages et projets, trois faits ; montants masqués d'office,
+   et jamais le nom d'un projet ---------- */
 async function yrImage(Y, amt) {
   try { await Promise.all(['400 30px Archivo', '650 30px Archivo', '750 30px Archivo'].map(f => document.fonts.load(f))); } catch (e) {}
-  const cv = document.createElement('canvas'), c = cv.getContext('2d'), W = 1080, H = 1350, pad = 84, B = Y.B, font = (wt, px, cond) => { c.font = `${wt} ${px}px Archivo, sans-serif`; try { c.fontStretch = cond ? 'condensed' : 'normal'; } catch (e) {} };
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), W = 1080, H = 1350, pad = 84, bw = W - 2 * pad, B = Y.B, V = ylData(Y), L = V.T ? V.T.L.slice().sort((a, b) => b.v - a.v).slice(0, 14).sort((a, b) => a.start - b.start) : [], best = ylBest(V), show = amt && !wrHid();
+  const font = (wt, px, cond) => { c.font = `${wt} ${px}px Archivo, sans-serif`; try { c.fontStretch = cond ? 'condensed' : 'normal'; } catch (e) {} }, cut = (s, w) => { while (s.length > 2 && c.measureText(s).width > w) s = s.slice(0, -2) + '…'; return s; }, dim = (a, f) => { c.globalAlpha = a; f(); c.globalAlpha = 1; };
   cv.width = W; cv.height = H; c.fillStyle = '#101114'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff';
-  font(650, 30); c.globalAlpha = .75; c.fillText('MON ANNÉE ' + Y.y, pad, 150); c.globalAlpha = 1;
-  font(400, 40); c.fillText(Y.today ? 'Patrimoine, du 1er janvier au ' + dm(Y.t) : 'Patrimoine, du 1er janvier au 31 décembre', pad, 206);
-  font(750, 230, true); c.fillText(B.pct != null ? wrPc(B.pct) : '', pad - 6, 430);
-  let top = 500; if (amt && !wrHid()) { font(650, 54); c.fillText(yrE(B.delta) + '  ·  ' + yrA(B.end), pad, 510); top = 560; }
-  /* la mosaïque de la fin de l'année, en grand */
-  const bw = W - 2 * pad, bh = Math.min(H - top - 190, bw / YR_AR), R = yrRects(Y, Y.last), gap = 7;
-  B.order.forEach(x => {
-    const r = R.at[x.id]; if (r.off) return; const X = pad + r.x * bw + gap / 2, Yy = top + r.y * bh + gap / 2, w = r.w * bw - gap, h = r.h * bh - gap; if (w <= 0 || h <= 0) return;
-    c.fillStyle = x.c; c.beginPath(); if (c.roundRect) c.roundRect(X, Yy, w, h, 14); else c.rect(X, Yy, w, h); c.fill();
-    if (w > 150 && h > 70) { c.fillStyle = yrInk(x.c); font(650, 32); let s = x.l; while (s.length > 2 && c.measureText(s).width > w - 36) s = s.slice(0, -2) + '…'; c.fillText(s, X + 18, Yy + 46); if (amt && !wrHid() && h > 120) { font(400, 30); c.globalAlpha = .85; c.fillText(yrA(x.v[Y.last]), X + 18, Yy + 88); c.globalAlpha = 1; } }
-  });
-  font(400, 30); c.fillStyle = '#fff'; c.globalAlpha = .8; let lx = pad; B.groups.forEach(g => { const [l, col] = yrFam(g); c.fillStyle = col; c.fillRect(lx, top + bh + 50, 26, 26); c.fillStyle = '#fff'; c.fillText(l, lx + 38, top + bh + 74); lx += 38 + c.measureText(l).width + 44; }); c.globalAlpha = 1;
-  font(400, 26); c.globalAlpha = .6; c.fillText('Solde · calculé sur le téléphone', pad, H - 70); c.globalAlpha = 1;
+  font(650, 30); dim(.75, () => c.fillText('MON ANNÉE' + (Y.on ? ' ' + Y.y : ''), pad, 130));
+  font(400, 38); const to = Y.today ? 'au ' + dm(Y.t) : 'au 31 décembre'; c.fillText(Y.on ? `Patrimoine, du ${yrJan(Y) ? '1er janvier' : vgD(Y.days[0])} ${to}` : 'Du 1er janvier ' + to, pad, 182);
+  font(750, 210, true); c.fillText(!Y.on ? String(Y.y) : B.pct != null ? wrPc(B.pct) : '', pad - 6, 380);
+  let top = 430; if (Y.on && show) { font(650, 50); c.fillText(yrE(B.delta) + '  ·  ' + yrA(B.end), pad, 468); top = 508; }
+  const foot = H - 58, facts = best.length ? foot - 150 : foot - 40, sky = L.length ? (Y.on ? 170 : 420) : 0, low = sky ? facts - 74 : facts - 20; /* de bas en haut : la signature, les faits, le relief */
+  /* la mosaïque de la fin de l'année */
+  if (Y.on) {
+    const bh = Math.min((sky ? low - sky - (show ? 122 : 88) : low) - top - 62, bw / YR_AR), R = yrRects(Y, Y.last), gap = 7;
+    B.order.forEach(x => {
+      const r = R.at[x.id]; if (r.off) return; const X = pad + r.x * bw + gap / 2, Yy = top + r.y * bh + gap / 2, w = r.w * bw - gap, h = r.h * bh - gap; if (w <= 0 || h <= 0) return;
+      c.fillStyle = x.col; c.beginPath(); if (c.roundRect) c.roundRect(X, Yy, w, h, 14); else c.rect(X, Yy, w, h); c.fill();
+      if (w > 150 && h > 70) { c.fillStyle = yrInk(x.col); font(650, 32); c.fillText(cut(x.l, w - 36), X + 18, Yy + 46); if (show && h > 120) { font(400, 30); dim(.85, () => c.fillText(yrA(x.v[Y.last]), X + 18, Yy + 88)); } }
+    });
+    font(400, 28); let lx = pad; B.groups.forEach(g => { const [l, col] = yrFam(g); c.fillStyle = col; c.fillRect(lx, top + bh + 24, 24, 24); c.fillStyle = '#fff'; dim(.8, () => c.fillText(l, lx + 36, top + bh + 46)); lx += 36 + c.measureText(l).width + 42; });
+  }
+  /* les voyages et projets, un émoji chacun */
+  if (sky) {
+    const y0 = low - sky, G = ylRelief(L, bw / 3, sky / 3), fit = show && L.length < 8; c.save(); c.translate(pad, y0); c.scale(3, 3);
+    G.forEach(g => { c.fillStyle = '#fff'; c.fill(new Path2D(g.d)); if (g.o) { c.fillStyle = '#FF9C8F'; c.fill(new Path2D(g.o)); } if (g.fut) { c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(...g.fut); } }); c.restore();
+    c.textAlign = 'center'; G.forEach(g => { const x = pad + (g.a + g.w / 2) * 3, y = y0 + g.y * 3; c.fillStyle = '#fff'; font(400, L.length > 9 ? 34 : 42); c.fillText((g.x.tr && g.x.tr.ico) || TRIP_ICO, x, y - (fit ? 48 : 14)); if (fit) { font(650, 27); c.fillText(blE(g.x.v), x, y - 12); } }); c.textAlign = 'left';
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(pad, low, bw, 3); c.fillStyle = '#fff'; font(650, 32); c.fillText(`${V.T.L.length} ${ylKind(V.T.L)}`, pad, low + 48);
+  }
+  best.forEach(([n, l], j) => { const w = bw / best.length, x = pad + j * w; c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x, facts, w - 28, 2); c.fillStyle = '#fff'; font(750, 62, true); c.fillText(String(n), x, facts + 66); font(400, 24); dim(.8, () => c.fillText(cut(l, w - 28), x, facts + 102)); });
+  font(400, 26); dim(.6, () => c.fillText('Solde · calculé sur le téléphone', pad, foot));
   return cv.toDataURL('image/png');
 }
 
@@ -203,7 +249,7 @@ async function yrImage(Y, amt) {
 Object.assign(A, {
   yrOpen: v => { ui.sheet = null; render(); yrOpen(v === '' || v == null ? null : Number(v)); return true; },
   yrPlay: () => { if (!YR) return true; yrPlay(ui.wrap.mk != null && ui.wrap.mk < YR.last ? ui.wrap.mk : 0); return true; },
-  yrReplay: () => { if (!ui.wrap || !YR) return true; ui.wrap.k = 1; ui.wrap.mk = 0; wrapDraw(true); return true; },
+  yrReplay: () => { if (!ui.wrap || !YR) return true; ui.wrap.k = YR.on ? 1 : 0; ui.wrap.mk = 0; wrapDraw(true); return true; },
   yrShare: () => {
     const Y = YR; if (!Y) return true;
     if (demo) { ui.flash = 'Mode test : rien ne sort du téléphone.'; render(); return true; }

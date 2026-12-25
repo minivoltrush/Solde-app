@@ -15,7 +15,8 @@ const wrPc = v => { const r = Math.round(v * 10) / 10; return (r > 0 ? '+' : r <
 const wrHid = () => !!S.settings.hidden;
 const wrEu = v => { const c = Math.round(v * 100); return wrHid() ? '•••• €' : (c > 0 ? '+' : c < 0 ? '−' : '') + fmt(Math.abs(c)); };
 const wrE0 = v => { const r = Math.round(v); return wrHid() ? '••' : (r > 0 ? '+' : r < 0 ? '−' : '') + String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €'; };
-const wrFmt = (v, f) => f === 'pct' ? wrPc(v) : f === 'eur0' ? wrE0(v) : wrEu(v);
+/* pct : +4,2 % ; p0 : 15 % ; eur0 : +1 250 € ; n0 : 1 250 € ; n2 : 17,54 € ; eur : +17,54 € */
+const wrFmt = (v, f) => f === 'pct' ? wrPc(v) : f === 'p0' ? Math.round(v) + ' %' : f === 'eur0' ? wrE0(v) : f === 'n0' ? wrE0(v).replace(/^\+/, '') : f === 'n2' ? fmt(Math.round(v * 100)) : wrEu(v);
 function wrRange(w) {
   if (w.end < w.mon + 4) return 'Semaine du ' + dm(w.mon) + ', jusqu\'à ' + WR_D[w.end - w.mon];
   const a = E.parts(w.mon), b = E.parts(w.mon + 4); return a.m === b.m ? `Du ${a.d === 1 ? '1er' : a.d} au ${b.d} ${MOIS_L[b.m]}` : `Du ${dm(w.mon)} au ${dm(w.mon + 4)}`;
@@ -64,7 +65,7 @@ function wrDays(w) {
 /* barres horizontales de part et d'autre d'un axe : [nom, sous-titre, valeur, texte, classe] */
 const wrBars = (R, cls) => {
   const mx = Math.max(...R.map(r => Math.abs(r[2]))) || 1, side = R.every(r => r[2] >= 0) ? ' pos' : R.every(r => r[2] <= 0) ? ' neg' : '', k = side ? 100 : 50;
-  return R.map((r, j) => `<div class="${cls} wr-in" style="--d:${80 + j * 90}ms"><span class="wr-pn"><b>${r[0]}</b>${r[1] ? `<span>${r[1]}</span>` : ''}</span><span class="wr-pb${side}"><i class="${r[2] >= 0 ? 'up' : 'dn'}${r[4] ? ' ' + r[4] : ''}" style="width:${Math.max(1.5, Math.abs(r[2]) / mx * k).toFixed(1)}%;--d:${200 + j * 90}ms"></i></span><strong>${r[3]}</strong></div>`).join('');
+  return R.map((r, j) => `<div class="${cls} wr-in" style="--d:${80 + j * 90}ms"><span class="wr-pn"><b>${r[0]}</b>${r[1] ? `<span>${r[1]}</span>` : ''}</span><span class="wr-pb${side}"><i class="${r[2] >= 0 ? 'up' : 'dn'}${r[4] ? ' ' + r[4] : ''}" style="width:${Math.max(1.5, Math.abs(r[2]) / mx * k).toFixed(1)}%;--d:${200 + j * 90}ms${r[5] ? ';background:' + r[5] : ''}"></i></span><strong>${r[3]}</strong></div>`).join('');
 };
 const wrDot = t => /[.!?…]$/.test(t) ? t : t + '.';
 
@@ -134,14 +135,14 @@ function wrapDraw(anim) {
   if (!ui.wrap) { if (el) el.remove(); document.documentElement.classList.remove('wrap-on'); clearInterval(yrTimer); yrTimer = null; return; }
   /* le récap de l'année (patrimoine/annee.js) passe par les mêmes cartes : ui.wrap.yr */
   const yr = ui.wrap.yr != null, Y = yr ? (YR && YR.y === ui.wrap.yr ? YR : (YR = yrData(ui.wrap.yr))) : null, w = yr ? null : wrapData(ui.wrap.mon);
-  let C = yr ? (Y.B.order.length ? yrCards(Y) : yrEmpty(Y.y)) : w && !w.empty ? wrapCards(w) : wrapEmpty(ui.wrap.mon);
+  let C = yr ? yrCards(Y) : w && !w.empty ? wrapCards(w) : wrapEmpty(ui.wrap.mon);
   const k = ui.wrap.k = Math.max(0, Math.min(ui.wrap.k, C.length - 1));
   if (yr && C[k].id === 'mo' && anim && ui.wrap.mk == null && !yrStill()) { ui.wrap.mk = 0; C = yrCards(Y); }
   const c = C[k]; ui.wrap.n = C.length;
   if (!el) { el = document.createElement('div'); el.id = 'wrap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
   el.setAttribute('aria-label', yr ? 'Votre année ' + Y.y : 'Votre semaine en Bourse');
   document.documentElement.classList.add('wrap-on');
-  el.className = 'wr-' + c.th + (anim ? '' : ' still');
+  el.className = 'wr-' + c.th + (yr ? ' wr-yr' : '') + (anim ? '' : ' still');
   el.innerHTML = `<div class="wr-segs" aria-hidden="true">${C.map((x, j) => `<i class="${j < k ? 'on' : j === k ? 'cur' : ''}"></i>`).join('')}</div>
 <div class="wr-top"><span>${yr ? esc(yrRange(Y)) : w && !w.empty ? esc(wrRange(w)) : ''}</span><button class="wr-x" data-a="wrapClose" aria-label="Fermer le récap">×</button></div>
 <button class="wr-tap wr-l" data-a="wrapGo" data-v="-1" aria-label="Carte précédente"></button><button class="wr-tap wr-r" data-a="wrapGo" data-v="1" aria-label="${k < C.length - 1 ? 'Carte suivante' : 'Fermer le récap'}"></button>
@@ -153,7 +154,7 @@ function wrapDraw(anim) {
 function wrapCount(root) {
   try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
   root.querySelectorAll('[data-cu]').forEach(el => {
-    if (wrHid() && el.dataset.f !== 'pct') return; const v = Number(el.dataset.cu), f = el.dataset.f, fin = el.textContent, t0 = performance.now(), D = 900;
+    if (wrHid() && !/^p/.test(el.dataset.f)) return; const v = Number(el.dataset.cu), f = el.dataset.f, fin = el.textContent, t0 = performance.now(), D = 900;
     const step = now => { if (!el.isConnected) return; const p = Math.min(1, (now - t0) / D); el.textContent = p < 1 ? wrFmt(v * (1 - Math.pow(1 - p, 3)), f) : fin; if (p < 1) requestAnimationFrame(step); };
     el.textContent = wrFmt(0, f); requestAnimationFrame(step);
   });
@@ -174,7 +175,7 @@ async function wrapCheck() {
   if (!S || !featOn('wrap') || S.settings.wrapPop === false || ui.wrap || wrapChecking || !clSyms().length) return;
   const t = T(), mon = wrapMonNow(); if (t - mon > 7 || (S.invest.wrapSeen || 0) >= mon) return;
   wrapChecking = true; try { await clSync(false); } catch (e) {} wrapChecking = false;
-  if ((ui.clFail || []).some(s => clSyms().includes(s)) || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide || vgTop()) return;
+  if ((ui.clFail || []).some(s => clSyms().includes(s)) || !navCalme('invest')) return;
   const w = wrapData(mon); if (!w || w.empty) return;
   S.invest.wrapSeen = mon; save(); ui.wrapPopMon = mon; ui.sheet = 'wrapPop'; render();
 }

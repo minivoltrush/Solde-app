@@ -100,7 +100,7 @@ function vgBook(tr, C) {
     if (o) L.push(`<div class="vg-e l"><span>Jour compté dans ${tripIco(o)} ${esc(o.name)}</span></div>`);
     const p = s.i == null ? null : E.parts(s.i), mo = many && p && p.m !== m ? `<div class="vg-mo">${vgUp(MOIS_L[p.m])}</div>` : ''; if (p) m = p.m;
     return `${mo}<div class="vg-d${s.fut ? ' f' : ''}"><span class="vg-o"><i style="width:${r.toFixed(1)}px;height:${r.toFixed(1)}px;--p:${nt.toFixed(0)}%"${v > 0 ? '' : ' class="z"'}></i></span><div class="vg-dt"><b>${!p ? 'Avant' : one ? JC[p.wd] + ' ' + (p.d === 1 ? '1er' : p.d) : p.d + ' → ' + E.parts(z.i).d}</b>${L.length > 1 && v ? `<span class="num">${trE(v)}</span>` : ''}${tag ? `<small>${tag}</small>` : ''}</div><div class="vg-dl">${L.join('') || '<div class="vg-e l"><span>Rien</span></div>'}</div></div>`; };
-  return `<section><div class="vg-bh"><h2>Jour par jour</h2><button class="btn" data-a="newTripOp" data-v="${tr.id}">Ajouter</button></div>${G.length ? G.map(day).join('') : '<div class="mut">Rien de noté, rien de dépensé.</div>'}</section>`;
+  return `<section><div class="vg-bh"><h2>Jour par jour</h2><button class="btn" data-a="newTripOp" data-v="${esc(tr.id)}">Ajouter</button></div>${G.length ? G.map(day).join('') : '<div class="mut">Rien de noté, rien de dépensé.</div>'}</section>`;
 }
 /* les autres projets terminés de même nature : par jour quand ils remplacent le quotidien, en tout sinon ; chacun ouvre son récap */
 function vgPeers(tr, C) {
@@ -117,7 +117,7 @@ function vgTodo(tr, C, t) {
 /* la page ; tr : le projet, terminé ou en cours */
 function vgView(tr) {
   const t = T(), C = E.tripRecap(S, tr, t), big = Math.max(C.total, C.spent) >= 1e6; vgNow = { tr, C }; if (vgF && vgF.id !== tr.id) vgF = null;
-  return `<main class="page vg${vgF ? ' play' : ''}"><div class="vg-top">${backLink()}<button class="btn" data-a="editTrip" data-v="${tr.id}">Modifier</button></div>
+  return `<main class="page vg${vgF ? ' play' : ''}"><div class="vg-top">${backLink()}<button class="btn" data-a="editTrip" data-v="${esc(tr.id)}">Modifier</button></div>
 <div class="bleed blue vg-c"><div class="vg-h"><div><div class="vg-kk">${C.done ? 'Le récap' : 'Récap provisoire'}</div><h1>${esc(tr.name)}</h1><div class="mut">${vgWhen(tr)}</div></div><span class="vg-i" aria-hidden="true">${tripIco(tr)}</span></div>
 <div class="vg-r${big ? ' big' : ''}"><div id="vg-p" class="vg-p">${vgRest()}</div>${C.steps.length > 2 && C.spent > 0 && !vgStill() ? '<button class="vg-re" data-a="vgPlay"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1l9 5-9 5z" fill="currentColor"/></svg>Revoir</button>' : ''}</div>${vgRelief(tr, C)}${vgFacts(tr, C)}${vgTodo(tr, C, t)}</div>
 ${vgMore(C)}${vgBlocks(C)}${vgBook(tr, C)}${vgPeers(tr, C)}</main>`;
@@ -155,7 +155,7 @@ const vgSeen = id => { const tr = tripOf(id), t = T(); if (tr && !tr.seen && t >
 /* un projet vient de finir : son récap prend la place de l'accueil, une seule fois, jamais par-dessus autre chose. Vrai s'il s'ouvre ; à
    l'appelant de redessiner */
 function vgCheck() {
-  if (!S || !featOn('vgPop') || ui.tab !== 'home' || ui.view || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.bw || ui.av || ui.pw || ui.picker || ui.guide || ui.coach) return false;
+  if (!S || !featOn('vgPop') || !navCalme()) return false;
   const tr = E.tripReady(S, T()); if (!tr) return false;
   vgSeen(tr.id); ui.tripId = tr.id; ui.view = 'trip'; ui.navY = 0; ui.vgAuto = { id: tr.id, at: Date.now() }; vgFilm(tr.id); return true;
 }

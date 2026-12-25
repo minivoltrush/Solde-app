@@ -17,6 +17,14 @@ const late=due.find(e=>e.label==='Remboursement Hugo').id;
 const U=E.update(S,d,{b1:70000,b2:25000},[late],[],null);eq('ancre',E.total(U),95000);
 eq('hugo demain',E.iso(E.ops(U,d,d+1)[0].i)+' '+E.ops(U,d,d+1)[0].label,'2026-12-09 Remboursement Hugo');
 eq('journal',JSON.stringify([U.log.length,U.log[0].est,U.log[0].after,U.log[0].late.length,U.log[0].banks[0].before]),JSON.stringify([1,114376,95000,1,177690]));eq('pas de double',E.ops(U,U.anchor,d).length,0);
+// mises à jour gardées : un peu plus d'un an, 200 au moins, 1 500 au plus ; les plus récentes, dans l'ordre
+{ const keep=(n,i)=>{const X=E.blank(T);X.banks=[{id:'b',name:'B',balance:100}];X.log=Array.from({length:n},(_,k)=>({i:i(k),after:k}));const L=E.update(X,T,{b:100},[],[],null).log;return [L.length,L[0].i-T,L[L.length-1].i-T].join();};
+  eq('journal : une par jour, 400 jours',keep(600,k=>T-600+k),'401,-400,0');eq('journal : une tous les cinq jours, les 200 dernières',keep(300,k=>T-1500+5*k),'200,-995,0');
+  eq('journal : huit par jour, les 1 500 dernières',keep(3200,k=>T-400+Math.floor(k/8)),'1500,-188,0');eq('journal : un mois, tout',keep(30,k=>T-30+k),'31,-30,0');
+  const X=E.blank(T);X.banks=[{id:'b',name:'B',balance:100}];X.history=Array.from({length:2500},(_,k)=>({i:T-2500+k,v:k}));eq('soldes jour par jour : cinq ans',E.update(X,T,{b:100},[],[],null).history.length,2000); }
+// montant d'une paie passée : la liste, sinon ce qu'une mise à jour a vu passer, sinon le montant habituel
+{ const X=E.blank(T);X.pay={day:28,salary:214000,list:[{i:T-40,amount:200000}]};X.log=[{i:T-69,after:1,pass:[{l:'Salaire',a:208000,k:'paie'}]}];
+  eq('paie passée',[E.payAmt(X,T-40),E.payAmt(X,T-70),E.payAmt(X,T-100)].join(),'200000,208000,214000'); }
 // retard : date attendue gardée pour l'affichage, calcul inchangé
 { const y0=due.find(e=>e.id===late).i, y1=E.ops(U,d,d+1)[0];eq('retard : date attendue',E.iso(y1.late),E.iso(y0));
   const U2=E.update(U,d+2,{},[late],[],null),y2=E.ops(U2,d+2,d+3).find(e=>e.id===late);eq('retard : 2e report',E.iso(y2.i)+' '+E.iso(y2.late),E.iso(d+3)+' '+E.iso(y0));
@@ -325,6 +333,7 @@ require('./synchro.js')(E, eq);
 require('./bourse-semaine.js')(E, eq);
 require('./mosaique.js')(E, eq);
 require('./annee.js')(E, eq);
+require('./annee-vie.js')(E, eq);
 require('./age.js')(E, eq);
 require('./xray.js')(E, eq);
 require('./reprise.js')(E, eq);
@@ -388,4 +397,11 @@ eq('rel : plus-value de 10 % sur le versé',E.relPct(1100,1000),10);
   eq('nouveautés : par domaine, dans l\'ordre d\'arrivée, correctifs à la fin',JSON.stringify(E.newsSince(L,'4.3.9')),'[["Envies",["Quatre.","Un."]],["",["Sans domaine."]],["Correctifs",["Deux."]]]');
   eq('nouveautés : collections seulement si activées',[E.newsSince(L,'4.4.0',true),E.newsSince(L,'4.4.0')].map(G=>G.some(g=>g[0]==='Cartes')).join(),'true,false');
   eq('nouveautés : rien pour la version déjà vue ou plus récente',E.newsSince(L,'4.4.1').length+E.newsSince(L,'9').length,0); }
+/* Une sauvegarde venue d'ailleurs : rien n'y change si elle est normale ; trafiquée, ses identifiants et leurs références restent égaux, sans < ni " */
+{ const J=JSON.stringify,vrais=[JSON.parse(require('fs').readFileSync(__dirname+'/golden/etat.json','utf8')),E.demo(E.toDay('2026-12-08')),require('./annee-etat.js')(E,E.toDay('2026-12-08'))];
+  eq('sauvegarde : normale, elle ressort identique',vrais.map(s=>J(E.safeIn(s))===J(s)).join(),'true,true,true');
+  const P='"><img src=x onerror="x">',X=E.safeIn({app:'solde',banks:[{id:'b1'+P,name:'Banque "A" <1>'}],trips:[{id:'t'+P,name:'L\'été'}],extras:[{id:3,trip:'t'+P,label:'a < b',i:P}],over:{['m1'+P+'@24323']:{i:1}},moves:[{from:'cc:b1'+P,lab:'"x"'}],log:[{done:['a < b'],late:['a < b 480.00']}],k:null,n:[1,P]});
+  eq('sauvegarde : identifiant et références, toujours égaux',[X.extras[0].trip===X.trips[0].id,X.moves[0].from==='cc:'+X.banks[0].id,Object.keys(X.over)[0].startsWith('m1')].join(),'true,true,true');
+  eq('sauvegarde : plus de quoi écrire dans une page, hors des textes libres',/[<"]/.test([X.trips[0].id,X.banks[0].id,X.extras[0].i,X.moves[0].from,X.n[1],Object.keys(X.over)[0]].join('')),false);
+  eq('sauvegarde : les textes libres gardent tout',[X.banks[0].name,X.trips[0].name,X.extras[0].label,X.moves[0].lab,X.log[0].done[0]===X.extras[0].label,X.log[0].late[0],X.extras[0].id,X.k].join('|'),'Banque "A" <1>|L\'été|a < b|"x"|true|a < b 480.00|3|'); }
 console.log(ok+' réussis, '+ko+' échecs');process.exit(ko?1:0);

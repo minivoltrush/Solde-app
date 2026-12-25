@@ -14,7 +14,7 @@ const rvFit = PV.rvFit, rvMatch = PV.rvMatch;
 const rvRise = c => !!c && c.tot != null && !c.err && !c.rec && !c.gap && !!c.prev && rvPend().length > 0 && (hSpend(c) < -500 || (c.ord >= 1000 && rvPend().some(r => rvMatch(r, c.ord))));
 function rvAsk(c, home) {
   if (!rvRise(c)) return ''; const x = Math.max(0, Math.round(c.ord)), P = rvPend().slice().sort((a, b) => (rvMatch(b, x) - rvMatch(a, x)) || Math.abs(rvMid(a) - x) - Math.abs(rvMid(b) - x));
-  return `<div class="rv-ask${home ? ' home' : ''}"><div class="rv-q">${home ? `<strong>${money(x)} de plus que prévu</strong> depuis la saisie du ${dm(c.prev.l.i)}${hHm(c.prev.l) ? ' ' + hHm(c.prev.l) : ''}. C'était…` : 'Une somme attendue ? C\'était…'}</div><div class="rv-chips">${P.map(r => `<button class="rv-chip${rvMatch(r, x) ? ' fit' : ''}" data-a="rvGot" data-v="${r.id}:${c.k}"><span>${esc(r.name)}</span><span class="rv-chip-a">${rvAmt(r)}</span></button>`).join('')}${home ? `<button class="rv-chip no" data-a="rvNo" data-v="${c.k}">Rien de tout ça</button>` : ''}</div></div>`;
+  return `<div class="rv-ask${home ? ' home' : ''}"><div class="rv-q">${home ? `<strong>${money(x)} de plus que prévu</strong> depuis la saisie du ${dm(c.prev.l.i)}${hHm(c.prev.l) ? ' ' + hHm(c.prev.l) : ''}. C'était…` : 'Une somme attendue ? C\'était…'}</div><div class="rv-chips">${P.map(r => `<button class="rv-chip${rvMatch(r, x) ? ' fit' : ''}" data-a="rvGot" data-v="${esc(r.id)}:${c.k}"><span>${esc(r.name)}</span><span class="rv-chip-a">${rvAmt(r)}</span></button>`).join('')}${home ? `<button class="rv-chip no" data-a="rvNo" data-v="${c.k}">Rien de tout ça</button>` : ''}</div></div>`;
 }
 function recvSheet() {
   const f = ui.form, r = f.id ? (S.recv || []).find(x => x.id === f.id) : null, P = E.parts(T());

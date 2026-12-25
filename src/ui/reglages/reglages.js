@@ -102,7 +102,7 @@ const FEATS = [
     ['Récaps en cartes', 'Votre semaine en Bourse, votre année', [
       ['wrap', 'Semaine', 'le vendredi après la clôture de Paris, en tête de Bourse.'],
       ['wrapPop', 'Ouverture automatique', 'le récap de la semaine s\'ouvre seul une fois, du vendredi soir au lundi.', 'wrap'],
-      ['annee', 'Année', 'en décembre et janvier, en tête de Patrimoine et d\'Épargne ; hors comptes courants.']]]]],
+      ['annee', 'Année', 'en décembre et janvier, dans Épargne et Patrimoine : patrimoine, voyages et projets, paies, dépenses, quotidien.']]]]],
   ['Apparence et outils', [
     ['Accueil détaillé', 'La courbe et le chiffre en disent plus', [
       ['names', 'Noms', 'les plus grosses opérations à venir, nommées au-dessus de la courbe.'],

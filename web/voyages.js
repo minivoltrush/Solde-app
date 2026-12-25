@@ -68,7 +68,7 @@ function tripOld(st, t, chain) {
   return n;
 }
 /* La vraie dépense de chaque projet (tr.use), posée dans st d'après son historique (use : HX.tripUse) ; relue à chaque enregistrement. Les jours d'avant
-   la plus ancienne saisie gardée (200 au plus, E.update) gardent la leur. Un projet où le quotidien continue n'en a pas. */
+   la plus ancienne saisie gardée (E.update en garde 200 au moins) gardent la leur. Un projet où le quotidien continue n'en a pas. */
 function tripUsed(st, use) {
   const L = st.log || [], f = L.find(l => !l.err && l.after != null), from = Math.min(f ? f.i : Infinity, E.cardOn(st) ? st.card.from : Infinity), cut = L.length >= 200;
   (st.trips || []).forEach(tr => {

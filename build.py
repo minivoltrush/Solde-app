@@ -3,7 +3,7 @@
    UI : fragments de l'interface, assemblés dans cet ordre en une seule IIFE (web/app.js) ; ils partagent la même portée.
    Règle d'ordre : le socle d'abord (état, formats…), chaque domaine ensuite, les événements puis le démarrage en dernier (il utilise tout le reste)."""
 import base64, os, shutil
-CALC = ['engine', 'carte', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'budget', 'situation', 'programme', 'voyages', 'recap-projet', 'ordre', 'cible', 'ligne', 'biens', 'selon-le-jour', 'envies', 'fiscal', 'bourse-semaine', 'mosaique', 'annee', 'age', 'xray', 'rapport', 'chute', 'reprise', 'recherche', 'calcul', 'echeance', 'bonne-heure', 'dates-marquantes', 'demo', 'history', 'previsionnel', 'pdf']
+CALC = ['engine', 'carte', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'budget', 'situation', 'programme', 'voyages', 'recap-projet', 'ordre', 'cible', 'ligne', 'biens', 'selon-le-jour', 'envies', 'fiscal', 'bourse-semaine', 'mosaique', 'annee', 'annee-vie', 'age', 'xray', 'rapport', 'chute', 'reprise', 'recherche', 'calcul', 'echeance', 'bonne-heure', 'dates-marquantes', 'demo', 'history', 'previsionnel', 'pdf']
 UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'calculer', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'navigation', 'replis', 'mesure', 'mode-test']),
   ('solde', ['accueil', 'glisser', 'courbe', 'alertes', 'operations', 'mise-a-jour', 'capture', 'semaine', 'etsi', 'quotidien', 'selon-le-jour', 'cycles', 'bilan', 'cascade', 'composer', 'abonnements', 'flux', 'de-cote', 'ticket']),
@@ -14,7 +14,7 @@ UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('envies', ['envies', 'feuille']),
   ('epargne', ['epargne', 'graphiques', 'livret', 'interets', 'projets', 'reprise', 'parts-sociales', 'assurance-vie', 'rendement-reel', 'dort', 'programme', 'synchro', 'biens', 'guide-biens']),
   ('bourse', ['fiche', 'racheter', 'prevenir', 'bourse', 'cours', 'clotures', 'lignes', 'dividendes', 'chiffres', 'xray', 'frais', 'comptes', 'guide-enveloppes', 'ordres', 'ordre-programme', 'cible', 'chute', 'semaine']),
-  ('patrimoine', ['paliers', 'virements', 'collections-marche', 'collections-zebradex', 'collections-ecran', 'patrimoine', 'dates-marquantes', 'net', 'blocs', 'annee', 'rapport', 'rapport-compta', 'rapport-page']),
+  ('patrimoine', ['paliers', 'virements', 'collections-marche', 'collections-zebradex', 'collections-ecran', 'patrimoine', 'dates-marquantes', 'net', 'blocs', 'annee', 'annee-vie', 'rapport', 'rapport-compta', 'rapport-page']),
   ('fiscalite', ['fiscalite']),
   ('reglages', ['journal-des-versions', 'mise-a-jour-app', 'reglages', 'notifications', 'bonne-heure', 'premier-lancement', 'paies', 'comptes', 'donnees', 'miroir', 'drive', 'situation']),
   ('aide', ['visite', 'guides', 'guides-pas-a-pas', 'gestes', 'aide', 'fonctions']),

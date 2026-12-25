@@ -55,7 +55,7 @@ function newsCheck() {
   if (!S) return note();
   const groups = E.newsSince(LOG.slice(0, NEWS_MAX), seen || NEWS_AVANT, colOn());
   if (!groups.length) { if (!seen || E.verNewer(v, seen)) note(); return; }
-  if (ui.tab !== 'home' || ui.view || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide || ui.coach) return;
+  if (!navCalme()) return;
   ui.news = { seen: seen || '', groups }; ui.sheet = 'news'; note(); render();
 }
 function newsSheet() {

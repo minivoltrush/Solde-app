@@ -1,5 +1,5 @@
 /* Tests de src/calc/annee.js : « Votre année ». Année affichée et instantanés, livrets, Bourse par enveloppe (clôtures, versements, gain hors versements), bilan (variation, meilleur mois, ordre fixe), mosaïque
-   (surfaces exactes, aucun recouvrement, boîte proportionnelle au patrimoine) et intérêts. Les comptes courants n'en sont pas. */
+   (surfaces exactes, aucun recouvrement, boîte proportionnelle au patrimoine), intérêts, et d'où vient la hausse (comptes ajoutés en route, espèces, dividendes, unités de compte). Les comptes courants n'en sont pas. */
 module.exports = function (E, eq) {
   const d = x => E.toDay(x), iso = i => E.iso(i), r2 = v => v == null ? null : Math.round(v * 100) / 100;
 
@@ -24,7 +24,6 @@ module.exports = function (E, eq) {
   eq('livrets : versement et retrait', [la.v[0], la.v[3], la.v[4], la.v[8], la.v[9]].join(), '500000,500000,600000,600000,570000');
   eq('livrets : ouvert en juin', [lb.v[5], lb.v[6], lb.l].join(), '0,200000,LDDS');
   eq('livrets : unités de compte ajoutées', E.yearLiv(S, D1, t, (a, i) => a.id === 'b' ? 100 : 0)[1].v[12], 200100);
-  eq('livrets : versé net de l\'année', E.yearSaved(S, 2026, t), 70000);
 
   // Bourse : 10 parts achetées le 5 février à 100, 5 de plus le 1er juin à 120 ; clôtures 100 → 130 ; une ligne en dollars sans ordres
   const ser = (from, to, f, cur) => { const s = { d: [], c: [], cur: cur || 'EUR' }; for (let i = from; i <= to; i++) { if ((i + 3) % 7 > 4) continue; s.d.push(i); s.c.push(f(i)); } return s; };
@@ -73,4 +72,37 @@ module.exports = function (E, eq) {
   const I = E.yearInterest(S, 2026, t);
   eq('intérêts : un par livret', I.by.length, 2);
   eq('intérêts : acquis ≤ total', I.acq <= I.total && I.total > 0, true);
+
+  // rien n'était suivi avant : l'année part du premier jour connu
+  eq('année : depuis le premier jour connu', E.yearDays(2026, t, d('2026-05-12')).map(iso).join(), '2026-05-12,2026-05-31,2026-06-30,2026-07-31,2026-08-31,2026-09-30,2026-10-31,2026-11-30,2026-12-08');
+  eq('année : connu depuis l\'an dernier, le 1er janvier', iso(E.yearDays(2026, t, d('2025-03-01'))[0]), '2025-12-31');
+  eq('année : connu depuis aujourd\'hui, deux instantanés quand même', E.yearDays(2026, t, t).map(iso).join(), '2026-12-07,2026-12-08');
+
+  // un livret ajouté à Solde en juin avec 2 000 € : s'il existait déjà, il n'a rien fait gagner ; ouvert avec votre argent, c'est un versement
+  const own = (b, X, CH) => E.yearOwn(X || S, b, CH), known = (b, X, CH) => E.yearLiv(X || S, D1, t, null, { own: a => own(a, X, CH) }).find(x => x.id === 's:' + b.id), lA = S.savings[0], lB = S.savings[1];
+  eq('livret ajouté : il existait, sa valeur d\'avant est la même', [own(lB), known(lB).v[0], known(lB).v[12], known(lB).back, iso(known(lB).from)].join(), 'false,200000,200000,true,2026-06-10');
+  eq('livret suivi depuis l\'an dernier : rien à reprendre', [known(lA).from, known(lA).back].join(), ',');
+  { const X = E.copy(S); X.savings[0].ops.push({ id: 'o3', i: d('2026-06-09'), amount: -200000 }); eq('livret ouvert avec l\'argent d\'un autre', [own(lB, X), known(lB, X).v[0]].join(), 'true,0'); }
+  { const X = E.copy(S); X.extras = [{ id: 'v', i: d('2026-06-10'), amount: -200000, label: 'Ouverture du LDDS' }]; eq('livret ouvert : une opération le dit', own(lB, X), true); }
+  { const CH = tot => [{ tot, prev: { l: { i: d('2026-06-08') } }, l: { i: d('2026-06-12') } }]; eq('livret ouvert : le compte courant a baissé d\'autant, sans explication', [-203500, -120000, -3000, 200000].map(v => own(lB, S, CH(v))).join(), 'true,false,false,false');
+    eq('livret ouvert : une baisse deux mois plus tard n\'a rien à voir', own(lB, S, [{ tot: -200000, prev: { l: { i: d('2026-08-08') } }, l: { i: d('2026-08-12') } }]), false); }
+  { const X = E.copy(S); X.savings[1].start.v = 0; eq('livret parti de zéro', [own(X.savings[1], X), known(X.savings[1], X).v[0]].join(), 'true,0'); }
+
+  // d'où vient la hausse : la somme fait la variation au centime
+  { const X = E.copy(S), CM = Object.assign({}, CL); X.savings[0].ops.push({ id: 'i1', i: d('2025-12-31'), amount: 9000, label: 'Intérêts 2025' }, { id: 'i2', i: d('2026-01-01'), amount: 1234, label: 'Intérêts versés' });
+    X.savings.push({ id: 'c', type: 'av', name: 'Contrat', start: { i: d('2025-02-01'), v: 100000 }, ops: [{ id: 'z', i: d('2026-03-03'), amount: -50000 }] }); X.invest.holdings[2] = { sym: 'UC', avId: 'c', unlisted: { price: 10 }, orders: [{ i: d('2026-03-03'), side: 'buy', qty: 60, price: 8 }] };
+    const A = { id: 'p', env: 'PEA' }, U = { id: 'u', env: 'Compte-titres' }; X.invest.accounts = [A, U]; X.invest.holdings[0].acc = 'p'; X.invest.holdings[1].acc = 'u';
+    A.cash = 5000; A.cashI = d('2026-07-01'); U.dep = 30000; X.invest.divs = [{ id: 'd1', acc: 'p', sym: 'ETF', i: d('2026-04-01'), a: 700 }, { id: 'd2', acc: 'p', sym: 'ETF', i: d('2026-09-01'), a: 900 }, { id: 'd3', acc: 'u', sym: 'US', i: d('2026-05-01'), a: 400 }, { id: 'd4', acc: '', sym: 'US', i: d('2026-05-01'), a: 9999 }];
+    X.moves = [{ id: 'm', from: 'cc:b', to: 'i:p', amount: 20000, i: d('2026-08-10'), t: 1 }];
+    const ords = a => X.invest.holdings.filter(h => h.acc === a.id).flatMap(h => (h.orders || []).map(o => ({ i: o.i, at: 0, a: -Math.round(o.qty * o.price * 100) }))), C = E.yearCash(X, D1, t, ords), cp = C.find(x => x.acc === 'p'), cu = C.find(x => x.acc === 'u');
+    eq('espèces : saisies en juillet, tenues pour égales avant, au dividende près', [cp.v[0], cp.v[4], cp.v[6], cp.v[8], cp.v[9]].join(), '4300,5000,5000,25000,25900');
+    eq('espèces : versements déclarés sans date, tenues pour égales, au dividende près', [cu.v[0], cu.v[5], cu.v[12]].join(), '30000,30400,30400');
+    const put = (a, i) => a.id === 'c' ? Math.round(E.position(X.invest.holdings[2], i, 1).investedE * 100) : 0, uc = (a, i) => a.id === 'c' ? Math.round(E.position(X.invest.holdings[2], i, 1).qty * 1000) : 0;
+    const LX = E.yearLiv(X, D1, t, uc, { own: a => E.yearOwn(X, a), put }), VX = E.yearInv(X, D1, CM, fx, envOf, () => 0, C), all = E.yearMarket(X, LX.concat(VX.items, [{ id: 'col', g: 'col', l: 'Collection', v: D1.map((_, k) => 1000 + k * 10) }]), D1), BX = E.yearBook(all, D1), R = E.yearRise(BX), pe = all.find(x => x.env === 'PEA'), ct = all.find(x => x.env === 'Compte-titres');
+    eq('hausse : la somme fait la variation', R.start + R.liv + R.inv + R.int + R.mk + R.col, R.end); eq('hausse : vos versements, puis le reste', [R.put + R.own === R.end - R.start, R.put === R.liv + R.inv].join(), 'true,true');
+    eq('hausse : les intérêts versés cette année seulement', R.int, 1234);
+    eq('hausse : la Bourse sans les versements, dividendes compris', [pe.mk, pe.div, ct.mk, ct.div].join(), [195000 - 160000 + 1600, 1600, 400, 400].join());
+    eq('hausse : les espèces font partie du compte', [VX.items.find(x => x.env === 'PEA').v[12], VX.lines[12]].join(), [195000 + 25900, 195000 + 18000].join());
+    eq('hausse : unités de compte, payées 480 €, valant 600 €', all.find(x => x.id === 's:c').mk, 12000);
+    eq('hausse : livrets, versé moins retiré', R.liv, 100000 - 30000 - 50000 + 48000); eq('hausse : Bourse, ordres et virement', R.inv, 160000 + 20000); eq('hausse : collection', R.col, 120); }
 };
