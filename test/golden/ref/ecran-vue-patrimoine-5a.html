@@ -1,0 +1,376 @@
+<div id="app">
+<main class="page" style="gap:0">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<button class="link" data-a="view" data-v="">‹ Solde</button>
+<span class="grow">
+</span>
+<button class="btn" data-a="rpOpen" style="min-height:40px">Bilan PDF</button>
+<button class="btn" data-a="patriOpen" aria-label="Personnaliser les couleurs" style="width:40px;padding:0;display:grid;place-items:center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25">
+</path>
+<circle cx="7.5" cy="10.5" r="1" fill="currentColor">
+</circle>
+<circle cx="12" cy="7.5" r="1" fill="currentColor">
+</circle>
+<circle cx="16.5" cy="10.5" r="1" fill="currentColor">
+</circle>
+</svg>
+</button>
+</div>
+<div class="mut" style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+<span>Patrimoine au 8&nbsp;déc.</span>
+<span style="font-size:12px;text-align:right">cours d'il y a 1 min</span>
+</div>
+<div class="num" style="white-space:nowrap">
+<span style="font-size:86px">26 774</span>
+<span style="font-size:38px">,50&nbsp;€</span>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+<span class="badge up">+2 377,16&nbsp;€ depuis le 25&nbsp;nov.</span>
+</div>
+<div style="margin:16px 0 8px">
+<div class="car-b">
+<div class="car" data-car="patri" data-ids="annee,blocs" data-k="0">
+<button class="dt-card wr-card yr-card" data-a="yrOpen" data-v="2026">
+<svg class="yr-mini" viewBox="0 0 120 100" aria-hidden="true">
+<rect x="1.0" y="1.0" width="54.5" height="73.0" rx="3" fill="#0F7A36">
+</rect>
+<rect x="57.5" y="1.0" width="36.2" height="73.0" rx="3" fill="#5DAE70">
+</rect>
+<rect x="1.0" y="76.0" width="56.7" height="23.0" rx="3" fill="#A3D3AE">
+</rect>
+<rect x="59.7" y="76.0" width="34.0" height="23.0" rx="3" fill="#1F5E35">
+</rect>
+<rect x="95.7" y="1.0" width="23.3" height="53.2" rx="3" fill="#E0A100">
+</rect>
+<rect x="95.7" y="56.2" width="23.3" height="18.6" rx="3" fill="#0E8A9A">
+</rect>
+<rect x="95.7" y="76.8" width="23.3" height="22.2" rx="3" fill="#C2428A">
+</rect>
+</svg>
+<span class="grow">
+<span class="dt-k">Votre année 2026</span>
+<strong>
+<span class="up">+119,3 %</span> · +13&nbsp;330&nbsp;€</strong>
+<span class="sub">Votre patrimoine rejoué, mois par mois</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="dt-card bk-card" data-a="blocsGo">
+<svg class="bk-mini" viewBox="0 0 56 44" aria-hidden="true">
+<rect x="0.6" y="0.6" width="22.9" height="31.8" rx="1.5" fill="#0F7A36">
+</rect>
+<rect x="24.7" y="0.6" width="15.1" height="31.8" rx="1.5" fill="#0F7A36">
+</rect>
+<rect x="0.6" y="33.6" width="23.9" height="9.8" rx="1.5" fill="#0F7A36">
+</rect>
+<rect x="25.7" y="33.6" width="14.2" height="9.8" rx="1.5" fill="#0F7A36">
+</rect>
+<rect x="41.1" y="0.6" width="14.3" height="15.7" rx="1.5" fill="#E0A100">
+</rect>
+<rect x="41.1" y="17.5" width="14.3" height="5.1" rx="1.5" fill="#E0A100">
+</rect>
+<rect x="41.1" y="23.8" width="12.0" height="12.2" rx="1.5" fill="#2236D9">
+</rect>
+<rect x="54.2" y="23.8" width="1.2" height="12.2" rx="1.5" fill="#2236D9">
+</rect>
+<rect x="41.1" y="37.2" width="14.3" height="6.2" rx="1.5" fill="#C2428A">
+</rect>
+</svg>
+<span class="grow">
+<span class="dt-k">En blocs</span>
+<strong>Ce que vous possédez</strong>
+<span class="sub">Livrets : 72 % du total</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</div>
+<div class="car-dots" aria-hidden="true">
+<i class="on">
+</i>
+<i>
+</i>
+</div>
+</div>
+</div>
+<button class="row" data-a="fiscOpen" data-v="patri" style="min-height:48px;margin-bottom:8px">
+<span class="grow" style="font-weight:650">Fiscalité<span class="sub" style="font-weight:400">ce qui est à déclarer, enveloppe par enveloppe</span>
+</span>
+<span class="mut" aria-hidden="true" style="font-size:18px">›</span>
+</button>
+<div style="margin:16px 0 0">
+<div id="pt-panel" class="pt-panel">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+<strong class="dq-t">Aujourd'hui</strong>
+<span class="num" style="font-size:22px">26 774,50&nbsp;€</span>
+</div>
+<div class="pt-grid">
+<span>
+<span class="pt-l">
+<i style="background:#2236D9">
+</i>Comptes<strong>2 270,00&nbsp;€</strong>
+</span>
+<span class="pt-d ">&nbsp;</span>
+</span>
+<span>
+<span class="pt-l">
+<i style="background:#0F7A36">
+</i>Livrets<strong>19 340,00&nbsp;€</strong>
+</span>
+<span class="pt-d ">&nbsp;</span>
+</span>
+<span>
+<span class="pt-l">
+<i style="background:#E0A100">
+</i>Bourse<strong>3 914,50&nbsp;€</strong>
+</span>
+<span class="pt-d ">&nbsp;</span>
+</span>
+<span>
+<span class="pt-l">
+<i style="background:#C2428A">
+</i>Collection<strong>1 250,00&nbsp;€</strong>
+</span>
+<span class="pt-d ">&nbsp;</span>
+</span>
+</div>
+</div>
+<div class="scrub" data-sc="pt" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
+<svg viewBox="0 0 340 180" preserveAspectRatio="none" style="width:100%;height:180px;display:block" role="img" aria-label="Patrimoine empilé : comptes, livrets, Bourse">
+<defs>
+</defs>
+<path d="M0.0 180.0L3.7 180.0L7.4 180.0L11.1 180.0L14.8 180.0L18.5 180.0L22.2 180.0L25.9 180.0L29.6 180.0L33.3 180.0L37.0 180.0L40.7 180.0L44.3 180.0L48.0 180.0L51.7 180.0L55.4 180.0L59.1 180.0L62.8 180.0L66.5 180.0L70.2 180.0L73.9 180.0L77.6 180.0L81.3 180.0L85.0 180.0L88.7 180.0L92.4 180.0L96.1 180.0L99.8 180.0L103.5 180.0L107.2 180.0L110.9 180.0L114.6 180.0L118.3 180.0L122.0 180.0L125.7 180.0L129.3 180.0L133.0 180.0L136.7 180.0L140.4 180.0L144.1 180.0L147.8 180.0L151.5 180.0L155.2 180.0L158.9 180.0L162.6 180.0L166.3 180.0L170.0 180.0L173.7 180.0L177.4 180.0L181.1 180.0L184.8 180.0L188.5 180.0L192.2 180.0L195.9 180.0L199.6 180.0L203.3 180.0L207.0 180.0L210.7 180.0L214.3 180.0L218.0 180.0L221.7 180.0L225.4 180.0L229.1 180.0L232.8 180.0L236.5 180.0L240.2 180.0L243.9 180.0L247.6 180.0L251.3 180.0L255.0 180.0L258.7 180.0L262.4 180.0L266.1 180.0L269.8 180.0L273.5 180.0L277.2 180.0L280.9 180.0L284.6 180.0L288.3 180.0L292.0 180.0L295.7 180.0L299.3 180.0L303.0 180.0L306.7 180.0L310.4 180.0L314.1 180.0L317.8 180.0L321.5 180.0L325.2 180.0L328.9 180.0L332.6 180.0L336.3 177.9L340.0 165.3L340.0 180.0L336.3 180.0L332.6 180.0L328.9 180.0L325.2 180.0L321.5 180.0L317.8 180.0L314.1 180.0L310.4 180.0L306.7 180.0L303.0 180.0L299.3 180.0L295.7 180.0L292.0 180.0L288.3 180.0L284.6 180.0L280.9 180.0L277.2 180.0L273.5 180.0L269.8 180.0L266.1 180.0L262.4 180.0L258.7 180.0L255.0 180.0L251.3 180.0L247.6 180.0L243.9 180.0L240.2 180.0L236.5 180.0L232.8 180.0L229.1 180.0L225.4 180.0L221.7 180.0L218.0 180.0L214.3 180.0L210.7 180.0L207.0 180.0L203.3 180.0L199.6 180.0L195.9 180.0L192.2 180.0L188.5 180.0L184.8 180.0L181.1 180.0L177.4 180.0L173.7 180.0L170.0 180.0L166.3 180.0L162.6 180.0L158.9 180.0L155.2 180.0L151.5 180.0L147.8 180.0L144.1 180.0L140.4 180.0L136.7 180.0L133.0 180.0L129.3 180.0L125.7 180.0L122.0 180.0L118.3 180.0L114.6 180.0L110.9 180.0L107.2 180.0L103.5 180.0L99.8 180.0L96.1 180.0L92.4 180.0L88.7 180.0L85.0 180.0L81.3 180.0L77.6 180.0L73.9 180.0L70.2 180.0L66.5 180.0L62.8 180.0L59.1 180.0L55.4 180.0L51.7 180.0L48.0 180.0L44.3 180.0L40.7 180.0L37.0 180.0L33.3 180.0L29.6 180.0L25.9 180.0L22.2 180.0L18.5 180.0L14.8 180.0L11.1 180.0L7.4 180.0L3.7 180.0L0.0 180.0Z" fill="#2236D9">
+</path>
+<path d="M0.0 180.0L3.7 180.0L7.4 180.0L11.1 180.0L14.8 180.0L18.5 180.0L22.2 180.0L25.9 180.0L29.6 180.0L33.3 180.0L37.0 180.0L40.7 180.0L44.3 180.0L48.0 180.0L51.7 180.0L55.4 180.0L59.1 180.0L62.8 180.0L66.5 180.0L70.2 180.0L73.9 180.0L77.6 180.0L81.3 180.0L85.0 180.0L88.7 180.0L92.4 180.0L96.1 180.0L99.8 180.0L103.5 180.0L107.2 180.0L110.9 180.0L114.6 180.0L118.3 180.0L122.0 180.0L125.7 180.0L129.3 180.0L133.0 180.0L136.7 180.0L140.4 180.0L144.1 180.0L147.8 180.0L151.5 180.0L155.2 180.0L158.9 180.0L162.6 180.0L166.3 180.0L170.0 180.0L173.7 180.0L177.4 180.0L181.1 180.0L184.8 180.0L188.5 180.0L192.2 180.0L195.9 180.0L199.6 180.0L203.3 180.0L207.0 128.3L210.7 128.3L214.3 128.3L218.0 128.3L221.7 128.3L225.4 128.3L229.1 128.3L232.8 128.3L236.5 125.1L240.2 125.1L243.9 125.1L247.6 125.1L251.3 125.1L255.0 125.1L258.7 125.1L262.4 125.1L266.1 125.1L269.8 125.1L273.5 125.1L277.2 125.1L280.9 125.1L284.6 125.1L288.3 126.3L292.0 126.3L295.7 126.3L299.3 126.3L303.0 126.3L306.7 126.3L310.4 126.3L314.1 126.3L317.8 126.3L321.5 125.4L325.2 125.4L328.9 125.4L332.6 125.4L336.3 123.2L340.0 109.4L340.0 165.3L336.3 177.9L332.6 180.0L328.9 180.0L325.2 180.0L321.5 180.0L317.8 180.0L314.1 180.0L310.4 180.0L306.7 180.0L303.0 180.0L299.3 180.0L295.7 180.0L292.0 180.0L288.3 180.0L284.6 180.0L280.9 180.0L277.2 180.0L273.5 180.0L269.8 180.0L266.1 180.0L262.4 180.0L258.7 180.0L255.0 180.0L251.3 180.0L247.6 180.0L243.9 180.0L240.2 180.0L236.5 180.0L232.8 180.0L229.1 180.0L225.4 180.0L221.7 180.0L218.0 180.0L214.3 180.0L210.7 180.0L207.0 180.0L203.3 180.0L199.6 180.0L195.9 180.0L192.2 180.0L188.5 180.0L184.8 180.0L181.1 180.0L177.4 180.0L173.7 180.0L170.0 180.0L166.3 180.0L162.6 180.0L158.9 180.0L155.2 180.0L151.5 180.0L147.8 180.0L144.1 180.0L140.4 180.0L136.7 180.0L133.0 180.0L129.3 180.0L125.7 180.0L122.0 180.0L118.3 180.0L114.6 180.0L110.9 180.0L107.2 180.0L103.5 180.0L99.8 180.0L96.1 180.0L92.4 180.0L88.7 180.0L85.0 180.0L81.3 180.0L77.6 180.0L73.9 180.0L70.2 180.0L66.5 180.0L62.8 180.0L59.1 180.0L55.4 180.0L51.7 180.0L48.0 180.0L44.3 180.0L40.7 180.0L37.0 180.0L33.3 180.0L29.6 180.0L25.9 180.0L22.2 180.0L18.5 180.0L14.8 180.0L11.1 180.0L7.4 180.0L3.7 180.0L0.0 180.0Z" fill="#0F7A36">
+</path>
+<path d="M0.0 180.0L3.7 180.0L7.4 180.0L11.1 180.0L14.8 180.0L18.5 180.0L22.2 180.0L25.9 180.0L29.6 180.0L33.3 180.0L37.0 180.0L40.7 180.0L44.3 180.0L48.0 180.0L51.7 180.0L55.4 180.0L59.1 180.0L62.8 180.0L66.5 180.0L70.2 180.0L73.9 180.0L77.6 180.0L81.3 180.0L85.0 180.0L88.7 180.0L92.4 180.0L96.1 180.0L99.8 180.0L103.5 180.0L107.2 180.0L110.9 180.0L114.6 180.0L118.3 180.0L122.0 180.0L125.7 180.0L129.3 180.0L133.0 180.0L136.7 180.0L140.4 180.0L144.1 180.0L147.8 180.0L151.5 180.0L155.2 180.0L158.9 180.0L162.6 180.0L166.3 180.0L170.0 180.0L173.7 180.0L177.4 180.0L181.1 180.0L184.8 180.0L188.5 180.0L192.2 180.0L195.9 180.0L199.6 180.0L203.3 180.0L207.0 128.3L210.7 128.3L214.3 128.3L218.0 128.3L221.7 128.3L225.4 128.3L229.1 128.3L232.8 128.3L236.5 125.1L240.2 125.1L243.9 125.1L247.6 125.1L251.3 125.1L255.0 125.1L258.7 125.1L262.4 125.1L266.1 125.1L269.8 125.1L273.5 92.7L277.2 92.4L280.9 92.4L284.6 92.1L288.3 93.1L292.0 91.1L295.7 90.8L299.3 90.5L303.0 90.5L306.7 90.1L310.4 89.8L314.1 89.8L317.8 89.5L321.5 88.2L325.2 88.2L328.9 87.9L332.6 87.9L336.3 85.4L340.0 71.6L340.0 109.4L336.3 123.2L332.6 125.4L328.9 125.4L325.2 125.4L321.5 125.4L317.8 126.3L314.1 126.3L310.4 126.3L306.7 126.3L303.0 126.3L299.3 126.3L295.7 126.3L292.0 126.3L288.3 126.3L284.6 125.1L280.9 125.1L277.2 125.1L273.5 125.1L269.8 125.1L266.1 125.1L262.4 125.1L258.7 125.1L255.0 125.1L251.3 125.1L247.6 125.1L243.9 125.1L240.2 125.1L236.5 125.1L232.8 128.3L229.1 128.3L225.4 128.3L221.7 128.3L218.0 128.3L214.3 128.3L210.7 128.3L207.0 128.3L203.3 180.0L199.6 180.0L195.9 180.0L192.2 180.0L188.5 180.0L184.8 180.0L181.1 180.0L177.4 180.0L173.7 180.0L170.0 180.0L166.3 180.0L162.6 180.0L158.9 180.0L155.2 180.0L151.5 180.0L147.8 180.0L144.1 180.0L140.4 180.0L136.7 180.0L133.0 180.0L129.3 180.0L125.7 180.0L122.0 180.0L118.3 180.0L114.6 180.0L110.9 180.0L107.2 180.0L103.5 180.0L99.8 180.0L96.1 180.0L92.4 180.0L88.7 180.0L85.0 180.0L81.3 180.0L77.6 180.0L73.9 180.0L70.2 180.0L66.5 180.0L62.8 180.0L59.1 180.0L55.4 180.0L51.7 180.0L48.0 180.0L44.3 180.0L40.7 180.0L37.0 180.0L33.3 180.0L29.6 180.0L25.9 180.0L22.2 180.0L18.5 180.0L14.8 180.0L11.1 180.0L7.4 180.0L3.7 180.0L0.0 180.0Z" fill="#5DAE70">
+</path>
+<path d="M0.0 180.0L3.7 180.0L7.4 180.0L11.1 180.0L14.8 180.0L18.5 180.0L22.2 180.0L25.9 180.0L29.6 180.0L33.3 180.0L37.0 180.0L40.7 180.0L44.3 180.0L48.0 180.0L51.7 180.0L55.4 180.0L59.1 180.0L62.8 180.0L66.5 180.0L70.2 180.0L73.9 180.0L77.6 180.0L81.3 180.0L85.0 180.0L88.7 180.0L92.4 180.0L96.1 180.0L99.8 180.0L103.5 180.0L107.2 180.0L110.9 180.0L114.6 180.0L118.3 180.0L122.0 180.0L125.7 180.0L129.3 180.0L133.0 180.0L136.7 180.0L140.4 180.0L144.1 180.0L147.8 180.0L151.5 180.0L155.2 180.0L158.9 180.0L162.6 180.0L166.3 180.0L170.0 180.0L173.7 180.0L177.4 180.0L181.1 180.0L184.8 180.0L188.5 180.0L192.2 180.0L195.9 180.0L199.6 180.0L203.3 180.0L207.0 128.3L210.7 128.3L214.3 128.3L218.0 128.3L221.7 128.3L225.4 128.3L229.1 128.3L232.8 128.3L236.5 125.1L240.2 125.1L243.9 125.1L247.6 125.1L251.3 125.1L255.0 125.1L258.7 125.1L262.4 125.1L266.1 125.1L269.8 125.1L273.5 92.7L277.2 92.4L280.9 92.4L284.6 92.1L288.3 93.1L292.0 91.1L295.7 90.8L299.3 90.5L303.0 71.1L306.7 70.8L310.4 70.4L314.1 70.4L317.8 70.1L321.5 68.8L325.2 68.8L328.9 68.5L332.6 68.5L336.3 66.0L340.0 52.2L340.0 71.6L336.3 85.4L332.6 87.9L328.9 87.9L325.2 88.2L321.5 88.2L317.8 89.5L314.1 89.8L310.4 89.8L306.7 90.1L303.0 90.5L299.3 90.5L295.7 90.8L292.0 91.1L288.3 93.1L284.6 92.1L280.9 92.4L277.2 92.4L273.5 92.7L269.8 125.1L266.1 125.1L262.4 125.1L258.7 125.1L255.0 125.1L251.3 125.1L247.6 125.1L243.9 125.1L240.2 125.1L236.5 125.1L232.8 128.3L229.1 128.3L225.4 128.3L221.7 128.3L218.0 128.3L214.3 128.3L210.7 128.3L207.0 128.3L203.3 180.0L199.6 180.0L195.9 180.0L192.2 180.0L188.5 180.0L184.8 180.0L181.1 180.0L177.4 180.0L173.7 180.0L170.0 180.0L166.3 180.0L162.6 180.0L158.9 180.0L155.2 180.0L151.5 180.0L147.8 180.0L144.1 180.0L140.4 180.0L136.7 180.0L133.0 180.0L129.3 180.0L125.7 180.0L122.0 180.0L118.3 180.0L114.6 180.0L110.9 180.0L107.2 180.0L103.5 180.0L99.8 180.0L96.1 180.0L92.4 180.0L88.7 180.0L85.0 180.0L81.3 180.0L77.6 180.0L73.9 180.0L70.2 180.0L66.5 180.0L62.8 180.0L59.1 180.0L55.4 180.0L51.7 180.0L48.0 180.0L44.3 180.0L40.7 180.0L37.0 180.0L33.3 180.0L29.6 180.0L25.9 180.0L22.2 180.0L18.5 180.0L14.8 180.0L11.1 180.0L7.4 180.0L3.7 180.0L0.0 180.0Z" fill="#A3D3AE">
+</path>
+<path d="M0.0 180.0L3.7 180.0L7.4 180.0L11.1 180.0L14.8 180.0L18.5 180.0L22.2 180.0L25.9 180.0L29.6 180.0L33.3 180.0L37.0 180.0L40.7 180.0L44.3 180.0L48.0 180.0L51.7 180.0L55.4 180.0L59.1 180.0L62.8 180.0L66.5 180.0L70.2 180.0L73.9 180.0L77.6 180.0L81.3 180.0L85.0 180.0L88.7 180.0L92.4 180.0L96.1 180.0L99.8 180.0L103.5 180.0L107.2 180.0L110.9 180.0L114.6 180.0L118.3 180.0L122.0 180.0L125.7 180.0L129.3 180.0L133.0 180.0L136.7 180.0L140.4 180.0L144.1 180.0L147.8 180.0L151.5 173.5L155.2 173.5L158.9 173.5L162.6 173.5L166.3 173.5L170.0 173.5L173.7 173.5L177.4 173.5L181.1 173.5L184.8 173.5L188.5 173.5L192.2 173.5L195.9 173.5L199.6 173.5L203.3 173.5L207.0 121.8L210.7 121.8L214.3 121.8L218.0 121.8L221.7 118.3L225.4 118.3L229.1 118.3L232.8 118.3L236.5 115.1L240.2 115.1L243.9 115.1L247.6 115.1L251.3 115.1L255.0 115.1L258.7 115.1L262.4 115.1L266.1 115.1L269.8 115.1L273.5 82.8L277.2 82.5L280.9 82.5L284.6 82.1L288.3 81.2L292.0 79.2L295.7 78.9L299.3 78.6L303.0 59.2L306.7 58.9L310.4 58.5L314.1 58.5L317.8 58.2L321.5 56.9L325.2 56.9L328.9 56.6L332.6 56.6L336.3 54.1L340.0 40.3L340.0 52.2L336.3 66.0L332.6 68.5L328.9 68.5L325.2 68.8L321.5 68.8L317.8 70.1L314.1 70.4L310.4 70.4L306.7 70.8L303.0 71.1L299.3 90.5L295.7 90.8L292.0 91.1L288.3 93.1L284.6 92.1L280.9 92.4L277.2 92.4L273.5 92.7L269.8 125.1L266.1 125.1L262.4 125.1L258.7 125.1L255.0 125.1L251.3 125.1L247.6 125.1L243.9 125.1L240.2 125.1L236.5 125.1L232.8 128.3L229.1 128.3L225.4 128.3L221.7 128.3L218.0 128.3L214.3 128.3L210.7 128.3L207.0 128.3L203.3 180.0L199.6 180.0L195.9 180.0L192.2 180.0L188.5 180.0L184.8 180.0L181.1 180.0L177.4 180.0L173.7 180.0L170.0 180.0L166.3 180.0L162.6 180.0L158.9 180.0L155.2 180.0L151.5 180.0L147.8 180.0L144.1 180.0L140.4 180.0L136.7 180.0L133.0 180.0L129.3 180.0L125.7 180.0L122.0 180.0L118.3 180.0L114.6 180.0L110.9 180.0L107.2 180.0L103.5 180.0L99.8 180.0L96.1 180.0L92.4 180.0L88.7 180.0L85.0 180.0L81.3 180.0L77.6 180.0L73.9 180.0L70.2 180.0L66.5 180.0L62.8 180.0L59.1 180.0L55.4 180.0L51.7 180.0L48.0 180.0L44.3 180.0L40.7 180.0L37.0 180.0L33.3 180.0L29.6 180.0L25.9 180.0L22.2 180.0L18.5 180.0L14.8 180.0L11.1 180.0L7.4 180.0L3.7 180.0L0.0 180.0Z" fill="#1F5E35">
+</path>
+<path d="M0.0 180.0L3.7 180.0L7.4 180.0L11.1 180.0L14.8 180.0L18.5 180.0L22.2 180.0L25.9 180.0L29.6 180.0L33.3 180.0L37.0 180.0L40.7 180.0L44.3 180.0L48.0 180.0L51.7 180.0L55.4 180.0L59.1 180.0L62.8 180.0L66.5 180.0L70.2 180.0L73.9 180.0L77.6 180.0L81.3 180.0L85.0 180.0L88.7 180.0L92.4 180.0L96.1 180.0L99.8 180.0L103.5 180.0L107.2 180.0L110.9 180.0L114.6 180.0L118.3 180.0L122.0 180.0L125.7 180.0L129.3 180.0L133.0 180.0L136.7 180.0L140.4 180.0L144.1 180.0L147.8 180.0L151.5 173.5L155.2 173.5L158.9 173.5L162.6 173.5L166.3 173.5L170.0 173.5L173.7 173.5L177.4 173.5L181.1 173.5L184.8 173.5L188.5 173.5L192.2 173.5L195.9 173.5L199.6 173.5L203.3 173.5L207.0 121.8L210.7 121.8L214.3 114.9L218.0 115.0L221.7 111.5L225.4 111.2L229.1 111.4L232.8 111.3L236.5 107.9L240.2 108.1L243.9 108.0L247.6 107.9L251.3 108.1L255.0 107.8L258.7 107.8L262.4 108.0L266.1 107.7L269.8 107.8L273.5 75.4L277.2 74.9L280.9 75.1L284.6 68.6L288.3 67.2L292.0 65.7L295.7 65.2L299.3 56.8L303.0 38.0L306.7 37.1L310.4 36.6L314.1 37.2L317.8 36.0L321.5 34.8L325.2 39.1L328.9 38.0L332.6 38.1L336.3 36.1L340.0 21.9L340.0 40.3L336.3 54.1L332.6 56.6L328.9 56.6L325.2 56.9L321.5 56.9L317.8 58.2L314.1 58.5L310.4 58.5L306.7 58.9L303.0 59.2L299.3 78.6L295.7 78.9L292.0 79.2L288.3 81.2L284.6 82.1L280.9 82.5L277.2 82.5L273.5 82.8L269.8 115.1L266.1 115.1L262.4 115.1L258.7 115.1L255.0 115.1L251.3 115.1L247.6 115.1L243.9 115.1L240.2 115.1L236.5 115.1L232.8 118.3L229.1 118.3L225.4 118.3L221.7 118.3L218.0 121.8L214.3 121.8L210.7 121.8L207.0 121.8L203.3 173.5L199.6 173.5L195.9 173.5L192.2 173.5L188.5 173.5L184.8 173.5L181.1 173.5L177.4 173.5L173.7 173.5L170.0 173.5L166.3 173.5L162.6 173.5L158.9 173.5L155.2 173.5L151.5 173.5L147.8 180.0L144.1 180.0L140.4 180.0L136.7 180.0L133.0 180.0L129.3 180.0L125.7 180.0L122.0 180.0L118.3 180.0L114.6 180.0L110.9 180.0L107.2 180.0L103.5 180.0L99.8 180.0L96.1 180.0L92.4 180.0L88.7 180.0L85.0 180.0L81.3 180.0L77.6 180.0L73.9 180.0L70.2 180.0L66.5 180.0L62.8 180.0L59.1 180.0L55.4 180.0L51.7 180.0L48.0 180.0L44.3 180.0L40.7 180.0L37.0 180.0L33.3 180.0L29.6 180.0L25.9 180.0L22.2 180.0L18.5 180.0L14.8 180.0L11.1 180.0L7.4 180.0L3.7 180.0L0.0 180.0Z" fill="#E0A100">
+</path>
+<path d="M0.0 180.0L3.7 180.0L7.4 180.0L11.1 180.0L14.8 180.0L18.5 180.0L22.2 180.0L25.9 180.0L29.6 180.0L33.3 180.0L37.0 180.0L40.7 180.0L44.3 180.0L48.0 180.0L51.7 180.0L55.4 180.0L59.1 180.0L62.8 180.0L66.5 180.0L70.2 180.0L73.9 180.0L77.6 180.0L81.3 180.0L85.0 180.0L88.7 180.0L92.4 180.0L96.1 180.0L99.8 180.0L103.5 180.0L107.2 180.0L110.9 180.0L114.6 180.0L118.3 180.0L122.0 180.0L125.7 180.0L129.3 180.0L133.0 180.0L136.7 180.0L140.4 180.0L144.1 180.0L147.8 180.0L151.5 173.5L155.2 173.5L158.9 173.5L162.6 173.5L166.3 173.5L170.0 173.5L173.7 173.5L177.4 173.5L181.1 173.5L184.8 173.5L188.5 173.5L192.2 173.5L195.9 173.5L199.6 173.5L203.3 173.5L207.0 121.8L210.7 121.8L214.3 114.9L218.0 115.0L221.7 111.5L225.4 111.2L229.1 111.4L232.8 111.3L236.5 107.9L240.2 108.1L243.9 108.0L247.6 107.9L251.3 108.1L255.0 107.8L258.7 107.8L262.4 108.0L266.1 107.7L269.8 107.8L273.5 75.4L277.2 74.9L280.9 75.1L284.6 68.6L288.3 67.2L292.0 65.7L295.7 58.6L299.3 50.1L303.0 31.5L306.7 30.3L310.4 29.8L314.1 30.6L317.8 29.2L321.5 28.0L325.2 32.4L328.9 31.1L332.6 31.3L336.3 29.4L340.0 15.0L340.0 21.9L336.3 36.1L332.6 38.1L328.9 38.0L325.2 39.1L321.5 34.8L317.8 36.0L314.1 37.2L310.4 36.6L306.7 37.1L303.0 38.0L299.3 56.8L295.7 65.2L292.0 65.7L288.3 67.2L284.6 68.6L280.9 75.1L277.2 74.9L273.5 75.4L269.8 107.8L266.1 107.7L262.4 108.0L258.7 107.8L255.0 107.8L251.3 108.1L247.6 107.9L243.9 108.0L240.2 108.1L236.5 107.9L232.8 111.3L229.1 111.4L225.4 111.2L221.7 111.5L218.0 115.0L214.3 114.9L210.7 121.8L207.0 121.8L203.3 173.5L199.6 173.5L195.9 173.5L192.2 173.5L188.5 173.5L184.8 173.5L181.1 173.5L177.4 173.5L173.7 173.5L170.0 173.5L166.3 173.5L162.6 173.5L158.9 173.5L155.2 173.5L151.5 173.5L147.8 180.0L144.1 180.0L140.4 180.0L136.7 180.0L133.0 180.0L129.3 180.0L125.7 180.0L122.0 180.0L118.3 180.0L114.6 180.0L110.9 180.0L107.2 180.0L103.5 180.0L99.8 180.0L96.1 180.0L92.4 180.0L88.7 180.0L85.0 180.0L81.3 180.0L77.6 180.0L73.9 180.0L70.2 180.0L66.5 180.0L62.8 180.0L59.1 180.0L55.4 180.0L51.7 180.0L48.0 180.0L44.3 180.0L40.7 180.0L37.0 180.0L33.3 180.0L29.6 180.0L25.9 180.0L22.2 180.0L18.5 180.0L14.8 180.0L11.1 180.0L7.4 180.0L3.7 180.0L0.0 180.0Z" fill="#0E8A9A">
+</path>
+<path d="M0.0 180.0L3.7 180.0L7.4 180.0L11.1 180.0L14.8 180.0L18.5 180.0L22.2 180.0L25.9 180.0L29.6 180.0L33.3 180.0L37.0 180.0L40.7 180.0L44.3 180.0L48.0 180.0L51.7 180.0L55.4 180.0L59.1 180.0L62.8 180.0L66.5 180.0L70.2 180.0L73.9 180.0L77.6 180.0L81.3 180.0L85.0 180.0L88.7 180.0L92.4 180.0L96.1 180.0L99.8 180.0L103.5 180.0L107.2 180.0L110.9 180.0L114.6 180.0L118.3 180.0L122.0 180.0L125.7 180.0L129.3 180.0L133.0 180.0L136.7 180.0L140.4 180.0L144.1 180.0L147.8 180.0L151.5 173.5L155.2 173.5L158.9 173.5L162.6 173.5L166.3 173.5L170.0 173.5L173.7 173.5L177.4 173.5L181.1 173.5L184.8 173.5L188.5 173.5L192.2 173.5L195.9 173.5L199.6 173.5L203.3 173.5L207.0 121.8L210.7 121.8L214.3 114.9L218.0 115.0L221.7 111.5L225.4 111.2L229.1 111.4L232.8 111.3L236.5 107.9L240.2 108.1L243.9 108.0L247.6 107.9L251.3 108.1L255.0 107.8L258.7 107.8L262.4 108.0L266.1 107.7L269.8 107.8L273.5 75.4L277.2 74.9L280.9 75.1L284.6 68.6L288.3 67.2L292.0 65.7L295.7 58.6L299.3 50.1L303.0 31.5L306.7 30.3L310.4 29.8L314.1 30.6L317.8 29.2L321.5 28.0L325.2 25.3L328.9 24.0L332.6 24.1L336.3 22.3L340.0 6.9L340.0 15.0L336.3 29.4L332.6 31.3L328.9 31.1L325.2 32.4L321.5 28.0L317.8 29.2L314.1 30.6L310.4 29.8L306.7 30.3L303.0 31.5L299.3 50.1L295.7 58.6L292.0 65.7L288.3 67.2L284.6 68.6L280.9 75.1L277.2 74.9L273.5 75.4L269.8 107.8L266.1 107.7L262.4 108.0L258.7 107.8L255.0 107.8L251.3 108.1L247.6 107.9L243.9 108.0L240.2 108.1L236.5 107.9L232.8 111.3L229.1 111.4L225.4 111.2L221.7 111.5L218.0 115.0L214.3 114.9L210.7 121.8L207.0 121.8L203.3 173.5L199.6 173.5L195.9 173.5L192.2 173.5L188.5 173.5L184.8 173.5L181.1 173.5L177.4 173.5L173.7 173.5L170.0 173.5L166.3 173.5L162.6 173.5L158.9 173.5L155.2 173.5L151.5 173.5L147.8 180.0L144.1 180.0L140.4 180.0L136.7 180.0L133.0 180.0L129.3 180.0L125.7 180.0L122.0 180.0L118.3 180.0L114.6 180.0L110.9 180.0L107.2 180.0L103.5 180.0L99.8 180.0L96.1 180.0L92.4 180.0L88.7 180.0L85.0 180.0L81.3 180.0L77.6 180.0L73.9 180.0L70.2 180.0L66.5 180.0L62.8 180.0L59.1 180.0L55.4 180.0L51.7 180.0L48.0 180.0L44.3 180.0L40.7 180.0L37.0 180.0L33.3 180.0L29.6 180.0L25.9 180.0L22.2 180.0L18.5 180.0L14.8 180.0L11.1 180.0L7.4 180.0L3.7 180.0L0.0 180.0Z" fill="#C2428A">
+</path>
+<path d="M339.25 0V180" stroke="#101114" stroke-width="1.5">
+</path>
+</svg>
+<div class="pt-unk" style="width:98.91%">
+<span>comptes et livrets pas encore suivis</span>
+<b class="lft">25&nbsp;nov.</b>
+</div>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #101114;display:none;pointer-events:none;transform:translate(-50%,-50%)">
+</i>
+</div>
+</div>
+<div class="mut" data-ax="pt" style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
+<span>8&nbsp;déc. 2021</span>
+<span>aujourd'hui</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:11.5px;color:#575A63">
+<span style="display:inline-flex;align-items:center;gap:5px">
+<span style="width:10px;height:10px;border-radius:3px;background:#2236D9">
+</span>Comptes</span>
+<span style="display:inline-flex;align-items:center;gap:5px">
+<span style="width:10px;height:10px;border-radius:3px;background:#0F7A36">
+</span>Livret A</span>
+<span style="display:inline-flex;align-items:center;gap:5px">
+<span style="width:10px;height:10px;border-radius:3px;background:#5DAE70">
+</span>LEP</span>
+<span style="display:inline-flex;align-items:center;gap:5px">
+<span style="width:10px;height:10px;border-radius:3px;background:#A3D3AE">
+</span>Livret boosté</span>
+<span style="display:inline-flex;align-items:center;gap:5px">
+<span style="width:10px;height:10px;border-radius:3px;background:#1F5E35">
+</span>PEL</span>
+<span style="display:inline-flex;align-items:center;gap:5px">
+<span style="width:10px;height:10px;border-radius:3px;background:#E0A100">
+</span>PEA</span>
+<span style="display:inline-flex;align-items:center;gap:5px">
+<span style="width:10px;height:10px;border-radius:3px;background:#0E8A9A">
+</span>CTO</span>
+<span style="display:inline-flex;align-items:center;gap:5px">
+<span style="width:10px;height:10px;border-radius:3px;background:#C2428A">
+</span>Collection</span>
+</div>
+<div class="segs-wrap more-l" style="margin-top:12px">
+<div class="segs segs-x">
+<button class="seg" data-a="patriR" data-v="1mo" aria-pressed="false">1 mois</button>
+<button class="seg" data-a="patriR" data-v="3mo" aria-pressed="false">3 mois</button>
+<button class="seg" data-a="patriR" data-v="6mo" aria-pressed="false">6 mois</button>
+<button class="seg" data-a="patriR" data-v="ytd" aria-pressed="false">Cette année</button>
+<button class="seg" data-a="patriR" data-v="1y" aria-pressed="false">1 an</button>
+<button class="seg" data-a="patriR" data-v="3y" aria-pressed="false">3 ans</button>
+<button class="seg on" data-a="patriR" data-v="5y" aria-pressed="true">5 ans</button>
+<button class="seg" data-a="patriR" data-v="all" aria-pressed="false">Tout</button>
+</div>
+<span class="segs-more" aria-hidden="true">›</span>
+</div>
+<h2 style="margin-top:20px">Répartition</h2>
+<button class="row" data-a="ptIso" data-v="cpt" data-top="1" style="min-height:54px;gap:12px">
+<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:#2236D9;flex:none">
+</span>
+<span class="grow" style="font-size:15px;font-weight:650">Comptes courants<span class="sub" style="font-weight:400">LCL, BoursoBank · disponible</span>
+<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px">
+<span style="display:block;height:5px;border-radius:3px;width:8%;background:#2236D9">
+</span>
+</span>
+</span>
+<span style="text-align:right">
+<strong>2 270,00&nbsp;€</strong>
+<span class="sub">8 %</span>
+</span>
+</button>
+<button class="row" data-a="ptIso" data-v="liv" data-top="1" style="min-height:44px">
+<span class="grow" style="font-size:15px;font-weight:650">Épargne réglementée</span>
+<strong>19 340,00&nbsp;€</strong>
+<span class="mut" style="margin-left:6px;font-size:12px">72 %</span>
+</button>
+<button class="row" data-a="ptIso" data-v="liv:0" data-top="1" style="min-height:54px;gap:12px;padding-left:20px">
+<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:#0F7A36;flex:none">
+</span>
+<span class="grow" style="font-size:14px;font-weight:650">Livret A<span class="sub" style="font-weight:400">LCL · 1,70 % · 38 % du plafond</span>
+<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px">
+<span style="display:block;height:5px;border-radius:3px;width:32%;background:#0F7A36">
+</span>
+</span>
+</span>
+<span style="text-align:right">
+<strong>8 650,00&nbsp;€</strong>
+<span class="sub">32 %</span>
+</span>
+</button>
+<button class="row" data-a="ptIso" data-v="liv:1" data-top="1" style="min-height:54px;gap:12px;padding-left:20px">
+<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:#5DAE70;flex:none">
+</span>
+<span class="grow" style="font-size:14px;font-weight:650">LEP<span class="sub" style="font-weight:400">BoursoBank · 2,50 % · 59 % du plafond</span>
+<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px">
+<span style="display:block;height:5px;border-radius:3px;width:22%;background:#5DAE70">
+</span>
+</span>
+</span>
+<span style="text-align:right">
+<strong>5 850,00&nbsp;€</strong>
+<span class="sub">22 %</span>
+</span>
+</button>
+<button class="row" data-a="ptIso" data-v="liv:2" data-top="1" style="min-height:54px;gap:12px;padding-left:20px">
+<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:#A3D3AE;flex:none">
+</span>
+<span class="grow" style="font-size:14px;font-weight:650">Livret boosté<span class="sub" style="font-weight:400">BoursoBank · 2,00 %</span>
+<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px">
+<span style="display:block;height:5px;border-radius:3px;width:11%;background:#A3D3AE">
+</span>
+</span>
+</span>
+<span style="text-align:right">
+<strong>3 000,00&nbsp;€</strong>
+<span class="sub">11 %</span>
+</span>
+</button>
+<button class="row" data-a="ptIso" data-v="liv:3" data-top="1" style="min-height:54px;gap:12px;padding-left:20px">
+<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:#1F5E35;flex:none">
+</span>
+<span class="grow" style="font-size:14px;font-weight:650">PEL<span class="sub" style="font-weight:400">LCL · 2,25 % · 3 % du plafond</span>
+<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px">
+<span style="display:block;height:5px;border-radius:3px;width:7%;background:#1F5E35">
+</span>
+</span>
+</span>
+<span style="text-align:right">
+<strong>1 840,00&nbsp;€</strong>
+<span class="sub">7 %</span>
+</span>
+</button>
+<button class="row" data-a="ptIso" data-v="pea" data-top="1" style="min-height:44px">
+<span class="grow" style="font-size:15px;font-weight:650">Bourse</span>
+<strong>3 914,50&nbsp;€</strong>
+<span class="mut" style="margin-left:6px;font-size:12px">15 %</span>
+</button>
+<button class="row" data-a="ptIso" data-v="env:0" data-top="1" style="min-height:54px;gap:12px;padding-left:20px">
+<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:#E0A100;flex:none">
+</span>
+<span class="grow" style="font-size:14px;font-weight:650">PEA<span class="sub" style="font-weight:400">2 lignes</span>
+<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px">
+<span style="display:block;height:5px;border-radius:3px;width:11%;background:#E0A100">
+</span>
+</span>
+</span>
+<span style="text-align:right">
+<strong>2 849,60&nbsp;€</strong>
+<span class="sub">11 %</span>
+<span class="sub up" style="font-weight:650">+351,05&nbsp;€ latents</span>
+</span>
+</button>
+<button class="row" data-a="ptIso" data-v="env:1" data-top="1" style="min-height:54px;gap:12px;padding-left:20px">
+<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:#0E8A9A;flex:none">
+</span>
+<span class="grow" style="font-size:14px;font-weight:650">Compte-titres<span class="sub" style="font-weight:400">1 ligne</span>
+<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px">
+<span style="display:block;height:5px;border-radius:3px;width:4%;background:#0E8A9A">
+</span>
+</span>
+</span>
+<span style="text-align:right">
+<strong>1 064,90&nbsp;€</strong>
+<span class="sub">4 %</span>
+<span class="sub up" style="font-weight:650">+189,98&nbsp;€ latents</span>
+</span>
+</button>
+<button class="row" data-a="ptIso" data-v="col" data-top="1" style="min-height:54px;gap:12px">
+<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:#C2428A;flex:none">
+</span>
+<span class="grow" style="font-size:15px;font-weight:650">Collection<span class="sub" style="font-weight:400">manuel · mise à jour le 1er&nbsp;déc.</span>
+<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px">
+<span style="display:block;height:5px;border-radius:3px;width:5%;background:#C2428A">
+</span>
+</span>
+</span>
+<span style="text-align:right">
+<strong>1 250,00&nbsp;€</strong>
+<span class="sub">5 %</span>
+</span>
+</button>
+<h2 style="margin-top:20px">Disponibilité</h2>
+<div class="two">
+<div>
+<div class="mut">Mobilisable tout de suite</div>
+<div class="num" style="font-size:30px">21 610,00&nbsp;€</div>
+<div class="sub">comptes et livrets</div>
+</div>
+<div>
+<div class="mut">Investi</div>
+<div class="num" style="font-size:30px">3 914,50&nbsp;€</div>
+<div class="sub">varie avec les marchés</div>
+</div>
+</div>
+<div style="border:1.5px solid #E3E4E8;border-radius:14px;padding:10px 12px;margin-top:12px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+<span class="mut">Plus-values latentes</span>
+<strong class="up" style="font-size:20px">+541,03&nbsp;€</strong>
+</div>
+<div class="sub" style="margin-top:2px">Bourse +541,03&nbsp;€. Comprises dans le patrimoine ; gagnées seulement à la vente.</div>
+</div>
+<div class="mut" style="font-size:12px;margin-top:16px">Comptes : soldes saisis, suivis depuis le 25&nbsp;nov. 2026. Bourse : d'après vos ordres.</div>
+</main>
+<div class="flash glass" role="status">
+<span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">Projet « Voiture » atteint. Votre patrimoine passe 25 000&nbsp;€</span>
+<button class="btn" data-a="noflash" aria-label="Fermer">×</button>
+</div>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>
