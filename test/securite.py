@@ -41,9 +41,10 @@ ETAT['envies'] = {'list': [{'id': 'v1', 'name': 'Machine à café', 'ico': '', '
                   'fix': [{'key': 'mq', 'id': '', 'log': [], 'plan': [], 'rel': 0}], 'past': [{'id': 'v0', 'name': 'Casque', 'ico': '🎧', 'a': 8000, 'paid': 7900, 'i': 20750}], 'cyc': 20784}
 # un versement vers la Bourse sans titre choisi : la fiche de l'ordre et ses titres proposés
 ETAT['monthly'].append({'id': 'mo', 'day': 12, 'amount': -15000, 'label': 'Versement PEA', 'on': True, 'dest': 'bourse', 'destFrom': 20700, 'from': 20700})
+for tr in ETAT['trips']: tr['seen'] = 1  # ces écrans prennent la date du jour : un voyage tout juste fini ouvrirait son récap à la place de l'accueil (vu dans projets)
 PIEGE = '<img src=x onerror="window.__x=1"><svg onload="window.__x=1"></svg>"\'><b>'
 TEXTES = {'name', 'label', 'l', 'note', 'lab'}
-VUES = ['abos', 'age', 'bilan', 'blocs', 'cmp', 'collect', 'cycles', 'dort', 'fisc', 'flux', 'patri', 'rapport', 'recap', 'trip']
+VUES = ['abos', 'age', 'bilan', 'blocs', 'cmp', 'collect', 'cycles', 'dort', 'fisc', 'flux', 'patri', 'rapport', 'recap', 'trecap', 'trip']
 LIGNES = r'/^(edit|open)|Open$|Edit$|^hist|^day/'
 
 BRIDGE = """(() => {
@@ -260,7 +261,7 @@ def envies(b, err):
     pg.close(); return n
 
 
-def projets(b, err):
+def projets(b, err, recaps):
     """« Sur mesure » : la page d'un projet, son panneau, la feuille d'une dépense, l'accueil et l'historique, sur un état à date figée dont les textes, l'émoji et les réglages sont piégés."""
     import golden as G
     pg = b.new_page(viewport={'width': 412, 'height': 900}); pg.clock.set_fixed_time(G.NOW); pg.add_init_script(BRIDGE); n = 0
@@ -279,6 +280,16 @@ def projets(b, err):
             if e.get('trip') == 'tn': e['label'] = '<svg onload=1>'
         OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
     geste = lambda nom, L: [(act(x[0], x[1], x[2]), vu(nom + ' › ' + x[0] + ' ' + x[1][:12], x[3] if len(x) > 3 else '')) for x in L]
+    if recaps:
+        # le récap d'un projet, ouvert tout seul, lu jour par jour, puis ses entrées : nom, émoji et libellés piégés
+        LU = "() => { const e = document.querySelector('#vg-g .scrub'); if (!e) return ''; const r = e.getBoundingClientRect(), f = (t, x) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'touch', clientX: r.left + r.width * x, clientY: r.top + 40 })); f('pointerdown', .01); let t = ''; for (let k = 0; k <= 40; k++) { f('pointermove', k / 40); t += document.getElementById('vg-p').textContent; } f('pointerup', 1); return t; }"
+        for nom, k, kw in [('récap', 'lis', {}), ('récap à finir', 'lis', {'fin': '2026-12-04'}), ('récap long', 'long', {}), ('récap chez soi', 'noe', {}), ('récap d\'un jour', 'un', {})]:
+            def etat(st): G.RECAP(k, seen=0, **kw)(st); [tr.update(ico=PIEGE) for tr in st['trips']]; st['extras'][-1]['label'] = '<svg onload=1>'
+            depart(nom, etat); vu(nom, 'Le récap'); lu = pg.evaluate(LU); vu(nom + ' › lu au doigt')
+            if 'onerror=' not in lu: err.append('projets, ' + nom + ' : rien lu au doigt')
+            geste(nom, [('editTripOp', 'op1', ''), ('close', '', ''), ('newTripOp', 'tp', ''), ('close', '', ''), ('editTrip', 'tp', ''), ('close', '', ''), ('openTrip', 't1', '', 'Le récap')]); act('tab', 'home'); vu(nom + ' › accueil'); act('tab', 'settings'); act('sub', 'trips'); vu(nom + ' › prévisionnel', 'Terminé')
+        depart('récap provisoire', lambda st: (G.RECAP(end='2026-12-10')(st), [tr.update(ico=PIEGE) for tr in st['trips']])); geste('récap provisoire', [('openTrip', 'tp', '', 'Récap provisoire'), ('vgOpen', '', '', 'Où est passé')]); pg.evaluate(LU); vu('récap provisoire › lu au doigt')
+        pg.close(); return n
     PAGE = [('openTrip', 'tn', '', 'Jour par jour'), ('editTripOp', 'xc', '', 'Dans les jours du projet'), ('tripOpSp', 'apart', '', 'pour cette dépense seulement'), ('close', '', ''), ('tmOpen', '', '', 'La vie de tous les jours')]
     depart('réglé', G.MESURE()); vu('accueil'); geste('réglé', PAGE + [('tmTpl', v, '') for v in ('trip', 'home', 'work', 'fete')] + [('tmAdd', 'day', ''), ('tmAdd', 'we', ''), ('tmStep', '100', 'per'), ('tmApply', '', '', 'appliqués'), ('goHist', '', '', 'Historique')])
     act('histSel', '6'); vu('réglé › détail de l\'historique', 'Attendu')
@@ -288,7 +299,7 @@ def projets(b, err):
     X = {'days': {'20797"><img src=x onerror="window.__x=1">': 500, '20798': PIEGE}, 'we': PIEGE, 'per': PIEGE}
     depart('réglages piégés', G.MESURE(), adv=X, use={'20793': PIEGE, PIEGE: 3}, swept=PIEGE); vu('réglages piégés › accueil'); geste('réglages piégés', PAGE[:1] + [PAGE[-1], ('tmAdd', 'day', ''), ('tmStep', '100', 'per'), ('tmApply', '', '')])
     depart('nature inconnue', G.MESURE(), adv={'life': PIEGE, 'big': PIEGE}); vu('nature inconnue › accueil'); geste('nature inconnue', [('openTrip', 'tn', ''), ('tmOpen', '', '', 'La vie de tous les jours'), ('tmSet', 'share', 'life'), ('tmApply', '', '')])
-    depart('fini', G.MESURE(dict(G.FETE, sav=1), **G.FINI)); vu('fini › accueil', 'à mettre de côté'); geste('fini', [('openTrip', 'tn', '', 'Non merci'), ('tripSweep', '13400', '')]); vu('fini › virement')
+    depart('fini', G.MESURE(dict(G.FETE, sav=1), seen=1, **G.FINI)); vu('fini › accueil', 'à mettre de côté'); geste('fini', [('openTrip', 'tn', '', 'Non merci'), ('tripSweep', '13400', '')]); vu('fini › virement')
     # le quotidien selon le jour : une répartition fausse ou piégée ne casse rien et n'exécute rien
     for nom, W in [('répartition piégée', {'on': True, 'auto': PIEGE, 'P': [{'i': 20787, 'w': [PIEGE] * 7}, {'i': PIEGE, 'w': PIEGE}, PIEGE, None]}), ('répartition sans liste', {'on': True, 'P': PIEGE}), ('répartition juste', {'on': True, 'auto': True, 'P': [{'i': 20787, 'w': [4, 10, 11, 12, 17, 37, 7]}]})]:
         st = json.loads(G.STATE); G.HAB(W)(st); OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(200); vu(nom + ' › accueil'); act('tab', 'settings'); act('sub', 'daily'); vu(nom + ' › quotidien', 'Selon le jour'); act('sub', 'hist'); vu(nom + ' › historique'); act('tab', 'home'); pg.locator('[data-a=weekOpen]').first.click(); pg.wait_for_timeout(80); vu(nom + ' › semaine')
@@ -438,14 +449,14 @@ def partie(km):
         elif k == 5: n = envies(b, err)
         elif k == 10: n = divers(b, err)
         elif k == 6: n = biens(b, err)
-        elif k == 8: n = projets(b, err)
+        elif k == 8: n = projets(b, err, m)
         else: n = drive(b, err)
         b.close()
     return k, n, list(dict.fromkeys(err))
 
 
 def main():
-    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (10, 0)]))
+    with ProcessPoolExecutor(8) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (8, 1), (10, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
     print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')

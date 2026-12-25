@@ -166,7 +166,7 @@ function yrCard() {
 }
 /* la feuille d'invitation : une fois par an, du 20 décembre à la fin de janvier */
 function yrCheck() {
-  if (!S || !yrOn() || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide) return;
+  if (!S || !yrOn() || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide || vgTop()) return;
   const t = T(), p = E.parts(t), y = E.yearOf(t); if (!(p.m === 11 && p.d >= 20 || p.m === 0) || (S.yrSeen || 0) >= y) return;
   let Y; try { Y = yrData(y); } catch (e) { return; } if (!Y.B.order.length) return;
   S.yrSeen = y; save(); ui.sheet = 'yrPop'; render();

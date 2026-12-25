@@ -7,7 +7,7 @@
    Montants en centimes, durées en mois. */
 (function (root) {
 'use strict';
-/* CR_MAX : au-delà de 50 ans, on ne donne plus de date ; CR_SEE : l'horizon du constat, 10 ans */
+/* CR_MAX : au-delà de 50 ans, on ne donne plus de date ; CR_SEE : l'horizon du constat, 10 ans, ou celui que l'écran demande */
 const CR_MAX = 600, CR_SEE = 120;
 /* Quatre crises de l'indice MSCI World, en euros et hors dividendes, mesurées de sommet à plus bas : k, l'année où elle commence ; p, la
    baisse en % ; d, les mois de chute ; i, le mois du plus bas ; b, les mois du plus bas au retour. Clôtures de Yahoo (^990100-USD-STRD) et
@@ -24,13 +24,15 @@ function crPath(o, c, N) {
   return L;
 }
 /* w : avec les versements ; a : sans rien verser (le portefeuille suit le marché).
-   low : la perte au plus bas, en centimes et en % ; back : mois, crise comprise, avant d'avoir rattrapé la perte (null : plus de 50 ans) ;
+   low : la perte au plus bas, en centimes et en % ; back : mois, crise comprise, avant d'avoir rattrapé la perte (null : plus de 50 ans, ou
+   jamais si le marché ne remonte pas, r = 0) ;
    mk : de combien de % le marché est encore sous son niveau d'aujourd'hui quand la perte est rattrapée avec les versements ;
-   end : le gain ou la perte dans 10 ans, et ce qu'il aurait été sans la crise (w0, a0). */
-function crisis(o, c) {
-  const L = crPath(o, c, CR_MAX), Z = crPath(o, { p: 0, d: 0, r: c.r }, CR_SEE), of = (P, n) => ({ w: Math.round(P[n][0] - P[n][1]), a: Math.round(o.v * (P[n][2] - 1)) });
+   end : le gain ou la perte au bout de see mois (10 ans d'office), et ce qu'il aurait été sans la crise (w0, a0). */
+function crisis(o, c, see) {
+  see = see || CR_SEE;
+  const L = crPath(o, c, CR_MAX), Z = crPath(o, { p: 0, d: 0, r: c.r }, see), of = (P, n) => ({ w: Math.round(P[n][0] - P[n][1]), a: Math.round(o.v * (P[n][2] - 1)) });
   const first = f => { for (let n = c.d; n <= CR_MAX; n++) if (f(L[n])) return n; return null; };
-  const w = first(x => x[0] > x[1] - .5), a = first(x => x[2] > 1 - 1e-9), l = of(L, c.d), e = of(L, CR_SEE), z = of(Z, CR_SEE);
+  const a = first(x => x[2] > 1 - 1e-9), w = o.month ? first(x => x[0] > x[1] - .5) : a, l = of(L, c.d), e = of(L, see), z = of(Z, see);
   return { low: Object.assign(l, { wp: (L[c.d][0] / L[c.d][1] - 1) * 100, ap: -c.p }), back: { w, a }, mk: w == null ? null : (1 - L[w][2]) * 100, end: Object.assign(e, { w0: z.w, a0: z.a }) };
 }
 const api = { crLevel, crPath, crisis, crRate, CRISES, CR_SEE };

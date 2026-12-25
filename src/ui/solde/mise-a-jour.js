@@ -107,7 +107,7 @@ Object.assign(A, {
     if (f.np && updPay(f, E.due(S, T()), T())) { const m = parse(f.np.amount), i = f.np.date ? E.toDay(f.np.date) : NaN; if (!(m >= 0) || !(i > T())) { f.error = 'Vérifiez la prochaine paie.'; return; } np = { i, amount: m }; }
     const { st, sm, passed, late } = updDraft(f), CD = cdOn(), k = CD ? E.due(S, T()).filter(e => e.amount && (e.i <= T() ? !f.late[e.id] : !!f.passed[e.id])).length : 0;
     const say = CD && !Object.keys(bal).length ? k ? k + (k > 1 ? ' opérations validées' : ' opération validée') : 'Tout est à jour' : 'Soldes mis à jour';
-    commit((CD ? E.cardUpdate : E.update)(st, T(), bal, late, passed, np, Date.now()), sm ? say + ', ' + money(sm) + ' à part' : say); if (ui.wiMsg) { ui.flash = wiSaid(ui.flash); render(); } dailyAfterUpdate(say); return true;
+    const wait = vgWait(); commit((CD ? E.cardUpdate : E.update)(st, T(), bal, late, passed, np, Date.now()), sm ? say + ', ' + money(sm) + ' à part' : say); if (ui.wiMsg) { ui.flash = wiSaid(ui.flash); render(); } dailyAfterUpdate(say); vgAfter(wait); return true;
   }
 });
 /* changements de cet écran (data-ch) */

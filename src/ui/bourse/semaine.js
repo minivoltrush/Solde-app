@@ -174,7 +174,7 @@ async function wrapCheck() {
   if (!S || !featOn('wrap') || S.settings.wrapPop === false || ui.wrap || wrapChecking || !clSyms().length) return;
   const t = T(), mon = wrapMonNow(); if (t - mon > 7 || (S.invest.wrapSeen || 0) >= mon) return;
   wrapChecking = true; try { await clSync(false); } catch (e) {} wrapChecking = false;
-  if ((ui.clFail || []).some(s => clSyms().includes(s)) || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide) return;
+  if ((ui.clFail || []).some(s => clSyms().includes(s)) || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide || vgTop()) return;
   const w = wrapData(mon); if (!w || w.empty) return;
   S.invest.wrapSeen = mon; save(); ui.wrapPopMon = mon; ui.sheet = 'wrapPop'; render();
 }

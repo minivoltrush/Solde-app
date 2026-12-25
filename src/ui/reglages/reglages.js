@@ -38,7 +38,7 @@ function pageDisplay() {
    Ils ne règlent que les fonctions d'usage : ni l'apparence (OLED, chiffre vivant), ni les collections, ni le miroir,
    ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible,
    les biens et dettes et les envies s'il y en a : leur réserve ne disparaît pas d'un changement de modèle. */
-const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc', 'wrap', 'annee', 'chute', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
+const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc', 'wrap', 'annee', 'chute', 'vgPop', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
 const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
   ['std', 'Standard', 'Analyses et conseils compris.'],
@@ -79,7 +79,8 @@ const FEATS = [
       ['bilan', 'Bilan', 'ce que le cycle a coûté et laissé, à la paie et dans Fins de cycle.'],
       ['compare', 'Comparaison', 'les courbes de vos cycles superposées, jour après jour.']]],
     ['Fiscalité', 'Ce qui est à déclarer, et les frais payés', [['fisc', '', 'Une ligne sur l\'accueil toute l\'année, dépliée au printemps : les cases de la déclaration, chaque enveloppe, les frais et le calendrier.']]],
-    ['Frise du prévisionnel', 'La courbe à venir, et chaque somme à sa date', [['frise', '', 'En tête de Budget › Prévisionnel : la courbe du solde prévu, puis les sommes en attente et le moment où chacune compte.']]]]],
+    ['Frise du prévisionnel', 'La courbe à venir, et chaque somme à sa date', [['frise', '', 'En tête de Budget › Prévisionnel : la courbe du solde prévu, puis les sommes en attente et le moment où chacune compte.']]],
+    ['Récap de fin de projet', 'S\'ouvre seul quand un voyage ou un projet se termine', [['vgPop', '', 'Une fois, à la première ouverture de l\'app après la fin : ce qu\'il a coûté, jour par jour. Coupé, le récap reste là : touchez le projet terminé, sur l\'accueil ou dans Budget › Prévisionnel.']]]]],
   ['Courbe de l\'accueil', [
     ['Semaines', 'Leur budget et leurs limites sur la courbe', [
       ['wkAmt', 'Budget', 'le budget de chaque semaine en bas de la courbe, celui en cours en gras.'],
@@ -157,6 +158,7 @@ Object.assign(CHG, {
   cascade: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   fisc: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   frise: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
+  vgPop: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   bilan: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   compare: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   dort: (el, k) => { S.settings[k] = el.checked; save(); return render(); },

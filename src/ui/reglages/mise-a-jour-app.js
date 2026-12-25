@@ -26,7 +26,7 @@ async function checkUpdate(manual) {
     const r = UPD_SRC.read(JSON.parse(await get(UPD_SRC.url))), newer = !!r.v && E.verNewer(r.v, LOG[0][0]);
     if (S) { S.settings.lastCheck = Date.now(); try { keep(); } catch (e) {} }
     ui.upd = newer ? r : manual ? 'Vous avez la dernière version (' + LOG[0][0] + ').' : '';
-    if (newer && S && !(ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide)) {
+    if (newer && S && !(ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.av || ui.pw || ui.picker || ui.guide || (!manual && vgTop()))) {
       if (manual) { ui.updN = 0; ui.sheet = 'appMaj'; }
       else { let o = null; try { o = JSON.parse(localStorage.getItem(UPD_KEY) || 'null'); } catch (e) {}
         const n = E.updDue(o, r.v, Date.now()); if (n) { try { localStorage.setItem(UPD_KEY, JSON.stringify(n)); } catch (e) {} ui.updN = n.n; ui.sheet = 'appMaj'; } }

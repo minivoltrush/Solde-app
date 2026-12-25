@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.47', '25 déc.', ['Prévisionnel : à la fin d\'un voyage ou d\'un projet, son récap s\'ouvre tout seul, jour par jour.', 'Prévisionnel : touchez un projet terminé pour revoir son récap.', 'Bourse : crise simulée jusqu\'à −80 % et 10 ans.', 'Bourse : versements jusqu\'à 0 € dans la simulation.']],
   ['4.3.46', '25 déc.', ['Bourse : « Et si le marché chutait ? » refaite, avec une crise étalée de 1 mois à 3 ans.', 'Bourse : rendement après la crise au choix, 6 % par an au départ.', 'Bourse : en versant et sans rien verser, côte à côte ; un versement n\'y compte plus comme un gain.', 'Bourse : quatre vraies crises à un toucher, dont celle de 2000.']],
   ['4.3.45', '25 déc.', ['Bourse : « Et si le marché chutait ? », dernière des cartes à faire glisser, après vos lignes.', 'Bourse : tirez la courbe pour voir ce qu\'il resterait, et quand vous retrouveriez votre valeur.', 'Bourse : quatre baisses à un toucher, dont avril 2025, mars 2020 et 2008.']],
   ['4.3.44', '25 déc.', ['Patrimoine : 3 ans et 5 ans sur la courbe.', 'Patrimoine : l\'heure des cours de Bourse, à droite du titre.', 'Correctif : le patrimoine gardait les cours de votre dernière visite dans la Bourse.', 'Correctif : le gain « sur 30 jours » changeait un peu selon la période affichée.']],

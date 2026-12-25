@@ -9,11 +9,11 @@ const trE = v => blD(v).replace(/,00(\s?€)$/, '$1');
 /* le nom des dépenses notées d'un projet : le leur s'il n'y en a qu'un, sinon un mot pour toutes */
 const trName = (st, tr, f) => { const L = [...new Set(st.extras.filter(e => e.trip === tr.id && e.amount < 0 && (!f || f(e))).map(e => e.label))]; return L.length === 1 && L[0].length <= 24 ? L[0] : 'Dépenses notées'; };
 const trLgd = L => `<div class="tr-lgd">${L.filter(Boolean).map(([k, t]) => `<span><i class="${k}"></i>${t}</span>`).join('')}</div>`;
-/* la barre du budget et sa légende. Ce qui dépasse le budget est en rouge, au bout. R : E.tripRun ; over : projet terminé */
-function trStack(tr, R, over) {
+/* la barre du budget et sa légende. Ce qui dépasse le budget est en rouge, au bout. R : E.tripRun */
+function trStack(tr, R) {
   const miss = Math.max(0, -R.free), life = R.lived + R.est, out = Math.max(0, R.out), tot = Math.max(1, out + life + R.next + Math.max(0, R.free)); let cut = miss;
   const G = [['h', R.next], ['v', life], ['n', out]].map(([k, v]) => { const c = Math.min(v, cut); cut -= c; return [k, v - c]; }).reverse().concat([['o', miss]]).filter(x => x[1] > 0);
-  const L = [out > 0 && ['n', esc(trName(S, tr)) + ' ' + trE(out)], life > 0 && ['v', 'Vie ' + trE(life)], R.next > 0 && ['h', 'Vie à venir ' + trE(R.next)], R.free > 0 && ['f', (over ? 'Pas dépensé ' : R.keep ? 'Marge ' : 'Libre ') + trE(R.free)], miss > 0 && ['o', (over || R.rest < 0 && !R.next ? 'En trop ' : 'Il manque ') + trE(miss)]];
+  const L = [out > 0 && ['n', esc(trName(S, tr)) + ' ' + trE(out)], life > 0 && ['v', 'Vie ' + trE(life)], R.next > 0 && ['h', 'Vie à venir ' + trE(R.next)], R.free > 0 && ['f', (R.keep ? 'Marge ' : 'Libre ') + trE(R.free)], miss > 0 && ['o', (R.rest < 0 && !R.next ? 'En trop ' : 'Il manque ') + trE(miss)]];
   return `<div class="tr-stk" aria-hidden="true">${G.map(([k, v]) => `<i class="${k}" style="width:${(v / tot * 100).toFixed(2)}%"></i>`).join('')}</div>${trLgd(L)}`;
 }
 /* les jours, un par colonne : [{ i, share : part des dépenses réparties, noted : noté ce jour-là, life : vécu, plan : prévu, fut : pas encore vécu }] */

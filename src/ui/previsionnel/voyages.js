@@ -1,4 +1,4 @@
-/* Prévisionnel · voyages et projets : la page d'un projet, ses feuilles et celles de ses dépenses.
+/* Prévisionnel · voyages et projets : la page d'un projet, ses feuilles et celles de ses dépenses. Terminé, il montre son récap (recap.js).
    Dépend de : E.tripRun, tripAdv, tripLife, tripReserve (calc/engine.js), E.tripHome, tripTune, tripState, tripFind, tripPut, tripDrop, tripShort
    (calc/voyages.js), chainOf, tripLive (socle/etat.js), trStack, trDays (projet-jours.js), le panneau « Sur mesure » (sur-mesure.js), bestLivret
    (epargne/projets.js).
@@ -24,16 +24,10 @@ const tripWhere = e => { const Z = E.tripState(S, e, T()), g = e.amount > 0; ret
 const tripFrom = tr => tr.start === tr.end ? 'le ' + dmw(tr.start) : `du ${E.parts(tr.start).m === E.parts(tr.end).m && tr.end - tr.start < 31 ? dm(tr.start).split(' ')[0] : dm(tr.start)} au ${dm(tr.end)}`;
 /* « 18 → 22 », ou « 28 déc. → 3 janv. » d'un mois à l'autre */
 const tripSpan = (a, b) => { const p = E.parts(a), q = E.parts(b); return a === b ? dm(a) : p.m === q.m && p.y === q.y ? p.d + ' → ' + q.d : dm(a) + ' → ' + dm(b); };
-/* le bandeau bleu : ce qu'il reste pour aujourd'hui, avant le départ ce que chaque jour aura, à la fin le bilan */
+/* le bandeau bleu : ce qu'il reste pour aujourd'hui, avant le départ ce que chaque jour aura */
 function tripBand(tr, R, t) {
-  const len = tr.end - tr.start + 1, end = dm(tr.end), life = R.lived + R.est, D = R.days.find(d => d.i === t);
+  const len = tr.end - tr.start + 1, end = dm(tr.end), D = R.days.find(d => d.i === t);
   const box = (l, v, sub, more, small) => `<div class="bleed blue" style="padding:14px 18px;margin-top:16px"><div class="mut">${l}</div><div class="num" style="font-size:${small ? 44 : 52}px">${v}</div><div class="mut" style="font-size:12px;line-height:1.4">${sub}</div>${more || ''}</div>`;
-  if (t > tr.end) {
-    const spent = R.out + life, two = R.out > 0 && life > 0, perDay = R.life !== 'hab' && len > 1 && life > 0 ? Math.round((R.by.day + life) / len) : 0, put = tripLeft(tr, R, t), best = put ? bestLivret(put) : null;
-    const say = [two ? `${trE(R.out)} notés et ${trE(life)} de vie` : R.life === 'hab' ? 'Le quotidien a continué à côté, hors de ce budget' : life > 0 ? 'D\'après vos soldes' : 'D\'après ce que vous avez noté', perDay ? `soit ${trE(perDay)} par jour${R.by.split + R.by.apart > 0 ? ' hors grosses dépenses' : ''}` : ''].filter(Boolean).join(', ') + '.';
-    return box('Dépensé en tout', money(spent), say + (R.est ? ' Les derniers jours sont estimés, jusqu\'à votre prochaine mise à jour.' : ''),
-      best ? `<div class="tr-end"><button class="btn pri" data-a="tripSweep" data-v="${put}">Mettre ${trE(put)} sur ${esc(addrName('s:' + best.id))}</button><button class="link" data-a="tripSweepNo">Non merci</button></div>` : '', true);
-  }
   if (R.life === 'hab') return '';
   const kept = blDot('Ce qui reste du budget est retenu dans votre reste à vivre jusqu\'au ' + end), own = R.life === 'own';
   if (t < tr.start) { const res = E.tripReserve(S, tr, t); return box(len > 1 ? 'Par jour, à partir du ' + dm(tr.start) : 'Ce jour-là', money(R.days[0].plan), `${own ? 'Pris dans ce budget, à la place de votre budget habituel.' : len > 1 ? `Le budget encore libre, partagé entre les ${days(len)}.` : 'Tout ce que le budget laisse.'} ${res <= t ? kept : blDot('Mis de côté à la paie du ' + dm(res))}`); }
@@ -45,23 +39,23 @@ function tripBand(tr, R, t) {
 /* projet terminé et tout vérifié par une saisie : ce qui n'a pas servi, à l'euro, à proposer à l'épargne (réglage sav), 0 sinon */
 const tripLeft = (tr, R, t) => { const A = E.tripAdv(tr), v = Math.floor(R.rest / 100) * 100; return A && A.sav && !tr.swept && t > tr.end && t <= tr.end + 60 && S.anchor >= tr.end && v >= 500 ? v : 0; };
 function tripView() {
-  const tr = tripOf(ui.tripId); if (!tr) { ui.view = null; return home(); }
-  const t = T(), A = E.tripAdv(tr), R = E.tripRun(S, tr, t), hab = R.life === 'hab', ex = S.extras.filter(e => e.trip === tr.id).sort((a, b) => b.i - a.i), len = tr.end - tr.start + 1, over = t > tr.end, soon = t < tr.start, parts = fmt(R.rest).split(','), nm = f => esc(trName(S, tr, f));
-  const status = soon ? 'Dans ' + days(tr.start - t) : over ? 'Terminé' : len === 1 ? 'Aujourd\'hui' : 'Jour ' + (t - tr.start + 1) + ' sur ' + len, short = !over && R.free < 0 ? Math.ceil(E.tripShort(S, tr, t) / 100) * 100 : 0;
+  const tr = tripOf(ui.tripId); if (!tr) { ui.view = null; return home(); } if (T() > tr.end || ui.view === 'trecap') return vgView(tr); /* terminé : son récap (recap.js) */
+  const t = T(), A = E.tripAdv(tr), R = E.tripRun(S, tr, t), hab = R.life === 'hab', ex = S.extras.filter(e => e.trip === tr.id).sort((a, b) => b.i - a.i), len = tr.end - tr.start + 1, soon = t < tr.start, parts = fmt(R.rest).split(','), nm = f => esc(trName(S, tr, f));
+  const status = soon ? 'Dans ' + days(tr.start - t) : len === 1 ? 'Aujourd\'hui' : 'Jour ' + (t - tr.start + 1) + ' sur ' + len, short = R.free < 0 ? Math.ceil(E.tripShort(S, tr, t) / 100) * 100 : 0;
   /* les jours : la vie lue dans les soldes, ce qui est noté sur son jour, et la part des dépenses réparties */
   let chart = ''; if (!hab) { const D = trData(R, t), sp = D[0].share > 0, dn = R.by.day > 0, nEst = D.filter(d => d.est > 0).length;
-    chart = `<h2 style="margin-top:18px">Jour par jour</h2><div style="margin-top:8px">${trDays(D, { t, lab: true, id: 'trip' })}</div>${trLgd([D.some(d => d.life > 0) && ['v', 'Vie'], (sp || dn) && ['n', sp && dn ? 'Dépenses notées' : sp ? nm(e => R.mode[e.id] === 'split') + ', par jour' : nm(e => R.mode[e.id] === 'day')], !over && ['p', 'Prévu'], D.some(d => d.life > Math.max(0, d.plan - d.noted)) && ['o', 'Au-delà du prévu']])}${nEst ? `<div class="mut tr-est">${nEst > 1 ? nEst + ' jours' : 'Un jour'} sans saisie, au montant prévu en attendant.</div>` : ''}${trShared(S, R)}`; }
+    chart = `<h2 style="margin-top:18px">Jour par jour</h2><div style="margin-top:8px">${trDays(D, { t, lab: true, id: 'trip' })}</div>${trLgd([D.some(d => d.life > 0) && ['v', 'Vie'], (sp || dn) && ['n', sp && dn ? 'Dépenses notées' : sp ? nm(e => R.mode[e.id] === 'split') + ', par jour' : nm(e => R.mode[e.id] === 'day')], ['p', 'Prévu'], D.some(d => d.life > Math.max(0, d.plan - d.noted)) && ['o', 'Au-delà du prévu']])}${nEst ? `<div class="mut tr-est">${nEst > 1 ? nEst + ' jours' : 'Un jour'} sans saisie, au montant prévu en attendant.</div>` : ''}${trShared(S, R)}`; }
   const seen = R.days.filter(d => d.on && d.life > 0), wait = R.days.filter(d => d.est > 0), rng = L => tripSpan(L[0].i, L[L.length - 1].i), n = R.by.split && len;
   const lifeRow = (L, v, l, s, a) => L.length ? `<${a ? `button data-a="${a}"` : 'div'} class="row"><span class="d">${rng(L)}</span><span class="grow">${l}<span class="sub">${s}</span></span><span class="${a ? 'down' : 'mut'}">−${money(v)}</span></${a ? 'button' : 'div'}>` : '';
   const how = e => { const m = R.mode[e.id], one = A && !hab && e.sp && e.sp !== A.big; return m === 'split' ? `répartie : ${trE(Math.round(Math.abs(e.amount) / n))} par jour` : one ? (m === 'day' ? 'sur son jour' : 'à part') : ''; };
   return `<main class="page" style="gap:0"><div style="display:flex;justify-content:space-between;align-items:center">${backLink()}<button class="btn" data-a="editTrip" data-v="${tr.id}">Modifier</button></div>
 <div style="margin-top:8px;font-size:13px" class="mut">${tripIco(tr)} ${esc(tr.name)} · ${tripFrom(tr)} · ${status}</div>
 <div class="num" style="white-space:nowrap;color:${R.rest < 0 ? '#C8261B' : '#101114'}">${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : `<span style="font-size:86px">${parts[0]}</span><span style="font-size:38px">,${parts[1]}</span>`}</div>
-<div class="mut">${R.rest < 0 ? 'au-delà des' : over ? 'pas dépensés sur' : 'restent sur'} ${money(tr.budget)} de budget${hab && !over && R.rest > 0 ? ', mis de côté jusqu\'au ' + dm(tr.end) : ''}</div>
-${trStack(tr, R, over)}${short ? `<button class="btn tr-up" data-a="tripRaise" data-v="${short}">Porter le budget à ${trE(short)}</button>` : ''}
-${over ? '' : tripModes(tripModeOf(tr), 'tripMode', '', A ? `<div class="tr-sm"><span>${tmSay(tr)}</span><button class="btn" data-a="tmOpen">Régler</button></div>` : '')}${tripBand(tr, R, t)}${chart}
+<div class="mut">${R.rest < 0 ? 'au-delà des' : 'restent sur'} ${money(tr.budget)} de budget${hab && R.rest > 0 ? ', mis de côté jusqu\'au ' + dm(tr.end) : ''}</div>
+${trStack(tr, R)}${short ? `<button class="btn tr-up" data-a="tripRaise" data-v="${short}">Porter le budget à ${trE(short)}</button>` : ''}
+${tripModes(tripModeOf(tr), 'tripMode', '', A ? `<div class="tr-sm"><span>${tmSay(tr)}</span><button class="btn" data-a="tmOpen">Régler</button></div>` : '')}${tripBand(tr, R, t)}${chart}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><h2 style="margin:0">Dépenses</h2><button class="btn pri" data-a="newTripOp" data-v="${tr.id}">Ajouter</button></div>
-${ex.map(e => { const w = [how(e), tripWhere(e)].filter(Boolean).join(' · '); return `<button class="row" data-a="editTripOp" data-v="${e.id}"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}${w ? `<span class="sub">${w}</span>` : ''}</span><span class="${tone(e.amount)}">${signed(e.amount)}</span></button>`; }).join('')}${lifeRow(seen, R.lived, 'Vie courante', R.real ? 'd\'après vos soldes' : 'au montant prévu', 'goHist')}${lifeRow(wait, R.est, 'Vie estimée', 'jusqu\'à votre prochaine mise à jour')}${ex.length || seen.length || wait.length ? '' : `<div class="mut" style="margin-top:10px">Aucune dépense pour l'instant. ${hab ? 'Notez-les au fur et à mesure.' : soon ? 'Billets ou hôtel déjà payés : ajoutez-les, à leur date.' : 'Notez les grosses ; vos soldes diront le reste.'}</div>`}</main>`;
+${ex.map(e => { const w = [how(e), tripWhere(e)].filter(Boolean).join(' · '); return `<button class="row" data-a="editTripOp" data-v="${e.id}"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}${w ? `<span class="sub">${w}</span>` : ''}</span><span class="${tone(e.amount)}">${signed(e.amount)}</span></button>`; }).join('')}${lifeRow(seen, R.lived, 'Vie courante', R.real ? 'd\'après vos soldes' : 'au montant prévu', 'goHist')}${lifeRow(wait, R.est, 'Vie estimée', 'jusqu\'à votre prochaine mise à jour')}${ex.length || seen.length || wait.length ? '' : `<div class="mut" style="margin-top:10px">Aucune dépense pour l'instant. ${hab ? 'Notez-les au fur et à mesure.' : soon ? 'Billets ou hôtel déjà payés : ajoutez-les, à leur date.' : 'Notez les grosses ; vos soldes diront le reste.'}</div>`}${vgLink(tr, t)}</main>`;
 }
 /* le mode d'un formulaire de projet : choisi à la main (f.home), sinon d'après l'émoji et le nom */
 const tripFMode = f => f.home || (E.tripHome(f.name, f.ico) ? '1' : '0');
@@ -111,7 +105,7 @@ function tripOpSheet() {
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  openTrip: v => { ui.tripId = v; ui.view = 'trip'; ui.tab = 'home'; ui.sheet = null; window.scrollTo(0, 0); },
+  openTrip: v => { ui.tripId = v; ui.view = 'trip'; ui.tab = 'home'; ui.sheet = null; window.scrollTo(0, 0); vgSeen(v); },
   newTrip: () => { ui.form = Object.assign(nf(), { name: '', ico: '', home: '', start: E.iso(T() + 7), end: E.iso(T() + 10), budget: '' }); ui.sheet = 'trip'; },
   editTrip: v => { const tr = tripOf(v); ui.form = Object.assign(nf(), { id: tr.id, name: tr.name, ico: tr.ico || '', home: tripModeOf(tr), start: E.iso(tr.start), end: E.iso(tr.end), budget: plain(tr.budget) }); ui.sheet = 'trip'; },
   saveTrip: () => {
@@ -120,7 +114,7 @@ Object.assign(A, {
     const n = E.copy(S), v = tripFMode(f), id = f.id || 't' + Date.now(), o = { name: f.name.trim(), start: a, end: z, budget: b, ico: f.ico && f.ico !== TRIP_ICO ? f.ico : undefined }; n.trips = n.trips || [];
     /* « Sur mesure » se règle dans son panneau, ouvert ensuite ; d'ici là, le mode que l'émoji ou le nom désigne */
     let k = n.trips.findIndex(x => x.id === id); if (k < 0) k = n.trips.push(E.tripTune({ id }, null, v === '1' || (v === '2' && E.tripHome(f.name, f.ico)))) - 1; else if (v !== '2') n.trips[k] = E.tripTune(n.trips[k], null, v === '1');
-    const tr = Object.assign(n.trips[k], o); ui.tripId = id; ui.view = 'trip'; ui.tab = 'home'; commit(n, f.id ? 'Modifié' : 'Budget réservé'); if (v === '2' && !E.tripAdv(tr)) { ui.flash = ''; A.tmOpen(); render(); } return true;
+    const tr = Object.assign(n.trips[k], o); if (z < T()) tr.seen = T(); else delete tr.seen; /* le récap s'affiche aussitôt, ou attendra la nouvelle fin */ ui.tripId = id; ui.view = 'trip'; ui.tab = 'home'; commit(n, f.id ? 'Modifié' : 'Budget réservé'); if (v === '2' && !E.tripAdv(tr)) { ui.flash = ''; A.tmOpen(); render(); } return true;
   },
   tripMode: v => { const tr = tripOf(ui.tripId); if (!tr || tripModeOf(tr) === v) return; if (v === '2') return A.tmOpen(); const n = E.copy(S), k = n.trips.findIndex(x => x.id === tr.id); n.trips[k] = E.tripTune(n.trips[k], null, v === '1'); commit(n, v === '1' ? 'Le quotidien continue' : 'Le budget remplace le quotidien'); return true; },
   tripRaise: v => { const n = E.copy(S), tr = n.trips.find(x => x.id === ui.tripId); if (!tr) return; tr.budget = Number(v); commit(n, 'Budget porté à ' + trE(tr.budget)); return true; },

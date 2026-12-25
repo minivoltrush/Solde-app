@@ -6,7 +6,7 @@
 const E = window.Engine, KEY = 'solde.v2', BR = window.AndroidBridge || null;
 const PV = window.Previsionnel; /* calc/previsionnel.js : à recevoir, à débiter */
 /* Fonction optionnelle activée d'office (Réglages › Fonctions optionnelles) : coupée seulement par S.settings[k] === false.
-   Clés : cascade (« D'où vient ce chiffre ? »), abos (analyse des abonnements), frise (prévisionnel), bilan (bilan d'un cycle), compare (comparer les cycles), dort (l'argent qui dort), envies (un achat qui peut attendre, et sa réserve). */
+   Clés : cascade (« D'où vient ce chiffre ? »), abos (analyse des abonnements), frise (prévisionnel), vgPop (le récap d'un projet s'ouvre seul à la fin), bilan (bilan d'un cycle), compare (comparer les cycles), dort (l'argent qui dort), envies (un achat qui peut attendre, et sa réserve). */
 const featOn = k => !S || !S.settings || (S.settings[k] !== false && !(CD_OFF.has(k) && cdOn()));
 /* Carte à débit différé (option settings.carte, calc/carte.js) : le solde du compte n'y suit pas les achats. Tant qu'elle est active, ce qui compare
    deux soldes ou lit la veille de la paie se met en veille (CD_OFF) : le réglage de l'utilisateur ne change pas, il est retrouvé quand on l'arrête.
