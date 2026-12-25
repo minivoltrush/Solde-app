@@ -18,18 +18,30 @@ function pmark(col, x, p) {
   if (x && p.mark === 'lettre') return `<span aria-hidden="true" style="width:22px;height:22px;border-radius:7px;background:${col};color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none">${esc(x.letter)}</span>`;
   return `<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:${x && p.mark === 'motif' ? cssPat(col, x.n) : col};flex:none"></span>`;
 }
-function patriSeries(D, range) {
-  const t = T(), span = range === 'ytd' ? Math.max(7, t - E.monthDay(E.parts(t).y, 0, 1)) : { '1mo': 31, '3mo': 92, '6mo': 183, '1y': 365 }[range];
+/* la Bourse jour par jour sur la période : la courbe de Bourse sur cinq ans, elle, ne garde qu'un point par semaine */
+const ptPf = range => range === '5y' ? T() - 1827 : range;
+/* une centaine de jours régulièrement espacés de d0 à t. Les jours qui comptent (keep : il y a 30 jours, début du suivi) y sont exacts : chacun
+   prend la place du plus proche. Sans cela, un gain « sur 30 jours » changerait avec la période affichée. */
+function ptDays(d0, t, keep) {
+  const step = Math.max(1, Math.round((t - d0) / 90)), days = [], used = new Set(); for (let d = d0; d < t; d += step) days.push(d); days.push(t);
+  [...new Set(keep)].filter(x => x > d0 && x < t && !days.includes(x)).forEach(x => { let b = 0; days.forEach((d, k) => { if (Math.abs(d - x) < Math.abs(days[b] - x)) b = k; });
+    if (b && days[b] !== t && !used.has(days[b]) && !keep.includes(days[b])) days[b] = x; else days.push(x); used.add(x); days.sort((a, b) => a - b); });
+  return days;
+}
+/* all : tout ce qui est suivi (cinq ans au plus, comme les clôtures gardées, lues avec '5y') */
+function patriSeries(D, range, all) {
+  const t = T(), span = all ? null : range === 'ytd' ? Math.max(7, t - E.monthDay(E.parts(t).y, 0, 1)) : { '1mo': 31, '3mo': 92, '6mo': 183, '1y': 365, '3y': 1096, '5y': 1826 }[range];
   let d0 = t - (span || 365 * 5);
   if (!span) { const firsts = [].concat(S.history.length ? [S.history[0].i] : [], D.liv.map(x => x.a.start ? x.a.start.i : t)); d0 = Math.max(d0, Math.min(t - 30, ...firsts)); }
-  const step = Math.max(1, Math.round((t - d0) / 90)), days = []; for (let d = d0; d < t; d += step) days.push(d); days.push(t);
+  const ords = S.invest.holdings.flatMap(h => (h.orders || []).map(o => o.i)), ch0 = ((S.collect && S.collect.hist) || [])[0];
+  const days = ptDays(d0, t, [t - 30].concat(S.history.length ? S.history[0].i : [], D.liv.map(x => x.a.start ? x.a.start.i : t), ords.length ? Math.min(...ords) : [], ch0 ? ch0.i : []));
   const H = S.history, cpt = d => { if (D.p.noCpt) return 0; let v = 0; for (const h of H) if (h.i <= d) v = h.v; return d >= t ? D.cpt : v; };
-  const pf = ((ui.pfs || {})[range] || {}).pts || [];
+  const pfR = (ui.pfs || {})[ptPf(range)] || {}, pf = pfR.pts || [];
   const raw = pf.map(q => [E.toDay(q[0]), q[3] || {}]);
   const envAt = (env, d) => { const now = D.pea.envs.find(x => x.env === env); if (d >= t) return now ? now.v : 0; let v = 0; for (const q of raw) if (q[0] <= d) v = Math.round((q[1][env] || 0) * 100); return v; };
   const peaE = D.pea.envs.map(x => days.map(d => envAt(x.env, d)));
   const CH = (S.collect && S.collect.on !== false && S.collect.hist) || [], colAt = d => { if (!D.col) return 0; if (d >= t) return D.col; let v = 0; for (const h of CH) if (h.i <= d) v = h.v; return v; };
-  return { col: days.map(colAt), days, cpt: days.map(d => Math.max(0, cpt(d))), liv: D.liv.map(x => { const U = x.a.type === 'av' ? avUcOf(x.a.id) : []; return days.map(d => E.savingAt(x.a, d, x.list) + U.reduce((t, z) => { const q = S.invest.cache[z.h.sym], fk = q ? fx(q.cur) || 1 : 1, pr = z.h.unlisted ? z.h.unlisted.price : q ? q.price : 0; return t + Math.round(E.position(z.h, d).qty * pr * fk * 100); }, 0)); }), peaE, pea: days.map((_, k) => peaE.reduce((t, a) => t + a[k], 0)), loaded: !!pf.length || !S.invest.holdings.length, part: !!(((ui.pfs || {})[range] || {}).failed || []).length };
+  return { col: days.map(colAt), days, cpt: days.map(d => Math.max(0, cpt(d))), liv: D.liv.map(x => { const U = x.a.type === 'av' ? avUcOf(x.a.id) : []; return days.map(d => E.savingAt(x.a, d, x.list) + U.reduce((t, z) => { const q = S.invest.cache[z.h.sym], fk = q ? fx(q.cur) || 1 : 1, pr = z.h.unlisted ? z.h.unlisted.price : q ? q.price : 0; return t + Math.round(E.position(z.h, d).qty * pr * fk * 100); }, 0)); }), peaE, pea: days.map((_, k) => peaE.reduce((t, a) => t + a[k], 0)), loaded: !!pf.length || !S.invest.holdings.length, part: !!(pfR.failed || []).length };
 }
 /* série d'une catégorie du patrimoine, par clé : cpt, liv, liv:i, pea, env:i, col */
 function ptSeries(D, Z, key) {
@@ -45,7 +57,7 @@ function ptSeries(D, Z, key) {
 /* avant le suivi : la zone hachurée, sa limite datée, et ce qui manquait (dit dessous si la zone est étroite) */
 function ptUnk(K, Z) {
   if (!K || !K.k) return ''; const w = K.k / (Z.days.length - 1) * 100, i = Z.days[K.k];
-  return `<div class="pt-unk" style="width:${w.toFixed(2)}%">${w >= 32 ? `<span>${esc(K.t)}</span>` : ''}<b class="${w > 78 ? 'in' : ''}">${dm(i)}</b></div>`;
+  return `<div class="pt-unk" style="width:${w.toFixed(2)}%">${w >= 32 ? `<span>${esc(K.t)}</span>` : ''}<b class="${w > 78 ? 'lft' : ''}">${dqD(i)}</b></div>`;
 }
 function patriIsoChart(IS, Z, K) {
   const W = 340, H = 180, n = Z.days.length, V = IS.v, lo = Math.min(...V), hi = Math.max(...V), pad = Math.max((hi - lo) * .12, Math.abs(hi) * .01, 100), y0 = Math.max(0, lo - pad), y1 = hi + pad;
@@ -89,10 +101,11 @@ function patriChart(D, Z, K) {
   return `<div id="pt-panel" class="pt-panel">${panelFn(n - 1)}</div>` + scrubWrap('pt', `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block" role="img" aria-label="Patrimoine empilé : comptes, livrets, Bourse"><defs>${defs}</defs>${out}${fr}<path d="M${W - .75} 0V${H}" stroke="#101114" stroke-width="1.5"/></svg>${ptUnk(K, Z)}${dqDots(MS, n, Y)}`, Z.days.map((t, k) => ({ t, v: tot[k] / 100 })), { panel: 'pt-panel', panelFn, Y: (v, k) => Y(tot[k]), col: '#101114', onPick, ms: { veil: true, col: '#101114', val: msEur(tot.map(v => ({ v: v / 100 }))), min: K && K.k || 0, body: (a, b) => msParts(G.map(([l, c, v]) => [l, c, v[b] - v[a]])) } });
 }
 function patri() {
-  const D = patriData(), p = D.p, r = ui.patriR || '1y', livT = D.liv.reduce((t, x) => t + x.v, 0), tot = D.cpt + livT + D.pea.v + D.col, parts = fmt(tot).split(',');
+  qtFresh();
+  const D = patriData(), p = D.p, r = ui.patriR || '1y', all = r === 'all', rk = all ? '5y' : r, livT = D.liv.reduce((t, x) => t + x.v, 0), tot = D.cpt + livT + D.pea.v + D.col, parts = fmt(tot).split(',');
   if (ntOn()) return ntPage(D);
-  if (S.invest.holdings.length) loadPf(r);
-  const Z = patriSeries(D, r);
+  if (S.invest.holdings.length) loadPf(ptPf(rk));
+  const Z = patriSeries(D, rk, all);
   const pct = v => tot > 0 ? Math.round(v / tot * 100) : 0;
   const bar = (v, col) => `<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px"><span style="display:block;height:5px;border-radius:3px;width:${Math.max(0, Math.min(100, pct(v)))}%;background:${col}"></span></span>`;
   const tapK = k => k ? ` data-a="ptIso" data-v="${k}" data-top="1"${ui.ptIso === k ? ' aria-pressed="true"' : ''}` : '';
@@ -107,22 +120,22 @@ function patri() {
   /* le gain part du premier jour où tout ce qui compte aujourd'hui était déjà suivi (E.baseDay, comme le bilan PDF) ; jamais avec des cours manquants */
   const BK = IS ? [{ v: last, V: IS.v }] : [{ v: D.cpt, V: Z.cpt }, ...D.liv.map((x, i) => ({ v: x.v, V: Z.liv[i] })), { v: D.pea.v, V: Z.pea }, { v: D.col, V: Z.col }], sum = k => BK.reduce((t, b) => t + b.V[k], 0);
   const wait = (!IS || /^(pea|env)/.test(isoK)) && D.pea.v > 0 && (!Z.loaded || Z.part), kb = wait ? null : E.baseDay(BK), k30 = Z.days.findIndex(d => d >= T() - 30), since = i => 'depuis le ' + dm(i) + (E.parts(i).y === E.parts(T()).y ? '' : ' ' + E.parts(i).y);
-  const gains = kb == null ? (wait ? '<span class="mut" style="font-size:12px">Évolution affichée une fois tous les cours chargés.</span>' : '') : pill(last - sum(kb), kb ? since(Z.days[kb]) : { '1mo': 'sur 1 mois', '3mo': 'sur 3 mois', '6mo': 'sur 6 mois', '1y': 'sur 1 an', ytd: 'depuis le 1er janvier' }[r] || since(Z.days[0])) + (r === '1mo' || k30 <= kb ? '' : pill(last - sum(k30), 'sur 30 jours'));
+  const gains = kb == null ? (wait ? '<span class="mut" style="font-size:12px">Évolution affichée une fois tous les cours chargés.</span>' : '') : pill(last - sum(kb), kb ? since(Z.days[kb]) : { '1mo': 'sur 1 mois', '3mo': 'sur 3 mois', '6mo': 'sur 6 mois', '1y': 'sur 1 an', '3y': 'sur 3 ans', '5y': 'sur 5 ans', ytd: 'depuis le 1er janvier' }[r] || since(Z.days[0])) + (r === '1mo' || k30 <= kb ? '' : pill(last - sum(k30), 'sur 30 jours'));
   /* début du suivi (E.trackDay) : comptes et livrets seulement, la Bourse est exacte d'après les ordres */
   const TB = [p.noCpt ? null : { l: 'cpt', from: S.history.length ? S.history[0].i : T(), V: Z.cpt, sure: true }].concat(D.liv.map((x, i) => ({ l: 'liv:' + i, from: x.a.start ? x.a.start.i : null, V: Z.liv[i] }))).filter(Boolean), one = isoK && isoK !== 'liv' ? TB.filter(b => b.l === isoK).map(b => Object.assign({}, b, { sure: true })) : isoK ? TB.filter(b => b.l !== 'cpt') : TB;
   const K = E.trackDay(Z.days, Z.days.map((_, k) => IS ? IS.v[k] : sum(k)), one), nL = K.who.filter(w => w !== 'cpt'); K.cpt = K.who.includes('cpt'); K.liv = nL.length > 0;
   K.t = (K.cpt && K.liv ? 'comptes et livrets' : K.cpt ? 'comptes' : nL.length === 1 ? D.liv[+nL[0].slice(4)].label : 'livrets') + ' pas encore suivi' + (!K.cpt && nL.length === 1 ? '' : 's');
   return `<main class="page" style="gap:0">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="link" data-a="view" data-v="">‹ Solde</button><span class="grow"></span><button class="btn" data-a="rpOpen" style="min-height:40px">Bilan PDF</button><button class="btn" data-a="patriOpen" aria-label="Personnaliser les couleurs" style="width:40px;padding:0;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></svg></button></div>
-<div class="mut" style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>${IS ? esc(IS.l) : 'Patrimoine'} au ${dm(T())}</span>${IS ? `<button class="link" data-a="ptIso" data-v="">Tout le patrimoine</button>` : ''}</div>
+<div class="mut" style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>${IS ? esc(IS.l) : 'Patrimoine'} au ${dm(T())}</span>${IS ? `<button class="link" data-a="ptIso" data-v="">Tout le patrimoine</button>` : `<span style="font-size:12px;text-align:right">${qtAge()}</span>`}</div>
 <div class="num" style="white-space:nowrap">${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : (() => { const q = fmt(IS ? last : tot).split(','); return `<span style="font-size:86px">${q[0]}</span><span style="font-size:38px">,${q[1]}</span>`; })()}</div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${gains}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${gains}</div>${qtMiss()}
 ${bdHas() && !IS ? ntPills() : ''}${(c => c ? `<div style="margin:16px 0 8px">${c}</div>` : '')(carousel('patri', [['annee', yrCard()], ['blocs', blocsCard(D)]]))}
 ${featOn('fisc') && fiHas() ? '<button class="row" data-a="fiscOpen" data-v="patri" style="min-height:48px;margin-bottom:8px"><span class="grow" style="font-weight:650">Fiscalité<span class="sub" style="font-weight:400">ce qui est à déclarer, enveloppe par enveloppe</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>' : ''}
 <div style="margin:16px 0 0">${IS ? patriIsoChart(IS, Z, K) : patriChart(D, Z, K)}</div>
 <div class="mut" data-ax="${IS ? '' : 'pt'}" style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px"><span>${dm(Z.days[0])} ${E.parts(Z.days[0]).y}</span><span>aujourd'hui</span></div>${msCard(IS ? 'pti' : 'pt')}${IS ? '' : dqLine(D)}
 <div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:11.5px;color:#575A63">${legend.map(([l, c]) => `<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span>${esc(l)}</span>`).join('')}${K.k && K.k / (Z.days.length - 1) < .32 ? `<span style="display:inline-flex;align-items:center;gap:5px"><span class="pt-unk-k"></span>${esc(K.t)}</span>` : ''}</div>
-<div class="segs-wrap" style="margin-top:12px"><div class="segs segs-x">${[['1mo', '1 mois'], ['3mo', '3 mois'], ['6mo', '6 mois'], ['ytd', 'Cette année'], ['1y', '1 an'], ['5y', 'Tout']].map(([k, l]) => `<button class="seg${r === k ? ' on' : ''}" data-a="patriR" data-v="${k}" aria-pressed="${r === k}">${l}</button>`).join('')}</div><span class="segs-more" aria-hidden="true">›</span></div>
+<div class="segs-wrap" style="margin-top:12px"><div class="segs segs-x">${[['1mo', '1 mois'], ['3mo', '3 mois'], ['6mo', '6 mois'], ['ytd', 'Cette année'], ['1y', '1 an'], ['3y', '3 ans'], ['5y', '5 ans'], ['all', 'Tout']].map(([k, l]) => `<button class="seg${r === k ? ' on' : ''}" data-a="patriR" data-v="${k}" aria-pressed="${r === k}">${l}</button>`).join('')}</div><span class="segs-more" aria-hidden="true">›</span></div>
 <h2 style="margin-top:20px">Répartition</h2>
 ${p.noCpt ? '' : grp(PBLUE, line(pmark(PBLUE, null, p), PBLUE, 'Comptes courants', esc(banks || 'Aucune banque') + (cdDue() ? ' · dont ' + money(cdDue()) + ' à débiter, carte' : ' · disponible'), D.cpt, '', false, 'cpt'))}
 ${D.liv.length ? grp('#0F7A36', `${hdr('Épargne réglementée', livT, 'liv')}${livRows}`) : ''}

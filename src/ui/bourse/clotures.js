@@ -45,7 +45,7 @@ function clSync(force) {
   return clRun;
 }
 /* premier jour d'une période (1M, 6M, YTD, 1A, 5A), ou ce jour même s'il est donné */
-const pfFrom = (range, t) => typeof range === 'number' ? range : range === 'ytd' ? E.monthDay(E.parts(t).y, 0, 1) : t - ({ '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '5y': 1827 }[range] || 183);
+const pfFrom = (range, t) => typeof range === 'number' ? range : range === 'ytd' ? E.monthDay(E.parts(t).y, 0, 1) : t - ({ '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '3y': 1097, '5y': 1827 }[range] || 183);
 /* clôtures d'une période, [jour, clôture] ; au-delà de trois ans : la dernière de chaque semaine */
 function clPts(s, range) {
   const from = pfFrom(range, T()), P = []; s.d.forEach((d, n) => { if (d >= from) P.push([d, s.c[n]]); });

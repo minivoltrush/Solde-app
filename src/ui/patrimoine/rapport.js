@@ -18,7 +18,7 @@ function rpOpts() {
 const dLong = i => { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' ' + MOIS_L[p.m] + ' ' + p.y; };
 const dShort = i => { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' ' + MOIS_C[p.m] + ' ' + p.y; };
 /* les courbes qu'il faut à la Bourse pour le bilan : la période choisie, 1 an (risque), 1 mois (derniers jours) */
-const rpRanges = o => [...new Set([o.range, '1y', '1mo'])];
+const rpRanges = o => [...new Set([o.range, ptPf(o.range), '1y', '1mo'])];
 function rpLoad(o) { if (!S.invest.holdings.length) return; rpRanges(o).forEach(r => loadPf(r)); }
 /* le document du modèle choisi : « Présentation » (rpBuild) ou « Comptable » (rpCompta, rapport-compta.js) */
 const rpDoc = o => o.style === 'compta' ? rpCompta(o) : rpBuild(o);
@@ -28,7 +28,7 @@ const rpBusy = o => S.invest.holdings.length && rpRanges(o).some(r => !(ui.pfs |
 function rpData(o) {
   /* le total est celui de l'écran Patrimoine (comptes courants et collection selon ses réglages) ; les sections ne choisissent que les pages */
   const t = T(), D = patriData();
-  const Z = patriSeries(D, o.range), n = Z.days.length, livS = Z.days.map((_, k) => Z.liv.reduce((s, l) => s + l[k], 0));
+  const Z = patriSeries(D, o.range, o.range === '5y'), n = Z.days.length, livS = Z.days.map((_, k) => Z.liv.reduce((s, l) => s + l[k], 0));
   const blocks = [['cpt', 'Comptes courants', Z.cpt, D.cpt], ['liv', 'Épargne réglementée', livS, D.liv.reduce((s, x) => s + x.v, 0)], ['inv', 'Bourse', Z.pea, D.pea.v], ['col', 'Collection', Z.col, D.col]]
     .filter(b => b[3] > 0 || b[2].some(v => v > 0)).map(([k, l, V, v]) => ({ k, l, V, v }));
   /* base des variations : le premier jour où chaque bloc a déjà une valeur ; avant, un bloc qui apparaît passerait pour un gain */

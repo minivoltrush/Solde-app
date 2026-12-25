@@ -752,7 +752,7 @@ function liveState() {
 }
 function homeLinks() {
   const out = [], dw = (T() + 4) % 7, fi = fiscHome(), spring = E.fiscSpring(T()); if (fi && spring) out.push(fi);
-  if ((S.savings || []).length || S.invest.holdings.length || (colOn() && S.collect && S.collect.v) || bdHas()) { const D = patriData(), tot = ntTotal(D); out.push(`<button class="row" data-a="view" data-v="patri" style="min-height:52px"><span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">${ntOn() ? 'ce que vous avez, moins ce que vous devez' : 'comptes, livrets et Bourse'}</span></span><strong>${money(tot)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); }
+  if ((S.savings || []).length || S.invest.holdings.length || (colOn() && S.collect && S.collect.v) || bdHas()) { const D = patriData(), tot = ntTotal(D); out.push(`<button class="row" data-a="view" data-v="patri" style="min-height:52px"><span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">${ui.invOff && D.pea.v ? 'Bourse : ' + qtAge() : ntOn() ? 'ce que vous avez, moins ce que vous devez' : 'comptes, livrets et Bourse'}</span></span><strong>${money(tot)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); }
   { const r = rvTot(), dn = pdPend().length, dv = pdTot(), inV = (r.approx ? '≈ ' : '') + (dn ? '+' : '') + money(r.v), outV = '−' + money(dv);
     if (r.n || dn) out.push(`<button class="row" data-a="goRecv" style="min-height:56px"><span class="grow" style="font-weight:650">En attente<span class="sub" style="font-weight:400">${[r.n ? r.n + ' à recevoir' : '', r.late ? '<span class="rv-late">' + r.late + ' en retard</span>' : '', dn ? dn + ' à débiter' + ((S.settings.mix || {}).pd ? ' (déduit)' : '') : ''].filter(Boolean).join(' · ')}${(S.settings.mix || {}).pd && dn ? '' : ' · hors reste à vivre'}</span></span><span style="font-weight:650;text-align:right">${r.n ? inV : outV}${r.n && dn ? `<span class="sub" style="font-weight:400">${outV}</span>` : ''}</span><span class="mut" aria-hidden="true" style="font-size:18px;margin-left:6px">›</span></button>`); }
   (S.trips || []).forEach(tr => { const t = T(); if (t < tr.start - 14 || t > tr.end + 60) return; const R = E.tripRun(S, tr, t), put = tripLeft(tr, R, t); if (t > tr.end && !put) return;
@@ -6048,12 +6048,11 @@ function invest() {
   const CI = colOn() && S.collect && S.collect.on !== false && S.collect.cat === 'invest' && S.collect.v ? S.collect : null;
   /* la collection classée en Bourse : valeur retenue (colVal, comme le patrimoine) ; sa plus-value seulement si son prix d'achat est connu */
   const CG = CI ? colGain(CI) : null, CV = CI ? colVal(CI) / 100 : 0;
-  let value = CV, cost = 0, dayCh = 0, other = 0, oldest = null;
+  let value = CV, cost = 0, dayCh = 0, other = 0;
   const rows = H.map((h, k) => {
     if (h.avId) return null;
     const q = C[h.sym];
     if (!q) return { h, k, q: null };
-    if (!oldest || q.t < oldest) oldest = q.t;
     const v = q.price * h.qty, g = h.pru ? (q.price - h.pru) * h.qty : null, dc = (q.price - q.prev) * h.qty;
     const L = lineEur(h, q), fk = fx(q.cur), ve = L ? L.ve : null;
     if (L) { value += ve; if (L.ce != null) cost += L.ce; dayCh += dc * fk; } else other++;
@@ -6062,11 +6061,10 @@ function invest() {
   const cashT = cashAll(); value += cashT; if (cost) cost += cashT + (CG ? CG.cost / 100 : 0);
   const gain = value - cost - (cost && CI && !CG ? CV : 0);
   const live = rows.filter(r => E.position(r.h, T()).qty > 0), sold = rows.filter(r => !(E.position(r.h, T()).qty > 0));
-  const ago = oldest ? Math.max(0, Math.round((Date.now() - oldest) / 60000)) : null;
   const lineRow = r => `<button class="row" data-a="openDetail" data-v="${r.k}"><span class="grow">${esc(shortName(r.h))}<span class="sub">${envTag(envOf(r.h))}${isUnlisted(r.h) ? 'non coté' : esc(r.h.sym)} · ${lnQty(r.h.qty)} × ${r.q ? num(r.q.price) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur) : '–'}</span></span>${r.q ? lineSpark(r.h, r.q, r.k) : ''}<span style="text-align:right;min-width:92px">${r.q ? `<strong>${S.settings.hidden ? '••••' : num(r.v) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur)}</strong>${r.q.cur !== 'EUR' && r.ve != null ? `<span class="sub">≈ ${money(Math.round(r.ve * 100))}</span>` : ''}<span class="sub ${tone(r.pct)}">${r.pct >= 0 ? '+' : '−'}${num(Math.abs(r.pct))} % jour</span>${r.ge != null ? `<span class="sub ${tone(r.ge)}">${r.ge >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : num(Math.abs(r.ge))} € · ${num(Math.abs(r.gp), 1)} %</span>` : ''}` : '<span class="sub">pas de cours</span>'}</span></button>`;
   /* l'âge des cours, à droite du titre ; ce qui manque pour qu'ils soient exacts, sous les chiffres */
-  const age = ui.invBusy ? 'mise à jour…' : ago === null ? (rows.length ? 'cours non chargés' : '') : ui.invOff ? 'cours ' + qtWhen(oldest) : 'cours d\'il y a ' + (ago < 60 ? Math.max(1, ago) + ' min' : Math.round(ago / 60) + ' h');
-  const say = (ui.invOff && ago !== null && !ui.invBusy ? 'Cours pas encore actualisés (pas de connexion ?). ' : '') + (other ? 'Taux de change indisponible pour certaines lignes : non comptées.' : '');
+  const age = qtAge();
+  const say = (ui.invOff && qtOldest() !== null && !ui.invBusy ? 'Cours pas encore actualisés (pas de connexion ?). ' : '') + (other ? 'Taux de change indisponible pour certaines lignes : non comptées.' : '');
   /* un ordre à passer aujourd'hui : sa carte devant la courbe ; sinon une ligne dans le bloc bleu, la carte après les lignes */
   const now = featOn('prog') && ordToday().length > 0, next = now ? '' : ordNext(), none = !live.length && !(S.invest.accounts || []).some(a => a.env !== 'Assurance vie');
   const prog = featOn('prog') ? bourseTop(now) : wrapCard() + (() => { const v = E.ops(S, S.anchor, T() + 62).filter(e => e.dest === 'bourse'); return v.length ? `<section><h2>Versements prévus</h2>${v.map(e => `<div class="row" style="min-height:36px"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}</span><span class="pos">${money(-e.amount)}</span></div>`).join('')}<div class="mut" style="font-size:12px">Depuis vos opérations dirigées vers la Bourse. Indicatif.</div></section>` : ''; })();
@@ -6163,31 +6161,47 @@ async function quote(sym) {
 function fx(cur) { if (!cur || cur === 'EUR') return 1; const F = S.invest.fx || {}; if (cur === 'GBp' || cur === 'GBX') return F.GBP ? F.GBP.r / 100 : null; return F[cur] ? F[cur].r : null; }
 async function loadFx(force) {
   const F = S.invest.fx = S.invest.fx || {}, need = [...new Set(Object.values(S.invest.cache).map(q => q.cur === 'GBp' || q.cur === 'GBX' ? 'GBP' : q.cur).filter(c => c && c !== 'EUR'))];
-  for (const c of need) { if (!force && F[c] && Date.now() - F[c].t < 6 * 3600000) continue; const b = await ecbRate(c); if (b) { F[c] = { r: b.r, t: Date.now(), src: 'BCE' }; continue; } try { const q = await quote(c + 'EUR=X'); if (q.price > 0) F[c] = { r: q.price, t: Date.now(), src: 'Yahoo' }; } catch (e) {} }
+  for (const c of need) { if (!force && F[c] && Date.now() - F[c].t < 6 * 3600000) continue; const b = await ecbRate(c); if (b) { S.invest.fx[c] = { r: b.r, t: Date.now(), src: 'BCE' }; continue; } try { const q = await quote(c + 'EUR=X'); if (q.price > 0) S.invest.fx[c] = { r: q.price, t: Date.now(), src: 'Yahoo' }; } catch (e) {} }
 }
-/* actualise les cours à chaque ouverture (une minute au moins entre deux lectures d'un même titre, contre les doublons), puis les
-   clôtures gardées (bourse/clotures.js) ; force : tout relire ; full : les clôtures aussi, sur 5 ans. Hors connexion, on garde les cours reçus et une ligne grise le dit. */
-const QT_GAP = 60000;
-async function refresh(force, full) {
+/* titres cotés détenus ou vendus, et l'heure du plus ancien de leurs cours (ms ; null sans aucun cours) */
+const qtSyms = () => [...new Set(S.invest.holdings.filter(h => !isUnlisted(h)).map(h => h.sym))];
+const qtOldest = () => { const L = qtSyms().map(s => (S.invest.cache[s] || {}).t).filter(Boolean); return L.length ? Math.min(...L) : null; };
+/* actualise les cours à chaque ouverture de la Bourse (une minute au moins entre deux lectures d'un même titre, contre les doublons), puis les
+   clôtures gardées (bourse/clotures.js) ; force : tout relire ; full : les clôtures aussi, sur 5 ans. Hors connexion, on garde les cours reçus et une ligne grise le dit.
+   calm : à l'ouverture de l'app et au retour (accueil, widgets), les cours seuls, sans redessiner sous un champ en cours de saisie.
+   S peut changer pendant l'attente (un enregistrement en fait une copie) : on écrit toujours dans S.invest.cache, jamais dans une référence gardée. */
+const QT_GAP = 60000, QT_OLD = 600000;
+/* des cours manquent ou ont plus de dix minutes : à relire pour l'accueil et Patrimoine, qui comptent la Bourse sans qu'on l'ouvre */
+const qtOld = () => !!S && qtSyms().some(s => !S.invest.cache[s] || Date.now() - S.invest.cache[s].t > QT_OLD);
+/* appelé par le dessin de Patrimoine : un essai par minute au plus (hors connexion, chaque essai redessine la page) */
+function qtFresh() { if (!ui.invBusy && qtOld() && Date.now() - (ui.qtTry || 0) >= QT_GAP) { ui.qtTry = Date.now(); setTimeout(() => refresh(false), 0); } }
+async function refresh(force, full, calm) {
   if (!S || ui.invBusy || !S.invest.holdings.length) return;
-  const C = S.invest.cache; S.invest.holdings.filter(isUnlisted).forEach(h => { C[h.sym] = manualQuote(h); });
-  const stale = [...new Set(S.invest.holdings.filter(h => !isUnlisted(h) && (force || !C[h.sym] || Date.now() - C[h.sym].t > QT_GAP)).map(h => h.sym))];
+  const C0 = S.invest.cache; S.invest.holdings.filter(isUnlisted).forEach(h => { C0[h.sym] = manualQuote(h); });
+  const stale = qtSyms().filter(s => force || !C0[s] || Date.now() - C0[s].t > QT_GAP);
   if (stale.length) {
-    ui.invBusy = true; ui.invError = ''; render();
+    ui.invBusy = true; ui.invError = ''; ui.qtTry = Date.now(); if (!calm) render();
     const fails = [];
-    for (const sym of stale) { try { const q = await quote(sym); C[sym] = q; S.invest.holdings.forEach(h => { if (h.sym === sym && !h.name) h.name = q.name; }); } catch (e) { fails.push(sym); } }
+    for (const sym of stale) { try { const q = await quote(sym); S.invest.cache[sym] = q; S.invest.holdings.forEach(h => { if (h.sym === sym && !h.name) h.name = q.name; }); } catch (e) { fails.push(sym); } }
     /* sans aucun cours pour un titre : un avertissement ; avec un cours déjà reçu : la ligne grise du bloc bleu (ui.invOff) */
-    const none = fails.filter(sym => !C[sym]); ui.invOff = fails.length > none.length;
+    const none = fails.filter(sym => !S.invest.cache[sym]); ui.invOff = fails.length > none.length;
     if (none.length) ui.invError = BR ? 'Cours indisponibles pour ' + none.join(', ') + '. Vérifiez la connexion ou le symbole.' : 'Les cours se chargent dans l\'app Android ; ce navigateur bloque la source.';
   }
   const had = Object.keys(S.invest.fx || {}).length; await loadFx(force); if (Object.keys(S.invest.fx || {}).length !== had) ui.pfs = {}; await ensureOrderFx();
   ui.invBusy = false;
   if (stale.length) { try { keep(); } catch (e) {} checkCaps(); syncWidgets(); }
-  render();
-  await clSync(!!full);
+  if (!calm || !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) render();
+  if (!calm || ui.tab === 'invest') await clSync(!!full);
 }
 /* heure des cours affichés quand ils n'ont pas pu être actualisés : « de 17 h 35 » le jour même, sinon « du 16 déc. à 17 h 35 » */
 const qtWhen = ms => { const d = new Date(ms), h = d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0'); return d.toDateString() === new Date().toDateString() ? 'de ' + h : 'du ' + d.getDate() + ' ' + MOIS[d.getMonth()] + ' à ' + h; };
+/* l'âge des cours, à droite du titre (Bourse, Patrimoine) ; '' sans titre coté */
+function qtAge() {
+  if (!qtSyms().length) return ''; if (ui.invBusy) return 'mise à jour…'; const o = qtOldest(); if (o == null) return 'cours non chargés';
+  const m = Math.max(0, Math.round((Date.now() - o) / 60000)); return ui.invOff || m >= 1440 ? 'cours ' + qtWhen(o) : 'cours d\'il y a ' + (m < 60 ? Math.max(1, m) + ' min' : Math.round(m / 60) + ' h');
+}
+/* Patrimoine : un titre sans aucun cours n'est pas compté dans le total, on le dit */
+const qtMiss = () => ui.invError ? `<div class="warn" style="margin-top:10px">${esc(ui.invError)}</div>` : '';
 /* titres trouvés pour un nom, un symbole ou un ISIN : [{ sym, name, ex, type }] */
 async function findTitles(q) {
   const isin = /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(q.toUpperCase()); let j = { quotes: [] };
@@ -6251,7 +6265,7 @@ function clSync(force) {
   return clRun;
 }
 /* premier jour d'une période (1M, 6M, YTD, 1A, 5A), ou ce jour même s'il est donné */
-const pfFrom = (range, t) => typeof range === 'number' ? range : range === 'ytd' ? E.monthDay(E.parts(t).y, 0, 1) : t - ({ '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '5y': 1827 }[range] || 183);
+const pfFrom = (range, t) => typeof range === 'number' ? range : range === 'ytd' ? E.monthDay(E.parts(t).y, 0, 1) : t - ({ '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '3y': 1097, '5y': 1827 }[range] || 183);
 /* clôtures d'une période, [jour, clôture] ; au-delà de trois ans : la dernière de chaque semaine */
 function clPts(s, range) {
   const from = pfFrom(range, T()), P = []; s.d.forEach((d, n) => { if (d >= from) P.push([d, s.c[n]]); });
@@ -7842,18 +7856,30 @@ function pmark(col, x, p) {
   if (x && p.mark === 'lettre') return `<span aria-hidden="true" style="width:22px;height:22px;border-radius:7px;background:${col};color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none">${esc(x.letter)}</span>`;
   return `<span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:${x && p.mark === 'motif' ? cssPat(col, x.n) : col};flex:none"></span>`;
 }
-function patriSeries(D, range) {
-  const t = T(), span = range === 'ytd' ? Math.max(7, t - E.monthDay(E.parts(t).y, 0, 1)) : { '1mo': 31, '3mo': 92, '6mo': 183, '1y': 365 }[range];
+/* la Bourse jour par jour sur la période : la courbe de Bourse sur cinq ans, elle, ne garde qu'un point par semaine */
+const ptPf = range => range === '5y' ? T() - 1827 : range;
+/* une centaine de jours régulièrement espacés de d0 à t. Les jours qui comptent (keep : il y a 30 jours, début du suivi) y sont exacts : chacun
+   prend la place du plus proche. Sans cela, un gain « sur 30 jours » changerait avec la période affichée. */
+function ptDays(d0, t, keep) {
+  const step = Math.max(1, Math.round((t - d0) / 90)), days = [], used = new Set(); for (let d = d0; d < t; d += step) days.push(d); days.push(t);
+  [...new Set(keep)].filter(x => x > d0 && x < t && !days.includes(x)).forEach(x => { let b = 0; days.forEach((d, k) => { if (Math.abs(d - x) < Math.abs(days[b] - x)) b = k; });
+    if (b && days[b] !== t && !used.has(days[b]) && !keep.includes(days[b])) days[b] = x; else days.push(x); used.add(x); days.sort((a, b) => a - b); });
+  return days;
+}
+/* all : tout ce qui est suivi (cinq ans au plus, comme les clôtures gardées, lues avec '5y') */
+function patriSeries(D, range, all) {
+  const t = T(), span = all ? null : range === 'ytd' ? Math.max(7, t - E.monthDay(E.parts(t).y, 0, 1)) : { '1mo': 31, '3mo': 92, '6mo': 183, '1y': 365, '3y': 1096, '5y': 1826 }[range];
   let d0 = t - (span || 365 * 5);
   if (!span) { const firsts = [].concat(S.history.length ? [S.history[0].i] : [], D.liv.map(x => x.a.start ? x.a.start.i : t)); d0 = Math.max(d0, Math.min(t - 30, ...firsts)); }
-  const step = Math.max(1, Math.round((t - d0) / 90)), days = []; for (let d = d0; d < t; d += step) days.push(d); days.push(t);
+  const ords = S.invest.holdings.flatMap(h => (h.orders || []).map(o => o.i)), ch0 = ((S.collect && S.collect.hist) || [])[0];
+  const days = ptDays(d0, t, [t - 30].concat(S.history.length ? S.history[0].i : [], D.liv.map(x => x.a.start ? x.a.start.i : t), ords.length ? Math.min(...ords) : [], ch0 ? ch0.i : []));
   const H = S.history, cpt = d => { if (D.p.noCpt) return 0; let v = 0; for (const h of H) if (h.i <= d) v = h.v; return d >= t ? D.cpt : v; };
-  const pf = ((ui.pfs || {})[range] || {}).pts || [];
+  const pfR = (ui.pfs || {})[ptPf(range)] || {}, pf = pfR.pts || [];
   const raw = pf.map(q => [E.toDay(q[0]), q[3] || {}]);
   const envAt = (env, d) => { const now = D.pea.envs.find(x => x.env === env); if (d >= t) return now ? now.v : 0; let v = 0; for (const q of raw) if (q[0] <= d) v = Math.round((q[1][env] || 0) * 100); return v; };
   const peaE = D.pea.envs.map(x => days.map(d => envAt(x.env, d)));
   const CH = (S.collect && S.collect.on !== false && S.collect.hist) || [], colAt = d => { if (!D.col) return 0; if (d >= t) return D.col; let v = 0; for (const h of CH) if (h.i <= d) v = h.v; return v; };
-  return { col: days.map(colAt), days, cpt: days.map(d => Math.max(0, cpt(d))), liv: D.liv.map(x => { const U = x.a.type === 'av' ? avUcOf(x.a.id) : []; return days.map(d => E.savingAt(x.a, d, x.list) + U.reduce((t, z) => { const q = S.invest.cache[z.h.sym], fk = q ? fx(q.cur) || 1 : 1, pr = z.h.unlisted ? z.h.unlisted.price : q ? q.price : 0; return t + Math.round(E.position(z.h, d).qty * pr * fk * 100); }, 0)); }), peaE, pea: days.map((_, k) => peaE.reduce((t, a) => t + a[k], 0)), loaded: !!pf.length || !S.invest.holdings.length, part: !!(((ui.pfs || {})[range] || {}).failed || []).length };
+  return { col: days.map(colAt), days, cpt: days.map(d => Math.max(0, cpt(d))), liv: D.liv.map(x => { const U = x.a.type === 'av' ? avUcOf(x.a.id) : []; return days.map(d => E.savingAt(x.a, d, x.list) + U.reduce((t, z) => { const q = S.invest.cache[z.h.sym], fk = q ? fx(q.cur) || 1 : 1, pr = z.h.unlisted ? z.h.unlisted.price : q ? q.price : 0; return t + Math.round(E.position(z.h, d).qty * pr * fk * 100); }, 0)); }), peaE, pea: days.map((_, k) => peaE.reduce((t, a) => t + a[k], 0)), loaded: !!pf.length || !S.invest.holdings.length, part: !!(pfR.failed || []).length };
 }
 /* série d'une catégorie du patrimoine, par clé : cpt, liv, liv:i, pea, env:i, col */
 function ptSeries(D, Z, key) {
@@ -7869,7 +7895,7 @@ function ptSeries(D, Z, key) {
 /* avant le suivi : la zone hachurée, sa limite datée, et ce qui manquait (dit dessous si la zone est étroite) */
 function ptUnk(K, Z) {
   if (!K || !K.k) return ''; const w = K.k / (Z.days.length - 1) * 100, i = Z.days[K.k];
-  return `<div class="pt-unk" style="width:${w.toFixed(2)}%">${w >= 32 ? `<span>${esc(K.t)}</span>` : ''}<b class="${w > 78 ? 'in' : ''}">${dm(i)}</b></div>`;
+  return `<div class="pt-unk" style="width:${w.toFixed(2)}%">${w >= 32 ? `<span>${esc(K.t)}</span>` : ''}<b class="${w > 78 ? 'lft' : ''}">${dqD(i)}</b></div>`;
 }
 function patriIsoChart(IS, Z, K) {
   const W = 340, H = 180, n = Z.days.length, V = IS.v, lo = Math.min(...V), hi = Math.max(...V), pad = Math.max((hi - lo) * .12, Math.abs(hi) * .01, 100), y0 = Math.max(0, lo - pad), y1 = hi + pad;
@@ -7913,10 +7939,11 @@ function patriChart(D, Z, K) {
   return `<div id="pt-panel" class="pt-panel">${panelFn(n - 1)}</div>` + scrubWrap('pt', `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block" role="img" aria-label="Patrimoine empilé : comptes, livrets, Bourse"><defs>${defs}</defs>${out}${fr}<path d="M${W - .75} 0V${H}" stroke="#101114" stroke-width="1.5"/></svg>${ptUnk(K, Z)}${dqDots(MS, n, Y)}`, Z.days.map((t, k) => ({ t, v: tot[k] / 100 })), { panel: 'pt-panel', panelFn, Y: (v, k) => Y(tot[k]), col: '#101114', onPick, ms: { veil: true, col: '#101114', val: msEur(tot.map(v => ({ v: v / 100 }))), min: K && K.k || 0, body: (a, b) => msParts(G.map(([l, c, v]) => [l, c, v[b] - v[a]])) } });
 }
 function patri() {
-  const D = patriData(), p = D.p, r = ui.patriR || '1y', livT = D.liv.reduce((t, x) => t + x.v, 0), tot = D.cpt + livT + D.pea.v + D.col, parts = fmt(tot).split(',');
+  qtFresh();
+  const D = patriData(), p = D.p, r = ui.patriR || '1y', all = r === 'all', rk = all ? '5y' : r, livT = D.liv.reduce((t, x) => t + x.v, 0), tot = D.cpt + livT + D.pea.v + D.col, parts = fmt(tot).split(',');
   if (ntOn()) return ntPage(D);
-  if (S.invest.holdings.length) loadPf(r);
-  const Z = patriSeries(D, r);
+  if (S.invest.holdings.length) loadPf(ptPf(rk));
+  const Z = patriSeries(D, rk, all);
   const pct = v => tot > 0 ? Math.round(v / tot * 100) : 0;
   const bar = (v, col) => `<span style="display:block;height:5px;border-radius:3px;background:#E3E4E8;margin-top:6px"><span style="display:block;height:5px;border-radius:3px;width:${Math.max(0, Math.min(100, pct(v)))}%;background:${col}"></span></span>`;
   const tapK = k => k ? ` data-a="ptIso" data-v="${k}" data-top="1"${ui.ptIso === k ? ' aria-pressed="true"' : ''}` : '';
@@ -7931,22 +7958,22 @@ function patri() {
   /* le gain part du premier jour où tout ce qui compte aujourd'hui était déjà suivi (E.baseDay, comme le bilan PDF) ; jamais avec des cours manquants */
   const BK = IS ? [{ v: last, V: IS.v }] : [{ v: D.cpt, V: Z.cpt }, ...D.liv.map((x, i) => ({ v: x.v, V: Z.liv[i] })), { v: D.pea.v, V: Z.pea }, { v: D.col, V: Z.col }], sum = k => BK.reduce((t, b) => t + b.V[k], 0);
   const wait = (!IS || /^(pea|env)/.test(isoK)) && D.pea.v > 0 && (!Z.loaded || Z.part), kb = wait ? null : E.baseDay(BK), k30 = Z.days.findIndex(d => d >= T() - 30), since = i => 'depuis le ' + dm(i) + (E.parts(i).y === E.parts(T()).y ? '' : ' ' + E.parts(i).y);
-  const gains = kb == null ? (wait ? '<span class="mut" style="font-size:12px">Évolution affichée une fois tous les cours chargés.</span>' : '') : pill(last - sum(kb), kb ? since(Z.days[kb]) : { '1mo': 'sur 1 mois', '3mo': 'sur 3 mois', '6mo': 'sur 6 mois', '1y': 'sur 1 an', ytd: 'depuis le 1er janvier' }[r] || since(Z.days[0])) + (r === '1mo' || k30 <= kb ? '' : pill(last - sum(k30), 'sur 30 jours'));
+  const gains = kb == null ? (wait ? '<span class="mut" style="font-size:12px">Évolution affichée une fois tous les cours chargés.</span>' : '') : pill(last - sum(kb), kb ? since(Z.days[kb]) : { '1mo': 'sur 1 mois', '3mo': 'sur 3 mois', '6mo': 'sur 6 mois', '1y': 'sur 1 an', '3y': 'sur 3 ans', '5y': 'sur 5 ans', ytd: 'depuis le 1er janvier' }[r] || since(Z.days[0])) + (r === '1mo' || k30 <= kb ? '' : pill(last - sum(k30), 'sur 30 jours'));
   /* début du suivi (E.trackDay) : comptes et livrets seulement, la Bourse est exacte d'après les ordres */
   const TB = [p.noCpt ? null : { l: 'cpt', from: S.history.length ? S.history[0].i : T(), V: Z.cpt, sure: true }].concat(D.liv.map((x, i) => ({ l: 'liv:' + i, from: x.a.start ? x.a.start.i : null, V: Z.liv[i] }))).filter(Boolean), one = isoK && isoK !== 'liv' ? TB.filter(b => b.l === isoK).map(b => Object.assign({}, b, { sure: true })) : isoK ? TB.filter(b => b.l !== 'cpt') : TB;
   const K = E.trackDay(Z.days, Z.days.map((_, k) => IS ? IS.v[k] : sum(k)), one), nL = K.who.filter(w => w !== 'cpt'); K.cpt = K.who.includes('cpt'); K.liv = nL.length > 0;
   K.t = (K.cpt && K.liv ? 'comptes et livrets' : K.cpt ? 'comptes' : nL.length === 1 ? D.liv[+nL[0].slice(4)].label : 'livrets') + ' pas encore suivi' + (!K.cpt && nL.length === 1 ? '' : 's');
   return `<main class="page" style="gap:0">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="link" data-a="view" data-v="">‹ Solde</button><span class="grow"></span><button class="btn" data-a="rpOpen" style="min-height:40px">Bilan PDF</button><button class="btn" data-a="patriOpen" aria-label="Personnaliser les couleurs" style="width:40px;padding:0;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></svg></button></div>
-<div class="mut" style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>${IS ? esc(IS.l) : 'Patrimoine'} au ${dm(T())}</span>${IS ? `<button class="link" data-a="ptIso" data-v="">Tout le patrimoine</button>` : ''}</div>
+<div class="mut" style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>${IS ? esc(IS.l) : 'Patrimoine'} au ${dm(T())}</span>${IS ? `<button class="link" data-a="ptIso" data-v="">Tout le patrimoine</button>` : `<span style="font-size:12px;text-align:right">${qtAge()}</span>`}</div>
 <div class="num" style="white-space:nowrap">${S.settings.hidden ? '<span style="font-size:86px">••••</span>' : (() => { const q = fmt(IS ? last : tot).split(','); return `<span style="font-size:86px">${q[0]}</span><span style="font-size:38px">,${q[1]}</span>`; })()}</div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${gains}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${gains}</div>${qtMiss()}
 ${bdHas() && !IS ? ntPills() : ''}${(c => c ? `<div style="margin:16px 0 8px">${c}</div>` : '')(carousel('patri', [['annee', yrCard()], ['blocs', blocsCard(D)]]))}
 ${featOn('fisc') && fiHas() ? '<button class="row" data-a="fiscOpen" data-v="patri" style="min-height:48px;margin-bottom:8px"><span class="grow" style="font-weight:650">Fiscalité<span class="sub" style="font-weight:400">ce qui est à déclarer, enveloppe par enveloppe</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>' : ''}
 <div style="margin:16px 0 0">${IS ? patriIsoChart(IS, Z, K) : patriChart(D, Z, K)}</div>
 <div class="mut" data-ax="${IS ? '' : 'pt'}" style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px"><span>${dm(Z.days[0])} ${E.parts(Z.days[0]).y}</span><span>aujourd'hui</span></div>${msCard(IS ? 'pti' : 'pt')}${IS ? '' : dqLine(D)}
 <div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:11.5px;color:#575A63">${legend.map(([l, c]) => `<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span>${esc(l)}</span>`).join('')}${K.k && K.k / (Z.days.length - 1) < .32 ? `<span style="display:inline-flex;align-items:center;gap:5px"><span class="pt-unk-k"></span>${esc(K.t)}</span>` : ''}</div>
-<div class="segs-wrap" style="margin-top:12px"><div class="segs segs-x">${[['1mo', '1 mois'], ['3mo', '3 mois'], ['6mo', '6 mois'], ['ytd', 'Cette année'], ['1y', '1 an'], ['5y', 'Tout']].map(([k, l]) => `<button class="seg${r === k ? ' on' : ''}" data-a="patriR" data-v="${k}" aria-pressed="${r === k}">${l}</button>`).join('')}</div><span class="segs-more" aria-hidden="true">›</span></div>
+<div class="segs-wrap" style="margin-top:12px"><div class="segs segs-x">${[['1mo', '1 mois'], ['3mo', '3 mois'], ['6mo', '6 mois'], ['ytd', 'Cette année'], ['1y', '1 an'], ['3y', '3 ans'], ['5y', '5 ans'], ['all', 'Tout']].map(([k, l]) => `<button class="seg${r === k ? ' on' : ''}" data-a="patriR" data-v="${k}" aria-pressed="${r === k}">${l}</button>`).join('')}</div><span class="segs-more" aria-hidden="true">›</span></div>
 <h2 style="margin-top:20px">Répartition</h2>
 ${p.noCpt ? '' : grp(PBLUE, line(pmark(PBLUE, null, p), PBLUE, 'Comptes courants', esc(banks || 'Aucune banque') + (cdDue() ? ' · dont ' + money(cdDue()) + ' à débiter, carte' : ' · disponible'), D.cpt, '', false, 'cpt'))}
 ${D.liv.length ? grp('#0F7A36', `${hdr('Épargne réglementée', livT, 'liv')}${livRows}`) : ''}
@@ -8073,7 +8100,7 @@ function ntPage(D) {
   if (N.net > 0) L2.unshift(seg({ l: 'À vous', v: N.net }, 'mine')); else if (N.net < 0) L1.unshift(seg({ l: 'Il manque', v: -N.net }, 'gap'));
   const row = (x, neg) => `<${x.go ? 'button' : 'div'} class="bd-l nt-r"${x.go ? ` data-a="${x.go[0]}" data-v="${esc(x.go[1])}"` : ''}><i class="${neg ? 'due' : ''}"${neg ? '' : ` style="background:${x.c}"`}></i><span class="grow"><b>${esc(x.l)}</b></span><strong class="${neg ? 'down' : ''}">${blE(neg ? -x.v : x.v)}</strong>${x.go ? '<span class="mut" aria-hidden="true">›</span>' : ''}</${x.go ? 'button' : 'div'}>`;
   return `<main class="page bd"><div class="bd-t"><button class="link" data-a="view" data-v="">‹ Solde</button><button class="btn" data-a="rpOpen" style="min-height:40px">Bilan PDF</button></div>
-<div><h1>Patrimoine</h1><div class="mut" style="margin-top:12px">${N.net < 0 ? 'Vos dettes dépassent ce que vous avez' : 'Ce qui est vraiment à vous'}</div><div class="num bd-big${N.net < 0 ? ' down' : ''}">${blE(N.net)}</div></div>${ntPills()}
+<div><h1>Patrimoine</h1><div class="mut" style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>${N.net < 0 ? 'Vos dettes dépassent ce que vous avez' : 'Ce qui est vraiment à vous'}</span><span style="font-size:12px;text-align:right">${qtAge()}</span></div><div class="num bd-big${N.net < 0 ? ' down' : ''}">${blE(N.net)}</div>${qtMiss()}</div>${ntPills()}
 <div class="nt-g" role="img" aria-label="À gauche ce que vous avez, à droite ce qui est dû puis ce qui est à vous">${col(L1)}${col(L2)}<div class="nt-t"><div><p>À gauche, ce que vous avez.</p><p>À droite, à qui c'est${N.O ? ' : ceux qui vous ont prêté, puis vous' : ''}.</p></div><div><b class="num">${blE(N.H)}</b><span>au total</span></div></div></div>
 <section><div class="dt-k">Ce que vous avez</div>${N.have.map(x => row(x)).join('')}</section>${N.owe.length ? `<section><div class="dt-k">Ce que vous devez</div>${N.owe.map(x => row(x, true)).join('')}</section>` : ''}
 <div class="mut" style="font-size:12px">${D.p.noCpt ? 'Comptes courants masqués. ' : ''}La courbe, les livrets un par un et la répartition sont dans « Sans biens ni dettes ».</div></main>`;
@@ -8373,7 +8400,7 @@ function rpOpts() {
 const dLong = i => { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' ' + MOIS_L[p.m] + ' ' + p.y; };
 const dShort = i => { const p = E.parts(i); return (p.d === 1 ? '1er' : p.d) + ' ' + MOIS_C[p.m] + ' ' + p.y; };
 /* les courbes qu'il faut à la Bourse pour le bilan : la période choisie, 1 an (risque), 1 mois (derniers jours) */
-const rpRanges = o => [...new Set([o.range, '1y', '1mo'])];
+const rpRanges = o => [...new Set([o.range, ptPf(o.range), '1y', '1mo'])];
 function rpLoad(o) { if (!S.invest.holdings.length) return; rpRanges(o).forEach(r => loadPf(r)); }
 /* le document du modèle choisi : « Présentation » (rpBuild) ou « Comptable » (rpCompta, rapport-compta.js) */
 const rpDoc = o => o.style === 'compta' ? rpCompta(o) : rpBuild(o);
@@ -8383,7 +8410,7 @@ const rpBusy = o => S.invest.holdings.length && rpRanges(o).some(r => !(ui.pfs |
 function rpData(o) {
   /* le total est celui de l'écran Patrimoine (comptes courants et collection selon ses réglages) ; les sections ne choisissent que les pages */
   const t = T(), D = patriData();
-  const Z = patriSeries(D, o.range), n = Z.days.length, livS = Z.days.map((_, k) => Z.liv.reduce((s, l) => s + l[k], 0));
+  const Z = patriSeries(D, o.range, o.range === '5y'), n = Z.days.length, livS = Z.days.map((_, k) => Z.liv.reduce((s, l) => s + l[k], 0));
   const blocks = [['cpt', 'Comptes courants', Z.cpt, D.cpt], ['liv', 'Épargne réglementée', livS, D.liv.reduce((s, x) => s + x.v, 0)], ['inv', 'Bourse', Z.pea, D.pea.v], ['col', 'Collection', Z.col, D.col]]
     .filter(b => b[3] > 0 || b[2].some(v => v > 0)).map(([k, l, V, v]) => ({ k, l, V, v }));
   /* base des variations : le premier jour où chaque bloc a déjà une valeur ; avant, un bloc qui apparaît passerait pour un gain */
@@ -9047,6 +9074,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.44', '25 déc.', ['Patrimoine : 3 ans et 5 ans sur la courbe.', 'Patrimoine : l\'heure des cours de Bourse, à droite du titre.', 'Correctif : le patrimoine gardait les cours de votre dernière visite dans la Bourse.', 'Correctif : le gain « sur 30 jours » changeait un peu selon la période affichée.']],
   ['4.3.43', '25 déc.', ['Bourse : la courbe et vos lignes remontent, l\'investissement programmé passe dessous.', 'Bourse : « Prochain achat », en haut, ouvre l\'ordre programmé d\'un toucher.', 'Bourse : un seul gain affiché, et le montant versé sous la courbe.', 'Correctif : montants masqués, des gains de Bourse et l\'échelle des courbes se lisaient encore.']],
   ['4.3.42', '25 déc.', ['Montants : les touches + − × ÷ au-dessus du clavier deviennent une option, coupée d\'office.']],
   ['4.3.41', '24 déc.', ['Bourse : quoi acheter ce mois-ci, d\'après la part voulue de chaque ligne (option).', 'Bourse : un minimum par ordre pour chaque compte, 100 € d\'office chez BoursoBank.', 'Notifications : le reste à vivre gardé dans le volet, sans son (option).']],
@@ -10087,7 +10115,7 @@ const GUIDES = {
       { s: '.wz-entry[data-a=bgOpenNew]', t: 'Ouvrir un compte', x: 'Le guide pas à pas : choisir le courtier, puis tout renseigner d\'un coup.' }] },
   patri: { t: 'Patrimoine', d: 'Tout ce que vous possédez', go: () => { ui.tab = 'home'; ui.view = 'patri'; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); },
     steps: [
-      { s: 'main .num', t: 'Votre patrimoine', x: 'Comptes, livrets, Bourse et collection additionnés, avec la variation sur la période et sur 30 jours.' },
+      { s: 'main .num', t: 'Votre patrimoine', x: 'Comptes, livrets, Bourse et collection additionnés, avec la variation sur la période et sur 30 jours. À droite, l\'âge des cours de la Bourse.' },
       { s: 'main .scrub', t: 'La courbe', x: 'Chaque couleur est un type de placement. Glissez le doigt pour lire la composition à une date ; touchez une couleur, ou une ligne de la répartition, pour l\'isoler.' },
       { s: () => gH2('Répartition'), t: 'Répartition', x: 'Le détail par compte, livret et enveloppe, avec les plus-values latentes.' },
       { s: () => gH2('Disponibilité'), t: 'Disponibilité', x: 'Ce qui est mobilisable tout de suite contre ce qui est investi, et les plus-values comprises dans le total.' },
@@ -10326,7 +10354,7 @@ const HELP_FEATS = [
   { k: 'aside', t: 'Mettre de côté', s: 'Combien placer sans vous mettre à découvert', th: 'epargne', kw: 'économiser épargner conseil virer livret prudent', p: ['Sous le montant par jour de l\'accueil : ce qui peut partir sur un livret aujourd\'hui, en une fois, versements programmés déjà comptés, choisi par ± 50 €, et la courbe jusqu\'à la fin du cycle suivant, avant (trait plein) et après le virement (tirets), le point bas marqué.', ['Un montant prudent', 'Un virement est définitif : il abaisse toute la courbe, ce cycle et le suivant. Le calcul regarde donc jusqu\'à la veille de la paie d\'après, quel que soit le profil, dans un cas défavorable mais plausible (la bande « si ça dérape »), tiré de la dispersion de vos écarts.'], ['Trois profils', 'Prudent : le matelas reste sur le compte, même si vous dépensez nettement plus que prévu (9 fois sur 10). Équilibré : la moitié du matelas, et une dérive raisonnable (3 fois sur 4). Ambitieux : jusqu\'à presque 0 € au point bas, seule votre dérive habituelle est gardée ; en cas d\'imprévu, l\'argent se rapatrie du livret.'], ['Le matelas', 'Le matelas suit vos derniers cycles : votre plus gros imprévu des 6 derniers. Sans imprévu, il baisse ; et des dépenses régulières resserrent la bande. Bien gérer donne donc des suggestions plus grosses, même en Prudent.'], ['Le verdict', '« Dans la marge » tant que le montant tient le profil, « Juste » s\'il entame la marge, « Trop » si la courbe prévue passe sous zéro.'], ['Précautions', 'Rien si votre dernière saisie a plus de 3 jours ou s\'il y a moins de 3 saisies sur 90 jours. Avec moins de 6 saisies comparables, la bande est remplacée par une marge forfaitaire (la moitié du quotidien par jour, plus l\'excès de votre rythme réel) et le montant est divisé par deux.'], ['Montants ronds, et pauses', 'Des montants ronds de 50 €, jamais plus que la place du livret. « Pas ce mois » la réduit à une ligne jusqu\'à la paie : touchez-la pour la ramener. Si la carte ne peut rien calculer (soldes anciens, trop peu de saisies, livrets pleins), la même ligne dit pourquoi. Un profil trop strict ne la cache pas : elle affiche 0 € et le profil qui propose quelque chose. Le virement compte ensuite dans l\'argent réveillé de « L\'argent qui dort ».']], go: [['Solde', 'tab:home']] },
   { k: 'fisc', t: 'Fiscalité de vos placements', s: 'Ce qu\'il faut déclarer, et dans quelles cases', th: 'patri', kw: 'impôt déclaration ifu flat tax taxe dividende plus-value', p: ['Sur l\'accueil, toute l\'année ; aussi depuis Patrimoine et La Bourse en chiffres. Du 1er avril au 10 juin, l\'entrée devient une carte dépliée avec les cases à vérifier ; un toucher la replie pour l\'année.', ['Quoi déclarer', 'La page dit d\'abord s\'il y a quelque chose à déclarer, puis donne chaque case de la déclaration (2TR intérêts, 2DC dividendes, 2BH et 2CK ce que la banque a déjà retenu, 3VG ou 3VH ventes). Touchez une case pour voir d\'où vient son montant.'], ['Ce qui n\'est pas imposé', 'Livret A, LDDS, LEP et Livret Jeune sont exonérés. Dans un PEA ou un PER, rien n\'est imposé tant que rien n\'en sort. Livrets bancaires, comptes à terme et compte-titres sont imposés à 31,4 % (30 % avant 2026) : 12,8 % d\'impôt et 18,6 % de prélèvements sociaux.'], ['Les pertes', 'Les pertes sur un compte-titres réduisent vos gains pendant dix ans : l\'app les reporte toute seule.'], ['Forfait ou barème', 'Choisissez votre tranche, l\'app compare les deux et dit si la case 2OP vaut la peine.'], ['Les frais', 'Courtage de chaque ordre et tenue de compte, par compte, même nuls.'], ['Une estimation', 'C\'est une estimation d\'après vos saisies. L\'IFU envoyé par votre banque et impots.gouv.fr font foi. Se coupe dans Réglages › Fonctions optionnelles.']] },
   { k: 'bilan', t: 'Le bilan du cycle', s: 'Le mois qui vient de finir, en un coup d\'œil', th: 'solde', kw: 'fin de mois résumé récapitulatif prévision paie', p: ['Après la paie, une ligne sur l\'accueil : le solde de fin de cycle et l\'écart à la prévision du départ. Touchez-la pour le bilan, ou × pour la masquer ; elle revient à la paie suivante. Tous les bilans : Budget › Historique des soldes › Fins de cycle.', ['Le lire', 'Le bilan se lit d\'un coup d\'œil : le solde, sa courbe, puis un sujet par ligne avec son chiffre. Touchez une ligne, ou « Tout déplier », pour le détail complet : semaines, plus gros écarts, compte de ce qui est gardé, opérations passées, cycle d\'avant, banques, mises à jour.'], ['Au doigt', 'Glissez le doigt sur un graphique : la valeur s\'écrit au-dessus. Sur la courbe, chaque jour montre aussi les opérations qu\'une mise à jour a comptées ce jour-là.'], ['Gardé de la paie', 'Solde de fin, plus ce qui est parti vers l\'épargne, moins le solde d\'avant la paie, rapporté à la paie.'], ['Où est passé l\'argent', '« Où est passé l\'argent » ouvre le schéma des entrées et sorties du cycle terminé, comme le cash flow de Chaque mois, mais au réel : les opérations passées d\'une saisie à l\'autre (la dernière d\'avant la paie, la dernière du cycle), et pour le quotidien ce que vos soldes ont perdu en dehors d\'elles. Le reste est ce que votre solde a gagné.'], ['Fins de cycle', 'Fins de cycle compare chaque solde de fin au prévu du départ : une barre à gauche, moins que prévu ; à droite, plus. À 10 € près, c\'est dans le prévu. Glissez sur le graphique pour le montant au centime.']] },
-  { k: 'patri', t: 'Patrimoine', s: 'Comptes, livrets et Bourse sur une courbe', th: 'patri', kw: 'total richesse évolution', gd: 'patri', p: ['Tout ce que vous avez, additionné : comptes, livrets, Bourse. Glissez le doigt sur la courbe pour lire une date ; touchez une couleur, ou une ligne de la répartition, pour l\'isoler.', 'Une zone hachurée couvre la période où l\'app ne suivait pas encore vos comptes (ou un livret) : ce n\'est pas 0 €, elle ne sait pas. La date du début du suivi est écrite au bord, et les gains partent de là.'], go: [['Patrimoine', 'view:patri']] },
+  { k: 'patri', t: 'Patrimoine', s: 'Comptes, livrets et Bourse sur une courbe', th: 'patri', kw: 'total richesse évolution', gd: 'patri', p: ['Tout ce que vous avez, additionné : comptes, livrets, Bourse. Glissez le doigt sur la courbe pour lire une date ; touchez une couleur, ou une ligne de la répartition, pour l\'isoler.', 'La courbe se lit sur 1, 3 ou 6 mois, depuis le 1er janvier, sur 1, 3 ou 5 ans. « Tout » part du premier jour suivi, cinq ans au plus.', 'Les cours de la Bourse sont relus quand vous ouvrez l\'app. Leur âge est écrit à droite du titre ; sans connexion, vous y lisez la date des derniers reçus.', 'Une zone hachurée couvre la période où l\'app ne suivait pas encore vos comptes (ou un livret) : ce n\'est pas 0 €, elle ne sait pas. La date du début du suivi est écrite au bord, et les gains partent de là.'], go: [['Patrimoine', 'view:patri']] },
   { k: 'marks', t: 'Dates marquantes', s: 'Ce qu\'un changement a fait à votre patrimoine', th: 'patri', kw: 'repère événement déménagement nouveau travail naissance avant après comparer rythme épargne', p: ['Une option, coupée au départ : Réglages › Fonctions optionnelles, « Dates marquantes ». Sous la courbe du patrimoine, notez un nom et une date : un petit point apparaît sur la courbe, et le nom se lit en y passant le doigt.', ['Avant et depuis', 'L\'app compare ce que votre patrimoine gagne par mois avant cette date et depuis. Comme un compte monte à la paie puis redescend, elle compare des moyennes d\'un mois, pas deux jours. Il faut deux mois de chaque côté ; avant, elle remonte à un an au plus.'], ['Ce qui compte', 'Tout le patrimoine de la courbe, hausses et baisses de la Bourse comprises. Une date d\'avant le début du suivi garde son point, sans comparaison.']], go: [['Patrimoine', 'view:patri'], ['Fonctions optionnelles', 'sub:options']] },
   { k: 'blocs', t: 'Le patrimoine en blocs', s: 'Un bloc par placement, grand comme sa valeur', th: 'patri', kw: 'répartition couleurs proportion', p: ['Dans Patrimoine, sous le total, la carte « En blocs » (en décembre et en janvier, glissez depuis « Votre année ») : un bloc par compte, livret, enveloppe de Bourse et collection, sa surface suit son montant. Touchez un bloc pour son nom, son montant et sa part, puis « Ouvrir » pour sa fiche.', '« Bourse par ligne » remplace chaque enveloppe par ses titres, espèces à part. Un montant trop petit pour un bloc lisible, ou un compte à découvert, est listé en dessous.'], go: [['Patrimoine', 'view:patri']] },
   { k: 'dort', t: 'L\'argent qui dort', s: 'Ce que votre compte n\'utilise jamais', th: 'epargne', kw: 'inutilisé placer rapporter trop matelas', p: ['Dans l\'onglet Épargne, la carte « L\'argent qui dort » : ce que votre compte n\'utilise jamais, et où le placer. Il faut 2 cycles de paie avec 3 mises à jour chacun.', ['La coupe du compte', 'La coupe du compte montre vos 3 derniers cycles en trois couches : ce qui sert (monte à la paie, redescend jusqu\'au point bas), ce qui dort (jamais touché, au-delà du matelas) et le matelas (à garder pour les imprévus).'], ['Le matelas', 'Le matelas conseillé couvre votre plus gros imprévu de ces derniers cycles (le plus grand dépassement cumulé depuis une paie), arrondi aux 50 € supérieurs, 100 € au moins. − et + fixent le vôtre ; « Revenir au conseil » le rend automatique.'], ['À réveiller', 'Le plus petit entre le plus bas de ces cycles et le point bas prévu d\'ici la paie, moins le matelas, arrondi aux 50 € inférieurs ; rien sous 100 €. Solde vise votre meilleur livret qui a encore de la place et prépare le virement d\'un toucher.'], ['Le bon moment', 'Les livrets comptent les intérêts par quinzaine. Un versement rapporte à partir du 16 (versé du 1er au 15) ou du 1er du mois suivant (versé du 16 à la fin) : virer le 15 plutôt que le 16, c\'est une quinzaine d\'intérêts de plus. Un retrait pèse sur toute sa quinzaine : le faire le 1er ou le 16 ne coûte rien de plus. Entre deux banques, comptez un jour ouvré.'], ['La réserve de sécurité', 'Combien de mois vous tiendriez sans rentrée, avec vos livrets disponibles (PEL, compte à terme, parts sociales et assurance vie à part), à votre rythme réel de dépenses tout compris (la paie moins ce que vous avez gardé, sur vos derniers cycles). Trois mois pour un revenu stable, six pour un revenu irrégulier.'], ['Après la paie', 'Les jours qui suivent la paie, l\'accueil dit ce dont le cycle a besoin et ce qui peut rejoindre un livret ; « Plus tard » l\'écarte jusqu\'à la paie suivante. Le bilan de cycle rappelle le plus bas du cycle. « Grâce à Solde » additionne les virements préparés ici et, à peu près, ce qu\'ils ont rapporté depuis leur quinzaine de départ.'], ['Sur la page Épargne', 'Sur la page Épargne, cette carte et celle de l\'épargne programmée se partagent la même place : glissez de l\'une à l\'autre. Un versement à valider passe devant, puis l\'argent qui dort quand il propose un virement.']], go: [['Épargne', 'tab:savings']] },
@@ -11138,13 +11166,13 @@ window.soldeInsets = (top, bot, kb) => {
 };
 window.soldeAction = a => { if (demo) { ui.flash = 'Mode test : quittez-le pour retrouver vos données.'; return render(); } ui.nav = null; /* venu de l'extérieur : le chemin repart d'ici */ if (S && a === 'bilan') { if (featOn('bilan')) A.bilanOpen(String(E.lastPay(S, T()))); else { ui.tab = 'home'; ui.view = null; ui.sheet = null; } render(); return; } if (S && a === 'invest') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'wrap') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); if (featOn('wrap')) wrapOpen(null); return; } if (S && a === 'savings') { ui.tab = 'savings'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'patri') { ui.tab = 'home'; ui.sheet = null; ui.view = 'patri'; render(); return; } if (S && a && a.startsWith('line:')) { const k = S.invest.holdings.findIndex(h => h.sym === a.slice(5)); ui.tab = 'invest'; ui.view = null; render(); if (k >= 0) { A.openDetail(String(k)); render(); } return; } if (S && a === 'achat') { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; if (cdOn()) A.buyNew(); else A.openUpdate(); render(); return; } if (S && a === 'depense') { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; if (cdOn()) A.buyNew(); else A.newExtra(); render(); return; } if (S && a === 'update') { ui.tab = 'home'; ui.view = null; ui.coach = null; A.openUpdate(); render(); } if (S && a === 'week') { const t = T(), mon = E.weekMon(t); ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; A.weekOpen(t - mon >= 4 ? mon + 7 : mon); render(); return; } if (S && a === 'recap') { ui.tab = 'home'; ui.sheet = null; ui.coach = null; ui.view = 'recap'; render(); } };
 window.soldeBack = () => { if (ui.wrap) { A.wrapClose(); return true; } if (ui.bg) { ui.bg = null; render(); return true; } if (ui.bw) { ui.bw = null; render(); return true; } if (ui.av) { ui.av = null; render(); return true; } if (ui.pw) { ui.pw = null; render(); return true; } if (ui.picker) { ui.picker = null; render(); return true; } if (ui.wiz) { ui.wiz = null; render(); return true; } if (ui.sheet === 'prevenir') { ui.sheet = 'detail'; render(); return true; } if (ui.sheet) { ui.sheet = null; render(); return true; } if (ui.bd && ui.tab === 'savings') { A.bdBack(); render(); return true; } if (ui.ri && ui.tab === 'settings' && ui.sub === 'data') { ui.ri = null; render(); return true; } if (S && navBack()) { render(); return true; } return false; };
-window.soldeResume = () => { if (ui.picking && Date.now() - ui.picking < 300000) return; if (S) { try { replyPull(); } catch (e) {} try { soPull(); } catch (e) {} try { dvAuto(); } catch (e) {} syncNotif(); syncShare(); try { sharePull(); } catch (e) {} if (colOn() && S.collect && S.collect.src === 'ZebraDex' && S.collect.ctx && Date.now() - (S.collect.t || 0) > 864e5 && BR && BR.zbRefresh && !ui.zbBusy) { ui.zbBusy = true; BR.zbRefresh(); } render(); if (ui.tab === 'invest' || ordToday().length) refresh(false); wrapCheck(); } };
+window.soldeResume = () => { if (ui.picking && Date.now() - ui.picking < 300000) return; if (S) { try { replyPull(); } catch (e) {} try { soPull(); } catch (e) {} try { dvAuto(); } catch (e) {} syncNotif(); syncShare(); try { sharePull(); } catch (e) {} if (colOn() && S.collect && S.collect.src === 'ZebraDex' && S.collect.ctx && Date.now() - (S.collect.t || 0) > 864e5 && BR && BR.zbRefresh && !ui.zbBusy) { ui.zbBusy = true; BR.zbRefresh(); } render(); if (ui.tab === 'invest' || ordToday().length) refresh(false); else if (qtOld()) refresh(false, false, true); wrapCheck(); } };
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'wz-in' && ui.wiz) { ev.preventDefault(); A.wizNext(); render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) window.soldeResume(); });
 /* Socle · démarrage : chargement de S, premier rendu, envoi à Android, sauvegarde automatique, vérifications différées.
    Toujours le dernier fragment de build.py : il utilise tout le reste. */
 load(); if (S) { S.savings = (S.savings || []).map(E.migrateSaving); syncAccounts(S); try { if (wdTrack()) keep(); } catch (e) {} try { if (hourCheck()) keep(); } catch (e) {} try { replyPull(); } catch (e) {} try { soPull(); } catch (e) {} } try { mirInit(); } catch (e) {} render(); syncNotif(); syncShare(); sharePull(); autoBackup(); dvAuto(); checkUpdate(false); try { syAuto().catch(() => {}); } catch (e) {}
 /* Widgets : résumé envoyé au lancement, puis à chaque sauvegarde */
-setTimeout(() => { if (S && BR) loadInflation(false); try { bdRefresh(); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {} try { dailyAfterUpdate(); } catch (e) {} syncWidgets(); try { newsCheck(); } catch (e) {} try { yrCheck(); } catch (e) {} try { wrapCheck(); } catch (e) {} try { if (S && ordToday().length) refresh(false); } catch (e) {} }, 1500);
+setTimeout(() => { if (S && BR) loadInflation(false); try { bdRefresh(); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {} try { dailyAfterUpdate(); } catch (e) {} syncWidgets(); try { newsCheck(); } catch (e) {} try { yrCheck(); } catch (e) {} try { wrapCheck(); } catch (e) {} try { if (S && ordToday().length) refresh(false); else if (qtOld()) refresh(false, false, true); } catch (e) {} }, 1500);
 window.soldeSnap = () => JSON.stringify(widgetSnap());
 })();

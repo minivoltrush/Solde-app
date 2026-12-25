@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.44', '25 déc.', ['Patrimoine : 3 ans et 5 ans sur la courbe.', 'Patrimoine : l\'heure des cours de Bourse, à droite du titre.', 'Correctif : le patrimoine gardait les cours de votre dernière visite dans la Bourse.', 'Correctif : le gain « sur 30 jours » changeait un peu selon la période affichée.']],
   ['4.3.43', '25 déc.', ['Bourse : la courbe et vos lignes remontent, l\'investissement programmé passe dessous.', 'Bourse : « Prochain achat », en haut, ouvre l\'ordre programmé d\'un toucher.', 'Bourse : un seul gain affiché, et le montant versé sous la courbe.', 'Correctif : montants masqués, des gains de Bourse et l\'échelle des courbes se lisaient encore.']],
   ['4.3.42', '25 déc.', ['Montants : les touches + − × ÷ au-dessus du clavier deviennent une option, coupée d\'office.']],
   ['4.3.41', '24 déc.', ['Bourse : quoi acheter ce mois-ci, d\'après la part voulue de chaque ligne (option).', 'Bourse : un minimum par ordre pour chaque compte, 100 € d\'office chez BoursoBank.', 'Notifications : le reste à vivre gardé dans le volet, sans son (option).']],

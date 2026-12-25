@@ -30,12 +30,11 @@ function invest() {
   const CI = colOn() && S.collect && S.collect.on !== false && S.collect.cat === 'invest' && S.collect.v ? S.collect : null;
   /* la collection classée en Bourse : valeur retenue (colVal, comme le patrimoine) ; sa plus-value seulement si son prix d'achat est connu */
   const CG = CI ? colGain(CI) : null, CV = CI ? colVal(CI) / 100 : 0;
-  let value = CV, cost = 0, dayCh = 0, other = 0, oldest = null;
+  let value = CV, cost = 0, dayCh = 0, other = 0;
   const rows = H.map((h, k) => {
     if (h.avId) return null;
     const q = C[h.sym];
     if (!q) return { h, k, q: null };
-    if (!oldest || q.t < oldest) oldest = q.t;
     const v = q.price * h.qty, g = h.pru ? (q.price - h.pru) * h.qty : null, dc = (q.price - q.prev) * h.qty;
     const L = lineEur(h, q), fk = fx(q.cur), ve = L ? L.ve : null;
     if (L) { value += ve; if (L.ce != null) cost += L.ce; dayCh += dc * fk; } else other++;
@@ -44,11 +43,10 @@ function invest() {
   const cashT = cashAll(); value += cashT; if (cost) cost += cashT + (CG ? CG.cost / 100 : 0);
   const gain = value - cost - (cost && CI && !CG ? CV : 0);
   const live = rows.filter(r => E.position(r.h, T()).qty > 0), sold = rows.filter(r => !(E.position(r.h, T()).qty > 0));
-  const ago = oldest ? Math.max(0, Math.round((Date.now() - oldest) / 60000)) : null;
   const lineRow = r => `<button class="row" data-a="openDetail" data-v="${r.k}"><span class="grow">${esc(shortName(r.h))}<span class="sub">${envTag(envOf(r.h))}${isUnlisted(r.h) ? 'non coté' : esc(r.h.sym)} · ${lnQty(r.h.qty)} × ${r.q ? num(r.q.price) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur) : '–'}</span></span>${r.q ? lineSpark(r.h, r.q, r.k) : ''}<span style="text-align:right;min-width:92px">${r.q ? `<strong>${S.settings.hidden ? '••••' : num(r.v) + ' ' + esc(r.q.cur === 'EUR' ? '€' : r.q.cur)}</strong>${r.q.cur !== 'EUR' && r.ve != null ? `<span class="sub">≈ ${money(Math.round(r.ve * 100))}</span>` : ''}<span class="sub ${tone(r.pct)}">${r.pct >= 0 ? '+' : '−'}${num(Math.abs(r.pct))} % jour</span>${r.ge != null ? `<span class="sub ${tone(r.ge)}">${r.ge >= 0 ? '+' : '−'}${S.settings.hidden ? '••' : num(Math.abs(r.ge))} € · ${num(Math.abs(r.gp), 1)} %</span>` : ''}` : '<span class="sub">pas de cours</span>'}</span></button>`;
   /* l'âge des cours, à droite du titre ; ce qui manque pour qu'ils soient exacts, sous les chiffres */
-  const age = ui.invBusy ? 'mise à jour…' : ago === null ? (rows.length ? 'cours non chargés' : '') : ui.invOff ? 'cours ' + qtWhen(oldest) : 'cours d\'il y a ' + (ago < 60 ? Math.max(1, ago) + ' min' : Math.round(ago / 60) + ' h');
-  const say = (ui.invOff && ago !== null && !ui.invBusy ? 'Cours pas encore actualisés (pas de connexion ?). ' : '') + (other ? 'Taux de change indisponible pour certaines lignes : non comptées.' : '');
+  const age = qtAge();
+  const say = (ui.invOff && qtOldest() !== null && !ui.invBusy ? 'Cours pas encore actualisés (pas de connexion ?). ' : '') + (other ? 'Taux de change indisponible pour certaines lignes : non comptées.' : '');
   /* un ordre à passer aujourd'hui : sa carte devant la courbe ; sinon une ligne dans le bloc bleu, la carte après les lignes */
   const now = featOn('prog') && ordToday().length > 0, next = now ? '' : ordNext(), none = !live.length && !(S.invest.accounts || []).some(a => a.env !== 'Assurance vie');
   const prog = featOn('prog') ? bourseTop(now) : wrapCard() + (() => { const v = E.ops(S, S.anchor, T() + 62).filter(e => e.dest === 'bourse'); return v.length ? `<section><h2>Versements prévus</h2>${v.map(e => `<div class="row" style="min-height:36px"><span class="d">${dm(e.i)}</span><span class="grow">${esc(e.label)}</span><span class="pos">${money(-e.amount)}</span></div>`).join('')}<div class="mut" style="font-size:12px">Depuis vos opérations dirigées vers la Bourse. Indicatif.</div></section>` : ''; })();

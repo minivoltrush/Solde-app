@@ -55,7 +55,7 @@ const GUIDES = {
       { s: '.wz-entry[data-a=bgOpenNew]', t: 'Ouvrir un compte', x: 'Le guide pas à pas : choisir le courtier, puis tout renseigner d\'un coup.' }] },
   patri: { t: 'Patrimoine', d: 'Tout ce que vous possédez', go: () => { ui.tab = 'home'; ui.view = 'patri'; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); },
     steps: [
-      { s: 'main .num', t: 'Votre patrimoine', x: 'Comptes, livrets, Bourse et collection additionnés, avec la variation sur la période et sur 30 jours.' },
+      { s: 'main .num', t: 'Votre patrimoine', x: 'Comptes, livrets, Bourse et collection additionnés, avec la variation sur la période et sur 30 jours. À droite, l\'âge des cours de la Bourse.' },
       { s: 'main .scrub', t: 'La courbe', x: 'Chaque couleur est un type de placement. Glissez le doigt pour lire la composition à une date ; touchez une couleur, ou une ligne de la répartition, pour l\'isoler.' },
       { s: () => gH2('Répartition'), t: 'Répartition', x: 'Le détail par compte, livret et enveloppe, avec les plus-values latentes.' },
       { s: () => gH2('Disponibilité'), t: 'Disponibilité', x: 'Ce qui est mobilisable tout de suite contre ce qui est investi, et les plus-values comprises dans le total.' },
