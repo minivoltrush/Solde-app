@@ -413,7 +413,21 @@ function dailyStats() {
   const lo = Math.max(0, r50(Math.min(med, trim, rec)) - 100), hi = r50(Math.max(med, trim, rec)) + 100;
   return { ok, ex, med, trim, rec, prop, lo, hi, days: 28, n: ok.length, sig: E.iso(T()) + ':' + ok.length };
 }
-  const api = { hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
+  /* Le journal rangé par paie : les intervalles de la chaîne (hChain), groupés par le cycle de paie du jour de leur mise à jour (E.lastPay), les plus
+     récents d'abord. pay : le jour de la paie qui ouvre le cycle ; cur : celui d'aujourd'hui ; C : ses intervalles, les plus récents d'abord ;
+     n : mises à jour ; rec : jours reconstitués ; v : les soldes dans l'ordre ; sum : le cumul des écarts de ses lignes, sur m intervalles mesurés,
+     sans les rentrées probables (hRise), qui ne sont pas une marge. */
+  function hByPay(CH) {
+    const now = E.lastPay(S, T()), day = {}, G = {};
+    for (let k = CH.length - 1; k >= 0; k--) {
+      const c = CH[k], i = c.l.i, pay = i in day ? day[i] : (day[i] = E.lastPay(S, i));
+      const g = G[pay] || (G[pay] = { pay, cur: pay === now, C: [], n: 0, rec: 0, m: 0, sum: 0, v: [] });
+      g.C.push(c); if (c.err) continue;
+      g.v.unshift(c.l.after); if (c.l.rec) { g.rec++; continue; } g.n++; if (c.tot != null && !hRise(c)) { g.m++; g.sum += c.tot; }
+    }
+    return Object.values(G).sort((a, b) => b.pay - a.pay);
+  }
+  const api = { hByPay, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, hPayIn, hChain, hSpend, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
   const out = { clear: () => { memo = null; seen = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = view(getS()); return api[n].apply(null, arguments); }; });
   return out;

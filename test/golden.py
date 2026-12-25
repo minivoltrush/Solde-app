@@ -124,6 +124,9 @@ def RICHE(st):
     st['moves'] = [{'id': 'w1', 'from': 'cc:b1', 'to': 's:l2', 'amount': 30000, 'i': D(date(2026, 9, 29)), 'lab': "L'argent qui dort", 't': 0, 'wake': True, 'wr': 2.5}]
     st['pay']['list'] = [{'i': D(date(2026, m, 27)), 'amount': 152000} for m in (8, 9, 10, 11)] + [x for x in st['pay']['list'] if x['i'] > D(date(2026, 11, 27))]
     st['cycles'] = {str(D(date(2026, 11, 27))): 230000}
+# Deux années : les saisies de l'état riche, et les mêmes un an plus tôt, pour le choix de l'année du journal
+def ANNEES(st):
+    RICHE(st); st['log'] = [dict(x, i=x['i'] - 364, at=x['at'] - 364 * 86400000) for x in st['log']] + st['log']
 # Des habitudes, sans hasard : trois mises à jour par semaine (mardi, vendredi, dimanche ; une semaine sur deux mercredi, samedi, dimanche) du 1er juillet au 6 déc. 2026, un samedi qui coûte bien plus
 # qu'un lundi (98 € la semaine : 14 € par jour en moyenne), pour le quotidien « selon le jour » ; W : la répartition déjà choisie
 def HAB(W=None, **D):
@@ -464,6 +467,9 @@ SCENES = [
   ('feuille-rav-saisi-auj', [('etat', SAISI_AUJ), A('ravOpen')]), ('feuille-mix', [A('mixOpen')]), ('feuille-mix-masque', [A('hide'), A('mixOpen')]), ('reglages-trips-frise', [('etat', FRISE)] + SET('trips')), ('reglages-trips-lecture', [('etat', FRISE)] + SET('trips') + [('js', FINGERS % "f('pointerdown',1,130,true);f('pointerup',1,130,true)")]), ('reglages-trips-decale', [('etat', FRISE)] + SET('trips') + [('js', FINGERS % "f('pointerdown',1,200,true);f('pointerdown',2,300,false);f('pointermove',1,20,true);f('pointermove',2,120,false);f('pointerup',1,20,true);f('pointerup',2,120,false)")]),
   ('reglages-hist-tout', SET('hist') + [A('histRange', 'all')]), ('reglages-hist-jour', SET('hist') + [A('hDayT', '20790')]),
   ('reglages-hist-jour-zoom', SET('hist') + [A('hDayT', '20790'), A('histSel', '3')]),
+  ('journal-paies', [('etat', RICHE)] + SET('hist')), ('journal-paie-ouverte', [('etat', RICHE)] + SET('hist') + [A('histCyc', '20753')]), ('journal-paie-repliee', [('etat', RICHE)] + SET('hist') + [('c', '.hj[aria-expanded=true]')]),
+  ('journal-paie-entiere', [('etat', RICHE)] + SET('hist') + [('c', '.hj-more')]), ('journal-annee', [('etat', ANNEES)] + SET('hist') + [A('histYear', '2025')]), ('journal-filtre', [('etat', RICHE)] + SET('hist') + [A('histFilter', 'big')]),
+  ('journal-inhabituels', [('etat', RICHE)] + SET('hist') + [('c', '[data-a=histOdd]')]), ('journal-masque', [('etat', RICHE), A('hide')] + SET('hist')),
   ('aide-recherche', SET('help') + [('f', '#hq', 'virement')]), ('aide-recherche-phrase', SET('help') + [('f', '#hq', 'dividendes')]), ('aide-recherche-rien', SET('help') + [('f', '#hq', 'xyzzy')]),
   ('aide-reponse', SET('help') + [('f', '#hq', 'annulée puis rendue'), ('c', '#hq-r .hp-r')]), ('aide-tout', SET('help') + [A('helpOpen', '*'), A('helpTh', 'mois')]), ('aide-geste', SET('help') + [A('helpOpen', 'd:maj')]),
   ('aide-fonction', SET('help') + [A('helpOpen', 'f:month')]), ('aide-guide', SET('help') + [A('helpOpen', 'g:hist')]), ('aide-placement', SET('help') + [A('helpOpen', 'a:la')]),

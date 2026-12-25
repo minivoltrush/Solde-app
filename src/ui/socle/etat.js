@@ -22,7 +22,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 let S = null, prev = null, storageOk = true, shownSheet = null;
 /* historique des soldes : src/history.js */
 const HX = makeHistory(E, () => S, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
-const { hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, hWSplit, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hRows, hWdTry, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore } = HX;
+const { hByPay, hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, hWSplit, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hRows, hWdTry, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore } = HX;
 /* l'historique d'un autre état que S : ce que donnerait une saisie (mise à jour), une dépense de projet pas encore rattachée (voyages.js) */
 let hxS = null;
 const HXO = makeHistory(E, () => hxS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) }), chainOf = st => { hxS = st; HXO.clear(); try { return HXO.hChain(); } finally { hxS = null; } };

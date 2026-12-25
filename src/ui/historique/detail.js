@@ -1,10 +1,11 @@
 /* Historique · détail d'une saisie : calcul de l'écart, virements internes probables, ponctualité, note et dépense exceptionnelle.
    Dépend de : hChain (calc/history.js), inspection.
    Règle : écart = variation réelle − opérations passées − quotidien attendu. */
-function hSpark(P, col) {
+/* W, H : la taille ; step : en marches, sans le point final (la tête d'un cycle du journal) */
+function hSpark(P, col, W = 120, H = 30, step = false) {
   if (P.length < 2) return '<span class="mut" style="font-size:12px">une seule lecture</span>';
-  const W = 120, H = 30, vs = P.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs) || 1, Y = v => H - 3 - (mx === mn ? .5 : (v - mn) / (mx - mn)) * (H - 6), X = k => k / (P.length - 1) * W;
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" style="display:block"><path d="${P.map((p, k) => (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${W}" cy="${Y(vs[vs.length - 1]).toFixed(1)}" r="2.6" fill="${col}"/></svg>`;
+  const vs = P.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs) || 1, Y = v => H - 3 - (mx === mn ? .5 : (v - mn) / (mx - mn)) * (H - 6), X = k => k / (P.length - 1) * W;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" style="display:block"><path d="${P.map((p, k) => (!k ? 'M' + X(k).toFixed(1) + ' ' : step ? 'H' + X(k).toFixed(1) + 'V' : 'L' + X(k).toFixed(1) + ' ') + Y(p.v).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${step ? 1.5 : 1.8}" stroke-linejoin="round"/>${step ? '' : `<circle cx="${W}" cy="${Y(vs[vs.length - 1]).toFixed(1)}" r="2.6" fill="${col}"/>`}</svg>`;
 }
 const hHm = l => l.at > 1e11 ? new Date(l.at).getHours() + ' h ' + String(new Date(l.at).getMinutes()).padStart(2, '0') : '';
 const hHours = H => H >= hActLen() * 2 ? num(H / hActLen(), 1).replace(',0', '') + ' journées actives' : (() => { let h = Math.floor(H), m = Math.round((H - h) * 60); if (m === 60) { h++; m = 0; } return h + ' h ' + String(m).padStart(2, '0') + ' actives'; })();

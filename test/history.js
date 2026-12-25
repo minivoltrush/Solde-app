@@ -25,6 +25,14 @@ module.exports = function (E, eq) {
   /* saisie en erreur : ignorée, ses opérations passent à la suivante */
   const CH = run(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 12, 1, { err: true, pass: [{ l: 'Loyer', a: -50000, k: '' }] }), mk('2026-11-30', 22, 48600)]), () => H.hChain());
   eq('h: erreur marquée', CH[1].err, true); eq('h: opérations reportées', CH[2].ops, -50000); eq('h: écart sans l\'erreur', CH[2].tot, 0);
+  /* le journal rangé par paie (le 28), la plus récente d'abord : erreur hors compte, jours reconstitués à part ; le cumul additionne les écarts
+     des lignes, sauf les rentrées probables (le 29 nov. : + 50 € sans opération) */
+  { const s = base([mk('2026-11-01', 8, 120000, { rec: true }), mk('2026-11-02', 8, 119000, { rec: true }), mk('2026-11-20', 8, 100000), mk('2026-11-20', 22, 98600), mk('2026-11-27', 22, 90000), mk('2026-11-28', 8, 1, { err: true }), mk('2026-11-29', 8, 95000), mk('2026-11-30', 22, 80000), mk('2026-12-01', 22, 70000, { exc: 5000 })]);
+    s.pay = { day: 28, salary: 0, list: [] }; const J = run(s, () => H.hByPay(H.hChain()));
+    eq('h: journal par paie', J.map(g => [E.iso(g.pay), g.cur, g.n, g.rec, g.C.length].join()).join(' · '), '2026-11-28,true,3,0,4 · 2026-10-28,false,3,2,5');
+    eq('h: journal, cumul des écarts sans la rentrée', J.map(g => [g.m, g.sum].join()).join(' · '), '2,-20800 · 2,1200');
+    eq('h: journal, soldes dans l\'ordre', J.map(g => g.v.join()).join(' · '), '95000,80000,70000 · 120000,119000,100000,98600,90000'); }
+  eq('h: journal vide', run(base([]), () => H.hByPay(H.hChain())).length, 0);
   /* salaire arrivé sans être coché : reconnu à 4 jours près du jour de paie */
   const P = log => { const s = base(log); s.pay = { day: 1, salary: 150000, list: [] }; return s; };
   c = last(P([mk('2026-11-30', 22, 100000), mk('2026-12-02', 8, 248600)]));
