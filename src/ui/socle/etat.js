@@ -21,8 +21,11 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 
 let S = null, prev = null, storageOk = true, shownSheet = null;
 /* historique des soldes : src/history.js */
-const HX = makeHistory(E, () => S, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
-const { hByPay, hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, hWSplit, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hShare, hSprCash, hSprTo, hCash, hRise, hWeekType, hRows, hWdTry, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore } = HX;
+let hxNow = 0;
+const HX = makeHistory(E, () => S, () => T(), { rbIsMonthly: o => rbIsMonthly(o), now: () => hxNow || Date.now() });
+/* lire l'historique et la semaine tels qu'ils seront à l'heure ts d'aujourd'hui, sans autre dépense d'ici là : pour écrire d'avance (la notification) */
+const hxAt = (ts, f) => { hxNow = ts; try { return f(); } finally { hxNow = 0; } };
+const { hByPay, hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, hWSplit, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkDay, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hShare, hSprCash, hSprTo, hCash, hRise, hWeekType, hRows, hWdTry, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore } = HX;
 /* l'historique d'un autre état que S : ce que donnerait une saisie (mise à jour), une dépense de projet pas encore rattachée (voyages.js) */
 let hxS = null;
 const HXO = makeHistory(E, () => hxS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) }), chainOf = st => { hxS = st; HXO.clear(); try { return HXO.hChain(); } finally { hxS = null; } };

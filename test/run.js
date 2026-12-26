@@ -319,7 +319,7 @@ require('./recap-projet.js')(E, eq);
 require('./gif.js')(require('../src/calc/gif.js'), eq);
 require('./sur-mesure.js')(E, eq);
 require('./selon-le-jour.js')(E, eq);
-require('./etaler.js')(E, eq);
+require('./etaler.js')(E, eq); require('./regles-semaine.js')(E, eq);
 require('./ordre.js')(E, eq);
 require('./cible.js')(E, eq);
 require('./ligne.js')(E, eq);

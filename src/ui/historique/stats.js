@@ -15,7 +15,7 @@ ${I.length >= 3 ? `<div style="margin-top:10px"><div class="mut" style="font-siz
 }
 /* Statistiques avancées : dépense réelle par jour, sa tendance semaine par semaine, bilan par mois, projection à la paie */
 function hStatsAdv(V) {
-  const t = T(), len = hActLen(), I = V.filter(c => c.tot != null && c.H > 0); if (I.length < 2) return '';
+  const t = T(), len = hActLen(), I = V.filter(c => c.tot != null); if (I.length < 2) return '';
   /* face au montant habituel : sans les jours d'un voyage ou d'un projet, qui ont leur budget */
   const rate = (L, a, b) => hRate(L, a, b, true), nTr = [...Array(30)].some((_, k) => E.tripAt(S, t - k));
   const dly = S.daily.on ? S.daily.amount : 0, r30 = rate(I, t - 29, t), r30p = rate(I, t - 59, t - 30);

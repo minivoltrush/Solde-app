@@ -87,7 +87,7 @@ module.exports = function (E, eq) {
   /* tout ce qui suit l'argent ne bouge pas */
   { const K = [[1, S7, raw], [2, put(go(base(), L7.slice(0, 3)), D1, 22, 8400, 7), go(base(), L7.slice(0, 3))], [3, put(put(go(base(), L7), D0 - 1, 22, 9000, 10, ts(D0, 22)), D1, 22, 8400, 14), go(base(), L7)]];
     K.forEach(([n, a, b]) => { const t = a.anchor, bud = s => run(s, t, 22, () => { const X = E.fluxSpan(s, t, 'cycle'); return E.budget(s, t, { day: i => i < t ? H.dlyDay(i) : E.dailyOf(s, i), real: H.hSince(X.from) }); }), A = bud(a), B = bud(b), vie = x => x.B.find(y => y.k === 'vie');
-      eq('étaler : budget de la paie, la même somme déjà dépensée (' + n + ')', Math.abs(vie(A).g - vie(B).g) <= (n === 3 ? 2600 : 1), true); /* 3 : courses payées à cheval sur la paie, comptées à leur jour et non réparties */
+      eq('étaler : budget de la paie, la même somme déjà dépensée (' + n + ')', Math.abs(vie(A).g - vie(B).g - (n === 3 ? 3000 : 0)) <= 1, true); /* 3 : 90 € de courses payés le jour de la paie, entre deux saisies qui l'entourent : entiers dans ce cycle, au lieu de deux jours sur trois */
       if (n < 3) eq('étaler : budget de la paie, « avant » plus le libre font la veille de la paie (' + n + ')', [A.eve.before, A.eve.ok].join(), [B.eve.before, B.eve.ok].join());
       const btw = s => run(s, t, 22, () => J(H.hBetween(1, s.log.length - 1, null))), cut = x => { const y = JSON.parse(x); delete y.L; return J(y); }; eq('étaler : mesure entre deux jours, les vraies dépenses (' + n + ')', cut(btw(a)), cut(btw(b)));
       const age = s => run(s, t, 22, () => J(E.ageRun(s, H.hChain()).spends)); eq('étaler : âge de l\'argent (' + n + ')', age(a), age(b)); }); }

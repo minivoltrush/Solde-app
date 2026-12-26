@@ -163,19 +163,26 @@ function tripPre(st, tr) { return -sum(tripX(st, tr).filter(e => tripEarly(tr, e
 const tripPer = (tr, i) => { const a = tr.adv || {}, x = (a.days || {})[i]; return x != null ? x : a.we != null && (i + 3) % 7 > 4 ? a.we : a.per || 0; };
 /* La part prévue de chaque jour, dépense notée ce jour-là comprise : ce à quoi l'historique se compare. Un montant pour ces jours : le sien. Un
    budget partagé : le budget (moins la marge) divisé par les jours ; une dépense hors des jours le réduit à partir de sa date, jamais les jours
-   d'avant. « Je pars » : une dépense plus grosse que la part de son jour (un hôtel) en sort. { plan : { jour : centimes }, out : { id : 1 } } */
+   d'avant. « Je pars » : une dépense plus grosse que la part de son jour (un hôtel) en sort. Ce qui est noté au-delà de la part d'un jour est pris
+   sur les suivants, comme sur la page du projet (tripRun) : partagé, sur tous ; reporté (carry), sur le lendemain. Un jour qu'un autre projet compte
+   n'a pas de part ici. { plan : { jour : centimes }, on : { jour : noté et pris sur cette part }, out : { id : 1 } } */
+const logDay0 = st => ((st.log || []).find(l => !l.err && l.after != null) || { i: -Infinity }).i;
 function tripPlans(st, tr) {
-  const A = tripAdv(tr), plan = {}, out = {}, off = {}, day = {}; let rem = tr.budget - (A && A.keep || 0);
-  if (A && A.life === 'own') { for (let i = tr.start; i <= tr.end; i++) plan[i] = tripPer(tr, i); return { plan, out }; }
-  tripX(st, tr).forEach(e => { if (tripBig(tr, e) === 'day') (day[e.i] = day[e.i] || []).push(e); else if (e.i < tr.start) rem += e.amount; else off[e.i] = (off[e.i] || 0) + e.amount; });
-  for (let i = tr.start, n = tr.end - tr.start + 1; i <= tr.end; i++, n--) {
-    rem += off[i] || 0; let p = Math.max(0, rem) / n;
-    if (!A && day[i]) day[i].sort((x, y) => x.amount - y.amount).forEach(e => { if (-e.amount > p) { out[e.id] = 1; rem += e.amount; p = Math.max(0, rem) / n; } });
-    plan[i] = Math.round(p); rem -= p;
+  const A = tripAdv(tr), own = !!A && A.life === 'own', carry = own && !!A.carry && tripReal(tr), log0 = carry ? logDay0(st) : 0, plan = {}, on = {}, out = {}, off = {}, day = {}, free = {};
+  let rem = tr.budget - (A && A.keep || 0), run = 0, n = 0; for (let i = tr.start; i <= tr.end; i++) { const x = tripAt(st, i); free[i] = !x || x.id === tr.id; if (free[i]) n++; }
+  tripX(st, tr).forEach(e => { if (tripBig(tr, e) === 'day' && free[e.i]) (day[e.i] = day[e.i] || []).push(e); else if (e.i < tr.start) rem += e.amount; else off[e.i] = (off[e.i] || 0) + e.amount; });
+  for (let i = tr.start; i <= tr.end; i++) {
+    rem += off[i] || 0; plan[i] = 0; if (!free[i]) continue; const L = day[i] || []; let p = own ? Math.max(0, tripPer(tr, i) + run) : Math.max(0, rem) / n;
+    if (!A) L.sort((x, y) => x.amount - y.amount).forEach(e => { if (-e.amount > p) { out[e.id] = 1; rem += e.amount; p = Math.max(0, rem) / n; } });
+    const q = -sum(L.filter(e => !out[e.id]).map(e => e.amount)); plan[i] = Math.round(p); if (q) on[i] = q;
+    if (carry && i >= log0) run = Math.min(0, tripPer(tr, i) + run - q); rem -= Math.max(p, q); n--;
   }
-  return { plan, out };
+  return { plan, on, out };
 }
 const tripPlan = (st, tr, i) => tripPlans(st, tr).plan[i == null ? tr.start : i] || 0;
+/* ce que la vie du jour i devrait coûter : sa part, moins ce qui y est noté, jamais sous zéro. Une dépense notée compte le jour de l'achat, qu'elle
+   soit débitée ce jour-là ou plus tard */
+const tripNet = (P, i) => Math.max(0, (P.plan[i] || 0) - (P.on[i] || 0));
 /* Le projet vu du jour t. Un jour couvert par une saisie a sa vraie dépense (real : tr.use), ou son montant prévu si le projet ne la compte pas ; un
    jour passé depuis la dernière saisie est estimé au prévu (est) ; aujourd'hui garde ce qu'il lui reste ; les suivants ont leur montant, ou se
    partagent le reste, tout ce qui est noté déjà retiré. days : [{ i, on : le projet remplace le quotidien ce jour-là, plan : sa part, noted : noté et
@@ -185,8 +192,8 @@ const tripPlan = (st, tr, i) => tripPlans(st, tr).plan[i == null ? tr.start : i]
    ne voit que ce qui est noté : tout le reste se partage à partir d'aujourd'hui. a : le dernier jour dont la dépense est connue (carte à débit différé : t). */
 function tripRun(st, tr, t) {
   const A = tripAdv(tr), life = tripLife(tr), real = tripReal(tr), a = api.cardOn(st) ? api.cardKnown(st, t) : st.anchor, keep = life === 'share' && A && A.keep || 0, P = life === 'hab' ? { plan: {}, out: {} } : tripPlans(st, tr);
-  const by = { day: 0, split: 0, apart: 0 }, mode = {}, note = {}, days = [], log0 = ((st.log || []).find(l => !l.err && l.after != null) || { i: -Infinity }).i;
-  for (let i = tr.start; i <= tr.end; i++) days.push({ i, on: life !== 'hab' && (tripAt(st, i) || {}).id === tr.id, plan: P.plan[i] || 0, noted: 0, life: 0, est: 0, cr: 0 });
+  const by = { day: 0, split: 0, apart: 0 }, mode = {}, note = {}, days = [], log0 = logDay0(st);
+  for (let i = tr.start; i <= tr.end; i++) days.push({ i, on: life !== 'hab' && (tripAt(st, i) || {}).id === tr.id, plan: life === 'own' ? tripPer(tr, i) : P.plan[i] || 0, noted: 0, life: 0, est: 0, cr: 0 });
   tripX(st, tr).forEach(e => { const b = tripBig(tr, e), m = b === 'day' && (P.out[e.id] || !days[e.i - tr.start].on) ? 'apart' : b; mode[e.id] = m; by[m] -= e.amount; if (m === 'day') days[e.i - tr.start].noted -= e.amount; });
   const D = days.filter(d => d.on), out = by.day + by.split + by.apart; let left = null, per = null, next = 0, was = 0;
   if (life === 'own') { let run = 0; D.forEach(d => {
@@ -332,6 +339,11 @@ function tripReserve(st, tr, today) {
   const next = paydays(st, t + 40).find(p => p.i > t);
   return tr.start < next.i || (tripAdv(tr) || {}).now ? today : lastPay(st, tr.start);
 }
+/* Ce que les projets gardent de côté dans le reste à vivre (ops, « reste du budget »), vu du jour day et jusqu'au jour to, si rien n'est dépensé d'ici là
+   (saisies faites jusqu'à la veille). Un projet qui finit rend son reste : l'accueil et le widget s'en servent pour annoncer les jours qui viennent. */
+function tripKept(st, day, to) {
+  const n = api.cardOn(st) ? st : Object.assign({}, st, { anchor: Math.max(st.anchor, day - 1) }); return -sum(ops(n, n.anchor, to, false, day).filter(o => o.kind === 'voyage').map(o => o.amount));
+}
 /* Écart relatif de v à sa référence b, en % : (v − b) / |b| × 100 ; 0 sans référence (b nul). Même unité pour v et b.
    Sert aux courbes en % (historique : réel contre attendu ; Bourse : valeur contre versé ou début de période) : une grosse variation
    attendue (paie, versement) bouge v et b ensemble et ne l'écrase plus. */
@@ -467,7 +479,7 @@ function fromReply(st, g) {
 function updGap(st, today, balances, lt, ps, trip, sep) {
   const s = summary(st, today), first = s.from, est = s.card ? {} : tripEst(st, s.today); let exp = s.now - (sep || 0), life = 0;
   due(st, today).filter(e => e.kind !== 'move').forEach(e => { const inc = e.i <= first - 1, on = e.i <= today ? !lt[e.id] : !!ps[e.id]; exp += (on ? e.amount : 0) - (inc ? e.amount : 0); });
-  for (let i = st.anchor + 1; i <= first - 1; i++) { const tr = tripAt(st, i); if (!tr) continue; const own = tripLife(tr) === 'share' && !tripReal(tr) ? tripPlan(st, tr, i) : 0; life += own + (est[i] || 0); exp += trip ? -own : est[i] || 0; }
+  for (let i = st.anchor + 1; i <= first - 1; i++) { const tr = tripAt(st, i); if (!tr) continue; const own = tripLife(tr) === 'share' && !tripReal(tr) ? tripNet(tripPlans(st, tr), i) : 0; life += own + (est[i] || 0); exp += trip ? -own : est[i] || 0; }
   const typed = sum(st.banks.filter(counted).map(b => balances[b.id] !== undefined ? balances[b.id] : b.balance)); return { exp, typed, gap: typed - exp, life };
 }
 /* Dépenses de projet déjà faites (achetées au plus tard aujourd'hui) mais pas encore débitées : lesquelles voit-on dans les soldes saisis ? Une
@@ -671,7 +683,7 @@ function logTree(log) {
   });
   return [...G];
 }
-const api = { logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
+const api = { logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les envies (calc/envies.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

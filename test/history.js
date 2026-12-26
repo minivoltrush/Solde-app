@@ -47,7 +47,9 @@ module.exports = function (E, eq) {
   /* frais payés en avance : hors du budget par jour, une opération ordinaire de l'historique */
   const V2 = base([mk('2026-12-01', 8, 100000), mk('2026-12-01', 22, 95000)]); V2.trips = [{ id: 't', name: 'Lyon', start: E.toDay('2026-12-01'), end: E.toDay('2026-12-02'), budget: 14000 }];
   V2.extras = (V2.extras || []).concat([{ id: 'xb', i: E.toDay('2026-11-20'), amount: -4000, label: 'Billets', trip: 't', dest: '', pre: 1 }, { id: 'xr', i: E.toDay('2026-12-01'), amount: -2000, label: 'Resto', trip: 't', dest: '' }]);
-  c = last(V2); eq('h: payé en avance, quotidien du voyage', c.daily, -5000);
+  /* 50 € par jour, dont 20 € notés ce jour-là : la vie de la journée en a 30. Le restaurant compte à son jour, que la banque l'ait déjà débité ou non */
+  c = last(V2); eq('h: payé en avance, quotidien du voyage', c.daily, -3000); eq('h: 50 € partis en plus du restaurant noté : 20 € de trop', c.tot, -2000);
+  { const V3 = E.copy(V2); V3.log[1].pass = [{ l: 'Resto', a: -2000, k: 'exceptionnel', x: 'xr' }]; c = last(V3); eq('h: 50 € partis, restaurant compris : dans le prévu', [c.ops, c.daily, c.tot].join(), '-2000,-3000,0'); }
   eq('h: payé en avance, opération prévue', run(V2, () => [H.hPlanned({ l: 'Billets', a: -4000, k: 'exceptionnel' }), H.hPlanned({ l: 'Resto', a: -2000, k: 'exceptionnel' })].join()), 'true,false');
   /* dépense notée sur place : une opération, hors des vues du budget ; les jours restants se partagent ce qui reste */
   const noted = (x, log) => { const S = base(log || [mk('2026-11-30', 22, 100000), mk('2026-12-01', 22, 100000 - x, { pass: [{ l: 'Cadeau', a: -x, k: 'exceptionnel', x: 'xg' }] })]); S.trips = [{ id: 't', name: 'Noël', start: E.toDay('2026-12-01'), end: E.toDay('2026-12-10'), budget: 10000 }]; S.extras = [{ id: 'xg', i: E.toDay('2026-12-01'), amount: -x, label: 'Cadeau', trip: 't', dest: '' }]; return S; };
@@ -56,7 +58,8 @@ module.exports = function (E, eq) {
   eq('t: cadeau noté, budget des jours + cadeau = budget du voyage', Math.abs(run(Gn, () => trip().reduce((a, v) => a + v, 0)) + 6000 - 10000) <= 10, true);
   /* plus gros que la part du jour (10 €), il en sort : la part devient (100 − 60) / 10 = 4 €, ce jour-là et les suivants */
   c = last(Gn); eq('t: cadeau noté, pas un dépassement', [c.tot, c.ops, c.daily, c.nx].join(), '400,-6000,-400,0');
-  eq('t: cadeau noté, semaine prévue', run(Gn, () => Math.round(H.weekStat(E.weekMon(d0)).prev)), 400);
+  /* la semaine : la journée est finie, ses 4 € non dépensés sont retournés au projet (les jours suivants en profitent), elle n'a donc ni marge ni manque */
+  eq('t: cadeau noté, semaine prévue', run(Gn, () => { const w = H.weekStat(E.weekMon(d0)); return [w.prev, w.spent, w.ord].join(); }), '0,0,0');
   eq('t: cadeau noté, à confirmer : aujourd\'hui seul', run(Gn, () => Object.keys(H.pkUnk(E.weekMon(d0)).by).filter(k => H.pkUnk(E.weekMon(d0)).by[k]).join()), String(E.toDay('2026-12-05')));
   eq('t: pas encore dans les soldes, déjà retiré des jours suivants', run(noted(6000, [mk('2026-11-30', 22, 100000)]), () => H.pkCred(E.toDay('2026-12-07'))), 667);
   const Sm = noted(600), sm = run(Sm, () => [...Array(10)].map((_, k) => H.pkCred(d0 + k))); c = last(Sm);
@@ -94,9 +97,9 @@ module.exports = function (E, eq) {
   const Rv = (bal, amt, anchor) => { const x = base(week); x.banks = [{ name: 'B', balance: bal }]; x.anchor = E.toDay(anchor || '2026-12-05'); x.pay = { day: 9, salary: 150000, list: [] }; x.daily.amount = amt; return x; };
   let rv = run(Rv(6000, 1400), () => H.pkRav());
   eq('rv: réserve de 3 jours', [rv.n, rv.F, rv.rav].join(), '3,4200,6000');
-  eq('rv: budget dépassé, marge du reste à vivre', [rv.P, rv.free, rv.G, rv.stale].join(), '-1100,1800,1800,false');
+  eq('rv: budget dépassé, marge du reste à vivre', [rv.P, rv.now.rav - rv.now.F, rv.G, rv.stale].join(), '-1100,1800,1800,false');
   rv = run(Rv(6000, 2000), () => H.pkRav());
-  eq('rv: budget plus grand que ce que le reste à vivre couvre', [rv.P, rv.F, rv.free, rv.G].join(), '2500,6000,0,-2500');
+  eq('rv: budget plus grand que ce que le reste à vivre couvre', [rv.P, rv.F, rv.now.rav - rv.now.F, rv.G].join(), '2500,6000,0,-2500');
   rv = run(Rv(9000, 2000), () => H.pkRav());
   eq('rv: dépensé, le budget laisse la réserve et la marge', [rv.rav - rv.P, rv.G].join(), '6500,500');
   eq('rv: saisie d\'avant-hier, non relié', run(Rv(6000, 1400, '2026-12-03'), () => H.pkRav()).stale, true);

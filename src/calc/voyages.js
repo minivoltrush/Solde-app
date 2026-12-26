@@ -29,7 +29,7 @@ const tripHold = (st, i) => (st.log || []).findIndex(l => usable(l) && l.i >= i)
    { k, u : ce qui manque } ou null */
 function tripFind(st, CH, e, q) {
   const tr = (st.trips || []).find(x => x.id === e.trip), on = !!tr && E.tripBig(tr, e) === 'day', a = Math.abs(e.amount), sg = Math.sign(e.amount);
-  const c = CH.find(c => c.tot != null && c.prev && c.H > 0 && !c.gap && usable(c.l) && c.l.i >= e.i && c.l.i <= e.i + 7 && sg * c.tot + (on && sg < 0 ? c.sh - c.nx : 0) >= a * (q || .7));
+  const c = CH.find(c => c.tot != null && c.prev && !c.gap && usable(c.l) && c.l.i >= e.i && c.l.i <= e.i + 7 && sg * c.tot + (on && sg < 0 ? c.sh - c.nx : 0) >= a * (q || .7));
   return c ? { k: c.k, u: Math.max(0, -c.tot) } : null;
 }
 const unlink = (n, id) => (n.log || []).forEach(l => { if (l.pass && l.pass.some(o => o.x === id)) l.pass = l.pass.filter(o => o.x !== id); });

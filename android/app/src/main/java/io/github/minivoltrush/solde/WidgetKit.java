@@ -229,7 +229,8 @@ public final class WidgetKit {
     if (nx != null && wide) {
       java.util.Calendar a = java.util.Calendar.getInstance(), b = java.util.Calendar.getInstance(); a.setTimeInMillis(now); b.setTimeInMillis(nx.optLong("at"));
       int gap = (int) Math.round((mid(b) - mid(a)) / 86400000.0); String when = gap <= 0 ? " à " + b.get(java.util.Calendar.HOUR_OF_DAY) + " h" : gap == 1 ? " demain" : " dans " + gap + " jours";
-      TextPaint q = tp(12, MUT, BODY), g = tp(12, UP, BOLD); String cr = "+" + eur(nx.optLong("cr"), hide); float ww = q.measureText(when); nw = ww + g.measureText(cr) + 8 * D;
+      boolean plus = nx.has("cr"); long nv = nx.optLong(plus ? "cr" : "v"); /* le montant qui s'ajoute, ou le chiffre qui s'affichera ce jour-là (weekSnap) */
+      TextPaint q = tp(12, MUT, BODY), g = tp(12, plus ? UP : nv < 0 ? DOWN : INK, BOLD); String cr = (plus ? "+" : nv < 0 ? "−" : "") + eur(Math.abs(nv), hide); float ww = q.measureText(when); nw = ww + g.measureText(cr) + 8 * D;
       cv.drawText(when, W - pad - ww, pad + 10 * D, q); cv.drawText(cr, W - pad - ww - g.measureText(cr), pad + 10 * D, g);
     }
     TextPaint lab = tp(12, MUT, BODY); String full = v < 0 ? "Budget de la semaine dépassé" : "À dépenser cette semaine"; float room = W - 2 * pad - nw;

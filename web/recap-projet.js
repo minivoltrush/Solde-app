@@ -4,7 +4,7 @@
    tripActs : les fiches du film, une par dépense, dans l'ordre où elles se posent sur leur jour.
    Règle : les chiffres de la page du projet (E.tripRun), jamais un autre calcul ; la somme des étapes fait le total, au centime. Aucune catégorie :
    les dépenses se regroupent par leur propre libellé.
-   Dépend de E (engine.js : tripRun, tripEarly, tripStay, wdAt, weekMon ; carte.js : cardOn, cardKnown). Centimes, jours depuis 1970. */
+   Dépend de E (engine.js : tripRun, tripPer, tripEarly, tripStay, wdAt, weekMon ; carte.js : cardOn, cardKnown). Centimes, jours depuis 1970. */
 (function (root) {
 'use strict';
 function makeRecap(E) {
@@ -64,9 +64,9 @@ function tripFilm(st, tr, t, C) {
   const R = E.tripRun(st, tr, t), S = C.steps, D = S.map((s, k) => ({ s, k })).filter(x => x.s.i != null && x.s.on), n = D.length; if (!R.carry || !R.real || C.miss || C.n > 14 || n < 2 || t < tr.start) return null;
   const own = R.life === 'own', isS = e => R.mode[e.id] === 'split' && e.amount < 0 && e.i <= t, isD = e => R.mode[e.id] === 'day', pos = v => Math.max(0, v);
   const parts = S.flatMap((s, k) => s.L.filter(isS).map(e => ({ k, a: -e.amount }))), split = sum(parts.map(x => x.a)), early = S[0].i == null ? cost(S[0].L.filter(e => !isS(e))) : 0;
-  const last = E.cardOn(st) ? E.cardKnown(st, t) : st.anchor, later = cost(S.filter(s => s.fut).flatMap(s => s.L)), P = own ? E.tripPlans(st, tr).plan : null, days = [], pool = {}, how = {}; let rem = tr.budget - R.keep - early - split, run = 0, m = 0, seen = later;
+  const last = E.cardOn(st) ? E.cardKnown(st, t) : st.anchor, later = cost(S.filter(s => s.fut).flatMap(s => s.L)), days = [], pool = {}, how = {}; let rem = tr.budget - R.keep - early - split, run = 0, m = 0, seen = later;
   if (own && ((st.log || []).find(l => !l.err && l.after != null) || { i: Infinity }).i >= tr.start) return null; /* des jours d'avant la première saisie : rien n'en est reporté */
-  const box = D.map(x => own ? P[x.s.i] || 0 : pos(rem) / n); if (!(sum(box) > 0)) return null;
+  const box = D.map(x => own ? E.tripPer(tr, x.s.i) : pos(rem) / n); if (!(sum(box) > 0)) return null;
   S.forEach(s => s.L.forEach(e => { how[e.id] = isS(e) ? 'split' : isD(e) ? 'day' : 'apart'; }));
   S.forEach((s, k) => {
     if (s.i == null || s.fut) return; if (!own) pool[k] = { rem, n: n - m }; const use0 = cost(s.L.filter(isD)), apart = cost(s.L.filter(e => !isS(e) && !isD(e))); rem -= apart; if (s.i > last) { rem -= seen; seen = 0; } if (!s.on) return;

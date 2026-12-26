@@ -2,21 +2,24 @@
    Dépend de : E.summary, E.cycleProg, patrimoine, Bourse, livrets. Java : WidgetKit.java dessine ce résumé ;
    la liste « prochaines opérations » du widget vient du plan des notifications (E.plan), pas d'ici. */
 let lastWidget = '';
-/* « À dépenser cette semaine » (solde/semaine.js, wkAvail), et ce qu'il devient sans ouvrir l'app : chaque matin, au début des heures actives,
-   le montant du jour s'ajoute ; la semaine suivante repart de zéro. tl [{ at (ms), v, w (semaine 0 ou 1), nx : prochain ajout }] : le widget
-   prend la dernière étape passée (WidgetKit.drawWeek) ; aucune règle de calcul en Java. null si le montant par jour est coupé ou sans saisie.
-   Carte à débit différé : un achat prévu (pl) est gardé dès maintenant (kept), et la date dite est celle du dernier achat noté. */
+/* « À dépenser cette semaine » (solde/semaine.js, wkAvail), et ce qu'il devient sans ouvrir l'app : chaque étape est le chiffre que l'app afficherait à
+   ce moment-là (wkThen, sur les niveaux de pocket) ; aucune règle de calcul ici ni en Java. Un jour change au début des heures actives, quand son
+   montant s'ajoute et que le reste d'un jour de projet s'en va ; la semaine, le lundi à minuit. tl [{ at (ms), v, w (semaine 0 ou 1), nx : { at, cr : ce
+   que le prochain jour ajoute, ou v : le chiffre qu'il affichera } }] : le widget prend la dernière étape passée (WidgetKit.drawWeek). null si le montant
+   par jour est coupé ou sans saisie. Carte à débit différé : la date dite est celle du dernier achat noté. */
 function weekSnap() {
   const CD = cdOn(), L = (S.log || []).filter(l => !l.err && l.after != null), l = L[L.length - 1]; if (!S.daily || !S.daily.on || (!l && !CD)) return null;
-  const t = T(), mon = E.weekMon(t), CH = hChain(), P = [pocket(mon, CH), pocket(mon + 7, CH)], W = wkAvail(mon, CH, P[0]), R = pkRav(CH), at = i => dayTs(i) + hActW()[0] * 3600000;
-  let av = W.av, cap = R.stale || R.trip ? null : R.rav - R.F;
-  /* k : rang du dernier jour déjà crédité. kept : le plus bas niveau du budget d'ici la fin de sa semaine, achats prévus retirés à leur jour */
-  const days = P[0].days.concat(P[1].days), kept = k => { let x = av, m = av; for (let j = k + 1; j < (k < 7 ? 7 : 14); j++) { x += days[j].cr - days[j].pl; m = Math.min(m, x); } return m; };
-  const val = k => Math.round(av < 0 ? av : Math.max(0, Math.min(kept(k), cap == null ? Infinity : cap))), nxt = i => { const d = days.find(x => x.i >= i && x.cr > 0 && !(x.i <= t && x.open)); return d ? { cr: d.cr - d.sh, at: at(d.i) } : null; };
-  const tl = [{ at: 0, v: val(t - mon - (days[t - mon].open ? 0 : 1)), w: 0, nx: nxt(t) }];
-  days.forEach((d, k) => { if (k === 7) { av = 0; tl.push({ at: dayTs(d.i), v: 0, w: 1, nx: nxt(d.i) }); } if (d.open || d.i < t) return;
-    av += d.cr - d.pl; if (cap != null) { if (d.i >= R.pay) cap = null; else if (d.i > t) cap = R.rav - E.cardRest(S, d.i + 1, R.pay - 1).a; } tl.push({ at: at(d.i), v: val(k), w: k < 7 ? 0 : 1, nx: nxt(d.i + 1) }); });
-  return { tl, end: dayTs(mon + 14), mon: dayTs(mon), sv: dm(CD ? E.cardLast(S, t) : l.i), svT: CD ? at(E.cardLast(S, t)) + 43200000 : Math.round(hTs(l)), wk: P.map((p, k) => ({ c: p.days.map(d => [d.cr, Math.max(0, Math.round(d.sp))].concat(d.pl || [])), sp: p.days.reduce((x, d) => x + Math.max(0, Math.round(d.sp)), 0), bud: p.days.reduce((x, d) => x + d.cr, 0) + (k ? 0 : Math.max(0, p.carry)) })) };
+  const t = T(), mon = E.weekMon(t), CH = hChain(), P = [pocket(mon, CH), pocket(mon + 7, CH)], W = wkAvail(mon, CH, P[0]), R = W.R, at = i => dayTs(i) + hActW()[0] * 3600000, days = P[0].days.concat(P[1].days);
+  /* après le jour k, v affiché : le prochain jour qui ouvre un budget, comme l'accueil l'annonce (wkStep) */
+  const nxt = (k, v) => { const d = days.find((x, z) => z > k && x.op > 0); return d ? Object.assign(wkStep(v, wkThen(d, R, true), Math.round(d.cr - d.sh)), { at: at(d.i) }) : null; };
+  const k0 = t - mon - (days[t - mon].open ? 0 : 1), tl = [], put = (ts, v, w, k) => tl.push({ at: ts, v, w, nx: nxt(k, v) }); put(0, W.shown, 0, k0);
+  days.forEach((d, k) => {
+    if (k <= k0) return; const w = k < 7 ? 0 : 1;
+    /* lundi à minuit, la semaine change : il ne reste que le report. Les autres nuits, le jour d'avant n'est pas fini (pkDay) */
+    if (k === 7) put(dayTs(d.i), wkThen({ i: d.i - 1, lv: P[1].now, fr: P[1].free }, R, true), w, k - 1);
+    put(at(d.i), wkThen(d, R, true), w, k);
+  });
+  return { tl, end: dayTs(mon + 14), mon: dayTs(mon), sv: dm(CD ? E.cardLast(S, t) : l.i), svT: CD ? at(E.cardLast(S, t)) + 43200000 : Math.round(hTs(l)), wk: P.map(p => ({ c: p.days.map(d => [d.cr, Math.max(0, Math.round(d.sp))].concat(d.pl || [])), sp: p.days.reduce((x, d) => x + Math.max(0, Math.round(d.sp)), 0), bud: p.days.reduce((x, d) => x + d.cr, 0) + Math.max(0, p.carry) })) };
 }
 /* « La courbe » : le solde de chaque jour jusqu'à la veille de la paie (E.curveSeries). x0 et end : minuit du premier jour et du lendemain du
    dernier, pour que le widget fasse avancer « aujourd'hui » sans ouvrir l'app (WidgetKit.drawCurve). */

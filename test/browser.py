@@ -210,6 +210,29 @@ with sync_playwright() as p:
         for k in range(1,n): pg.evaluate("k=>document.querySelectorAll('.lg-g')[k].click()",k)
         q=sum(int(x.split()[0]) for x in pg.locator('.lg-g .grow').all_inner_texts()); va('journal : %d versions annoncées, %d montrées'%(q,pg.locator('.lg-t .mut').count()),q==pg.locator('.lg-t .mut').count()>=180); errs+=['journal déplié %d : %s'%(w,x) for x in pg.evaluate(DEB)]
     print('étaler, alertes, à la main, journal : trois largeurs'); ctx.close()
+    # le budget de la semaine (4.4.0.1) : ce que l'accueil et le widget annoncent (demain, chaque jour de la semaine, minuit) est ce que l'app affiche le moment
+    # venu si rien d'autre n'est dépensé ; situations tirées au hasard par test/regles-semaine.js, carte à débit différé et comptes presque vides compris
+    import subprocess
+    cas=json.loads(subprocess.check_output(['node','test/regles-semaine.js','80','1'],text=True)); h=open('dist/solde.html',encoding='utf-8').read(); rep='window.soldeSnap = () => JSON.stringify(widgetSnap());'
+    if h.count(rep)!=1: errs.append('semaine : repère introuvable dans dist/solde.html')
+    open('dist/semaine.html','w',encoding='utf-8').write(h.replace(rep,rep+'window.__t={set:s=>{S=tripLive(JSON.parse(s));HX.clear()},weekSnap,wkAvail,wkThen,wkNext,pocket,pkRav,hChain,pkNotif,weekSheet,weekLine,mon:()=>E.weekMon(T()),open:a=>{A.weekOpen(a)}};'))
+    SEM="""cas=>{const X=window.__t,D=Date,n={},bad={},at=(t,s)=>{window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(t)}static now(){return t}};X.set(s)},E=v=>v/100;
+      const chk=(k,ok,say)=>{n[k]=(n[k]||0)+1;if(!ok&&!bad[k])bad[k]=say()},vu=()=>{const W=X.wkAvail(X.mon(),X.hChain(),X.pocket(X.mon()));return Math.round(W.av<0?W.av:W.real)};
+      for(const c of cas){const s=JSON.stringify(c.S),lab='graine '+c.seed+', '+c.lab+', le '+new D(c.now).toLocaleString('fr-FR');at(c.now,s);
+        const W=X.weekSnap(),P=X.pocket(X.mon()),R=X.pkRav(),N=X.wkNext(P,X.wkAvail(X.mon(),X.hChain(),P)),v0=vu(),jour=P.days.map(d=>X.wkThen(d,R));
+        X.open(X.mon());let t=X.weekSheet()+X.weekLine()+(X.pkNotif()||'');X.open(X.mon()+7);t=(t+X.weekSheet()).replace(/<[^>]*>/g,' ');chk('les textes sont entiers',!/NaN|undefined|null/.test(t),()=>lab);
+        chk('« + X € demain » et « retournent au budget » ne se disent pas ensemble',!(N&&N.v==null&&N.gone),()=>lab+' : '+JSON.stringify({cr:N.cr,a:N.gone.a}));
+        chk("le widget montre le chiffre de l'accueil",W.tl[0].v===v0,()=>lab+' : '+E(W.tl[0].v)+' et '+E(v0));
+        for(let i=1;i<7;i++){const m=W.mon+i*864e5;if(m+3*36e5<=c.now)continue;const L=[3,9,19].map(h=>{at(m+h*36e5,s);return X.pkNotif()});chk('la notification écrite la nuit dit ce qu\u2019elle dirait le jour',L.every(x=>x===L[0]),()=>lab+' : '+L.join(' | '))}
+        W.tl.slice(1).forEach(e=>{at(e.at+6e4,s);const v=vu();chk("chaque étape du widget est ce que l'accueil montre alors",Math.abs(v-e.v)<=3,()=>lab+' : le '+new D(e.at).toLocaleString('fr-FR')+', '+E(e.v)+' et '+E(v))});
+        for(let i=1;i<14;i++)for(const h of [-.1,.1,7.9]){const t=W.mon+(i*24+h)*36e5;if(t<=c.now||t>=W.end)continue;const e=W.tl.filter(x=>x.at<=t).pop();at(t,s);const v=vu();chk('le widget suit l\u2019accueil jour et nuit',Math.abs(v-e.v)<=3,()=>lab+' : le '+new D(t).toLocaleString('fr-FR')+', '+E(e.v)+' et '+E(v))}
+        W.tl.forEach(e=>{const q=e.nx&&W.tl.find(y=>y.at>=e.nx.at&&y.at>e.at);if(q)chk('le widget annonce le bon chiffre pour le lendemain',Math.abs((e.nx.cr!=null?e.v+e.nx.cr:e.nx.v)-q.v)<=3,()=>lab+' : '+JSON.stringify(e.nx)+' et '+E(q.v))});
+        c.later.forEach((l,z)=>{at(l.now,JSON.stringify(l.S));const v=vu(),e=jour[P.days.findIndex(d=>d.i===l.i)];if(l.i>=R.pay)return;chk("chaque jour annoncé est ce que l'accueil montre ce jour-là",Math.abs(e-v)<=3,()=>lab+' : jour '+(z+1)+', '+E(e)+' et '+E(v));
+          if(!z&&N&&N.i===l.i)chk(N.v!=null?'« X € demain » est vrai':'« +X € demain » est vrai',Math.abs((N.v!=null?N.v:v0+N.cr)-v)<=3,()=>lab+' : '+E(N.v!=null?N.v:v0+N.cr)+' et '+E(v))})}
+      window.Date=D;return{n,bad}}"""
+    ctx=b.new_context(viewport={'width':360,'height':740},locale='fr-FR',timezone_id='Europe/Paris'); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('semaine: '+str(e))); pg.goto('file://'+os.path.abspath('dist/semaine.html')); pg.wait_for_timeout(300)
+    r=pg.evaluate(SEM,cas); print('budget de la semaine :', len(cas), 'situations,', sum(r['n'].values()), 'annonces relues'); errs+=['semaine : %s | %s'%x for x in r['bad'].items()]; ctx.close(); os.remove('dist/semaine.html')
+    if len(r['n'])<10: errs.append('semaine : des annonces n\'ont jamais été relues, '+str(r['n']))
     # l'Aide (4.3.39), à 320 px, sans puis avec la carte à débit différé : chaque page se dessine sans déborder, propose une suite, et chacun de ses boutons mène
     # quelque part (sauf le mode test, qui recharge) ; la recherche répond en tapant, la page s'ouvre au paragraphe trouvé et le retour rend les résultats
     AIDE="""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},all=s=>[...document.querySelectorAll(s)],

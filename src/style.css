@@ -953,7 +953,7 @@ html.oled #wrap.wr-blue,html.oled #wrap.wr-dark,html.oled #wrap.wr-cl{filter:inv
 /* le bloc de la semaine, à l'accueil (solde/semaine.js, wkBlock) : le chiffre, sept cases, ce qui arrive demain */
 .wb{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px;padding:12px 14px 11px;border:1.5px solid #E3E4E8;border-radius:16px;background:#fff;text-align:left}
 .wb-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:#575A63}
-.wb-nx{font-size:12.5px;color:#575A63;white-space:nowrap}.wb-nx b{color:#0F7A36;font-weight:650}
+.wb-nx{font-size:12.5px;color:#575A63;white-space:nowrap}.wb-nx b{color:#101114;font-weight:650}.wb-nx b.up{color:#0F7A36}.wb-nx b.down{color:#C8261B}
 .wb-v{font-size:34px;line-height:1;color:#101114}.wb-v.down{color:#C8261B}
 .wb-bar{display:flex;gap:4px;margin-top:4px}
 .wb-d{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
