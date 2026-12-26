@@ -290,7 +290,11 @@ def projets(b, err, recaps):
         LU = "() => { const e = document.querySelector('#vg-g .scrub'); if (!e) return ''; const r = e.getBoundingClientRect(), f = (t, x) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'touch', clientX: r.left + r.width * x, clientY: r.top + 40 })); f('pointerdown', .01); let t = ''; for (let k = 0; k <= 40; k++) { f('pointermove', k / 40); t += document.getElementById('vg-p').textContent; } f('pointerup', 1); return t; }"
         for nom, k, kw in [('récap', 'lis', {}), ('récap à finir', 'lis', {'fin': '2026-12-04'}), ('récap long', 'long', {}), ('récap chez soi', 'noe', {}), ('récap d\'un jour', 'un', {})]:
             def etat(st): G.RECAP(k, seen=0, **kw)(st); [tr.update(ico=PIEGE) for tr in st['trips']]; st['extras'][-1]['label'] = '<svg onload=1>'
-            depart(nom, etat); vu(nom, 'Le récap'); lu = pg.evaluate(LU); vu(nom + ' › lu au doigt')
+            depart(nom, etat); vu(nom, 'Le récap')
+            if nom == 'récap':  # le film nomme chaque dépense sur une fiche : libellé piégé
+                try: pg.wait_for_function("() => [...document.querySelectorAll('.vf-t b')].some(b => b.textContent.includes('onerror='))", timeout=9000); vu(nom + ' › film')
+                except Exception: err.append('projets, ' + nom + ' : aucune dépense nommée dans le film')
+            lu = pg.evaluate(LU); vu(nom + ' › lu au doigt')
             if 'onerror=' not in lu: err.append('projets, ' + nom + ' : rien lu au doigt')
             geste(nom, [('editTripOp', 'op1', ''), ('close', '', ''), ('newTripOp', 'tp', ''), ('close', '', ''), ('editTrip', 'tp', ''), ('close', '', ''), ('openTrip', 't1', '', 'Le récap')]); act('tab', 'home'); vu(nom + ' › accueil'); act('tab', 'settings'); act('sub', 'trips'); vu(nom + ' › prévisionnel', 'Terminé')
         depart('récap provisoire', lambda st: (G.RECAP(end='2026-12-10')(st), [tr.update(ico=PIEGE) for tr in st['trips']])); geste('récap provisoire', [('openTrip', 'tp', '', 'Récap provisoire'), ('vgOpen', '', '', 'Où est passé')]); pg.evaluate(LU); vu('récap provisoire › lu au doigt')
@@ -389,7 +393,10 @@ def biens(b, err):
     depart('guide'); act('tab', 'savings'); act('bwOpen'); vu('guide', 'Qu\'ajoutez-vous')
     act('bwPick', 'other'); pg.locator('#bw-G-name').fill(PIEGE); pg.locator('#bw-G-v').fill('1200'); vu('guide › autre bien'); act('bwSave'); vu('guide › autre bien, enregistré')
     act('tab', 'savings'); act('bwOpen'); act('bwPick', 'immo'); pg.set_input_files('[data-ch=bwFile]', os.path.join(ROOT, 'docs', 'accueil.png')); pg.wait_for_timeout(400); vu('guide › offre jointe', 'Lire')
-    act('bwAsk'); pg.wait_for_timeout(400); vu('guide › offre lue')
+    act('bwAsk')
+    try: pg.wait_for_function("() => { const e = document.querySelector('#bw-L-0-a'); return e && e.value; }", timeout=6000)
+    except Exception: pass
+    vu('guide › offre lue')
     if pg.locator('#bw-L-0-a').input_value().replace('\u202f', '').replace(' ', '') != '170000': err.append('biens : le montant de l\'offre n\'est pas repris')
     if pg.locator('#bw-L-0-r').input_value() != '': err.append('biens : un taux illisible est repris de l\'offre')
     act('bwNext'); vu('guide › offre lue, suite'); pg.close(); return n

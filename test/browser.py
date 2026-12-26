@@ -105,15 +105,20 @@ with sync_playwright() as p:
     def lance(s=None):
         if s: pg.goto(url); pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(s))
         pg.goto(url); pg.wait_for_timeout(450)
-    fini=lambda:pg.wait_for_function("()=>!document.querySelector('.page.vg.play')",timeout=15000)
+    fini=lambda:pg.wait_for_function("()=>!document.querySelector('.page.vg.play')",timeout=22000)
     va=lambda n,c:None if c else errs.append('récap : '+n); vg=lambda s='':pg.locator('.page.vg'+s).count()
     ctx=b.new_context(viewport={'width':320,'height':640},has_touch=True,is_mobile=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('récap: '+str(e)))
-    lance(recap()); n0=txt('#vg-n'); va('ne s\'ouvre pas seul',vg('.play')==1); va('le prévu ne s\'affiche pas : '+txt('.vg-a'),txt('.vg-a').startswith('Votre budget')); pg.wait_for_function("()=>document.querySelectorAll('.page.vg.play.plan #vf .b').length===5",timeout=1500); fini(); n1=txt('#vg-n'); va('le film ne finit pas sur le total ('+n0+' puis '+n1+')',vg('.end')==1 and n1=='625,66 €' and n0!=n1)
+    lance(recap()); n0=txt('#vg-n'); va('ne s\'ouvre pas seul',vg('.play')==1); va('le prévu ne s\'affiche pas : '+txt('.vg-a'),txt('.vg-a').startswith('Votre budget')); pg.wait_for_function("()=>document.querySelectorAll('.page.vg.play.plan #vf .b').length===5",timeout=1500)
+    # chaque dépense a sa fiche, nommée, à côté du total, sans jamais le toucher, et la vie courante la sienne chaque jour
+    pg.evaluate("()=>{window.__N={};window.__K=0;let was='';const R=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()},f=()=>{const p=document.querySelector('.page.vg.play');if(!p)return;const k=document.querySelector('.vf-k'),b=k&&k.querySelector('b').textContent,j=document.querySelector('.vg-a').textContent;if(b&&j+b!==was)__N[b]=(__N[b]||0)+1;if(b)was=j+b;if(k&&k.style.opacity==='1.00'&&(R(p.querySelector('.vg-p .num')).right>k.getBoundingClientRect().left||R(p.querySelector('.vg-a')).right>k.getBoundingClientRect().left))__K++;requestAnimationFrame(f)};f()}")
+    fini(); N=pg.evaluate('[__N,__K]'); print('récap, fiches du film :', ', '.join('%s %d'%x for x in N[0].items())); va('une dépense sans sa fiche : '+str(N), {'Billets d\'avion','Hôtel','Vie courante'}<=set(N[0]) and N[0]['Vie courante']==5 and N[1]==0); n1=txt('#vg-n'); va('le film ne finit pas sur le total ('+n0+' puis '+n1+')',vg('.end')==1 and n1=='625,66 €' and n0!=n1)
     w=pg.evaluate("()=>Math.max(document.documentElement.scrollWidth,...[...document.querySelectorAll('.vg *')].filter(e=>!e.closest('svg')).map(e=>Math.ceil(e.getBoundingClientRect().right)))"); va('déborde (%d px)'%w,w<=320)
     cdp=ctx.new_cdp_session(pg); x,y,w,h=pg.evaluate("()=>{const r=document.querySelector('#vg-g .scrub').getBoundingClientRect();return [r.left,r.top,r.width,r.height]}"); T('touchStart',(x+3,y+h/2)); V=[]
     for k in range(6): T('touchMove',(x+w*(k+.5)/6,y+h/2)); V.append(txt('#vg-n'))
     T('touchEnd'); print('récap :', ' '.join(V)); va('lecture au doigt '+str(V),V[0]=='128,00 €' and V[-1]==n1 and len(set(V))==6)
     act('vgPlay'); pg.wait_for_timeout(300); va('« Revoir » ne rejoue pas',vg('.play')==1); T('touchStart',(x+w/2,y+h/2)); T('touchEnd'); va('un doigt n\'arrête pas le film',vg('.play')==0)
+    # sur la fiche, là où « Revoir » attend, invisible : le film s'arrête, il ne repart pas
+    act('vgPlay'); pg.wait_for_timeout(300); r=pg.locator('.vg-re').bounding_box(); pg.touchscreen.tap(r['x']+r['width']/2,r['y']+r['height']/2); pg.wait_for_timeout(250); va('un doigt sur la fiche relance le film',vg('.play')==0)
     lance(); va('s\'ouvre deux fois',vg()==0); pg.click('[data-a=openTrip][data-v=tp]'); pg.wait_for_timeout(120); va('toucher le projet ne mène pas au récap',vg()==1 and vg('.play')==0 and txt('.vg-kk')=='Le récap')
     lance(recap(fin='2026-12-04')); pg.evaluate("window.soldeAction('update')"); pg.wait_for_timeout(200); va('une action d\'Android ne passe pas devant',vg()==0 and pg.locator('#u-b1').count()==1)
     pg.fill('#u-b1','351,20'); pg.click('.sheet [data-a=saveUpdate]'); pg.wait_for_timeout(250); va('ne revient pas après la saisie',vg('.play')==1); fini(); va('reste à finir : '+txt('.vg-un')+txt('#vg-n'),txt('.vg-un')=='' and vg('.end')==1 and txt('.vg-a')=='Dépensé en tout')

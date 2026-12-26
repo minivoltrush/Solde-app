@@ -1,8 +1,8 @@
 /* Prévisionnel · le récap d'un voyage ou d'un projet (préfixe vg). Un projet terminé n'a pas d'autre page : le toucher, où que ce soit, ouvre
    son récap (openTrip, vue 'trip'). Avant la fin, le même, provisoire, s'ouvre par un mot gris tout en bas de la page du projet (vgLink, vue
    'trecap'). À la fin, il s'ouvre de lui-même, une fois, à la place de l'accueil (vgCheck : au lancement, au retour dans l'app, après une mise à
-   jour des soldes ; tr.seen, le jour où il a été montré ; settings.vgPop, activé d'office). Il se joue alors comme un film : les jours montent
-   l'un après l'autre, le total avec eux ; « Revoir » le rejoue. Quand le reste d'un jour passe aux suivants, le film raconte d'abord cela (recap-film.js).
+   jour des soldes ; tr.seen, le jour où il a été montré ; settings.vgPop, activé d'office). Il se joue alors comme un film, « Revoir » le
+   rejoue : chaque dépense, nommée à côté du total, se pose sur son jour (recap-film.js, qui dessine tout ; ici, seulement son horloge et sa fin).
    Dépend de : E.tripRecap, tripPeers, tripReady (calc/recap-projet.js), E.blocks (calc/mosaique.js), scrubWrap (socle/graphe-doigt.js), trE
    (projet-jours.js), tripOf, tripIco, tripLeft, tripWhere (voyages.js), blE (solde/bilan.js), bestLivret (epargne/projets.js).
    Règle : les chiffres de la page du projet, et rien d'estimé sans le dire. Partout les mêmes couleurs : ce qui est noté en bleu clair, la vie
@@ -139,21 +139,19 @@ const vgStill = () => { try { return window.matchMedia && matchMedia('(prefers-r
    quittée au milieu, il attend le retour à l'écran */
 function vgFilm(id) { if (!vgStill()) { vgF = { id }; requestAnimationFrame(vgTick); } }
 function vgTick(now) {
-  const f = vgF, el = document.getElementById('vg-n'), G = document.querySelectorAll('#vg-s .vg-k'); if (!f) return;
-  if (!el || !vgNow || vgNow.tr.id !== f.id || G.length < 2) { f.no = (f.no || 0) + 1; if (f.no > 30) return vgEnd(); return requestAnimationFrame(vgTick); }
-  if (f.C !== vgNow.C) { f.C = vgNow.C; f.F = vfOpen(); } if (f.F) { if (vfTick(f, now)) return vgEnd(); return requestAnimationFrame(vgTick); }
-  const P = vgNow.C.steps.filter(s => !s.fut), n = P.length, q = Math.min(300, 2100 / n); if (f.t0 == null) f.t0 = now + 250; else if (now - f.vu > 500) f.t0 += now - f.vu; f.vu = now;
-  const at = Math.max(0, (now - f.t0) / q), ease = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3), k = Math.min(n - 1, Math.floor(at)), s = P[k];
-  for (let j = 0; j <= k; j++) { const g = G[j]; if (g._up) continue; const e = ease((at - j) / 1.6); g.style.opacity = Math.min(1, e * 2); g.lastChild.style.transform = `scaleY(${e.toFixed(3)})`; g._up = e >= 1; }
-  if (at >= n + .8) return vgEnd();
-  el.innerHTML = vgNum(Math.round(s.cum - s.v + s.v * ease(at - k)), false); el.previousElementSibling.textContent = vgName(vgNow.tr, s); requestAnimationFrame(vgTick);
+  const f = vgF; if (!f) return;
+  if (!document.getElementById('vg-n') || !vgNow || vgNow.tr.id !== f.id || document.querySelectorAll('#vg-s .vg-k').length < 2) { f.no = (f.no || 0) + 1; if (f.no > 30) return vgEnd(); return requestAnimationFrame(vgTick); }
+  if (f.C !== vgNow.C) { f.C = vgNow.C; f.F = vfOpen(); } if (!f.F || vfTick(f, now)) return vgEnd(); requestAnimationFrame(vgTick);
 }
 /* fin du film, ou un doigt posé dessus : tout est là */
 function vgEnd() {
   vgF = null; const m = document.querySelector('.page.vg.play'), p = document.getElementById('vg-p'), o = document.getElementById('vf'); if (o) o.remove(); if (!m || !p) return;
-  m.style.removeProperty('--k'); m.style.removeProperty('--m'); m.classList.remove('play'); m.classList.add('end'); document.querySelectorAll('#vg-s .vg-k').forEach(g => { g.style.opacity = ''; g.lastChild.style.transform = ''; }); p.innerHTML = vgRest();
+  m.style.removeProperty('--k'); m.style.removeProperty('--m'); m.classList.remove('play'); m.classList.add('end'); setTimeout(() => m.classList.remove('end'), 700); document.querySelectorAll('#vg-s .vg-k').forEach(g => { g.style.opacity = ''; }); p.innerHTML = vgRest();
 }
-document.addEventListener('pointerdown', ev => { if (vgF && ev.target.closest && ev.target.closest('.vg-c')) vgEnd(); }, true);
+/* ce doigt-là ne fait rien d'autre : dessous attendaient, invisibles, « Revoir » ou « Mettre 44 € sur… » */
+let vgTap = 0;
+document.addEventListener('pointerdown', ev => { vgTap = 0; if (vgF && ev.target.closest && ev.target.closest('.vg-c')) { vgTap = ev.timeStamp || 1; vgEnd(); } }, true);
+document.addEventListener('click', ev => { const t = vgTap; if (!ev.isTrusted) return; vgTap = 0; if (t && ev.timeStamp - t < 1500) { ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 
 /* ---------- l'ouverture d'elle-même ---------- */
 /* le récap ouvert de lui-même est encore à l'écran : les autres feuilles automatiques (année, semaine en Bourse, nouvelle version) attendent */
