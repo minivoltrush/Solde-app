@@ -12,7 +12,7 @@
 (function (root) {
 'use strict';
 function makeSpread(E) {
-const SPR_MIN = 2, SPR_MAX = 14, SPR_DEF = 7;
+const SPR_MIN = 2, SPR_MAX = 14, SPR_DEF = 7, SPR_LATE = 5;
 const sprOk = st => !!st && !!st.settings && st.settings.etale === true && !E.cardOn(st);
 const sprOn = st => sprOk(st) && (st.spr || []).length > 0;
 /* ce que la dépense x a déjà pris au quotidien au jour i, dont la part f (0 à 1) est écoulée */
@@ -35,7 +35,13 @@ const sprLive = (st, t) => !sprOn(st) ? [] : st.spr.filter(x => { const L = sprD
 /* Le montant proposé : celui qui ramène l'intervalle au prévu, une fois étalé sur n jours. over : son dépassement ; spend : tout ce qu'il a coûté ;
    f : combien de jours de part il compte déjà (0 à n). À l'euro, jamais plus que ce qui a été dépensé. */
 const sprGuess = (over, spend, f, n) => Math.max(0, Math.min(Math.floor(spend / 100) * 100, Math.round(over / Math.max(.2, 1 - f / n) / 100) * 100));
-return { SPR_MIN, SPR_MAX, SPR_DEF, sprOk, sprOn, sprTo, sprAt, dayCash, sprDays, sprLive, sprGuess };
+/* Étalée à la main, sans dire quelle mise à jour l'a vue partir. sprPick : la bonne parmi C [{ i : son jour, i0 : celui de la précédente, room : ce
+   qu'elle a coûté et qui n'est pas encore étalé, ord : son écart }], ou -1. Elle couvre le jour de la dépense, ou la suit de SPR_LATE jours au plus (une
+   banque débite parfois en retard), et a coûté au moins ce montant ; s'il y en a plusieurs, celle qui dépasse le plus. sprHope : sinon, une mise à jour à
+   venir peut-elle encore la montrer ? last : jour de la dernière. La dépense attend alors dans S.sprW, sans effet sur aucun calcul. */
+const sprPick = (x, C) => C.reduce((k, c, j) => c.i < x.i || (c.i0 > x.i && c.i > x.i + SPR_LATE) || c.room < x.a - 50 || (k >= 0 && C[k].ord <= c.ord) ? k : j, -1);
+const sprHope = (x, last, t) => last <= x.i || t <= x.i + SPR_LATE;
+return { SPR_MIN, SPR_MAX, SPR_DEF, SPR_LATE, sprPick, sprHope, sprOk, sprOn, sprTo, sprAt, dayCash, sprDays, sprLive, sprGuess };
 }
 if (typeof module !== 'undefined') module.exports = makeSpread; else Object.assign(root.Engine, makeSpread(root.Engine));
 })(this);

@@ -72,4 +72,4 @@ function noteCycle() {
   if (!S || cdOn()) return; /* carte : pas de veille de paie à noter */ S.cycles = S.cycles || {};
   const s = E.summary(S, T()); if (S.cycles[s.pay.i] === undefined) S.cycles[s.pay.i] = s.eve.v;
 }
-function commit(next, msg) { ui.mv = mvArm(); prev = S; S = next; auditSrc = auditSrc || msg || ''; save(); ui.flash = msg || ''; ui.sheet = null; render(); mvRun(); }
+function commit(next, msg) { ui.mv = mvArm(); prev = S; S = next; auditSrc = auditSrc || msg || ''; ui.etSaid = etSettle(); save(); ui.flash = [msg, ui.etSaid].filter(Boolean).join(' · '); ui.sheet = null; render(); mvRun(); }

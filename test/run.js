@@ -384,6 +384,9 @@ eq('rel : plus-value de 10 % sur le versé',E.relPct(1100,1000),10);
 /* Nouveautés après une mise à jour */
 /* 4.4.X.Y : une fonctionnalité (X), ses correctifs et petites évolutions (Y) */
 [['4.4.1','4.3.57',true],['4.3.57','4.4.1',false],['4.4.1.1','4.4.1',true],['4.4.1','4.4.1.1',false],['4.4.1.10','4.4.1.9',true],['4.4.2','4.4.1.12',true],['4.4.10','4.4.9.3',true],['4.4.1.1','4.4.1.1',false]].forEach(([a,b,r])=>eq('version '+a+(r?' après ':' pas après ')+b,E.verNewer(a,b),r));
+{ const L=['4.4.2','4.4.1.2','4.4.1.1','4.4.1','4.3.57.1','4.3.57','4.3','4.2.9.1'].map(v=>[v,'x',['a']]), G=E.logTree(L);
+  eq('journal : rangé par x.x, correctifs sous leur version',JSON.stringify(G.map(([g,M])=>[g,M.map(m=>[m.v,m.e?1:0,m.sub.map(e=>e[0])])])),'[["4.4",[["4.4.2",1,[]],["4.4.1",1,["4.4.1.2","4.4.1.1"]]]],["4.3",[["4.3.57",1,["4.3.57.1"]],["4.3",1,[]]]],["4.2",[["4.2.9",0,["4.2.9.1"]]]]]');
+  eq('journal : aucune version perdue',G.reduce((t,[,M])=>t+M.reduce((u,m)=>u+(m.e?1:0)+m.sub.length,0),0),L.length); }
 eq('nouveautés : les correctifs d\'une version suivent ses fonctions',JSON.stringify(E.newsSince([['4.4.1.1','x',['Correctif : deux.']],['4.4.1','y',['Budget : un.']],['4.3.57','z',['Bourse : zéro.']]],'4.3.57')),'[["Budget",["Un."]],["Correctifs",["Deux."]]]');
 { const L=[['4.4.1','x',['Envies : un.','Correctif : deux.','◇ Cartes : trois.','Sans domaine.']],['4.4.0','y',['Envies : quatre.']],['4.3.9','z',['Bourse : cinq.']]];
   eq('nouveautés : par domaine, dans l\'ordre d\'arrivée, correctifs à la fin',JSON.stringify(E.newsSince(L,'4.3.9')),'[["Envies",["Quatre.","Un."]],["",["Sans domaine."]],["Correctifs",["Deux."]]]');

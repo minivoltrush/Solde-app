@@ -22,7 +22,7 @@ async function aiDaily(force) {
 /* Après une mise à jour de soldes : Haiku si l'IA est active, sinon le calcul simple */
 function dailyAfterUpdate(msg) {
   if (aiF('daily') && S.daily.on && S.daily.auto !== false && dailyStats()) { aiDaily(false).then(r => { if (!r && ui.aiErr) { const ad = autoDaily(); if (ad) { ui.flash = 'Dépenses du quotidien ajustées à ' + fmt(ad.v) + ' par jour (calcul simple, IA indisponible)'; render(); } } }); return null; }
-  const ad = autoDaily(); if (ad) { ui.flash = (msg ? msg + ' · d' : 'D') + 'épenses du quotidien ajustées à ' + fmt(ad.v) + ' par jour'; render(); } return ad;
+  const ad = autoDaily(); if (ad) { msg = [msg, ui.etSaid].filter(Boolean).join(' · '); ui.flash = (msg ? msg + ' · d' : 'D') + 'épenses du quotidien ajustées à ' + fmt(ad.v) + ' par jour'; render(); } return ad;
 }
 function dailyAiCard(local) {
   if (!aiAvail()) return '';

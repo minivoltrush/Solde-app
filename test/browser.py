@@ -185,7 +185,25 @@ with sync_playwright() as p:
             for r in ('1mo','6mo','1y','5y'):
                 act('detailRange',r); q=pg.evaluate("()=>{const c=document.querySelector('.ln-ch').getBoundingClientRect(),R=e=>e.getBoundingClientRect(),L=[...document.querySelectorAll('.ln-al')].map(R),n=R(document.querySelector('.ln-now')),x=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;return{n:L.length,h:L.some(l=>l.left<c.left-1||l.right>c.right+1||l.top<c.top-6||l.bottom>c.bottom+6),c:L.some(l=>x(l,n)),d:L.length>1&&x(L[0],L[1])}}")
                 (q['n'],q['h'],q['c'],q['d'])==(int(haut>0)+int(bas>0),False,False,False) or errs.append('alerte sur la courbe, %d px, %s, %d et %d : %s'%(w,r,bas,haut,q))
-    print('étaler, alertes : trois largeurs'); ctx.close()
+    # étaler à la main (4.3.57.1) : depuis le « + », la dépense attend, se corrige, puis s'étale d'elle-même à la mise à jour qui la montre, pas avant ; le reste à vivre
+    # ne bouge ni en l'attendant, ni ensuite ; le journal des versions se déplie, ses correctifs sous leur version
+    etat=lambda: json.loads(pg.evaluate("localStorage.getItem('solde.v2')"))
+    def maj(v):
+        act('openUpdate'); pg.locator('.sheet input[id^=u-]').first.fill(('%.2f'%(v/100)).replace('.',',')); act('saveUpdate')
+        if pg.locator('[data-a=updOk]').count(): act('updOk')
+        pg.wait_for_timeout(150)
+    for w in (390,360,320):
+        pg.set_viewport_size({'width':w,'height':760}); pose(G.ETAL()); rav=pg.inner_text('#c-rav'); b0=etat()['banks'][0]['balance']; act('newExtra'); pg.fill('#f-amount','84'); pg.fill('#f-label','Courses'); pg.click('.sheet [data-a=etNew]'); pg.wait_for_timeout(100)
+        va('le montant et le nom ne suivent pas',(pg.input_value('#et-a'),pg.input_value('[data-in=etal][data-v=l]'))==('84','Courses')); errs+=['étaler à la main, feuille %d : %s'%(w,x) for x in pg.evaluate(DEB) if 'hf' not in x]; pg.locator('#et-ok').scroll_into_view_if_needed(); q=pg.locator('#et-ok').bounding_box(); va('le bouton passe sous l\'écran',q['y']+q['height']<=760)
+        pg.click('#et-ok'); pg.wait_for_timeout(150); va('la dépense n\'attend pas',len(etat().get('sprW',[]))==1 and not etat().get('spr')); va('le reste à vivre bouge en l\'attendant',pg.inner_text('#c-rav')==rav); va('l\'accueil ne le dit pas','84 € à étaler' in pg.inner_text('.et-q').replace('\xa0',' ')); errs+=['étaler à la main, accueil %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+        maj(b0-1000); va('étalée par une mise à jour qui ne la montre pas',len(etat().get('sprW',[]))==1 and not etat().get('spr'))
+        pg.click('.et-q'); pg.fill('#et-a','90'); pg.click('#et-ok'); pg.wait_for_timeout(150); va('la correction n\'est pas gardée',etat()['sprW'][0]['a']==9000)
+        ctx.clock.set_fixed_time(G.NOW+__import__('datetime').timedelta(hours=1)); maj(b0-1000-9500); s1=etat(); va('la mise à jour qui la montre ne l\'étale pas','sprW' not in s1 and [(x['a'],x['l'],x['at']) for x in s1.get('spr',[])]==[(9000,'Courses',s1['log'][-1]['at'])]); va('le message ne le dit pas','90 € étalés' in pg.inner_text('body').replace('\xa0',' '))
+        act('undo'); va('Annuler ne rend pas l\'attente',len(etat().get('sprW',[]))==1 and not etat().get('spr')); pg.click('.et-q'); pg.click('.sheet [data-a=etDel]'); pg.wait_for_timeout(150); va('« Ne plus étaler » la garde','sprW' not in etat()); ctx.clock.set_fixed_time(G.NOW)
+        act('sub','log'); n=pg.locator('.lg-g').count(); va('journal : %d séries, %d ouvertes'%(n,pg.locator('.lg-b').count()),n>40 and pg.locator('.lg-b').count()==0); pg.click('.lg-g >> nth=0'); pg.wait_for_timeout(100); va('journal : la version installée n\'est pas dépliée',pg.locator('.lg-b .badge').count()==1); errs+=['journal %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+        for k in range(1,n): pg.evaluate("k=>document.querySelectorAll('.lg-g')[k].click()",k)
+        q=sum(int(x.split()[0]) for x in pg.locator('.lg-g .grow').all_inner_texts()); va('journal : %d versions annoncées, %d montrées'%(q,pg.locator('.lg-t').count()),q==pg.locator('.lg-t').count()>=180); errs+=['journal déplié %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+    print('étaler, alertes, à la main, journal : trois largeurs'); ctx.close()
     # l'Aide (4.3.39), à 320 px, sans puis avec la carte à débit différé : chaque page se dessine sans déborder, propose une suite, et chacun de ses boutons mène
     # quelque part (sauf le mode test, qui recharge) ; la recherche répond en tapant, la page s'ouvre au paragraphe trouvé et le retour rend les résultats
     AIDE="""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},all=s=>[...document.querySelectorAll(s)],

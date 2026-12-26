@@ -27,6 +27,15 @@ module.exports = function (E, eq) {
   /* le montant proposé ramène la mise à jour au prévu */
   eq('étaler : montant proposé', [E.sprGuess(7000, 9000, 1, 7), E.sprGuess(7000, 9000, 1, 14), E.sprGuess(9500, 9000, 1, 2), E.sprGuess(300, 200, .5, 7)].join(), '8200,7500,9000,200');
 
+  /* à la main : quelle mise à jour l'a vue partir */
+  { const c = (i, i0, room, ord) => ({ i: D1 + i, i0: D1 + i0, room, ord }), P = (C, a, i) => E.sprPick({ i: D1 + (i || 0), a: a || 8400 }, C);
+    eq('à la main : celle qui couvre le jour', P([c(0, -1, 9000, -7000), c(1, 0, 900, 0)]), 0); eq('à la main : pas une d\'avant', P([c(-1, -2, 9000, -7000)]), -1);
+    eq('à la main : débitée deux jours plus tard', P([c(0, -1, 500, 0), c(1, 0, 900, 0), c(2, 1, 9100, -7000)]), 2); eq('à la main : pas au-delà de cinq jours', [P([c(5, 4, 9000, -7000)]), P([c(6, 5, 9000, -7000)])].join(), '0,-1');
+    eq('à la main : une saisie rare qui couvre le jour, même longtemps après', P([c(12, -1, 30000, -5000)]), 0); eq('à la main : pas assez dépensé', [P([c(0, -1, 8349, -7000)]), P([c(0, -1, 8350, -7000)])].join(), '-1,0');
+    eq('à la main : plusieurs, celle qui dépasse le plus', [P([c(0, -1, 9000, -300), c(1, 0, 9000, -7000), c(2, 1, 9000, -7000)]), P([])].join(), '1,-1');
+    eq('à la main : une mise à jour à venir peut encore la montrer', [E.sprHope({ i: D1 }, D1 - 1, D1 + 40), E.sprHope({ i: D1 }, D1, D1 + 9), E.sprHope({ i: D1 }, D1 + 1, D1 + 5), E.sprHope({ i: D1 }, D1 + 1, D1 + 6)].join(), 'true,true,true,false');
+    const s = put(base(), D1, 22, 8400, 7), w = E.copy(s); w.sprW = [{ id: 'w', i: D1, a: 5000, n: 7, t: 1 }]; eq('à la main : une dépense qui attend ne change aucun calcul', [E.sprAt(w, D1), J(E.summary(w, D1)) === J(E.summary(s, D1))].join(), '1200,true'); }
+
   /* l'historique : 90 € le jour des courses (dont 84 €), puis 8 € par jour ; une saisie chaque soir */
   const L7 = [[D1, 22, 9000]].concat([1, 2, 3, 4, 5, 6].map(k => [D1 + k, 22, 800])), raw = go(base(), L7), S7 = put(raw, D1, 22, 8400, 7);
   const ch = (s, t, h) => run(s, t || D1 + 6, h || 22, () => H.hChain()), ord = s => ch(s).filter(c => c.tot != null).slice(1).map(c => c.ord).join();

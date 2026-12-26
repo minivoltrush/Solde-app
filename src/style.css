@@ -1514,3 +1514,12 @@ html.oled .ra-r::-webkit-slider-thumb{background:#101114;box-shadow:none}
 .et-b{display:flex;gap:4px;align-items:flex-end}.et-b span{flex:1 1 0;min-width:0;max-width:34px;font-size:11px;color:#8A8D96;text-align:center}.et-b .now{color:#101114;font-weight:700}
 .et-b em{position:relative;display:block;height:60px;margin-bottom:4px}.et-b em i{position:absolute;left:0;right:0;bottom:0;border-radius:4px}.et-b .b{border:1.5px solid #D9DBE1;background:#FDFDFC;box-sizing:border-box}.et-b .c{background:#AEB6F2}.et-b .o{background:repeating-linear-gradient(45deg,#FBE3E1 0 3px,#C8261B 3px 4.5px)}
 .et-s{margin-top:8px;font-size:14px;line-height:1.4;color:#3C3F47}.et-s b{color:#101114}.et-s .down{color:#C8261B}
+.wb-co.w{background:none;border:1.5px dashed #8E99EC;box-sizing:border-box}
+.et-d.sc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}.et-d.sc::-webkit-scrollbar{display:none}.et-d.sc .hf{flex:none}
+.et-w{display:flex;align-items:center;gap:14px;min-height:44px;margin-top:6px;font-size:13px;line-height:1.4;color:#575A63}.et-w span{flex:1}.et-w .link{flex:none;min-height:44px;font-size:13px}
+/* journal des versions : une ligne par x.x, ses versions dedans, leurs correctifs en retrait */
+.lg{border-top:1px solid #E3E4E8}.lg>div{border-bottom:1px solid #E3E4E8}
+.lg-g{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 0;border:0;background:none;font:inherit;font-size:14px;text-align:left;color:#101114}.lg-g b{flex:none;width:64px;font-size:27px;line-height:1}.lg-g .grow{flex:1;min-width:0}
+.lg-g i{flex:none;width:8px;height:8px;margin:-4px 4px 0 0;border:solid #8A8D96;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}.lg-g i.up{margin-top:4px;transform:rotate(225deg)}
+.lg-b{padding:2px 0 16px}.lg-v{padding:10px 0}.lg-v+.lg-v{border-top:1px solid #EFF0F3}.lg-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.lg-t h3,.lg-t h4{margin:0;font-weight:650}.lg-t h3{font-size:16px}.lg-t h4{font-size:14px}.lg-t .mut{font-size:13px;white-space:nowrap}
+.lg ul{margin:5px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.lg-s{margin-top:10px;padding-left:14px;border-left:2px solid #D9DBE1;display:grid;gap:10px}
