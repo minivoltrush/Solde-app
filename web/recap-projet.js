@@ -1,6 +1,6 @@
 /* Solde : le récap d'un voyage ou d'un projet du Prévisionnel. Pur, testé sous Node (test/recap-projet.js).
    tripRecap : le projet relu dans l'ordre, une étape pour ce qui a été payé avant le début, puis une par jour ; tripPeers : les autres projets
-   terminés, pour comparer ; tripReady : celui dont le récap s'ouvre tout seul.
+   terminés, pour comparer ; tripReady : celui dont le récap s'ouvre tout seul ; tripFilm : le prévu de chaque jour, et ce qui en passe aux suivants.
    Règle : les chiffres de la page du projet (E.tripRun), jamais un autre calcul ; la somme des étapes fait le total, au centime. Aucune catégorie :
    les dépenses se regroupent par leur propre libellé.
    Dépend de E (engine.js : tripRun, tripEarly, tripStay, wdAt, weekMon ; carte.js : cardOn, cardKnown). Centimes, jours depuis 1970. */
@@ -50,7 +50,29 @@ function tripPeers(st, tr, t) {
 /* le récap à montrer de lui-même : terminé depuis deux semaines au plus, jamais montré (tr.seen, le jour où il l'a été), avec au moins une
    dépense connue : sans rien à dire, il attend la prochaine mise à jour. Le dernier terminé d'abord */
 const tripReady = (st, t) => (st.trips || []).filter(tr => !tr.seen && t > tr.end && t <= tr.end + 14).sort((a, b) => b.end - a.end).find(tr => tripCost(E.tripRun(st, tr, t)) > 0) || null;
-return { tripRecap, tripCost, tripPeers, tripReady, tripUsual: usualAt };
+/* Le film du récap : ce que chaque jour avait, et ce qu'il laisse aux suivants. Seulement quand le reste d'un jour passe vraiment aux autres (budget
+   partagé, ou montant par jour avec report), que la vie est lue dans les soldes et que le projet tient en quatorze jours ; null sinon, ou s'il ne
+   restait rien à partager au départ. C : tripRecap. Rend { own : le reste va au seul lendemain, sinon à tous les jours qui restent ; early : payé avant ;
+   split : dépenses réparties, share : leur part par jour, parts : [{ k : leur étape, a }] ; box : la case de chaque jour au départ ; days : un par jour
+   du projet compté ici, [{ k : son étape dans C.steps, apart : noté hors de sa case, use : pris dessus, box : les cases ce jour-là (de lui au dernier),
+   left : ce qu'il laisse (négatif : pris aux suivants), next : les cases d'après, null si la journée n'est pas finie }] }.
+   Une dépense répartie l'est dès le départ, même payée en route ; une dépense datée d'après aujourd'hui ne baisse les cases qu'à partir du premier jour
+   sans solde saisi, comme sur la page du projet. */
+function tripFilm(st, tr, t, C) {
+  const R = E.tripRun(st, tr, t), S = C.steps, D = S.map((s, k) => ({ s, k })).filter(x => x.s.i != null && x.s.on), n = D.length; if (!R.carry || !R.real || C.miss || C.n > 14 || n < 2 || t < tr.start) return null;
+  const own = R.life === 'own', isS = e => R.mode[e.id] === 'split' && e.amount < 0 && e.i <= t, isD = e => R.mode[e.id] === 'day', pos = v => Math.max(0, v);
+  const parts = S.flatMap((s, k) => s.L.filter(isS).map(e => ({ k, a: -e.amount }))), split = sum(parts.map(x => x.a)), early = S[0].i == null ? cost(S[0].L.filter(e => !isS(e))) : 0;
+  const last = E.cardOn(st) ? E.cardKnown(st, t) : st.anchor, later = cost(S.filter(s => s.fut).flatMap(s => s.L)), P = own ? E.tripPlans(st, tr).plan : null, days = []; let rem = tr.budget - R.keep - early - split, run = 0, m = 0, seen = later;
+  if (own && ((st.log || []).find(l => !l.err && l.after != null) || { i: Infinity }).i >= tr.start) return null; /* des jours d'avant la première saisie : rien n'en est reporté */
+  const box = D.map(x => own ? P[x.s.i] || 0 : pos(rem) / n); if (!(sum(box) > 0)) return null;
+  S.forEach((s, k) => {
+    if (s.i == null || s.fut) return; const use0 = cost(s.L.filter(isD)), apart = cost(s.L.filter(e => !isS(e) && !isD(e))); rem -= apart; if (s.i > last) { rem -= seen; seen = 0; } if (!s.on) return;
+    const use = use0 + s.life + s.est, N = n - m, had = own ? box[m] + run : rem / N, left = had - use, over = C.done || s.i < t, rest = D.slice(m + 1); rem -= use; run = left;
+    days.push({ k, apart, use, left, box: own ? [pos(had)].concat(box.slice(m + 1)) : Array(N).fill(pos(had)), next: !over ? null : own ? rest.map((x, j) => pos(box[m + 1 + j] + (j ? 0 : run))) : rest.map(() => pos(rem) / (N - 1)) }); m++;
+  });
+  return { own, early, split, share: split / n, parts, box, cols: D.map(x => x.k), days };
+}
+return { tripRecap, tripCost, tripPeers, tripReady, tripFilm, tripUsual: usualAt };
 }
 if (typeof module !== 'undefined') module.exports = makeRecap; else Object.assign(root.Engine, makeRecap(root.Engine));
 })(this);

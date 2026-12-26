@@ -10,7 +10,7 @@ UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('carte', ['carte', 'achat', 'reglage']),
   ('budget', ['budget', 'apercus']),
   ('historique', ['stats', 'detail', 'historique', 'entre-deux', 'banque', 'comparer', 'age', 'reconstitution', 'inspection']),
-  ('previsionnel', ['recevoir', 'debiter', 'voyages', 'projet-jours', 'sur-mesure', 'recap', 'courbe', 'page']),
+  ('previsionnel', ['recevoir', 'debiter', 'voyages', 'projet-jours', 'sur-mesure', 'recap', 'recap-film', 'courbe', 'page']),
   ('envies', ['envies', 'feuille']),
   ('epargne', ['epargne', 'graphiques', 'livret', 'interets', 'projets', 'reprise', 'parts-sociales', 'assurance-vie', 'rendement-reel', 'dort', 'programme', 'synchro', 'biens', 'guide-biens']),
   ('bourse', ['fiche', 'racheter', 'prevenir', 'bourse', 'cours', 'clotures', 'lignes', 'dividendes', 'chiffres', 'xray', 'frais', 'comptes', 'guide-enveloppes', 'ordres', 'ordre-programme', 'cible', 'chute', 'semaine']),

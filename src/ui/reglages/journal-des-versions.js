@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.53', '26 déc.', ['Récap d\'un projet : l\'animation montre le prévu, puis ce qui reste chaque jour glisser sur les suivants.']],
   ['4.3.52', '26 déc.', ['Voyages et projets : la vie courante en gris foncé, pour ne plus la confondre avec les bandeaux bleus.', 'Correctif : le reste reporté d\'un jour passé va visiblement aux suivants, sans laisser de case vide.']],
   ['4.3.51', '25 déc.', ['Épargne : vos livrets juste sous le total.']],
   ['4.3.50', '25 déc.', ['Historique : le journal est rangé par paie, avec le total des écarts et la courbe de chaque cycle.', 'Historique : choisissez l\'année en haut du journal.']],

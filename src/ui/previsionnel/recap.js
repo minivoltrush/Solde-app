@@ -2,7 +2,7 @@
    son récap (openTrip, vue 'trip'). Avant la fin, le même, provisoire, s'ouvre par un mot gris tout en bas de la page du projet (vgLink, vue
    'trecap'). À la fin, il s'ouvre de lui-même, une fois, à la place de l'accueil (vgCheck : au lancement, au retour dans l'app, après une mise à
    jour des soldes ; tr.seen, le jour où il a été montré ; settings.vgPop, activé d'office). Il se joue alors comme un film : les jours montent
-   l'un après l'autre, le total avec eux ; « Revoir » le rejoue.
+   l'un après l'autre, le total avec eux ; « Revoir » le rejoue. Quand le reste d'un jour passe aux suivants, le film raconte d'abord cela (recap-film.js).
    Dépend de : E.tripRecap, tripPeers, tripReady (calc/recap-projet.js), E.blocks (calc/mosaique.js), scrubWrap (socle/graphe-doigt.js), trE
    (projet-jours.js), tripOf, tripIco, tripLeft, tripWhere (voyages.js), blE (solde/bilan.js), bestLivret (epargne/projets.js).
    Règle : les chiffres de la page du projet, et rien d'estimé sans le dire. Partout les mêmes couleurs : ce qui est noté en bleu clair, la vie
@@ -25,11 +25,16 @@ let vgNow = null; /* ce que la page montre, gardé pour la lecture au doigt et l
 /* ---------- le bandeau : le total, puis le relief ---------- */
 const vgNum = (v, ap) => { if (S.settings.hidden) return '••••'; const [a, b] = fmt(Math.abs(v)).replace(/\s?€$/, '').split(','); return `${ap ? '<small class="a">≈</small>' : ''}${v < 0 ? '−' : ''}${a}<small>,${b} €</small>`; };
 const vgPanel = (a, n, v) => `<div class="vg-a">${a}</div><div class="num" id="vg-n">${n}</div><div class="vg-v">${v}</div>`;
-/* au repos : le total et ce qu'il dit du budget ; des jours manquent encore : aucun verdict */
-function vgRest() {
+/* ce que le total dit du budget ; des jours manquent encore : aucun verdict */
+function vgVerdict() {
   const { tr, C } = vgNow, g = C.gap, B = blE(tr.budget), abs = blE(Math.abs(g)), end = C.done && !C.miss;
   const say = Math.abs(g) < 100 && end ? `Tout juste votre budget de ${B}` : g < 0 ? `<b>${abs}</b> au-dessus de votre budget de ${B}` : end ? `<b>${abs}</b> sous votre budget de ${B}` : `Il reste <b>${abs}</b> sur ${B}`;
-  return vgPanel(C.miss ? `Dépensé, sans ${C.miss > 1 ? 'les ' + C.miss + ' derniers jours' : 'le dernier jour'}` : C.done ? 'Dépensé en tout' : C.now ? `Dépensé jusqu'ici, jour ${C.now} sur ${C.n}` : 'Déjà dépensé', vgNum(C.done ? C.total : C.spent, C.est), `<span class="vg-w${g < 0 ? ' ko' : ''}">${say}</span>`);
+  return `<span class="vg-w${g < 0 ? ' ko' : ''}">${say}</span>`;
+}
+/* au repos : le total, et ce qu'il dit du budget */
+function vgRest() {
+  const { C } = vgNow;
+  return vgPanel(C.miss ? `Dépensé, sans ${C.miss > 1 ? 'les ' + C.miss + ' derniers jours' : 'le dernier jour'}` : C.done ? 'Dépensé en tout' : C.now ? `Dépensé jusqu'ici, jour ${C.now} sur ${C.n}` : 'Déjà dépensé', vgNum(C.done ? C.total : C.spent, C.est), vgVerdict());
 }
 /* une étape lue au doigt : le jour, ce qui était dépensé jusque-là, ce qui s'est ajouté */
 function vgRead(k) {
@@ -47,14 +52,15 @@ function vgAxis(tr, C) {
   }).join('');
 }
 /* Le relief : une marche par jour, du bas jusqu'à ce qui était dépensé ; en clair ce qui est noté, en plein la vie, hachuré ce qui est estimé, en
-   corail ce qui passe le budget. Les plus grosses dépenses portent leur nom, du côté libre : à droite, dans l'ombre des jours suivants, puis à
+   corail ce qui passe le budget ; un remboursement se retire de la vie du même jour. Les plus grosses dépenses portent leur nom, du côté libre : à droite, dans l'ombre des jours suivants, puis à
    gauche, dans le ciel. Une fois terminé, un budget très loin au-dessus n'écrase pas le dessin : il est seulement dit. */
 function vgRelief(tr, C) {
   const P = C.steps, N = P.length, solo = !C.items.some(x => x.life); if (N < 2 || !C.items.length) return '';
   const near = !C.done || C.total >= tr.budget * .4, mx = Math.max(1, near ? tr.budget : 0, ...P.map(s => s.cum)) * (near ? 1.13 : 1.2), W = 1000, sw = W / N, pad = N > 45 ? 0 : N > 14 ? sw * .07 : sw * .045, Y = v => (1 - Math.max(0, v) / mx) * VG_H;
+  vgNow.g = { mx, pad, sw }; /* le film finit sur ce dessin-là */
   const box = (k, a, b, c) => { const h = Math.abs(Y(a) - Y(b)); return h > .05 ? `<rect x="${(k * sw + pad).toFixed(1)}" y="${Math.min(Y(a), Y(b)).toFixed(1)}" width="${(sw - 2 * pad).toFixed(1)}" height="${h.toFixed(1)}" ${c}/>` : ''; };
   const g = P.map((s, k) => { const was = s.cum - s.v, n = Math.max(0, s.noted), top = was + n, ov = near ? Math.max(was, tr.budget) : Infinity;
-    return `<g class="vg-k" data-k="${k}">${box(k, 0, Math.min(was, s.cum), 'class="u"')}<g class="vg-b">${s.v < 0 ? box(k, was, s.cum, 'class="r"') : box(k, was, top, solo ? 'class="v"' : 'class="n"') + box(k, top, top + s.life, 'class="v"') + box(k, top + s.life, s.cum, 'fill="url(#vg-hc)"') + (s.cum > ov ? box(k, ov, s.cum, 'class="o"') : '')}</g></g>`; }).join('');
+    return `<g class="vg-k" data-k="${k}">${box(k, 0, Math.min(was, s.cum), 'class="u"')}<g class="vg-b">${s.v < 0 ? box(k, was, s.cum, 'class="r"') : box(k, was, top, solo ? 'class="v"' : 'class="n"') + box(k, top, Math.max(top, s.cum - s.est), 'class="v"') + box(k, Math.max(top, s.cum - s.est), s.cum, 'fill="url(#vg-hc)"') + (s.cum > ov ? box(k, ov, s.cum, 'class="o"') : '')}</g></g>`; }).join('');
   /* une étiquette à gauche ne passe pas sur le mot « budget » */
   const yb = near ? Y(tr.budget) - 8 : 7, big = P.map((s, k) => ({ k, s, e: s.L.filter(e => e.amount < 0)[0], l: k / N > .45, y: (Y(s.cum - s.v) + Y(s.cum - s.v + s.noted)) / 2 })).filter(x => x.e && Y(x.s.cum - x.s.v) - Y(x.s.cum - x.s.v + x.s.noted) >= 14 && !(x.l && x.k / N < .75 && Math.abs(x.y - yb) < 15)).sort((a, b) => a.e.amount - b.e.amount).slice(0, 3);
   const tag = ({ k, e, l, y }) => { return `<span class="vg-tg${l ? ' l' : ''}" style="top:${y.toFixed(1)}px;${l ? 'right' : 'left'}:${((l ? N - k : k + 1) / N * 100).toFixed(1)}%"><b>${esc(e.label)}</b>${blE(-e.amount)}</span>`; };
@@ -135,6 +141,7 @@ function vgFilm(id) { if (!vgStill()) { vgF = { id }; requestAnimationFrame(vgTi
 function vgTick(now) {
   const f = vgF, el = document.getElementById('vg-n'), G = document.querySelectorAll('#vg-s .vg-k'); if (!f) return;
   if (!el || !vgNow || vgNow.tr.id !== f.id || G.length < 2) { f.no = (f.no || 0) + 1; if (f.no > 30) return vgEnd(); return requestAnimationFrame(vgTick); }
+  if (f.C !== vgNow.C) { f.C = vgNow.C; f.F = vfOpen(); } if (f.F) { if (vfTick(f, now)) return vgEnd(); return requestAnimationFrame(vgTick); }
   const P = vgNow.C.steps.filter(s => !s.fut), n = P.length, q = Math.min(300, 2100 / n); if (f.t0 == null) f.t0 = now + 250; else if (now - f.vu > 500) f.t0 += now - f.vu; f.vu = now;
   const at = Math.max(0, (now - f.t0) / q), ease = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3), k = Math.min(n - 1, Math.floor(at)), s = P[k];
   for (let j = 0; j <= k; j++) { const g = G[j]; if (g._up) continue; const e = ease((at - j) / 1.6); g.style.opacity = Math.min(1, e * 2); g.lastChild.style.transform = `scaleY(${e.toFixed(3)})`; g._up = e >= 1; }
@@ -143,10 +150,10 @@ function vgTick(now) {
 }
 /* fin du film, ou un doigt posé dessus : tout est là */
 function vgEnd() {
-  vgF = null; const m = document.querySelector('.page.vg.play'), p = document.getElementById('vg-p'); if (!m || !p) return;
-  m.classList.remove('play'); m.classList.add('end'); document.querySelectorAll('#vg-s .vg-k').forEach(g => { g.style.opacity = ''; g.lastChild.style.transform = ''; }); p.innerHTML = vgRest();
+  vgF = null; const m = document.querySelector('.page.vg.play'), p = document.getElementById('vg-p'), o = document.getElementById('vf'); if (o) o.remove(); if (!m || !p) return;
+  m.style.removeProperty('--k'); m.style.removeProperty('--m'); m.classList.remove('play'); m.classList.add('end'); document.querySelectorAll('#vg-s .vg-k').forEach(g => { g.style.opacity = ''; g.lastChild.style.transform = ''; }); p.innerHTML = vgRest();
 }
-document.addEventListener('pointerdown', ev => { if (vgF && ev.target.closest && ev.target.closest('#vg-g')) vgEnd(); }, true);
+document.addEventListener('pointerdown', ev => { if (vgF && ev.target.closest && ev.target.closest('.vg-c')) vgEnd(); }, true);
 
 /* ---------- l'ouverture d'elle-même ---------- */
 /* le récap ouvert de lui-même est encore à l'écran : les autres feuilles automatiques (année, semaine en Bourse, nouvelle version) attendent */

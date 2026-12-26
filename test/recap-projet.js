@@ -55,4 +55,16 @@ module.exports = function (E, eq) {
       const c = E.tripRecap(s, s.trips[0], now), r = E.tripRun(s, s.trips[0], now), end = now > a + len - 1, T = r.out + r.lived + (end && r.real ? 0 : r.est); n++; if (end && c.total !== E.tripCost(r)) ko++;
       if (c.total !== T || c.steps.reduce((x, y) => x + y.v, 0) !== T || (!end && c.gap !== r.rest) || c.miss !== (end && r.real ? r.days.filter(y => y.on && y.i > an).length : 0) || c.steps.filter(y => y.i != null).length !== len || c.steps.some(y => y.fut !== (y.i != null && y.i > now)) || c.steps.reduce((x, y) => x + y.L.length, 0) !== s.extras.length) ko++; }
     eq('récap : ' + n + ' projets, étapes et total d\'accord', [n, ko].join(), '600,0'); }
+  /* le film : la case de chaque jour est celle que la page du projet lui donne, et ce qu'on y voit fait le dépensé */
+  { let g = 11, n = 0, ko = 0, own = 0, cut = 0; const rnd = k => { g = (g * 48271) % 2147483647; return Math.floor(g / 64) % k; };
+    for (let z = 0; z < 3000; z++) { const a = d('2026-11-24') + rnd(30), len = 1 + rnd(16), now = a - 1 + rnd(len + 4), u = {}; for (let i = a; i < Math.min(now, a + len); i++) u[E.iso(i)] = rnd(6000);
+      const life = ['share', 'own', 'share', undefined][rnd(4)], big = ['day', 'split', 'apart'][rnd(3)], s = base({ start: a, end: a + len - 1, budget: 5000 + rnd(90000), use: u, adv: life ? { life, per: 1000 + rnd(5000), big, carry: rnd(3) ? 1 : 0, real: 1 } : undefined, home: rnd(4) ? undefined : 1 }, []); s.anchor = now - 1;
+      for (let j = rnd(8); j > 0; j--) s.extras.push({ id: 'e' + j, i: a - 3 + rnd(len + 4), amount: rnd(7) ? -rnd(20000) - 1 : rnd(3000), label: 'L' + rnd(3), trip: 'l', dest: '', big: rnd(4) ? undefined : ['day', 'split', 'apart'][rnd(3)] });
+      if (rnd(5) === 0) s.trips.push({ id: 'm', name: 'Autre', start: a + rnd(len), end: a + len + 3, budget: 9000, home: 1 });
+      const tr = s.trips[0], C = E.tripRecap(s, tr, now), F = E.tripFilm(s, tr, now, C); if (!F) continue; const R = E.tripRun(s, tr, now); n++; if (F.own) own++;
+      const ids = F.parts.reduce((x, p) => { x[p.k] = (x[p.k] || 0) + p.a; return x; }, {}), seen = F.early + F.split + C.steps.reduce((x, y, k) => y.i == null || y.fut ? x : x + y.v - (ids[k] || 0), 0);
+      if (Math.abs(seen - C.spent) > 1) { ko++; cut++; } F.days.forEach(f => { const y = R.days.find(q => q.i === C.steps[f.k].i); if ((C.done || y.i < now) && Math.abs(f.box[0] - y.plan) > 1.5 && !F.parts.some(p => C.steps[p.k].i > y.i) && !s.extras.some(e => e.i > tr.end)) ko++; if (f.next && f.next.length !== f.box.length - 1) ko++; }); }
+    eq('récap : le film et la page du projet d\'accord', [n > 1500, own > 300, cut, ko].join(), 'true,true,0,0'); }
+  { const s = base({ budget: 60000, adv: { life: 'share', big: 'day', real: 1 } }, [['2026-12-10', -2400, 'Musée']], use), F = E.tripFilm(s, s.trips[0], t, E.tripRecap(s, s.trips[0], t));
+    eq('récap : le film, prévu puis ce que laisse chaque jour', [F.box.map(Math.round), F.days.map(x => Math.round(x.left)), Math.round(F.days[0].next[0])].join(' '), '10000,10000,10000,10000,10000,10000 7746,6127,11126,12491,20425,42242 11549'); }
 };
