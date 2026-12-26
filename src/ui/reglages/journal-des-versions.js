@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.57.2', '26 déc.', ['Étaler une dépense, en test : hier, aujourd\'hui, demain ou un autre jour, même prévue.', 'Correctif : pendant un voyage ou un projet, aujourd\'hui n\'était pas proposé pour étaler une dépense.']],
   ['4.3.57.1', '26 déc.', ['Étaler une dépense, en test : à la main depuis le bouton +, même avant la mise à jour qui la montrera.', 'Journal des versions : rangé par série, à déplier, avec les correctifs sous leur version.']],
   ['4.3.57', '26 déc.', ['Étaler une dépense, en test : payée un jour, comptée sur plusieurs, jusqu\'à deux semaines. À activer dans Fonctions optionnelles.', 'Bourse : votre alerte de prix se voit toujours sur la courbe de la ligne ; touchez-la pour la changer.']],
   ['4.3.56', '26 déc.', ['Récap d\'un projet : partagez l\'animation en GIF, en euros ou en % du budget.', 'Correctif : dans le dessin d\'un récap, un nom de dépense pouvait sortir de l\'écran ou couvrir le mot « budget ».']],

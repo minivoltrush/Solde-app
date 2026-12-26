@@ -24,6 +24,16 @@ module.exports = function (E, eq) {
   /* un projet qui remplace le quotidien : ses jours n'en prennent pas, la suite se décale */
   { const s = put(base(), D1, 22, 8400, 7); s.trips = [{ id: 'v', name: 'Week-end', start: D1 + 2, end: D1 + 3, budget: 20000 }];
     eq('étaler : les jours d\'un projet sautés', E.sprDays(s, s.spr[0]).map(x => x.i - D1).join(), '0,1,4,5,6,7,8'); eq('étaler : rien ces jours-là', [E.sprAt(s, D1 + 2), E.sprAt(s, D1 + 8), E.dayCash(s, D1 + 2)].join(), '0,1200,0'); }
+  /* payée pendant un projet : elle sort de son budget et s'étale à partir du premier jour d'après ; une fois le projet fini, rien n'a été créé ni perdu */
+  [['un voyage', {}], ['une fête sur mesure', { adv: { life: 'own', per: 1500, big: 'split', real: 1 } }]].forEach(([nom, o]) => {
+    const P0 = D1 + 3, P1 = D1 + 6, buy = D1 + 5, b = base(); b.trips = [Object.assign({ id: 'v', name: 'Fête', start: P0, end: P1, budget: 20000 }, o)];
+    const set = (s, i, h) => run(s, i, h, () => { E.tripUsed(S, H.tripUse()); return S; }), step = (s, L) => { L.forEach(([i, h, out]) => { s = set(go(s, [[i, h, out]]), i, h); }); return s; };
+    const a = step(b, [[D1, 22, 1500], [D1 + 1, 22, 2000], [D1 + 2, 22, 2000], [P0, 22, 4000], [P0 + 1, 22, 3000], [buy, 14, 9900]]), s = set(put(a, buy, 14, 8400, 7), buy, 14), rest = x => E.tripRest(x, x.trips[0]), rav = (x, i, h) => run(x, i, h, () => H.pkRav().rav);
+    eq('étaler, ' + nom + ' : à partir du lendemain du projet', E.sprDays(s, s.spr[0]).map(x => x.i - P1).join(), '1,2,3,4,5,6,7'); eq('étaler, ' + nom + ' : le budget du projet retrouve ce montant', rest(s) - rest(a), 8400);
+    eq('étaler, ' + nom + ' : le reste à vivre le garde de côté, au centime', rav(a, buy, 14) - rav(s, buy, 14), 8400);
+    const L = [[P1, 22, 3000], [P1 + 1, 22, 800], [P1 + 2, 22, 800]], a2 = step(a, L), s2 = step(s, L); eq('étaler, ' + nom + ' : une fois fini, le même reste à vivre', rav(a2, P1 + 2, 22), rav(s2, P1 + 2, 22));
+    eq('étaler, ' + nom + ' : les jours d\'après dans le prévu', run(s2, P1 + 2, 22, () => H.hChain()).slice(-2).map(c => c.ord).join(), '0,0');
+    const s3 = step(s2, [3, 4, 5, 6, 7].map(k => [P1 + k, 22, 800])); eq('étaler, ' + nom + ' : à la fin, la somme fait zéro', run(s3, P1 + 7, 22, () => H.hChain()).reduce((t, c) => t + (c.spr || 0), 0), 0); });
   /* le montant proposé ramène la mise à jour au prévu */
   eq('étaler : montant proposé', [E.sprGuess(7000, 9000, 1, 7), E.sprGuess(7000, 9000, 1, 14), E.sprGuess(9500, 9000, 1, 2), E.sprGuess(300, 200, .5, 7)].join(), '8200,7500,9000,200');
 
