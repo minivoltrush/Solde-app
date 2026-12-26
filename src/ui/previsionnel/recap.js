@@ -3,11 +3,13 @@
    'trecap'). À la fin, il s'ouvre de lui-même, une fois, à la place de l'accueil (vgCheck : au lancement, au retour dans l'app, après une mise à
    jour des soldes ; tr.seen, le jour où il a été montré ; settings.vgPop, activé d'office). Il se joue alors comme un film, « Revoir » le
    rejoue : chaque dépense, nommée à côté du total, se pose sur son jour (recap-film.js, qui dessine tout ; ici, seulement son horloge et sa fin).
+   « Partager » en fait un GIF (recap-partage.js).
    Dépend de : E.tripRecap, tripPeers, tripReady (calc/recap-projet.js), E.blocks (calc/mosaique.js), scrubWrap (socle/graphe-doigt.js), trE
    (projet-jours.js), tripOf, tripIco, tripLeft, tripWhere (voyages.js), blE (solde/bilan.js), bestLivret (epargne/projets.js).
    Règle : les chiffres de la page du projet, et rien d'estimé sans le dire. Partout les mêmes couleurs : ce qui est noté en bleu clair, la vie
    en neutre (blanche sur le bleu, ardoise sur le clair, --vie) ; sans vie comptée, le noté prend le bleu plein. Une dépense s'ouvre d'un toucher
    pour être corrigée. */
+const VG_SH = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const VG_H = 150, VG_J = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 /* un voyage, ou un projet chez soi : les mots changent (départ, début) */
 const vgAway = tr => !tr.home && !E.tripHome(tr.name, tr.ico);
@@ -23,18 +25,21 @@ const vgName = (tr, s) => s.i == null ? 'Avant le ' + (vgAway(tr) ? 'départ' : 
 let vgNow = null; /* ce que la page montre, gardé pour la lecture au doigt et le film */
 
 /* ---------- le bandeau : le total, puis le relief ---------- */
-const vgNum = (v, ap) => { if (S.settings.hidden) return '••••'; const [a, b] = fmt(Math.abs(v)).replace(/\s?€$/, '').split(','); return `${ap ? '<small class="a">≈</small>' : ''}${v < 0 ? '−' : ''}${a}<small>,${b} €</small>`; };
+/* un montant en grand : [signe et euros, centimes] */
+const vgCut = v => { const [a, b] = fmt(Math.abs(v)).replace(/\s?€$/, '').split(','); return [(v < 0 ? '−' : '') + a, `,${b} €`]; };
+const vgNum = (v, ap) => { if (S.settings.hidden) return '••••'; const [a, b] = vgCut(v); return `${ap ? '<small class="a">≈</small>' : ''}${a}<small>${b}</small>`; };
 const vgPanel = (a, n, v) => `<div class="vg-a">${a}</div><div class="num" id="vg-n">${n}</div><div class="vg-v">${v}</div>`;
 /* ce que le total dit du budget ; des jours manquent encore : aucun verdict */
-function vgVerdict() {
+function vgSay() {
   const { tr, C } = vgNow, g = C.gap, B = blE(tr.budget), abs = blE(Math.abs(g)), end = C.done && !C.miss;
-  const say = Math.abs(g) < 100 && end ? `Tout juste votre budget de ${B}` : g < 0 ? `<b>${abs}</b> au-dessus de votre budget de ${B}` : end ? `<b>${abs}</b> sous votre budget de ${B}` : `Il reste <b>${abs}</b> sur ${B}`;
-  return `<span class="vg-w${g < 0 ? ' ko' : ''}">${say}</span>`;
+  return Math.abs(g) < 100 && end ? `Tout juste votre budget de ${B}` : g < 0 ? `<b>${abs}</b> au-dessus de votre budget de ${B}` : end ? `<b>${abs}</b> sous votre budget de ${B}` : `Il reste <b>${abs}</b> sur ${B}`;
 }
+const vgVerdict = () => `<span class="vg-w${vgNow.C.gap < 0 ? ' ko' : ''}">${vgSay()}</span>`;
 /* au repos : le total, et ce qu'il dit du budget */
+const vgLine = C => C.miss ? `Dépensé, sans ${C.miss > 1 ? 'les ' + C.miss + ' derniers jours' : 'le dernier jour'}` : C.done ? 'Dépensé en tout' : C.now ? `Dépensé jusqu'ici, jour ${C.now} sur ${C.n}` : 'Déjà dépensé';
 function vgRest() {
   const { C } = vgNow;
-  return vgPanel(C.miss ? `Dépensé, sans ${C.miss > 1 ? 'les ' + C.miss + ' derniers jours' : 'le dernier jour'}` : C.done ? 'Dépensé en tout' : C.now ? `Dépensé jusqu'ici, jour ${C.now} sur ${C.n}` : 'Déjà dépensé', vgNum(C.done ? C.total : C.spent, C.est), vgVerdict());
+  return vgPanel(vgLine(C), vgNum(C.done ? C.total : C.spent, C.est), vgVerdict());
 }
 /* une étape lue au doigt : le jour, ce qui était dépensé jusque-là, ce qui s'est ajouté */
 function vgRead(k) {
@@ -43,40 +48,51 @@ function vgRead(k) {
   return vgPanel(vgName(tr, s) + (s.i == null ? '' : ` · jour ${s.n} sur ${C.n}`), vgNum(s.cum, C.steps.slice(0, k + 1).some(x => x.est > 0)), `<span class="vg-t">${s.fut && !s.v ? 'à venir' : s.unk && !s.v ? 'pas encore lu dans vos soldes' : s.v ? `<b>${s.v < 0 ? '−' : '+'} ${blE(Math.abs(s.v))}</b> ${L.join(', ')}` : 'rien ce jour-là'}</span>`);
 }
 /* les jours sous le relief : des numéros, le mois à chaque changement quand il y en a plusieurs ; jamais collés à « avant » ni à aujourd'hui */
-function vgAxis(tr, C) {
+function vgDays(tr, C) {
   const P = C.steps, N = P.length, many = E.parts(tr.start).m !== E.parts(tr.end).m || tr.end - tr.start > 30, st = Math.max(1, Math.ceil(N / (many ? 6 : 9))), nk = C.done ? -1 : P.findIndex(s => s.i === T()), first = P[0].i == null ? Math.ceil(N * .1) : 0; let m = -1;
-  return P.map((s, k) => {
-    if (s.i == null) return `<span style="left:${(50 / N).toFixed(1)}%">avant</span>`; const on = k === nk; if (!on && ((N - 1 - k) % st || (k && k < first) || (nk >= 0 && Math.abs(k - nk) < st * .7))) return '';
+  return P.flatMap((s, k) => {
+    if (s.i == null) return nk > 0 && nk < first ? [] : [{ at: .5 / N, j: '', d: 'avant' }]; const on = k === nk; if (!on && ((N - 1 - k) % st || (k && k < first) || (nk >= 0 && Math.abs(k - nk) < st * .7))) return [];
     const p = E.parts(s.i), mo = many && p.m !== m; m = p.m;
-    return `<span class="${on ? 'on' : s.fut ? 'f' : ''}" style="left:${((k + .5) / N * 100).toFixed(1)}%">${N < 8 ? `<i>${JC[p.wd]} </i>` : ''}${p.d}${mo && N > 7 ? ' ' + MOIS_C[p.m] : ''}</span>`;
-  }).join('');
+    return [{ at: (k + .5) / N, c: on ? 'on' : s.fut ? 'f' : '', j: N < 8 ? JC[p.wd] + ' ' : '', d: p.d + (mo && N > 7 ? ' ' + MOIS_C[p.m] : '') }];
+  });
 }
+const vgAxis = (tr, C) => vgDays(tr, C).map(x => `<span${x.c == null ? '' : ` class="${x.c}"`} style="left:${(x.at * 100).toFixed(1)}%">${x.j ? `<i>${x.j}</i>` : ''}${x.d}</span>`).join('');
 /* Le relief : une marche par jour, du bas jusqu'à ce qui était dépensé ; en clair ce qui est noté, en plein la vie, hachuré ce qui est estimé, en
    corail ce qui passe le budget ; un remboursement se retire de la vie du même jour. Les plus grosses dépenses portent leur nom, du côté libre : à droite, dans l'ombre des jours suivants, puis à
    gauche, dans le ciel. Une fois terminé, un budget très loin au-dessus n'écrase pas le dessin : il est seulement dit. */
+function vgShape(tr, C) {
+  const P = C.steps, N = P.length, solo = !C.items.some(x => x.life); if (N < 2 || !C.items.length) return null;
+  const near = !C.done || C.total >= tr.budget * .4, mx = Math.max(1, near ? tr.budget : 0, ...P.map(s => s.cum)) * (near ? 1.13 : 1.2), sw = 1000 / N, pad = N > 45 ? 0 : N > 14 ? sw * .07 : sw * .045, Y = v => (1 - Math.max(0, v) / mx) * VG_H;
+  const box = (k, a, b, c) => { const h = Math.abs(Y(a) - Y(b)); return h > .05 ? [{ x: k * sw + pad, y: Math.min(Y(a), Y(b)), w: sw - 2 * pad, h, c }] : []; };
+  const B = P.map((s, k) => { const was = s.cum - s.v, n = Math.max(0, s.noted), top = was + n, ov = near ? Math.max(was, tr.budget) : Infinity;
+    return { u: box(k, 0, Math.min(was, s.cum), 'u'), b: s.v < 0 ? box(k, was, s.cum, 'r') : box(k, was, top, solo ? 'v' : 'n').concat(box(k, top, Math.max(top, s.cum - s.est), 'v'), box(k, Math.max(top, s.cum - s.est), s.cum, 'h'), s.cum > ov ? box(k, ov, s.cum, 'o') : []) }; });
+  /* une étiquette ne passe pas sur le mot « budget », ni hors du dessin (w : sa place) */
+  const yb = near ? Y(tr.budget) - 8 : 7, big = P.map((s, k) => ({ k, s, e: s.L.filter(e => e.amount < 0)[0], l: k / N > .45, y: (Y(s.cum - s.v) + Y(s.cum - s.v + s.noted)) / 2 })).filter(x => x.e && Y(x.s.cum - x.s.v) - Y(x.s.cum - x.s.v + x.s.noted) >= 14 && !((x.l ? x.k / N < .75 : (x.k + 1) / N < .26) && Math.abs(x.y - yb) < 15)).sort((a, b) => a.e.amount - b.e.amount).slice(0, 3);
+  return { mx, pad, sw, B, y: near ? Y(tr.budget) : null, tags: big.map(({ k, e, l, y }) => { const at = (l ? N - k : k + 1) / N; return { l, y, s: e.label, a: -e.amount, at, w: Math.min(.46, 1 - at) }; }), miss: C.miss ? { at: (N - C.miss / 2) / N, y: (Y(C.total) + VG_H) / 2 - 12 } : null };
+}
 function vgRelief(tr, C) {
-  const P = C.steps, N = P.length, solo = !C.items.some(x => x.life); if (N < 2 || !C.items.length) return '';
-  const near = !C.done || C.total >= tr.budget * .4, mx = Math.max(1, near ? tr.budget : 0, ...P.map(s => s.cum)) * (near ? 1.13 : 1.2), W = 1000, sw = W / N, pad = N > 45 ? 0 : N > 14 ? sw * .07 : sw * .045, Y = v => (1 - Math.max(0, v) / mx) * VG_H;
-  vgNow.g = { mx, pad, sw }; /* le film finit sur ce dessin-là */
-  const box = (k, a, b, c) => { const h = Math.abs(Y(a) - Y(b)); return h > .05 ? `<rect x="${(k * sw + pad).toFixed(1)}" y="${Math.min(Y(a), Y(b)).toFixed(1)}" width="${(sw - 2 * pad).toFixed(1)}" height="${h.toFixed(1)}" ${c}/>` : ''; };
-  const g = P.map((s, k) => { const was = s.cum - s.v, n = Math.max(0, s.noted), top = was + n, ov = near ? Math.max(was, tr.budget) : Infinity;
-    return `<g class="vg-k" data-k="${k}">${box(k, 0, Math.min(was, s.cum), 'class="u"')}<g class="vg-b">${s.v < 0 ? box(k, was, s.cum, 'class="r"') : box(k, was, top, solo ? 'class="v"' : 'class="n"') + box(k, top, Math.max(top, s.cum - s.est), 'class="v"') + box(k, Math.max(top, s.cum - s.est), s.cum, 'fill="url(#vg-hc)"') + (s.cum > ov ? box(k, ov, s.cum, 'class="o"') : '')}</g></g>`; }).join('');
-  /* une étiquette à gauche ne passe pas sur le mot « budget » */
-  const yb = near ? Y(tr.budget) - 8 : 7, big = P.map((s, k) => ({ k, s, e: s.L.filter(e => e.amount < 0)[0], l: k / N > .45, y: (Y(s.cum - s.v) + Y(s.cum - s.v + s.noted)) / 2 })).filter(x => x.e && Y(x.s.cum - x.s.v) - Y(x.s.cum - x.s.v + x.s.noted) >= 14 && !(x.l && x.k / N < .75 && Math.abs(x.y - yb) < 15)).sort((a, b) => a.e.amount - b.e.amount).slice(0, 3);
-  const tag = ({ k, e, l, y }) => { return `<span class="vg-tg${l ? ' l' : ''}" style="top:${y.toFixed(1)}px;${l ? 'right' : 'left'}:${((l ? N - k : k + 1) / N * 100).toFixed(1)}%"><b>${esc(e.label)}</b>${blE(-e.amount)}</span>`; };
-  const svg = `<svg id="vg-s" viewBox="0 0 ${W} ${VG_H}" preserveAspectRatio="none" role="img" aria-label="Ce qui a été dépensé, jour après jour"><defs><pattern id="vg-hc" width="7" height="5" patternUnits="userSpaceOnUse" patternTransform="scale(2.4 1)"><path d="M0 5L7 0" stroke="#fff" stroke-width="1.3"/></pattern></defs>${g}</svg>${near ? `<i class="vg-bl" style="top:${Y(tr.budget).toFixed(1)}px"></i>` : ''}<span class="vg-bt" style="top:${near ? (Y(tr.budget) - 15).toFixed(1) : 0}px">budget ${blE(tr.budget)}${near ? '' : ', bien plus haut'}</span>${big.map(tag).join('')}${C.miss ? `<span class="vg-un" style="left:${((N - C.miss / 2) / N * 100).toFixed(1)}%;top:${((Y(C.total) + VG_H) / 2 - 12).toFixed(1)}px">?</span>` : ''}`;
+  const P = C.steps, N = P.length, G = vgShape(tr, C); if (!G) return ''; vgNow.g = G; /* le film finit sur ce dessin-là */
+  const box = r => `<rect x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${r.w.toFixed(1)}" height="${r.h.toFixed(1)}" ${r.c === 'h' ? 'fill="url(#vg-hc)"' : `class="${r.c}"`}/>`;
+  const g = G.B.map((x, k) => `<g class="vg-k" data-k="${k}">${x.u.map(box).join('')}<g class="vg-b">${x.b.map(box).join('')}</g></g>`).join('');
+  const tag = ({ s, a, l, y, at, w }) => `<span class="vg-tg${l ? ' l' : ''}" style="top:${y.toFixed(1)}px;${l ? 'right' : 'left'}:${(at * 100).toFixed(1)}%${w < .459 ? `;max-width:${(w * 100).toFixed(1)}%` : ''}"><b>${esc(s)}</b>${blE(a)}</span>`, near = G.y != null;
+  const svg = `<svg id="vg-s" viewBox="0 0 1000 ${VG_H}" preserveAspectRatio="none" role="img" aria-label="Ce qui a été dépensé, jour après jour"><defs><pattern id="vg-hc" width="7" height="5" patternUnits="userSpaceOnUse" patternTransform="scale(2.4 1)"><path d="M0 5L7 0" stroke="#fff" stroke-width="1.3"/></pattern></defs>${g}</svg>${near ? `<i class="vg-bl" style="top:${G.y.toFixed(1)}px"></i>` : ''}<span class="vg-bt" style="top:${near ? (G.y - 15).toFixed(1) : 0}px">budget ${blE(tr.budget)}${near ? '' : ', bien plus haut'}</span>${G.tags.map(tag).join('')}${G.miss ? `<span class="vg-un" style="left:${(G.miss.at * 100).toFixed(1)}%;top:${G.miss.y.toFixed(1)}px">?</span>` : ''}`;
   return `<div class="vg-g" id="vg-g">${scrubWrap('trecap', svg, P.map(s => ({ t: s.i == null ? tr.start - 1 : s.i, v: s.cum })), { fx: k => (k + .5) / N, panel: 'vg-p', panelFn: vgRead, rest: () => { document.querySelectorAll('#vg-s .on').forEach(g => g.classList.remove('on')); return vgRest(); } })}</div><div class="vg-ax${N === 7 ? ' n7' : ''}">${vgAxis(tr, C)}</div>`;
 }
 
-/* sous le relief : ses couleurs, quand la moitié était partie, et ce qui n'est pas compté */
+/* les couleurs du dessin : [classe, mot] ; une seule se passe de légende */
+const vgKeys = C => { const G = C.items.some(x => x.life) ? [C.count && ['n', 'dépenses notées'], C.steps.some(s => s.life > 0) && ['v', vgLife(C)], C.est && ['h', 'vie estimée']].filter(Boolean) : []; return G.length > 1 ? G : []; };
+/* il y a un film à voir, donc à partager */
+const vgCan = C => C.steps.length > 2 && C.spent > 0;
+/* sous le relief : ses couleurs et « Partager », quand la moitié était partie, et ce qui n'est pas compté */
 function vgFacts(tr, C) {
-  const G = C.items.some(x => x.life) ? [C.count && ['n', 'dépenses notées'], C.steps.some(s => s.life > 0) && ['v', vgLife(C)], C.est && ['h', 'vie estimée']].filter(Boolean) : [], h = C.half, L = [];
+  const G = vgKeys(C), h = C.half, L = [];
   if (C.done && !C.miss && C.steps.length > 2 && C.total > 0) {
     const b = Math.round(C.before / C.total * 100), P = b >= 5 ? `${b} % avant le ${vgAway(tr) ? 'départ' : 'début'}` : '', H = h && h.i != null && h !== C.steps[C.steps.length - 1] ? h.n === 1 ? 'dès le premier jour' : `le ${VG_J[E.parts(h.i).wd].toLowerCase()} ${vgD(h.i)}` : '';
     if (P && H) L.push(`${P}, la moitié ${H}.`); else if (H) L.push(`La moitié était partie ${H}.`); else if (P) L.push(P + '.');
   }
   if (C.only) L.push(C.hab ? 'Votre quotidien a continué à côté, hors de ce total.' : 'Seules les dépenses notées sont comptées.');
-  return `${G.length > 1 ? `<div class="vg-lg">${G.map(([k, l]) => `<span><i class="${k}"></i>${l}</span>`).join('')}</div>` : ''}${L.length ? `<div class="vg-fx">${L.join(' ')}</div>` : ''}`;
+  const lg = G.length ? `<div class="vg-lg">${G.map(([k, l]) => `<span><i class="${k}"></i>${l}</span>`).join('')}</div>` : '', fx = L.length ? `<div class="vg-fx">${L.join(' ')}</div>` : '', go = vgCan(C) ? `<button class="vg-sh" data-a="vpOpen">${VG_SH}Partager</button>` : '';
+  return go ? `<div class="vg-ba">${lg || fx || '<span></span>'}${go}</div>${lg ? fx : ''}` : lg + fx;
 }
 
 /* ---------- la suite ---------- */
@@ -126,7 +142,7 @@ function vgView(tr) {
   const t = T(), C = E.tripRecap(S, tr, t), big = Math.max(C.total, C.spent) >= 1e6; vgNow = { tr, C }; if (vgF && vgF.id !== tr.id) vgF = null;
   return `<main class="page vg${vgF ? ' play' : ''}"><div class="vg-top">${backLink()}<button class="btn" data-a="editTrip" data-v="${esc(tr.id)}">Modifier</button></div>
 <div class="bleed blue vg-c"><div class="vg-h"><div><div class="vg-kk">${C.done ? 'Le récap' : 'Récap provisoire'}</div><h1>${esc(tr.name)}</h1><div class="mut">${vgWhen(tr)}</div></div><span class="vg-i" aria-hidden="true">${tripIco(tr)}</span></div>
-<div class="vg-r${big ? ' big' : ''}"><div id="vg-p" class="vg-p">${vgRest()}</div>${C.steps.length > 2 && C.spent > 0 && !vgStill() ? '<button class="vg-re" data-a="vgPlay"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1l9 5-9 5z" fill="currentColor"/></svg>Revoir</button>' : ''}</div>${vgRelief(tr, C)}${vgFacts(tr, C)}${vgTodo(tr, C, t)}</div>
+<div class="vg-r${big ? ' big' : ''}"><div id="vg-p" class="vg-p">${vgRest()}</div>${vgCan(C) && !vgStill() ? '<button class="vg-re" data-a="vgPlay"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1l9 5-9 5z" fill="currentColor"/></svg>Revoir</button>' : ''}</div>${vgRelief(tr, C)}${vgFacts(tr, C)}${vgTodo(tr, C, t)}</div>
 ${vgMore(C)}${vgBlocks(C)}${vgBook(tr, C)}${vgPeers(tr, C)}</main>`;
 }
 /* avant la fin : un mot gris tout en bas de la page du projet, dès qu'il y a quelque chose à relire */

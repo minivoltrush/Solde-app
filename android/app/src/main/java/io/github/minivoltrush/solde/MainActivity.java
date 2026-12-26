@@ -394,21 +394,23 @@ public class MainActivity extends Activity {
       runOnUiThread(() -> startActivity(Intent.createChooser(i, "Envoyer l'export")));
     }
 
-    /* Image à partager (cash flow, solde/flux.js) : PNG reçu en base64, enregistré dans Images › Solde, puis menu Partager */
+    /* Image à partager (cash flow, année, semaine en Bourse), ou animation du récap d'un projet (previsionnel/recap-partage.js) : PNG, ou GIF
+       d'après son nom, reçu en base64, enregistré dans Images › Solde, puis menu Partager */
     @JavascriptInterface public void shareImage(String name, String b64) throws Exception {
-      byte[] png = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+      byte[] img = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+      String type = name.endsWith(".gif") ? "image/gif" : "image/png";
       ContentValues cv = new ContentValues();
       cv.put(MediaStore.Images.Media.DISPLAY_NAME, name);
-      cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+      cv.put(MediaStore.Images.Media.MIME_TYPE, type);
       cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Solde");
       Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
-      try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(png); }
+      try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(img); }
       Intent i = new Intent(Intent.ACTION_SEND);
-      i.setType("image/png");
+      i.setType(type);
       i.putExtra(Intent.EXTRA_STREAM, u);
       i.setClipData(android.content.ClipData.newRawUri(name, u));
       i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-      runOnUiThread(() -> startActivity(Intent.createChooser(i, "Partager le cash flow")));
+      runOnUiThread(() -> startActivity(Intent.createChooser(i, "Partager")));
     }
 
     /* Bilan de patrimoine (patrimoine/rapport-page.js) : PDF reçu en base64, enregistré dans Téléchargements, puis menu Partager */

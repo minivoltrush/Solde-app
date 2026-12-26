@@ -316,6 +316,7 @@ require('./carte.js')(E, eq); require('./recherche.js')(E, eq); require('./calcu
 require('./programme.js')(E, eq);
 require('./voyages.js')(E, eq);
 require('./recap-projet.js')(E, eq);
+require('./gif.js')(require('../src/calc/gif.js'), eq);
 require('./sur-mesure.js')(E, eq);
 require('./selon-le-jour.js')(E, eq);
 require('./ordre.js')(E, eq);

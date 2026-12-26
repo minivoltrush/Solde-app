@@ -182,7 +182,7 @@ function amountBox(id, value, attrs, cls, pre) {
 function sheetHTML() {
   if (!ui.sheet) { shownSheet = null; return ''; }
   const enter = shownSheet !== ui.sheet ? ' enter' : ''; shownSheet = ui.sheet;
-  const inner = { mark: markSheet, again: againSheet, achat: buySheet, cdtot: cdTotSheet, cdset: cdSetSheet, bk: dvSheet, bkopen: dvOpenSheet, sit: sitSheet, bdest: bdEstSheet, bdev: bdEvSheet, bdpay: bdPaySheet, bdrules: bdRulesSheet, bdlink: bdLinkSheet, envie: wishSheet, envieachat: wiBuySheet, pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripadj: tmSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, prevenir: soSheet, mesure: mesureSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, news: newsSheet, ord: ordSheet, syLink: syLinkSheet }[ui.sheet]();
+  const inner = { vgif: vpSheet, mark: markSheet, again: againSheet, achat: buySheet, cdtot: cdTotSheet, cdset: cdSetSheet, bk: dvSheet, bkopen: dvOpenSheet, sit: sitSheet, bdest: bdEstSheet, bdev: bdEvSheet, bdpay: bdPaySheet, bdrules: bdRulesSheet, bdlink: bdLinkSheet, envie: wishSheet, envieachat: wiBuySheet, pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripadj: tmSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, prevenir: soSheet, mesure: mesureSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, news: newsSheet, ord: ordSheet, syLink: syLinkSheet }[ui.sheet]();
   return `<div class="scrim${enter}" data-a="close"></div><div class="sheet${enter}" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div>`;
 }
 const head = t => `<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:18px">${t}</strong><button class="link" data-a="close">Fermer</button></div>`;
@@ -4084,11 +4084,13 @@ Object.assign(CHG, {
    'trecap'). À la fin, il s'ouvre de lui-même, une fois, à la place de l'accueil (vgCheck : au lancement, au retour dans l'app, après une mise à
    jour des soldes ; tr.seen, le jour où il a été montré ; settings.vgPop, activé d'office). Il se joue alors comme un film, « Revoir » le
    rejoue : chaque dépense, nommée à côté du total, se pose sur son jour (recap-film.js, qui dessine tout ; ici, seulement son horloge et sa fin).
+   « Partager » en fait un GIF (recap-partage.js).
    Dépend de : E.tripRecap, tripPeers, tripReady (calc/recap-projet.js), E.blocks (calc/mosaique.js), scrubWrap (socle/graphe-doigt.js), trE
    (projet-jours.js), tripOf, tripIco, tripLeft, tripWhere (voyages.js), blE (solde/bilan.js), bestLivret (epargne/projets.js).
    Règle : les chiffres de la page du projet, et rien d'estimé sans le dire. Partout les mêmes couleurs : ce qui est noté en bleu clair, la vie
    en neutre (blanche sur le bleu, ardoise sur le clair, --vie) ; sans vie comptée, le noté prend le bleu plein. Une dépense s'ouvre d'un toucher
    pour être corrigée. */
+const VG_SH = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const VG_H = 150, VG_J = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 /* un voyage, ou un projet chez soi : les mots changent (départ, début) */
 const vgAway = tr => !tr.home && !E.tripHome(tr.name, tr.ico);
@@ -4104,18 +4106,21 @@ const vgName = (tr, s) => s.i == null ? 'Avant le ' + (vgAway(tr) ? 'départ' : 
 let vgNow = null; /* ce que la page montre, gardé pour la lecture au doigt et le film */
 
 /* ---------- le bandeau : le total, puis le relief ---------- */
-const vgNum = (v, ap) => { if (S.settings.hidden) return '••••'; const [a, b] = fmt(Math.abs(v)).replace(/\s?€$/, '').split(','); return `${ap ? '<small class="a">≈</small>' : ''}${v < 0 ? '−' : ''}${a}<small>,${b} €</small>`; };
+/* un montant en grand : [signe et euros, centimes] */
+const vgCut = v => { const [a, b] = fmt(Math.abs(v)).replace(/\s?€$/, '').split(','); return [(v < 0 ? '−' : '') + a, `,${b} €`]; };
+const vgNum = (v, ap) => { if (S.settings.hidden) return '••••'; const [a, b] = vgCut(v); return `${ap ? '<small class="a">≈</small>' : ''}${a}<small>${b}</small>`; };
 const vgPanel = (a, n, v) => `<div class="vg-a">${a}</div><div class="num" id="vg-n">${n}</div><div class="vg-v">${v}</div>`;
 /* ce que le total dit du budget ; des jours manquent encore : aucun verdict */
-function vgVerdict() {
+function vgSay() {
   const { tr, C } = vgNow, g = C.gap, B = blE(tr.budget), abs = blE(Math.abs(g)), end = C.done && !C.miss;
-  const say = Math.abs(g) < 100 && end ? `Tout juste votre budget de ${B}` : g < 0 ? `<b>${abs}</b> au-dessus de votre budget de ${B}` : end ? `<b>${abs}</b> sous votre budget de ${B}` : `Il reste <b>${abs}</b> sur ${B}`;
-  return `<span class="vg-w${g < 0 ? ' ko' : ''}">${say}</span>`;
+  return Math.abs(g) < 100 && end ? `Tout juste votre budget de ${B}` : g < 0 ? `<b>${abs}</b> au-dessus de votre budget de ${B}` : end ? `<b>${abs}</b> sous votre budget de ${B}` : `Il reste <b>${abs}</b> sur ${B}`;
 }
+const vgVerdict = () => `<span class="vg-w${vgNow.C.gap < 0 ? ' ko' : ''}">${vgSay()}</span>`;
 /* au repos : le total, et ce qu'il dit du budget */
+const vgLine = C => C.miss ? `Dépensé, sans ${C.miss > 1 ? 'les ' + C.miss + ' derniers jours' : 'le dernier jour'}` : C.done ? 'Dépensé en tout' : C.now ? `Dépensé jusqu'ici, jour ${C.now} sur ${C.n}` : 'Déjà dépensé';
 function vgRest() {
   const { C } = vgNow;
-  return vgPanel(C.miss ? `Dépensé, sans ${C.miss > 1 ? 'les ' + C.miss + ' derniers jours' : 'le dernier jour'}` : C.done ? 'Dépensé en tout' : C.now ? `Dépensé jusqu'ici, jour ${C.now} sur ${C.n}` : 'Déjà dépensé', vgNum(C.done ? C.total : C.spent, C.est), vgVerdict());
+  return vgPanel(vgLine(C), vgNum(C.done ? C.total : C.spent, C.est), vgVerdict());
 }
 /* une étape lue au doigt : le jour, ce qui était dépensé jusque-là, ce qui s'est ajouté */
 function vgRead(k) {
@@ -4124,40 +4129,51 @@ function vgRead(k) {
   return vgPanel(vgName(tr, s) + (s.i == null ? '' : ` · jour ${s.n} sur ${C.n}`), vgNum(s.cum, C.steps.slice(0, k + 1).some(x => x.est > 0)), `<span class="vg-t">${s.fut && !s.v ? 'à venir' : s.unk && !s.v ? 'pas encore lu dans vos soldes' : s.v ? `<b>${s.v < 0 ? '−' : '+'} ${blE(Math.abs(s.v))}</b> ${L.join(', ')}` : 'rien ce jour-là'}</span>`);
 }
 /* les jours sous le relief : des numéros, le mois à chaque changement quand il y en a plusieurs ; jamais collés à « avant » ni à aujourd'hui */
-function vgAxis(tr, C) {
+function vgDays(tr, C) {
   const P = C.steps, N = P.length, many = E.parts(tr.start).m !== E.parts(tr.end).m || tr.end - tr.start > 30, st = Math.max(1, Math.ceil(N / (many ? 6 : 9))), nk = C.done ? -1 : P.findIndex(s => s.i === T()), first = P[0].i == null ? Math.ceil(N * .1) : 0; let m = -1;
-  return P.map((s, k) => {
-    if (s.i == null) return `<span style="left:${(50 / N).toFixed(1)}%">avant</span>`; const on = k === nk; if (!on && ((N - 1 - k) % st || (k && k < first) || (nk >= 0 && Math.abs(k - nk) < st * .7))) return '';
+  return P.flatMap((s, k) => {
+    if (s.i == null) return nk > 0 && nk < first ? [] : [{ at: .5 / N, j: '', d: 'avant' }]; const on = k === nk; if (!on && ((N - 1 - k) % st || (k && k < first) || (nk >= 0 && Math.abs(k - nk) < st * .7))) return [];
     const p = E.parts(s.i), mo = many && p.m !== m; m = p.m;
-    return `<span class="${on ? 'on' : s.fut ? 'f' : ''}" style="left:${((k + .5) / N * 100).toFixed(1)}%">${N < 8 ? `<i>${JC[p.wd]} </i>` : ''}${p.d}${mo && N > 7 ? ' ' + MOIS_C[p.m] : ''}</span>`;
-  }).join('');
+    return [{ at: (k + .5) / N, c: on ? 'on' : s.fut ? 'f' : '', j: N < 8 ? JC[p.wd] + ' ' : '', d: p.d + (mo && N > 7 ? ' ' + MOIS_C[p.m] : '') }];
+  });
 }
+const vgAxis = (tr, C) => vgDays(tr, C).map(x => `<span${x.c == null ? '' : ` class="${x.c}"`} style="left:${(x.at * 100).toFixed(1)}%">${x.j ? `<i>${x.j}</i>` : ''}${x.d}</span>`).join('');
 /* Le relief : une marche par jour, du bas jusqu'à ce qui était dépensé ; en clair ce qui est noté, en plein la vie, hachuré ce qui est estimé, en
    corail ce qui passe le budget ; un remboursement se retire de la vie du même jour. Les plus grosses dépenses portent leur nom, du côté libre : à droite, dans l'ombre des jours suivants, puis à
    gauche, dans le ciel. Une fois terminé, un budget très loin au-dessus n'écrase pas le dessin : il est seulement dit. */
+function vgShape(tr, C) {
+  const P = C.steps, N = P.length, solo = !C.items.some(x => x.life); if (N < 2 || !C.items.length) return null;
+  const near = !C.done || C.total >= tr.budget * .4, mx = Math.max(1, near ? tr.budget : 0, ...P.map(s => s.cum)) * (near ? 1.13 : 1.2), sw = 1000 / N, pad = N > 45 ? 0 : N > 14 ? sw * .07 : sw * .045, Y = v => (1 - Math.max(0, v) / mx) * VG_H;
+  const box = (k, a, b, c) => { const h = Math.abs(Y(a) - Y(b)); return h > .05 ? [{ x: k * sw + pad, y: Math.min(Y(a), Y(b)), w: sw - 2 * pad, h, c }] : []; };
+  const B = P.map((s, k) => { const was = s.cum - s.v, n = Math.max(0, s.noted), top = was + n, ov = near ? Math.max(was, tr.budget) : Infinity;
+    return { u: box(k, 0, Math.min(was, s.cum), 'u'), b: s.v < 0 ? box(k, was, s.cum, 'r') : box(k, was, top, solo ? 'v' : 'n').concat(box(k, top, Math.max(top, s.cum - s.est), 'v'), box(k, Math.max(top, s.cum - s.est), s.cum, 'h'), s.cum > ov ? box(k, ov, s.cum, 'o') : []) }; });
+  /* une étiquette ne passe pas sur le mot « budget », ni hors du dessin (w : sa place) */
+  const yb = near ? Y(tr.budget) - 8 : 7, big = P.map((s, k) => ({ k, s, e: s.L.filter(e => e.amount < 0)[0], l: k / N > .45, y: (Y(s.cum - s.v) + Y(s.cum - s.v + s.noted)) / 2 })).filter(x => x.e && Y(x.s.cum - x.s.v) - Y(x.s.cum - x.s.v + x.s.noted) >= 14 && !((x.l ? x.k / N < .75 : (x.k + 1) / N < .26) && Math.abs(x.y - yb) < 15)).sort((a, b) => a.e.amount - b.e.amount).slice(0, 3);
+  return { mx, pad, sw, B, y: near ? Y(tr.budget) : null, tags: big.map(({ k, e, l, y }) => { const at = (l ? N - k : k + 1) / N; return { l, y, s: e.label, a: -e.amount, at, w: Math.min(.46, 1 - at) }; }), miss: C.miss ? { at: (N - C.miss / 2) / N, y: (Y(C.total) + VG_H) / 2 - 12 } : null };
+}
 function vgRelief(tr, C) {
-  const P = C.steps, N = P.length, solo = !C.items.some(x => x.life); if (N < 2 || !C.items.length) return '';
-  const near = !C.done || C.total >= tr.budget * .4, mx = Math.max(1, near ? tr.budget : 0, ...P.map(s => s.cum)) * (near ? 1.13 : 1.2), W = 1000, sw = W / N, pad = N > 45 ? 0 : N > 14 ? sw * .07 : sw * .045, Y = v => (1 - Math.max(0, v) / mx) * VG_H;
-  vgNow.g = { mx, pad, sw }; /* le film finit sur ce dessin-là */
-  const box = (k, a, b, c) => { const h = Math.abs(Y(a) - Y(b)); return h > .05 ? `<rect x="${(k * sw + pad).toFixed(1)}" y="${Math.min(Y(a), Y(b)).toFixed(1)}" width="${(sw - 2 * pad).toFixed(1)}" height="${h.toFixed(1)}" ${c}/>` : ''; };
-  const g = P.map((s, k) => { const was = s.cum - s.v, n = Math.max(0, s.noted), top = was + n, ov = near ? Math.max(was, tr.budget) : Infinity;
-    return `<g class="vg-k" data-k="${k}">${box(k, 0, Math.min(was, s.cum), 'class="u"')}<g class="vg-b">${s.v < 0 ? box(k, was, s.cum, 'class="r"') : box(k, was, top, solo ? 'class="v"' : 'class="n"') + box(k, top, Math.max(top, s.cum - s.est), 'class="v"') + box(k, Math.max(top, s.cum - s.est), s.cum, 'fill="url(#vg-hc)"') + (s.cum > ov ? box(k, ov, s.cum, 'class="o"') : '')}</g></g>`; }).join('');
-  /* une étiquette à gauche ne passe pas sur le mot « budget » */
-  const yb = near ? Y(tr.budget) - 8 : 7, big = P.map((s, k) => ({ k, s, e: s.L.filter(e => e.amount < 0)[0], l: k / N > .45, y: (Y(s.cum - s.v) + Y(s.cum - s.v + s.noted)) / 2 })).filter(x => x.e && Y(x.s.cum - x.s.v) - Y(x.s.cum - x.s.v + x.s.noted) >= 14 && !(x.l && x.k / N < .75 && Math.abs(x.y - yb) < 15)).sort((a, b) => a.e.amount - b.e.amount).slice(0, 3);
-  const tag = ({ k, e, l, y }) => { return `<span class="vg-tg${l ? ' l' : ''}" style="top:${y.toFixed(1)}px;${l ? 'right' : 'left'}:${((l ? N - k : k + 1) / N * 100).toFixed(1)}%"><b>${esc(e.label)}</b>${blE(-e.amount)}</span>`; };
-  const svg = `<svg id="vg-s" viewBox="0 0 ${W} ${VG_H}" preserveAspectRatio="none" role="img" aria-label="Ce qui a été dépensé, jour après jour"><defs><pattern id="vg-hc" width="7" height="5" patternUnits="userSpaceOnUse" patternTransform="scale(2.4 1)"><path d="M0 5L7 0" stroke="#fff" stroke-width="1.3"/></pattern></defs>${g}</svg>${near ? `<i class="vg-bl" style="top:${Y(tr.budget).toFixed(1)}px"></i>` : ''}<span class="vg-bt" style="top:${near ? (Y(tr.budget) - 15).toFixed(1) : 0}px">budget ${blE(tr.budget)}${near ? '' : ', bien plus haut'}</span>${big.map(tag).join('')}${C.miss ? `<span class="vg-un" style="left:${((N - C.miss / 2) / N * 100).toFixed(1)}%;top:${((Y(C.total) + VG_H) / 2 - 12).toFixed(1)}px">?</span>` : ''}`;
+  const P = C.steps, N = P.length, G = vgShape(tr, C); if (!G) return ''; vgNow.g = G; /* le film finit sur ce dessin-là */
+  const box = r => `<rect x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${r.w.toFixed(1)}" height="${r.h.toFixed(1)}" ${r.c === 'h' ? 'fill="url(#vg-hc)"' : `class="${r.c}"`}/>`;
+  const g = G.B.map((x, k) => `<g class="vg-k" data-k="${k}">${x.u.map(box).join('')}<g class="vg-b">${x.b.map(box).join('')}</g></g>`).join('');
+  const tag = ({ s, a, l, y, at, w }) => `<span class="vg-tg${l ? ' l' : ''}" style="top:${y.toFixed(1)}px;${l ? 'right' : 'left'}:${(at * 100).toFixed(1)}%${w < .459 ? `;max-width:${(w * 100).toFixed(1)}%` : ''}"><b>${esc(s)}</b>${blE(a)}</span>`, near = G.y != null;
+  const svg = `<svg id="vg-s" viewBox="0 0 1000 ${VG_H}" preserveAspectRatio="none" role="img" aria-label="Ce qui a été dépensé, jour après jour"><defs><pattern id="vg-hc" width="7" height="5" patternUnits="userSpaceOnUse" patternTransform="scale(2.4 1)"><path d="M0 5L7 0" stroke="#fff" stroke-width="1.3"/></pattern></defs>${g}</svg>${near ? `<i class="vg-bl" style="top:${G.y.toFixed(1)}px"></i>` : ''}<span class="vg-bt" style="top:${near ? (G.y - 15).toFixed(1) : 0}px">budget ${blE(tr.budget)}${near ? '' : ', bien plus haut'}</span>${G.tags.map(tag).join('')}${G.miss ? `<span class="vg-un" style="left:${(G.miss.at * 100).toFixed(1)}%;top:${G.miss.y.toFixed(1)}px">?</span>` : ''}`;
   return `<div class="vg-g" id="vg-g">${scrubWrap('trecap', svg, P.map(s => ({ t: s.i == null ? tr.start - 1 : s.i, v: s.cum })), { fx: k => (k + .5) / N, panel: 'vg-p', panelFn: vgRead, rest: () => { document.querySelectorAll('#vg-s .on').forEach(g => g.classList.remove('on')); return vgRest(); } })}</div><div class="vg-ax${N === 7 ? ' n7' : ''}">${vgAxis(tr, C)}</div>`;
 }
 
-/* sous le relief : ses couleurs, quand la moitié était partie, et ce qui n'est pas compté */
+/* les couleurs du dessin : [classe, mot] ; une seule se passe de légende */
+const vgKeys = C => { const G = C.items.some(x => x.life) ? [C.count && ['n', 'dépenses notées'], C.steps.some(s => s.life > 0) && ['v', vgLife(C)], C.est && ['h', 'vie estimée']].filter(Boolean) : []; return G.length > 1 ? G : []; };
+/* il y a un film à voir, donc à partager */
+const vgCan = C => C.steps.length > 2 && C.spent > 0;
+/* sous le relief : ses couleurs et « Partager », quand la moitié était partie, et ce qui n'est pas compté */
 function vgFacts(tr, C) {
-  const G = C.items.some(x => x.life) ? [C.count && ['n', 'dépenses notées'], C.steps.some(s => s.life > 0) && ['v', vgLife(C)], C.est && ['h', 'vie estimée']].filter(Boolean) : [], h = C.half, L = [];
+  const G = vgKeys(C), h = C.half, L = [];
   if (C.done && !C.miss && C.steps.length > 2 && C.total > 0) {
     const b = Math.round(C.before / C.total * 100), P = b >= 5 ? `${b} % avant le ${vgAway(tr) ? 'départ' : 'début'}` : '', H = h && h.i != null && h !== C.steps[C.steps.length - 1] ? h.n === 1 ? 'dès le premier jour' : `le ${VG_J[E.parts(h.i).wd].toLowerCase()} ${vgD(h.i)}` : '';
     if (P && H) L.push(`${P}, la moitié ${H}.`); else if (H) L.push(`La moitié était partie ${H}.`); else if (P) L.push(P + '.');
   }
   if (C.only) L.push(C.hab ? 'Votre quotidien a continué à côté, hors de ce total.' : 'Seules les dépenses notées sont comptées.');
-  return `${G.length > 1 ? `<div class="vg-lg">${G.map(([k, l]) => `<span><i class="${k}"></i>${l}</span>`).join('')}</div>` : ''}${L.length ? `<div class="vg-fx">${L.join(' ')}</div>` : ''}`;
+  const lg = G.length ? `<div class="vg-lg">${G.map(([k, l]) => `<span><i class="${k}"></i>${l}</span>`).join('')}</div>` : '', fx = L.length ? `<div class="vg-fx">${L.join(' ')}</div>` : '', go = vgCan(C) ? `<button class="vg-sh" data-a="vpOpen">${VG_SH}Partager</button>` : '';
+  return go ? `<div class="vg-ba">${lg || fx || '<span></span>'}${go}</div>${lg ? fx : ''}` : lg + fx;
 }
 
 /* ---------- la suite ---------- */
@@ -4207,7 +4223,7 @@ function vgView(tr) {
   const t = T(), C = E.tripRecap(S, tr, t), big = Math.max(C.total, C.spent) >= 1e6; vgNow = { tr, C }; if (vgF && vgF.id !== tr.id) vgF = null;
   return `<main class="page vg${vgF ? ' play' : ''}"><div class="vg-top">${backLink()}<button class="btn" data-a="editTrip" data-v="${esc(tr.id)}">Modifier</button></div>
 <div class="bleed blue vg-c"><div class="vg-h"><div><div class="vg-kk">${C.done ? 'Le récap' : 'Récap provisoire'}</div><h1>${esc(tr.name)}</h1><div class="mut">${vgWhen(tr)}</div></div><span class="vg-i" aria-hidden="true">${tripIco(tr)}</span></div>
-<div class="vg-r${big ? ' big' : ''}"><div id="vg-p" class="vg-p">${vgRest()}</div>${C.steps.length > 2 && C.spent > 0 && !vgStill() ? '<button class="vg-re" data-a="vgPlay"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1l9 5-9 5z" fill="currentColor"/></svg>Revoir</button>' : ''}</div>${vgRelief(tr, C)}${vgFacts(tr, C)}${vgTodo(tr, C, t)}</div>
+<div class="vg-r${big ? ' big' : ''}"><div id="vg-p" class="vg-p">${vgRest()}</div>${vgCan(C) && !vgStill() ? '<button class="vg-re" data-a="vgPlay"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1l9 5-9 5z" fill="currentColor"/></svg>Revoir</button>' : ''}</div>${vgRelief(tr, C)}${vgFacts(tr, C)}${vgTodo(tr, C, t)}</div>
 ${vgMore(C)}${vgBlocks(C)}${vgBook(tr, C)}${vgPeers(tr, C)}</main>`;
 }
 /* avant la fin : un mot gris tout en bas de la page du projet, dès qu'il y a quelque chose à relire */
@@ -4260,19 +4276,21 @@ Object.assign(A, {
    jour. Elle se laisse lire, se pose sur son jour et laisse la place à la suivante ; la vie du jour a la sienne. Une dépense répartie se coupe en
    parts égales, une par jour. Quand le reste d'un jour passe aux suivants, les cases « prévu » s'affichent d'abord, et ce reste glisse (sur le lendemain
    seul, avec un montant par jour) ; à la fin, les jours s'empilent et retrouvent le relief du récap. Sinon, les fiches vont droit sur le relief.
-   Dépend de : E.tripFilm, E.tripActs (calc/recap-projet.js), vgNow, vgNum, vgName, vgLife, vgUp, vgVerdict, VG_H (recap.js), blE (solde/bilan.js), trE.
+   Dépend de : E.tripFilm, E.tripActs (calc/recap-projet.js), vgNow, vgNum, vgName, vgLife, vgUp, vgLine, vgVerdict, VG_H (recap.js), blE (solde/bilan.js), trE.
    Règle : le dessin est posé par-dessus le relief, sans rien changer à la page ; chaque image se calcule d'après l'heure seule (vfAt, en pixels), et le
    nombre en tête est toujours la somme de ce qui est posé. Une dépense notée n'est jamais en corail : seul ce qui part vers les jours suivants l'est. */
 const vfE = x => { x = Math.max(0, Math.min(1, x)); return x < .5 ? 2 * x * x : 1 - Math.pow(2 - 2 * x, 2) / 2; }, vfL = (a, b, q) => a + (b - a) * q;
 /* les mots d'une ligne de fiche : son nom, et ce qu'elle change aux jours */
 const vfNm = (C, r) => r.m === 'life' || r.m === 'est' ? vgUp(vgLife(C, r.m === 'est')) : r.l.length > 1 ? r.l.join(', ') : r.l[0] + (r.n > 1 ? ' × ' + r.n : '');
-const vfEf = (F, r) => r.q === 'split' ? trE(Math.round(r.a / F.cols.length)) + ' par jour' : Math.abs(r.cut || 0) >= 50 ? `${blE(Math.abs(r.cut))} de ${r.cut > 0 ? 'moins' : 'plus'} par jour` : '';
+const vfEf = (F, r, U) => r.q === 'split' ? U.t(Math.round(r.a / F.cols.length)) + ' par jour' : !U.pc && Math.abs(r.cut || 0) >= 50 ? `${U.b(Math.abs(r.cut))} de ${r.cut > 0 ? 'moins' : 'plus'} par jour` : '';
+/* comment un montant s'écrit, en rond (b) ou exact (t) : en euros ; le film partagé peut aussi le dire en parts du budget (recap-partage.js) */
+const vfEuro = { b: v => blE(v), t: v => trE(v) };
 
 /* le film : ses fiches (A) et leur horaire, en ms (t0 : elle arrive, off : elle part, t1 : elle est posée ; s0, s1 : le reste du jour glisse), le chemin
    de chaque morceau jusqu'au relief (at : le bas de chaque jour), et l'échelle des cases */
-function vfOpen() {
-  const { tr, C, g } = vgNow; if (!g) return null; const F = E.tripFilm(S, tr, T(), C), A = E.tripActs(C, F), P = C.steps, n = F ? F.cols.length : 0, nb = P.filter(s => !s.fut).length; if (!A.length) return null;
-  const by = P.map(() => []), split = A.filter(a => a.k == null), at = P.map(s => s.cum - s.v), days = F ? F.days : []; A.forEach(a => { if (a.k != null) by[a.k].push(a); a.R.forEach(r => { r.nm = vfNm(C, r); r.ef = vfEf(F, r); }); });
+function vfOpen(U) {
+  const o = vgNow, { tr, C, g } = o; U = U || vfEuro; if (!g) return null; const F = E.tripFilm(S, tr, T(), C), A = E.tripActs(C, F), P = C.steps, n = F ? F.cols.length : 0, nb = P.filter(s => !s.fut).length; if (!A.length) return null;
+  const by = P.map(() => []), split = A.filter(a => a.k == null), at = P.map(s => s.cum - s.v), days = F ? F.days : []; A.forEach(a => { if (a.k != null) by[a.k].push(a); a.R.forEach(r => { r.nm = vfNm(C, r); r.ef = vfEf(F, r, U); }); });
   /* payé ce jour-là, mais réparti ; un remboursement du même jour s'en retire dans le relief (q) */
   const paid = P.map((s, k) => split.reduce((v, a) => v + a.R[0].P.reduce((x, p) => x + (p.k === k ? p.a : 0), 0), 0)); split.forEach(a => a.R[0].P.forEach(p => { p.q = Math.max(0, Math.min(1, P[p.k].noted / paid[p.k])); p.at = at[p.k]; at[p.k] += p.a * p.q; }));
   /* le temps de lire, au premier passage d'un nom ; ce qui explique (une dépense répartie, le premier reste, le premier dépassement) garde son allure,
@@ -4292,7 +4310,7 @@ function vfOpen() {
   /* l'échelle : les cases et les barres ; une barre démesurée (un hôtel) est coupée en haut, son montant reste écrit */
   const top = P.map((s, k) => s.fut ? 0 : Math.max(0, s.v - paid[k]) + (F && F.cols.includes(k) ? F.share : 0));
   const cas = F ? Math.max(...F.box, ...days.flatMap(d => d.box.concat(d.next || []))) + F.share : 1, max = Math.max(cas, Math.min(cas * 2.4, ...[Math.max(...top)]));
-  return { F, A, by, split, paid, at, top, max, t4, end: t4 + (F ? 950 : 400), t1: F ? 1500 : 0, lab: !!F && P.length < 8, days };
+  return { o, U, F, A, by, split, paid, at, top, max, t4, end: t4 + (F ? 950 : 400), t1: F ? 1500 : 0, lab: !!F && P.length < 8, days };
 }
 /* une image ; vrai quand le film est fini. Après une pause (téléphone verrouillé), il reprend où il en était */
 function vfTick(f, now) {
@@ -4301,7 +4319,7 @@ function vfTick(f, now) {
 /* ce qu'on voit à l'instant t, en pixels. G : { W : largeur du dessin, x, y, w, h : la place de la fiche } ; rend R : les rectangles, L : les montants posés sur
    le dessin, K : les textes des fiches, a, n, v : la ligne, le nombre et le reste en tête, m : du film (0) au relief (1), up : les jours finis */
 function vfAt(X, t, G) {
-  const { tr, C, g } = vgNow, { F, A, max } = X, P = C.steps, z1 = G.W / 1000, W = g.sw * z1, m = F ? vfE((t - X.t4) / 700) : 1, pad = vfL(W * (P.length > 9 ? .1 : .16), g.pad * z1, m), w = W - 2 * pad, x = c => c * W + pad, mid = c => (c + .5) * W;
+  const { tr, C, g } = X.o, { U, F, A, max } = X, P = C.steps, z1 = G.W / 1000, W = g.sw * z1, m = F ? vfE((t - X.t4) / 700) : 1, pad = vfL(W * (P.length > 9 ? .1 : .16), g.pad * z1, m), w = W - 2 * pad, x = c => c * W + pad, mid = c => (c + .5) * W;
   const Yf = v => VG_H - Math.max(0, Math.min(v, max)) / (max * 1.24) * VG_H, Yr = v => VG_H - Math.max(0, Math.min(v, g.mx)) / g.mx * VG_H, n = F ? F.cols.length : 0, dj = F ? Math.min(70, 260 / n) : 0, R = [], L = [], K = [], up = [];
   /* où en est une fiche dans son vol ; ses parts, quand elle est répartie, partent l'une après l'autre (j) */
   const u1 = (a, j) => t >= a.t1 ? 1 : vfE((t - a.off - (j || 0) * dj) / (a.t1 - a.off - (a.k == null ? (n - 1) * dj : 0))), u = a => a.k == null ? F.cols.reduce((s, c, j) => s + u1(a, j), 0) / n : u1(a);
@@ -4320,7 +4338,7 @@ function vfAt(X, t, G) {
       let v = F.box[j], ap = 0, o = vfE((t - 150 - j * Math.min(200, 700 / n)) / 400) * (1 - m);
       X.days.forEach((d, q) => { if (q > j) return; v = vfL(v, d.box[j - q], E2[q].r); if (q < j && d.next) v = vfL(v, d.next[j - q - 1], vfE(E2[q].e)); if (q === j) { ap = Math.max(0, pile(c).ap); if (d.next) o *= 1 - vfE(E2[q].e / .4); } });
       if (v > 0) { const y0 = Yf(F.share + ap + v * vfE((t - 150) / 700)), y1 = Yf(shz(j) + ap); rect(x(c), y0, w, y1 - y0, 'b', o); }
-      if (X.lab) say(mid(c), Yf(F.share + F.box[j]) - 2, blE(F.share + F.box[j]), vfE((t - 500 - j * 120) / 250) * (1 - vfE((t - X.t1 + 60) / 200)));
+      if (X.lab) say(mid(c), Yf(F.share + F.box[j]) - 2, U.b(F.share + F.box[j]), vfE((t - 500 - j * 120) / 250) * (1 - vfE((t - X.t1 + 60) / 200)));
     });
     /* ce qui glisse : le reste en blanc, un dépassement en corail */
     X.days.forEach((d, q) => {
@@ -4328,7 +4346,7 @@ function vfAt(X, t, G) {
       if (!d.next.length) { if (d.left >= 50) { const y0 = Yf(a0 + d.use + d.left), y1 = Yf(a0 + d.use); rect(x(d.k), y0 - 14 * e, w, y1 - y0, 'l', .5 * (1 - e)); } return; }
       if (abs < 50) return; const h = abs / N, from = a0 + (plus ? d.use : Math.max(0, d.use - abs)), dl = d.next[0] - d.box[1], o = (plus ? .5 : .9) * (1 - vfE((p - .84) / .14)), arc = Math.sin(Math.PI * p) * 12;
       J.forEach(j => { const c = F.cols[q + 1 + j], lo = F.share + Math.min(d.box[1 + j], d.next[j]), hi = F.share + Math.max(d.box[1 + j], d.next[j]), y0 = vfL(Yf(from + (j + 1) * h), Yf(hi), e) - arc; rect(vfL(x(d.k), x(c), e), y0, w, vfL(Yf(from + j * h), Yf(lo), e) - arc - y0, plus ? 'l' : 'k', o); });
-      if (Math.abs(dl) >= 50) { const s = (dl > 0 ? '+ ' : '− ') + blE(Math.abs(dl)) + (N > 1 ? ' par jour' : ''), lw = s.length * 3.4, rt = k => (X.lab ? Math.max(x(k) + w, mid(k) + blE(X.top[k]).length * 3.3) : x(k) + w) + 4, yb = k => Yf(X.top[k]) - (X.lab ? 18 : 3); let cx = Math.max(lw, Math.min(G.W - lw, (mid(F.cols[q + 1]) + mid(F.cols[q + N])) / 2)), y = Yf(F.share + Math.max(...J.map(j => Math.max(d.box[1 + j], d.next[j])))) - 15;
+      if (Math.abs(dl) >= 50) { const s = (dl > 0 ? '+ ' : '− ') + U.b(Math.abs(dl)) + (N > 1 ? ' par jour' : ''), lw = s.length * 3.4, rt = k => (X.lab ? Math.max(x(k) + w, mid(k) + U.b(X.top[k]).length * 3.3) : x(k) + w) + 4, yb = k => Yf(X.top[k]) - (X.lab ? 18 : 3); let cx = Math.max(lw, Math.min(G.W - lw, (mid(F.cols[q + 1]) + mid(F.cols[q + N])) / 2)), y = Yf(F.share + Math.max(...J.map(j => Math.max(d.box[1 + j], d.next[j])))) - 15;
         /* jamais sur une barre posée, ni sur son montant : à côté de la dernière s'il y a la place, sinon au-dessus */
         if (cx - lw < rt(d.k) && y > yb(d.k) && rt(d.k) + 2 * lw <= G.W) cx = rt(d.k) + lw; for (let k = 0; k <= d.k; k++) if (cx - lw < rt(k)) y = Math.min(y, yb(k)); say(cx, y, s, vfE((p - .12) / .2) * (1 - vfE((p - .9) / .1)), 'g'); }
     });
@@ -4340,7 +4358,7 @@ function vfAt(X, t, G) {
     if (t < D[0].off) return; const o = pile(k), H = d => { const r = Math.min(0, o.n + d); return [Math.max(0, o.n), Math.max(0, o.v + r), Math.max(0, o.e + Math.min(0, o.v + r))]; }, H1 = H(0), H2 = H(X.paid[k]); let lo = on(k) ? sh : 0, a2 = X.at[k]; /* un remboursement se retire de la vie du même jour */
     [solo ? 'v' : 'n', 'v', 'h'].forEach((cl, i) => { put(k, lo, H1[i], cl, k, a2, H2[i]); lo += H1[i]; a2 += H2[i]; });
     if (!F) { const ov = Math.max(was, tr.budget); if (a2 > ov && C.total >= tr.budget * .4) rect(x(k), Yr(a2), w, Yr(ov) - Yr(a2), 'o'); }
-    if (X.lab && X.top[k] > 0) say(mid(k), Yf(X.top[k]) - 2, blE(X.top[k]), (t - z.t1 + 40) / 160 * (1 - vfE(m * 3)));
+    if (X.lab && X.top[k] > 0) say(mid(k), Yf(X.top[k]) - 2, U.b(X.top[k]), (t - z.t1 + 40) / 160 * (1 - vfE(m * 3)));
   });
   /* les fiches : à leur place, puis en route vers leur jour ; la suivante attend dessous */
   A.slice().reverse().forEach(a => {
@@ -4353,13 +4371,13 @@ function vfAt(X, t, G) {
       let b = { x: x0, y: y0, w: G.w, h }; if (!up(r)) rect(x0, y0, G.w, h, cl, i * (1 - vfE(p)), 7);
       else if (r.q === 'split') { if (p <= 0) rect(x0, y0, G.w, h, cl, i, 7); else F.cols.forEach((c, j) => go(x0 + j * G.w / n, G.w / n, c, u1(a, j), sq((t - a.off - j * dj) / (a.t1 - a.off - (n - 1) * dj)), true)); }
       else { b = go(x0, G.w, a.k, vfE(p), sq(p)); lo += r.a; a2 += r.a; }
-      if (tx > .02) K.push({ b, w: G.w, h, o: tx, N, s: r.nm, v: (up(r) ? '' : '+ ') + (N > 1 && Math.abs(r.a) >= 100 ? blE : trE)(Math.abs(r.a)), e: N > 1 ? '' : r.ef });
+      if (tx > .02) K.push({ b, w: G.w, h, o: tx, N, s: r.nm, v: (up(r) ? '' : '+ ') + (N > 1 && Math.abs(r.a) >= 100 ? U.b : U.t)(Math.abs(r.a)), e: N > 1 ? '' : r.ef });
     });
   });
-  A.forEach(a => { if (!a.g || t < a.s0 || t >= a.s1) return; const o = vfE((t - a.s0) / 160) * (1 - vfE((t - a.s1 + 200) / 200)), d = X.days.find(y => y.k === a.k); if (a.g < 0) rect(G.x, G.y, G.w, G.h, 'k', o, 7); K.push({ b: G, w: G.w, h: G.h, o, N: 1, c: a.g > 0 ? 'g' : '', s: a.g > 0 ? 'Pas dépensé' : 'Dépassement', v: trE(Math.round(Math.abs(d.left))), e: !d.next.length ? 'reste du budget' : (a.g > 0 ? 'pour ' : 'pris sur ') + (F.own ? 'le lendemain' : 'les jours suivants') }); });
+  A.forEach(a => { if (!a.g || t < a.s0 || t >= a.s1) return; const o = vfE((t - a.s0) / 160) * (1 - vfE((t - a.s1 + 200) / 200)), d = X.days.find(y => y.k === a.k); if (a.g < 0) rect(G.x, G.y, G.w, G.h, 'k', o, 7); K.push({ b: G, w: G.w, h: G.h, o, N: 1, c: a.g > 0 ? 'g' : '', s: a.g > 0 ? 'Pas dépensé' : 'Dépassement', v: U.t(Math.round(Math.abs(d.left))), e: !d.next.length ? 'reste du budget' : (a.g > 0 ? 'pour ' : 'pris sur ') + (F.own ? 'le lendemain' : 'les jours suivants') }); });
   /* en tête : la ligne du moment, ce qui est posé, ce qui reste */
   const now = A.filter(a => t >= a.t0).pop(), intro = !!F && (!now || t < X.t1), fin = t >= X.t4 - 200, spent = Math.round(A.reduce((s, a) => { const z = u(a); return z ? s + z * (a.R.reduce((v, r) => v + r.a, 0) + (a.mute ? a.mute.n + a.mute.v + a.mute.e : 0)) : s; }, 0)), same = F && F.box.every(b => Math.abs(b - F.box[0]) < 1);
-  const line = fin ? C.done ? 'Dépensé en tout' : `Dépensé jusqu'ici, jour ${C.now} sur ${C.n}` : intro ? same ? `Votre budget, ${blE(F.share + F.box[0])} prévus par jour` : 'Votre budget, et le prévu de chaque jour' : !now ? vgName(tr, P[A[0].k]) : now.k == null ? `Répartie sur les ${n} jours` : vgName(tr, P[now.k]);
+  const line = fin ? vgLine(C) : intro ? same ? `Votre budget, ${U.b(F.share + F.box[0])} prévus par jour` : 'Votre budget, et le prévu de chaque jour' : !now ? vgName(tr, P[A[0].k]) : now.k == null ? `Répartie sur les ${n} jours` : vgName(tr, P[now.k]);
   return { R, L, K, up, m: F ? m : vfE((t - X.t4) / 380), z: F ? Math.max(0, (t - X.t4 - 700) / 250) : 0, a: line, n: intro ? tr.budget : spent, v: intro ? null : tr.budget - spent, fin };
 }
 /* la fiche tient à droite du total, de la ligne du jour jusqu'au bas du nombre */
@@ -4374,6 +4392,135 @@ function vfShow(X, t) {
   pn.querySelector('.vg-a').textContent = s.a; pn.querySelector('.num').innerHTML = vgNum(s.n, false);
   pn.querySelector('.vg-v').innerHTML = s.v == null ? '' : s.fin ? vgVerdict() : `<span class="vg-w${s.v < 0 ? ' ko' : ''}">${s.v < 0 ? `<b>${blE(-s.v)}</b> au-dessus de votre budget` : `Il reste <b>${blE(s.v)}</b> sur ${blE(tr.budget)}`}</span>`;
 }
+/* Prévisionnel · partager le film du récap d'un projet, en GIF animé (préfixe vp). « Partager », sous le dessin du récap, ouvre une feuille : l'aperçu
+   qui joue, le choix entre les euros et les parts du budget, et le bouton. Le film est redessiné sur un canvas, image par image, puis écrit par
+   Gif (calc/gif.js), sur le téléphone ; Android l'enregistre dans Images › Solde et ouvre son menu Partager.
+   Dépend de : vfOpen, vfAt (recap-film.js), vgNow, vgCut, vgSay, vgLine, vgDays, vgKeys, vgWhen, vgStill, vgEnd (recap.js), TRIP_ICO (voyages.js), Gif, BR.shareImage.
+   Règle : l'aperçu et le fichier sortent du même pinceau (vpPaint), ce qu'on voit est ce qui part. Montants masqués dans l'app : le partage ne connaît
+   que les parts du budget. En mode test, rien ne sort du téléphone. */
+const VP = { W: 360, H: 480, P: 18, Y: 254 }, VP_G = { W: 324, w: 133, x: 191, y: -140, h: 90 }, VP_MS = 60, VP_COV = 1000, VP_HOLD = 2200, VP_FD = 420, VP_C = { u: 'rgba(255,255,255,.11)', n: '#A9B3F3', v: '#fff', l: '#fff', o: '#FF9C8F', k: '#FF9C8F', e: '#C9D0FA' };
+/* un montant en part du budget, ou du total quand il n'y a pas de budget ; une décimale sous 10 % */
+const vpPart = o => { const ref = o.tr.budget > 0 ? o.tr.budget : Math.max(1, o.C.spent), r = v => Math.round(Math.abs(v) / ref * 100), f = v => { const x = Math.abs(v) / ref * 100; return (x >= 9.95 ? String(r(v)) : x.toFixed(1).replace('.', ',').replace(',0', '')) + ' %'; }; return { pc: true, r, b: f, t: f }; };
+/* ce que dit la pastille, sans « votre » : le film se regarde aussi chez les autres */
+function vpSay(X, s) {
+  const U = X.U, { C } = X.o, g = C.gap, end = C.done && !C.miss; if (!U.pc) return s.fin ? vgSay().replace('votre budget', 'le budget').replace('de le budget', 'du budget') : s.v < 0 ? `<b>${U.b(-s.v)}</b> au-dessus du budget` : `Il reste <b>${U.b(s.v)}</b> sur ${U.b(X.o.tr.budget)}`;
+  const r = 100 - U.r(s.n), v = `<b>${Math.abs(r)} %</b>`; return s.fin && end && !r ? 'Tout juste le budget' : r < 0 ? v + ' au-dessus du budget' : s.fin && end ? v + ' sous le budget' : `Il reste ${v} du budget`; /* fait 100 avec le nombre d'à côté */
+}
+
+/* ---------- le pinceau, en pixels d'un écran de 360 de large ---------- */
+function vpPen(c) {
+  const f = (w, px, s) => { c.font = `${w} ${px}px Archivo, sans-serif`; try { c.fontStretch = s || 'normal'; } catch (e) {} }, wd = s => c.measureText(s).width;
+  const cut = (s, w) => { if (wd(s) <= w) return s; const L = Array.from(s); while (L.length > 1 && wd(L.join('') + '…') > w) L.pop(); return L.join('').trimEnd() + '…'; };
+  const t = (s, x, y, col, al) => { if (col) c.fillStyle = col; c.textAlign = al || 'left'; c.fillText(s, x, y); c.textAlign = 'left'; }, box = (x, y, w, h, r) => { c.beginPath(); if (r > .5 && c.roundRect) c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else c.rect(x, y, w, h); };
+  /* sur deux lignes au plus, coupées entre les mots, sinon dedans */
+  const wrap = (s, w) => { if (wd(s) <= w) return [s]; const W = s.split(' '); let a = W[0]; if (wd(a) > w) { const L = Array.from(s); let n = 1; while (n < L.length && wd(L.slice(0, n + 1).join('')) <= w) n++; return [L.slice(0, n).join(''), cut(L.slice(n).join('').trimStart(), w)]; } let k = 1; while (k < W.length && wd(a + ' ' + W[k]) <= w) a += ' ' + W[k++]; return k < W.length ? [a, cut(W.slice(k).join(' '), w)] : [a]; };
+  /* des mots, et ceux entre <b> en gras */
+  const rich = (h, x, y, px, col) => { c.fillStyle = col; h.split(/<\/?b>/).forEach((s, i) => { f(i % 2 ? 700 : 400, px); c.fillText(s, x, y); x += wd(s); }); return x; };
+  /* un nombre dont les chiffres ont tous la même largeur : il défile sans trembler */
+  const num = (s, x, y) => { const d = wd('0'); for (const ch of s) { const n = ch >= '0' && ch <= '9', w = wd(ch); c.fillText(ch, x + (n ? (d - w) / 2 : 0), y); x += (n ? d : w) - .5; } return x; };
+  /* des hachures calées sur la page, pas sur le rectangle */
+  const hatch = (x, y, w, h, r) => { c.save(); box(x, y, w, h, r); c.clip(); c.strokeStyle = '#fff'; c.lineWidth = 1.3; c.beginPath(); for (let a = Math.floor((x + y) / 5) * 5; a < x + w + y + h + 5; a += 5) { c.moveTo(a - y + 1, y - 1); c.lineTo(a - y - h - 1, y + h + 1); } c.stroke(); c.restore(); };
+  return { f, wd, cut, t, box, wrap, rich, num, hatch };
+}
+/* ce qui ne bouge pas : le nom, les dates, les jours, les couleurs, la signature */
+function vpBack(X, k) {
+  const { tr, C } = X.o, cv = document.createElement('canvas'), c = cv.getContext('2d'), p = vpPen(c), { W, H, P } = VP; cv.width = W * k; cv.height = H * k; c.scale(k, k); c.fillStyle = '#2236D9'; c.fillRect(0, 0, W, H);
+  p.f(650, 12.5); p.t(C.done ? 'Le récap' : 'Récap provisoire', P, 29, '#DCE0FF'); const w = W - 2 * P - 56, nm = String(tr.name || ''); let px = 40; do p.f(750, px, 'extra-condensed'); while (p.wd(nm) > w && (px -= 2) >= 28);
+  if (px >= 28) p.t(nm, P, 68, '#fff'); else { p.f(750, 24, 'extra-condensed'); p.wrap(nm, w).forEach((s, i) => p.t(s, P, 53 + 22 * i, '#fff')); }
+  c.font = '40px Archivo, sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'right'; c.fillText(tr.ico || TRIP_ICO, W - P, 62, 56); c.textAlign = 'left'; p.f(400, 13.5); p.t(vgWhen(tr), P, 94, '#DCE0FF');
+  vgDays(tr, C).forEach(x => { p.f(x.c === 'on' ? 700 : 400, 11); c.globalAlpha = x.c === 'f' ? .55 : 1; p.t(x.j + x.d, P + x.at * (W - 2 * P), VP.Y + 166, x.c === 'on' ? '#fff' : '#DCE0FF', 'center'); c.globalAlpha = 1; });
+  let lx = P; p.f(400, 12); vgKeys(C).forEach(([q, l]) => { if (q === 'h') { p.hatch(lx, VP.Y + 182, 9, 9, 2); c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(lx + .5, VP.Y + 182.5, 8, 8); } else { c.fillStyle = VP_C[q]; p.box(lx, VP.Y + 182, 9, 9, 2); c.fill(); } p.t(l, lx + 15, VP.Y + 191, '#DCE0FF'); lx += 15 + p.wd(l) + 14; });
+  p.f(400, 10.5); c.globalAlpha = .62; p.t('Solde · calculé sur le téléphone', P, H - 14, '#fff'); return cv;
+}
+/* une image du film à l'instant t (ms), sur un canvas de k pixels par pixel d'écran ; après la fin, les étiquettes du récap paraissent */
+function vpPaint(c, X, t, k) {
+  if (!X.bk || X.bk.k !== k) X.bk = { k, cv: vpBack(X, k) }; const { tr, C, g } = X.o, U = X.U, { P, Y } = VP, G = VP_G, z1 = G.W / 1000, s = vfAt(X, Math.min(t, X.end), G), end = t >= X.end, z = end ? 1 : s.z, p = vpPen(c), al = a => { c.globalAlpha = Math.max(0, Math.min(1, a)); }, seg = L => { c.setLineDash(L); };
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(X.bk.cv, 0, 0); c.setTransform(k, 0, 0, k, 0, 0);
+  /* en tête : la ligne du moment, le nombre, la pastille */
+  p.f(400, 13); p.t(p.cut(U.pc && s.fin && C.done && !C.miss ? 'Part du budget dépensée' : s.a.replace('Votre budget', 'Le budget'), s.K.length ? G.x - 8 : G.W), P, 125, '#DCE0FF');
+  const px = 73.8 * (.74 + .26 * s.m), N = U.pc ? [String(U.r(s.n)), ' %'] : vgCut(s.n), big = !U.pc && Math.max(C.total, C.spent) >= 1e6 ? .84 : 1; c.fillStyle = '#fff'; let nx = P; if (end && C.est) { p.f(750, px * .42 * big, 'extra-condensed'); nx = p.num('≈', nx, 192) + 6; } p.f(750, px * big, 'extra-condensed'); nx = p.num(N[0], nx, 192); p.f(750, px * .42 * big, 'extra-condensed'); p.num(N[1], nx, 192);
+  if (s.v != null) { const h = vpSay(X, s), ko = (s.fin ? C.gap : s.v) < 0; c.save(); c.globalAlpha = 0; const w = p.rich(h, 0, -99, 13.7, '#fff'); c.restore(); c.fillStyle = ko ? '#FFC2BA' : 'rgba(255,255,255,.16)'; p.box(P, 213, w + 25, 28, 14); c.fill(); p.rich(h, P + 12.5, 231.8, 13.7, ko ? '#7C140B' : '#fff'); }
+  c.save(); c.translate(P, Y);
+  /* le relief du récap : sous le film simple, au fur et à mesure ; à la fin seulement quand il y a des cases */
+  const rel = i => { const B = g.B[i]; B.u.concat(B.b).forEach(r => { const x = r.x * z1, w = r.w * z1; if (r.c === 'h') p.hatch(x, r.y, w, r.h); else if (r.c === 'r') { al(.7); seg([3, 3]); c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(x, r.y, w, r.h); seg([]); al(1); } else { c.fillStyle = VP_C[r.c]; c.fillRect(x, r.y, w, r.h); } }); };
+  if (end) C.steps.forEach((x, i) => rel(i)); else if (!X.F) s.up.forEach(rel); else if (z > 0) C.steps.forEach((x, i) => rel(i));
+  /* le trait du budget */
+  const bl = X.F && !end ? s.m : 1; if (bl > 0) { al(bl); if (g.y != null) { seg([4, 3]); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, g.y + .7); c.lineTo(G.W, g.y + .7); c.stroke(); seg([]); } p.f(600, 11.5); p.t(U.pc ? 'budget' : 'budget ' + U.b(tr.budget) + (g.y == null ? ', bien plus haut' : ''), 0, g.y == null ? 11 : g.y - 4, '#DCE0FF'); al(1); }
+  if (!end) {
+    const a0 = 1 - Math.min(1, z);
+    s.R.forEach(r => { al(r.o * a0); if (r.c === 'b') { seg([4, 3]); c.strokeStyle = '#fff'; c.lineWidth = 1.3; c.strokeRect(r.x, r.y, r.w, r.h); seg([]); } else if (r.c === 'h') p.hatch(r.x, r.y, r.w, r.h, r.r); else { c.fillStyle = VP_C[r.c]; p.box(r.x, r.y, r.w, r.h, r.r); c.fill(); } });
+    s.L.forEach(l => { al(l.o * a0); if (l.c) { p.f(650, 14); c.strokeStyle = '#2236D9'; c.lineWidth = 4; c.lineJoin = 'round'; c.textAlign = 'center'; c.strokeText(l.s, l.x, l.y - 3.5); } else p.f(650, 12); p.t(l.s, l.x, l.y - 3.5, '#fff', 'center'); });
+    s.K.forEach(q => vpCard(c, p, q));
+  }
+  /* les étiquettes, une fois le film fini */
+  const tg = end ? (t - X.end) / VP_FD : 0; if (tg > 0) { al(tg); g.tags.forEach(x => { const a = ' ' + U.b(x.a), mx = G.W * x.w - 14; p.f(600, 11.5); const wa = p.wd(a), n = p.cut(x.s, mx - wa), w = p.wd(n) + wa, x0 = x.l ? G.W - x.at * G.W - 7 - w : x.at * G.W + 7; p.t(n + a, x0, x.y + 4, '#fff'); }); if (g.miss) { p.f(700, 20); p.t('?', g.miss.at * G.W, g.miss.y + 19, '#fff', 'center'); } }
+  al(1); c.restore();
+}
+/* le texte d'une fiche, coupé à son bord pendant qu'elle se resserre */
+function vpCard(c, p, q) {
+  const { x, y } = q.b, ink = q.c ? '#fff' : '#101114', w = q.w, h = q.h; c.save(); c.globalAlpha = q.o; c.beginPath(); c.rect(x, y, q.b.w, q.b.h); c.clip();
+  if (q.c) { c.setLineDash([4, 3]); c.strokeStyle = '#fff'; c.lineWidth = 1.3; p.box(x + .7, y + .7, w - 1.4, h - 1.4, 7); c.stroke(); c.setLineDash([]); }
+  if (q.N > 2 || (q.N > 1 && h < 38)) { const m = Math.min(15.5, h * .92); p.f(750, m, 'extra-condensed'); const wn = p.wd(q.v); p.t(q.v, x + w - 7, y + h / 2 + m * .35, ink, 'right'); p.f(680, Math.min(12.5, h * .76), 'condensed'); p.t(p.cut(q.s, w - 18 - wn), x + 7, y + h / 2 + 4.3, ink); }
+  else if (q.N > 1) { p.f(680, 13, 'condensed'); p.t(p.cut(q.s, w - 18), x + 9, y + h / 2 - 3, ink); p.f(750, 18, 'extra-condensed'); p.t(q.v, x + 9, y + h / 2 + 14, ink); }
+  else { p.f(680, 14.8, 'condensed'); p.wrap(q.s, w - 18).forEach((s, i) => p.t(s, x + 9, y + 20 + 16.7 * i, ink)); p.f(750, 24.8, 'extra-condensed'); p.t(q.v, x + 9, y + h - (q.e ? 23 : 9.5), ink); if (q.e) { p.f(400, 11.9, 'condensed'); p.t(q.e, x + 9, y + h - 9, ink); } }
+  c.restore();
+}
+
+/* ---------- la feuille ---------- */
+const vpUnit = () => S.settings.hidden || (ui.vp && ui.vp.pc) ? vpPart(vgNow) : null, vpFonts = () => Promise.all(['400 14px Archivo', '650 14px Archivo', '750 40px Archivo'].map(f => document.fonts.load(f))).catch(() => {});
+/* les temps, en ms : une seconde sur le dessin fini (la première image d'un GIF lui sert de vignette), le film (seize secondes au plus, comme à l'écran),
+   ses étiquettes, puis le dessin fini encore ; at(u) : l'instant du film à u ms du début, full(u) : le dessin est fini */
+const vpLong = X => {
+  const f = Math.max(1, X.end / 16000), end = X.end / f, over = end + VP_FD, full = u => u < VP_COV || u - VP_COV > over;
+  return { over, all: VP_COV + over + VP_HOLD, full, at: u => full(u) ? X.end + VP_FD : u - VP_COV > end ? X.end + u - VP_COV - end : (u - VP_COV) * f };
+};
+/* le canvas de l'aperçu, à la taille de l'écran ; rend ses pixels par pixel d'écran. Neuf (la page vient d'être redessinée), il est vide */
+function vpFit(cv) { const w = Math.max(1, Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1))), neuf = cv.width !== w; if (neuf) { cv.width = w; cv.height = Math.round(w * VP.H / VP.W); } return { k: w / VP.W, neuf }; }
+/* l'aperçu : il joue en boucle tant que la feuille est ouverte ; animations coupées, il montre la fin. Pendant la préparation, c'est elle qui y dessine */
+let vpRun = 0;
+function vpPlay() {
+  const id = ++vpRun; let X = null, t0 = null, was = '';
+  const go = now => {
+    const cv = document.getElementById('vp-c'); if (id !== vpRun || !ui.vp || !cv || !vgNow) return; const still = vgStill(); if (ui.vp.k != null && !still) { t0 = null; return requestAnimationFrame(go); }
+    const key = ui.vp.pc + '|' + S.settings.hidden; if (!X || X.o !== vgNow || was !== key) { X = vfOpen(vpUnit()); was = key; if (!X) return; } if (t0 == null) t0 = now;
+    const { k, neuf } = vpFit(cv), L = vpLong(X), u = still ? 0 : (now - t0) % L.all, full = L.full(u); if (neuf || !full || !X.full) vpPaint(cv.getContext('2d'), X, L.at(u), k); X.full = full; requestAnimationFrame(go);
+  };
+  vpFonts().then(() => requestAnimationFrame(go));
+}
+function vpSheet() {
+  const v = ui.vp || {}, on = v.k != null, B = [['', 'En euros'], ['1', 'En % du budget']];
+  return `${head('Partager l\'animation')}<div class="vp-v"><canvas id="vp-c" role="img" aria-label="Aperçu de l'animation"></canvas></div>
+${S.settings.hidden ? '<div class="mut vp-m">Vos montants sont masqués : l\'animation ne montre que des % du budget.</div>' : `<div class="segs" role="group" aria-label="Montants">${B.map(([k, l]) => `<button class="seg${!!v.pc === !!k ? ' on' : ''}" data-a="vpPc" data-v="${k}" aria-pressed="${!!v.pc === !!k}"${on ? ' disabled' : ''}>${l}</button>`).join('')}</div>`}
+<button class="btn big pri" id="vp-b" data-a="vpShare"${on ? ' disabled' : ''}>${on ? `Préparation, ${v.k} %` : 'Partager le GIF'}</button>`;
+}
+
+/* ---------- le fichier ---------- */
+/* image par image, par petites tranches : l'app reste vivante et montre où elle en est, on(%, canvas) ; rend le GIF, ou null quand on() dit non */
+async function vpGif(X, on, k) {
+  await vpFonts(); k = k || 1.5; const W = VP.W * k, H = VP.H * k, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }), L = vpLong(X), n = Math.ceil(L.over / VP_MS), img = i => { vpPaint(c, X, L.at(i < 0 ? 0 : VP_COV + i * VP_MS), k); return c.getImageData(0, 0, W, H).data; }; cv.width = W; cv.height = H;
+  let t0 = performance.now(); const rest = async pc => { if (performance.now() - t0 < 40) return true; const go = on(pc, cv); await new Promise(r => setTimeout(r)); t0 = performance.now(); return go; }, Q = [], m = 12;
+  for (let i = 0; i <= m; i++) { Q.push(img(n * i / m)); if (!await rest(Math.round(i / m * 6))) return null; }
+  const G = Gif.gifNew(W, H, Gif.gifPalette(Q, ['#2236D9', '#FFFFFF', '#A9B3F3', '#FF9C8F', '#101114', '#FFC2BA', '#7C140B', '#C9D0FA', '#DCE0FF'])); Q.length = 0; G.add(img(-1), VP_COV);
+  for (let i = 0; i <= n; i++) { G.add(img(i), i < n ? VP_MS : VP_HOLD); if (!await rest(6 + Math.round(i / n * 93))) return null; }
+  return G.end();
+}
+const vpB64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+/* « Noël 2026 » → solde-noel-2026.gif */
+const vpName = tr => 'solde-' + (String(tr.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'projet') + '.gif';
+
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  vpOpen: () => { if (!vgNow) return; if (vgF) vgEnd(); ui.vp = { pc: false, k: null }; ui.sheet = 'vgif'; render(); vpPlay(); return true; },
+  vpPc: v => { if (ui.vp && ui.vp.k == null) ui.vp.pc = !!v; },
+  vpShare: () => {
+    if (demo) { ui.sheet = null; ui.flash = 'Mode test : rien ne sort du téléphone.'; return; } const o = vgNow, me = ui.vp, X = me && me.k == null && o ? vfOpen(vpUnit()) : null; if (!X) return;
+    me.k = 0; const name = vpName(o.tr), live = () => ui.vp === me && ui.sheet === 'vgif', say = f => { if (live()) { ui.sheet = null; ui.vp = null; } ui.flash = f; render(); };
+    vpGif(X, (pc, img) => { if (!live()) return false; me.k = pc; const b = document.getElementById('vp-b'), cv = document.getElementById('vp-c'); if (b) b.textContent = `Préparation, ${pc} %`; if (cv && !vgStill()) { vpFit(cv); cv.getContext('2d').setTransform(1, 0, 0, 1, 0, 0); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); } return true; }).then(b => {
+      if (!b || !live()) return; if (BR && BR.shareImage) { try { BR.shareImage(name, vpB64(b)); say('GIF enregistré dans Images › Solde'); } catch (e) { say('Partage impossible.'); } }
+      else { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([b], { type: 'image/gif' })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); say('GIF téléchargé'); }
+    }, () => { if (live()) say('Animation impossible à créer.'); });
+  }
+});
 /* Prévisionnel · la courbe en tête de Budget › Prévisionnel : le solde prévu cycle par cycle, et dessous, à leur date, les voyages et projets,
    les envies puis les sommes attendues. Le jour d'une envie, la courbe baisse de son prix ; en pointillés, ce qu'elle serait sans. Un doigt lit un jour, deux font défiler (panChart, socle/graphe-doigt.js). Un repère touché ouvre sa feuille.
    Dépend de : E.project, E.paydays (calc/engine.js), rvPend, rvLate (recevoir.js), tripIco (voyages.js), wiIco, wiBuys (envies/envies.js).
@@ -9782,6 +9929,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.56', '26 déc.', ['Récap d\'un projet : partagez l\'animation en GIF, en euros ou en % du budget.', 'Correctif : dans le dessin d\'un récap, un nom de dépense pouvait sortir de l\'écran ou couvrir le mot « budget ».']],
   ['4.3.55', '26 déc.', ['Récap d\'un projet : l\'animation nomme chaque dépense, puis la vie courante du jour, à côté du total.', 'Récap d\'un projet : une dépense répartie se coupe en parts égales, une par jour.']],
   ['4.3.54', '26 déc.', ['Chaque mois : ce qu\'il reste à payer avant la paie, en premier, puis jour par jour.', 'Chaque mois : vos opérations par date, la paie à sa place parmi elles.', 'Chaque mois : une opération s\'arrête depuis sa fiche ; les arrêtées sont en bas.', 'Correctif : une échéance déplacée à un autre mois pouvait disparaître des prévisions.', 'Correctif : une échéance en retard n\'est plus comptée comme partie dans Budget.']],
   ['4.3.53', '26 déc.', ['Récap d\'un projet : l\'animation montre le prévu, puis ce qui reste chaque jour glisser sur les suivants.']],
@@ -11073,7 +11221,7 @@ const HELP_FEATS = [
   { k: 'recv', t: 'À recevoir', s: 'Une somme qu\'on vous doit', th: 'prevoir', kw: 'argent remboursement dette ami prime attendu caution rentrée rembourser prêté dû', p: ['Budget, Prévisionnel : une somme due (remboursement, prime décalée), au montant sûr, approximatif ou en fourchette, avec une échéance floue ou inconnue.', 'Elle ne compte jamais dans le reste à vivre avant d\'arriver.', 'Quand votre solde monte sans opération prévue, l\'accueil demande « C\'était… ? » : un toucher la marque reçue, et l\'historique la compte comme opération passée.', 'Échéance dépassée : rappel dans la notification du jour, tous les 14 jours.'], go: [['Prévisionnel', 'sub:trips']] },
   { k: 'carte', t: 'Carte à débit différé', s: 'Des achats prélevés une seule fois par mois', th: 'comptes', kw: 'cb différée achat retrait espèces paiement', gd: 'carte', p: ['Pour une carte dont la banque prélève tous les achats en une seule fois, chaque mois. Coupée au départ : Réglages › Fonctions optionnelles, ou le bouton ci-dessous. Vous dites quand votre banque débite et ce qui est déjà sur la carte ; une phrase vous montre les dates que cela donne.', ['Noter un achat', 'Ensuite, une seule chose à faire : « Noter un achat », sur l\'accueil, après chaque paiement. Un montant suffit, le lieu est facultatif. L\'achat compte dans vos dépenses du quotidien ; coupez « Dépense du quotidien » pour un cadeau, un meuble ou un billet.'], ['Un achat à venir', 'Un achat que vous ferez dans deux jours se note de la même façon : « Demain » ou « Autre jour ». Il est retiré du reste à vivre tout de suite, sauf quand son argent en est déjà retiré : un voyage ou un projet ce jour-là, ou le quotidien si « Composer le reste à vivre » le retire. La feuille dit alors ce qui le paie. De grosses courses prévues samedi sont payées par toute la semaine, pas par le seul samedi.'], ['Après la fin de la période', 'Prévu après la fin de la période de la carte ? Il sera débité avec les achats du mois suivant, mais il est retiré du reste à vivre dès qu\'il est noté. L\'accueil l\'écrit sur la ligne de la carte.'], ['Un retrait d\'espèces', 'Un retrait d\'espèces n\'attend pas le débit du mois : en général, la banque le prend le jour même. Dans « Noter un achat », touchez « Retrait d\'espèces », ou écrivez « retrait » : il sort du compte à sa date, et du reste à vivre dès qu\'il est noté. Ne notez pas ensuite ce que vous payez avec ces espèces. Si votre banque met vos retraits dans le débit du mois, touchez « Par carte ».'], ['Le reste à vivre', 'Le reste à vivre va jusqu\'au jour du débit : ce que vous pouvez encore payer par carte sans que le compte passe sous zéro avant le débit suivant. Vos achats s\'additionnent en une seule opération prévue, à la date du débit.'], ['Mettre à jour', '« Mettre à jour » ne demande plus aucun solde : cochez ce qui est passé sur le compte, enregistrez, l\'app calcule le reste. Vous pouvez taper le solde de votre banque pour vérifier : une différence montre un achat oublié.'], ['Le jour du débit', 'Le jour du débit, l\'accueil demande si le montant est le bon. « Un autre montant » : tapez celui de votre banque, la différence rejoint vos achats sans rien chercher.'], ['Un abonnement sur la carte', 'Un abonnement payé avec cette carte : Budget › Chaque mois, ouvrez-le, puis « Payée avec la carte ». Un chèque ou un virement : le lien en bas de « Noter un achat ».'], ['Noter sans ouvrir l\'app', 'La notification, la tuile du volet et l\'icône de l\'app proposent aussi « Noter un achat ». Les analyses qui comparent vos soldes d\'une mise à jour à l\'autre sont en veille ; elles reviennent si vous arrêtez la carte, et rien n\'est perdu.']], go: [['Activer ou régler', 'carte']] },
   { k: 'pend', t: 'À débiter', s: 'Une dépense faite, pas encore prélevée', th: 'prevoir', kw: 'chèque encaissé attente en cours', p: ['Budget, Prévisionnel : une dépense déjà faite mais pas encore prélevée (un chèque pas encaissé). Pour une carte à débit différé, une fonction s\'en charge : « Carte à débit différé », juste au-dessus.', 'Simple rappel, comme les sommes à recevoir : elle n\'entre ni dans le reste à vivre ni dans l\'historique. Une fois débitée, la mise à jour suivante des soldes la contient.', 'L\'accueil réunit les deux sous « En attente ».'], go: [['Prévisionnel', 'sub:trips']] },
-  { k: 'trip', t: 'Voyages, projets et dépenses ponctuelles', s: 'Vacances, Noël, travaux : un budget à part', th: 'prevoir', kw: 'vacances week-end fête mariage cadeau billet hôtel exceptionnel résumé souvenir coût total', p: ['Le bouton + ajoute une dépense ou une rentrée ponctuelle à une date. Aujourd\'hui aussi, même après une mise à jour du jour : elle sort tout de suite du reste à vivre, sans toucher au budget de la semaine, et la mise à jour suivante la propose comme passée. Pratique pour un achat choisi à part du quotidien (une collection, par exemple) : prévu, il ne passe pas pour un dépassement.', ['Déjà dans vos soldes ?', 'Déjà fait et déjà dans vos soldes ? En bas de la mise à jour, « ◇ Un achat à part ? » : son montant et un libellé. Il est enregistré avec la saisie comme une dépense exceptionnelle du jour, sans compter dans le quotidien, l\'écart ni le budget de la semaine.'], ['Un voyage, Noël, une fête', 'Un voyage, Noël, une fête : un budget à part, avec l\'émoji de votre choix (✈️ d\'office ; « Autre » prend celui de votre clavier). Ce qui n\'est pas dépensé est retiré du reste à vivre jusqu\'au dernier jour.'], ['Je pars, ou je reste', '« Je pars » : ce budget remplace le quotidien pendant ces jours, et les jours restants se partagent ce qui reste. Vos dépenses en sortent même sans les noter : l\'app les lit dans vos soldes à chaque mise à jour. « Je reste » : le quotidien continue comme d\'habitude, ce budget est à part et seules les dépenses notées en sortent. « Sur mesure » : vous réglez tout vous-même. L\'app choisit d\'après l\'émoji ou le nom ; vous changez d\'un toucher sur la page du projet.'], ['Quand ce budget est mis de côté', 'Ce budget est mis de côté dans le cycle de paie où le voyage commence : un voyage après la prochaine paie ne pèse pas encore sur le reste à vivre.'], ['Noter chaque dépense', 'Notez chaque dépense à sa date, même payée avant le départ (billets, hôtel, cadeaux). Elle sort du budget, pas en plus : le reste à vivre ne bouge pas.'], ['Quand elle est débitée', 'Une dépense notée est une opération comme une autre. Quand elle est débitée, le jour même ou des jours plus tard, la mise à jour la voit dans votre solde et la coche toute seule ; vous pouvez toujours changer. L\'historique l\'affiche par son nom : ce n\'est pas un dépassement.'], ['Notée après coup ?', 'Notée après coup ? L\'app cherche la mise à jour où cet argent manquait et vous la propose : « Déjà débitée · 16 déc. ». L\'historique de ce jour-là se corrige aussitôt. Sinon, touchez « Pas encore débitée ».'], ['La courbe de Prévisionnel', 'Budget › Prévisionnel s\'ouvre sur la courbe de votre solde prévu, un bleu par cycle de paie, avec le solde prévu la veille de la paie. Dessous, à leur date : vos voyages et projets, vos envies le jour où l\'achat devient possible (la courbe baisse de leur prix), et en pointillés les sommes à recevoir, jamais dans la courbe. Un doigt lit un jour, deux font défiler, un repère touché s\'ouvre.'], ['La frise', 'Puis la frise : en tête le reste à vivre d\'aujourd\'hui, puis chaque somme en attente à sa date, avec ce qu\'elle change. Une flèche bleue montre quand un voyage est déduit (aujourd\'hui, ou à la paie qui ouvre son cycle) ; une somme à recevoir reste en pointillés, ajoutée seulement à son arrivée ; une dépense déjà payée mais pas débitée est un rappel, non déduit. Touchez une ligne pour l\'ouvrir, « Le calcul » pour le détail du reste à vivre. Sous la frise : l\'ajout et ce qui est terminé.'], ['Le récap, à la fin', 'À la première ouverture de l\'app après la fin, le récap s\'affiche tout seul, une fois. Chaque dépense passe à côté du total, avec son nom, puis se pose sur son jour ; la vie courante de ce jour-là suit. Une dépense répartie se coupe en parts égales, une par jour. Si le budget se partage entre les jours, on voit aussi ce qui reste chaque jour glisser sur les suivants. Touchez le dessin pour passer. Glissez un doigt dessus pour lire un jour, « Revoir » pour le rejouer. Dessous : le coût à côté d\'autant de jours ordinaires, où est passé l\'argent, puis chaque jour et ses dépenses, à corriger d\'un toucher.'], ['Des jours marqués « ? »', 'Vos soldes sont plus anciens que la fin du projet : la vie de ces jours n\'est pas encore connue, et l\'app n\'invente rien. « Mettre à jour » les remplit.'], ['Revoir un récap', 'Touchez le projet terminé : sur l\'accueil pendant une semaine, puis dans Budget › Prévisionnel ou dans l\'historique des soldes. Avant la fin, « Récap provisoire », tout en bas de la page du projet, montre où vous en êtes. L\'ouverture automatique se coupe dans les Fonctions optionnelles.']], go: [['Voyages et projets', 'sub:trips']] },
+  { k: 'trip', t: 'Voyages, projets et dépenses ponctuelles', s: 'Vacances, Noël, travaux : un budget à part', th: 'prevoir', kw: 'vacances week-end fête mariage cadeau billet hôtel exceptionnel résumé souvenir coût total gif animation partager envoyer', p: ['Le bouton + ajoute une dépense ou une rentrée ponctuelle à une date. Aujourd\'hui aussi, même après une mise à jour du jour : elle sort tout de suite du reste à vivre, sans toucher au budget de la semaine, et la mise à jour suivante la propose comme passée. Pratique pour un achat choisi à part du quotidien (une collection, par exemple) : prévu, il ne passe pas pour un dépassement.', ['Déjà dans vos soldes ?', 'Déjà fait et déjà dans vos soldes ? En bas de la mise à jour, « ◇ Un achat à part ? » : son montant et un libellé. Il est enregistré avec la saisie comme une dépense exceptionnelle du jour, sans compter dans le quotidien, l\'écart ni le budget de la semaine.'], ['Un voyage, Noël, une fête', 'Un voyage, Noël, une fête : un budget à part, avec l\'émoji de votre choix (✈️ d\'office ; « Autre » prend celui de votre clavier). Ce qui n\'est pas dépensé est retiré du reste à vivre jusqu\'au dernier jour.'], ['Je pars, ou je reste', '« Je pars » : ce budget remplace le quotidien pendant ces jours, et les jours restants se partagent ce qui reste. Vos dépenses en sortent même sans les noter : l\'app les lit dans vos soldes à chaque mise à jour. « Je reste » : le quotidien continue comme d\'habitude, ce budget est à part et seules les dépenses notées en sortent. « Sur mesure » : vous réglez tout vous-même. L\'app choisit d\'après l\'émoji ou le nom ; vous changez d\'un toucher sur la page du projet.'], ['Quand ce budget est mis de côté', 'Ce budget est mis de côté dans le cycle de paie où le voyage commence : un voyage après la prochaine paie ne pèse pas encore sur le reste à vivre.'], ['Noter chaque dépense', 'Notez chaque dépense à sa date, même payée avant le départ (billets, hôtel, cadeaux). Elle sort du budget, pas en plus : le reste à vivre ne bouge pas.'], ['Quand elle est débitée', 'Une dépense notée est une opération comme une autre. Quand elle est débitée, le jour même ou des jours plus tard, la mise à jour la voit dans votre solde et la coche toute seule ; vous pouvez toujours changer. L\'historique l\'affiche par son nom : ce n\'est pas un dépassement.'], ['Notée après coup ?', 'Notée après coup ? L\'app cherche la mise à jour où cet argent manquait et vous la propose : « Déjà débitée · 16 déc. ». L\'historique de ce jour-là se corrige aussitôt. Sinon, touchez « Pas encore débitée ».'], ['La courbe de Prévisionnel', 'Budget › Prévisionnel s\'ouvre sur la courbe de votre solde prévu, un bleu par cycle de paie, avec le solde prévu la veille de la paie. Dessous, à leur date : vos voyages et projets, vos envies le jour où l\'achat devient possible (la courbe baisse de leur prix), et en pointillés les sommes à recevoir, jamais dans la courbe. Un doigt lit un jour, deux font défiler, un repère touché s\'ouvre.'], ['La frise', 'Puis la frise : en tête le reste à vivre d\'aujourd\'hui, puis chaque somme en attente à sa date, avec ce qu\'elle change. Une flèche bleue montre quand un voyage est déduit (aujourd\'hui, ou à la paie qui ouvre son cycle) ; une somme à recevoir reste en pointillés, ajoutée seulement à son arrivée ; une dépense déjà payée mais pas débitée est un rappel, non déduit. Touchez une ligne pour l\'ouvrir, « Le calcul » pour le détail du reste à vivre. Sous la frise : l\'ajout et ce qui est terminé.'], ['Le récap, à la fin', 'À la première ouverture de l\'app après la fin, le récap s\'affiche tout seul, une fois. Chaque dépense passe à côté du total, avec son nom, puis se pose sur son jour ; la vie courante de ce jour-là suit. Une dépense répartie se coupe en parts égales, une par jour. Si le budget se partage entre les jours, on voit aussi ce qui reste chaque jour glisser sur les suivants. Touchez le dessin pour passer. Glissez un doigt dessus pour lire un jour, « Revoir » pour le rejouer. Dessous : le coût à côté d\'autant de jours ordinaires, où est passé l\'argent, puis chaque jour et ses dépenses, à corriger d\'un toucher.'], ['Partager l\'animation', '« Partager », sous le dessin du récap, en fait un GIF : une image animée à envoyer à qui vous voulez. Vous la voyez avant, avec les montants en euros, ou en % du budget pour ne pas les montrer. Elle est fabriquée sur le téléphone et gardée dans Images › Solde. Montants masqués dans l\'app : elle ne montre que des %.'], ['Des jours marqués « ? »', 'Vos soldes sont plus anciens que la fin du projet : la vie de ces jours n\'est pas encore connue, et l\'app n\'invente rien. « Mettre à jour » les remplit.'], ['Revoir un récap', 'Touchez le projet terminé : sur l\'accueil pendant une semaine, puis dans Budget › Prévisionnel ou dans l\'historique des soldes. Avant la fin, « Récap provisoire », tout en bas de la page du projet, montre où vous en êtes. L\'ouverture automatique se coupe dans les Fonctions optionnelles.']], go: [['Voyages et projets', 'sub:trips']] },
   { k: 'mesure', t: 'Un projet sur mesure', s: 'Choisir chaque règle d\'un voyage ou d\'un projet', th: 'prevoir', kw: 'régler modèle avancé enveloppe', p: ['Sur la page d\'un voyage ou d\'un projet : « Sur mesure », puis « Régler ». Un modèle (Voyage, Fêtes, Vacances chez soi, Travaux) donne un point de départ, l\'aperçu montre chaque choix, et rien ne change avant « Appliquer ».', ['La vie de tous les jours', '« Comme d\'habitude » : votre budget habituel continue, hors du projet. « Un montant pour ces jours » : 15 € par jour, par exemple, pris dans le budget du projet, avec un autre montant le week-end ou certains jours. « Ce qui reste, partagé » : chaque jour a sa part de ce qui reste, moins une marge si vous en gardez une.'], ['Une grosse dépense', 'Une grosse dépense, un cadeau ou un hôtel : sur le jour même, répartie sur tous les jours pour qu\'aucune journée ne saute, ou à part. Une seule dépense peut faire exception : le même choix est sur sa fiche.'], ['Compter la vraie dépense', 'Ce que vous dépensez ces jours-là sort du budget sans rien noter, d\'après vos soldes. Un jour sans mise à jour compte au montant prévu en attendant.'], ['Reporter ce qui n\'est pas dépensé', 'Un jour calme profite aux suivants, un jour cher les réduit. Mettre de côté dès maintenant : le budget sort du reste à vivre tout de suite, même si le projet commence après la paie. Épargner le reste à la fin : une fois le projet fini, l\'app propose de virer ce qui n\'a pas servi sur un livret.'], ['Quand le budget ne suffit pas', 'Le budget ne suffit pas pour les jours qui restent ? La page le dit, et le porte au bon montant d\'un toucher.'], ['Et le quotidien habituel ?', 'Les jours d\'un voyage, ou d\'un projet qui a son propre montant, ne comptent pas dans votre quotidien habituel : des fêtes plus chères ne changent ni « Votre vrai quotidien », ni son ajustement automatique, ni la semaine type.']], go: [['Voyages et projets', 'sub:trips']] },
   { k: 'biens', t: 'Biens et dettes', s: 'Logement, voiture, prêt : ce qui est vraiment à vous', th: 'patri', kw: 'maison appartement immobilier crédit emprunt mensualité véhicule valeur', p: ['Un logement, une voiture, un prêt : en bas de l\'Épargne, « Ajouter un bien ou une dette ». Le guide pose les questions qui comptent pour chacun. Pour un bien, Solde montre ce qui est vraiment à vous : sa valeur, moins ce qu\'il reste à payer.', ['La valeur', 'Un logement suit l\'indice officiel des prix de sa zone (Notaires-Insee, chaque trimestre) depuis le prix payé ; un véhicule perd un pourcentage par an, à vous de le régler ; un autre bien garde votre estimation. C\'est un ordre de grandeur, pas une expertise : une estimation d\'agence ou une cote se note d\'un toucher, et la suite part de là. À deux ? Indiquez votre part, Solde ne compte qu\'elle.'], ['Un prêt', 'Un prêt se calcule seul, mois après mois : capital, intérêts, assurance, date de fin. Taux zéro, palier et différé : « Différé, taux zéro, plusieurs lignes ». Remboursé en avance ? « J\'ai remboursé en avance » montre l\'effet avant d\'enregistrer. Les taux variables ne sont pas suivis.'], ['Une dette envers un proche', 'Une dette envers un proche n\'a ni taux ni date : vous notez ce que vous rendez. Au-delà de 5 000 € prêtés dans l\'année, elle se déclare aux impôts (formulaire 2062).'], ['Et le reste à vivre ?', 'Votre reste à vivre ne bouge pas : la mensualité y est déjà par Chaque mois, le prêt s\'y rattache et rien n\'est compté deux fois.'], ['Dans Patrimoine', 'Patrimoine montre alors tout : à gauche ce que vous avez, à droite à qui c\'est. « Sans biens ni dettes » rend l\'écran d\'avant, et le total de l\'accueil suit ce choix. Paliers, « Votre année » et la courbe restent sur votre épargne et vos placements.'], ['Ce qui est envoyé', 'Rien n\'est envoyé : Solde lit seulement l\'indice public de votre zone. Seule la lecture d\'une offre de prêt, si vous la demandez, passe par Claude.']], go: [['Épargne', 'tab:savings']] },
   { k: 'envies', t: 'Vos envies', s: 'À quelle paie un achat devient possible', th: 'prevoir', kw: 'acheter économiser souhait liste vélo attendre patienter', p: ['Un achat qui peut attendre : une machine à café, un vélo. Donnez un nom et un prix, l\'app dit à quelle paie il passe. Dans Budget › Prévisionnel, ou avec le bouton +.', ['Dans Prévisionnel', 'Dans Prévisionnel, chaque envie a sa ligne à sa date, et la courbe baisse de son prix ce jour-là ; en pointillés, ce qu\'elle serait sans.'], ['Mettre de côté', '« Mettre de côté » garde une part à chaque paie : elle sort de votre reste à vivre, pas de votre compte. Coupez l\'interrupteur, ici ou dans Composer le reste à vivre (touchez le grand chiffre), et tout revient dans le reste à vivre.'], ['La date', 'La date est prudente : elle regarde un an d\'échéances, de virements et de voyages, ce que vous dépensez vraiment par jour, et garde une marge selon le profil de Mettre de côté. Elle se recalcule à chaque mise à jour de vos soldes. Si un cycle dérape, la part baisse d\'elle-même et la date recule.'], ['Plusieurs envies', 'La première ajoutée est servie d\'abord.'], ['C\'est acheté', '« C\'est acheté » inscrit la dépense. Si une dépense inexpliquée a le prix d\'une envie, l\'app demande si c\'était elle.']], go: [['Prévisionnel', 'sub:trips'], ['Fonctions optionnelles', 'sub:options']] },

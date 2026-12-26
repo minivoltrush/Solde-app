@@ -19,7 +19,7 @@
 9. « Votre année » (patrimoine/annee.js, annee-vie.js) : l'année entière aux textes, émojis et identifiants piégés, chaque carte, le récap d'un projet et le retour, l'image, l'invitation.
 Les neuf parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
 """
-import json, os, sys, time
+import json, os, re, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
 
@@ -173,6 +173,9 @@ def mode_test(b, err):
     for v in VUES: act('tab', 'home'); act('view', v); vu('vue ' + v)
     for sub in pages(pg, act): act('sub', sub); vu('réglages › ' + sub)
     act('tab', 'savings'); act('yrOpen'); pg.wait_for_timeout(200); act('yrShare'); pg.wait_for_timeout(600); act('wrapClose')  # l'image de l'année ne sort pas
+    act('tab', 'home'); act('openTrip', 't1'); act('vpOpen'); vu('récap › partager')  # le GIF d'un projet non plus
+    if not pg.locator('#vp-b').count(): err.append('mode test : la feuille du partage ne s\'ouvre pas')
+    act('vpShare'); pg.wait_for_timeout(500)
     act('tab', 'settings'); act('sub', 'pc'); vu('réglages › pc'); act('mirPair', '1'); act('mirForget')  # le Miroir reste celui des vraies données
     act('tab', 'settings'); act('sub', 'data')
     if 'Quitter le mode test' not in texte() or pg.locator('#app [data-a=export]').count(): err.append('mode test : Sauvegarde et export encore ouverts')
@@ -296,6 +299,12 @@ def projets(b, err, recaps):
                 except Exception: err.append('projets, ' + nom + ' : aucune dépense nommée dans le film')
             lu = pg.evaluate(LU); vu(nom + ' › lu au doigt')
             if 'onerror=' not in lu: err.append('projets, ' + nom + ' : rien lu au doigt')
+            if nom == 'récap':  # partagé : rien ne s'exécute dans la feuille, et le nom du fichier ne garde que des lettres, des chiffres et des tirets
+                pg.evaluate("() => { window.__im = null; window.AndroidBridge.shareImage = (n, d) => { window.__im = [n, d.slice(0, 8)]; }; }"); act('vpOpen'); vu(nom + ' › partager', 'Partager le GIF'); act('vpShare')
+                try: pg.wait_for_function('() => window.__im', timeout=20000)
+                except Exception: pass
+                im = pg.evaluate('() => window.__im'); vu(nom + ' › partagé')
+                if not im or not re.fullmatch(r'solde-[a-z0-9-]{1,40}\.gif', im[0]) or not im[1].startswith('R0lGODlh'): err.append('projets, récap : GIF à partager : ' + str(im))
             geste(nom, [('editTripOp', 'op1', ''), ('close', '', ''), ('newTripOp', 'tp', ''), ('close', '', ''), ('editTrip', 'tp', ''), ('close', '', ''), ('openTrip', 't1', '', 'Le récap')]); act('tab', 'home'); vu(nom + ' › accueil'); act('tab', 'settings'); act('sub', 'trips'); vu(nom + ' › prévisionnel', 'Terminé')
         depart('récap provisoire', lambda st: (G.RECAP(end='2026-12-10')(st), [tr.update(ico=PIEGE) for tr in st['trips']])); geste('récap provisoire', [('openTrip', 'tp', '', 'Récap provisoire'), ('vgOpen', '', '', 'Où est passé')]); pg.evaluate(LU); vu('récap provisoire › lu au doigt')
         pg.close(); return n

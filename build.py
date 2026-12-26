@@ -3,14 +3,14 @@
    UI : fragments de l'interface, assemblés dans cet ordre en une seule IIFE (web/app.js) ; ils partagent la même portée.
    Règle d'ordre : le socle d'abord (état, formats…), chaque domaine ensuite, les événements puis le démarrage en dernier (il utilise tout le reste)."""
 import base64, os, shutil
-CALC = ['engine', 'carte', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'budget', 'situation', 'programme', 'voyages', 'recap-projet', 'ordre', 'cible', 'ligne', 'biens', 'selon-le-jour', 'envies', 'fiscal', 'bourse-semaine', 'mosaique', 'annee', 'annee-vie', 'age', 'xray', 'rapport', 'chute', 'reprise', 'recherche', 'calcul', 'echeance', 'bonne-heure', 'dates-marquantes', 'demo', 'history', 'previsionnel', 'pdf']
+CALC = ['engine', 'carte', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'budget', 'situation', 'programme', 'voyages', 'recap-projet', 'gif', 'ordre', 'cible', 'ligne', 'biens', 'selon-le-jour', 'envies', 'fiscal', 'bourse-semaine', 'mosaique', 'annee', 'annee-vie', 'age', 'xray', 'rapport', 'chute', 'reprise', 'recherche', 'calcul', 'echeance', 'bonne-heure', 'dates-marquantes', 'demo', 'history', 'previsionnel', 'pdf']
 UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'calculer', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'navigation', 'replis', 'mesure', 'mode-test']),
   ('solde', ['accueil', 'glisser', 'courbe', 'alertes', 'operations', 'mise-a-jour', 'capture', 'semaine', 'etsi', 'quotidien', 'selon-le-jour', 'cycles', 'bilan', 'cascade', 'composer', 'abonnements', 'flux', 'de-cote', 'ticket']),
   ('carte', ['carte', 'achat', 'reglage']),
   ('budget', ['budget', 'apercus', 'chaque-mois']),
   ('historique', ['stats', 'detail', 'historique', 'entre-deux', 'banque', 'comparer', 'age', 'reconstitution', 'inspection']),
-  ('previsionnel', ['recevoir', 'debiter', 'voyages', 'projet-jours', 'sur-mesure', 'recap', 'recap-film', 'courbe', 'page']),
+  ('previsionnel', ['recevoir', 'debiter', 'voyages', 'projet-jours', 'sur-mesure', 'recap', 'recap-film', 'recap-partage', 'courbe', 'page']),
   ('envies', ['envies', 'feuille']),
   ('epargne', ['epargne', 'graphiques', 'livret', 'interets', 'projets', 'reprise', 'parts-sociales', 'assurance-vie', 'rendement-reel', 'dort', 'programme', 'synchro', 'biens', 'guide-biens']),
   ('bourse', ['fiche', 'racheter', 'prevenir', 'bourse', 'cours', 'clotures', 'lignes', 'dividendes', 'chiffres', 'xray', 'frais', 'comptes', 'guide-enveloppes', 'ordres', 'ordre-programme', 'cible', 'chute', 'semaine']),
