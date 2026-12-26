@@ -1,0 +1,48 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Budget</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#2236D9" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3">
+</path>
+<path d="M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3">
+</path>
+</svg>
+</span>
+<h1>Chaque mois</h1>
+</div>
+<div class="cm-0">
+<p class="mut">Tout ce qui revient : loyer et abonnements chaque mois, assurances ou impôts par trimestre ou par an. Une fois notées, vos opérations sortent du reste à vivre à leur date.</p>
+<button class="btn pri" data-a="newRule">Ajouter une opération</button>
+</div>
+<div>
+<button class="row cm-r pay" data-a="sub" data-v="pay">
+<span class="hl-date">
+<strong>28</strong>
+<span>déc.</span>
+</span>
+<span class="grow">Salaire<span class="sub">dans 20 jours, date supposée</span>
+</span>
+<span class="mut">à renseigner</span>
+</button>
+</div>
+<label class="row">
+<span class="grow">Jours ouvrés<span class="sub">Une échéance un week-end ou un jour férié passe au jour ouvré suivant ; la paie supposée, au jour ouvré précédent.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="workdays">
+</label>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(100%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="page">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>
