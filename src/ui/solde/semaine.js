@@ -81,16 +81,19 @@ function pkChart(P) {
     if (!d.op && !d.sp && !fut) return hd + (d.i < i0 ? 'Avant votre première saisie' : 'Rien d\'ajouté ce jour-là');
     /* ce que la veille, jour de projet, a laissé partir dans la nuit (pocket : ret) : le même projet le remet dans la part de ce jour-là, s'il le partage
        ou le reporte ; un autre jour ne l'a plus */
-    const pr = E.tripAt(S, d.i), rest = y && y.back && Math.abs(y.ret) >= 50 ? y.ret : 0, same = rest && on(y.i) === on(d.i), cv = same || d.back ? E.tripRun(S, pr, pkDay()).carry : false,
+    const pr = E.tripAt(S, d.i), rest = y && y.back && Math.abs(y.ret) > 1 ? y.ret : 0, same = rest && on(y.i) === on(d.i), cv = same || d.back ? E.tripRun(S, pr, pkDay()).carry : false,
       src = `pris sur ${nm(d.i)}${same ? (rest < 0 ? ', dépassement de la veille déduit' : cv ? ', reste de la veille compris' : ', sans le reste de la veille') : ''}`, gone = rest > 0 && !same ? sm('le reste de ' + nm(y.i) + ' n\'y est plus') + '<br>' : '';
-    if (fut) return hd + `<strong>${d.op ? M(d.op) + (same ? ' ce jour-là' : ' ajoutés le matin') : 'Rien d\'ajouté ce jour-là'}</strong><br>${d.pl ? `<strong>${M(d.pl)} ${d.sh ? 'étalés, déjà payés' : 'prévus'}</strong><br>` : ''}${d.op ? sm(pr ? src : 'pris sur le reste à vivre') + '<br>' : ''}${gone}${sm(`jusqu'à ${M(lvl[k])} le soir sans autre dépense`)}`;
+    if (fut) return hd + `<strong>${d.op < 0 ? M(-d.op) + ' en moins ce jour-là' : d.op ? M(d.op) + (same ? ' ce jour-là' : ' ajoutés le matin') : 'Rien d\'ajouté ce jour-là'}</strong><br>${d.pl ? `<strong>${M(d.pl)} ${d.sh ? 'étalés, déjà payés' : 'prévus'}</strong><br>` : ''}${d.op ? sm(pr ? src : 'pris sur le reste à vivre') + '<br>' : ''}${gone}${sm(`${lvl[k] < 0 ? 'encore dépassé de ' + M(-lvl[k]) : 'jusqu\'à ' + M(lvl[k])} le soir sans autre dépense`)}`;
     const end = lvl[k] < 0 ? 'Budget dépassé ' + (d.i === t ? 'maintenant' : 'le soir') + ' de ' + M(-lvl[k]) : 'Disponible ' + (d.i === t ? 'maintenant' : 'le soir') + ' : ' + M(lvl[k]);
-    /* un jour de projet : ce qu'il a coûté, sur sa part ; une fois fini, où va ce qu'il n'a pas dépensé, ou ce qui paie son dépassement */
-    if (d.back) { const real = E.tripReal(pr), q = E.tripRun(S, pr, pkDay()).days[d.i - pr.start], part = real ? Math.max(0, (q.had != null ? q.had : q.plan) - q.noted) : d.op, over = real ? d.sp - part : 0, r = d.i >= pkDay() ? 0 : over >= 50 ? -over : d.ret >= 50 ? d.ret : 0;
+    /* un jour de projet : ce qu'il a coûté, sur sa part ; une fois fini, où va ce qu'il n'a pas dépensé, ou ce qui paie son dépassement. Avec le report, les
+       jours d'avant ont pu prendre plus que la part du jour (négative) */
+    if (d.back) { const real = E.tripReal(pr), q = E.tripRun(S, pr, pkDay()).days[d.i - pr.start], part = !real || (cv && E.tripLife(pr) === 'own') ? d.op : Math.max(0, q.plan - q.noted), over = real ? d.sp - part : 0, r = d.i >= pkDay() ? 0 : over > 1 ? -over : d.ret > 1 ? d.ret : 0,
+        /* ce qui est noté ce jour-là, sur sa part, à part ou réparti : déjà retiré du budget, il explique une part plus petite */
+        nt = -S.extras.filter(e => e.trip === pr.id && e.i === d.i).reduce((x, e) => x + e.amount, 0);
       const L = []; for (let j = d.i + 1; j <= pr.end; j++) if (on(j) === pr.id) L.push(j); const j1 = L.length && WDL[E.parts(L[0]).wd];
       const [mis, pris] = d.i === pr.end ? ['rendus au reste à vivre', 'le reste à vivre'] : !cv || !L.length ? ['rendus au budget de ' + nm(d.i), 'le budget de ' + nm(d.i)] : L.length === 1 || E.tripLife(pr) === 'own' ? ['reportés à ' + j1, j1] : ['partagés entre les jours suivants', 'les jours suivants'];
       const to = r < 0 ? M(-r) + ' pris sur ' + pris : (r <= lvl[k] + 1 ? 'dont ' : '') + M(r) + ' ' + mis;
-      return hd + `<strong>${M(d.sp)} dépensés</strong>${Math.abs(part - d.sp) >= 50 ? sm(' sur ' + M(part)) : ''}<br>${sm(src)}<br>${q.noted >= 50 ? sm('en plus des ' + M(q.noted) + ' notés ce jour-là') + '<br>' : ''}${gone}${end}${r ? '<br>' + sm(to) : ''}`; }
+      return hd + `<strong>${M(d.sp)} dépensés</strong>${part < -1 ? sm(' en plus de ' + M(-part) + ' déjà dépassés') : Math.abs(part - d.sp) > 1 ? sm(' sur ' + M(Math.max(0, part))) : ''}<br>${sm(src)}<br>${nt > 0 ? sm('en plus des ' + M(nt) + ' notés ce jour-là') + '<br>' : ''}${gone}${end}${r ? '<br>' + sm(to) : ''}`; }
     return hd + `<strong style="color:${net < -100 ? '#FFB4AB' : net > 100 ? '#9FE0B4' : '#fff'}">${sg(net)} ${d.i === t ? 'depuis ce matin' : 'sur la journée'}</strong><br>${sm(`${M(d.op)} ajoutés, ${M(d.sp)} dépensés`)}<br>${gone}${end}`; };
   return scrubWrap('pk', `<svg class="pk-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Budget de la semaine disponible, jour après jour">
 ${mn < 0 ? `<rect x="0" y="${Y(0).toFixed(1)}" width="${W}" height="${(Y(mn) - Y(0)).toFixed(1)}" fill="rgba(200,38,27,.07)"/>` : ''}${area}

@@ -42,8 +42,10 @@ function situations(E, n, from) {
       for (let i = s0; i <= stop; i++) for (let z = 0; z < 2; z++) if (r() < .7) buy(i, Math.round(r() * 20) * 100, i);
       for (let i = stop + 1; i <= end; i++) if (r() < .25) buy(i, Math.round(r() * 40) * 100, stop);
       out.push({ seed, lab, S, now: ts(stop, hh), later: [] }); continue; }
-    const w = phone(S0), upd = (i, h, dep) => { w.clock(i, h); const P = E.due(w.S, i).filter(e => e.kind === 'paie' && e.i <= i); w.upd(i, h, dep - P.reduce((x, e) => x + e.amount, 0), P.map(e => e.id)); }, et = r() < .3 && !trip ? s0 + 1 : null; if (et) w.S = Object.assign(E.copy(w.S), { settings: Object.assign({}, w.S.settings, { etale: true }) });
-    for (let i = s0 + 1; i <= stop; i++) { if (r() < .15 && i < stop) continue; const h = i === stop ? hh : 22, on = trip && i >= p0 && i < p0 + len; upd(i, h, Math.round((on ? per : 1400) * r() * 1.6 / 10) * 10 + (i === et ? 4200 : 0)); if (i === et) w.S = Object.assign(E.copy(w.S), { spr: [{ id: 's', i, a: 4200, n: 7, at: ts(i, h) }] }); }
+    /* une dépense du projet sur deux est notée à l'avance, une sur deux le jour même */
+    const q = rng(seed * 53 + 11), notes = trip && q() < .5 ? [0, 1].map(z => { const i = p0 + Math.floor(q() * len); return { id: 'n' + z, i, k: q() < .5 ? i : p0, amount: -Math.round(per * (.1 + q()) / 10) * 10, label: 'Achat ' + z, trip: 't', dest: '' }; }) : [];
+    const w = phone(S0), upd = (i, h, dep) => { w.clock(i, h); const P = E.due(w.S, i).filter(e => e.kind === 'paie' && e.i <= i), n = notes.filter(x => x.i <= i && !x.ok && x.k <= i); w.upd(i, h, dep - P.reduce((x, e) => x + e.amount, 0), P.concat(n).map(e => e.id)); n.forEach(x => { x.ok = 1; }); }, et = r() < .3 && !trip ? s0 + 1 : null; if (et) w.S = Object.assign(E.copy(w.S), { settings: Object.assign({}, w.S.settings, { etale: true }) });
+    for (let i = s0 + 1; i <= stop; i++) { notes.filter(x => x.k === i).forEach(x => { w.clock(i, 7); const { k, ok, ...e } = x; w.note(e); }); if (r() < .15 && i < stop) continue; const h = i === stop ? hh : 22, on = trip && i >= p0 && i < p0 + len; upd(i, h, Math.round((on ? per : 1400) * r() * 1.6 / 10) * 10 + (i === et ? 4200 : 0)); if (i === et) w.S = Object.assign(E.copy(w.S), { spr: [{ id: 's', i, a: 4200, n: 7, at: ts(i, h) }] }); }
     const c = { seed, lab, S: E.copy(w.S), now: ts(stop, hh), later: [] }; for (let i = stop + 1; i <= E.weekMon(stop) + 6; i++) { upd(i - 1, i - 1 === stop ? Math.min(23, hh + 1) : 22, 0); c.later.push({ i, S: E.copy(w.S), now: ts(i, 9) }); }
     out.push(c);
   }

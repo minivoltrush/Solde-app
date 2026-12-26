@@ -25,7 +25,8 @@ Pour chaque fonctionnalité : la règle en une phrase, ses invariants et le test
 | | un jour de projet fini vaut ce qu'il a coûté, son reste retourne au projet | marge ≤ à dépenser ; prévu à ce jour ≤ budget de la semaine ; à dépenser = jours ordinaires + ce que la page du projet laisse aujourd'hui | regles-semaine.js |
 | | l'écart d'un jour ne dépend ni du nombre de saisies, ni du jour où la banque débite | une saisie par jour ou plusieurs, débit le jour même ou plus tard : même écart ; dépenser ce que l'app laisse : aucun écart | regles-semaine.js |
 | | ce qui est annoncé est ce qui s'affichera | demain, chaque jour, dimanche soir, widget et accueil, jour et nuit | regles-semaine.js ; browser.py « le budget de la semaine » |
-| | un soir passé garde le chiffre affiché ce soir-là | relu n'importe quel jour suivant, tous types de projet | regles-semaine.js |
+| | un soir passé garde le chiffre affiché ce soir-là, sauf achat noté à l'avance pour un jour suivant | relu n'importe quel jour suivant, tous types de projet | regles-semaine.js |
+| | les montants d'une bulle de la semaine s'additionnent | départ + part − dépense = le soir, jours passés, sans saisie et à venir | browser.py « le budget de la semaine » |
 | | maximum = par jour sans le montant fixé de la semaine | | run.js « semaine : … » |
 | À recevoir / à débiter | montant retenu, rapprochement d'une hausse, retard | | previsionnel.js (18 tests) |
 | Variation du jour | cours / clôture précédente de Yahoo, la même dans l'app et le widget | séance sans clôture sautée, point doublé ignoré | run.js « veille : … » (JS) ; **Java** : même règle depuis la 3.40.4, preuve par relecture et compilation (CI), pas de test exécuté |

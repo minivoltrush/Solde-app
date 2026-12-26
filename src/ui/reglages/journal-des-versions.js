@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.4.0.3', '26 déc.', ['Correctif : sur la courbe de la semaine, la bulle se trompait quand un projet reportait un gros dépassement.', 'Semaine : la bulle d\'un jour de projet dit tout ce qui est noté ce jour-là.']],
   ['4.4.0.2', '26 déc.', ['Correctif : la courbe de la semaine oubliait ce qu\'il restait d\'un voyage ou d\'un projet les soirs passés.', 'Semaine : touchez un jour de projet sur la courbe pour voir sa part, la dépense et où va le reste.']],
   ['4.4.0.1', '26 déc.', ['Correctif : pendant un voyage ou un projet, la semaine affichait une marge trop haute.', 'Correctif : « demain » et « dimanche soir » annoncent le chiffre qui s\'affichera vraiment.', 'Correctif : le widget de la semaine suit l\'accueil au centime, la nuit aussi.', 'Correctif : une dépense entre deux mises à jour de la même nuit manquait dans la semaine.']],
   ['4.3.57.2', '26 déc.', ['Étaler une dépense, en test : hier, aujourd\'hui, demain ou un autre jour, même prévue.', 'Correctif : pendant un voyage ou un projet, aujourd\'hui n\'était pas proposé pour étaler une dépense.']],
