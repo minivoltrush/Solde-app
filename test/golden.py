@@ -329,6 +329,11 @@ def CARTE(st, **k):
     st['settings']['carte'] = True
     st['card'] = dict({'day': 31, 'cut': 0, 'bank': 'b1', 'from': 20792, 'at': 1796493600000, 'b0': 227000, 'paid': {}, 'ops': [O(0, 20792, 18240, 'Déjà sur la carte', 1, init=1), O(1, 20793, 2350, 'Supermarché'), O(2, 20794, 640, 'Boulangerie'), O(3, 20794, 4500, 'Cadeau', 1), O(4, 20795, 1180, ''), O(5, 20798, 3500, 'Restaurant')]}, **k)
 CDT = [('etat', CARTE)]
+# Chaque mois : loyer en retard, échéance reportée de deux mois, dernière échéance, arrêt prévu plus tard, trois le même jour, une rentrée, jours ouvrés
+def CMOIS(st):
+    st['settings']['workdays'] = True; st['over'].update({'m6@24323': {'i': 20793, 'late': 20792}, 'mq@24320': {'i': 20806}})
+    P = lambda k, to: next(m.update(on=False, per=[{'from': 0, 'to': to, 'day': m['day'], 'every': 1, 'mk': 0}]) for m in st['monthly'] if m['id'] == k)
+    P('m8', 20803); P('m9', 20868); st['monthly'] += [{'id': 'z%d' % n, 'day': 12, 'amount': a, 'label': l, 'on': True, 'from': 20454} for n, (l, a) in enumerate([('Cantine du mois et garderie du soir', -9400), ('Eau', -2100), ('Bourse d\'études', 30000)])]
 VU = lambda f: lambda s: (f(s), [t.update(seen=1) for t in s['trips']])  # récaps déjà montrés : la scène teste l'accueil, pas leur ouverture
 def CARTE10(st):  # débit le 10, achats du mois d'avant : deux débits attendent
     CARTE(st, day=10, cut=31); [o.update(k=24324) for o in st['card']['ops'][1:]]
@@ -458,6 +463,8 @@ SCENES = [
   ('reglages', [A('tab', 'settings')]), ('budget', [A('tab', 'budget')]), ('budget-riche', BU(RICHE)), ('budget-masque', [('etat', RICHE), A('hide'), A('tab', 'budget')]), ('budget-mois-type', BU(lambda s: s.update(log=[], history=[]))),
   ('budget-vide', BU(lambda s: s.update(log=[], history=[], monthly=[], extras=[], trips=[], recv=[], pend=[], savings=[], sit=None, pay={'day': 28, 'salary': 0, 'list': [], 'status': ''}, daily={'on': False, 'amount': 0}))),
   ('budget-depasse', BU(PLUS('Réparation de la voiture', -190000))), ('budget-rentree', BU(PLUS('Remboursement', 5000))), ('budget-projet', MES() + [A('tab', 'budget')]), ('budget-composer', BU(lambda s: (RICHE(s), s['settings'].update(mix={'q': True, 'mat': True})))),
+  ('chaque-mois', [('etat', CMOIS)] + SET('monthly') + [A('fold', 'cm-off')]), ('chaque-mois-carte', CDT + SET('monthly')), ('chaque-mois-masque', [A('hide')] + SET('monthly')), ('chaque-mois-lecture', [('etat', CMOIS)] + SET('monthly') + [('mesure', 'cm', .27, .27, 0)]),
+  ('chaque-mois-vide', [('etat', lambda s: s.update(monthly=[], pay={'day': 28, 'salary': 0, 'list': [], 'status': ''}))] + SET('monthly')),
   ('budget-sans-options', BU(lambda s: (RICHE(s), s['settings'].update(abos=False, flux=False, compare=False, prog=False)))), ('budget-poste', BU(PLUS('Réparation de la voiture', -9000)) + [A('buGo', 'exc')]),
   ('parcours-retour', SET('monthly') + [A('fluxGo'), A('sitOpen'), A('navBack'), A('navBack')]), ('parcours-retour-aide', SET('help') + [A('sub', 'pay')]), ('parcours-retour-bilan', SET('hist') + [A('view', 'cycles'), A('bilanOpen', '20784')]),
 ] + [('reglages-' + s, SET(s)) for s in ['banks', 'monthly', 'prog', 'pay', 'daily', 'calc', 'notif', 'trips', 'collect', 'ai', 'options', 'display', 'data', 'pc', 'help', 'hist', 'log']] + [
@@ -525,7 +532,7 @@ CHANGES = [
   ('age', SET('hist') + [CH('age', chk=True)]), ('xray', [A('tab', 'invest'), CH('xray', chk=True)]), ('cible', [A('tab', 'invest'), CH('cible', chk=True)]), ('calcBar', SET('options') + [CH('calcBar', chk=True)]), ('chute', [A('tab', 'invest'), A('chOpen'), CH('chute', chk=False)]), ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('annee', [A('view', 'patri'), CH('annee', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
   ('capsOn', [CH('capsOn', chk=True)]), ('wHide', [CH('wHide', chk=True)]), ('recapSpend', [CH('recapSpend', chk=True)]), ('lock', [CH('lock', chk=True)]),
   ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
-  ('ruleOn', [CH('ruleOn', 'm0', chk=False)]), ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
+  ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
   ('dailyAuto', [CH('dailyAuto', chk=True)]), ('dailyOn', [CH('dailyOn', chk=False)]), ('dailyAmt', [CH('dailyAmt', val='15,50')]), ('saving', [CH('saving', val='20')]),
   ('remindDay', [CH('remindDay', val='5')]), ('autoBackup', [CH('autoBackup', chk=False)]), ('hidden', [CH('hidden', chk=True)]), ('notifOn', [CH('notifOn', chk=False)]),
   ('notifTime', [CH('notifTime', val='08:30')]), ('notifTime-vide', [CH('notifTime', val='')]), ('notifLow', [CH('notifLow', val='100')]),

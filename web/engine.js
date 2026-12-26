@@ -225,6 +225,12 @@ function ruleOcc(st, r, k) {
   return segs(r).flatMap(g => { if (g.every > 1 && (((k - (g.mk || 0)) % g.every) + g.every) % g.every) return []; const i0 = shapeDay(st, g, k), i = wdOn(st) ? toWorkday(i0, 1) : i0;
     return i0 >= (g.from || 0) && (g.to == null || i0 <= g.to) ? [{ id: r.id + '@' + k, i, nominal: i0, wd: i !== i0, amount: amtAt(r, i0), label: r.label, kind: 'mensuel', rule: r.id, dest: r.dest || '' }] : []; });
 }
+/* les échéances dues hors des mois k0 à k1 et déplacées à un jour de ]from, to] (repoussées, toujours en retard, ou avancées) : une échéance déplacée
+   garde le mois où elle était due, qui peut être loin de la période regardée. Rend [[règle, échéance]] */
+function movedOcc(st, k0, k1, from, to) {
+  const out = []; for (const id in st.over) { const o = st.over[id]; if (!o || !(o.i > from && o.i <= to)) continue; const j = id.lastIndexOf('@'), k = Number(id.slice(j + 1)), r = j > 0 && (k < k0 || k > k1) && st.monthly.find(x => x.id === id.slice(0, j)); if (r) ruleOcc(st, r, k).forEach(x => { if (x.id === id) out.push([r, x]); }); }
+  return out;
+}
 /* day : le jour regardé. Le reste d'un budget n'est pas sorti du compte : sa réserve se place ce jour-là, jamais avant ; projet terminé, elle est
    rendue. Les jours de projet passés depuis la dernière saisie sont estimés (tripEst), comme le quotidien : la réserve en est réduite d'autant. Un voyage
    qui ne compte que ce qui est noté reste estimé dépensé, son dernier jour. */
@@ -235,7 +241,9 @@ function ops(st, from, to, keepDone, day) {
     const x = Object.assign({ id, origin: e.nominal || e.i }, e, o.i !== undefined ? { i: o.i } : null, o.amount !== undefined ? { amount: o.amount } : null, o.late !== undefined ? { late: o.late } : null);
     if (x.i > from && x.i <= to) out.push(x);
   };
-  for (let k = mkey(from) - 1; k <= mkey(to); k++) st.monthly.forEach(r => ruleOcc(st, r, k).forEach(o => { if (!(CD && r.card != null && o.nominal >= r.card)) add(o.id, o); })); /* payée avec la carte : dans son débit */
+  const k0 = mkey(from) - 1, k1 = mkey(to), one = (r, o) => { if (!(CD && r.card != null && o.nominal >= r.card)) add(o.id, o); }; /* payée avec la carte : dans son débit */
+  movedOcc(st, k0, k1, from, to).forEach(([r, o]) => one(r, o));
+  for (let k = k0; k <= k1; k++) st.monthly.forEach(r => ruleOcc(st, r, k).forEach(o => one(r, o)));
   st.extras.forEach(e => add(e.id, Object.assign({ i: e.i, amount: e.amount, label: e.label, kind: 'exceptionnel', dest: e.dest || '', trip: e.trip || '' })));
   (st.trips || []).forEach(tr => {
     const A = tripAdv(tr), end = tripLife(tr) === 'share' && !tripReal(tr) ? Math.min(day || 0, tr.end) : day || 0, i = Math.max(A && A.now ? 0 : tr.start, st.anchor + 1, end), j = CD ? Math.max(i, api.cardPer(st, i).d) : i; if (tr.end < i || j <= from || j > to) return; /* payé par la carte : le jour de son débit */
@@ -652,17 +660,7 @@ function newsSince(log, from, col) {
   const fix = G.get('Correctif'); G.delete('Correctif');
   return [...G].concat(fix ? [['Correctifs', fix]] : []);
 }
-/* Le mois civil de t, vu depuis « Chaque mois » : pour chaque échéance qui tombe ce mois-ci, son jour et si elle est passée (jour dépassé,
-   ou comptée par une saisie) ; left : ce qui doit encore sortir d'ici la fin du mois. Une échéance en retard n'est pas passée. */
-function monthState(st, t) {
-  const k = mkey(t), p = parts(t), a = monthDay(p.y, p.m, 1), by = {}; let left = 0;
-  ops(st, a - 8, a + 45, true).concat(api.cardOn(st) ? api.cardRules(st, a - 8, a + 45).map(o => ({ id: o.id, i: o.i, amount: -o.a, rule: o.rule })) : []).forEach(e => {
-    if (!e.rule || !e.id.endsWith('@' + k)) return; const done = !!(st.over[e.id] || {}).done || (e.i < t && e.late == null);
-    by[e.rule] = { i: e.late != null ? e.late : e.i, done }; if (!done && e.amount < 0) left -= e.amount;
-  });
-  return { by, left };
-}
-const api = { safeIn, keepLog, squeezeLog, keepOlder, monthState, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
+const api = { safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les envies (calc/envies.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./selon-le-jour.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

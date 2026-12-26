@@ -25,7 +25,7 @@ function settings() {
   if (ui.sub === 'help') { const v = helpView(); if (v) return v; }
   const title = ui.sub === 'data' && ui.ri ? 'Reprendre le passé' : PAGES[ui.sub] + (ui.sub === 'collect' ? ' · BETA' : '');
   const page = { banks: pageBanks, monthly: pageMonthly, pay: pagePay, daily: pageDaily, notif: pageNotif, hour: pageHour, collect: pageCollect, trips: pageTrips, display: pageDisplay, hist: histPage, calc: pageCalc, ai: aiPage, help: helpPage, options: pageOptions, prog: pageProg, sync: pageSync, log: pageLog, sit: sitPage, data: pageData, pc: pagePC }[ui.sub], body = page ? page() : '';
-  const back = ui.sub === 'data' && ui.ri ? '<button class="link" data-a="riClose" style="align-self:flex-start">‹ Sauvegarde et export</button>' : backLink();
+  const back = ui.sub === 'data' && ui.ri ? '<button class="link" data-a="riClose" style="align-self:flex-start">‹ Sauvegarde et export</button>' : ui.sub === 'monthly' && S.monthly.length ? `<div class="set-t">${backLink()}<button class="btn pri" data-a="newRule">Ajouter</button></div>` : backLink();
   return `<main class="page">${back}<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">${icon(ui.sub === 'hour' ? 'notif' : ui.sub).replace('class="ico"', 'class="ico big"')}<h1>${title}</h1></div>${ui.sub === 'hist' ? `<button class="row" data-a="view" data-v="cycles"><span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span></span><span class="mut">›</span></button>` : ''}${body}</main>`;
 }
 /* sous-page Réglages › Affichage */
@@ -74,7 +74,7 @@ const FEATS = [
     ['Calcul du reste à vivre', 'Le « ? » de l\'accueil, pas à pas', [['cascade', '', 'Le « ? » à côté du reste à vivre ouvre le calcul en cascade, puis une case par jour jusqu\'à la paie.']]],
     ['Dépenses fixes', 'Vos abonnements et où va l\'argent', [
       ['abos', 'Abonnements', 'ce que chacun coûte sur un an, et ce que changerait son absence. Loyer et charges écartés.'],
-      ['flux', 'Cash flow', 'de la paie au quotidien en un diagramme : mois type, ce cycle ou mois moyen.']], 'En tête de Budget › Chaque mois.'],
+      ['flux', 'Cash flow', 'de la paie au quotidien en un diagramme : mois type, ce cycle ou mois moyen.']], 'En bas de Budget › Chaque mois.'],
     ['Cycles de paie', 'Le bilan de chaque cycle, et leur comparaison', [
       ['bilan', 'Bilan', 'ce que le cycle a coûté et laissé, à la paie et dans Fins de cycle.'],
       ['compare', 'Comparaison', 'les courbes de vos cycles superposées, jour après jour.']]],

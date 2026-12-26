@@ -68,9 +68,11 @@ function cardDays(st, a, b) {
 const cardRest = (st, a, b) => { const V = Object.values(cardDays(st, a, b)); return { a: sum(V, x => x), n: V.filter(x => x > 0).length }; };
 /* les échéances de Chaque mois payées avec la carte, du jour a au jour b ; celles d'avant le départ sont dans le total « déjà sur la carte » */
 function cardRules(st, a, b) {
-  const out = []; (st.monthly || []).forEach(r => { if (r.card == null) return; for (let k = mkey(a) - 1; k <= mkey(b) + 1; k++) E.ruleOcc(st, r, k).forEach(o => {
+  const out = [], k0 = mkey(a) - 1, k1 = mkey(b) + 1, one = (r, o) => {
     const w = (st.over || {})[o.id] || {}, i = w.i != null ? w.i : o.nominal, v = w.amount != null ? w.amount : o.amount; if (w.cancel || o.nominal < Math.max(r.card, st.card.from || 0) || i < a || i > b || !(v < 0)) return;
-    out.push({ id: o.id, i, a: -v, l: r.label, x: 1, auto: 1, rule: r.id }); }); });
+    out.push({ id: o.id, i, a: -v, l: r.label, x: 1, auto: 1, rule: r.id }); };
+  (st.monthly || []).forEach(r => { if (r.card == null) return; for (let k = k0; k <= k1; k++) E.ruleOcc(st, r, k).forEach(o => one(r, o)); });
+  E.movedOcc(st, k0, k1, a - 1, b).forEach(([r, o]) => { if (r.card != null) one(r, o); });
   return out;
 }
 /* les achats qui ne sont pas du quotidien et les échéances de la carte, du jour a au jour b, comme des opérations du jour de l'achat : la dépense a

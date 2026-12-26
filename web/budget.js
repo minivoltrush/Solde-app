@@ -54,12 +54,40 @@ function budgetType(st, t, o) {
   const F = E.flux(st, t, 'type', { abos: o.abos }), src = F.src.filter(g => g.k !== 'short'), P = src.find(g => g.k === 'paie'), more = src.filter(g => g.k !== 'paie').reduce((L, g) => L.concat(g.items), []), L = order(parts(F)), tin = sum(src, g => g.a);
   return { mode: 'type', from: F.from, to: F.to, n: null, days: F.days, tin, pay: P ? { a: P.a, i: null, nx: null } : null, more: { a: sum(more, x => x.a), items: more }, B: L, free: tin - sum(L, b => b.a), daily: F.daily, eve: null };
 }
-/* les sorties de Chaque mois du cycle [from, to], jour par jour : [{ i, a, g }] (g : déjà parties) ; l'aperçu de l'onglet Budget */
+/* les sorties de Chaque mois du cycle [from, to], jour par jour : [{ i, a, g, L }] (g : déjà parties ; L : les échéances du jour, la plus grosse d'abord,
+   { l, a, g, late }). Une échéance en retard est à son jour prévu, pas à celui où le calcul la repousse ; d'avant le cycle et toujours attendue, au premier jour */
 function budgetDays(st, t, from, to) {
-  const first = E.dayNext(st, t), D = {}; E.ops(st, from - 1, to, true, Math.max(t, st.anchor)).concat(E.cardOn(st) ? E.cardOps(st, from, to) : []).forEach(o => { if (o.kind !== 'mensuel' || !(o.amount < 0)) return; const d = D[o.i] = D[o.i] || { i: o.i, a: 0, g: 0 }; d.a -= o.amount; if (o.buy ? o.i <= t : E.opGone(st, o, first)) d.g -= o.amount; });
-  return Object.values(D).sort((x, y) => x.i - y.i);
+  const first = E.dayNext(st, t), now = Math.max(t, st.anchor), D = {};
+  E.ops(st, Math.min(from - 1, st.anchor), to, true, now).concat(E.cardOn(st) ? E.cardOps(st, from, to) : []).forEach(o => {
+    if (o.kind !== 'mensuel' || !(o.amount < 0)) return; const g = o.buy ? o.i <= now : E.opGone(st, o, first), late = !g && o.late != null, i = late ? Math.max(from, o.late) : o.i; if (!late && i < from) return;
+    const d = D[i] = D[i] || { i, a: 0, g: 0, L: [] }; d.a -= o.amount; if (g) d.g -= o.amount; d.L.push({ l: o.label, a: -o.amount, g, late });
+  });
+  return Object.values(D).map(d => { d.L.sort((x, y) => y.a - x.a); return d; }).sort((x, y) => x.i - y.i);
 }
-return { budget, budgetDays };
+/* La page Chaque mois au jour t, sur la période du budget (E.fluxSpan : de la dernière paie à la veille de la prochaine ; carte à débit différé, celle de
+   ses achats). left : ce qui doit encore sortir d'ici sa fin ; gone : ce qui en est déjà parti ; days : les deux, jour par jour (budgetDays) ;
+   first : le premier jour qui n'est pas encore passé ; opened : la paie qui ouvre la période, si elle est connue.
+   rows : les échéances à venir, dans l'ordre : toutes celles d'avant la fin (here), si bien que left est leur somme au centime ; après, la prochaine de
+   chaque opération qui n'en a plus d'ici là. { r (l'opération), i (son jour ; en retard, le jour où elle était prévue), late, a, here, wd (reportée au
+   jour ouvré), moved (déplacée), card, end (arrêtée : la dernière), until (arrêtée : son dernier jour) }. La paie y est à sa date { pay, i, late, a, assumed }.
+   off : les opérations arrêtées, sans rien à venir ; year : ce qui sort et ce qui rentre en une année ordinaire, au montant des prochaines échéances. */
+function rulesAt(st, t) {
+  const X = E.fluxSpan(st, t, 'cycle'), now = Math.max(t, st.anchor), first = E.dayNext(st, t), far = now + 800, R = new Map((st.monthly || []).map(r => [r.id, r])), P = E.paydays(st, now + 100), next = P.find(p => p.i > now);
+  const up = E.ops(st, st.anchor, far, false, now).concat(E.cardOn(st) ? E.cardOps(st, now + 1, far) : []).filter(o => (o.kind === 'mensuel' && R.has(o.rule) || o.kind === 'paie' && next && o.i <= next.i) && (o.buy || !E.opGone(st, o, first)));
+  const day = o => o.late != null ? Math.min(o.late, o.i) : o.i, seen = new Set(), rows = [];
+  const put = o => { const r = R.get(o.rule), G = E.segs(r), g = G[G.length - 1], on = E.ruleActive(r), n = o.nominal != null ? o.nominal : o.i, more = !on && up.some(x => x.rule === o.rule && x.i > o.i);
+    rows.push(Object.assign({ r, i: day(o), n, late: o.late != null, a: o.amount, here: o.i <= X.to, wd: !!o.wd && !((st.over || {})[o.id] || {}).i, moved: !o.wd && o.late == null && o.origin != null && o.origin !== o.i, card: !!o.buy }, on ? {} : more ? { until: g.to } : { end: true })); };
+  up.filter(o => o.kind === 'mensuel').sort((x, y) => x.i - y.i || x.amount - y.amount).forEach(o => { if (o.i > X.to && seen.has(o.rule)) return; seen.add(o.rule); put(o); });
+  up.filter(o => o.kind === 'paie').forEach(o => rows.push({ pay: true, i: day(o), late: o.late != null, a: o.amount, here: false, assumed: P.some(p => p.assumed && 'pay@' + p.i === o.id) }));
+  if (next && !next.amount) rows.push({ pay: true, i: next.i, late: false, a: 0, here: false, assumed: !!next.assumed });
+  rows.sort((x, y) => x.i - y.i || !!y.pay - !!x.pay || x.a - y.a);
+  /* une opération en cours dont les prochaines échéances ont toutes été annulées : à son jour habituel, elle ne disparaît pas de la page */
+  const L = (st.monthly || []).filter(r => !seen.has(r.id)), lost = L.filter(E.ruleActive).map(r => { const i = E.shapeNext(r, far, 1, st)[0]; return { r, i, n: i, late: false, a: E.amtAt(r, i), here: false }; }).filter(x => x.i != null);
+  const days = budgetDays(st, t, X.from, X.to), year = { out: 0, in: 0 }; (st.monthly || []).filter(E.ruleActive).forEach(r => { const x = rows.concat(lost).find(q => q.r === r), a = Math.round(E.amtAt(r, x ? x.n : now) * 12 / (r.every || 1)); if (a < 0) year.out -= a; else year.in += a; });
+  year.in += 12 * ((st.pay && st.pay.salary) || (next && next.amount) || 0);
+  return { from: X.from, to: X.to, opened: X.pay != null ? X.pay : null, first, next: next || null, left: sum(rows.filter(x => x.here && x.a < 0), x => -x.a), gone: sum(days, d => d.g), days, rows: rows.concat(lost), off: L.filter(r => !E.ruleActive(r)), year };
+}
+return { budget, budgetDays, rulesAt };
 }
 if (typeof module !== 'undefined') module.exports = makeBudget; else Object.assign(root.Engine, makeBudget(root.Engine));
 })(this);

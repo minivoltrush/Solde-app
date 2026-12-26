@@ -1,4 +1,4 @@
-/* Solde · le cash flow (vue ui.view = 'flux'), ouvert depuis Budget (vignette) et la carte en tête de Chaque mois : où va l'argent.
+/* Solde · le cash flow (vue ui.view = 'flux'), ouvert depuis Budget (vignette) et la carte en bas de Chaque mois : où va l'argent.
    Un diagramme de flux : à gauche ce qui rentre, au centre le total, à droite ce qu'il devient ; toucher une famille l'isole et en donne
    le détail. Trois périodes (ui.fxMode) : le mois type (un mois ordinaire, chaque échéance à part, ce qui reste en vide), ce cycle de paie (au réel
    jusqu'à aujourd'hui, prévu ensuite, comme l'onglet Budget), le mois moyen ; et, ouvert depuis le bilan (ui.fxPast, jour de la paie qui clôt), un cycle terminé, au réel. L'image se partage (fluxShare).
@@ -152,7 +152,7 @@ ${sel ? fluxDetail(F, sel) : fluxLegend(F)}
 <div class="fx-act"><button class="btn pri" data-a="fluxShare">Partager l'image</button></div>${F.mode === 'type' ? '<button class="link" data-a="sitOpen" style="align-self:flex-start;margin-top:14px">Et si votre situation changeait ?</button>' : ''}
 <div class="bl-sub" style="padding:10px 0 24px">${foot}</div></main>`;
 }
-/* entrée, en tête de Chaque mois : le mois type en petit diagramme, familles regroupées */
+/* entrée, en bas de Chaque mois : le mois type en petit diagramme, familles regroupées */
 function fluxCard() {
   if (!featOn('flux')) return ''; const F = fluxData('type'); if (!F.tin || fxBase(F) <= 0) return '';
   const fr = F.use.find(g => g.k === 'free'), sh = F.src.find(g => g.k === 'short');

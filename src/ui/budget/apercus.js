@@ -6,10 +6,10 @@
    Règle : un aperçu montre de vraies données, jamais un exemple ; ce qui est coupé dans Fonctions optionnelles, ou n'a rien à montrer, n'y est pas. */
 const AP_W = 92, AP_H = 32, apSvg = (x, w, h) => `<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 ${w || AP_W} ${h || AP_H}" width="${w || AP_W}" height="${h || AP_H}" aria-hidden="true">${x}</svg>`;
 const apNum = (v, u, c) => `<span class="bu-v"><b class="num${c ? ' ' + c : ''}">${v}</b><span>${u}</span></span>`;
-/* Chaque mois : les sorties du cycle, un trait par jour ; noires, déjà parties ; bleues, à venir (racine carrée : les petites se voient) */
+/* Chaque mois : les sorties du cycle, un trait par jour ; grises, déjà parties ; bleues, à venir ; rouges, en retard, comme sur sa page (racine carrée : les petites se voient) */
 function apRules(X) {
   const D = E.budgetDays(S, T(), X.from, X.to); if (!D.length) return ''; const mx = Math.max(...D.map(d => d.a)), n = Math.max(1, X.to - X.from), h = v => 3 + Math.sqrt(v / mx) * (AP_H - 6);
-  return apSvg(`<path d="M0 ${AP_H - .7}H${AP_W}" stroke="#D9DBE1" stroke-width="1.4"/>` + D.map(d => { const x = (4 + (d.i - X.from) / n * (AP_W - 8) - 1.7).toFixed(1), a = h(d.a), g = d.g ? d.g >= d.a ? a : h(d.g) : 0; return `<rect x="${x}" y="${(AP_H - 1.4 - a).toFixed(1)}" width="3.4" height="${a.toFixed(1)}" rx="1.5" fill="${g === a ? '#101114' : '#2236D9'}"/>${g && g < a ? `<rect x="${x}" y="${(AP_H - 1.4 - g).toFixed(1)}" width="3.4" height="${g.toFixed(1)}" rx="1.5" fill="#101114"/>` : ''}`; }).join(''));
+  return apSvg(`<path d="M0 ${AP_H - .7}H${AP_W}" stroke="#D9DBE1" stroke-width="1.4"/>` + D.map(d => { const x = (4 + (d.i - X.from) / n * (AP_W - 8) - 1.7).toFixed(1), a = h(d.a), g = d.g ? d.g >= d.a ? a : h(d.g) : 0; return `<rect x="${x}" y="${(AP_H - 1.4 - a).toFixed(1)}" width="3.4" height="${a.toFixed(1)}" rx="1.5" fill="${g === a ? '#B9BCC5' : d.L.some(x => x.late) ? '#C8261B' : '#2236D9'}"/>${g && g < a ? `<rect x="${x}" y="${(AP_H - 1.4 - g).toFixed(1)}" width="3.4" height="${g.toFixed(1)}" rx="1.5" fill="#B9BCC5"/>` : ''}`; }).join(''));
 }
 /* Dépenses du quotidien : les 14 derniers jours, dépensé en bleu, au-delà du montant du jour en rouge ; gris, pas encore dans vos soldes */
 function apDaily() {

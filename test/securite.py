@@ -122,6 +122,8 @@ def visite(pg, url, etat, verifie, moitie):
         rang += 1
         if rang % 4 != moitie: return
         aller(); ou[0] = nom; n += 1; verifie(nom); mesure(nom)
+        while pg.evaluate("() => { const e = document.querySelector('#app .fo-h[aria-expanded=false]'); if (e) e.click(); return !!e; }"):  # les sections repliées, une à une
+            pg.wait_for_timeout(40); ou[0] = nom + ' › déplié'; verifie(ou[0])
         k = pg.evaluate("() => [...document.querySelectorAll('#app [data-a]')].filter(e => RX.test(e.dataset.a)).length".replace('RX', LIGNES))
         for i in range(min(k, 30)):
             aller()

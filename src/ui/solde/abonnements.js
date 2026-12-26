@@ -95,7 +95,7 @@ ${D.Y ? (g => `<div class="ab-in"><div class="ab-k2">Sa place dans votre année<
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="btn" data-a="aboStop" data-v="${esc(a.id)}">Arrêter…</button><button class="btn pri" data-a="aboEdit" data-v="${esc(a.id)}">Modifier</button></div>
 <button class="link" data-a="aboSet" data-v="${esc(a.id)}:0" style="align-self:flex-start">Ce n'est pas un abonnement</button>`;
 }
-/* entrée, en tête de Budget › Chaque mois : le total, la bande de l'année en petit, le jour libre */
+/* entrée, en bas de Budget › Chaque mois : le total, la bande de l'année en petit, le jour libre */
 function aboCard() {
   if (!featOn('abos')) return ''; const D = aboData(); if (!D || D.empty) return '';
   return `<button class="dt-card ab-card" data-a="aboGo"><span class="grow"><span class="dt-k">Vos abonnements</span><strong>${blE(D.tot)} par an</strong><span class="sub">${D.L.length} abonnement${D.L.length > 1 ? 's' : ''}, ${blD(Math.round(D.tot / 12))} par mois · ce que changerait leur absence</span>${D.Y ? aboYearHTML(D, true) : ''}</span><span class="mut" aria-hidden="true">›</span></button>`;

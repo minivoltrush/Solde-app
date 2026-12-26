@@ -12,7 +12,7 @@ function budSub(b, B) {
   const names = budAnd([...new Set(b.items.map(x => x.dest && b.k === 'side' ? pgName(x.dest) || x.label : x.label))]), left = b.a - b.g;
   if (B.mode === 'type') return [b.k === 'vie' ? money(B.daily) + ' par jour' : b.k === 'side' || b.items.length < 2 ? names : b.items.length + (b.k === 'abo' ? ' abonnements, ramenés' : ' échéances, ramenées') + ' au mois'];
   if (b.k === 'vie') { const d = b.g - b.plan; return [b.g > 0 ? money(b.g) + ' partis' : 'Rien de dépensé encore', left > 0 ? money(left) + ' pour ' + days(b.left) : '', S.daily.on && Math.abs(d) > 1000 ? `<span class="${d > 0 ? 'down' : 'up'}">${money(Math.abs(d))} de ${d > 0 ? 'plus' : 'moins'} que prévu</span>` : ''].filter(Boolean); }
-  const N = b.items.filter(x => x.nx != null).map(x => x.nx), when = N.length ? (new Set(N).size > 1 ? 'dès ' : '') + dWhen(Math.min(...N)) : '';
+  const N = b.items.filter(x => x.nx != null).map(x => x.nx), when = b.items.some(x => x.late) ? 'en retard' : N.length ? (new Set(N).size > 1 ? 'dès ' : '') + dWhen(Math.min(...N)) : '';
   const own = b.k === 'fixe' || b.k === 'abo', st = left > 0 ? (b.g > 0 ? 'encore ' + money(left) : own || !when ? 'à venir' : '') + (when ? (b.g > 0 || own ? ', ' : '') + when : '') : { side: 'c\'est fait', exc: 'c\'est payé' }[b.k] || 'tout est parti';
   return own ? [st] : names.length + st.length < (Math.min(480, innerWidth) - 182) / 6.4 - 2 ? [names + ', ' + st] : [names, st];
 }
