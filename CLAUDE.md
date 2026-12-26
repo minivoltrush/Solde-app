@@ -10,7 +10,7 @@ Dépôt : `minivoltrush/Solde-app` (public), branche `main` ; versions de test s
 - **Discuter avant de coder** quand il dit « on en parle », « propose », « avant de faire ça propose une idée ». Sinon, coder directement.
 - **À chaque version** :
   - incrémenter `versionCode` et `versionName` dans `android/app/build.gradle` ;
-  - **numérotation : 4.3.x** (4.3.1, 4.3.2…) depuis le 20 décembre 2026 (4.2.33 clôt la 4.2), jusqu'à ce que l'auteur autorise un autre numéro, même pour une nouvelle fonction. La 4.3.1 n'est allée que sur `prerelease` (synchro bancaire) ; depuis la 4.3.3 (synchro en pause), les versions vont de nouveau sur `main`, et sur `prerelease` aussi. Une grande mise à jour regroupe les versions de test : leurs entrées de `LOG` y sont fondues ;
+  - **numérotation : 4.4.x** (4.4.1, 4.4.2…) à partir de la version qui suit la 4.3.57 (demandé le 26 décembre 2026), jusqu'à ce que l'auteur autorise un autre numéro, même pour une nouvelle fonction. Chaque version va sur `main` et sur `prerelease`. Une grande mise à jour regroupe les versions de test : leurs entrées de `LOG` y sont fondues ;
   - ajouter une entrée dans `LOG` (`src/ui/reglages/journal-des-versions.js`, lu aussi par la CI) : puces **très courtes**, une ligne chacune ; « Domaine : ce qui change » avec au plus une brève explication, ou « Correctif : … » pour une correction ;
   - livrer l'APK.
 - **Explications** : elles vont dans l'Aide (une page par sujet : `HELP_FEATS`, `src/ui/aide/fonctions.js` ; un geste étape par étape : `HELP_DO`, `gestes.js`), jamais dans le journal des versions.
