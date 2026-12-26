@@ -10,7 +10,7 @@ Dépôt : `minivoltrush/Solde-app` (public), branche `main` ; versions de test s
 - **Discuter avant de coder** quand il dit « on en parle », « propose », « avant de faire ça propose une idée ». Sinon, coder directement.
 - **À chaque version** :
   - incrémenter `versionCode` et `versionName` dans `android/app/build.gradle` ;
-  - **numérotation : 4.4.x** (4.4.1, 4.4.2…) à partir de la version qui suit la 4.3.57 (demandé le 26 décembre 2026), jusqu'à ce que l'auteur autorise un autre numéro, même pour une nouvelle fonction. Chaque version va sur `main` et sur `prerelease`. Une grande mise à jour regroupe les versions de test : leurs entrées de `LOG` y sont fondues ;
+  - **numérotation : 4.4.X.Y** (choix de l'auteur, 26 décembre 2026 ; la 4.3.57 clôt la 4.3) : une fonctionnalité ou un pack de fonctionnalités prend le X suivant (4.4.1, 4.4.2…) ; ses correctifs et ses petites évolutions prennent le Y (4.4.1.1, 4.4.1.2…), qui repart de zéro au X suivant. Un cas qui n'entre pas dans la règle : au jugement. Le 4.4 ne change que sur accord de l'auteur. `versionCode` augmente de 1 à chaque version, X ou Y. Chaque version va sur `main` et sur `prerelease`. Une grande mise à jour regroupe les versions de test : leurs entrées de `LOG` y sont fondues ;
   - ajouter une entrée dans `LOG` (`src/ui/reglages/journal-des-versions.js`, lu aussi par la CI) : puces **très courtes**, une ligne chacune ; « Domaine : ce qui change » avec au plus une brève explication, ou « Correctif : … » pour une correction ;
   - livrer l'APK.
 - **Explications** : elles vont dans l'Aide (une page par sujet : `HELP_FEATS`, `src/ui/aide/fonctions.js` ; un geste étape par étape : `HELP_DO`, `gestes.js`), jamais dans le journal des versions.
