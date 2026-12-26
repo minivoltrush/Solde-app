@@ -53,14 +53,27 @@ module.exports = function (E, eq) {
   start({ adv: Object.assign({}, FETE, { we: 2000, days: { [D(24)]: 6000 } }) }); { const r = R(D(18)); eq('week-end et réveillon', r.days.map(x => x.plan / 100).join(), '15,20,20,15,15,15,60,15,20,20,15,15'); eq('week-end et réveillon : vie à venir', r.next, 24500); }
   /* report d'un jour à l'autre, dans les deux sens */
   start({ adv: Object.assign({}, FETE, { carry: 1 }) }); five(); eq('report : 5 € économisés les jours d\'avant', R().left, 1400); eq('report : la semaine dit pareil', H.pocket(E.weekMon(t)).now, 1400);
-  start({ adv: Object.assign({}, FETE, { carry: 1 }) }); upd(18, 4000); at(19, 12); eq('report : un jour cher réduit le suivant', R().left, -1000); eq('report : reste à vivre inchangé', rav(), r0);
+  eq('report : un jour passé avait aussi ce qui restait d\'avant', R().days.slice(0, 4).map(x => x.plan).join(), '1500,1800,1500,2100'); eq('report : aujourd\'hui, la case a ce qui est gardé', R().days[4].had, 2000);
+  start({ adv: Object.assign({}, FETE, { carry: 1 }) }); upd(18, 4000); at(19, 12); eq('report : un jour cher réduit le suivant', R().left, -1000); eq('report : après un jour cher, la case du jour est vide', R().days[1].had, 0); eq('report : reste à vivre inchangé', rav(), r0);
   /* sans la vraie dépense : chaque jour compte pour son montant */
   start({ adv: { life: 'own', per: 1500, big: 'split' } }); five(); { const r = R(); eq('montant seul : cinq jours à 15 €', [r.lived, r.next, r.rest].join(), '7500,10500,18500'); eq('montant seul : moins dépensé, le reste à vivre monte', rav(), r0 + 1400); eq('montant seul : pour aujourd\'hui', r.left, 1500); }
   /* ce qui reste, partagé : la vraie dépense ne compte plus deux fois */
   const LY = { name: 'Lyon', ico: '✈️', start: D(18), end: D(21), budget: 40000 };
-  start(LY); { const a = rav(); upd(18, 6000); at(19, 12); const r = R(); eq('je pars : le reste se partage', [r.left, r.per, r.rest].join(), '11333,11333,34000'); eq('je pars : une dépense pas notée ne touche pas le reste à vivre', rav(), a); eq('je pars : semaine, même chiffre, plus les 14 € du jeudi 17', H.pocket(E.weekMon(t)).now, 11333 + 1400);
+  start(LY); { const a = rav(); upd(18, 6000); at(19, 12); const r = R(); eq('je pars : le reste se partage', [r.left, r.per, r.rest].join(), '11333,11333,34000'); eq('je pars : une dépense pas notée ne touche pas le reste à vivre', rav(), a); eq('je pars : semaine, même chiffre, plus les 14 € du jeudi 17', H.pocket(E.weekMon(t)).now, 11333 + 1400); eq('je pars : dont, des 100 € du premier jour non dépensés', R().was, 1333); eq('je pars : rien à reporter le premier jour', R(D(18)).was, 0);
     upd(19, 2000, 13); eq('je pars : encore aujourd\'hui', [R().left, R().per].join(), '9333,11333'); eq('je pars : semaine à la mi-journée', H.pocket(E.weekMon(t)).now, 9333 + 1400); at(20, 9); eq('je pars : le lendemain, tout se repartage', R().left, 16000);
+    eq('je pars : un jour passé garde la part de ce matin-là', R().days.slice(0, 2).map(x => x.plan).join(), '10000,11333'); eq('je pars : reporté des jours d\'avant', [R().was, R().carry].join(), '6000,true');
     const X = E.copy(S); delete X.trips[0].use; eq('je pars : sans la vraie dépense, comptée deux fois', E.summary(X, t).rav, a - 8000); }
+  /* un achat pris sur son jour ne change pas la part des jours d'avant lui, seulement celle des suivants */
+  start({ adv: { life: 'share', big: 'day', real: 1, keep: 4000 } }); { const sans = (five(null, { amount: -100 }), R().days.slice(0, 2).map(x => x.plan).join()); start({ adv: { life: 'share', big: 'day', real: 1, keep: 4000 } }); five(); const r = R();
+    eq('partagé, achat sur son jour : les jours d\'avant gardent leur part', [r.days.slice(0, 2).map(x => x.plan).join(), sans].join(' '), '3000,3164 3000,3164');
+    eq('partagé, achat sur son jour : le jour même, puis les suivants', r.days.slice(2, 4).map(x => x.plan).join(), '3300,' + Math.round((36000 - 1200 - 1800 - 14000 - 900) / 9)); }
+  /* reporté : ce que les jours passés ont laissé, rien d'autre. Un jour pris par un autre projet, un achat noté d'avance ou un budget épuisé n'y changent rien */
+  { const cas = (two, xs, spend) => { const use = {}, out = []; [6, 7, 8, 9].forEach(j => { const s = E.blank(D(j - 1)); s.banks = [{ id: 'b', name: 'B', balance: 100000 }]; s.extras = xs;
+      s.trips = (two ? [{ id: 'u', name: 'U', start: D(7), end: D(7), budget: 5000, use: {} }] : []).concat({ id: 't', name: 'N', start: D(6), end: D(9), budget: 40000, adv: { life: 'share', big: 'apart', real: 1 }, use: Object.assign({}, use) });
+      const r = E.tripRun(s, s.trips[s.trips.length - 1], D(j)), x = r.days[j - 6]; if (!x.on) return; out.push(r.was); use[D(j)] = spend == null ? x.plan : spend; }); return out.join(); };
+    eq('reporté : rien quand chaque jour dépense sa part', cas(false, []), '0,0,0,0'); eq('reporté : rien non plus avec un jour pris par un autre projet', cas(true, []), '0,0,0');
+    eq('reporté : un achat noté d\'avance ne le cache pas', cas(false, [{ id: 'g', i: D(9), amount: -9000, label: 'c', trip: 't' }], 6000), cas(false, [], 6000)); eq('reporté : 60 € par jour sur 100', cas(false, [], 6000), '0,1333,4000,12000');
+    eq('reporté : budget épuisé le premier jour', cas(false, [], 45000), '0,-10000,-10000,-10000'); }
   /* un hôtel plus gros que la part du jour sort des jours, dans la page et dans l'historique */
   start(LY); at(18, 12); S = E.tripPut(S, gift(18, 25000, { label: 'Hôtel' }), null); live(); eq('je pars : hôtel, le reste entre les jours', [R().left, R().mode.g].join(), '3750,apart'); upd(18, 28000); eq('je pars : hôtel, la vie du jour dans le prévu', [H.hChain()[1].daily, H.hChain()[1].ord].join(), '-3750,750');
   eq('je pars : l\'hôtel ne réécrit pas les jours d\'avant', E.tripPlans({ extras: [gift(20, 15000)] }, Object.assign({ id: 't' }, LY)).plan[D(18)], 10000);

@@ -5,8 +5,9 @@
    l'un après l'autre, le total avec eux ; « Revoir » le rejoue.
    Dépend de : E.tripRecap, tripPeers, tripReady (calc/recap-projet.js), E.blocks (calc/mosaique.js), scrubWrap (socle/graphe-doigt.js), trE
    (projet-jours.js), tripOf, tripIco, tripLeft, tripWhere (voyages.js), blE (solde/bilan.js), bestLivret (epargne/projets.js).
-   Règle : les chiffres de la page du projet, et rien d'estimé sans le dire. Partout les couleurs de ses jours : la vie en plein, ce qui est noté
-   en clair ; sur le bleu, la vie est blanche. Une dépense s'ouvre d'un toucher pour être corrigée. */
+   Règle : les chiffres de la page du projet, et rien d'estimé sans le dire. Partout les mêmes couleurs : ce qui est noté en bleu clair, la vie
+   en neutre (blanche sur le bleu, ardoise sur le clair, --vie) ; sans vie comptée, le noté prend le bleu plein. Une dépense s'ouvre d'un toucher
+   pour être corrigée. */
 const VG_H = 150, VG_J = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 /* un voyage, ou un projet chez soi : les mots changent (départ, début) */
 const vgAway = tr => !tr.home && !E.tripHome(tr.name, tr.ico);
@@ -77,15 +78,15 @@ function vgFacts(tr, C) {
 function vgMore(C) {
   const u = C.usual, v = C.total, n = C.days; if (!C.done || C.miss || !(u > 0) || !(v > 0)) return ''; const by = (x, l, one) => `<small>${n > 1 ? blE(x / n) + ' par jour' + l : one}</small>`;
   return `<section class="vg-m"><h2>À côté ${n > 1 ? 'de ' + n + ' jours ordinaires' : 'd\'une journée ordinaire'}</h2><div class="vg-mn"><span class="num">${blE(Math.abs(v - u))}</span><span>de ${v >= u ? 'plus' : 'moins'}</span></div>
-<div class="vg-mb" aria-hidden="true"><i style="width:${(Math.min(u, v) / Math.max(u, v) * 100).toFixed(1)}%"></i></div><div class="vg-ml"><span>${blE(u)}${by(u, ' d\'habitude', 'd\'habitude')}</span><span>${blE(v)}${by(v, '', 'tout compris')}</span></div></section>`;
+<div class="vg-mb${v < u ? ' moins' : ''}" aria-hidden="true"><i style="width:${(Math.min(u, v) / Math.max(u, v) * 100).toFixed(1)}%"></i></div><div class="vg-ml"><span>${blE(u)}${by(u, ' d\'habitude', 'd\'habitude')}</span><span>${blE(v)}${by(v, '', 'tout compris')}</span></div></section>`;
 }
 /* où l'argent est passé : la surface suit le montant ; le libellé est celui des dépenses, jamais une catégorie */
 const VG_T = ['#A9B3F3', '#BCC4F6', '#CDD3F9', '#DBDFFA', '#E6E9FC'], VG_TS = ['#2236D9', '#5A69E5', '#A9B3F3', '#C6CDF8', '#DDE1FB'];
 function vgBlocks(C) {
   const I = C.items, W = Math.max(284, Math.min(520, innerWidth - 36)), H = I.length > 5 ? 216 : I.length > 2 ? 178 : 104; if (I.length < 2) return '';
-  const B = E.blocks(I.map((x, k) => ({ id: k, g: 'x', v: x.a })), W / H, 62 / H), solo = !I.some(x => x.life); let n = 0; const tint = I.map(x => x.life ? '#2236D9' : (solo ? VG_TS : VG_T)[Math.min(n++, 4)]);
+  const B = E.blocks(I.map((x, k) => ({ id: k, g: 'x', v: x.a })), W / H, 62 / H), solo = !I.some(x => x.life); let n = 0; const tint = I.map(x => x.life ? 'var(--vie)' : (solo ? VG_TS : VG_T)[Math.min(n++, 4)]);
   const nm = x => x.life ? 'Vie ' + (C.real ? 'courante' : 'prévue') : esc(x.l) + (x.n > 1 ? ` <small>× ${x.n}</small>` : '');
-  return `<section><h2>Où est passé l'argent</h2><div class="vg-x" style="height:${H}px">${B.rects.map(r => { const x = I[r.id], w = r.w * W, h = r.h * H, c = tint[r.id]; return `<div class="${c === '#2236D9' || c === '#5A69E5' ? 'v' : ''}${w > 120 && h > 80 ? ' b' : ''}" style="left:${(r.x * 100).toFixed(2)}%;top:${(r.y * 100).toFixed(2)}%;width:${(r.w * 100).toFixed(2)}%;height:${(r.h * 100).toFixed(2)}%;--c:${c}"><div><b>${nm(x)}</b><span>${blE(x.a)}${w > 82 ? `<small>${Math.round(x.a / B.tot * 100)} %</small>` : ''}</span></div></div>`; }).join('')}</div>${B.small.length ? `<p class="vg-et">Et aussi : ${B.small.slice().sort((a, b) => b.v - a.v).map(r => I[r.id]).map(x => `${x.life ? nm(x) : esc(x.l)} ${blE(x.a)}${x.n > 1 ? ` en ${x.n} fois` : ''}`).join(', ')}.</p>` : ''}</section>`;
+  return `<section><h2>Où est passé l'argent</h2><div class="vg-x" style="height:${H}px">${B.rects.map(r => { const x = I[r.id], w = r.w * W, h = r.h * H, c = tint[r.id]; return `<div class="${c === '#2236D9' || c === '#5A69E5' || c === 'var(--vie)' ? 'v' : ''}${w > 120 && h > 80 ? ' b' : ''}" style="left:${(r.x * 100).toFixed(2)}%;top:${(r.y * 100).toFixed(2)}%;width:${(r.w * 100).toFixed(2)}%;height:${(r.h * 100).toFixed(2)}%;--c:${c}"><div><b>${nm(x)}</b><span>${blE(x.a)}${w > 82 ? `<small>${Math.round(x.a / B.tot * 100)} %</small>` : ''}</span></div></div>`; }).join('')}</div>${B.small.length ? `<p class="vg-et">Et aussi : ${B.small.slice().sort((a, b) => b.v - a.v).map(r => I[r.id]).map(x => `${x.life ? nm(x) : esc(x.l)} ${blE(x.a)}${x.n > 1 ? ` en ${x.n} fois` : ''}`).join(', ')}.</p>` : ''}</section>`;
 }
 /* le carnet, un jour après l'autre : un rond à la taille de sa dépense, la date (et le total du jour s'il a plusieurs lignes), puis chaque
    dépense, à corriger d'un toucher. Sur un long projet, les jours sans rien de noté se rangent ensemble ; sur plusieurs mois, chaque mois se nomme */
@@ -100,7 +101,7 @@ function vgBook(tr, C) {
     if (o) L.push(`<div class="vg-e l"><span>Jour compté dans ${tripIco(o)} ${esc(o.name)}</span></div>`);
     const p = s.i == null ? null : E.parts(s.i), mo = many && p && p.m !== m ? `<div class="vg-mo">${vgUp(MOIS_L[p.m])}</div>` : ''; if (p) m = p.m;
     return `${mo}<div class="vg-d${s.fut ? ' f' : ''}"><span class="vg-o"><i style="width:${r.toFixed(1)}px;height:${r.toFixed(1)}px;--p:${nt.toFixed(0)}%"${v > 0 ? '' : ' class="z"'}></i></span><div class="vg-dt"><b>${!p ? 'Avant' : one ? JC[p.wd] + ' ' + (p.d === 1 ? '1er' : p.d) : p.d + ' → ' + E.parts(z.i).d}</b>${L.length > 1 && v ? `<span class="num">${trE(v)}</span>` : ''}${tag ? `<small>${tag}</small>` : ''}</div><div class="vg-dl">${L.join('') || '<div class="vg-e l"><span>Rien</span></div>'}</div></div>`; };
-  return `<section><div class="vg-bh"><h2>Jour par jour</h2><button class="btn" data-a="newTripOp" data-v="${esc(tr.id)}">Ajouter</button></div>${G.length ? G.map(day).join('') : '<div class="mut">Rien de noté, rien de dépensé.</div>'}</section>`;
+  return `<section${solo ? ' class="vg-seul"' : ''}><div class="vg-bh"><h2>Jour par jour</h2><button class="btn" data-a="newTripOp" data-v="${esc(tr.id)}">Ajouter</button></div>${G.length ? G.map(day).join('') : '<div class="mut">Rien de noté, rien de dépensé.</div>'}</section>`;
 }
 /* les autres projets terminés de même nature : par jour quand ils remplacent le quotidien, en tout sinon ; chacun ouvre son récap */
 function vgPeers(tr, C) {

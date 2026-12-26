@@ -180,7 +180,7 @@ const tripPlan = (st, tr, i) => tripPlans(st, tr).plan[i == null ? tr.start : i]
    jour passé depuis la dernière saisie est estimé au prévu (est) ; aujourd'hui garde ce qu'il lui reste ; les suivants ont leur montant, ou se
    partagent le reste, tout ce qui est noté déjà retiré. days : [{ i, on : le projet remplace le quotidien ce jour-là, plan : sa part, noted : noté et
    pris dessus, life : vécu, est : estimé, cr : ce qu'il ouvre au budget de la semaine }] ; by : dépenses notées { day, split, apart }, out : leur total ;
-   mode : { id : 'day' | 'split' | 'apart' } ; left : encore aujourd'hui, dont was reporté des jours d'avant ; per : un jour suivant ; rest : ce qui reste du budget ; next : la vie à venir ;
+   mode : { id : 'day' | 'split' | 'apart' } ; carry : ce qu'un jour passé n'a pas dépensé passe aux suivants ; left : encore aujourd'hui, dont was reporté des jours d'avant ; per : un jour suivant ; rest : ce qui reste du budget ; next : la vie à venir ;
    free : ce qui n'est promis à rien (négatif : il manque) ; held : la réserve, jamais moins que la vie à venir. Sans la vraie dépense, un budget partagé
    ne voit que ce qui est noté : tout le reste se partage à partir d'aujourd'hui. a : le dernier jour dont la dépense est connue (carte à débit différé : t). */
 function tripRun(st, tr, t) {
@@ -191,25 +191,30 @@ function tripRun(st, tr, t) {
   const D = days.filter(d => d.on), out = by.day + by.split + by.apart; let left = null, per = null, next = 0, was = 0;
   if (life === 'own') { let run = 0; D.forEach(d => {
     const net = d.plan - d.noted, q = Math.max(0, net); if (d.i <= a) d.life = real ? tr.use[d.i] || 0 : q; else if (d.i < t) d.est = q;
-    if (d.i < t) { if (d.i >= log0) run += net - d.life - d.est; d.cr = real ? d.life + d.est : q; return; }
+    /* avec le report, un jour passé et lu avait ce matin-là son montant et ce que les jours d'avant avaient laissé, ou pris */
+    if (d.i < t) { if (A.carry && real && d.i <= a && d.i >= log0) d.plan = Math.max(0, d.plan + run); if (d.i >= log0) run += net - d.life - d.est; d.cr = real ? d.life + d.est : q; return; }
     if (d.i > t) { d.cr = q; next += q; if (per == null) per = d.plan; return; }
     if (!real) { left = net; d.cr = q; next += d.i <= a ? 0 : q; return; }
-    was = A.carry ? run : 0; left = was + net - d.life; d.cr = (A.carry ? left : Math.max(0, left)) + d.life; next += Math.max(0, left);
+    was = A.carry ? run : 0; if (A.carry) d.had = Math.max(0, d.plan + was); left = was + net - d.life; d.cr = (A.carry ? left : Math.max(0, left)) + d.life; next += Math.max(0, left);
   }); } else if (life === 'share') {
     let rem = tr.budget - keep - by.apart - by.split - sum(D.filter(d => d.i <= a || d.i > t).map(d => d.noted + (d.i <= a && d.i < t && real ? tr.use[d.i] || 0 : 0)));
+    /* un jour passé et lu garde la part qu'il avait ce matin-là : ce qui n'avait pas servi avant lui compris, aucun achat fait après lui. was, ce que
+       les jours passés changent à celle d'aujourd'hui : ce que chacun a laissé, ou pris, réparti sur les jours qui restaient après lui */
+    const off = i => -sum(tripX(st, tr).filter(e => mode[e.id] !== 'day' && e.i <= i).map(e => e.amount)), n = D.length; let used = 0, pass = 0;
     D.forEach((d, k) => {
-      if (d.i <= a) { d.life = real ? tr.use[d.i] || 0 : 0; if (d.i < t) { d.cr = d.life; return; } }
-      const M = Math.max(0, rem + (d.i === t && d.i <= a ? d.noted : 0)) / (D.length - k); d.plan = M;
+      const leave = v => { if (real && k < n - 1) pass += (v - d.noted - d.life - d.est) / (n - k - 1); };
+      if (d.i <= a) { d.life = real ? tr.use[d.i] || 0 : 0; if (d.i < t) { if (real) { const v = (tr.budget - keep - off(d.i) - used) / (n - k); d.plan = Math.max(0, v); used += d.noted + d.life; leave(v); } d.cr = d.life; return; } }
+      const v = (rem + (d.i === t && d.i <= a ? d.noted : 0)) / (n - k), M = Math.max(0, v); d.plan = M;
       if (d.i > t) { d.plan += d.noted; d.cr = M; if (per == null) per = M; rem -= M; return; }
-      if (d.i < t) { if (real) d.est = Math.round(Math.max(0, M - d.noted)); rem -= d.noted + d.est; d.cr = d.est; return; }
-      left = M - d.noted - d.life; d.cr = d.life + Math.max(0, left); rem -= (d.i <= a ? 0 : d.noted) + d.life + Math.max(0, left);
+      if (d.i < t) { if (real) d.est = Math.round(Math.max(0, M - d.noted)); leave(v); rem -= d.noted + d.est; d.cr = d.est; return; }
+      left = M - d.noted - d.life; if (real) was = pass + M - v; d.cr = d.life + Math.max(0, left); rem -= (d.i <= a ? 0 : d.noted) + d.life + Math.max(0, left);
     });
   }
   const lived = sum(D.map(d => d.life)), est = sum(D.map(d => d.est)), rest = tr.budget - out - lived - est, r = x => x == null ? null : Math.round(x); if (life === 'share' && D.some(d => d.i >= t)) next = Math.max(0, rest - keep);
   days.forEach(d => { d.plan = r(d.plan); d.cr = r(d.cr); }); next = r(next);
   /* carte : un achat du quotidien prévu pour un de ces jours est déjà dans son débit ; il sort de la réserve sans attendre, sinon il compterait deux fois */
   const buy = d => real && api.cardOn(st) ? Math.max(0, api.cardNoted(st, d.i) - (tr.use[d.i] || 0)) : 0, B = sum(D.map(buy)), bn = sum(D.map(d => Math.max(0, Math.min(buy(d), d.cr)))); /* cr est négatif un jour où un dépassement se reporte */
-  return { life, real, keep, days, by, mode, out, lived, est, left: r(left), was: r(was), per: r(per), rest, next, free: rest - next, held: life === 'own' ? Math.max(rest - B, next - bn) : rest - B };
+  return { life, real, keep, carry: life === 'share' || life === 'own' && !!(A && A.carry), days, by, mode, out, lived, est, left: r(left), was: r(was), per: r(per), rest, next, free: rest - next, held: life === 'own' ? Math.max(rest - B, next - bn) : rest - B };
 }
 /* ce qui reste du budget : dépenses notées et vie comptées ; day : les jours passés depuis la dernière saisie estimés jusqu'à la veille de day */
 const tripRest = (st, tr, day) => tripRun(st, tr, day == null ? st.anchor + 1 : day).rest;

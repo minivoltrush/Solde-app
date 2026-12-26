@@ -3792,7 +3792,7 @@ function tripBand(tr, R, t) {
   if (t < tr.start) { const res = E.tripReserve(S, tr, t); return box(len > 1 ? 'Par jour, à partir du ' + dm(tr.start) : 'Ce jour-là', money(R.days[0].plan), `${own ? 'Pris dans ce budget, à la place de votre budget habituel.' : len > 1 ? `Le budget encore libre, partagé entre les ${days(len)}.` : 'Tout ce que le budget laisse.'} ${res <= t ? kept : blDot('Mis de côté à la paie du ' + dm(res))}`); }
   if (!D || !D.on || R.left == null) return box('Aujourd\'hui', '–', 'Ce jour compte dans un autre voyage ou projet, en même temps que celui-ci.', '', true);
   const did = D.noted + (R.real ? D.life : 0), pause = t === tr.end ? 'Votre budget habituel reprend demain.' : blDot('Votre budget habituel est en pause jusqu\'au ' + end);
-  const say = (did > 0 ? `${trE(did)} dépensés sur ${trE(D.plan)}` : `Rien de compté pour l'instant, sur ${trE(D.plan)}`) + (R.was > 0 ? `, avec ${trE(R.was)} gardés des jours d'avant` : R.was < 0 ? `, après ${trE(-R.was)} de trop les jours d'avant` : '');
+  const say = (did > 0 ? `${trE(did)} dépensés sur ${trE(D.plan)}` : `Rien de compté pour l'instant, sur ${trE(D.plan)}`) + (own ? R.was > 0 ? `, avec ${trE(R.was)} gardés des jours d'avant` : R.was < 0 ? `, après ${trE(-R.was)} de trop les jours d'avant` : '' : R.was >= 50 ? `, dont ${trE(R.was)} reportés des jours d'avant` : R.was <= -50 ? `, ${trE(-R.was)} de moins après les jours d'avant` : '');
   return R.left < 0 ? box('Dépassement aujourd\'hui', '−' + money(-R.left), `${say}${!own && R.per != null ? `. Les jours suivants : ${trE(R.per)} chacun` : ''}. ${pause}`) : box('Encore aujourd\'hui', money(R.left), `${say}${!own && R.per != null ? `, puis ${trE(R.per)} par jour` : ''}. ${pause}`);
 }
 /* projet terminé et tout vérifié par une saisie : ce qui n'a pas servi, à l'euro, à proposer à l'épargne (réglage sav), 0 sinon */
@@ -3901,9 +3901,9 @@ Object.assign(CHG, {
 /* Prévisionnel · les dessins d'un projet : la barre de son budget (trStack) et ses jours (trDays), sur sa page, dans le panneau « Sur mesure » et sur
    la feuille d'une dépense.
    Dépend de : E.tripRun (calc/engine.js), scrubWrap (socle/graphe-doigt.js), blE, blD (solde/bilan.js), dmw (solde/quotidien.js).
-   Règle : partout les mêmes couleurs. Bleu, la vie ; bleu clair, ce qui est noté ; hachures, la vie à venir ; gris, ce qui est libre ; rouge, ce qui
+   Règle : partout les mêmes couleurs. Ardoise, la vie (le bleu est celui des bandeaux) ; bleu clair, ce qui est noté ; hachures, la vie à venir ; gris, ce qui est libre ; rouge, ce qui
    dépasse. Une dépense notée n'est jamais en rouge : c'est la vie de ce jour-là qui dépasse. */
-const TR_BL = '#2236D9', TR_LT = '#A9B3F3', TR_KO = '#C8261B';
+const TR_BL = '#2236D9', TR_LT = '#A9B3F3', TR_KO = '#C8261B', TR_VIE = '#575A63';
 /* « 140 € » ou « 11,67 € » : sans centimes quand ils sont nuls */
 const trE = v => blD(v).replace(/,00(\s?€)$/, '$1');
 /* le nom des dépenses notées d'un projet : le leur s'il n'y en a qu'un, sinon un mot pour toutes */
@@ -3916,10 +3916,12 @@ function trStack(tr, R) {
   const L = [out > 0 && ['n', esc(trName(S, tr)) + ' ' + trE(out)], life > 0 && ['v', 'Vie ' + trE(life)], R.next > 0 && ['h', 'Vie à venir ' + trE(R.next)], R.free > 0 && ['f', (R.keep ? 'Marge ' : 'Libre ') + trE(R.free)], miss > 0 && ['o', (R.rest < 0 && !R.next ? 'En trop ' : 'Il manque ') + trE(miss)]];
   return `<div class="tr-stk" aria-hidden="true">${G.map(([k, v]) => `<i class="${k}" style="width:${(v / tot * 100).toFixed(2)}%"></i>`).join('')}</div>${trLgd(L)}`;
 }
-/* les jours, un par colonne : [{ i, share : part des dépenses réparties, noted : noté ce jour-là, life : vécu, plan : prévu, fut : pas encore vécu }] */
+/* les jours, un par colonne : [{ i, share : part des dépenses réparties, noted : noté ce jour-là, life : vécu, plan : prévu (aujourd'hui avec ce qui
+   est gardé des jours d'avant), fut : pas encore vécu,
+   gone : passé, son reste reporté plus loin, sans case « prévu » }] */
 function trData(R, t) {
   const n = R.days.length, share = Math.max(0, R.by.split) / n;
-  return R.days.map(d => ({ i: d.i, on: d.on, share, noted: Math.max(0, d.noted), life: d.life, plan: d.on ? d.plan : 0, fut: d.i > t || d.est > 0, est: d.est }));
+  return R.days.map(d => ({ i: d.i, on: d.on, share, noted: Math.max(0, d.noted), life: d.life, plan: d.on ? d.had != null ? d.had : d.plan : 0, fut: d.i > t || d.est > 0, est: d.est, gone: R.carry && d.i < t && !(d.est > 0) }));
 }
 /* les jours déjà pris par un autre projet, en même temps que celui-ci : une phrase, vide sans */
 function trShared(st, R) {
@@ -3929,13 +3931,13 @@ function trShared(st, R) {
 /* o.full : l'aperçu, les jours à venir pleins, au montant prévu ; o.t : aujourd'hui, en gras ; o.lab : les numéros des jours ; o.id : lecture au doigt ; o.pick : action au toucher d'un jour */
 function trDays(D, o) {
   const N = D.length, W = 354, H = o.h || 96, bw = W / N, ww = Math.min(bw * .72, 34), many = N > 45, live = d => o.full && (d.fut || d.i >= o.t) ? Math.max(d.life, d.plan - d.noted) : d.life;
-  const mx = Math.max(1, ...D.map(d => d.share + Math.max(d.plan, d.noted + live(d)))) * 1.12, y = v => v / mx * H, step = Math.ceil(N / 12), nk = D.findIndex(d => d.i === o.t);
+  const mx = Math.max(1, ...D.map(d => d.share + Math.max(d.gone ? 0 : d.plan, d.noted + live(d)))) * 1.12, y = v => v / mx * H, step = Math.ceil(N / 12), nk = D.findIndex(d => d.i === o.t);
   const s = D.map((d, k) => {
     const x = (k + .5) * bw - ww / 2; let b = H, g = ''; const bar = (v, c) => { if (!(v > 0)) return; const h = y(v); b -= h; g += `<rect x="${x.toFixed(1)}" y="${b.toFixed(1)}" width="${ww.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"/>`; };
     bar(d.share, TR_LT);
-    if (!o.full && d.plan > 0) { const h = y(d.plan); g += many ? `<rect x="${x.toFixed(1)}" y="${(b - h).toFixed(1)}" width="${ww.toFixed(1)}" height="${h.toFixed(1)}" fill="#ECEDF1"/>` : `<rect x="${(x + .6).toFixed(1)}" y="${(b - h + .6).toFixed(1)}" width="${(ww - 1.2).toFixed(1)}" height="${Math.max(.1, h - .6).toFixed(1)}" rx="2.5" fill="none" stroke="#B9BBC2" stroke-width="1.1"${d.fut ? ' stroke-dasharray="2.6 2.2"' : ''}/>`; }
+    if (!o.full && !d.gone && d.plan > 0) { const h = y(d.plan); g += many ? `<rect x="${x.toFixed(1)}" y="${(b - h).toFixed(1)}" width="${ww.toFixed(1)}" height="${h.toFixed(1)}" fill="#ECEDF1"/>` : `<rect x="${(x + .6).toFixed(1)}" y="${(b - h + .6).toFixed(1)}" width="${(ww - 1.2).toFixed(1)}" height="${Math.max(.1, h - .6).toFixed(1)}" rx="2.5" fill="none" stroke="#B9BBC2" stroke-width="1.1"${d.fut ? ' stroke-dasharray="2.6 2.2"' : ''}/>`; }
     if (d.share && d.noted) b -= .9; bar(d.noted, TR_LT);
-    const v = live(d), ok = o.full ? v : Math.min(v, Math.max(0, d.plan - d.noted)); bar(ok, TR_BL); bar(v - ok, TR_KO);
+    const v = live(d), ok = o.full ? v : Math.min(v, Math.max(0, d.plan - d.noted)); bar(ok, TR_VIE); bar(v - ok, TR_KO);
     if (o.lab && (k === nk || k % step === 0 && (nk < 0 || Math.abs(k - nk) * bw > 15))) g += `<text x="${Math.max(6, Math.min(W - 6, x + ww / 2)).toFixed(1)}" y="${H + 13}" font-size="10" text-anchor="middle" fill="${k === nk ? '#101114' : '#8A8D96'}" font-weight="${k === nk ? 700 : 400}">${E.parts(d.i).d}</text>`;
     if (o.pick) g += `<rect x="${(k * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent" data-a="${o.pick}" data-v="${d.i}"/>`;
     return g;
@@ -4054,8 +4056,9 @@ Object.assign(CHG, {
    l'un après l'autre, le total avec eux ; « Revoir » le rejoue.
    Dépend de : E.tripRecap, tripPeers, tripReady (calc/recap-projet.js), E.blocks (calc/mosaique.js), scrubWrap (socle/graphe-doigt.js), trE
    (projet-jours.js), tripOf, tripIco, tripLeft, tripWhere (voyages.js), blE (solde/bilan.js), bestLivret (epargne/projets.js).
-   Règle : les chiffres de la page du projet, et rien d'estimé sans le dire. Partout les couleurs de ses jours : la vie en plein, ce qui est noté
-   en clair ; sur le bleu, la vie est blanche. Une dépense s'ouvre d'un toucher pour être corrigée. */
+   Règle : les chiffres de la page du projet, et rien d'estimé sans le dire. Partout les mêmes couleurs : ce qui est noté en bleu clair, la vie
+   en neutre (blanche sur le bleu, ardoise sur le clair, --vie) ; sans vie comptée, le noté prend le bleu plein. Une dépense s'ouvre d'un toucher
+   pour être corrigée. */
 const VG_H = 150, VG_J = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 /* un voyage, ou un projet chez soi : les mots changent (départ, début) */
 const vgAway = tr => !tr.home && !E.tripHome(tr.name, tr.ico);
@@ -4126,15 +4129,15 @@ function vgFacts(tr, C) {
 function vgMore(C) {
   const u = C.usual, v = C.total, n = C.days; if (!C.done || C.miss || !(u > 0) || !(v > 0)) return ''; const by = (x, l, one) => `<small>${n > 1 ? blE(x / n) + ' par jour' + l : one}</small>`;
   return `<section class="vg-m"><h2>À côté ${n > 1 ? 'de ' + n + ' jours ordinaires' : 'd\'une journée ordinaire'}</h2><div class="vg-mn"><span class="num">${blE(Math.abs(v - u))}</span><span>de ${v >= u ? 'plus' : 'moins'}</span></div>
-<div class="vg-mb" aria-hidden="true"><i style="width:${(Math.min(u, v) / Math.max(u, v) * 100).toFixed(1)}%"></i></div><div class="vg-ml"><span>${blE(u)}${by(u, ' d\'habitude', 'd\'habitude')}</span><span>${blE(v)}${by(v, '', 'tout compris')}</span></div></section>`;
+<div class="vg-mb${v < u ? ' moins' : ''}" aria-hidden="true"><i style="width:${(Math.min(u, v) / Math.max(u, v) * 100).toFixed(1)}%"></i></div><div class="vg-ml"><span>${blE(u)}${by(u, ' d\'habitude', 'd\'habitude')}</span><span>${blE(v)}${by(v, '', 'tout compris')}</span></div></section>`;
 }
 /* où l'argent est passé : la surface suit le montant ; le libellé est celui des dépenses, jamais une catégorie */
 const VG_T = ['#A9B3F3', '#BCC4F6', '#CDD3F9', '#DBDFFA', '#E6E9FC'], VG_TS = ['#2236D9', '#5A69E5', '#A9B3F3', '#C6CDF8', '#DDE1FB'];
 function vgBlocks(C) {
   const I = C.items, W = Math.max(284, Math.min(520, innerWidth - 36)), H = I.length > 5 ? 216 : I.length > 2 ? 178 : 104; if (I.length < 2) return '';
-  const B = E.blocks(I.map((x, k) => ({ id: k, g: 'x', v: x.a })), W / H, 62 / H), solo = !I.some(x => x.life); let n = 0; const tint = I.map(x => x.life ? '#2236D9' : (solo ? VG_TS : VG_T)[Math.min(n++, 4)]);
+  const B = E.blocks(I.map((x, k) => ({ id: k, g: 'x', v: x.a })), W / H, 62 / H), solo = !I.some(x => x.life); let n = 0; const tint = I.map(x => x.life ? 'var(--vie)' : (solo ? VG_TS : VG_T)[Math.min(n++, 4)]);
   const nm = x => x.life ? 'Vie ' + (C.real ? 'courante' : 'prévue') : esc(x.l) + (x.n > 1 ? ` <small>× ${x.n}</small>` : '');
-  return `<section><h2>Où est passé l'argent</h2><div class="vg-x" style="height:${H}px">${B.rects.map(r => { const x = I[r.id], w = r.w * W, h = r.h * H, c = tint[r.id]; return `<div class="${c === '#2236D9' || c === '#5A69E5' ? 'v' : ''}${w > 120 && h > 80 ? ' b' : ''}" style="left:${(r.x * 100).toFixed(2)}%;top:${(r.y * 100).toFixed(2)}%;width:${(r.w * 100).toFixed(2)}%;height:${(r.h * 100).toFixed(2)}%;--c:${c}"><div><b>${nm(x)}</b><span>${blE(x.a)}${w > 82 ? `<small>${Math.round(x.a / B.tot * 100)} %</small>` : ''}</span></div></div>`; }).join('')}</div>${B.small.length ? `<p class="vg-et">Et aussi : ${B.small.slice().sort((a, b) => b.v - a.v).map(r => I[r.id]).map(x => `${x.life ? nm(x) : esc(x.l)} ${blE(x.a)}${x.n > 1 ? ` en ${x.n} fois` : ''}`).join(', ')}.</p>` : ''}</section>`;
+  return `<section><h2>Où est passé l'argent</h2><div class="vg-x" style="height:${H}px">${B.rects.map(r => { const x = I[r.id], w = r.w * W, h = r.h * H, c = tint[r.id]; return `<div class="${c === '#2236D9' || c === '#5A69E5' || c === 'var(--vie)' ? 'v' : ''}${w > 120 && h > 80 ? ' b' : ''}" style="left:${(r.x * 100).toFixed(2)}%;top:${(r.y * 100).toFixed(2)}%;width:${(r.w * 100).toFixed(2)}%;height:${(r.h * 100).toFixed(2)}%;--c:${c}"><div><b>${nm(x)}</b><span>${blE(x.a)}${w > 82 ? `<small>${Math.round(x.a / B.tot * 100)} %</small>` : ''}</span></div></div>`; }).join('')}</div>${B.small.length ? `<p class="vg-et">Et aussi : ${B.small.slice().sort((a, b) => b.v - a.v).map(r => I[r.id]).map(x => `${x.life ? nm(x) : esc(x.l)} ${blE(x.a)}${x.n > 1 ? ` en ${x.n} fois` : ''}`).join(', ')}.</p>` : ''}</section>`;
 }
 /* le carnet, un jour après l'autre : un rond à la taille de sa dépense, la date (et le total du jour s'il a plusieurs lignes), puis chaque
    dépense, à corriger d'un toucher. Sur un long projet, les jours sans rien de noté se rangent ensemble ; sur plusieurs mois, chaque mois se nomme */
@@ -4149,7 +4152,7 @@ function vgBook(tr, C) {
     if (o) L.push(`<div class="vg-e l"><span>Jour compté dans ${tripIco(o)} ${esc(o.name)}</span></div>`);
     const p = s.i == null ? null : E.parts(s.i), mo = many && p && p.m !== m ? `<div class="vg-mo">${vgUp(MOIS_L[p.m])}</div>` : ''; if (p) m = p.m;
     return `${mo}<div class="vg-d${s.fut ? ' f' : ''}"><span class="vg-o"><i style="width:${r.toFixed(1)}px;height:${r.toFixed(1)}px;--p:${nt.toFixed(0)}%"${v > 0 ? '' : ' class="z"'}></i></span><div class="vg-dt"><b>${!p ? 'Avant' : one ? JC[p.wd] + ' ' + (p.d === 1 ? '1er' : p.d) : p.d + ' → ' + E.parts(z.i).d}</b>${L.length > 1 && v ? `<span class="num">${trE(v)}</span>` : ''}${tag ? `<small>${tag}</small>` : ''}</div><div class="vg-dl">${L.join('') || '<div class="vg-e l"><span>Rien</span></div>'}</div></div>`; };
-  return `<section><div class="vg-bh"><h2>Jour par jour</h2><button class="btn" data-a="newTripOp" data-v="${esc(tr.id)}">Ajouter</button></div>${G.length ? G.map(day).join('') : '<div class="mut">Rien de noté, rien de dépensé.</div>'}</section>`;
+  return `<section${solo ? ' class="vg-seul"' : ''}><div class="vg-bh"><h2>Jour par jour</h2><button class="btn" data-a="newTripOp" data-v="${esc(tr.id)}">Ajouter</button></div>${G.length ? G.map(day).join('') : '<div class="mut">Rien de noté, rien de dépensé.</div>'}</section>`;
 }
 /* les autres projets terminés de même nature : par jour quand ils remplacent le quotidien, en tout sinon ; chacun ouvre son récap */
 function vgPeers(tr, C) {
@@ -9626,6 +9629,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.3.52', '26 déc.', ['Voyages et projets : la vie courante en gris foncé, pour ne plus la confondre avec les bandeaux bleus.', 'Correctif : le reste reporté d\'un jour passé va visiblement aux suivants, sans laisser de case vide.']],
   ['4.3.51', '25 déc.', ['Épargne : vos livrets juste sous le total.']],
   ['4.3.50', '25 déc.', ['Historique : le journal est rangé par paie, avec le total des écarts et la courbe de chaque cycle.', 'Historique : choisissez l\'année en haut du journal.']],
   ['4.3.49', '25 déc.', ['Historique : vos mises à jour et le solde de chaque jour sont gardés dix ans.', 'Correctif : un envoi du PC n\'efface plus vos anciennes mises à jour.']],
