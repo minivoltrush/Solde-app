@@ -330,6 +330,9 @@ def ANNEE(f=None, **o):
         st.clear(); st.update(json.loads(AN[k])); f and f(st)
     return g
 def INVITE(st): st.update(yrSeen=0); [tr.update(seen=1) for tr in st['trips']]  # le récap d'un projet tout juste fini passerait devant
+def RACC(st):  # Budget › Fonctionnalités : toutes les vignettes (biens, trois envies, une dépense étalée)
+    RICHE(st); BIENS()(st); st['settings']['etale'] = True; L = st['log'][-1]; st['spr'] = [{'id': 'p1', 'i': L['i'] - 2, 'a': 4200, 'n': 7, 'l': 'Courses', 'at': L['at']}]
+    st['envies'] = {'list': [{'id': 'v1', 'name': 'Vélo électrique pliant et léger', 'a': 89000, 'at': L['i'] - 9}, {'id': 'v2', 'name': 'Casque', 'a': 6000, 'at': L['i'] - 5}, {'id': 'v3', 'name': 'Canapé', 'a': 9900000, 'at': L['i'] - 2}], 'log': [], 'plan': [], 'past': []}
 def SANS_EPARGNE(st): st.update(savings=[], moves=[], projects=[]); st['invest'].update(holdings=[]); st['monthly'] = [m for m in st['monthly'] if not m.get('dest')]
 def RIEN(st): SANS_EPARGNE(st); st.update(log=[], history=[], trips=[], extras=[], envies={'list': [], 'log': [], 'plan': [], 'past': []})
 CACHE = lambda st: st['settings'].update(hidden=True)
@@ -484,7 +487,7 @@ SCENES = [
   ('budget-depasse', BU(PLUS('Réparation de la voiture', -190000))), ('budget-rentree', BU(PLUS('Remboursement', 5000))), ('budget-projet', MES() + [A('tab', 'budget')]), ('budget-composer', BU(lambda s: (RICHE(s), s['settings'].update(mix={'q': True, 'mat': True})))),
   ('chaque-mois', [('etat', CMOIS)] + SET('monthly') + [A('fold', 'cm-off')]), ('chaque-mois-carte', CDT + SET('monthly')), ('chaque-mois-masque', [A('hide')] + SET('monthly')), ('chaque-mois-lecture', [('etat', CMOIS)] + SET('monthly') + [('mesure', 'cm', .27, .27, 0)]),
   ('chaque-mois-vide', [('etat', lambda s: s.update(monthly=[], pay={'day': 28, 'salary': 0, 'list': [], 'status': ''}))] + SET('monthly')),
-  ('budget-sans-options', BU(lambda s: (RICHE(s), s['settings'].update(abos=False, flux=False, compare=False, prog=False)))), ('budget-poste', BU(PLUS('Réparation de la voiture', -9000)) + [A('buGo', 'exc')]),
+  ('budget-sans-options', BU(lambda s: (RICHE(s), s['settings'].update(abos=False, flux=False, compare=False, prog=False)))), ('budget-raccourcis', BU(RACC)), ('budget-raccourcis-peu', BU(lambda s: (RACC(s), s.update(savings=[], goods=[], loans=[]), s['invest'].update(holdings=[], accounts=[]), s['settings'].update(envies=False, dort=False, annee=False, etale=False)))), ('budget-poste', BU(PLUS('Réparation de la voiture', -9000)) + [A('buGo', 'exc')]),
   ('parcours-retour', SET('monthly') + [A('fluxGo'), A('sitOpen'), A('navBack'), A('navBack')]), ('parcours-retour-aide', SET('help') + [A('sub', 'pay')]), ('parcours-retour-bilan', SET('hist') + [A('view', 'cycles'), A('bilanOpen', '20784')]),
 ] + [('reglages-' + s, SET(s)) for s in ['banks', 'monthly', 'prog', 'pay', 'daily', 'calc', 'notif', 'trips', 'collect', 'ai', 'options', 'display', 'data', 'pc', 'help', 'hist', 'log']] + [
   ('reglages-daily-anticiper', SET('daily') + [A('envStep', '20801:100'), A('envStep', '20801:100')]), ('reglages-daily-cycle-suivant', SET('daily') + [A('cycNav', '1'), A('envStep', '20829:100')]), ('reglages-pc-appairage', SET('pc') + [A('mirPair', '1')]), ('reglages-pc-oublie', SET('pc') + [A('mirForget')]),

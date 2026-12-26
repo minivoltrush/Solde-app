@@ -1,6 +1,6 @@
 /* Budget · l'onglet Budget (ui.tab === 'budget') : ce que devient la paie en cours. En tête, ce qui en reste libre ; une bande par poste, haute comme
    son montant, pleine pour ce qui est parti, hachurée pour ce qui doit encore partir ; dessous, tout ce qui règle le budget et de quoi regarder
-   de plus près (budget/apercus.js). En haut, l'entrée des Réglages de toute l'app (tabTop, socle/navigation.js).
+   de plus près (budget/apercus.js), puis des raccourcis vers les outils de l'app (budget/raccourcis.js). En haut, l'entrée des Réglages de toute l'app (tabTop, socle/navigation.js).
    Dépend de : E.budget (calc/budget.js), fxDay, fxReal (solde/flux.js), ravNow (solde/composer.js), pgName (epargne/programme.js), budRows, budTiles.
    Règle : l'app calcule tout, rien ne se saisit ici. Mêmes montants que « Ce cycle » du Cash flow et que l'accueil, au centime. Les premières
    semaines, sans solde d'avant la paie, un mois ordinaire : ni parti ni à venir. Pas de catégories : les postes viennent de la nature des opérations. */
@@ -61,7 +61,7 @@ function budget() {
   const B = budData(), type = B.mode === 'type', top = tabTop('Budget', true);
   const head = !B.tin ? `<p class="bu-p">Indiquez votre paie et ce qui revient chaque mois : loyer, abonnements, remboursements. Cette page vous dira ce que devient chaque paie, et ce qui en reste libre.</p><div class="bu-ac"><button class="btn pri" data-a="sub" data-v="pay">Votre paie</button><button class="btn" data-a="newRule">Ajouter une échéance</button></div>`
     : `<div class="mut bu-w">${budWhich(B)}</div><div class="bu-k">${B.free < 0 ? 'Il manque' : 'Libre'} ${type ? 'chaque mois' : cdW('sur cette paie', 'sur cette période')}</div><div class="num bu-n${B.free < 0 ? ' down' : ''}">${budBig(B.free)}</div>${budBands(B)}<div class="mut bu-f">${type ? 'Chaque échéance est ramenée au mois. ' + cdW('Après votre prochaine paie, cette page suivra ce qui est parti et ce qui doit encore partir.', 'Aucune paie ne tombe dans la période de la carte.') : budHome(B)}</div>`;
-  return `<main class="page bu">${top}${head}<div class="bu-rs">${budRows(B)}</div>${budTiles(B)}</main>`;
+  return `<main class="page bu">${top}${head}<div class="bu-rs">${budRows(B)}</div>${budTiles(B)}${budShort()}</main>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {

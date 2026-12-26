@@ -265,7 +265,7 @@ def envies(b, err):
     depart('attente', G.ENVIE(G.AISE, 24900, 9000)); vu('attente')
     geste('attente', [('wiOpen', 'v1', 'Possible à la paie'), ('wiGrid', ''), ('wiSave', '', 'possible le'), ('mixOpen', '', 'Vos envies'), ('close', '')])
     for t, v in [('sub', 'trips'), ('sub', 'monthly'), ('sub', 'prog'), ('sub', 'notif'), ('sub', 'options'), ('sub', 'ai')]: act('tab', 'settings'); act(t, v); vu('réglages › ' + v)
-    act('tab', 'savings'); vu('épargne'); act('tab', 'home'); act('ravOpen'); vu('d\'où vient ce chiffre', 'vos envies')
+    act('tab', 'savings'); vu('épargne'); act('tab', 'budget'); vu('budget', 'Fonctionnalités'); act('tab', 'home'); act('ravOpen'); vu('d\'où vient ce chiffre', 'vos envies')
     pg.close(); return n
 
 

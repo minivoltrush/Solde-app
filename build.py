@@ -8,7 +8,7 @@ UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'calculer', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'navigation', 'replis', 'mesure', 'mode-test']),
   ('solde', ['accueil', 'glisser', 'courbe', 'alertes', 'operations', 'mise-a-jour', 'capture', 'semaine', 'etaler', 'etsi', 'quotidien', 'selon-le-jour', 'cycles', 'bilan', 'cascade', 'composer', 'abonnements', 'flux', 'de-cote', 'ticket']),
   ('carte', ['carte', 'achat', 'reglage']),
-  ('budget', ['budget', 'apercus', 'chaque-mois']),
+  ('budget', ['budget', 'apercus', 'raccourcis', 'chaque-mois']),
   ('historique', ['stats', 'detail', 'historique', 'entre-deux', 'banque', 'comparer', 'age', 'reconstitution', 'inspection']),
   ('previsionnel', ['recevoir', 'debiter', 'voyages', 'projet-jours', 'sur-mesure', 'recap', 'recap-film', 'recap-partage', 'courbe', 'page']),
   ('envies', ['envies', 'feuille']),

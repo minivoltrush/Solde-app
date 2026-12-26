@@ -51,11 +51,14 @@ function apSit() {
   const Z = E.situation(S, T(), S.sit), top = Math.max(Z.now.in, Z.now.out, Z.next.in, Z.next.out, 1), bar = (X, y, c, on) => { const w = X.out / top * 144, f = Math.max(0, X.free) / top * 144; return (on ? `<rect x="0" y="${y}" width="${Math.max(3, w).toFixed(1)}" height="11" rx="4" fill="${c}"/>` : `<rect x=".6" y="${y + .6}" width="${Math.max(3, w - 1.2).toFixed(1)}" height="9.8" rx="4" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="3 2"/>`) + (f > 6 ? `<rect x="${(w + 2.6).toFixed(1)}" y="${y + .6}" width="${(f - 3.2).toFixed(1)}" height="9.8" rx="4" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="3 2" stroke-opacity=".6"/>` : ''); };
   return { Z, g: apSvg(bar(Z.now, 8, '#575A63', true) + bar(Z.next, 25, '#2236D9', Z.n > 0), 146, 44) };
 }
+/* une vignette, et une rangée de vignettes sous son titre (aussi pour raccourcis.js) */
+const buTile = (a, v, t, sub, g) => `<button class="bu-c" data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${t}</b><span class="sub">${sub}</span></span>${g}</button>`;
+const buTiles = (t, L) => L.length ? `<section class="bu-cs"><h2>${t}</h2><div>${L.join('')}</div></section>` : '';
 function budTiles() {
-  const out = [], tile = (a, v, t, sub, g) => out.push(`<button class="bu-c" data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${t}</b><span class="sub">${sub}</span></span>${g}</button>`);
+  const out = [], tile = (...x) => out.push(buTile(...x));
   if (featOn('flux')) { const F = fluxData('type'); if (F.tin && fxBase(F) > 0) { const G = fluxFold(F); tile('fluxGo', '', 'Cash flow', 'où part la paie', fluxSVG(G, fluxLayout(G, AP_FX), '', true)); } }
   if (featOn('abos')) { const D = aboData(); if (D && !D.empty) { const mx = D.L[0].year || 1, gap = 2 * (D.L.length - 1); let x = 0; tile('aboGo', '', 'Abonnements', blE(D.tot / 12) + ' par mois', apSvg(D.L.map(a => { const w = Math.max(2, a.year / D.tot * (144 - gap)), r = `<rect x="${x.toFixed(1)}" y="12" width="${w.toFixed(1)}" height="20" rx="${Math.min(4, w / 2).toFixed(1)}" fill="#7B4FD6" fill-opacity="${(.35 + .6 * a.year / mx).toFixed(2)}"/>`; x += w + 2; return r; }).join(''), 146, 44)); } }
   if (featOn('compare')) { const g = apCmp(); if (g) tile('view', 'cmp', 'Comparer les cycles', 'celui-ci et ceux d\'avant', g); }
   { const { Z, g } = apSit(); if (Z.now.in || Z.now.out) tile('sitOpen', '', 'Changer de situation', Z.n ? 'libre : ' + blE(Z.now.free) + ' → ' + blE(Z.next.free) : 'autre loyer, autre salaire', g); }
-  return out.length ? `<section class="bu-cs"><h2>Regarder de plus près</h2><div>${out.join('')}</div></section>` : '';
+  return buTiles('Regarder de plus près', out);
 }

@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.4.1', '26 déc.', ['Budget : « Fonctionnalités », des raccourcis en bas de la page : « Et si… ? », envies, virement, argent qui dort, patrimoine.', 'Patrimoine et « L\'argent qui dort » : le retour ramène à la page d\'où vous venez.']],
   ['4.4.0.4', '26 déc.', ['Correctif : les dépenses d\'un projet pouvaient gonfler l\'estimation de votre dépense par jour.', 'Correctif : au retour d\'un voyage, la semaine pouvait annoncer un dépassement qui venait du voyage.', 'Bilan de cycle : « Le quotidien » ne compte plus les jours d\'un projet.']],
   ['4.4.0.3', '26 déc.', ['Correctif : sur la courbe de la semaine, la bulle se trompait quand un projet reportait un gros dépassement.', 'Semaine : la bulle d\'un jour de projet dit tout ce qui est noté ce jour-là.']],
   ['4.4.0.2', '26 déc.', ['Correctif : la courbe de la semaine oubliait ce qu\'il restait d\'un voyage ou d\'un projet les soirs passés.', 'Semaine : touchez un jour de projet sur la courbe pour voir sa part, la dépense et où va le reste.']],

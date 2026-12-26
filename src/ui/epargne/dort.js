@@ -50,7 +50,7 @@ function dtQ(t, q1, q2) {
   return `<div class="dt-q" aria-hidden="true">${row('D\'ici le ' + dm(q1 - 1), t, q1)}${row('Le ' + dm(q1) + ' ou après', q1, q2)}<div class="dt-qx"><span style="left:${P(q1)}%">${dm(q1)}</span><span style="left:${P(q2)}%">${dm(q2)}</span></div><div class="dt-qk"><span><i class="w"></i>attend</span><span><i class="e"></i>rapporte</span></div></div>`;
 }
 function dortView() {
-  const D = dortData(), b = x => `<b>${x}</b>`, back = '<button class="link" data-a="dortBack" style="align-self:flex-start">‹ Épargne</button><div class="bl-nav"><span>L\'argent qui dort</span></div>';
+  const D = dortData(), b = x => `<b>${x}</b>`, back = backLink() + '<div class="bl-nav"><span>L\'argent qui dort</span></div>';
   if (!D) return `<main class="page bl">${back}<h1 class="bl-t">Encore un peu de patience</h1><p class="bl-lede">Il faut 2 cycles de paie, avec 3 mises à jour chacun, pour savoir ce que votre compte n'utilise jamais.</p><div class="bl-sub">Mettez vos soldes à jour quelques fois par cycle, surtout la veille de la paie : c'est là que le compte est au plus bas.</div></main>`;
   const n = D.sl.cycles.length, fl = D.sl.floor;
   /* 1. le chiffre */
@@ -117,7 +117,6 @@ function dortBilan(Pc, latest) {
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   dortOpen: () => { ui.view = 'dort'; ui.tab = 'home'; ui.sheet = null; window.scrollTo(0, 0); },
-  dortBack: () => { ui.view = null; ui.tab = 'savings'; window.scrollTo(0, 0); },
   dortMat: v => { const n = E.copy(S); if (v === 'auto') delete n.settings.mat; else { const D = dortData(); n.settings.mat = Math.max(0, (D ? D.mat : 10000) + Number(v)); } commit(n, 'Matelas : ' + (n.settings.mat != null ? blE(n.settings.mat) : 'le conseil')); return true; },
   dortRes: v => { S.settings.resM = Number(v) === 6 ? 6 : 3; save(); },
   dortWake: () => { const D = dortData(); if (!D || !D.amt || !D.acc || !D.from) return; ui.form = Object.assign(nf(), { from: 'cc:' + D.from.id, to: 's:' + D.acc.id, amount: plain(D.amt), date: E.iso(T()), lab: 'L\'argent qui dort', rule: false, seen: false, wake: true, wr: D.best.r }); ui.sheet = 'move'; },
