@@ -113,6 +113,28 @@ module.exports = function (E, eq) {
   /* ses jours n'entrent pas dans le quotidien habituel : 10 € par jour, sauf quatre jours à 60 € pris sur le budget de Lyon */
   { const days = tr => { start(tr); for (let n = 18; n <= 31; n++) upd(n, n >= 24 && n <= 27 ? 6000 : 1000); const e = H.dailyEstimate(), q = H.dailyStats(), p = H.realPace(), w = H.hWeekType(H.hChain()); return [e.v, e.days, q.n, Math.round(q.med), p.v, p.proj - p.rav, Math.round(w[3])].join(); }, LT = Object.assign({}, LY, { start: D(24), end: D(27) });
     eq('quotidien habituel : sans les jours du voyage', days(LT), '1000,10,9,1000,1000,1600,1000'); eq('quotidien habituel : chez soi, tous les jours comptent', days(Object.assign({}, LT, { home: 1 })), '2450,14,13,1000,2429,-4116,3500'); }
+  /* bords compris : 14 € par jour, 70 € les quatre jours de Lyon, dépensés d'heure en heure. Quel que soit le rythme des mises à jour, l'app doit retrouver
+     14 €, ou ne rien dire ; jamais un peu du voyage. [ajusté, rythme, médiane, bilan du cycle : dépensé, prévu, jours de projet], puis la semaine type */
+  { const real = n => n >= 24 && n <= 27 ? 500 : 100, go = (k, h, tr) => { start(Object.assign({}, LY, { start: D(24), end: D(27) }, tr)); let sum = 0; for (let n = 18; n <= 31; n++) for (let x = 8; x < 22; x++) { sum += real(n); if (x + 1 === h && ((n - 17) % k === 0 || n === 31)) { upd(n, sum, h); sum = 0; } }
+      const e = H.dailyEstimate(), p = H.realPace(), q = H.dailyStats(), c = H.hCycleStats(D(18), D(31)); return [[e && e.v, p && p.v, q && Math.round(q.med), c.spend, c.plan, c.trips].join(), H.hWeekType(H.hChain()).every(v => v == null || Math.round(v) === 1400), H.ownDays(D(18), 14).filter(x => x.i < D(24) || x.i > D(27)).every(x => Math.abs(x.spent - x.cov * 100) < 1)].join(); };
+    [[1, 22], [1, 13], [1, 9], [2, 19]].forEach(([k, h]) => eq(`quotidien habituel : une mise à jour tous les ${k} j à ${h} h, sans rien du voyage`, go(k, h), '1400,1400,1400,1400,1400,4,true,true'));
+    eq('quotidien habituel : trop peu de jours hors du voyage, pas d\'estimation', go(5, 19).split(',')[0], ''); }
+  /* tout est dépensé comme prévu, d'heure en heure : aucun écart nulle part (mises à jour, semaines, projet), où que tombent les mises à jour. Chaque
+     heure pèse ce que pèse son jour (hWSplit) ; au retour, il reste ce que le quotidien laisse, pas un dépassement venu du voyage. Le disponible se lit
+     dès le 21 : la semaine d'avant crédite aussi le jour de la première saisie, dont la dépense n'est pas connue */
+  { const DEP = [['je pars', {}], ['sur mesure, sa vie à elle', { adv: { life: 'own', per: 7000, big: 'day', real: 1 } }], ['sur mesure, partagé', { adv: { life: 'share', big: 'day', real: 1 } }]];
+    DEP.forEach(([nom, x]) => [[1, 22], [1, 13], [2, 19], [3, 19], [4, 9]].forEach(([k, h]) => { start(Object.assign({}, LY, { start: D(22), end: D(24), budget: 21000 }, x)); let sum = 0, n = 17; const bad = [];
+      for (n = 18; n <= 31; n++) for (let y = 8; y < 22; y++) { sum += n >= 22 && n <= 24 ? 500 : 100; if (y + 1 === h && (n - 17) % k === 0) { upd(n, sum, h); sum = 0; const m = E.weekMon(t), w = H.weekStat(m), due = n >= 22 && n <= 24 ? 7000 : 1400, left = H.pocket(m).now, max = due * (22 - h) / 14; if (Math.abs(w.ord) > 3 || (n > 20 && Math.abs(left - max) > 3)) bad.push(n + ' : écart ' + w.ord + ', reste ' + left + ' au lieu de ' + max); } }
+      H.hChain().filter(c => c.tot != null && Math.abs(c.ord) > 3).forEach(c => bad.push('écart ' + c.ord)); const u = Object.values(S.trips[0].use || {}).reduce((a, b) => a + b, 0); if (Math.abs(u - 21000) > 3) bad.push('projet ' + u);
+      eq(`tout comme prévu, ${nom}, tous les ${k} j à ${h} h : aucun écart nulle part`, bad.join(' ; '), ''); })); }
+  /* un gros achat noté réduit la part des jours suivants, pas ce que la vie y coûte : de la veille 20 h à 14 h, 40 € se partagent en 2 h et 6 h */
+  { start({ adv: { life: 'own', per: 3000, big: 'day', real: 1, carry: 1 } }); at(18, 12); S = E.tripPut(S, gift(18, 9000), null); live(); upd(18, 9000, 20); upd(19, 0, 20); upd(20, 0, 20); upd(21, 4000, 14);
+    eq('projet dépassé : la dépense du matin ne glisse pas vers la veille', [S.trips[0].use[D(20)], S.trips[0].use[D(21)]].join(), '1000,3000'); }
+  /* noté ce jour-là : un repas prend sur la vie du jour, un gros cadeau non */
+  { const jour = a => { start({ adv: { life: 'own', per: 3000, big: 'day', real: 1 } }); upd(18, 0, 20); upd(19, 0, 20); at(20, 12); S = E.tripPut(S, gift(20, a), null); live(); upd(20, a + 4000, 14); return [S.trips[0].use[D(19)], S.trips[0].use[D(20)]].join(); };
+    eq('noté ce jour-là : un cadeau de 90 € ne remplace pas la vie du jour', jour(9000), '1000,3000'); eq('noté ce jour-là : un repas de 20 € sur 30 €', jour(2000), '2000,2000'); }
+  /* noter plus tard un achat d'un jour suivant ne change rien aux jours déjà passés */
+  { start(Object.assign({}, LY, { start: D(22), end: D(26), budget: 35000 })); for (let n = 18; n <= 23; n++) upd(n, n < 22 ? 1400 : 5000, 13); const v = () => H.weekDays(D(18), 5).map(x => Math.round(x.spent)).join(), a = v(); at(25, 18); S = E.tripPut(S, gift(25, 12000), null); live(); eq('achat noté plus tard : les jours passés ne bougent pas', v(), a); }
   { start(Object.assign({}, LY, { start: D(24), end: D(27) })); for (let n = 18; n <= 23; n++) upd(n, 1000); eq('à ce rythme : l\'économie des jours habituels seulement', [E.summary(S, t).days, E.summary(S, t).tripD, H.realPace().d].join(), '12,4,3200'); }
   process.env.TZ = TZ === undefined ? '' : TZ; if (TZ === undefined) delete process.env.TZ;
 };

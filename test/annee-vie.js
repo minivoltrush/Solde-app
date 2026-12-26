@@ -50,7 +50,7 @@ module.exports = function (E, eq) {
   eq('projets : le total de chacun est celui de son récap', T.L.map(x => x.v - (z => z.done ? z.total : z.spent)(E.tripRecap(S, x.tr, t))).join(), '0,0,0,0,0,0');
   eq('projets : le même total dans les flux de l\'année', T.L.map(x => (F.use.find(g => g.k === 'trip').items.find(q => q.id === x.id) || {}).a - x.v).join(), '0,0,0,0,0,0');
   eq('projets : en tout, et les jours partis', [T.tot === sum(T.L, x => x.v), T.days].join(), 'true,24');
-  eq('projets : le plus cher, le plus long, en cours, tenus', [T.top.name, T.long.name, T.now.map(x => x.name).join(), T.held + '/' + T.judged].join(), 'Ski à Valmorel,Bretagne,Noël,4/5');
+  eq('projets : le plus cher, le plus long, en cours, tenus', [T.top.name, T.long.name, T.now.map(x => x.name).join(), T.held + '/' + T.judged].join(), 'Ski à Valmorel,Bretagne,Noël,3/5');
   eq('projets : par jour, à côté d\'un jour ordinaire', [T.per, T.usual].join(), [Math.round(sum(T.L.slice(0, 4), x => x.v) / 24), Math.round(sum(T.L.slice(0, 4), x => x.usual) / 24)].join());
   eq('projets : les marches finissent sur ce qui est dépensé', T.L.every(x => x.pts[x.pts.length - 1] === x.v), true); eq('projets : payé d\'avance, puis un par jour', T.L[0].pre && T.L[0].pts.length, 8);
   { const one = make(E, t, { trips: [0] }); hx(one); const Q = E.yearTrips(one, Y, t); eq('un seul projet', [Q.L.length, Q.top.id === Q.long.id, Q.now.length].join(), '1,true,0'); }

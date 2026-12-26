@@ -2,7 +2,7 @@
    puis un par un), les paies et ce qui en est gardé, où est passé l'argent, les plus grosses dépenses, le quotidien semaine après semaine, le solde, l'année
    en dates. Préfixe yl ; dessins à la vraie largeur de l'écran (ylW), hauteurs réduites sur un petit téléphone (ylH) : rien ne défile, rien n'est coupé.
    Dépend de : E.yearSt, yearLogs, yearTrips, yearPays, yearFlow, yearTop, yearWeeks, yearBal, yearDates (calc/annee-vie.js), E.yearOwn (calc/annee.js),
-   E.blocks, weekDays, hActLen, dlyDay, hWeekType, hChain (calc/history.js), fluxLayout, fluxSVG, FX, FX_BIG, FX_IN, fxPct (solde/flux.js), VG_TS, vgD
+   E.blocks, ownDays, hActLen, dlyDay, hWeekType, hChain (calc/history.js), fluxLayout, fluxSVG, FX, FX_BIG, FX_IN, fxPct (solde/flux.js), VG_TS, vgD
    (previsionnel/recap.js), tripIco, CAPS, dqOn, dqList, wrHid, yrA.
    Règles : une carte n'existe que si elle dit quelque chose ; chaque chiffre est celui de la page qu'il résume ; montants masqués : ni montant ni axe, les
    formes et les pourcentages seuls. Seuls les noms des projets se touchent (leur récap ; « ‹ Votre année » en revient) : ailleurs, un toucher avance. */
@@ -22,7 +22,7 @@ function ylData(Y) {
   if (Y.life) return Y.life; const y = Y.y, t = Y.t, st = E.yearSt(S), y0 = E.monthDay(y, 0, 1), y1 = Math.min(t, E.monthDay(y, 11, 31)), W = E.yearLogs(st, y, t);
   const T0 = E.yearTrips(S, y, t), P = E.yearPays(st, y, t), F = E.yearFlow(st, y, t, { abos: featOn('abos') }), B = E.yearBal(st, y, t);
   const CH = hChain().filter(c => c.prev && c.tot != null), a = CH.length ? Math.max(y0, CH[0].prev.l.i) : 0, z = CH.length ? Math.min(y1, CH[CH.length - 1].l.i) : -1;
-  const K = S.daily.on && z > a ? E.yearWeeks(weekDays(a, z - a + 1), { act: hActLen(), bud: dlyDay, off: i => !!E.tripAt(S, i) }) : null, WT = K ? hWeekType(CH.filter(c => c.l.i >= y0 && c.l.i <= y1)) : [];
+  const K = S.daily.on && z > a ? E.yearWeeks(ownDays(a, z - a + 1), { act: hActLen(), bud: dlyDay, off: i => !!E.tripAt(S, i) }) : null, WT = K ? hWeekType(CH.filter(c => c.l.i >= y0 && c.l.i <= y1)) : [];
   /* le palier de patrimoine passé pour de bon : fin de mois par fin de mois, jamais redescendu dessous */
   const tot = Y.B.tot, caps = []; if (Y.B.order.length) { const c = CAPS.filter(v => v > tot[0] && v <= tot[Y.last]).pop(); let k = Y.last; while (c && k > 1 && tot[k - 1] >= c) k--; if (c) caps.push({ i: Y.days[k], c }); }
   const D = E.yearDates(st, y, t, T0, B, P, { caps, envies: ((S.envies || {}).past || []).filter(e => e.paid > 0), marks: dqOn() ? dqList() : [], goals: (S.projects || []).filter(p => p.hit).map(p => ({ i: p.hit, name: p.name })),
