@@ -10078,7 +10078,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
-  ['4.3.57.1', '26 déc.', ['Étaler une dépense : à la main depuis le bouton +, même avant la mise à jour qui la montrera.', 'Journal des versions : rangé par série, à déplier, avec les correctifs sous leur version.']],
+  ['4.3.57.1', '26 déc.', ['Étaler une dépense, en test : à la main depuis le bouton +, même avant la mise à jour qui la montrera.', 'Journal des versions : rangé par série, à déplier, avec les correctifs sous leur version.']],
   ['4.3.57', '26 déc.', ['Étaler une dépense, en test : payée un jour, comptée sur plusieurs, jusqu\'à deux semaines. À activer dans Fonctions optionnelles.', 'Bourse : votre alerte de prix se voit toujours sur la courbe de la ligne ; touchez-la pour la changer.']],
   ['4.3.56', '26 déc.', ['Récap d\'un projet : partagez l\'animation en GIF, en euros ou en % du budget.', 'Correctif : dans le dessin d\'un récap, un nom de dépense pouvait sortir de l\'écran ou couvrir le mot « budget ».']],
   ['4.3.55', '26 déc.', ['Récap d\'un projet : l\'animation nomme chaque dépense, puis la vie courante du jour, à côté du total.', 'Récap d\'un projet : une dépense répartie se coupe en parts égales, une par jour.']],
@@ -10344,7 +10344,7 @@ function newsSheet() {
 function pageLog() {
   return signHTML() + `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" data-a="checkUpd">Vérifier les mises à jour</button>${ui.upd && ui.upd.v ? `<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(ui.upd.url)}">Télécharger la ${esc(ui.upd.v)}</a>` : ''}</div>${typeof ui.upd === 'string' && ui.upd ? `<div class="mut">${esc(ui.upd)}</div>` : ''}` + logHTML();
 }
-/* le journal : une ligne par x.x, à déplier (« Nouveautés » mène à la dernière, ouverte) ; dedans, chaque x.x.X, et sous elle ses correctifs x.x.X.Y, en retrait (E.logTree) */
+/* le journal : une ligne par x.x, ou par version avant la 4, à déplier (« Nouveautés » mène à la dernière, ouverte) ; dedans, chaque x.x.X, et sous elle ses correctifs x.x.X.Y, en retrait (E.logTree) */
 function logHTML() {
   const IN = '<span class="badge up" style="border:1px solid #0F7A36">installée</span>', O = ui.logO || {}, P = v => (LOG.find(x => x[0] === v)[2].every(t => t.startsWith('◇')) ? v + 'P' : v), ul = L => `<ul>${L.map(t => `<li>${esc(t.replace(/^◇/, ''))}</li>`).join('')}</ul>`;
   const G = E.logTree(LOG.map(([v, d, L]) => [v, d, L.filter(t => colOn() || !t.startsWith('◇'))]).filter(x => x[2].length)), top = v => v === LOG[0][0] ? ' ' + IN : '';

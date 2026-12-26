@@ -68,7 +68,7 @@ function newsSheet() {
 function pageLog() {
   return signHTML() + `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" data-a="checkUpd">Vérifier les mises à jour</button>${ui.upd && ui.upd.v ? `<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(ui.upd.url)}">Télécharger la ${esc(ui.upd.v)}</a>` : ''}</div>${typeof ui.upd === 'string' && ui.upd ? `<div class="mut">${esc(ui.upd)}</div>` : ''}` + logHTML();
 }
-/* le journal : une ligne par x.x, à déplier (« Nouveautés » mène à la dernière, ouverte) ; dedans, chaque x.x.X, et sous elle ses correctifs x.x.X.Y, en retrait (E.logTree) */
+/* le journal : une ligne par x.x, ou par version avant la 4, à déplier (« Nouveautés » mène à la dernière, ouverte) ; dedans, chaque x.x.X, et sous elle ses correctifs x.x.X.Y, en retrait (E.logTree) */
 function logHTML() {
   const IN = '<span class="badge up" style="border:1px solid #0F7A36">installée</span>', O = ui.logO || {}, P = v => (LOG.find(x => x[0] === v)[2].every(t => t.startsWith('◇')) ? v + 'P' : v), ul = L => `<ul>${L.map(t => `<li>${esc(t.replace(/^◇/, ''))}</li>`).join('')}</ul>`;
   const G = E.logTree(LOG.map(([v, d, L]) => [v, d, L.filter(t => colOn() || !t.startsWith('◇'))]).filter(x => x[2].length)), top = v => v === LOG[0][0] ? ' ' + IN : '';

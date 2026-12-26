@@ -661,12 +661,13 @@ function newsSince(log, from, col) {
   return [...G].concat(fix ? [['Correctifs', fix]] : []);
 }
 /* Le journal par x.x : [[« 4.3 », [{ v, e, sub }]]], dans l'ordre du journal. e : l'entrée de la version x.x.X (nulle si le journal ne l'a pas) ; sub : celles
-   de ses correctifs et petites évolutions, x.x.X.Y. */
+   de ses correctifs et petites évolutions, x.x.X.Y. Avant la 4 (demandé une fois pour toutes, les suivantes gardent x.x) : un seul groupe par version, « 3 », puis « 2 » ;
+   dedans chaque 3.X, et sous elle les 3.X.Y. */
 function logTree(log) {
   const G = new Map();
   log.forEach(e => {
-    const p = String(e[0]).split('.'), g = p.slice(0, 2).join('.'), v = p.slice(0, 3).join('.'); if (!G.has(g)) G.set(g, []);
-    const L = G.get(g); let m = L.find(x => x.v === v); if (!m) L.push(m = { v, e: null, sub: [] }); if (p.length > 3) m.sub.push(e); else m.e = e;
+    const p = String(e[0]).split('.'), k = +p[0] < 4 ? 1 : 2, g = p.slice(0, k).join('.'), v = p.slice(0, k + 1).join('.'); if (!G.has(g)) G.set(g, []);
+    const L = G.get(g); let m = L.find(x => x.v === v); if (!m) L.push(m = { v, e: null, sub: [] }); if (p.length > k + 1) m.sub.push(e); else m.e = e;
   });
   return [...G];
 }
