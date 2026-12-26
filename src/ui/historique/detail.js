@@ -30,14 +30,14 @@ function hDetail(c) {
 <div class="hl-calc-box">
 ${line('Variation réelle', c.real, 'de ' + money(c.prev.l.after) + ' à ' + money(l.after))}
 ${line('Attendu · opérations passées', c.ops, c.pass.length ? c.pass.map(passL).join(' · ') : 'aucune')}
-${line(expLab(c.prev.l.i, c.l.i), c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : money(c.dly) + ' / jour') + nxNote(c.nx))}
+${etLine(c, line)}${line(expLab(c.prev.l.i, c.l.i), c.daily, hHours(c.H) + ' × ' + (c.dlyVar ? 'le montant de chaque jour' : money(c.dly) + ' / jour') + nxNote(c.nx))}
 ${line((Math.abs(c.ord) <= 1000 ? 'Écart' : c.ord < 0 ? 'Dépassement' : 'Marge') + ' = réel − attendu', c.tot, Math.abs(c.ord) <= 1000 ? 'dans le prévu, à moins de 10 € près' : c.ord < 0 ? 'vous avez dépensé plus que prévu' : 'vous avez dépensé moins que prévu, ou reçu un peu plus', true)}
 ${c.exc ? line('dont dépense exceptionnelle', -c.exc, 'hors calcul de la dépense quotidienne') : ''}
 </div>
 ${note}
 ${oddNow ? (l.ok ? `<div class="sub" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Marqué comme normal.<button class="link" data-a="histOk" data-v="${c.k}" style="font-size:13px">Annuler</button></div>` : `<div class="odd-box"><span class="grow">Bien plus grand que vos écarts habituels. Rien à justifier.</span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-a="histOk" data-v="${c.k}" style="min-height:34px;font-size:13px">C'était normal</button>${c.ord < 0 ? `<button class="btn" data-a="histMove" data-v="${c.k}" style="min-height:34px;font-size:13px">C'était un virement</button>` : ''}</span></div>`) : ''}
 ${lateNow.length ? `<div class="sub">Pas encore passées : ${esc(lateNow.join(', '))}. Elles compteront à la saisie où elles passent.</div>` : ''}
-${rvAsk(c)}${insOn() ? insBlock(c) : banks}${tr.map(t => `<div class="sub">Virement interne probable : ${money(t.v)} de ${esc(t.from)} vers ${esc(t.to)}, sans effet sur le calcul.</div>`).join('')}
+${etHist(c)}${rvAsk(c)}${insOn() ? insBlock(c) : banks}${tr.map(t => `<div class="sub">Virement interne probable : ${money(t.v)} de ${esc(t.from)} vers ${esc(t.to)}, sans effet sur le calcul.</div>`).join('')}
 </div>`;
 }
 function histEditSheet() {

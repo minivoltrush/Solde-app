@@ -1,0 +1,81 @@
+/* Tests de src/calc/etaler.js : étaler une dépense (ici des courses). Parts au centime, historique, budget de la semaine, prévision ; tout ce qui suit l'argent
+   (budget de la paie, mesure entre deux jours, âge de l'argent) ne bouge pas ; option coupée, rien ne change. */
+module.exports = function (E, eq) {
+  const TZ = process.env.TZ; process.env.TZ = 'Europe/Paris';
+  const makeHistory = require('../src/calc/history.js'), d = x => E.toDay(x), ts = (i, h) => new Date(E.iso(i) + 'T' + String(h).padStart(2, '0') + ':00:00').getTime(), J = JSON.stringify;
+  let S = null, today = 0, nowTs = 0; const H = makeHistory(E, () => S, () => today, { now: () => nowTs }), run = (st, t, h, f) => { S = st; today = t; nowTs = ts(t, h); H.clear(); return f(); };
+  /* 20 € par jour, paie le 28, un loyer le 5 ; compte à 1 500 € le soir de D0 */
+  const D0 = d('2026-11-29'), base = () => { const s = E.blank(D0); s.settings.workdays = false; s.settings.hAct = [8, 22]; s.settings.etale = true; s.banks = [{ id: 'b1', name: 'LCL', balance: 150000 }]; s.anchor = D0; s.daily = { on: true, amount: 2000 };
+    s.pay = { day: 28, salary: 200000, list: [{ i: d('2026-11-28'), amount: 200000 }], status: '' }; s.monthly = [{ id: 'lo', day: 5, amount: -60000, label: 'Loyer', on: true, from: 0 }];
+    s.log = [{ i: D0 - 3, at: ts(D0 - 3, 22), after: 20000, banks: [{ name: 'LCL', before: 20000, after: 20000 }], done: [], pass: [] }, { i: D0, at: ts(D0, 22), after: 150000, banks: [{ name: 'LCL', before: 20000, after: 150000 }], done: [], pass: [{ l: 'Salaire', a: 200000, k: 'paie' }], note: '' }]; return s; };
+  /* mises à jour L : [[jour, heure, dépensé depuis la précédente]] ; les opérations passent à leur jour */
+  const go = (s, L) => { L.forEach(([i, h, out]) => { const o = E.ops(s, s.anchor, i).filter(x => x.kind !== 'voyage').reduce((t, x) => t + x.amount, 0); s = E.update(s, i, { b1: E.total(s) + o - out }, [], [], null, ts(i, h)); }); return s; };
+  const put = (s, i, h, a, n, at) => { const x = E.copy(s); x.spr = (x.spr || []).concat({ id: 's' + (x.spr || []).length, i, a, n, at: at || ts(i, h) }); return x; }, off = s => { const x = E.copy(s); x.settings.etale = false; return x; };
+  const D1 = D0 + 1;
+
+  /* les parts */
+  { const s = put(base(), D1, 22, 8400, 7), P = x => E.sprDays(s, x).map(y => y.a), t = L => L.reduce((a, b) => a + b, 0);
+    eq('étaler : 84 € sur 7 jours, 12 € par jour', P(s.spr[0]).join(), '1200,1200,1200,1200,1200,1200,1200');
+    eq('étaler : la somme des parts fait le montant au centime, de 2 à 14 jours', [2, 3, 5, 6, 7, 9, 11, 13, 14].filter(n => t(P({ id: 'z', i: D1, a: 10001, n, at: 0 })) !== 10001).length, 0);
+    eq('étaler : la part de chaque jour, rien avant ni après', [D0, D1, D1 + 6, D1 + 7, D1 + 400].map(i => E.sprAt(s, i)).join(), '0,1200,1200,0,0');
+    eq('étaler : ce que le jour coûtera encore', [D1 + 1, D1 + 6, D1 + 7].map(i => E.dayCash(s, i)).join(), '800,800,2000');
+    eq('étaler : en cours, jusqu\'au dernier jour', [D1, D1 + 6, D1 + 7].map(i => E.sprLive(s, i).length).join(), '1,1,0');
+    const s2 = put(s, D1 + 2, 22, 30000, 2); eq('étaler : une part plus grosse que le jour ne rend rien', [E.sprAt(s2, D1 + 2), E.dayCash(s2, D1 + 2)].join(), '16200,0'); }
+  /* un projet qui remplace le quotidien : ses jours n'en prennent pas, la suite se décale */
+  { const s = put(base(), D1, 22, 8400, 7); s.trips = [{ id: 'v', name: 'Week-end', start: D1 + 2, end: D1 + 3, budget: 20000 }];
+    eq('étaler : les jours d\'un projet sautés', E.sprDays(s, s.spr[0]).map(x => x.i - D1).join(), '0,1,4,5,6,7,8'); eq('étaler : rien ces jours-là', [E.sprAt(s, D1 + 2), E.sprAt(s, D1 + 8), E.dayCash(s, D1 + 2)].join(), '0,1200,0'); }
+  /* le montant proposé ramène la mise à jour au prévu */
+  eq('étaler : montant proposé', [E.sprGuess(7000, 9000, 1, 7), E.sprGuess(7000, 9000, 1, 14), E.sprGuess(9500, 9000, 1, 2), E.sprGuess(300, 200, .5, 7)].join(), '8200,7500,9000,200');
+
+  /* l'historique : 90 € le jour des courses (dont 84 €), puis 8 € par jour ; une saisie chaque soir */
+  const L7 = [[D1, 22, 9000]].concat([1, 2, 3, 4, 5, 6].map(k => [D1 + k, 22, 800])), raw = go(base(), L7), S7 = put(raw, D1, 22, 8400, 7);
+  const ch = (s, t, h) => run(s, t || D1 + 6, h || 22, () => H.hChain()), ord = s => ch(s).filter(c => c.tot != null).slice(1).map(c => c.ord).join();
+  eq('étaler : sans étaler, un dépassement puis six marges', ord(raw), '-7000,1200,1200,1200,1200,1200,1200');
+  eq('étaler : étalées, chaque jour est dans le prévu', ord(S7), '200,0,0,0,0,0,0');
+  eq('étaler : variation réelle = opérations + courses + quotidien + écart', ch(S7).filter(c => c.tot != null && c.real !== c.ops + (c.spr || 0) + c.daily + c.tot).length, 0);
+  eq('étaler : sur toute la durée, rien n\'est ajouté ni retiré', ch(S7).reduce((t, c) => t + (c.spr || 0), 0), 0);
+  eq('étaler : la vraie dépense reste lisible', ch(S7).filter(c => c.tot != null).slice(1).map(H.hCash).join(), '9000,800,800,800,800,800,800');
+  eq('étaler : option coupée, l\'historique d\'avant', J(ch(off(S7))), J(ch(raw)));
+  /* saisies à d'autres heures : les parts suivent les heures actives, leur total reste juste */
+  { const s = put(go(base(), [[D1, 18, 8900], [D1 + 1, 11, 700], [D1 + 2, 9, 1000], [D1 + 9, 20, 9000]]), D1, 18, 8400, 7), C = ch(s, D1 + 9, 20).filter(c => c.spr);
+    eq('étaler : au fil des heures', C.map(c => c.spr).join(), [Math.round(1200 * 10 / 14) - 8400, Math.round(1200 * (1 + 3 / 14)) - Math.round(1200 * 10 / 14), Math.round(1200 * (2 + 1 / 14)) - Math.round(1200 * (1 + 3 / 14)), 8400 - Math.round(1200 * (2 + 1 / 14))].join()); eq('étaler : au fil des heures, total nul', C.reduce((t, c) => t + c.spr, 0), 0); }
+  /* courses faites deux jours avant la mise à jour qui les voit ; une mise à jour plus tôt le même jour garde son écart */
+  { const s = put(go(base(), [[D1, 12, 500], [D1 + 2, 22, 12000]]), D1, 0, 8400, 7, ts(D1 + 2, 22)), C = ch(s, D1 + 2, 22).filter(c => c.tot != null).slice(1);
+    eq('étaler : vues plus tard, comptées depuis leur jour', C.map(c => c.spr).join(), '0,-4800'); }
+  /* mise à jour marquée en erreur : la suivante voit l'argent partir */
+  { const s = E.copy(S7); s.log[2].err = true; const C = ch(s).filter(c => c.tot != null).slice(1); eq('étaler : saisie en erreur, reprises à la suivante', [C[0].spr, C[0].ord, C.reduce((t, c) => t + c.spr, 0)].join(), '-6000,200,0'); }
+  /* le même jour des courses et des semaines après : une saisie rare */
+  { const s = put(go(base(), [[D1, 22, 9000], [D1 + 30, 22, 50000]]), D1, 22, 8400, 7), C = ch(s, D1 + 30, 22).filter(c => c.spr); eq('étaler : tout est repris par une saisie tardive', C.map(c => c.spr).join(), '-7200,7200'); }
+
+  /* le soir des courses : la semaine, la réserve, la prévision */
+  { const a = go(base(), [[D1, 18, 9000]]), s = put(a, D1, 18, 8400, 7), none = go(base(), [[D1, 18, 600 + Math.round(1200 * 10 / 14)]]), R = x => run(x, D1, 18, () => H.pkRav()), P = x => run(x, D1, 18, () => H.pocket(E.weekMon(D1)));
+    const p = P(s), q = P(a), day = p.days.find(x => x.i === D1), nx = p.days.find(x => x.i === D1 + 1);
+    eq('étaler : sans étaler, le budget de la semaine est dépassé', q.now < -6000, true); eq('étaler : étalées, il reste 2 € ce soir', [p.now, day.cr].join(), '200,2000');
+    eq('étaler : demain n\'ajoute que 8 €', [p.next.cr, nx.pl, nx.sh].join(), '800,1200,1200');
+    eq('étaler : le reste à vivre ne bouge pas', R(s).rav, R(a).rav);
+    eq('étaler : la marge du reste à vivre est celle d\'un jour ordinaire', R(s).G, R(none).G); eq('étaler : sans étaler, elle baisserait de ce qui nourrit la semaine', R(none).G - R(a).G, 7000);
+    eq('étaler : la réserve des jours suivants baisse des parts', R(a).F - R(s).F, 7200);
+    const e = x => E.summary(x, D1).eve.v; eq('étaler : la veille de la paie, les jours suivants sont déjà nourris', e(s) - e(a), 7200);
+    const M = x => { const y = E.ravSteps(x, D1 + 3); return y.saisi + y.before.reduce((t, o) => t + o.amount, 0) - y.dly - y.base; }; eq('étaler : la cascade tombe juste', [M(s), M(a)].join(), '0,0');
+    eq('étaler : trois jours après, 8 € par jour estimés', E.summary(s, D1 + 3).now - E.summary(a, D1 + 3).now, 2400);
+    const U = x => run(x, D1 + 1, 15, () => H.pkUnk(E.weekMon(D1)).by[D1 + 1]); eq('étaler : à confirmer, le reste du jour seulement', [U(a), U(s)].join(), '1000,400');
+    const N = run(s, D1 + 1, 15, () => H.pocket(E.weekMon(D1))); eq('étaler : le lendemain sans saisie, la part est déjà comptée', [N.now, N.days.find(x => x.i === D1 + 1).sp].join(), '1000,1200');
+    const mx = Math.max(...run(s, D1, 18, () => [H.pocket(E.weekMon(D1) + 7)])[0].days.map(x => x.pl)); eq('étaler : les dimanche et lundi d\'après n\'ont plus de part', mx, 0); }
+  /* la durée se mesure en semaines : sur 14 jours, la semaine suivante en porte sa moitié */
+  { const s = put(go(base(), [[D1, 22, 14000]]), D1, 22, 14000, 14); eq('étaler : deux semaines', [run(s, D1, 22, () => H.pocket(E.weekMon(D1))).end, run(s, D1, 22, () => H.pocket(E.weekMon(D1) + 7)).end].join(), '7000,7000'); }
+  eq('étaler : la semaine finit pareil, étalées ou non, si elles y tiennent', run(S7, D1 + 6, 22, () => H.pocket(E.weekMon(D1)).end) === run(raw, D1 + 6, 22, () => H.pocket(E.weekMon(D1)).end), true);
+
+  /* tout ce qui suit l'argent ne bouge pas */
+  { const K = [[1, S7, raw], [2, put(go(base(), L7.slice(0, 3)), D1, 22, 8400, 7), go(base(), L7.slice(0, 3))], [3, put(put(go(base(), L7), D0 - 1, 22, 9000, 10, ts(D0, 22)), D1, 22, 8400, 14), go(base(), L7)]];
+    K.forEach(([n, a, b]) => { const t = a.anchor, bud = s => run(s, t, 22, () => { const X = E.fluxSpan(s, t, 'cycle'); return E.budget(s, t, { day: i => i < t ? H.dlyDay(i) : E.dailyOf(s, i), real: H.hSince(X.from) }); }), A = bud(a), B = bud(b), vie = x => x.B.find(y => y.k === 'vie');
+      eq('étaler : budget de la paie, la même somme déjà dépensée (' + n + ')', Math.abs(vie(A).g - vie(B).g) <= (n === 3 ? 2600 : 1), true); /* 3 : courses payées à cheval sur la paie, comptées à leur jour et non réparties */
+      if (n < 3) eq('étaler : budget de la paie, « avant » plus le libre font la veille de la paie (' + n + ')', [A.eve.before, A.eve.ok].join(), [B.eve.before, B.eve.ok].join());
+      const btw = s => run(s, t, 22, () => J(H.hBetween(1, s.log.length - 1, null))), cut = x => { const y = JSON.parse(x); delete y.L; return J(y); }; eq('étaler : mesure entre deux jours, les vraies dépenses (' + n + ')', cut(btw(a)), cut(btw(b)));
+      const age = s => run(s, t, 22, () => J(E.ageRun(s, H.hChain()).spends)); eq('étaler : âge de l\'argent (' + n + ')', age(a), age(b)); }); }
+
+  /* option coupée, ou carte à débit différé : comme si la liste était vide */
+  { const s = put(go(base(), [[D1, 18, 9000]]), D1, 18, 8400, 7), a = E.copy(s); delete a.spr; const all = x => run(x, D1 + 1, 15, () => J([E.summary(x, D1 + 1), H.pocket(E.weekMon(D1)), H.pkRav(), H.pkUnk(E.weekMon(D1)), E.ravSteps(x, D1 + 1)]));
+    eq('étaler : option coupée, rien ne change', all(off(s)), all(off(a))); eq('étaler : aucune dépense étalée, rien ne change', all(a).replace(/"etale":true/g, ''), all(off(a)).replace(/"etale":false/g, ''));
+    const c = E.copy(s); c.settings.carte = true; c.card = { on: true, from: D1, at: ts(D1, 18), day: 30, deb: 5, ops: [] }; if (E.cardOn(c)) eq('étaler : en veille avec la carte', E.sprOn(c), false); }
+  process.env.TZ = TZ || ''; if (!TZ) delete process.env.TZ;
+};

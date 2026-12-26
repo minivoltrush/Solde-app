@@ -168,6 +168,24 @@ with sync_playwright() as p:
         st=json.loads(G.STATE); G.ANNEE(G.INVITE)(st); pg.goto(url); pg.evaluate("([s,v])=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s);v?sessionStorage.setItem('ailleurs',v):sessionStorage.removeItem('ailleurs')}",[json.dumps(st),json.dumps(ou) if ou else '']); pg.goto(url); pg.wait_for_timeout(400)
         la=pg.locator('.yr-pop').count(); vu=pg.evaluate("()=>JSON.parse(localStorage.getItem('solde.v2')).yrSeen"); (la,vu)==((0,0) if ou else (1,2026)) or errs.append('année : la fiche, %s, %d ouverte, vue %s'%(ici or 'accueil',la,vu))
     print('année :',tot,'cartes, trois tailles'); ctx.close()
+    # étaler une dépense et l'alerte sur la courbe (4.3.57), à trois largeurs : rien ne déborde ; la ligne de l'accueil mène à la feuille, l'étalement enregistré ne bouge
+    # pas le reste à vivre ; l'étiquette d'une alerte reste dans le dessin et ne couvre jamais celle du cours, quels que soient son prix et la période
+    ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris',reduced_motion='reduce'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.set_default_timeout(3000); pg.on('pageerror',lambda e:errs.append('étaler: '+str(e)))
+    va=lambda n,c:None if c else errs.append('étaler : '+n); DEB="()=>[...document.querySelectorAll('main,.sheet')].flatMap(m=>[m,...m.querySelectorAll('*')]).filter(e=>!e.ownerSVGElement&&e.getBoundingClientRect().width&&!e.closest('.chart,.car,.carousel,.segs')&&(e.getBoundingClientRect().right>innerWidth+1||e.getBoundingClientRect().left<-1)).map(e=>e.className+' '+e.textContent.slice(0,30)).slice(0,3)"
+    def pose(f):
+        st=json.loads(G.STATE); f(st); pg.goto(url); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(250)
+    for w in (390,360,320):
+        pg.set_viewport_size({'width':w,'height':760}); pose(G.ETAL([0,14,9000])); rav=pg.inner_text('#c-rav'); va('la ligne de l\'accueil fait moins de 44 px',pg.locator('.et-q').bounding_box()['height']>=44); errs+=['étaler, accueil %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+        pg.click('.et-q'); errs+=['étaler, feuille %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+        for n in (2,14,7): pg.evaluate("n=>{const e=document.getElementById('et-r');e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}",n); va('%d barres pour %d jours'%(pg.locator('.et-b span').count(),n),pg.locator('.et-b span').count()==n)
+        pg.fill('#et-a','500'); va('un montant impossible s\'enregistre',pg.is_disabled('#et-ok')); pg.fill('#et-a','84'); pg.click('#et-ok'); pg.wait_for_timeout(200)
+        va('le reste à vivre a bougé',pg.inner_text('#c-rav')==rav); va('la ligne reste après l\'étalement',pg.locator('.et-q').count()==0); act('weekOpen','20794'); errs+=['étaler, semaine %d : %s'%(w,x) for x in pg.evaluate(DEB)]; act('close'); act('goHist'); act('histPick','67'); errs+=['étaler, historique %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+        for haut,bas in [(0,560),(640,560),(900,250),(602,598),(0,20),(1500,0)]:
+            pose(lambda st:st['invest']['holdings'][0].update(below=bas,above=haut)); act('tab','invest'); act('openDetail','0')
+            for r in ('1mo','6mo','1y','5y'):
+                act('detailRange',r); q=pg.evaluate("()=>{const c=document.querySelector('.ln-ch').getBoundingClientRect(),R=e=>e.getBoundingClientRect(),L=[...document.querySelectorAll('.ln-al')].map(R),n=R(document.querySelector('.ln-now')),x=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;return{n:L.length,h:L.some(l=>l.left<c.left-1||l.right>c.right+1||l.top<c.top-6||l.bottom>c.bottom+6),c:L.some(l=>x(l,n)),d:L.length>1&&x(L[0],L[1])}}")
+                (q['n'],q['h'],q['c'],q['d'])==(int(haut>0)+int(bas>0),False,False,False) or errs.append('alerte sur la courbe, %d px, %s, %d et %d : %s'%(w,r,bas,haut,q))
+    print('étaler, alertes : trois largeurs'); ctx.close()
     # l'Aide (4.3.39), à 320 px, sans puis avec la carte à débit différé : chaque page se dessine sans déborder, propose une suite, et chacun de ses boutons mène
     # quelque part (sauf le mode test, qui recharge) ; la recherche répond en tapant, la page s'ouvre au paragraphe trouvé et le retour rend les résultats
     AIDE="""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},all=s=>[...document.querySelectorAll(s)],

@@ -264,7 +264,7 @@ function project(st, until, day) {
   let x = total(st); v[st.anchor] = x;
   /* carte à débit différé : le quotidien à venir part avec le débit de son mois, pas chaque jour (exp, calc/carte.js) */
   const exp = api.cardOn(st) ? api.cardExp(st, until, day, est) : null, due = {}; if (exp) exp.forEach(e => { due[e.d] = (due[e.d] || 0) + e.a; });
-  for (let i = st.anchor + 1; i <= until; i++) { (byDay[i] || []).forEach(e => { x += e.amount; }); x -= exp ? due[i] || 0 : dailyOf(st, i) + (est[i] || 0); v[i] = x; }
+  for (let i = st.anchor + 1; i <= until; i++) { (byDay[i] || []).forEach(e => { x += e.amount; }); x -= exp ? due[i] || 0 : api.dayCash(st, i) + (est[i] || 0); v[i] = x; }
   return { v, byDay, exp };
 }
 
@@ -304,13 +304,13 @@ function summary(st, today) {
    centime (testées) : saisi + Σ avant − quotidien = estimé ; estimé + Σ opérations − mise de côté − réserve − noté d'avance = reste à vivre. */
 function ravSteps(st, today) {
   const s = summary(st, today), first = s.first, from = s.from;
-  const est = tripEst(st, s.today); let dly = 0; if (!s.card) for (let i = st.anchor + 1; i <= from - 1; i++) dly += dailyOf(st, i) + (est[i] || 0);
+  const est = tripEst(st, s.today); let dly = 0; if (!s.card) for (let i = st.anchor + 1; i <= from - 1; i++) dly += api.dayCash(st, i) + (est[i] || 0);
   const days = []; for (let i = first; i < s.pay.i; i++) days.push({ i, trip: !!tripAt(st, i) });
   return { saisi: total(st), anchor: st.anchor, before: ops(st, st.anchor, from - 1, false, s.today), dly, base: s.now, first, ops: ops(st, from - 1, s.to, false, s.today).filter(e => !s.card || api.cardIn(s.card, e)), saving: s.saving, res: s.res, later: s.later, rav: s.rav, pay: s.pay, to: s.to, days, perDay: s.perDay, card: s.card };
 }
 /* Composer le reste à vivre (feuille Composer, ouverte en touchant le grand chiffre) : le reste à vivre du moteur (summary), moins ce que
    l'utilisateur choisit d'y compter, st.settings.mix = { q, pd, mat } (rien par défaut) ; jamais un montant saisi, chaque part est calculée :
-   q : le quotidien d'ici la veille de la paie, le montant de chaque jour compté (dailyOf, 0 en voyage). L'interface peut donner la semaine en
+   q : le quotidien d'ici la veille de la paie, ce que chaque jour compté coûtera encore (dayCash, calc/etaler.js ; 0 en voyage). L'interface peut donner la semaine en
        cours (o.wk = { P : budget de la semaine encore disponible, F : montant des jours suivants, n : leurs jours ; pkRav }) : la part est
        alors P (positif) + F, et dépenser dans le budget ne change plus le chiffre ; sinon, la somme des jours comptés ;
    pd : les dépenses à débiter, pas encore prélevées ; mat : le matelas à garder (o.mat, centimes, lu par l'interface : hSleep, Épargne).
@@ -318,7 +318,7 @@ function ravSteps(st, today) {
    parts : { q : { a, on, wk, fut, n }, pd : { a, on, n }, mat : { a, on } } }. Égalité tenue au centime (testée) : v = base − Σ parts actives. */
 function ravMix(st, s, o) {
   o = o || {}; const M = (st.settings || {}).mix || {};
-  let fut = 0, n = 0; if (s.card) s.P.exp.forEach(e => { if (e.i >= s.first && e.i < s.pay.i) { fut += e.a; n++; } }); else for (let i = s.first; i < s.pay.i; i++) { const d = dailyOf(st, i); fut += d; if (d > 0) n++; }
+  let fut = 0, n = 0; if (s.card) s.P.exp.forEach(e => { if (e.i >= s.first && e.i < s.pay.i) { fut += e.a; n++; } }); else for (let i = s.first; i < s.pay.i; i++) { const d = api.dayCash(st, i); fut += d; if (d > 0) n++; }
   const q = o.wk ? { a: Math.max(0, o.wk.P) + o.wk.F, wk: Math.max(0, o.wk.P), fut: o.wk.F, n: o.wk.n } : { a: fut, wk: 0, fut, n };
   const P = (st.pend || []).filter(x => !x.done), pd = { a: P.reduce((t, x) => t + x.a, 0), n: P.length }, mat = { a: Math.max(0, o.mat || 0) };
   q.on = !!M.q && q.a > 0; pd.on = !!M.pd && pd.n > 0; mat.on = !!M.mat && mat.a > 0;
@@ -662,5 +662,5 @@ function newsSince(log, from, col) {
 }
 const api = { safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les envies (calc/envies.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
-if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./selon-le-jour.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
+if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

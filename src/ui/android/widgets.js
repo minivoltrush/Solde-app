@@ -12,7 +12,7 @@ function weekSnap() {
   let av = W.av, cap = R.stale || R.trip ? null : R.rav - R.F;
   /* k : rang du dernier jour déjà crédité. kept : le plus bas niveau du budget d'ici la fin de sa semaine, achats prévus retirés à leur jour */
   const days = P[0].days.concat(P[1].days), kept = k => { let x = av, m = av; for (let j = k + 1; j < (k < 7 ? 7 : 14); j++) { x += days[j].cr - days[j].pl; m = Math.min(m, x); } return m; };
-  const val = k => Math.round(av < 0 ? av : Math.max(0, Math.min(kept(k), cap == null ? Infinity : cap))), nxt = i => { const d = days.find(x => x.i >= i && x.cr > 0 && !(x.i <= t && x.open)); return d ? { cr: d.cr, at: at(d.i) } : null; };
+  const val = k => Math.round(av < 0 ? av : Math.max(0, Math.min(kept(k), cap == null ? Infinity : cap))), nxt = i => { const d = days.find(x => x.i >= i && x.cr > 0 && !(x.i <= t && x.open)); return d ? { cr: d.cr - d.sh, at: at(d.i) } : null; };
   const tl = [{ at: 0, v: val(t - mon - (days[t - mon].open ? 0 : 1)), w: 0, nx: nxt(t) }];
   days.forEach((d, k) => { if (k === 7) { av = 0; tl.push({ at: dayTs(d.i), v: 0, w: 1, nx: nxt(d.i) }); } if (d.open || d.i < t) return;
     av += d.cr - d.pl; if (cap != null) { if (d.i >= R.pay) cap = null; else if (d.i > t) cap = R.rav - E.cardRest(S, d.i + 1, R.pay - 1).a; } tl.push({ at: at(d.i), v: val(k), w: k < 7 ? 0 : 1, nx: nxt(d.i + 1) }); });

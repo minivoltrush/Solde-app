@@ -17,11 +17,11 @@ function insMoves(c) {
    ils sont comptés sur le compte saisi qui a le plus bougé (le plus souvent le seul). Ainsi la somme des écarts par compte égale l'écart
    de la saisie : un virement de 120 € prévu ne fait plus paraître 120 € d'écart sur le compte qui l'a payé. */
 function insBanks(c) {
-  const M = insMoves(c), other = (c.pass || []).filter(o => o.k !== 'move'), daily = c.daily || 0, U = other.reduce((t, o) => t + o.a, 0) + daily;
+  const M = insMoves(c), other = (c.pass || []).filter(o => o.k !== 'move'), daily = c.daily || 0, spr = c.spr || 0, U = other.reduce((t, o) => t + o.a, 0) + daily + spr;
   const rows = lBanks(c.l).map(b => { const pb = lBanks(c.prev.l).find(x => x.name === b.name), id = bankIdOf(b.name), mv = M.filter(m => id && (m.from === id || m.to === id)).map(m => ({ l: m.lab || 'Virement', a: m.to === id ? m.amount : -m.amount })), known = mv.reduce((t, x) => t + x.a, 0), base = pb ? pb.after : null;
     return { n: b.name, base, mv, known, after: b.after, same: !!b.same, gap: base == null ? null : b.after - base - known }; });
-  const G = rows.filter(r => r.gap != null), moved = G.filter(r => !r.same), tgt = (other.length || daily) ? moved.slice().sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0] || G[0] || null : null;
-  rows.forEach(r => { const u = r === tgt ? U : 0; r.own = r === tgt ? { ops: other, daily } : null; r.exp = r.base == null ? null : r.base + r.known + u; if (r.gap != null) r.gap -= u; });
+  const G = rows.filter(r => r.gap != null), moved = G.filter(r => !r.same), tgt = (other.length || daily || spr) ? moved.slice().sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0] || G[0] || null : null;
+  rows.forEach(r => { const u = r === tgt ? U : 0; r.own = r === tgt ? { ops: other, daily, spr } : null; r.exp = r.base == null ? null : r.base + r.known + u; if (r.gap != null) r.gap -= u; });
   const sumAbs = G.reduce((t, r) => t + Math.abs(r.gap), 0), top = G.slice().sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0];
   const main = top && rows.length > 1 && Math.abs(top.gap) >= 500 && Math.abs(top.gap) >= sumAbs * .6 ? top : null;
   return { rows, other, tgt, several: moved.length > 1, main };
@@ -29,7 +29,7 @@ function insBanks(c) {
 function insBlock(c) {
   const X = insBanks(c), t0 = hTs(c.prev.l), t1 = hTs(c.l), AU = audLoad().filter(a => a.t > t0 + 5000 && a.t <= t1 + 60000);
   const row = r => `<div class="ins-r"><div style="display:flex;align-items:center;gap:8px">${bankBadge(r.n, 20)}<span class="grow">${esc(r.n)}${r.same ? ' <span class="mut" style="font-size:12px">· non saisi, inchangé</span>' : ''}</span>${r.gap == null ? '<span class="mut" style="font-size:12px">nouveau compte</span>' : `<strong class="${Math.abs(r.gap) <= 100 ? '' : tone(r.gap)}">${signed(r.gap)}</strong>`}</div>
-<div class="sub">${r.same && !r.own ? 'Non saisi cette fois : gardé à ' + money(r.after) + (r.mv.length ? r.mv.map(x => ' · ' + esc(x.l) + ' ' + signed(x.a)).join('') : '') : r.base == null ? 'Saisi ' + money(r.after) : money(r.base) + ' à la saisie précédente' + r.mv.concat(r.own ? r.own.ops : []).map(x => ' · ' + esc(x.l) + ' ' + signed(x.a)).join('') + (r.own && r.own.daily ? ' · quotidien ' + signed(r.own.daily) : '') + ' → attendu ' + money(r.exp) + ' · saisi ' + money(r.after)}</div>${r.gap != null && !r.same ? `<button class="link" data-a="rcOpen" data-v="${c.k}|${esc(r.n)}" style="font-size:12.5px;align-self:flex-start">Rapprocher avec la banque</button>` : ''}</div>`;
+<div class="sub">${r.same && !r.own ? 'Non saisi cette fois : gardé à ' + money(r.after) + (r.mv.length ? r.mv.map(x => ' · ' + esc(x.l) + ' ' + signed(x.a)).join('') : '') : r.base == null ? 'Saisi ' + money(r.after) : money(r.base) + ' à la saisie précédente' + r.mv.concat(r.own ? r.own.ops : []).map(x => ' · ' + esc(x.l) + ' ' + signed(x.a)).join('') + (r.own && r.own.spr ? ' · dépense étalée ' + signed(r.own.spr) : '') + (r.own && r.own.daily ? ' · quotidien ' + signed(r.own.daily) : '') + ' → attendu ' + money(r.exp) + ' · saisi ' + money(r.after)}</div>${r.gap != null && !r.same ? `<button class="link" data-a="rcOpen" data-v="${c.k}|${esc(r.n)}" style="font-size:12.5px;align-self:flex-start">Rapprocher avec la banque</button>` : ''}</div>`;
   return `<div class="ins"><div class="ins-h">Inspection · écart par compte</div>${X.rows.map(row).join('')}
 ${X.tgt ? `<div class="sub">Opérations et quotidien n'ont pas de compte : ils sont comptés sur ${esc(X.tgt.n)}${X.several ? ', le compte qui a le plus bougé' : ''}. Le total des écarts est celui de la saisie.</div>` : ''}
 ${X.main ? `<div class="ins-main">L'écart vient surtout de ${esc(X.main.n)} (${signed(X.main.gap)}).</div>` : ''}

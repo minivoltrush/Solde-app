@@ -56,11 +56,11 @@ const cardNoted = (st, i) => Math.max(0, index(st).q[i] || 0);
 /* Le quotidien encore attendu, jour par jour, du jour a au jour b : le montant de chaque jour moins ce qui y est déjà noté, achat prévu compris (il pèse
    sur le reste à vivre dès qu'il est noté, et ne compte pas deux fois). Un achat plus gros que son jour est payé comme par le budget de la semaine : par ce
    que les jours d'avant, à partir de a, n'auront pas dépensé, du plus proche au plus lointain ; ce qui manque encore est un dépassement. Un jour de projet
-   a son propre budget. Rend { jour : centimes } ; cardRest : leur total a, et n, les jours où il reste quelque chose. Sans carte, le montant du jour. */
+   a son propre budget. Rend { jour : centimes } ; cardRest : leur total a, et n, les jours où il reste quelque chose. Sans carte, le montant du jour, moins sa part des dépenses étalées. */
 function cardDays(st, a, b) {
   const L = {}, on = cardOn(st);
   for (let i = a; i <= b; i++) {
-    let x = E.dailyOf(st, i) - (on ? cardNoted(st, i) : 0); if (x < 0 && !E.tripAt(st, i)) for (let j = i - 1; x < 0 && j >= a && E.weekMon(j) === E.weekMon(i); j--) { const g = Math.min(-x, L[j]); L[j] -= g; x += g; }
+    let x = on ? E.dailyOf(st, i) - cardNoted(st, i) : E.dayCash(st, i); if (x < 0 && !E.tripAt(st, i)) for (let j = i - 1; x < 0 && j >= a && E.weekMon(j) === E.weekMon(i); j--) { const g = Math.min(-x, L[j]); L[j] -= g; x += g; }
     L[i] = Math.max(0, x);
   }
   return L;

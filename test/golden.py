@@ -195,6 +195,8 @@ def LIGNES(st):
     H += [{'sym': 'SANS.PA', 'name': 'Sans date', 'env': 'CTO', 'bank': 'Autre', 'qty': 4, 'pru': 30, 'orders': []},
           {'sym': 'VENDU.PA', 'name': 'Tout vendu', 'env': 'PEA', 'bank': 'BoursoBank', 'qty': 0, 'pru': 0, 'orders': [{'id': 'v1', 'i': 20500, 'side': 'buy', 'qty': 2, 'price': 40, 'fees': 1}, {'id': 'v2', 'i': 20600, 'side': 'sell', 'qty': 2, 'price': 48, 'fees': 1}]},
           {'sym': 'X:START', 'name': 'Jeune pousse', 'env': 'PEA', 'bank': 'BoursoBank', 'qty': 12, 'pru': 0, 'unlisted': {'price': 31, 'cur': 'EUR', 'i': 20700}, 'orders': [{'id': 'jp', 'i': 20500, 'side': 'buy', 'qty': 12, 'price': 25, 'fees': 0}]}]
+def ALERTES(st): st['invest']['holdings'][0].update(below=560, above=640)  # sous et au-dessus du cours, dans l'échelle
+def LOIN(st): st['invest']['holdings'][0].update(below=250, above=0)  # trop loin : l'étiquette au bord
 def UNEFOIS(st): st['invest']['holdings'][0].update(below=560, below1=True)
 
 def SANS_PROG(st):  # aucun versement programmé : l'invitation et le conseil
@@ -301,6 +303,14 @@ const X = o.ops.map((e, k) => ({ id: 'op' + k, i: D(e[0]), amount: -c(e[1]), lab
 X.filter(e => e.i < a).forEach(e => { const k = s.log.findIndex(l => !l.err && l.after != null && l.i >= e.i); s = E.tripPut(s, e, k < 0 ? -1 : k, null); });
 for (let i = a, n = 0; i <= z; i++, n++) { s.extras.push(...X.filter(e => e.i === i)); E.ops(s, i - 1, i).forEach(p => { if (p.kind !== 'voyage' && p.amount) bal.b1 += p.amount; }); bal.b1 -= c([13, 18, 9, 16, 22.54, 30.22, 19.55, 42.99, 26.1, 12.18, 15][n % 11]); s = E.update(s, i, Object.assign({}, bal), [], [], null, i * 864e5 + 72e6); }
 s.extras.push(...X.filter(e => e.i > z)); Object.assign(s, { yrSeen: 2026 }); Object.assign(s.settings, { guide: false, tour: 1, swipe: 1 }); s.invest.wrapSeen = 99999; process.stdout.write(JSON.stringify(s));"""
+# Dépense étalée (4.3.57), sur les données du mode test : ETAL([jour après le 8 déc., heure, dépensé]…, spr=[montant, jours, nom, combien de mises à jour avant la dernière])
+EJS = """process.env.TZ = 'Europe/Paris'; const E = require('./src/calc/engine.js'), o = JSON.parse(process.argv[1]), t = E.toDay('2026-12-08'); let s = E.demo(t); const b = s.banks.filter(E.counted)[0].id;
+for (const [k, h, out] of o.L) { const d = t + k, ops = E.ops(s, s.anchor, d).reduce((a, x) => a + (x.kind === 'voyage' ? 0 : x.amount), 0); s = E.update(s, d, { [b]: s.banks.find(x => x.id === b).balance + ops - out }, [], [], null, d * 864e5 + (h - 1) * 36e5); }
+if (o.spr) { const l = s.log[s.log.length - 1 - (o.spr[3] || 0)]; s.spr = [{ id: 'c1', i: l.i, a: o.spr[0], n: o.spr[1], at: l.at, l: o.spr[2] }]; }
+Object.assign(s, { yrSeen: 2026 }); Object.assign(s.settings, { guide: false, tour: 1, swipe: 1, etale: true }); s.invest.wrapSeen = 99999; process.stdout.write(JSON.stringify(s));"""
+def ETAL(*L, spr=None, **o):
+    def f(st): st.clear(); st.update(json.loads(subprocess.check_output(['node', '-e', EJS, json.dumps({'L': L, 'spr': spr})], cwd=ROOT, text=True))); st['settings'].update(o)
+    return f
 def RECAP(k='lis', seen=1, fin='2026-12-07', plus=(), **tr):
     t, ops = RDATA[k]; ops = [e + ['tp'] for e in ops + list(plus)]; L = [dict(t, id='tp', **({'seen': 20794} if seen else {}))]; L[0].update(tr)
     if k == 'noe': L.append(dict(id='tq', name='Anniversaire', ico='🎂', start='2026-10-17', end='2026-10-17', budget=120, home=1)); ops.append(['2026-10-17', 86, 'Gâteau', 'tq'])
@@ -421,6 +431,11 @@ SCENES = [
   ('annee-invitation', [('etat', ANNEE(INVITE)), ('jour', 2026, 12, 26)]), ('annee-invitation-sans-epargne', [('etat', ANNEE(lambda s: (SANS_EPARGNE(s), INVITE(s)))), ('jour', 2026, 12, 26)]),
   ('annee-janvier', [('etat', ANNEE()), ('jour', 2027, 1, 5), A('yrOpen')]), ('annee-janvier-projets', [('etat', ANNEE()), ('jour', 2027, 1, 5), A('yrOpen')] + [A('wrapGo', '1')] * 4),
   ('age', [('etat', lambda s: s['settings'].update(age=True)), A('ageOpen')]),
+  ('etaler-accueil', [('etat', ETAL([0, 14, 9000]))]), ('etaler-accueil-hier', [('etat', ETAL([0, 14, 9000])), ('jour', 2026, 12, 9)]), ('etaler-accueil-trois-jours', [('etat', ETAL([0, 14, 9000])), ('jour', 2026, 12, 11)]), ('etaler-accueil-coupe', [('etat', ETAL([0, 14, 9000], etale=False))]), ('etaler-accueil-masque', [('etat', ETAL([0, 14, 9000])), A('hide')]),
+  ('etaler-feuille', [('etat', ETAL([0, 14, 9000])), A('etOpen', '67')]), ('etaler-feuille-trop', [('etat', ETAL([0, 14, 9000])), A('etOpen', '67'), ('f', '#et-a', '200')]), ('etaler-feuille-masque', [('etat', ETAL([0, 14, 9000])), A('hide'), A('etOpen', '67')]), ('etaler-feuille-modifier', [('etat', ETAL([0, 14, 9000], spr=[8400, 3, 'Courses'])), A('etOpen', '67', k='c1')]),
+  ('etaler-fait', [('etat', ETAL([0, 14, 9000], spr=[8400, 7, 'Courses']))]), ('etaler-semaine-a-faire', [('etat', ETAL([0, 14, 9000])), A('weekOpen', '20794')]), ('etaler-semaine', [('etat', ETAL([0, 14, 9000], spr=[8400, 14, 'Courses'])), A('weekOpen', '20794')]), ('etaler-semaine-suivante', [('etat', ETAL([0, 14, 9000], spr=[8400, 14, 'Courses'])), A('weekOpen', '20794'), A('weekNav', '1')]),
+  ('etaler-quotidien', [('etat', ETAL([0, 14, 9000], spr=[8400, 7, 'Courses']))] + SET('daily')), ('etaler-historique', [('etat', ETAL([0, 14, 9000], spr=[8400, 7, None])), A('goHist'), A('histPick', '67')]), ('etaler-historique-suite', [('etat', ETAL([0, 14, 9000], [2, 13, 1500], spr=[8400, 7, 'Courses', 1])), ('jour', 2026, 12, 10), A('goHist'), A('histPick', '68')]),
+  ('etaler-journee', [('etat', ETAL([0, 10, 400], [0, 14, 9000], spr=[8400, 7, 'Courses'])), A('goHist'), A('histPick', '68')]), ('etaler-trois-jours-apres', [('etat', ETAL([0, 14, 9000], [2, 13, 1500], spr=[8400, 7, 'Courses', 1])), ('jour', 2026, 12, 11)]),
   ('age-historique', [('etat', lambda s: s['settings'].update(age=True))] + SET('hist')),
   ('vue-flux-passe', [('etat', RICHE), A('bilanOpen', '20784'), A('fluxPast', '20784'), A('fxPick', 'vie')]), ('vue-blocs', [A('blocsGo')]), ('vue-blocs-ligne', [A('blocsGo'), A('bkBy', 'line'), A('bkPick', 'h0')]), ('reprise', RI('cpt')), ('reprise-comptes', RI('cpt', 1)), ('reprise-livrets', RI('liv', 1)), ('reprise-bourse', RI('inv', 1)), ('feuille-bourse-ajouter', [A('tab', 'invest'), A('bourseAdd')]),
   ('cible-premiere', [('etat', CIB(15)), A('tab', 'invest'), A('tgOpen')]), ('cible', [('etat', CIB(15, 50, 30, 20)), A('tab', 'invest'), A('tgOpen')]), ('cible-ligne', [('etat', CIB(15, 50, 30, 20)), A('tgOpen'), A('tgLine', '1'), A('tgPut', '1:1')]), ('cible-ligne-partie', [('etat', CIB(15, 50, 30)), A('tgOpen')]),
@@ -509,6 +524,7 @@ SCENES = [
   ('feuille-synchro-comptes', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple'), ('f', '#sy-ret', 'https://localhost/solde?code=c0de1234'), A('syCode')]),
   ('feuille-ligne-nouvelle', [A('tab', 'invest'), A('newHolding')]), ('feuille-ligne-detail', [A('tab', 'invest'), A('openDetail', '0')]),
   ('ligne-1m', FI(0, A('detailRange', '1mo'))), ('ligne-5a', FI(0, A('detailRange', '5y'))), ('ligne-plus', FI(0, A('lnMore'))), ('ligne-devise', FI(2, A('lnMore'))),
+  ('ligne-alertes', [('etat', ALERTES)] + FI(0, A('detailRange', '1y'))), ('ligne-alertes-1m', [('etat', ALERTES)] + FI(0, A('detailRange', '1mo'))), ('ligne-alerte-loin', [('etat', LOIN)] + FI(0, A('detailRange', '1mo'))), ('ligne-alerte-touchee', [('etat', ALERTES)] + FI(0, ('c', '.ln-al'))),
   ('ligne-achats', [('etat', LIGNES)] + FI(1)), ('ligne-achats-tous', [('etat', LIGNES)] + FI(1, A('lnAll'))), ('ligne-sans-ordre', [('etat', LIGNES)] + FI(3)), ('ligne-vendue', [('etat', LIGNES)] + FI(4)), ('ligne-non-cotee', [('etat', LIGNES)] + FI(5)), ('ligne-masquee', [A('hide')] + FI(0)),
   ('alerte-dessus', FI(0, A('soOpen', '0', k='above'))), ('alerte-dessous', FI(0, A('soOpen', '0', k='below'))), ('alerte-basse', FI(0, A('soOpen', '0', k='below'), ('f', '#so-v', '500'))), ('alerte-refusee', FI(0, A('soOpen', '0', k='below'), ('f', '#so-v', '700'))),
   ('feuille-ligne-modifier', [A('tab', 'invest'), A('editHolding', '0')]), ('feuille-ordre', [A('tab', 'invest'), A('newOrder', '0')]),
@@ -530,7 +546,7 @@ CHANGES = [
   ('live', [CH('live', chk=True)]), ('surplus', [CH('surplus', chk=False)]),
   ('inspect', [CH('inspect', chk=False)]), ('aiOn', [CH('aiOn', chk=False)]), ('aiF', [CH('aiF:daily', chk=False)]), ('oled', [CH('oled', chk=True)]),
   ('featCol', [CH('featCol', chk=False)]), ('colOn', [CH('colOn', chk=False)]), ('patriCpt', [CH('patriCpt', chk=False)]), ('patriBorders', [CH('patriBorders', chk=True)]),
-  ('age', SET('hist') + [CH('age', chk=True)]), ('xray', [A('tab', 'invest'), CH('xray', chk=True)]), ('cible', [A('tab', 'invest'), CH('cible', chk=True)]), ('calcBar', SET('options') + [CH('calcBar', chk=True)]), ('chute', [A('tab', 'invest'), A('chOpen'), CH('chute', chk=False)]), ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('annee', [A('view', 'patri'), CH('annee', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
+  ('etale', SET('options') + [CH('etale', chk=True)]), ('age', SET('hist') + [CH('age', chk=True)]), ('xray', [A('tab', 'invest'), CH('xray', chk=True)]), ('cible', [A('tab', 'invest'), CH('cible', chk=True)]), ('calcBar', SET('options') + [CH('calcBar', chk=True)]), ('chute', [A('tab', 'invest'), A('chOpen'), CH('chute', chk=False)]), ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('annee', [A('view', 'patri'), CH('annee', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
   ('capsOn', [CH('capsOn', chk=True)]), ('wHide', [CH('wHide', chk=True)]), ('recapSpend', [CH('recapSpend', chk=True)]), ('lock', [CH('lock', chk=True)]),
   ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
   ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
@@ -556,6 +572,8 @@ JOURNEYS = [
   ('parcours-carte-activer', [A('cardSetOpen'), A('cardGo')]), ('parcours-carte-retrait', CDT + RET + [A('buySave')]), ('parcours-carte-achat', CDT + [A('buyNew'), ('f', '#buy-a', '12,50'), A('buySave')]), ('parcours-carte-achat-voyage', [('etat', CDPREV)] + PREV('2026-12-12', '45') + [A('buySave')]), ('parcours-carte-achat-prevu', CDT + [A('buyNew'), ('f', '#buy-a', '30'), A('formSet', 'x', k='day'), A('buySave')]),
   ('parcours-carte-maj', CDT + [A('openUpdate'), A('saveUpdate')]), ('parcours-carte-maj-solde', CDT + [A('openUpdate'), ('f', '#u-b1', '1850'), A('saveUpdate')]), ('parcours-carte-oui', [('etat', VU(CARTE)), ('jour', 2026, 12, 31), A('cardYes', '24323')]),
   ('parcours-carte-total', CDT + [A('cardTot', '24323'), ('f', '#cd-t', '350'), A('cardTotGo')]), ('parcours-carte-arret', CDT + [A('cardOff')]), ('parcours-carte-regle', CDT + SET('monthly') + [A('editRule', 'm8'), CH('ruleCard', chk=True), A('saveOp')]),
+  ('parcours-etaler', [('etat', ETAL([0, 14, 9000])), ('c', '.et-q'), ('f', '[data-in=etal][data-v=l]', 'Plein'), ('js', "(() => { const e = document.getElementById('et-r'); e.value = 10; e.dispatchEvent(new Event('input', { bubbles: true })); })()"), ('c', '#et-ok')]),
+  ('parcours-etaler-deux', [('etat', ETAL([0, 14, 9000], spr=[5000, 7, 'Courses'])), A('etOpen', '67'), ('f', '#et-a', '30'), ('c', '#et-ok')]), ('parcours-etaler-arret', [('etat', ETAL([0, 14, 9000], spr=[8400, 7, 'Courses'])), A('etOpen', '67', k='c1'), A('etDel')]),
   ('parcours-alerte', FI(0, A('soOpen', '0', k='below'), ('f', '#so-v', '575,5'), A('soSave'))), ('parcours-alerte-retiree', FI(0, A('soOpen', '0', k='above'), A('soDel'))),
   ('parcours-alerte-sonnee', [('etat', UNEFOIS), ('js', "sessionStorage.setItem('hits', JSON.stringify({ 'CW8.PA|below|560|1': { in: true, d: '2026-12-08', p: 558.4 } }))"), ('jour', 2026, 12, 9)] + FI(0)),
   ('parcours-cible-achete', [('etat', CIB(8, 30, 45, 25)), A('ordOpen', 'mo@24323'), ('c', '[data-a=tgDone]')]), ('parcours-cible-choisie', [('etat', CIB(15)), A('tgOpen'), A('tgPut', '0:-5'), ('c', '[data-a=tgSet]')]), ('parcours-cible-retiree', [('etat', CIB(15, 50, 30, 20)), A('tgOpen'), ('c', '[data-a=tgOff]')]),

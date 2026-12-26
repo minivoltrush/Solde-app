@@ -30,7 +30,7 @@ function eveBefore(st, from, K) {
   const l = (st.log || []).filter(x => !x.err && x.after != null && x.i < from).pop(), cc = a => /^cc:/.test(a || ''), late = x => l.at > 1e11 && x.t > 1e11 ? x.t > l.at : x.i > l.i;
   let v = K.before + sum(E.ops(st, l.i, from - 1).filter(x => x.kind !== 'voyage'), x => x.amount), tol = 1000;
   v += sum((st.moves || []).filter(m => !m.prog && m.i < from && late(m)), m => (cc(m.to) ? m.amount : 0) - (cc(m.from) ? m.amount : 0)) + sum((st.recv || []).filter(r => r.got && r.got.i < from && late(r.got)), r => r.got.a);
-  for (let i = l.i; i < from; i++) { const d = E.dailyOf(st, i); tol += d; if (i > l.i) v -= d; }
+  for (let i = l.i; i < from; i++) { tol += E.dailyOf(st, i); if (i > l.i) v -= E.dayCash(st, i); }
   return { v, tol };
 }
 /* Le budget au jour t. o : { abos (abonnements à part, défaut vrai), day (montant du quotidien d'un jour), real (hSince, calc/history.js) }.

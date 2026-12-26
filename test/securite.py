@@ -362,6 +362,10 @@ def divers(b, err):
     for t in ['1+1', PIEGE, '5/0', '9' * 60 + '*9', '1+2', '((((']: pg.locator('#f-amount').fill(t); pg.wait_for_timeout(40); vu('calcul › ' + t[:12])
     act('close')
     for k in range(3): act('tab', 'invest'); act('openDetail', str(k)); vu('ligne ' + str(k)); act('raOpen', str(k)); vu('racheter ' + str(k), 'Noter cet achat'); act('raNote'); vu('racheter › ordre ' + str(k), 'Passer un ordre'); act('close')
+    # dépense étalée (4.3.57) : son nom et son identifiant piégés, l'accueil, la semaine, l'historique et sa feuille
+    depart('étaler', lambda st: (G.ETAL([0, 14, 9000], spr=[5000, 7, PIEGE])(st), st['spr'][0].update(id='c1' + PIEGE))); vu('étaler › accueil', 'étalés, déjà payés'); act('weekOpen', '20794'); vu('étaler › semaine', 'onerror=')
+    pg.locator('.sheet [data-a=etOpen]').first.click(); pg.wait_for_timeout(60); vu('étaler › feuille', 'Ne plus étaler'); pg.locator('[data-in=etal][data-v=l]').fill(PIEGE); pg.locator('#et-a').fill(PIEGE); vu('étaler › montant piégé'); pg.locator('#et-a').fill('40'); act('etSave'); vu('étaler › enregistrée', 'étalés sur'); act('goHist'); act('histPick', '67'); vu('étaler › historique', 'onerror='); act('close')
+    depart('étaler, valeurs fausses', lambda st: (G.ETAL([0, 14, 9000], spr=[5000, 7, 'x'])(st), st['spr'].extend([{'id': PIEGE, 'i': PIEGE, 'a': PIEGE, 'n': PIEGE, 'at': PIEGE, 'l': 4}, {'id': 'z'}, {}]))); vu('étaler, valeurs fausses › accueil', 'Reste à vivre'); act('weekOpen', '20794'); vu('étaler, valeurs fausses › semaine')
     depart('heure', G.TARD); vu('heure', 'Passer à'); act('tab', 'settings'); act('sub', 'hour'); vu('heure › page', 'Au bon moment'); act('hourGo'); vu('heure › changée')
     for t in [{'tip': PIEGE}, {'hour': PIEGE, 'minute': PIEGE}]: depart('heure fausse', lambda st: (G.TARD(st), st['notif'].update(t))); act('tab', 'settings'); act('sub', 'hour'); vu('heure fausse › page')
     pg.close(); return n

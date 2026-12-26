@@ -11,32 +11,34 @@ function weekLine() {
   if (!S.daily || !S.daily.on || !hasLog()) return ''; const t = T(), mon = E.weekMon(t), CH = hChain(), w = weekStat(mon, CH), ws = weekSet(mon); if (!w.n && !ws && S.settings.wkLine === 'ecart') return ''; const pk = pocket(mon, CH);
   const hid = S.settings.hidden, word = ecartWord(w.ord), cls = word === 'dans le prévu' ? '' : tone(w.ord), tr = E.tripAt(S, t), tag = tr ? ' · ' + tripIco(tr) + ' ' + esc(tr.name) + ' jour ' + (t - tr.start + 1) + '/' + (tr.end - tr.start + 1) : ws ? ' · ' + (hid ? '••' : money(ws.a)) + '/jour' + (ws.m === 'auto' ? ' (maximum)' : '') : '';
   const H = v => hid ? '••' : money(v), bud = weekBudget(mon), left = bud - w.spent;
-  if (S.settings.wkLine === 'ecart') return `<button class="wk-line" data-a="weekOpen" data-v="${mon}" aria-label="Cette semaine${tag} : ${w.n ? word : 'pas encore de saisie'}. Ouvrir la semaine"><span>Cette semaine${tag} · <strong class="${cls}">${w.n ? word + (word === 'dans le prévu' ? '' : ' ' + H(Math.abs(w.ord))) : 'pas encore de saisie'}</strong></span><span class="mut">${H(w.spent)} dépensés, ${H(w.prev)} prévus à ce jour${left > 0 ? ' · reste ' + H(left) + ' sur la semaine' : ''}</span></button>`;
-  return wkBlock(mon, CH, pk, tr);
+  if (S.settings.wkLine === 'ecart') return `<button class="wk-line" data-a="weekOpen" data-v="${mon}" aria-label="Cette semaine${tag} : ${w.n ? word : 'pas encore de saisie'}. Ouvrir la semaine"><span>Cette semaine${tag} · <strong class="${cls}">${w.n ? word + (word === 'dans le prévu' ? '' : ' ' + H(Math.abs(w.ord))) : 'pas encore de saisie'}</strong></span><span class="mut">${H(w.spent)} dépensés, ${H(w.prev)} prévus à ce jour${left > 0 ? ' · reste ' + H(left) + ' sur la semaine' : ''}</span></button>` + etAsk();
+  return wkBlock(mon, CH, pk, tr) + etAsk();
 }
 /* Le bloc de la semaine, à l'accueil : « À dépenser cette semaine », le chiffre, une barre de sept jours, ce qui arrive demain.
    À dépenser = budget disponible (pocket), d'après les saisies seules ; la dépense attendue depuis la dernière saisie (pkUnk) est montrée « à confirmer », jamais retirée (4.3.3) ; plafonné à ce
    que le reste à vivre laisse sans entamer les jours suivants (pkRav, budget relié) ; jamais sous 0. Barre : un jour par case, comme les
-   barres des jours de la feuille (pkDays) : la case = montant du jour, bleu = dépensé, hachuré = à confirmer, vide = encore là, rouge =
+   barres des jours de la feuille (pkDays) : la case = montant du jour, bleu = dépensé, bleu clair = dépenses étalées, déjà payées, hachuré = à confirmer, vide = encore là, rouge =
    au-delà du montant du jour, pointillés = à venir. */
 /* à dépenser maintenant, la semaine en cours : budget disponible d'après les saisies (le « à confirmer » reste à part), plafonné par le reste à vivre (budget relié) */
 function wkAvail(mon, CH, pk) {
   const U = pkUnk(mon), R = pkRav(CH), link = !R.stale && !R.trip, av = pk.now, lim = Math.min(av, pk.free), cap = link ? R.rav - R.F : Infinity, real = Math.max(0, Math.min(lim, cap));
   return { U, av, real, tight: lim > 0 && real < lim };
 }
-/* carte à débit différé : les achats du quotidien prévus d'ici dimanche, déjà gardés sur ce qui est à dépenser (pocket : pl, free) */
-function wkPlan(pk, H) { const L = pk.days.filter(d => d.pl > 0), a = L.reduce((x, d) => x + d.pl, 0); return a ? ` · <span style="white-space:nowrap"><i class="wb-k" aria-hidden="true"></i>${H(a)} prévus ${L.length > 1 ? 'd\'ici dimanche' : L[0].i === T() + 1 ? 'demain' : WDL[E.parts(L[0].i).wd]}</span>` : ''; }
+/* carte à débit différé : les achats du quotidien prévus d'ici dimanche, déjà gardés sur ce qui est à dépenser (pocket : pl, free) ; dépenses étalées
+   (pocket : sh) : la part des jours qui viennent, déjà payée */
+const wkSpread = (pk, H) => { const a = pk.days.reduce((x, d) => x + d.sh, 0); return a >= 50 ? ` · <span style="white-space:nowrap"><i class="wb-co" aria-hidden="true"></i>${H(a)} étalés, déjà payés</span>` : ''; };
+function wkPlan(pk, H) { if (!cdOn()) return wkSpread(pk, H); const L = pk.days.filter(d => d.pl > 0), a = L.reduce((x, d) => x + d.pl, 0); return a ? ` · <span style="white-space:nowrap"><i class="wb-k" aria-hidden="true"></i>${H(a)} prévus ${L.length > 1 ? 'd\'ici dimanche' : L[0].i === T() + 1 ? 'demain' : WDL[E.parts(L[0].i).wd]}</span>` : ''; }
 /* selon le jour : le plus gros jour encore à venir cette semaine, s'il dépasse nettement la moyenne (« 46 € gardés pour samedi ») */
 function wkKept(pk, H) { if (!wdOn()) return ''; const d = pk.days.filter(x => !x.open && !E.tripAt(S, x.i)).sort((a, b) => b.cr - a.cr)[0]; return d && d.cr >= 1.3 * E.dailyAvg(S, d.i) ? `, ${H(d.cr).replace(/,00(\s?€)$/, '$1')} gardés pour ${WDL[E.parts(d.i).wd]}` : ''; }
 function wkBlock(mon, CH, pk, tr) {
   const t = T(), hid = S.settings.hidden, H = v => hid ? '••' : money(v), { U, av, real, tight } = wkAvail(mon, CH, pk);
-  const sp = pk.days.reduce((x, d) => x + Math.max(0, d.sp), 0), bud = pk.days.reduce((x, d) => x + d.cr, 0) + Math.max(0, pk.carry), L = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-  const cells = pk.days.map((d, k) => { const u = (U.by[d.i] || 0) + (d.pl || 0), used = Math.max(0, d.sp) + u, full = Math.max(d.cr, used) || 1, pc = v => (v / full * 100).toFixed(1) + '%', fut = !d.open && used <= (d.pl || 0);
-    const dk = Math.min(Math.max(0, d.sp), d.cr), hz = Math.min(u, Math.max(0, d.cr - dk)), bl = Math.max(0, d.cr - used), ov = Math.max(0, used - d.cr);
-    return `<span class="wb-d${fut ? ' fut' : ''}${d.i === t ? ' now' : ''}"><span class="wb-c">${fut && !d.pl ? '' : `${dk > 0 ? `<i class="sp" style="width:${pc(dk)}"></i>` : ''}${hz > 0 ? `<i class="un" style="width:${pc(hz)}"></i>` : ''}${bl > 0 ? `<i class="av" style="width:${pc(bl)}"></i>` : ''}${ov > 50 ? `<i class="ov" style="width:${pc(ov)}"></i>` : ''}`}</span><span class="wb-l">${L[k]}</span></span>`; }).join('');
+  const sp = pk.days.reduce((x, d) => x + Math.max(0, d.sp - (d.open ? d.sh : 0)), 0), bud = pk.days.reduce((x, d) => x + d.cr, 0) + Math.max(0, pk.carry), L = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  const cells = pk.days.map((d, k) => { const u = (U.by[d.i] || 0) + (d.pl || 0) - (d.open ? 0 : d.sh), used = Math.max(0, d.sp) + u + (d.open ? 0 : d.sh), full = Math.max(d.cr, used) || 1, pc = v => (v / full * 100).toFixed(1) + '%', fut = !d.open && used <= (d.pl || 0);
+    const dk = Math.min(Math.max(0, d.sp - (d.open ? d.sh : 0)), d.cr), co = Math.min(d.sh, Math.max(0, d.cr - dk)), hz = Math.min(u, Math.max(0, d.cr - dk - co)), bl = Math.max(0, d.cr - used), ov = Math.max(0, used - d.cr);
+    return `<span class="wb-d${fut ? ' fut' : ''}${d.i === t ? ' now' : ''}"><span class="wb-c">${fut && !d.pl ? '' : `${dk > 0 ? `<i class="sp" style="width:${pc(dk)}"></i>` : ''}${co > 0 ? `<i class="co" style="width:${pc(co)}"></i>` : ''}${hz > 0 ? `<i class="un" style="width:${pc(hz)}"></i>` : ''}${bl > 0 ? `<i class="av" style="width:${pc(bl)}"></i>` : ''}${ov > 50 ? `<i class="ov" style="width:${pc(ov)}"></i>` : ''}`}</span><span class="wb-l">${L[k]}</span></span>`; }).join('');
   const nx = pk.next ? `<span class="wb-nx"><b>+${H(pk.next.cr)}</b> ${pk.next.i === t ? 'à ' + hActW()[0] + ' h' : 'demain'}</span>` : '';
   const head = av < 0 ? 'Budget de la semaine dépassé' : 'À dépenser cette semaine', val = av < 0 ? H(-av) : H(real), bad = av < 0 || (tight && real === 0);
-  const tv = weekParts(mon).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0), sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${tv && tv < bud ? `, dont ${tripIcos(mon, mon + 6)} ${H(tv)}` : ''}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer` : wkPlan(pk, H) || wkKept(pk, H)}`;
+  const tv = weekParts(mon).reduce((x, p) => x + (p.trip ? p.a * p.n : 0), 0), sub = tight ? `<span class="down">Reste à vivre trop juste${real > 0 ? ' pour plus' : ''}</span> · budget ${H(av)}` : `${H(sp)} dépensés sur ${H(bud)}${tv && tv < bud ? `, dont ${tripIcos(mon, mon + 6)} ${H(tv)}` : ''}${U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(U.u)} à confirmer${cdOn() ? '' : wkSpread(pk, H)}` : wkPlan(pk, H) || wkKept(pk, H)}`;
   const tag = tr ? ' · ' + tripIco(tr) + ' ' + esc(tr.name) : '';
   return `<button class="wb" data-a="weekOpen" data-v="${mon}" aria-label="${head}${tag} : ${val}. Ouvrir la semaine"><span class="wb-t"><span>${head}${tag}</span>${nx}</span><span class="wb-v num${bad ? ' down' : ''}">${val}</span><span class="wb-bar" aria-hidden="true">${cells}</span><span class="wb-s">${sub}</span></button>`;
 }
@@ -48,7 +50,7 @@ function pkChart(P) {
   P.days.forEach((d, k) => {
     if (d.i < t) { sol.push([X(k), d.top], [X(k + 1), d.lv]); cur = d.lv; }
     else if (d.i === t && d.open) { sol.push([X(k), d.top], [X(k + fr), P.now]); nowPt = [X(k + fr), P.now]; dot.push([X(k + fr), P.now], [X(k + 1), P.now]); cur = P.now; }
-    else { if (!dot.length) dot.push([X(k), cur]); dot.push([X(k), cur + d.cr], [X(k + 1), cur + d.cr - (d.pl || 0)]); cur += d.cr - (d.pl || 0); if (d.i === t) nowPt = [X(k), P.now]; }
+    else { if (!dot.length) dot.push([X(k), cur]); dot.push([X(k), cur + d.cr - d.sh], [X(k + 1), cur + d.cr - (d.pl || 0)]); cur += d.cr - (d.pl || 0); if (d.i === t) nowPt = [X(k), P.now]; }
   });
   const vs = sol.concat(dot).map(p => p[1]).concat(0), mn = Math.min(...vs), mx = Math.max(...vs, 1), Y = v => 6 + (mx - v) / (mx - mn) * (B - 10), path = pts => pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
   const area = sol.length > 1 ? `<path d="${path(sol)}L${sol[sol.length - 1][0].toFixed(1)} ${Y(0).toFixed(1)}L0 ${Y(0).toFixed(1)}Z" fill="rgba(34,54,217,.08)"/>` : '';
@@ -57,7 +59,7 @@ function pkChart(P) {
   const JL = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'], hid = S.settings.hidden, M = v => hid ? '••' : fmt(Math.round(v));
   const tip = (p, k) => { const d = P.days[k], fut = !(d.i < t || (d.i === t && d.open)), net = d.cr - d.sp, hd = `<span style="opacity:.75">${d.i === t ? 'Aujourd\'hui' : JL[k] + ' ' + dm(d.i)}</span><br>`, sg = v => (v < 0 ? '−' : '+') + M(Math.abs(v));
     if (!d.cr && !d.sp) return hd + 'Avant votre première saisie';
-    if (fut) return hd + `<strong>${M(d.cr)} ajoutés le matin</strong><br>${d.pl ? `<strong>${M(d.pl)} prévus</strong><br>` : ''}<span style="opacity:.75">pris sur le reste à vivre</span><br><span style="opacity:.75">jusqu'à ${M(lvl[k])} le soir sans autre dépense</span>`;
+    if (fut) return hd + `<strong>${M(d.cr)} ajoutés le matin</strong><br>${d.pl ? `<strong>${M(d.pl)} ${d.sh ? 'étalés, déjà payés' : 'prévus'}</strong><br>` : ''}<span style="opacity:.75">pris sur le reste à vivre</span><br><span style="opacity:.75">jusqu'à ${M(lvl[k])} le soir sans autre dépense</span>`;
     return hd + `<strong style="color:${net < -100 ? '#FFB4AB' : net > 100 ? '#9FE0B4' : '#fff'}">${sg(net)} ${d.i === t ? 'depuis ce matin' : 'sur la journée'}</strong><br><span style="opacity:.75">${M(d.cr)} ajoutés, ${M(d.sp)} dépensés</span><br>${lvl[k] < 0 ? 'Budget dépassé ' + (d.i === t ? 'maintenant' : 'le soir') + ' de ' + M(-lvl[k]) : 'Disponible ' + (d.i === t ? 'maintenant' : 'le soir') + ' : ' + M(lvl[k])}`; };
   return scrubWrap('pk', `<svg class="pk-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Budget de la semaine disponible, jour après jour">
 ${mn < 0 ? `<rect x="0" y="${Y(0).toFixed(1)}" width="${W}" height="${(Y(mn) - Y(0)).toFixed(1)}" fill="rgba(200,38,27,.07)"/>` : ''}${area}
@@ -99,19 +101,19 @@ function pkHero(P, a) {
   const t = T(), mon = E.weekMon(t), cur = a === mon, past = a < mon, hid = S.settings.hidden, H = v => hid ? '••' : money(v), h0 = hActW()[0], when = i => i === t ? 'à ' + h0 + ' h' : pkWhen(i);
   let lab, val, sub;
   if (past) { val = P.end; const ok = Math.abs(P.end) <= 1000; lab = ok ? 'Fin de semaine' : P.end > 0 ? 'Reste en fin de semaine' : 'Dépassé en fin de semaine'; sub = (ok ? 'dans le prévu' : P.end > 0 ? 'non dépensés' : 'en plus du prévu') + (S.daily.carry && P.end ? ', ' + (P.end > 0 ? 'gardés' : 'reportés') + ' sur la semaine suivante' : ''); }
-  else if (cur) { const W = wkAvail(a, null, P), nx = P.next ? `<span class="up">+${H(P.next.cr)}</span> ${when(P.next.i)}` : 'dernier jour de la semaine', uc = W.U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(W.U.u)} à confirmer` : wkPlan(P, H);
+  else if (cur) { const W = wkAvail(a, null, P), nx = P.next ? `<span class="up">+${H(P.next.cr)}</span> ${when(P.next.i)}` : 'dernier jour de la semaine', uc = W.U.u >= 50 ? ` · <i class="wb-k" aria-hidden="true"></i>${H(W.U.u)} à confirmer${cdOn() ? '' : wkSpread(P, H)}` : wkPlan(P, H);
     if (W.av >= 0) { val = W.real; lab = 'À dépenser maintenant'; sub = (W.tight ? '<span class="down">reste à vivre trop juste</span> · ' : '') + nx + uc; }
     else { val = W.av; lab = 'Budget dépassé'; sub = (P.zero ? 'de retour ' + when(P.zero) : 'jusqu\'à dimanche') + uc; } }
-  else { lab = 'À dépenser lundi matin'; val = P.carry + P.days[0].cr; sub = wdOn() ? `puis chaque matin le montant du jour, <span class="up">+${H(Math.max(...P.days.map(d => d.cr)))}</span> au plus` : `puis <span class="up">+${H(P.days[0].cr)}</span> chaque matin`; }
+  else { lab = 'À dépenser lundi matin'; val = P.carry + P.days[0].cr - P.days[0].sh; sub = P.days.some(d => d.sh > 0) ? 'vos dépenses étalées déjà retirées' : wdOn() ? `puis chaque matin le montant du jour, <span class="up">+${H(Math.max(...P.days.map(d => d.cr)))}</span> au plus` : `puis <span class="up">+${H(P.days[0].cr)}</span> chaque matin`; }
   return `<div class="pk"><div class="pk-lab">${lab}</div><div class="pk-v num${val < (past ? -1000 : 0) ? ' down' : ''}">${H(val)}</div><div class="pk-sub">${sub}</div></div>`;
 }
 /* barres des jours sous la courbe, mêmes colonnes : boîte = montant du jour, bleu = dépensé dedans, rouge = au-delà ; pointillés : à venir
    ou pas encore saisi */
 function pkDays(P, D) {
   const t = T(), hid = S.settings.hidden, lastDay = seenDay(), L = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-  const U = pkUnk(P.a).by, pl = d => d.pl || 0, known = k => D[k].cov > 0 && D[k].i <= lastDay, mx = Math.max(1, ...P.days.map((d, k) => Math.max(d.cr, known(k) ? d.sp : pl(d)))), px = v => (v / mx * 40).toFixed(1) + 'px';
-  return `<div class="pd" role="img" aria-label="Dépense de chaque jour">${P.days.map((d, k) => { const kn = known(k), sp = Math.max(0, d.sp), blue = kn ? Math.min(sp, d.cr) : 0, red = kn ? Math.max(0, sp - d.cr) : 0, un = pl(d) || Math.min(U[d.i] || 0, Math.max(0, d.cr - blue));
-    return `<div class="pd-d${d.i === t ? ' now' : ''}"><span class="pd-bar"><i class="pd-b${kn || (un && !pl(d)) ? '' : ' fut'}" style="height:${px(d.cr)}"></i>${blue > 0 ? `<i class="pd-s" style="height:${px(blue)}"></i>` : ''}${un > 50 ? `<i class="pd-u" style="bottom:${px(blue)};height:${px(un)}"></i>` : ''}${red > 0 ? `<i class="pd-o" style="bottom:${px(blue)};height:${px(red)}"></i>` : ''}</span><span class="pd-v${red > 100 ? ' down' : ''}">${kn ? (hid ? '••' : Math.round(sp / 100) + ' €') : pl(d) ? (hid ? '••' : Math.round(pl(d) / 100) + ' €') : d.i <= t && d.cr ? '—' : ''}</span><span class="pd-l">${L[k]}</span></div>`; }).join('')}</div>`;
+  const U = pkUnk(P.a).by, pl = d => d.pl || 0, known = k => D[k].cov > 0 && D[k].i <= lastDay, mx = Math.max(1, ...P.days.map((d, k) => Math.max(d.cr, known(k) || d.sh ? d.sp + (d.open ? 0 : d.sh) : pl(d)))), px = v => (v / mx * 40).toFixed(1) + 'px';
+  return `<div class="pd" role="img" aria-label="Dépense de chaque jour">${P.days.map((d, k) => { const kn = known(k), so = d.open ? d.sh : 0, sp = Math.max(0, d.sp - so), blue = kn ? Math.min(sp, d.cr) : 0, co = Math.min(d.sh, Math.max(0, d.cr - blue)), red = (kn ? Math.max(0, sp - d.cr) : 0) + d.sh - co, pn = pl(d) - (d.open ? 0 : d.sh), un = pn || Math.min(U[d.i] || 0, Math.max(0, d.cr - blue - co));
+    return `<div class="pd-d${d.i === t ? ' now' : ''}"><span class="pd-bar"><i class="pd-b${kn || (un && !pn) ? '' : ' fut'}" style="height:${px(d.cr)}"></i>${blue > 0 ? `<i class="pd-s" style="height:${px(blue)}"></i>` : ''}${co > 50 ? `<i class="pd-c" style="bottom:${px(blue)};height:${px(co)}"></i>` : ''}${un > 50 ? `<i class="pd-u" style="bottom:${px(blue + co)};height:${px(un)}"></i>` : ''}${red > 0 ? `<i class="pd-o" style="bottom:${px(blue + co)};height:${px(red)}"></i>` : ''}</span><span class="pd-v${red > 100 ? ' down' : ''}">${kn ? (hid ? '••' : Math.round(sp / 100) + ' €') : pn ? (hid ? '••' : Math.round(pn / 100) + ' €') : d.i <= t && d.cr ? '—' : ''}</span><span class="pd-l">${L[k]}</span></div>`; }).join('')}</div>`;
 }
 function pkChips(P, a) {
   const t = T(), cur = a === E.weekMon(t), hid = S.settings.hidden, H = v => hid ? '••' : money(v), last = (S.log || []).filter(l => !l.err && l.after != null).pop(), C = [];
@@ -160,7 +162,7 @@ function weekSheet() {
   /* semaine entière dans un projet : son budget règle ces jours, sur sa page */
   const box = wkFree(a) ? '' : `<div class="wk-box"><div class="pr-h">Par jour cette semaine</div>${[...new Set([0, 1, 2, 3, 4, 5, 6].map(k => E.tripAt(S, a + k)))].map(tr => `<button class="row" data-a="openTrip" data-v="${esc(tr.id)}" style="min-height:52px"><span class="grow" style="font-weight:650">${tripIco(tr)} ${esc(tr.name)}<span class="sub" style="font-weight:400">ces jours sont pris dans son budget</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`).join('')}${carry}</div>`;
   return head(cur ? 'Semaine en cours' : past ? 'Semaine passée' : 'Semaine à venir') + `<div class="wk-nav"><button class="wk-arr" data-a="weekNav" data-v="-1" aria-label="Semaine précédente" ${a <= mon - 56 ? 'disabled' : ''}>‹</button><span>${dm(a)} – ${dm(a + 6)}</span><button class="wk-arr" data-a="weekNav" data-v="1" aria-label="Semaine suivante" ${a >= mon + 56 ? 'disabled' : ''}>›</button></div>
-${top}
+${top}${etWeek(a)}
 ${box || `<div class="wk-box"><div class="pr-h">Par jour cette semaine</div>
 <div class="wk-segs" role="radiogroup" aria-label="Montant par jour">${seg('def', 'Par défaut')}${seg('perso', 'Fixé')}${seg('auto', 'Maximum')}</div>
 ${big}<div id="wk-tot" class="mut" style="text-align:center;font-size:13px">${wkTotText()}</div>

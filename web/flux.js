@@ -74,15 +74,15 @@ function flux(st, t, mode, opt) {
   /* cycle terminé (delta : ce que le solde a gagné ou perdu) : le quotidien est ce que les opérations n'expliquent pas ; négatif, c'est une rentrée */
   if (opt.delta != null) { vie = Object.values(G.src).reduce((s, g) => s + g.a, 0) - Object.values(G.use).reduce((s, g) => s + g.a, 0) - opt.delta; nd = to - from + 1; if (vie < 0) { add('src', 'excIn', 'plus', 'Rentrées non expliquées', -vie, from); vie = 0; } }
   /* cycle en cours, au réel : dépensé d'après les mises à jour, puis le montant de chaque jour écoulé depuis la dernière (comme le solde estimé), puis
-     celui des jours qui restent ; un solde monté sans opération, au-delà de ce qui a été dépensé, est une rentrée */
+     celui des jours qui restent, moins ce qui en est déjà payé (dépenses étalées) ; un solde monté sans opération, au-delà de ce qui a été dépensé, est une rentrée */
   let gone = 0, plan = 0, left = 0;
   if (real) {
-    gone = Math.round(real.sp || 0); vie = 0; if (CD) gone += E.cardInit(st, from, to); else for (let i = Math.max(from, st.anchor + 1); i < first; i++) gone += E.dailyOf(st, i);
+    gone = Math.round(real.sp || 0); vie = 0; if (CD) gone += E.cardInit(st, from, to); else for (let i = Math.max(from, st.anchor + 1); i < first; i++) gone += E.dayCash(st, i);
     const LD = CD ? E.cardDays(st, now, to) : null;
     for (let i = from; i <= to; i++) { const a = Math.max(0, day(i)), tr = CD && i > now && E.tripAt(st, i), own = tr && E.tripReal(tr), q = !CD || i < now || own ? 0 : E.cardNoted(st, i) + LD[i];
       if (own && E.cardNoted(st, i)) add('use', 'trip', tr.id, tr.name, E.cardNoted(st, i), i, false); /* prévu pendant un voyage : pris sur son budget (E.tripRun, held) */
       /* carte : aujourd'hui, ce qui est noté est parti, le reste du montant attend ; un achat prévu d'ici la fin prend la place du quotidien de sa semaine (E.cardDays) */
-      if (CD ? i < now : i < first) plan += a; else if (!CD) { vie += a; if (a) left++; } else { const z = i > now ? 0 : Math.min(q, E.cardNoted(st, i)); plan += Math.min(a, z); vie += q - z; if (q - z || (i > now && a)) left++; } }
+      if (CD ? i < now : i < first) plan += a; else if (!CD) { vie += Math.max(0, a - E.sprAt(st, i)); if (a) left++; } else { const z = i > now ? 0 : Math.min(q, E.cardNoted(st, i)); plan += Math.min(a, z); vie += q - z; if (q - z || (i > now && a)) left++; } }
     if (gone < 0) { add('src', 'excIn', 'plus', 'Rentrées non expliquées', -gone, from, true); gone = 0; } vie += gone;
     if (real.exc > 0) add('use', 'exc', 'xc', real.note || 'Dépense exceptionnelle', real.exc, from, true);
   }

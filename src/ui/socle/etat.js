@@ -11,7 +11,7 @@ const featOn = k => !S || !S.settings || (S.settings[k] !== false && !(CD_OFF.ha
 /* Carte à débit différé (option settings.carte, calc/carte.js) : le solde du compte n'y suit pas les achats. Tant qu'elle est active, ce qui compare
    deux soldes ou lit la veille de la paie se met en veille (CD_OFF) : le réglage de l'utilisateur ne change pas, il est retrouvé quand on l'arrête.
    cdW(a, b) : le mot habituel, ou celui de la carte. */
-const CD_OFF = new Set(['envies', 'aside', 'dort', 'surplus', 'bilan', 'compare', 'ghost', 'cone', 'crop', 'age']);
+const CD_OFF = new Set(['envies', 'aside', 'dort', 'surplus', 'bilan', 'compare', 'ghost', 'cone', 'crop', 'age', 'etale']);
 const cdOn = () => !!S && E.cardOn(S), cdW = (a, b) => cdOn() ? b : a;
 /* le dernier jour dont la dépense est connue : celui de la dernière saisie ; aujourd'hui avec la carte, où tout achat est noté */
 const seenDay = () => cdOn() ? T() : (S.log || []).reduce((m, l) => l.err ? m : Math.max(m, l.i), -1), hasLog = () => cdOn() || (S.log || []).length > 0;
@@ -22,7 +22,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 let S = null, prev = null, storageOk = true, shownSheet = null;
 /* historique des soldes : src/history.js */
 const HX = makeHistory(E, () => S, () => T(), { rbIsMonthly: o => rbIsMonthly(o) });
-const { hByPay, hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, hWSplit, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hRise, hWeekType, hRows, hWdTry, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore } = HX;
+const { hByPay, hOp, hActW, hActLen, hTs, hActSplit, hPlanned, dlyDay, hPayIn, hChain, hSpend, hWSplit, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pocket, pkCred, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, dailyEstimate, dailyStats, hShare, hSprCash, hSprTo, hCash, hRise, hWeekType, hRows, hWdTry, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore } = HX;
 /* l'historique d'un autre état que S : ce que donnerait une saisie (mise à jour), une dépense de projet pas encore rattachée (voyages.js) */
 let hxS = null;
 const HXO = makeHistory(E, () => hxS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) }), chainOf = st => { hxS = st; HXO.clear(); try { return HXO.hChain(); } finally { hxS = null; } };
