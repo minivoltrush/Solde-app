@@ -59,6 +59,8 @@ module.exports = function (E, eq) {
     S0.extras = [{ id: 't', i: P, amount: -9000, label: 'Gros achat', trip: 'v' }, { id: 'r', i: P + 2, amount: -1200, label: 'Restaurant', trip: 'v', sp: 'day' }]; const w = phone(S0), H = w.H;
     [[M, 22, 1850], [P, 22, 700, ['t']], [P + 1, 22, 2600], [P + 2, 14.5, 300, ['r']]].forEach(x => w.upd(...x)); w.clock(P + 2, 17); const p = H.pocket(M), R = E.tripRun(w.S, w.S.trips[0], P + 2);
     eq('semaine : le dernier jour d\'un projet, encore à dépenser = la page du projet, plus le reste des jours ordinaires', [p.now, R.left - 250].join(), '950,950');
+    /* 26 € dépensés sur 26,50 € la veille, 7 € sur 20 € l'avant-veille : la courbe dit ce qu'il restait ces soirs-là, pas ce qui en reste une fois rendu au projet */
+    eq('semaine : les soirs passés d\'un projet, ce qui restait alors, puis ce qui est rendu dans la nuit', p.days.slice(1, 3).map(d => [d.lv, d.ret].map(Math.round).join('/')).join(), '1050/1300,-200/50');
     eq('semaine : le dernier jour d\'un projet, dans le prévu', H.weekStat(M).ord, 146); eq('semaine : demain et dimanche soir, sans le reste du projet', [p.next.v, p.next.add, p.end].join(), '1350,false,4550');
     w.upd(P + 2, 22, 0, []); w.clock(P + 3, 9); eq('semaine : le lendemain, ce qui était annoncé', H.pocket(M).now, 1350); }
 
@@ -102,7 +104,11 @@ module.exports = function (E, eq) {
     if (real) { const w = start(); for (let i = s0 + 1; i <= end; i++) { const n = put(w, i), tr = E.tripAt(w.S, i); w.upd(i, 22, tr ? Math.max(0, E.tripRun(w.S, tr, i).left) : 1400, n.map(x => x.id)); } w.H.clear(); w.H.hChain().forEach(c => { if (c.tot != null) chk('suivre le chiffre de l\'app ne fait aucun écart', Math.abs(c.tot) <= 2, () => `${lab}, le ${E.iso(c.l.i)} : ${c.tot / 100}`); }); }
 
     /* à une heure quelconque d'un jour quelconque */
-    { const w = start(), stop = s0 + 1 + Math.floor(r() * (end - s0)), hh = 9 + Math.floor(r() * 12); for (let i = s0 + 1; i <= stop; i++) { const n = put(w, i), h = i === stop ? hh : 22, eb = i === et ? ea : 0; w.upd(i, h, i === stop ? eb + Math.round((life[i] - eb) * .5) : life[i], n.map(x => x.id)); spread(w, i, h); }
+    { const w = start(), stop = s0 + 1 + Math.floor(r() * (end - s0)), hh = 9 + Math.floor(r() * 12); const soir = {};
+      for (let i = s0 + 1; i <= stop; i++) { const n = put(w, i), h = i === stop ? hh : 22, eb = i === et ? ea : 0; w.upd(i, h, i === stop ? eb + Math.round((life[i] - eb) * .5) : life[i], n.map(x => x.id)); spread(w, i, h);
+        /* un soir passé garde le chiffre que l'app affichait ce soir-là, quel que soit le jour où on le relit */
+        [0, 7].forEach(z => w.H.pocket(E.weekMon(i) - z).days.forEach(d => { if (soir[d.i] != null) chk('un soir passé garde le chiffre affiché ce soir-là', Math.abs(d.lv - soir[d.i]) <= 3, () => `${lab} : le ${E.iso(d.i)}, ${soir[d.i] / 100} affiché, ${Math.round(d.lv) / 100} relu le ${E.iso(i)}`); }));
+        if (h === 22) { w.clock(i, 23); soir[i] = w.H.pocket(E.weekMon(i)).now; w.clock(i, h); } }
       const t = w.t, H = w.H, mon = E.weekMon(t), P = H.pocket(mon), W = H.weekStat(mon), tr = E.tripAt(w.S, t), at = `${lab}, vu le ${E.iso(t)} à ${hh} h`, sh = H.hShare(t);
       /* la part étalée des heures qui restent, plus grosse que leur budget, n'est pas encore dans la marge */
       chk('la marge ne dépasse pas ce qui est à dépenser', W.ord <= P.now - P.carry + 2 + (tr ? 0 : Math.max(0, sh - 1400 * (22 - hh) / 14)), () => `${at} : marge ${W.ord / 100}, à dépenser ${P.now / 100}`); chk('le prévu à ce jour ne dépasse pas le budget de la semaine', W.prev <= H.weekBudget(mon) + 2, () => at);

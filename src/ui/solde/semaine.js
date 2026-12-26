@@ -36,8 +36,8 @@ function wkThen(d, R, bare) {
    quand demain ne le retrouve pas en entier dans sa part (op moins cr : ce qu'elle en reprend, tout avec le report) */
 const wkStep = (shown, v, cr) => cr > 0 && Math.abs(v - shown - cr) <= 1 ? { cr } : { v };
 function wkNext(pk, W) {
-  const d = pk.next && pk.days.find(x => x.i === pk.next.i); if (!d) return null; const y = pk.days.find(x => x.i === d.i - 1), tr = y && y.back && E.tripAt(S, y.i), a = tr ? y.lv - y.out : 0;
-  return Object.assign({ i: d.i, gone: tr && a - Math.max(0, d.op - d.cr) >= 50 ? { tr, i: y.i, a: Math.round(a) } : null }, wkStep(W.shown, wkThen(d, W.R), Math.round(d.cr - d.sh)));
+  const d = pk.next && pk.days.find(x => x.i === pk.next.i); if (!d) return null; const y = pk.days.find(x => x.i === d.i - 1), tr = y && y.back && E.tripAt(S, y.i), a = tr ? y.ret : 0;
+  return Object.assign({ i: d.i, gone: tr && a - Math.max(0, d.op - d.cr) >= 50 ? { tr, i: y.i, a } : null }, wkStep(W.shown, wkThen(d, W.R), Math.round(d.cr - d.sh)));
 }
 const wkNextTx = (n, H) => n.v == null ? `<b class="up">+${H(n.cr)}</b>` : `<b${n.v < 0 ? ' class="down"' : ''}>${n.v < 0 ? '−' : ''}${H(Math.abs(n.v))}</b>`;
 /* la dépense attendue depuis la dernière saisie ; l'icône et son montant restent sur la même ligne, comme ci-dessous */
@@ -79,13 +79,19 @@ function pkChart(P) {
   const i0 = ((S.log || []).find(l => !l.err && l.after != null) || { i: Infinity }).i, on = i => (E.tripAt(S, i) || {}).id, nm = i => { const tr = E.tripAt(S, i); return tr ? tripIco(tr) + ' ' + esc(tr.name) : ''; }, sm = x => `<span style="opacity:.75">${x}</span>`;
   const tip = (p, k) => { const d = P.days[k], y = P.days[k - 1], fut = !(d.i < t || (d.i === t && d.open)), net = d.op - d.sp, hd = sm(d.i === t ? 'Aujourd\'hui' : JL[k] + ' ' + dm(d.i)) + '<br>', sg = v => (v < 0 ? '−' : '+') + M(Math.abs(v));
     if (!d.op && !d.sp && !fut) return hd + (d.i < i0 ? 'Avant votre première saisie' : 'Rien d\'ajouté ce jour-là');
-    /* rest : la veille rend son reste au projet ; le même projet en remet dans la part de ce jour-là, un autre jour ne l'a plus */
-    if (fut) { const rest = y && y.back && y.lv - y.out >= 50, same = rest && on(y.i) === on(d.i);
-      return hd + `<strong>${d.op ? M(d.op) + (same ? ' ce jour-là' : ' ajoutés le matin') : 'Rien d\'ajouté ce jour-là'}</strong><br>${d.pl ? `<strong>${M(d.pl)} ${d.sh ? 'étalés, déjà payés' : 'prévus'}</strong><br>` : ''}${d.op ? sm(nm(d.i) ? 'pris sur ' + nm(d.i) + (same ? ', reste de la veille compris' : '') : 'pris sur le reste à vivre') + '<br>' : ''}${rest && !same ? sm('le reste de ' + nm(y.i) + ' n\'y est plus') + '<br>' : ''}${sm(`jusqu'à ${M(lvl[k])} le soir sans autre dépense`)}`; }
+    /* ce que la veille, jour de projet, a laissé partir dans la nuit (pocket : ret) : le même projet le remet dans la part de ce jour-là, s'il le partage
+       ou le reporte ; un autre jour ne l'a plus */
+    const pr = E.tripAt(S, d.i), rest = y && y.back && Math.abs(y.ret) >= 50 ? y.ret : 0, same = rest && on(y.i) === on(d.i), cv = same || d.back ? E.tripRun(S, pr, pkDay()).carry : false,
+      src = `pris sur ${nm(d.i)}${same ? (rest < 0 ? ', dépassement de la veille déduit' : cv ? ', reste de la veille compris' : ', sans le reste de la veille') : ''}`, gone = rest > 0 && !same ? sm('le reste de ' + nm(y.i) + ' n\'y est plus') + '<br>' : '';
+    if (fut) return hd + `<strong>${d.op ? M(d.op) + (same ? ' ce jour-là' : ' ajoutés le matin') : 'Rien d\'ajouté ce jour-là'}</strong><br>${d.pl ? `<strong>${M(d.pl)} ${d.sh ? 'étalés, déjà payés' : 'prévus'}</strong><br>` : ''}${d.op ? sm(pr ? src : 'pris sur le reste à vivre') + '<br>' : ''}${gone}${sm(`jusqu'à ${M(lvl[k])} le soir sans autre dépense`)}`;
     const end = lvl[k] < 0 ? 'Budget dépassé ' + (d.i === t ? 'maintenant' : 'le soir') + ' de ' + M(-lvl[k]) : 'Disponible ' + (d.i === t ? 'maintenant' : 'le soir') + ' : ' + M(lvl[k]);
-    /* un jour de projet fini : ce qu'il a coûté sort du projet, la semaine n'y gagne ni n'y perd rien */
-    if (d.back && d.i < t && net === 0) return hd + `<strong>${M(d.sp)} dépensés</strong><br>${sm('pris sur ' + nm(d.i))}<br>${end}`;
-    return hd + `<strong style="color:${net < -100 ? '#FFB4AB' : net > 100 ? '#9FE0B4' : '#fff'}">${sg(net)} ${d.i === t ? 'depuis ce matin' : 'sur la journée'}</strong><br>${sm(`${M(d.op)} ajoutés, ${M(d.sp)} dépensés`)}<br>${end}`; };
+    /* un jour de projet : ce qu'il a coûté, sur sa part ; une fois fini, où va ce qu'il n'a pas dépensé, ou ce qui paie son dépassement */
+    if (d.back) { const real = E.tripReal(pr), q = E.tripRun(S, pr, pkDay()).days[d.i - pr.start], part = real ? Math.max(0, (q.had != null ? q.had : q.plan) - q.noted) : d.op, over = real ? d.sp - part : 0, r = d.i >= pkDay() ? 0 : over >= 50 ? -over : d.ret >= 50 ? d.ret : 0;
+      const L = []; for (let j = d.i + 1; j <= pr.end; j++) if (on(j) === pr.id) L.push(j); const j1 = L.length && WDL[E.parts(L[0]).wd];
+      const [mis, pris] = d.i === pr.end ? ['rendus au reste à vivre', 'le reste à vivre'] : !cv || !L.length ? ['rendus au budget de ' + nm(d.i), 'le budget de ' + nm(d.i)] : L.length === 1 || E.tripLife(pr) === 'own' ? ['reportés à ' + j1, j1] : ['partagés entre les jours suivants', 'les jours suivants'];
+      const to = r < 0 ? M(-r) + ' pris sur ' + pris : (r <= lvl[k] + 1 ? 'dont ' : '') + M(r) + ' ' + mis;
+      return hd + `<strong>${M(d.sp)} dépensés</strong>${Math.abs(part - d.sp) >= 50 ? sm(' sur ' + M(part)) : ''}<br>${sm(src)}<br>${q.noted >= 50 ? sm('en plus des ' + M(q.noted) + ' notés ce jour-là') + '<br>' : ''}${gone}${end}${r ? '<br>' + sm(to) : ''}`; }
+    return hd + `<strong style="color:${net < -100 ? '#FFB4AB' : net > 100 ? '#9FE0B4' : '#fff'}">${sg(net)} ${d.i === t ? 'depuis ce matin' : 'sur la journée'}</strong><br>${sm(`${M(d.op)} ajoutés, ${M(d.sp)} dépensés`)}<br>${gone}${end}`; };
   return scrubWrap('pk', `<svg class="pk-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Budget de la semaine disponible, jour après jour">
 ${mn < 0 ? `<rect x="0" y="${Y(0).toFixed(1)}" width="${W}" height="${(Y(mn) - Y(0)).toFixed(1)}" fill="rgba(200,38,27,.07)"/>` : ''}${area}
 <line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#D9DBE1" stroke-width="1"/>

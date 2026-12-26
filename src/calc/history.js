@@ -80,9 +80,9 @@ const hPlanned = o => hPlanner()(o);
    du jour, null chez soi et hors projet */
 const tripP = tr => { let p = plans.get(tr); if (!p) plans.set(tr, p = E.tripPlans(S, tr)); return p; };
 const tripDly = i => { const tr = E.tripAt(S, i); return tr ? tripP(tr).plan[i] || 0 : null; };
-const tripNoted = tr => (S.extras || []).some(e => e.trip === tr.id && !E.tripEarly(tr, e) && e.amount < 0);
+const tripNoted = (tr, i) => (S.extras || []).some(e => e.trip === tr.id && !E.tripEarly(tr, e) && e.amount < 0 && !(e.i > i));
 /* un voyage qui ne compte que ce qui est noté : ce qui reste du budget, partagé entre les jours qui restent le jour j (aujourd'hui d'office) */
-const tripNext = (tr, j) => Math.round(Math.max(0, E.tripRest(S, tr) - ((E.tripAdv(tr) || {}).keep || 0)) / (tr.end - Math.max(j == null ? T() : j, tr.start) + 1));
+const tripNext = (tr, j, X) => Math.round(Math.max(0, E.tripRest(X || S, tr) - ((E.tripAdv(tr) || {}).keep || 0)) / (tr.end - Math.max(j == null ? T() : j, tr.start) + 1));
 /* La vraie dépense des jours de chaque projet qui remplace le quotidien, d'après les saisies : hors opérations et dépenses exceptionnelles, répartie
    comme partout (hDays), jamais négative ; une rentrée probable la cache, elle vaut alors le prévu. { id du projet : { jour :
    centimes } } ; posée dans l'état (tr.use, E.tripUsed) à chaque enregistrement : le moteur la retire du budget du projet. */
@@ -214,7 +214,8 @@ const pkPlan = i => E.cardOn(S) && i > T() ? E.cardNoted(S, i) : 0;
    projet (pkBack). Report d'une semaine à l'autre en option (S.daily.carry). Purement informatif : le reste à vivre n'en dépend pas.
    days : cr, le montant du jour vu d'aujourd'hui (comme sur la page du projet) ; op, ce qu'il ouvre, lu ce jour-là (pkOn) ; sp, dépensé ; pl, prévu
    ou déjà payé d'avance ; sh, la part des dépenses étalées que les saisies n'ont pas encore vue, dépensée d'un coup le matin : dans sp dès que le jour
-   est ouvert, dans pl avant ; top et lv, le niveau du matin et du soir de ce jour-là ; out, ce qu'il en reste le lendemain ; fr, lv sans ce que les
+   est ouvert, dans pl avant ; top et lv, le niveau du matin et du soir de ce jour-là, tel que
+   l'app l'affichait ou l'affichera ; out, ce qu'il en reste le lendemain ; ret, ce qui part dans la nuit : le reste d'un jour de projet, rendu au projet (négatif : pris sur le lendemain) ; fr, lv sans ce que les
    achats prévus d'ici dimanche demanderont. Le niveau d'un jour à venir est donc celui que l'app affichera ce jour-là si rien d'autre n'est dépensé :
    l'accueil, la fiche, la courbe, la notification et le widget l'annoncent d'ici, jamais par une addition à eux. ---------- */
 const pkCred = (i, CH) => { const f = hFirst(); return !f || i < f.i ? 0 : dayBud(i, CH); };
@@ -224,19 +225,25 @@ const pkOpen = i => i < T() || (i === T() && new Date(now()).getHours() >= hActW
    (hEve) et ce qu'il lui reste, celui d'un projet compris. Le lundi à minuit, la semaine change quand même */
 const pkDay = () => T() - (pkOpen(T()) ? 0 : 1);
 /* ce que le jour i ouvre, lu ce jour-là si rien d'autre n'est dépensé avant : pour un jour de projet, sa part une fois rendu ce que les jours d'avant
-   n'ont pas pris (tout est connu jusqu'à i, achats déjà notés sur la carte compris) ; sinon, le montant du jour */
+   n'ont pas pris (tout est connu jusqu'à i, achats déjà notés sur la carte compris) ; sinon, le montant du jour. Un jour fini garde la part qu'il avait :
+   comme sur la page du projet, aucun achat fait après lui n'y change rien (tripAsOf) */
+const tripAsOf = (tr, i) => i < pkDay() ? Object.assign({}, S, { extras: S.extras.filter(e => e.trip !== tr.id || e.i <= i) }) : S;
+/* un jour fini d'un projet qui ne compte que ce qui est noté, avant sa première dépense notée : il s'ajoutait encore comme un jour ordinaire */
+const pkCalm = i => { const tr = i < pkDay() && pkBack(i) && E.tripAt(S, i); return !!tr && !E.tripReal(tr) && !tripNoted(tr, i); };
 function pkOn(i, CH) {
-  const f = hFirst(), tr = E.tripAt(S, i); if (!f || i < f.i || !pkBack(i)) return pkCred(i, CH); if (!E.tripReal(tr)) return tripNext(tr, i);
+  const f = hFirst(), tr = E.tripAt(S, i); if (!f || i < f.i || !pkBack(i)) return pkCred(i, CH);
+  if (pkCalm(i)) return tripDly(i); const X = tripAsOf(tr, i); if (!E.tripReal(tr)) return tripNext(tr, i, X);
   const use = Object.assign({}, tr.use); if (E.cardOn(S)) for (let j = Math.max(T() + 1, tr.start); j <= i; j++) use[j] = E.cardNoted(S, j);
-  return E.tripRun(Object.assign({}, S, { anchor: i }), Object.assign({}, tr, { use }), i).days[i - tr.start].cr;
+  return E.tripRun(Object.assign({}, X, { anchor: i }), Object.assign({}, tr, { use }), i).days[i - tr.start].cr;
 }
 function pocket(a, CH, depth) {
   CH = CH || hChain(); depth = depth || 0; const t = T(), seen = seenI();
   const carry = S.daily.carry && depth < 8 && weekStat(a - 7, CH).n ? pocket(a - 7, CH, depth + 1).out : 0;
-  let lv = carry; const days = weekDays(a, 7, CH).map(d => {
-    const i = d.i, open = pkOpen(i), back = pkBack(i), sh = hShare(i), cr = pkCred(i, CH), op = i < t && i <= seen ? cr : pkOn(i, CH), sp = d.spent + (open ? sh : 0), pl = pkPlan(i) + (open ? 0 : sh), top = lv + op;
-    lv += !back ? cr - sp - pl : E.tripReal(E.tripAt(S, i)) ? 0 : Math.min(0, lifeDay(i) - sp - pl); return { i, cr, op, sp, pl, sh, top, lv: top - sp - pl, out: lv, open, back };
+  let lv = carry, eve = carry; const days = weekDays(a, 7, CH).map(d => {
+    const i = d.i, open = pkOpen(i), back = pkBack(i), calm = pkCalm(i), sh = hShare(i), cr = pkCred(i, CH), op = i < t && i <= seen && !(back && i < pkDay()) ? cr : pkOn(i, CH), sp = d.spent + (open ? sh : 0), pl = pkPlan(i) + (open ? 0 : sh), from = calm ? eve : lv, top = from + op;
+    lv += !back ? cr - sp - pl : E.tripReal(E.tripAt(S, i)) ? 0 : Math.min(0, lifeDay(i) - sp - pl); eve = calm ? top - sp - pl : lv; return { i, cr, op, sp, pl, sh, from, top, lv: top - sp - pl, out: lv, open, back };
   });
+  days.forEach((d, k) => { d.ret = Math.round(d.lv - (days[k + 1] ? days[k + 1].from : d.out)); });
   const L = days.filter(d => d.open).pop(), now = Math.round(!L ? carry : L.i === pkDay() ? L.lv : L.out), nx = days.find(d => !d.open), back = now < 0 && days.find(d => !d.open && d.lv >= 0);
   let m = 0; for (let k = 6; k >= 0; k--) { const d = days[k]; d.fr = d.lv + m; if (!d.open && !d.back) m = Math.min(0, m + d.cr - d.sp - d.pl); }
   /* free : ce qu'on peut dépenser maintenant en gardant de quoi payer les achats prévus d'ici dimanche ; vaut now sans achat prévu. next : le prochain
