@@ -1,0 +1,637 @@
+<div id="app">
+<main class="page bu">
+<div class="tb-h">
+<h1>Budget</h1>
+<button class="tb-set app" data-a="tab" data-v="settings" aria-label="Réglages de l'app">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065">
+</path>
+<circle cx="12" cy="12" r="3">
+</circle>
+</svg>Réglages de l'app</button>
+</div>
+<p class="bu-p">Indiquez votre paie et ce qui revient chaque mois : loyer, abonnements, remboursements. Cette page vous dira ce que devient chaque paie, et ce qui en reste libre.</p>
+<div class="bu-ac">
+<button class="btn pri" data-a="sub" data-v="pay">Votre paie</button>
+<button class="btn" data-a="newRule">Ajouter une échéance</button>
+</div>
+<div class="bu-rs">
+<button class="row bu-r" data-a="sub" data-v="monthly">
+<span class="ico" style="background:#2236D9" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3">
+</path>
+<path d="M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3">
+</path>
+</svg>
+</span>
+<span class="grow">Chaque mois<span class="sub">Loyer, abonnements, remboursements</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row bu-r" data-a="sub" data-v="pay">
+<span class="ico" style="background:#0F7A36" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3">
+</path>
+<path d="M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8">
+</path>
+<path d="M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0">
+</path>
+</svg>
+</span>
+<span class="grow">Paies<span class="sub">À renseigner</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row bu-r" data-a="sub" data-v="daily">
+<span class="ico" style="background:#0F7A36" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0">
+</path>
+<path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0">
+</path>
+<path d="M17 17h-11v-14h-2">
+</path>
+<path d="M6 5l14 1l-1 7h-13">
+</path>
+</svg>
+</span>
+<span class="grow">Dépenses du quotidien<span class="sub">Non estimées</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row bu-r" data-a="sub" data-v="hist">
+<span class="ico" style="background:#575A63" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M12 8l0 4l2 2">
+</path>
+<path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5">
+</path>
+</svg>
+</span>
+<span class="grow">Historique des soldes<span class="sub">une mise à jour, le 5&nbsp;déc.</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row bu-r" data-a="sub" data-v="trips">
+<span class="ico" style="background:#0E8A9A" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7">
+</path>
+</svg>
+</span>
+<span class="grow">Prévisionnel<span class="sub">Voyages, projets, sommes en attente</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row bu-r" data-a="sub" data-v="prog">
+<span class="ico" style="background:#12907A" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v10">
+</path>
+<path d="M8 9l4 4l4 -4">
+</path>
+<path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-4">
+</path>
+</svg>
+</span>
+<span class="grow">Épargne programmée<span class="sub">Un versement par mois, compté d'avance</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</div>
+<section class="bu-cs">
+<h2>Regarder de plus près</h2>
+<div>
+<button class="bu-c vd" data-lk="flux" data-a="sub" data-v="pay">
+<span class="bu-ct">
+<b>Cash flow</b>
+<span class="sub">où part la paie<span class="vd-a on">+ renseigner votre paie</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.6" y="7.6" width="3.8" height="28.8" rx="2" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<path d="M8 11C70 11 74 8 134 8" fill="none" stroke="#B9BCC5" stroke-width="1.3" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="138.6" y="2.6" width="4.8" height="10.8" rx="2" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<path d="M8 22C70 22 74 21.5 134 21.5" fill="none" stroke="#B9BCC5" stroke-width="1.3" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="138.6" y="17.6" width="4.8" height="7.8" rx="2" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<path d="M8 33C70 33 74 35.5 134 35.5" fill="none" stroke="#B9BCC5" stroke-width="1.3" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="138.6" y="29.6" width="4.8" height="11.8" rx="2" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+</svg>
+</span>
+</button>
+<button class="bu-c vd" data-lk="abos" data-a="sub" data-v="monthly">
+<span class="bu-ct">
+<b>Abonnements</b>
+<span class="sub">ce qu'ils coûtent sur un an<span class="vd-a on">+ en indiquer un</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.6" y="12.6" width="56.8" height="18.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="60.6" y="12.6" width="38.8" height="18.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="102.6" y="12.6" width="24.8" height="18.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="130.6" y="12.6" width="12.8" height="18.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+</svg>
+</span>
+</button>
+<button class="bu-c vd" data-lk="compare" data-a="view" data-v="cmp">
+<span class="bu-ct">
+<b>Comparer les cycles</b>
+<span class="sub">celui-ci et ceux d'avant<span class="vd-a">au prochain cycle</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M1 6H26V14H52V19H82V28H112V37H142" fill="none" stroke="#B9BCC5" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1 12H34V22H70V25H100V33H142" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</svg>
+</span>
+</button>
+<button class="bu-c vd" data-a="sub" data-v="pay">
+<span class="bu-ct">
+<b>Changer de situation</b>
+<span class="sub">autre loyer, autre salaire<span class="vd-a on">+ renseigner votre paie</span>
+</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.6" y="8.6" width="98.8" height="9.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="0.6" y="25.6" width="76.8" height="9.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+</svg>
+</button>
+</div>
+</section>
+<section class="bu-cs ra">
+<h2>Fonctionnalités</h2>
+<h3>Récaps</h3>
+<div>
+<button class="bu-c" data-a="view" data-v="recap">
+<span class="bu-ct">
+<b>Ticket de la semaine</b>
+<span class="sub">du 30&nbsp;nov. au 6&nbsp;déc.</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M2 1H142V38l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4l-3.5 4l-3.5 -4Z" fill="#fff" stroke="#B9BCC5" stroke-width="1.2" stroke-linejoin="round">
+</path>
+<rect x="12" y="30.5" width="8" height="1.5" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="24" y="30.5" width="8" height="1.5" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="36" y="30.5" width="8" height="1.5" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="48" y="30.5" width="8" height="1.5" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="60" y="30.5" width="8" height="1.5" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="72" y="30.5" width="8" height="1.5" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="84" y="30.5" width="8" height="1.5" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="104" y="8" width="2" height="24" fill="#101114">
+</rect>
+<rect x="108" y="8" width="3" height="24" fill="#101114">
+</rect>
+<rect x="112" y="8" width="2" height="24" fill="#101114">
+</rect>
+<rect x="115" y="8" width="2" height="24" fill="#101114">
+</rect>
+<rect x="118" y="8" width="3" height="24" fill="#101114">
+</rect>
+<rect x="122" y="8" width="3" height="24" fill="#101114">
+</rect>
+<rect x="126" y="8" width="1" height="24" fill="#101114">
+</rect>
+<rect x="128" y="8" width="2" height="24" fill="#101114">
+</rect>
+<rect x="131" y="8" width="3" height="24" fill="#101114">
+</rect>
+</svg>
+</button>
+<button class="bu-c vd" data-a="newTrip" data-v="">
+<span class="bu-ct">
+<b>Le film d'un voyage</b>
+<span class="sub">vos dépenses en images<span class="vd-a on">+ prévoir un voyage</span>
+</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.6" y="23.6" width="21.8" height="18.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="26.6" y="9.6" width="21.8" height="32.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="52.6" y="17.6" width="21.8" height="24.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="78.6" y="3.6" width="21.8" height="38.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<circle cx="130" cy="22" r="12.4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</circle>
+<path d="M126.4 16v12l9.6-6z" fill="#B9BCC5">
+</path>
+</svg>
+</button>
+<button class="bu-c vd" data-lk="wrap" data-a="helpOpen" data-v="wrap">
+<span class="bu-ct">
+<b>Votre semaine en Bourse</b>
+<span class="sub">le récap du vendredi soir<span class="vd-a">dès que les cours seront là</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M0 26H144" stroke="#D9DBE1" stroke-width="1.2">
+</path>
+<rect x="3.6" y="8.6" width="20.8" height="16.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="32.6" y="26.6" width="20.8" height="8.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="61.6" y="14.6" width="20.8" height="10.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="90.6" y="26.6" width="20.8" height="12.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="119.6" y="4.6" width="20.8" height="20.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+</svg>
+</span>
+</button>
+<button class="bu-c vd" data-lk="bilan" data-a="helpOpen" data-v="bilan">
+<span class="bu-ct">
+<b>Bilan du dernier cycle</b>
+<span class="sub">ce que le mois a laissé<span class="vd-a">à la fin de celui-ci</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M0 40H144" stroke="#D9DBE1" stroke-width="1.2">
+</path>
+<path d="M1 6H30V13H62V20H92V27H120V33H138" fill="none" stroke="#B9BCC5" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="139" cy="33" r="3" fill="none" stroke="#B9BCC5" stroke-width="1.4">
+</circle>
+</svg>
+</span>
+</button>
+</div>
+<h3>Voir autrement</h3>
+<div>
+<button class="bu-c" data-a="blocsGo" data-v="">
+<span class="bu-ct">
+<b>Votre argent en blocs</b>
+<span class="sub">Bourse : 63 %</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.7" y="0.7" width="65.0" height="42.6" rx="2.5" fill="#E0A100">
+</rect>
+<rect x="67.1" y="0.7" width="23.4" height="42.6" rx="2.5" fill="#E0A100">
+</rect>
+<rect x="91.8" y="0.7" width="43.3" height="42.6" rx="2.5" fill="#2236D9">
+</rect>
+<rect x="136.6" y="0.7" width="6.7" height="42.6" rx="2.5" fill="#2236D9">
+</rect>
+</svg>
+</button>
+<button class="bu-c" data-lk="cascade" data-a="ravOpen" data-v="">
+<span class="bu-ct">
+<b>D'où vient ce chiffre&nbsp;?</b>
+<span class="sub">le reste à vivre, 2 220&nbsp;€</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M0 42.0H144" stroke="#D9DBE1" stroke-width="1.2">
+</path>
+<rect x="0.0" y="2.0" width="45.5" height="40.0" rx="1.5" fill="#575A63">
+</rect>
+<rect x="48.0" y="2.0" width="45.5" height="1.5" rx="1.5" fill="#C8261B">
+</rect>
+<rect x="96.0" y="2.9" width="45.5" height="39.1" rx="1.5" fill="#2236D9">
+</rect>
+</svg>
+</span>
+</button>
+<button class="bu-c" data-a="openStats" data-v="">
+<span class="bu-ct">
+<b>La Bourse en chiffres</b>
+<span class="sub">
+<span class="up">+16,9 %</span> par an</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M0 27.5H144" stroke="#D9DBE1" stroke-width="1.2">
+</path>
+<rect x="13" y="5.6" width="9.5" height="21.8" rx="2" fill="#2236D9">
+</rect>
+<rect x="37" y="7.7" width="9.5" height="19.8" rx="2" fill="#2236D9">
+</rect>
+<rect x="49" y="3.0" width="9.5" height="24.5" rx="2" fill="#2236D9">
+</rect>
+<rect x="109" y="27.5" width="9.5" height="13.5" rx="2" fill="#C8261B">
+</rect>
+</svg>
+</button>
+<button class="bu-c" data-lk="xray" data-a="xrOpen" data-v="">
+<span class="bu-ct">
+<b>Contenu de vos ETF</b>
+<span class="sub">Apple, TSMC…</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.7" y="0.7" width="93.4" height="42.6" rx="2.5" fill="#2236D9" fill-opacity="1">
+</rect>
+<rect x="95.5" y="0.7" width="14.9" height="21.0" rx="2.5" fill="#2236D9" fill-opacity="1">
+</rect>
+<rect x="95.5" y="23.1" width="14.9" height="20.2" rx="2.5" fill="#2236D9" fill-opacity="1">
+</rect>
+<rect x="111.8" y="0.7" width="17.0" height="14.2" rx="2.5" fill="#2236D9" fill-opacity="0.6">
+</rect>
+<rect x="130.2" y="0.7" width="13.1" height="14.2" rx="2.5" fill="#2236D9" fill-opacity="0.6">
+</rect>
+<rect x="111.8" y="16.3" width="11.2" height="13.4" rx="2.5" fill="#2236D9" fill-opacity="0.6">
+</rect>
+<rect x="111.8" y="31.0" width="11.2" height="12.3" rx="2.5" fill="#2236D9" fill-opacity="0.6">
+</rect>
+<rect x="124.4" y="16.3" width="9.1" height="10.8" rx="2.5" fill="#2236D9" fill-opacity="0.32">
+</rect>
+<rect x="134.9" y="16.3" width="8.4" height="10.8" rx="2.5" fill="#2236D9" fill-opacity="0.32">
+</rect>
+<rect x="124.4" y="28.5" width="12.7" height="7.1" rx="2.5" fill="#2236D9" fill-opacity="0.32">
+</rect>
+<rect x="124.4" y="36.9" width="12.7" height="6.4" rx="2.5" fill="#2236D9" fill-opacity="0.32">
+</rect>
+<rect x="138.6" y="28.5" width="4.7" height="14.8" rx="2.5" fill="#2236D9" fill-opacity="0.32">
+</rect>
+</svg>
+</span>
+</button>
+<button class="bu-c" data-a="view" data-v="patri">
+<span class="bu-ct">
+<b>Patrimoine</b>
+<span class="sub">6 184,50&nbsp;€</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.0" y="12" width="89.9" height="20" rx="4.0" fill="#E0A100">
+</rect>
+<rect x="91.9" y="12" width="52.1" height="20" rx="4.0" fill="#7D89EC">
+</rect>
+</svg>
+</button>
+<button class="bu-c vd" data-lk="biens" data-a="bwOpen" data-v="">
+<span class="bu-ct">
+<b>Biens et dettes</b>
+<span class="sub">logement, voiture, prêt<span class="vd-a on">+ ajouter un bien ou un prêt</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M2 43V20.5L22 3L42 20.5V43Z" fill="none" stroke="#B9BCC5" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M18 43V31.5a4 4 0 0 1 8 0V43" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M60 37H134" stroke="#B9BCC5" stroke-width="2" stroke-linecap="round" stroke-dasharray=".1 5">
+</path>
+<path d="M134 38V14" stroke="#B9BCC5" stroke-width="1.8" stroke-linecap="round">
+</path>
+<path d="M134 14.5L121 19L134 23.5Z" fill="none" stroke="#B9BCC5" stroke-width="1.4" stroke-linejoin="round">
+</path>
+</svg>
+</span>
+</button>
+<button class="bu-c vd" data-lk="age" data-a="ageOpen" data-v="">
+<span class="bu-ct">
+<b>L'âge de votre argent</b>
+<span class="sub">combien de jours il attend<span class="vd-a">après quelques mises à jour</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="2.6" y="17.6" width="138.8" height="8.8" rx="5" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<path d="M30 9V35" fill="none" stroke="#B9BCC5" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M100 9V35" fill="none" stroke="#B9BCC5" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</svg>
+</span>
+</button>
+<button class="bu-c vd" data-lk="dort" data-a="dortOpen" data-v="">
+<span class="bu-ct">
+<b>L'argent qui dort</b>
+<span class="sub">ce qui ne sert jamais<span class="vd-a">après deux cycles suivis</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M1 5H22V17H44V6H66V20H88V8H112V19H143" fill="none" stroke="#B9BCC5" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="0.6" y="27.6" width="142.8" height="14.8" rx="3" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+</svg>
+</span>
+</button>
+</div>
+<h3>Essayer, préparer</h3>
+<div>
+<button class="bu-c" data-a="wifOpen" data-v="">
+<span class="bu-ct">
+<b>Et si…&nbsp;?</b>
+<span class="sub">essayer une dépense</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M1.0 3.0H3.8V3.0H6.6V3.0H9.4V3.0H12.2V3.0H15.0V3.0H17.8V3.0H20.6V3.0H23.4V3.0H26.2V3.0H29.0V3.0H31.8V3.0H34.6V3.0H37.5V3.0H40.3V3.0H43.1V3.0H45.9V3.0H48.7V3.0H51.5V3.0H54.3V3.0H57.1V3.0H59.9V3.0H62.7V3.0H65.5V3.0H68.3V3.0H71.1V3.0H73.9V3.0H76.7V3.0H79.5V3.0H82.3V3.0H85.1V3.0H87.9V3.0H90.7V3.0H93.5V3.0H96.3V3.0H99.1V3.0H101.9V3.0H104.7V3.0H107.5V3.0H110.4V3.0H113.2V3.0H116.0V3.0H118.8V3.0H121.6V3.0H124.4V3.0H127.2V3.0H130.0V3.0H132.8V3.0H135.6V3.0H138.4V3.0H141.2V3.0H144.0V41.0H1Z" fill="#2236D9" fill-opacity=".1">
+</path>
+<path d="M1 41.0H144" stroke="#D9DBE1" stroke-width="1.2">
+</path>
+<path d="M1.0 3.0H3.8V3.0H6.6V3.0H9.4V3.0H12.2V3.0H15.0V3.0H17.8V3.0H20.6V3.0H23.4V3.0H26.2V3.0H29.0V3.0H31.8V3.0H34.6V3.0H37.5V3.0H40.3V3.0H43.1V3.0H45.9V3.0H48.7V3.0H51.5V3.0H54.3V3.0H57.1V3.0H59.9V3.0H62.7V3.0H65.5V3.0H68.3V3.0H71.1V3.0H73.9V3.0H76.7V3.0H79.5V3.0H82.3V3.0H85.1V3.0H87.9V3.0H90.7V3.0H93.5V3.0H96.3V3.0H99.1V3.0H101.9V3.0H104.7V3.0H107.5V3.0H110.4V3.0H113.2V3.0H116.0V3.0H118.8V3.0H121.6V3.0H124.4V3.0H127.2V3.0H130.0V3.0H132.8V3.0H135.6V3.0H138.4V3.0H141.2V3.0H144.0" fill="none" stroke="#2236D9" stroke-width="2" stroke-linejoin="round">
+</path>
+</svg>
+</button>
+<button class="bu-c" data-lk="chute" data-a="chOpen" data-v="">
+<span class="bu-ct">
+<b>Et si le marché chutait&nbsp;?</b>
+<span class="sub">7 ans pour s'en remettre</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M0 8.7H144" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</path>
+<path d="M0.0 8.7L1.5 11.8L3.0 14.9L4.5 17.9L6.0 20.7L7.5 23.5L9.0 26.3L10.5 28.9L12.0 31.5L13.5 34.0L15.0 36.4L16.5 38.7L18.0 41.0" fill="none" stroke="#C8261B" stroke-width="2.2" stroke-linejoin="round">
+</path>
+<path d="M18.0 41.0L19.5 40.6L21.0 40.3L22.5 39.9L24.0 39.5L25.5 39.1L27.0 38.8L28.5 38.4L30.0 38.0L31.5 37.6L33.0 37.2L34.5 36.9L36.0 36.5L37.5 36.1L39.0 35.7L40.5 35.3L42.0 34.9L43.5 34.5L45.0 34.1L46.5 33.7L48.0 33.3L49.5 32.9L51.0 32.5L52.5 32.1L54.0 31.7L55.5 31.3L57.0 30.8L58.5 30.4L60.0 30.0L61.5 29.6L63.0 29.2L64.5 28.7L66.0 28.3L67.5 27.9L69.0 27.5L70.5 27.0L72.0 26.6L73.5 26.2L75.0 25.7L76.5 25.3L78.0 24.8L79.5 24.4L81.0 23.9L82.5 23.5L84.0 23.0L85.5 22.6L87.0 22.1L88.5 21.7L90.0 21.2L91.5 20.7L93.0 20.3L94.5 19.8L96.0 19.3L97.5 18.9L99.0 18.4L100.5 17.9L102.0 17.4L103.5 16.9L105.0 16.5L106.5 16.0L108.0 15.5L109.5 15.0L111.0 14.5L112.5 14.0L114.0 13.5L115.5 13.0L117.0 12.5L118.5 12.0L120.0 11.5L121.5 11.0L123.0 10.5L124.5 9.9L126.0 9.4L127.5 8.9L129.0 8.4L130.5 7.9L132.0 7.3L133.5 6.8L135.0 6.3L136.5 5.7L138.0 5.2L139.5 4.6L141.0 4.1L142.5 3.5L144.0 3.0" fill="none" stroke="#2236D9" stroke-width="2.2" stroke-linejoin="round">
+</path>
+<circle cx="129.0" cy="8.7" r="3.4" fill="#0F7A36">
+</circle>
+</svg>
+</span>
+</button>
+<button class="bu-c" data-lk="cible" data-a="tgOpen" data-v="">
+<span class="bu-ct">
+<b>Votre cible</b>
+<span class="sub">à fixer, titre par titre</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.0" y="7" width="91.6" height="13" rx="4.0" fill="#2236D9">
+</rect>
+<rect x="93.6" y="7" width="50.4" height="13" rx="4.0" fill="#E0A100">
+</rect>
+<rect x="0.6" y="25.6" width="142.8" height="11.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+</svg>
+</span>
+</button>
+<button class="bu-c" data-a="rpOpen" data-v="">
+<span class="bu-ct">
+<b>Votre bilan en PDF</b>
+<span class="sub">à garder ou à partager</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="1" y="1" width="31" height="42" rx="2.5" fill="#fff" stroke="#B9BCC5" stroke-width="1.2">
+</rect>
+<rect x="5" y="6" width="18" height="4" rx="1" fill="#101114">
+</rect>
+<rect x="5" y="13" width="23" height="15" rx="2" fill="#2236D9">
+</rect>
+<rect x="5" y="33" width="23" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="5" y="37" width="15" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="38" y="1" width="31" height="42" rx="2.5" fill="#fff" stroke="#B9BCC5" stroke-width="1.2">
+</rect>
+<rect x="42" y="20.9" width="4.5" height="15.1" rx="1" fill="#7D89EC">
+</rect>
+<rect x="48" y="10.0" width="4.5" height="26.0" rx="1" fill="#E0A100">
+</rect>
+<rect x="42" y="38" width="23" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="75" y="1" width="31" height="42" rx="2.5" fill="#fff" stroke="#B9BCC5" stroke-width="1.2">
+</rect>
+<rect x="79" y="6" width="14" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="79" y="11" width="23" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="79" y="16" width="23" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="79" y="21" width="14" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="79" y="26" width="23" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="79" y="31" width="23" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="79" y="36" width="14" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<rect x="112" y="1" width="31" height="42" rx="2.5" fill="#fff" stroke="#B9BCC5" stroke-width="1.2">
+</rect>
+<rect x="116" y="6" width="14" height="2" rx="1" fill="#D9DBE1">
+</rect>
+<circle cx="127.5" cy="24" r="8" fill="none" stroke="#2236D9" stroke-width="4" stroke-dasharray="32 19">
+</circle>
+<rect x="116" y="38" width="23" height="2" rx="1" fill="#D9DBE1">
+</rect>
+</svg>
+</button>
+<button class="bu-c vd" data-a="newTrip" data-v="">
+<span class="bu-ct">
+<b>Un voyage, un projet</b>
+<span class="sub">un budget rien que pour lui<span class="vd-a on">+ en prévoir un</span>
+</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M9 38Q73 -16 137 38" fill="none" stroke="#B9BCC5" stroke-width="2" stroke-linecap="round" stroke-dasharray=".1 5.4">
+</path>
+<circle cx="9" cy="38" r="4" fill="#B9BCC5">
+</circle>
+<circle cx="137" cy="38" r="4.2" fill="#fff" stroke="#B9BCC5" stroke-width="2.2">
+</circle>
+<circle cx="73.0" cy="11.5" r="11" fill="#fff" stroke="#E3E4E8" stroke-width="1.2">
+</circle>
+<text x="73.0" y="16.3" font-size="13.5" class="ra-em" text-anchor="middle" opacity=".6">✈️</text>
+</svg>
+</button>
+<button class="bu-c vd" data-lk="envies" data-a="wiNew" data-v="">
+<span class="bu-ct">
+<b>Envies</b>
+<span class="sub">un achat qui peut attendre<span class="vd-a on">+ en noter une</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<path d="M4 22H118" stroke="#D9DBE1" stroke-width="2" stroke-linecap="round">
+</path>
+<circle cx="4" cy="22" r="3.5" fill="#B9BCC5">
+</circle>
+<circle cx="131" cy="22" r="12" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</circle>
+</svg>
+</span>
+</button>
+<button class="bu-c vd" data-a="projNew" data-v="">
+<span class="bu-ct">
+<b>Un projet d'épargne</b>
+<span class="sub">un objectif, et sa date<span class="vd-a on">+ en créer un</span>
+</span>
+</span>
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.6" y="14.6" width="142.8" height="14.8" rx="7" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+</svg>
+</button>
+<button class="bu-c vd" data-lk="etale" data-a="sub" data-v="daily">
+<span class="bu-ct">
+<b>Étaler une dépense</b>
+<span class="sub">sur plusieurs jours, BETA<span class="vd-a on">+ régler le quotidien</span>
+</span>
+</span>
+<span class="lk-d">
+<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 146 44" width="146" height="44" aria-hidden="true">
+<rect x="0.6" y="11.6" width="16.8" height="20.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="21.6" y="11.6" width="16.8" height="20.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="42.6" y="11.6" width="16.8" height="20.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="63.6" y="11.6" width="16.8" height="20.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="84.6" y="11.6" width="16.8" height="20.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="105.6" y="11.6" width="16.8" height="20.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+<rect x="126.6" y="11.6" width="16.8" height="20.8" rx="4" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2">
+</rect>
+</svg>
+</span>
+</button>
+</div>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(100%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="page">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+<button class="fab glass" data-a="newExtra" aria-label="Ajouter une opération exceptionnelle">+</button>
+</nav>
+</div>
