@@ -10,7 +10,7 @@
 const LK = {
   flux: ['Cash flow', 'où part la paie'], abos: ['Abonnements', 'ce qu\'ils coûtent sur un an'], compare: ['Comparer les cycles', 'celui-ci et ceux d\'avant'],
   annee: ['Votre année', 'le récap, carte par carte'], wrap: ['Votre semaine en Bourse', 'le récap du vendredi soir'], bilan: ['Bilan du dernier cycle', 'ce que le mois a laissé'],
-  biens: ['Biens et dettes', 'ce qui est vraiment à vous'], cascade: ['D\'où vient ce chiffre\u00a0?', 'le reste à vivre, pas à pas'], xray: ['Contenu de vos ETF', 'les entreprises derrière'],
+  biens: ['Biens et dettes', 'ce qui est vraiment à vous'], loc: ['Vos locations', 'loyers, prêts et impôt'], cascade: ['D\'où vient ce chiffre\u00a0?', 'le reste à vivre, pas à pas'], xray: ['Contenu de vos ETF', 'les entreprises derrière'],
   age: ['L\'âge de votre argent', 'combien de jours il attend'], dort: ['L\'argent qui dort', 'ce qui ne sert jamais'], chute: ['Et si le marché chutait\u00a0?', 'une crise, puis la remontée'],
   cible: ['Votre cible', 'combien de parts acheter'], envies: ['Envies', 'un achat qui peut attendre'], etale: ['Étaler une dépense', 'sur plusieurs jours, BETA']
 };

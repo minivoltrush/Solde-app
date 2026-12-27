@@ -62,7 +62,7 @@ function helpMedia(p) {
 }
 function helpOne(p) {
   const at = ui.hpAt, go = (p.go || []).filter(([, v]) => (v !== 'tour' || !cdOn()) && !(p.gd === 'tour' && v === 'tour')), sees = (p.see || []).map(helpOf).filter(Boolean);
-  const near = sees.concat(helpPages().filter(x => x.th === p.th && x.id !== p.id && !sees.includes(x))).slice(0, Math.max(3, sees.length));
+  const near = sees.concat(helpPages().filter(x => x.th === p.th && x.id !== p.id && !sees.some(y => y.id === x.id))).slice(0, Math.max(3, sees.length));
   return `<main class="page hp">${backLink()}<div class="hp-h"><h1>${esc(fine(p.t))}</h1>${p.s ? `<p>${esc(fine(p.s))}</p>` : ''}</div>${helpMedia(p)}${p.e ? `<ol class="hp-e">${p.e.map((x, k) => `<li><i class="num" aria-hidden="true">${k + 1}</i><span>${esc(fine(x))}</span></li>`).join('')}</ol>` : ''}${p.p ? `<div class="hp-p">${p.p.map((x, k) => { const [h, t] = Array.isArray(x) ? x : ['', x], q = at && at.k === k ? at.q : '', id = q ? ' id="hp-at"' : ''; return h ? `<h2${id}>${helpTx(h, q)}</h2><p>${helpTx(t, q)}</p>` : `<p${id}>${helpTx(t, q)}</p>`; }).join('')}</div>` : ''}${go.length ? `<div class="hp-go">${go.map(([l, v], n) => `<button class="btn${n ? '' : ' pri'}" data-a="helpGo" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>` : ''}
 ${near.length ? `<section class="hp-l"><div class="dt-k">Voir aussi</div>${near.map(x => helpRow(x)).join('')}</section>` : ''}${p.id.startsWith('a:') ? '<div class="mut" style="font-size:12px">Repères généraux, à vérifier selon votre situation ; les taux et plafonds affichés sont ceux connus de l\'app.</div>' : ''}</main>`;
 }
@@ -101,6 +101,7 @@ Object.assign(A, {
     if (k === 'wif') { ui.tab = 'home'; ui.view = null; ui.sub = ''; return A.wifOpen(); }
     if (k === 'proj') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; return A.projNew(); }
     if (k === 'chute') { ui.sub = ''; return A.chOpen(); }
+    if (k === 'loc') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; if (loHas()) return A.locOpen(''); return A.lwOpen(''); }
     if (k === 'tour') return A.replayTour();
     if (k === 'col') return A.openCollect(); }
 });

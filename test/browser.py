@@ -1,13 +1,23 @@
-import os, json, time
+"""L'interface dans Chrome headless : premiers pas, puis chaque écran où un défaut a déjà été vu. Doit finir par « ERREURS: aucune ».
+   python3 test/browser.py               tout, les parties en parallèle (indépendantes, chacune son navigateur)
+   python3 test/browser.py grises aide   ces parties seulement"""
+import contextlib, io, json, os, sys, time, traceback
+from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
+sys.path.insert(0,'test'); import golden as G
 url='file://'+os.path.abspath('dist/solde.html'); errs=[]; os.makedirs('shots',exist_ok=True)
 # séries datées des 7 derniers jours : les clôtures gardées ne retiennent que les 5 dernières années
 CHART={"chart":{"result":[{"meta":{"regularMarketPrice":612.4,"currency":"EUR","longName":"Amundi MSCI World UCITS ETF","chartPreviousClose":590,"fiftyTwoWeekHigh":620,"fiftyTwoWeekLow":480,"fullExchangeName":"Paris","instrumentType":"ETF"},"timestamp":[(int(time.time()//86400)-6+k)*86400+43200 for k in range(7)],"indicators":{"quote":[{"close":[595,600,598,605,608,610,612.4]}]}}]}}
 SEARCH={"quotes":[{"symbol":"CW8.PA","longname":"Amundi MSCI World UCITS ETF","exchDisp":"Paris","quoteType":"ETF"}]}
 MOCK="""window.__plans=[];window.AndroidBridge={setPlan:(p,on,h,m,w)=>window.__plans.push({n:JSON.parse(p).length,on}),notifAllowed:()=>true,askNotif:()=>{},test:()=>{},saveFile:()=>'Téléchargements',
 get:(u,id)=>setTimeout(()=>window.__httpDone(id,200,JSON.stringify(u.includes('/search')?%s:%s)),30)};""" % (json.dumps(SEARCH),json.dumps(CHART))
-with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+# un geste comme au doigt : un bouton data-a ; un toucher envoyé à Chrome ; le texte de ce que montre un sélecteur
+def ACT(pg,a,v=''): pg.evaluate("([a,v])=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v;document.body.appendChild(x);x.click();x.remove()}",[a,v]); pg.wait_for_timeout(120)
+def DOIGT(pg,cdp,t,*p): cdp.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':n} for n,(x,y) in enumerate(p)]}); pg.wait_for_timeout(20)
+def TXT(pg,s): return pg.evaluate("s=>[...document.querySelectorAll(s)].map(e=>e.innerText.replace(/\\s+/g,' ')).join('|')",s)
+
+def depart(b):
+    global errs
     for mode in ['web','android']:
         ctx=b.new_context(viewport={'width':375,'height':812},device_scale_factor=2,has_touch=True)
         ctx.add_init_script("try { localStorage.getItem('solde.news') || localStorage.setItem('solde.news', '999'); } catch (e) {}")  # installation à jour : pas de feuille « Nouveautés »
@@ -37,6 +47,9 @@ with sync_playwright() as p:
             pg.click('button.row[data-a=openDetail]:has-text("MSCI World")'); pg.wait_for_timeout(400); f=pg.inner_text('.sheet').replace('\u202f',' '); print('fiche:', 'Vos achats, aujourd\'hui' in f, '| période', 'cours, +2,9 %' in f, '| gain', '+337,20 €' in f); pg.screenshot(path='shots/l.png')
         print(mode,'scroll', pg.evaluate('document.documentElement.scrollWidth'))
         ctx.close()
+
+def blocs(b):
+    global errs
     # mosaïque du patrimoine : de très petits montants à côté de gros, aucun bloc ne déborde ni n'en couvre un autre (4.3.9)
     ctx=b.new_context(viewport={'width':375,'height':812},has_touch=True); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('blocs: '+str(e))); pg.goto(url)
     pg.set_input_files('input[type=file]','test/fixture.json'); pg.click('.sheet >> text=Commencer'); pg.wait_for_timeout(300)
@@ -52,11 +65,13 @@ with sync_playwright() as p:
     print('blocs :', r); pg.screenshot(path='shots/blocs.png',full_page=True)
     if r['out'] or r['hit'] or not r['petits']: errs.append('blocs : '+str(r))
     ctx.close()
+
+def envies(b):
+    global errs
     # envies (4.3.19) : petit écran, grand prix ; rien ne déborde, et le reste à vivre baisse de ce qui est réservé, rien d'autre
-    import sys; sys.path.insert(0,'test'); import golden as G
     ctx=b.new_context(viewport={'width':320,'height':640},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('envies: '+str(e))); st=json.loads(G.STATE); G.ENVIE(G.AISE,248000,9000)(st); st['envies']['log']=[]
     pg.goto(url); pg.evaluate("s=>localStorage.setItem('solde.v2',s)",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(400)
-    act=lambda a,v='':(pg.evaluate("([a,v])=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v;document.body.appendChild(x);x.click();x.remove()}",[a,v]),pg.wait_for_timeout(120))
+    act=lambda a,v='':ACT(pg,a,v)
     large=lambda n:(lambda w:errs.append('envies : %s déborde (%d px)'%(n,w)) if w>320 else None)(pg.evaluate("()=>Math.max(document.documentElement.scrollWidth,...[...document.querySelectorAll('.pv-fz *, .sheet *, .wi-al2 *')].filter(e=>!e.closest('svg')&&!e.closest('.segs')&&!e.closest('.rv-chips')).map(e=>Math.ceil(e.getBoundingClientRect().right)))"))
     rav=lambda:pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('solde.v2')),n=Engine.summary(s,Engine.toDay('2026-12-08'));return [n.rav,n.now,n.low.v,Engine.held(s,Engine.toDay('2026-12-08'))]}")
     r0=rav(); act('wiOpen','v1'); act('wiSave'); act('mixOpen'); large('composer'); st=json.loads(pg.evaluate("()=>localStorage.getItem('solde.v2')")); st['envies']['log']=[{'i':20790,'a':5000,'k':'dep'}]; pg.evaluate("s=>localStorage.setItem('solde.v2',s)",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); r1=rav()
@@ -66,6 +81,10 @@ with sync_playwright() as p:
         for x in L: act(*x)
         large(n)
     ctx.close()
+
+def raccourcis(b):
+    global errs
+    act=lambda a,v='':ACT(pg,a,v)
     # Budget › Fonctionnalités (4.4.1), à 320 px, cours compris : chaque raccourci ouvre quelque chose, et le retour ramène à Budget, à la même hauteur ; le film d'un projet se joue
     ctx=b.new_context(viewport={'width':320,'height':640},locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('raccourcis: '+str(e)))
     st=json.loads(G.STATE); G.RACC(st); pg.goto(url); pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab','invest'); pg.wait_for_timeout(500)
@@ -77,7 +96,7 @@ with sync_playwright() as p:
         const l=document.querySelector('main [data-a=navBack]');if(page&&!/Budget/.test((l||{}).textContent))out.push(nom+' : le retour ne dit pas Budget');if(page&&l&&k%2)l.click();else window.soldeBack();await new Promise(r=>setTimeout(r,40));
         if((document.querySelector('main h1')||{}).textContent!=='Budget'||document.querySelector('.sheet,#wrap')||Math.abs(scrollY-y)>2)out.push(nom+' : le retour ne ramène pas à Budget ('+scrollY+', '+y+')')}
       go('tab','budget');if(document.querySelector('.ra-m,.lk'))out.push('plus rien à activer, et la page le propose encore');return {noms,out}}"""); print('raccourcis de Budget :', ', '.join(r['noms'])); errs+=['raccourcis : '+x for x in r['out']]
-    if len(r['noms'])!=21: errs.append('raccourcis : 21 attendus, '+str(len(r['noms'])))
+    if len(r['noms'])!=22: errs.append('raccourcis : 22 attendus, '+str(len(r['noms'])))
     # presque rien d'enregistré (4.4.1.3) : chaque carte est encore là, vide, dit ce qui la remplira, ouvre quelque chose et ramène à Budget ; aucun montant, aucun mot coupé ; coupée, elle est vide sous son cadenas
     st=json.loads(G.STATE); G.NEUF(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300)
     r=pg.evaluate("""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},V=()=>[...document.querySelectorAll('.bu-cs .bu-c.vd')],out=[],noms=[];
@@ -87,15 +106,21 @@ with sync_playwright() as p:
         const l=document.querySelector('main [data-a=navBack]');if(page&&!/Budget/.test((l||{}).textContent))out.push(nom+' : le retour ne dit pas Budget');window.soldeBack();await new Promise(r=>setTimeout(r,40));
         if((document.querySelector('main h1')||{}).textContent!=='Budget'||document.querySelector('.sheet,#wrap,.bw')||Math.abs(scrollY-y)>2)out.push(nom+' : le retour ne ramène pas à Budget')}
       return {noms,out,tout}}"""); print('cartes vides :', ', '.join(r['noms'])); errs+=['carte vide : '+x for x in r['out']]
-    if len(r['noms'])!=19 or r['tout']!=24: errs.append('cartes vides : 19 sur 24 attendues, %d sur %d'%(len(r['noms']),r['tout']))
+    if len(r['noms'])!=20 or r['tout']!=25: errs.append('cartes vides : 20 sur 25 attendues, %d sur %d'%(len(r['noms']),r['tout']))
     # l'accueil : la dépense par jour est hors projets, un toucher ajoute la même avec eux, un second la retire, et l'accueil rouvre sans eux
     st=json.loads(G.STATE); G.RACC(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); av=lambda: pg.evaluate("()=>[document.querySelector('.dr-r').textContent,document.querySelectorAll('.dr-p').length,(document.querySelector('.dr-x')||{textContent:''}).textContent,document.documentElement.scrollWidth<=innerWidth]"); a0=av(); y0=pg.evaluate("()=>{document.querySelector('.dr').scrollIntoView({block:'center'});return scrollY}")
     pg.locator('button.dr').click(); pg.wait_for_timeout(60); a1=av(); y1=pg.evaluate('()=>scrollY'); act('tab','budget'); act('tab','home'); a2=av(); pg.locator('button.dr').click(); pg.locator('button.dr').click(); a3=av()
     if not (a0[1:]==[1,'',True] and 'hors projets' in a0[0] and a1[0]==a0[0] and a1[1]==2 and 'Lille' in a1[2] and a1[3] and abs(y1-y0)<3 and a2==a0 and a3==a0): errs.append('accueil, dépense par jour avec les projets : '+str([a0,a1,a2,a3,y0,y1]))
+    ctx.close()
+
+def grises(b):
+    global errs
+    act=lambda a,v='':ACT(pg,a,v)
+    ctx=b.new_context(viewport={'width':320,'height':640},locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('cartes grises: '+str(e))); pg.goto(url)
     # les cartes grises (4.4.1.2) : un toucher propose l'appui ou le réglage, un appui long active et rien d'autre, glisser annule, un appui long sur la couleur recoupe ; ni montant, ni trace de l'animation
     st=json.loads(G.STATE); G.RACO(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab','invest'); pg.wait_for_timeout(500); act('tab','budget')
     KEYS=pg.evaluate("()=>[...document.querySelectorAll('.bu-c.lk')].map(c=>c.dataset.lk)"); print('cartes grises :', ', '.join(KEYS)); dit=lambda x: errs.append('carte grise '+x)
-    if len(KEYS)!=15 or pg.locator('.ra-m').count(): dit(': 15 attendues et aucune ligne « à activer », '+str(len(KEYS)))
+    if len(KEYS)!=16 or pg.locator('.ra-m').count(): dit(': 16 attendues et aucune ligne « à activer », '+str(len(KEYS)))
     r=pg.evaluate("()=>{const h=document.documentElement,c=document.querySelector('.bu-c.hi.lk'),l=()=>getComputedStyle(c).backgroundColor.match(/\\d+/g).slice(0,3).reduce((a,x)=>a+Number(x),0)/3,o=[l()];h.classList.add('oled');o.push(l());h.classList.remove('oled');return o}")  # la grande carte garde ses vraies couleurs sur fond noir : son gris doit y être sombre
     if not (r[0]>200 and r[1]<40): dit(' en tête : son gris sur fond noir, '+str(r))
     reg=lambda k: json.loads(pg.evaluate("()=>localStorage.getItem('solde.v2')"))['settings'].get(k)
@@ -104,10 +129,12 @@ with sync_playwright() as p:
     def appui(k,ms):  # le doigt (ici la souris) reste posé ms millisecondes sur la carte (minuteurs accélérés 20 fois par le faux pont)
         c=pg.locator('.bu-c[data-lk=%s]'%k); c.evaluate("e=>e.scrollIntoView({block:'center'})"); q=c.bounding_box(); pg.mouse.move(q['x']+30,q['y']+24); y=pg.evaluate('()=>scrollY'); pg.mouse.down()
         pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(110); pg.evaluate("()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))"); return y
+    def touche(k):  # un toucher bref : le doigt se pose, se lève et le bouton reçoit son clic, dans la même tâche, pour la même raison
+        return pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');c.scrollIntoView({block:'center'});const q=c.getBoundingClientRect(),e=document.elementFromPoint(q.left+30,q.top+24)||c,y=scrollY,f=t=>e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,isPrimary:true,pointerType:'touch',button:0,clientX:q.left+30,clientY:q.top+24}));f('pointerdown');f('pointerup');e.click();return y}",k)
     for k in KEYS:
         t=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');return c.textContent+(/NaN|undefined|null/.test(c.outerHTML)?' FAUX':'')+([...c.querySelectorAll('b,.sub')].some(e=>e.scrollWidth>e.clientWidth+1)?' DÉBORDE':'')}",k)
         if any(x in t for x in ['€','%','FAUX','DÉBORDE']): dit(k+' : '+t)
-        y=appui(k,1); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']'),h=c&&c.querySelector('.lk-h'),b=h&&h.querySelector('button');return h?[document.querySelectorAll('.lk-h').length,h.getBoundingClientRect().top>=c.querySelector('b').getBoundingClientRect().bottom-1||h.getBoundingClientRect().left>=c.querySelector('b').getBoundingClientRect().right-1]:null}",k)
+        y=touche(k); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']'),h=c&&c.querySelector('.lk-h'),b=h&&h.querySelector('button');return h?[document.querySelectorAll('.lk-h').length,h.getBoundingClientRect().top>=c.querySelector('b').getBoundingClientRect().bottom-1||h.getBoundingClientRect().left>=c.querySelector('b').getBoundingClientRect().right-1]:null}",k)
         if e!=[1,True] or reg(k): dit(k+' : le toucher ne propose pas les deux choix, '+str(e))
         e=pg.evaluate("()=>{document.querySelector('.lk-h button').click();const r=document.querySelector('.ft-hi'),b=r&&r.getBoundingClientRect();return [document.querySelector('main h1').textContent,!!b&&b.top>0&&b.bottom<innerHeight]}")
         if e!=['Fonctions optionnelles',True]: dit(k+' : son réglage n\'est pas montré, '+str(e))
@@ -123,11 +150,22 @@ with sync_playwright() as p:
     act('tab','settings'); act('sub','options'); act('featModel','simple'); act('tab','budget')
     if pg.locator('.lk').count() or not pg.locator('.ra-m').count(): dit(': Simplifié montre des cartes grises, ou ne dit pas ce qui est coupé')
     ctx.close()
+    # la même carte avec un vrai doigt et les vraies durées : un toucher propose les deux choix, rester appuyé active, et le doigt qui se lève n'ouvre rien
+    ctx=b.new_context(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('cartes grises: '+str(e))); pg.goto(url)
+    pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab','budget'); cdp=ctx.new_cdp_session(pg); T=lambda t,*p:DOIGT(pg,cdp,t,*p)
+    c=pg.locator('.bu-c[data-lk=loc]'); c.evaluate("e=>e.scrollIntoView({block:'center'})"); pg.wait_for_timeout(80); q=c.bounding_box(); P=(q['x']+30,q['y']+24)
+    pg.touchscreen.tap(*P); pg.wait_for_timeout(120); a=[pg.locator('.lk-h').count(),bool(reg('loc'))]; T('touchStart',P); pg.wait_for_timeout(1500); T('touchEnd'); pg.wait_for_timeout(1200); a+=[bool(reg('loc')),pg.locator('.bu-c.lk[data-lk=loc]').count(),pg.inner_text('main h1'),pg.locator('.sheet,#wrap,.bw').count()]
+    if a!=[1,False,True,0,'Budget',0]: dit('au vrai doigt : '+str(a))
+    ctx.close()
+
+def mesure(b):
+    global errs
+    act=lambda a,v='':ACT(pg,a,v)
     # mesurer entre deux jours (4.3.30), avec de vrais doigts : glisser tout de suite lit un jour, glisser en hauteur fait défiler, un appui long mesure ; une
     # poignée se reprend, un toucher bref efface, deux doigts ne mesurent pas, et la page ne défile pas pendant la mesure
     ctx=b.new_context(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('mesure: '+str(e)))
     pg.goto(url); pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",G.STATE); pg.goto(url); pg.wait_for_timeout(400); act('tab','budget'); act('sub','hist')
-    cdp=ctx.new_cdp_session(pg); T=lambda t,*p:(cdp.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':n} for n,(x,y) in enumerate(p)]}),pg.wait_for_timeout(20)); txt=lambda s:pg.evaluate("s=>[...document.querySelectorAll(s)].map(e=>e.innerText.replace(/\\s+/g,' ')).join('|')",s)
+    cdp=ctx.new_cdp_session(pg); T=lambda t,*p:DOIGT(pg,cdp,t,*p); txt=lambda s:TXT(pg,s)
     def bx(): pg.evaluate("()=>document.querySelector('[data-sc=hist]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(80); return pg.evaluate("()=>{const r=document.querySelector('[data-sc=hist]').getBoundingClientRect();return [r.left,r.top,r.width,r.height]}")
     def va(n,c): (None if c else errs.append('mesure : '+n))
     def geste(f0,f1,attente=0,leve=True,dy=0):
@@ -144,6 +182,11 @@ with sync_playwright() as p:
     T('touchStart',tuple(e[1])); [T('touchMove',(e[1][0]-k*18,e[1][1])) for k in range(1,6)]; T('touchEnd'); pg.wait_for_timeout(200); act('close'); va('la poignée ne suit pas',txt('.ms-cd') not in ('',c))
     x,y,w,h=bx(); T('touchStart',(x+w*.98,y+h/2)); T('touchEnd'); pg.wait_for_timeout(200); act('close'); va('un toucher bref n\'efface pas',not txt('.ms-cd') and not txt('.ms-t'))
     x,y,w,h=bx(); T('touchStart',(x+60,y+50)); T('touchStart',(x+60,y+50),(x+200,y+50)); pg.wait_for_timeout(520); va('deux doigts mesurent',not txt('.ms-u')); T('touchEnd'); ctx.close()
+
+def selon(b):
+    global errs
+    act=lambda a,v='':ACT(pg,a,v)
+    T=lambda t,*p:DOIGT(pg,cdp,t,*p); txt=lambda s:TXT(pg,s)
     # le quotidien selon le jour (4.3.31) : une barre glissée au doigt garde le total de la semaine, la page ne défile pas ; « Pareil chaque jour » rend tout comme avant
     ctx=b.new_context(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('selon le jour: '+str(e)))
     st=json.loads(G.STATE); G.HAB()(st); pg.goto(url); pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); r0=pg.locator('main').inner_text(); act('tab','settings'); act('sub','daily'); tient=lambda n:errs.append('selon le jour : '+n+' déborde') if pg.evaluate('document.documentElement.scrollWidth')>360 else None; tient('proposé')
@@ -155,6 +198,11 @@ with sync_playwright() as p:
     act('wdSet','0'); act('tab','home'); pg.wait_for_timeout(100)
     if pg.locator('main').inner_text()!=r0: errs.append('selon le jour : « Pareil » ne rend pas l\'accueil d\'avant')
     ctx.close()
+
+def recap(b):
+    global errs
+    act=lambda a,v='':ACT(pg,a,v)
+    T=lambda t,*p:DOIGT(pg,cdp,t,*p); txt=lambda s:TXT(pg,s)
     # le récap d'un projet terminé (4.3.47), à 320 px : il s'ouvre seul, une seule fois, et se joue jusqu'au total ; un doigt lit chaque jour ; rien ne déborde ;
     # une action d'Android passe devant, puis il revient, exact, une fois les soldes à jour ; option coupée, il attend qu'on touche le projet
     def recap(**k):
@@ -191,6 +239,10 @@ with sync_playwright() as p:
     G2=pg.evaluate('__G'); I=[pg.evaluate(LIT,x[1]) for x in G2]; print('récap, GIF :',' ; '.join('%s %d Ko, %d images, %s, %d s'%(x[0],len(x[1])*3//4096,i[0],i[1],i[2]) for x,i in zip(G2,I)))
     va('le GIF '+str(I),len(I)==2 and G2[0][1]!=G2[1][1] and all(x[0]=='solde-lisbonne.gif' and len(x[1])<2e6 and i[0]>90 and i[1]=='540x720' and 10<=i[2]<=20 and i[3] and i[4]>=5 for x,i in zip(G2,I)))
     pg.click('.vg-sh'); pg.wait_for_selector('#vp-c[width]'); pg.click('#vp-b'); pg.wait_for_timeout(80); pg.click('.sheet [data-a=close]'); pg.wait_for_timeout(2500); va('feuille fermée, le GIF part quand même',pg.evaluate('__G.length')==2 and pg.locator('.sheet').count()==0); ctx.close()
+
+def annee(b):
+    global errs
+    act=lambda a,v='':ACT(pg,a,v)
     # « Votre année » (4.3.48), l'année entière : sur trois tailles d'écran, montants visibles ou masqués, avec un projet, six ou vingt-huit, aucune carte ne déborde ni
     # n'est coupée ; un projet ouvert ramène à la même carte ; l'image à partager se fabrique, avec et sans épargne
     ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris',reduced_motion='reduce'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.set_default_timeout(3000); pg.on('pageerror',lambda e:errs.append('année: '+str(e)))
@@ -225,6 +277,10 @@ with sync_playwright() as p:
         st=json.loads(G.STATE); G.ANNEE(G.INVITE)(st); pg.goto(url); pg.evaluate("([s,v])=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s);v?sessionStorage.setItem('ailleurs',v):sessionStorage.removeItem('ailleurs')}",[json.dumps(st),json.dumps(ou) if ou else '']); pg.goto(url); pg.wait_for_timeout(400)
         la=pg.locator('.yr-pop').count(); vu=pg.evaluate("()=>JSON.parse(localStorage.getItem('solde.v2')).yrSeen"); (la,vu)==((0,0) if ou else (1,2026)) or errs.append('année : la fiche, %s, %d ouverte, vue %s'%(ici or 'accueil',la,vu))
     print('année :',tot,'cartes, trois tailles'); ctx.close()
+
+def etaler(b):
+    global errs
+    act=lambda a,v='':ACT(pg,a,v)
     # étaler une dépense et l'alerte sur la courbe (4.3.57), à trois largeurs : rien ne déborde ; la ligne de l'accueil mène à la feuille, l'étalement enregistré ne bouge
     # pas le reste à vivre ; l'étiquette d'une alerte reste dans le dessin et ne couvre jamais celle du cours, quels que soient son prix et la période
     ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris',reduced_motion='reduce'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.set_default_timeout(3000); pg.on('pageerror',lambda e:errs.append('étaler: '+str(e)))
@@ -267,6 +323,9 @@ with sync_playwright() as p:
         for k in range(1,n): pg.evaluate("k=>document.querySelectorAll('.lg-g')[k].click()",k)
         q=sum(int(x.split()[0]) for x in pg.locator('.lg-g .grow').all_inner_texts()); va('journal : %d versions annoncées, %d montrées'%(q,pg.locator('.lg-t .mut').count()),q==pg.locator('.lg-t .mut').count()>=180); errs+=['journal déplié %d : %s'%(w,x) for x in pg.evaluate(DEB)]
     print('étaler, alertes, à la main, journal : trois largeurs'); ctx.close()
+
+def semaine(b):
+    global errs
     # le budget de la semaine (4.4.0.1) : ce que l'accueil et le widget annoncent (demain, chaque jour de la semaine, minuit) est ce que l'app affiche le moment
     # venu si rien d'autre n'est dépensé ; situations tirées au hasard par test/regles-semaine.js, carte à débit différé et comptes presque vides compris
     import subprocess
@@ -294,6 +353,10 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':360,'height':740},locale='fr-FR',timezone_id='Europe/Paris'); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('semaine: '+str(e))); pg.goto('file://'+os.path.abspath('dist/semaine.html')); pg.wait_for_timeout(300)
     r=pg.evaluate(SEM,cas); print('budget de la semaine :', len(cas), 'situations,', sum(r['n'].values()), 'annonces relues'); errs+=['semaine : %s | %s'%x for x in r['bad'].items()]; ctx.close(); os.remove('dist/semaine.html')
     if len(r['n'])<11: errs.append('semaine : des annonces n\'ont jamais été relues, '+str(r['n']))
+
+def aide(b):
+    global errs
+    act=lambda a,v='':ACT(pg,a,v)
     # l'Aide (4.3.39), à 320 px, sans puis avec la carte à débit différé : chaque page se dessine sans déborder, propose une suite, et chacun de ses boutons mène
     # quelque part (sauf le mode test, qui recharge) ; la recherche répond en tapant, la page s'ouvre au paragraphe trouvé et le retour rend les résultats
     AIDE="""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},all=s=>[...document.querySelectorAll(s)],
@@ -314,5 +377,20 @@ with sync_playwright() as p:
         pg.locator('#hq-r .hp-r').first.click(); pg.wait_for_timeout(150); y=pg.evaluate("(document.getElementById('hp-at')||document.body).getBoundingClientRect().top"); va('la page ne s\'ouvre pas au paragraphe trouvé (%d)'%y,0<=y<=90 and pg.locator('#hp-at mark').count()>0)
         act('navBack'); va('le retour perd la recherche',pg.input_value('#hq')=='annulée puis rendue' and pg.locator('#hq-r mark').count()>0); pg.click('[data-a=hqClear]'); va('« × » ne vide pas',pg.input_value('#hq')=='' and pg.evaluate("document.activeElement.id")=='hq' and 'Toute l\'aide' in pg.inner_text('#hq-r'))
         ctx.close()
-    b.close()
-print('ERREURS:', errs or 'aucune')
+
+PARTIES=[depart,blocs,envies,raccourcis,grises,mesure,selon,recap,annee,etaler,semaine,aide]; LONGUES=['recap','grises','aide','etaler','annee','depart']
+def partie(n):
+    errs.clear(); dit=io.StringIO(); t=time.time()
+    with contextlib.redirect_stdout(dit), sync_playwright() as p:
+        b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        try: globals()[n](b)
+        except Exception: errs.append(n+' : arrêtée, '+traceback.format_exc()[-900:])
+        b.close()
+    return n,dit.getvalue(),list(errs),time.time()-t
+if __name__=='__main__':
+    noms=[f.__name__ for f in PARTIES]; veut=[a for a in sys.argv[1:] if a in noms] or noms
+    with ProcessPoolExecutor(5) as ex: R={r[0]:r for r in ex.map(partie,sorted(veut,key=lambda n:LONGUES.index(n) if n in LONGUES else 99))}  # elles attendent plus qu'elles ne calculent ; les plus longues d'abord
+    for n in noms:
+        if n in R: print(R[n][1],end='')
+    print('durées :',', '.join('%s %d s'%(n,R[n][3]) for n in noms if n in R)); errs=[e for n in noms if n in R for e in R[n][2]]
+    print('ERREURS:', errs or 'aucune')

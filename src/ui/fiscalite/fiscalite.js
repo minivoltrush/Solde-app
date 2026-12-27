@@ -123,7 +123,8 @@ ${fiPfu(F)}
 <section class="fi-s">${fiEnvs(F)}</section>
 ${fiFees(F)}
 ${fiCal(F)}
-<p class="fi-ft">Estimation d'après vos saisies, au taux de ${num((0.128 + (F.y >= 2026 ? .186 : .172)) * 100, 1).replace(',0', '')} % (${F.y}). Seuls vos placements sont pris en compte. L'IFU de votre banque et impots.gouv.fr font foi.</p></main>`;
+${loHas() ? `<section class="fi-s"><button class="row" data-a="locOpen" data-v="impot" style="min-height:52px"><span class="grow">L'impôt sur vos loyers<span class="sub">forfait ou réel, et ses propres cases</span></span><span class="mut" aria-hidden="true">›</span></button></section>` : ''}
+<p class="fi-ft">Estimation d'après vos saisies, au taux de ${num((0.128 + (F.y >= 2026 ? .186 : .172)) * 100, 1).replace(',0', '')} % (${F.y}). Seuls vos placements sont pris en compte${loHas() ? ', les loyers ont leur page' : ''}. L'IFU de votre banque et impots.gouv.fr font foi.</p></main>`;
 }
 /* L'accueil : une ligne toute l'année ; au printemps, une carte dépliée avec les cases à vérifier et l'échéance. Repliée, elle le reste (S.fisFold). */
 function fiscHome() {

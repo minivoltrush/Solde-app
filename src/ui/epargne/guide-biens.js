@@ -1,6 +1,7 @@
 /* Épargne · biens et dettes : le guide de création, plein écran (ui.bw), qui sert aussi à modifier.
    Quoi, puis le bien, puis son prêt, puis l'échéance de Chaque mois qui le paie. Un bien sans prêt s'arrête au deuxième écran ; une dette seule
    saute le deuxième. La valeur, la courbe du prêt et la mensualité se calculent pendant la saisie (#bw-live).
+   Sa coque sert aussi au guide des locations (W.R, locations/guide-locations.js), qui a ses propres écrans et reprend ici le bien et le prêt.
    Dépend de : E.goodVal, loanAt, ruleFor (calc/biens.js), loadIx, bdName, bdSetRule (biens.js), riFile, riEur, RI_MAX (ia/reprise.js) et aiTool pour lire une offre.
    Règles : rien n'est enregistré avant la fin ; l'échéance reconnue reste celle de Chaque mois, jamais une seconde ; Claude recopie, l'app calcule. */
 const BW_G = [['home', 'Un logement', 'valeur suivie par l\'indice officiel de votre zone'], ['car', 'Un véhicule', 'perd de la valeur avec l\'âge'], ['other', 'Un autre bien', 'montre, moto, œuvre : votre estimation']];
@@ -21,7 +22,7 @@ function bwEdit(v) {
   ui.bw = W; ui.sheet = null;
 }
 /* les écrans du guide, d'après ce qui est ajouté */
-function bwSteps(W) { if (W.id) return [W.step]; const G = W.G, D = W.D; if (W.on) return ['loan', 'rule']; if (!G && !D) return ['what', 'good', 'loan', 'rule']; return ['what'].concat(G ? ['good'] : [], !G || W.has === 'y' ? ['loan'].concat(D && bwFree(D.kind) && !E.ruleFor(S, 0, 1, T(), '').length ? [] : ['rule']) : []); }
+function bwSteps(W) { if (W.R) return lwSteps(W); if (W.id) return [W.step]; const G = W.G, D = W.D; if (W.on) return ['loan', 'rule']; if (!G && !D) return ['what', 'good', 'loan', 'rule']; return ['what'].concat(G ? ['good'] : [], !G || W.has === 'y' ? ['loan'].concat(D && bwFree(D.kind) && !E.ruleFor(S, 0, 1, T(), '').length ? [] : ['rule']) : []); }
 /* la saisie → un bien, une dette ; une chaîne : ce qui manque */
 const bwPart = s => { const p = dec(s); return p > 0 && p < 100 ? p : 100; }, bwDay = s => s ? E.toDay(s) : NaN;
 function bwGood(G) {
@@ -46,7 +47,7 @@ function bwLiveHTML() {
     const V = E.goodCurve({ loans: [] }, g, t, X).val, v = V[V.length - 1][1], q = X ? X.f + X.v.length - 1 : 0;
     return `<div class="bw-sp">${bwSpark(V, '#2236D9', '#ECEEFD')}<span class="num ${g.kind === 'car' ? 'tr' : 'br'}">${blE(v)}</span></div><div class="bw-ax"><span>${bdMY(g.i)}</span><span>${X ? `indice officiel, ${q % 4 + 1}${q % 4 ? 'e' : 'er'} trimestre ${Math.floor(q / 4)}` : 'aujourd\'hui'}</span></div>`;
   }
-  if (W.step !== 'loan' || bwFree(W.D.kind)) return ''; const l = bwLoan(W.D); if (typeof l === 'string') return ''; const x = E.loanAt(S, l, t); if (x.bad) return '<div class="warn">La mensualité ne couvre pas les intérêts.</div>';
+  if (W.R && W.step !== 'loan') return lwLive(); if (W.step !== 'loan' || bwFree(W.D.kind)) return ''; const l = bwLoan(W.R ? Object.assign({}, W.D, { part: '100' }) : W.D); if (typeof l === 'string') return ''; const x = E.loanAt(S, l, t); if (x.bad) return '<div class="warn">La mensualité ne couvre pas les intérêts.</div>';
   const R = x.rows, st = Math.max(1, Math.floor(R.length / 80)), P = [[R[0].i - 30, x.amt]].concat(R.filter((r, k) => k % st === 0 || k === R.length - 1).map(r => [r.i, x.sh(r.left)])), m = R.find(r => !r.df && !r.x);
   return `<div class="bw-sp">${bwSpark(P, '#2236D9', '', true)}<span class="num tr">${money(x.sh(m.pay))}<small>par mois${l.part < 100 ? ', votre part' : ''}</small></span></div><div class="bw-ax"><span>${bdMY(x.start)}</span><span>${bdMY(x.end)}</span></div>`;
 }
@@ -67,14 +68,14 @@ function bwGoodStep(W) {
   const has = e ? '' : `<div class="bw-q"><span>Un prêt à rembourser ?</span>${bwSeg('has', W.has, [['y', 'Oui'], ['n', 'Non']], 'Un prêt à rembourser')}</div>`;
   if (k === 'other') return `<h1>${e ? 'Modifier' : 'Votre bien'}</h1>${nm('Montre, moto, œuvre…')}${e ? '' : '<p class="mut">Ce que vous en tireriez aujourd\'hui. Solde vous proposera de revoir l\'estimation au bout d\'un an.</p>'}<div class="bw-2">${bwF('Estimation', 'G:v', G.v, '€')}${bwF('À la date du', 'G:i', G.i, '', { type: 'date', x: max })}</div>${bwF('Votre part', 'G:part', G.part, '%', { cls: 'half' })}${has}`;
   if (k === 'car') return `<h1>${e ? 'Modifier' : 'Votre véhicule'}</h1>${nm('Voiture')}<div class="bw-2">${bwF('Prix payé', 'G:v', G.v, '€')}${bwF('Acheté le', 'G:i', G.i, '', { type: 'date', x: max })}</div><div class="bw-2">${bwF('Perte par an', 'G:loss', G.loss, '%')}${bwF('Votre part', 'G:part', G.part, '%')}</div><p class="mut">15 % par an est un ordre de grandeur. Vous pourrez poser une cote à tout moment.</p><div id="bw-live">${bwLiveHTML()}</div>${has}`;
-  return `<h1>${e ? 'Modifier' : 'Votre logement'}</h1>${e ? nm(G.ty === 'house' ? 'Maison' : 'Appartement') : ''}${bwSeg('ty', G.ty, [['apt', 'Appartement'], ['house', 'Maison']], 'Type de logement')}<div class="bw-2">${bwF('Prix payé', 'G:v', G.v, '€')}${bwF('Acheté le', 'G:i', G.i, '', { type: 'date', x: max })}</div><div class="bw-2">${bwF('Frais de notaire', 'G:fee', G.fee, '€')}${bwF('Votre part', 'G:part', G.part, '%')}</div>${bwZones(G)}<div id="bw-live">${bwLiveHTML()}</div>${has}`;
+  return `<h1>${e ? 'Modifier' : W.R ? 'Le logement' : 'Votre logement'}</h1>${e || W.R ? nm(G.ty === 'house' ? 'Maison' : W.R ? 'T2 du port, studio…' : 'Appartement') : ''}${bwSeg('ty', G.ty, [['apt', 'Appartement'], ['house', 'Maison']], 'Type de logement')}<div class="bw-2">${bwF('Prix payé', 'G:v', G.v, '€')}${bwF('Acheté le', 'G:i', G.i, '', { type: 'date', x: max })}</div>${W.R ? bwF('Frais de notaire', 'G:fee', G.fee, '€', { cls: 'half' }) : `<div class="bw-2">${bwF('Frais de notaire', 'G:fee', G.fee, '€')}${bwF('Votre part', 'G:part', G.part, '%')}</div>`}${bwZones(G)}<div id="bw-live">${bwLiveHTML()}</div>${has}`;
 }
 /* le bien payé par cette dette : au choix quand il n'est pas celui du guide */
-const bwPaid = W => W.G || !(S.goods || []).length ? '' : `<div class="bw-f"><label for="bw-good">Ce prêt paie</label><span class="bw-i sel"><select id="bw-good" data-ch="bwGood"><option value="">Aucun de vos biens</option>${S.goods.map(g => `<option value="${esc(g.id)}"${W.D.good === g.id ? ' selected' : ''}>${esc(bdName(g))}</option>`).join('')}</select></span></div>`;
+const bwPaid = W => W.G || W.R || !(S.goods || []).length ? '' : `<div class="bw-f"><label for="bw-good">Ce prêt paie</label><span class="bw-i sel"><select id="bw-good" data-ch="bwGood"><option value="">Aucun de vos biens</option>${S.goods.map(g => `<option value="${esc(g.id)}"${W.D.good === g.id ? ' selected' : ''}>${esc(bdName(g))}</option>`).join('')}</select></span></div>`;
 function bwLoanStep(W) {
   const D = W.D, e = !!W.id, one = D.L.length === 1, nm = ph => bwF('Nom', 'D:name', D.name, '', { text: true, ph, cls: 'txt' });
   if (bwFree(D.kind)) { const p = D.kind === 'proche'; return `<h1>${e ? 'Modifier' : p ? 'Le prêt d\'un proche' : 'Votre dette'}</h1>${nm(p ? 'Prêt de famille' : 'À qui, pour quoi')}${e ? bwF('Montant au départ', 'D:a', D.a, '€') : `<div class="bw-2">${bwF('Montant au départ', 'D:a', D.a, '€')}${bwF('Déjà rendu', 'D:back', D.back, '€', { ph: '0' })}</div>`}<p class="mut">${p ? 'Sans intérêts : le reste baisse à chaque somme rendue. Au-delà de 5\u00a0000\u00a0€, le prêt se déclare aux impôts (formulaire 2062) ; Solde vous le rappellera.' : 'Le reste baisse à chaque somme rendue.'}</p>${bwPaid(W)}`; }
-  const line = (L, k) => `${one ? '' : `<div class="dt-k">Ligne ${k + 1}${k ? `<button class="link" data-a="bwLineDel" data-v="${k}">Retirer</button>` : ''}</div>`}${bwF('Montant emprunté', `L:${k}:a`, L.a, '€')}<div class="bw-2">${bwF('Taux, hors assurance', `L:${k}:r`, L.r, '%')}${bwF('Durée', `L:${k}:n`, L.n, L.u === 'y' ? 'ans' : 'mois', { u: k })}</div><div class="bw-2">${bwF('1re mensualité', `L:${k}:i`, L.i, '', { type: 'date' })}${k ? bwF('Différé', `L:${k}:df`, L.df, 'mois', { ph: '0' }) : bwF('Assurance', 'D:ins', D.ins, '€', { ph: '0' })}</div>${D.more && !k ? `<div class="bw-2">${bwF('Différé avant elle', `L:${k}:df`, L.df, 'mois', { ph: '0' })}${bwF('Votre part', 'D:part', D.part, '%')}</div>` : ''}${D.more && dec(L.df || '0') > 0 ? bwSeg('dt' + k, L.dt, [['int', 'Intérêts payés'], ['tot', 'Rien à payer']], 'Pendant le différé') : ''}`;
+  const line = (L, k) => `${one ? '' : `<div class="dt-k">Ligne ${k + 1}${k ? `<button class="link" data-a="bwLineDel" data-v="${k}">Retirer</button>` : ''}</div>`}${bwF('Montant emprunté', `L:${k}:a`, L.a, '€')}<div class="bw-2">${bwF('Taux, hors assurance', `L:${k}:r`, L.r, '%')}${bwF('Durée', `L:${k}:n`, L.n, L.u === 'y' ? 'ans' : 'mois', { u: k })}</div><div class="bw-2">${bwF('1re mensualité', `L:${k}:i`, L.i, '', { type: 'date' })}${k ? bwF('Différé', `L:${k}:df`, L.df, 'mois', { ph: '0' }) : bwF('Assurance', 'D:ins', D.ins, '€', { ph: '0' })}</div>${W.R && W.R.own === 'few' && !k ? bwF('Votre part de ce prêt', 'D:part', D.part, '%', { ph: W.R.part, cls: 'half' }) : ''}${D.more && !k ? `<div class="bw-2">${bwF('Différé avant elle', `L:${k}:df`, L.df, 'mois', { ph: '0' })}${W.R ? '<div></div>' : bwF('Votre part', 'D:part', D.part, '%')}</div>` : ''}${D.more && dec(L.df || '0') > 0 ? bwSeg('dt' + k, L.dt, [['int', 'Intérêts payés'], ['tot', 'Rien à payer']], 'Pendant le différé') : ''}`;
   const ai = aiF('repr') && !demo && typeof riFile === 'function' && !e, R = W.ai;
   const aiBox = !ai ? '' : R && (R.f || R.busy || R.err || R.ok) ? `<div class="bw-ai">${R.busy ? aiLoading('Claude lit votre offre…') : R.f ? `<span class="grow"><b>${esc(R.f.name)}</b><span class="sub">${R.f.sub}</span></span><button class="btn pri" data-a="bwAsk">Lire · ${riEur(bwCost(R.f))}</button>` : R.ok ? `<span class="grow">${aiTag('Lu par Claude')}<span class="sub">Vérifiez les chiffres avant de continuer.</span></span>` : ''}${R.err ? `<div class="warn">${esc(R.err)}</div>` : ''}</div>` : '';
   return `<h1>${e ? 'Modifier' : 'Votre prêt'}</h1>${e ? nm(bdLName({ kind: D.kind, good: D.good })) : '<p class="mut" style="margin:4px 0 0">Cinq chiffres, tous dans votre offre.</p>'}${D.kind === 'conso' && !e && !W.G && !W.on ? nm('Crédit') : ''}${D.L.map(line).join('')}
@@ -96,9 +97,9 @@ ${W.rule && W.rule !== '+' ? `<p>Rien n'est compté deux fois : votre reste à v
 }
 function bwHTML() {
   const W = ui.bw; if (!W) return ''; const st = bwSteps(W), si = Math.max(0, st.indexOf(W.step)), last = W.step !== 'what' && si === st.length - 1;
-  const body = { what: bwWhat, good: bwGoodStep, loan: bwLoanStep, rule: bwRuleStep }[W.step](W);
-  const foot = W.step === 'what' ? '' : `<div class="wz-foot">${si ? '<button class="btn" data-a="bwPrev" aria-label="Précédent">‹</button>' : ''}<button class="btn pri" data-a="${last ? 'bwSave' : 'bwNext'}">${last ? 'Enregistrer' : 'Suivant'}</button></div>${W.id ? `<button class="link bw-c" data-a="bwDel">Supprimer</button>` : ''}`;
-  return `<div id="wiz" class="bw" style="${ui.wizSeen ? 'animation:none' : ''}" role="dialog" aria-modal="true" aria-label="Biens et dettes"><div class="bw-h"><span class="mut">Biens et dettes</span><button class="link" data-a="bwClose">Fermer</button></div>${st.length > 1 ? `<div class="wz-rail" aria-hidden="true">${st.map((x, n) => `<span class="${n === si ? 'cur' : n < si ? 'ok' : ''}"></span>`).join('')}</div>` : ''}<div class="wz-body" data-st="${W.step}">${body}${W.err ? `<div class="warn">${esc(W.err)}</div>` : ''}${foot}</div></div>`;
+  const N = W.R ? 'Vos locations' : 'Biens et dettes', sum = W.R && W.step === 'lsum', body = (W.R && LW_V[W.step] || { what: bwWhat, good: bwGoodStep, loan: bwLoanStep, rule: bwRuleStep }[W.step])(W);
+  const foot = W.step === 'what' ? '' : `<div class="wz-foot">${si ? '<button class="btn" data-a="bwPrev" aria-label="Précédent">‹</button>' : ''}<button class="btn pri" data-a="${last ? 'bwSave' : 'bwNext'}">${last ? 'Enregistrer' : W.step === 'lhi' ? 'Commencer' : 'Suivant'}</button></div>${sum ? '<button class="link bw-c" data-a="lwMore">Enregistrer et ajouter un autre logement</button>' : W.id && !W.R ? `<button class="link bw-c" data-a="bwDel">Supprimer</button>` : ''}`;
+  return `<div id="wiz" class="bw" style="${ui.wizSeen ? 'animation:none' : ''}" role="dialog" aria-modal="true" aria-label="${N}"><div class="bw-h"><span class="mut">${N}</span><button class="link" data-a="bwClose">Fermer</button></div>${st.length > 1 ? `<div class="wz-rail" aria-hidden="true">${st.map((x, n) => `<span class="${n === si ? 'cur' : n < si ? 'ok' : ''}"></span>`).join('')}</div>` : ''}<div class="wz-body" data-st="${W.step}">${body}${W.err ? `<div class="warn">${esc(W.err)}</div>` : ''}${foot}</div></div>`;
 }
 /* ---------- lire une offre de prêt : Claude recopie, l'app calcule ---------- */
 const bwCost = f => E.repCost(1500 + f.tok, 1500);
@@ -130,13 +131,13 @@ Object.assign(A, {
   bwAsk: () => { bwAsk(); return true; },
   bwPrev: () => { const W = ui.bw, st = bwSteps(W); W.err = ''; W.step = st[Math.max(0, st.indexOf(W.step) - 1)]; },
   bwNext: () => {
-    const W = ui.bw, x = W.step === 'good' ? bwGood(W.G) : bwLoan(W.D); W.err = ''; if (typeof x === 'string') { W.err = x; return; }
+    if (ui.bw.R) return lwNext(ui.bw); const W = ui.bw, x = W.step === 'good' ? bwGood(W.G) : bwLoan(W.D); W.err = ''; if (typeof x === 'string') { W.err = x; return; }
     if (W.step === 'good') { const k = x.kind === 'home' ? 'immo' : 'conso'; if (!W.D || W.D.kind !== k) W.D = bwNewL(k, '', W.G.part); }
     else { const y = E.loanAt(S, x, T()); if (y.bad) { W.err = 'La mensualité ne couvre pas les intérêts.'; return; } W.rule = null; W.all = false; }
     const st = bwSteps(W); W.step = st[Math.min(st.length - 1, st.indexOf(W.step) + 1)];
   },
   bwSave: () => {
-    const W = ui.bw, n = E.copy(S), id = Date.now().toString(36); W.err = ''; let g = null, l = null; const st = bwSteps(W);
+    if (ui.bw.R) return lwSave(ui.bw); const W = ui.bw, n = E.copy(S), id = Date.now().toString(36); W.err = ''; let g = null, l = null; const st = bwSteps(W);
     if (W.G) { g = bwGood(W.G); if (typeof g === 'string') { W.err = g; return; } } if (W.D && (W.id || !W.G || st.includes('loan'))) { l = bwLoan(W.D); if (typeof l === 'string') { W.err = l; return; } }
     n.goods = n.goods || []; n.loans = n.loans || []; let msg = '', bd = null;
     if (W.id) {
@@ -149,8 +150,8 @@ Object.assign(A, {
     if (bd) { ui.bd = Object.assign(bd, { from: null }); ui.tab = 'savings'; ui.view = null; window.scrollTo(0, 0); }
     ui.bw = null; commit(n, msg); bdRefresh(); return true;
   },
-  /* un bien supprimé laisse son prêt dans les dettes : il reste à payer */
-  bwDel: () => { const W = ui.bw, n = E.copy(S), g = W.G ? bdGood(W.id) : null, L = (n.loans || []).filter(l => g && l.good === g.id); n.goods = (n.goods || []).filter(x => x.id !== W.id); n.loans = (n.loans || []).filter(x => x.id !== W.id); L.forEach(l => { l.good = ''; }); ui.bw = null; A.bdBack(); commit(n, g ? 'Bien supprimé' + (L.length ? ', son prêt reste dans vos dettes' : '') : 'Dette supprimée'); return true; }
+  /* un bien supprimé laisse son prêt dans les dettes : il reste à payer ; s'il était loué, son loyer s'arrête dans Chaque mois */
+  bwDel: () => { const W = ui.bw, n = E.copy(S), g = W.G ? bdGood(W.id) : null, L = (n.loans || []).filter(l => g && l.good === g.id); n.goods = (n.goods || []).filter(x => x.id !== W.id); n.loans = (n.loans || []).filter(x => x.id !== W.id); L.forEach(l => { l.good = ''; }); const r = g && g.loc && n.monthly.find(x => x.id === g.loc.rule); if (r && E.ruleActive(r)) E.ruleStop(r, T()); ui.bw = null; A.bdBack(); commit(n, g ? 'Bien supprimé' + (L.length ? ', son prêt reste dans vos dettes' : '') + (r ? ', loyer arrêté dans Chaque mois' : '') : 'Dette supprimée'); return true; }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {

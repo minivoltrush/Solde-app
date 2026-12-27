@@ -323,7 +323,7 @@ require('./etaler.js')(E, eq); require('./regles-semaine.js')(E, eq);
 require('./ordre.js')(E, eq);
 require('./cible.js')(E, eq);
 require('./ligne.js')(E, eq);
-require('./biens.js')(E, eq);
+require('./biens.js')(E, eq); require('./locations.js')(E, eq);
 require('./situation.js')(E, eq);
 require('./envies.js')(E, eq);
 require('./synchro.js')(E, eq);

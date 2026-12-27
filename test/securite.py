@@ -17,7 +17,9 @@
 7. Sauvegardes dans Drive (reglages/drive.js) et changement de situation (reglages/situation.js) : nom du fichier, jours et copies piégés, libellés piégés.
 8. Projets « Sur mesure » (previsionnel/sur-mesure.js, projet-jours.js, voyages.js) : noms, émoji et réglages piégés, la page, le panneau, la feuille d'une dépense.
 9. « Votre année » (patrimoine/annee.js, annee-vie.js) : l'année entière aux textes, émojis et identifiants piégés, chaque carte, le récap d'un projet et le retour, l'image, l'invitation.
-Les neuf parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
+10. Vos locations (calc/locations.js, ui/locations/) : noms, travaux et sociétés piégés, puis identifiants, façons de louer, montants et jours faux ; chaque page, chaque feuille, chaque
+   étape du guide, l'export pour une IA ; le fichier piégé importé par la vraie porte d'entrée.
+Les dix parties tournent en même temps, chacune dans son navigateur. Lancer après python3 build.py.
 """
 import json, os, re, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -428,6 +430,61 @@ def biens(b, err):
     act('bwNext'); vu('guide › offre lue, suite'); pg.close(); return n
 
 
+def locations(b, err, m):
+    """Vos locations : chaque page, chaque feuille et chaque étape du guide, sur un état à date figée dont tous les textes sont piégés (m = 0) ; puis une sauvegarde fabriquée (identifiants,
+    façons de louer, montants et jours faux), chargée telle quelle (m = 1), ou importée (m = 2)."""
+    import golden as G
+    pg = b.new_page(viewport={'width': 412, 'height': 900}); pg.set_default_timeout(3000); pg.clock.set_fixed_time(G.NOW); pg.add_init_script(G.MOCK); n = 0
+    pg.on('pageerror', lambda e: err.append('page (locations), ' + OU[0] + ' : ' + str(e)))
+    url = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
+    def act(a, v='', k=''):
+        pg.evaluate("([a, v, k]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; if (k) b.dataset.k = k; (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }", [a, v, k]); pg.wait_for_timeout(50)
+    lu = lambda: pg.evaluate("() => document.getElementById('app').textContent")
+    def vu(nom, txt=''):
+        nonlocal n; n += 1; OU[0] = nom
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('img[src=\"x\"], svg[onload], [onerror]').length > 0"): err.append('injection par une location : ' + nom)
+        t = lu()
+        if txt and txt not in t: err.append('locations, ' + nom + ' : « ' + txt + ' » absent')
+        if re.search('NaN|undefined|Infinity|\\[object', t): err.append('locations, ' + nom + ' : ' + re.search('.{0,60}(NaN|undefined|Infinity|\\[object).{0,30}', t, re.S).group(0))
+    def etat(*k):
+        st = json.loads(G.STATE); G.LOUE(*k)(st); st = pieger(st)[0]; st['yrSeen'] = 9999; [tr.update(seen=1) for tr in st['trips']]; return st
+    def charge(nom, st):
+        OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300)
+    def tour(q, st):
+        act('tab', 'savings'); vu('épargne' + q, 'Vos locations'); act('tab', 'budget'); vu('budget' + q); act('fiscOpen'); vu('fiscalité' + q)
+        for s in ('mo', 're', 'own'): act('locOpen'); act('locSeg', s); vu('ensemble ' + s + q, 'Vos locations')
+        for g in st['goods']:
+            act('locOpen', 'g:' + g['id']); vu('logement' + q); act('tab', 'savings'); act('bdOpen', 'g:' + g['id']); vu('bien' + q)
+            for a in ('locSet', 'locRent', 'locWk', 'locEnd', 'locBack'):
+                if 'loc' in g: act('locOpen', 'g:' + g['id']); act(a); vu('logement › ' + a + q); act('close')
+            for s in ('lrent', 'lcost', 'lown', 'lacc'):
+                if 'loc' in g: act('locOpen', 'g:' + g['id']); act('lwEdit', s + ':' + g['id']); vu('logement › ' + s + q); act('bwSave'); vu('logement › ' + s + ', enregistré' + q); act('bwClose')
+        for v in ('prets', 'impot', 'set'): act('locOpen', v); vu(v + q)
+        act('locOpen', 'impot'); act('locTY', '2025'); vu('impôt 2025' + q)
+        act('locOpen', 'set'); act('locDef'); vu('déficits' + q); act('close')
+        for c in (st['loc'].get('cos') or []): act('locCo', c.get('id', '')); vu('société' + q); act('close')
+        act('exportAi'); pg.wait_for_timeout(150); f = pg.evaluate("() => (window.__out.files.filter(f => f[0].endsWith('.md')).pop() || ['', ''])[1]"); vu('export' + q)
+        if 'Logements loués' not in f: err.append('locations : absentes de l\'export pour une IA' + q)
+    if not m:
+        st = etat('lie', 'co', 'passe', 'def'); charge('locations', st); tour('', st)
+        if 'onerror=' not in (act('locOpen', 'g:gB') or lu()): err.append('locations : le nom piégé d\'un logement ne s\'affiche pas tel quel')
+        # le guide, avec des noms piégés tapés à la main
+        f = lambda k, v: pg.locator('#bw-' + k).fill(v)
+        act('lwOpen'); f('G-name', PIEGE); f('G-v', '96000'); f('G-i', '2022-05-10'); act('lwSet', 'n', 'has'); vu('guide › logement'); act('bwNext')
+        if pg.locator('#bw-zone').count(): pg.evaluate("() => { const e = document.querySelector('#bw-zone'); e.value = 'ara'; e.dispatchEvent(new Event('change', { bubbles: true })); }"); pg.wait_for_timeout(300); act('bwNext')
+        act('lwSet', 'co', 'own'); act('lwSet', '+', 'co'); f('R-cn', PIEGE); f('R-cp', '60'); vu('guide › société', 'Son nom'); act('bwNext'); f('R-r', '610'); vu('guide › loyer', 'Loyer par mois'); act('bwNext'); vu('guide › coûts', 'Taxe foncière'); act('bwNext'); vu('guide › compte', 'Où arrive'); act('bwNext'); vu('guide › impôt'); act('bwNext'); vu('guide › fin', 'par mois'); act('bwSave'); vu('guide › enregistré', 'onerror=')
+        act('locWk'); pg.locator('#lo-a').fill('120'); pg.locator('#lo-n').fill(PIEGE); act('locWkSave'); vu('travaux piégés', 'onerror='); pg.close(); return n
+    # une sauvegarde fabriquée : tout ce que l'app écrit d'elle-même est faux
+    st = etat('lie', 'co', 'passe', 'def'); a, c, e = st['goods']; X = lambda *k: {x: PIEGE for x in k}
+    a.update(id='gA' + PIEGE, ty=PIEGE, zone=PIEGE); a['loc'].update(ty=PIEGE, acc=PIEGE, rule=PIEGE, co=PIEGE, day=PIEGE, off=[PIEGE, 24318], k=X('tf', 'cop', 'rec', 'as', 'cfe', 'gest', 'oth'), wk=[{'id': PIEGE, 'i': PIEGE, 'a': PIEGE, 'n': PIEGE}, {}], mob=X('a', 'i'), land=PIEGE)
+    c['loc'].update(co='c1' + PIEGE, hist=[X('ty', 'to'), {'ty': 'vide', 'to': 20600}], L=[X('i', 'r', 'c'), {'i': 18698, 'r': 85000, 'c': 6500}, {}]); e['loc'].update({'from': PIEGE, 'to': PIEGE, 'L': PIEGE, 'hist': PIEGE, 'wk': PIEGE, 'off': PIEGE, 'k': PIEGE})
+    st['loc'].update(y0=PIEGE, v=PIEGE, m=PIEGE, cpt=PIEGE, cos=[{'id': 'c1' + PIEGE, 'name': PIEGE, 'ty': PIEGE, 'part': PIEGE, 'cpt': PIEGE}, {}, {'id': 'c2'}], **{'def': X('y', 'v', 'm', 'am')}); st['settings']['tmi'] = PIEGE
+    if m == 1: charge('locations, sauvegarde fabriquée', st); e.pop('loc'); tour(' (sauvegarde fabriquée)', st); act('tab', 'home'); vu('accueil (sauvegarde fabriquée)', 'Reste à vivre'); pg.close(); return n
+    st.update(app='solde', v=2); OU[0] = 'locations, import'; pg.goto(url); pg.evaluate("() => { localStorage.clear(); localStorage.setItem('solde.news', '999'); }"); pg.goto(url); pg.wait_for_timeout(200)
+    pg.locator('input[type=file]').first.set_input_files({'name': 'sauvegarde.json', 'mimeType': 'application/json', 'buffer': json.dumps(st).encode()}); pg.wait_for_timeout(300); act('confirmImport'); pg.wait_for_timeout(300); vu('import › accueil', 'Reste à vivre')
+    lus = pg.evaluate("() => JSON.parse(localStorage.getItem('solde.v2'))"); tour(' (import)', lus); pg.close(); return n
+
+
 def annee(b, err, m):
     """« Votre année » (ui/patrimoine/annee.js, annee-vie.js), à date figée : l'année entière aux noms, émojis et identifiants piégés, chaque carte, montants visibles ou masqués ; le récap
     d'un projet ouvert depuis sa ligne et le retour ; l'image à partager (m = 0) ; la même par un fichier importé, puis une sauvegarde aux valeurs fausses (m = 1)."""
@@ -518,7 +575,7 @@ def drive(b, err):
 
 
 def partie(km):
-    """Une des neuf parties (indépendantes, chacune son navigateur ; les deux premières en quatre parts). Rend (partie, écrans, échecs)."""
+    """Une des dix parties (indépendantes, chacune son navigateur ; les deux premières en quatre parts). Rend (partie, écrans, échecs)."""
     k, m = km; err = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -552,6 +609,7 @@ def partie(km):
         elif k == 10: n = divers(b, err)
         elif k == 11: n = annee(b, err, m)
         elif k == 6: n = biens(b, err)
+        elif k == 12: n = locations(b, err, m)
         elif k == 8: n = projets(b, err, m)
         else: n = drive(b, err)
         b.close()
@@ -560,10 +618,10 @@ def partie(km):
 
 def main():
     # les parties attendent bien plus qu'elles ne calculent (≈ 1 min de processeur en tout) : douze à la fois, les plus longues d'abord
-    with ProcessPoolExecutor(12) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(10, 0), (6, 0), (3, 0), (8, 0), (8, 1), (11, 0), (11, 1), (4, 0), (5, 0), (7, 0)]))
+    with ProcessPoolExecutor(12) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(10, 0), (12, 0), (12, 1), (12, 2), (6, 0), (3, 0), (8, 0), (8, 1), (11, 0), (11, 1), (4, 0), (5, 0), (7, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(11)} de « Votre année » piégée, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(11)} de « Votre année » piégée, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(12)} de locations piégées, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

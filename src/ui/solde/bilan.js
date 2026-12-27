@@ -8,7 +8,7 @@
    - arrondis à l'euro dans les phrases, au centime dans les tableaux et pour un montant par jour ;
    - vouvoiement, phrases courtes et neutres : un cycle difficile est « plus serré », sans reproche ;
    - la fin regarde le cycle qui commence. */
-const blE = v => S.settings.hidden ? '•• €' : fmt(Math.round(v / 100) * 100).replace(/,00(\s?€)$/, '$1');
+const blE = v => S.settings.hidden ? '•• €' : fmt(Math.sign(v) * Math.round(Math.abs(v) / 100) * 100).replace(/,00(\s?€)$/, '$1');
 const blD = v => S.settings.hidden ? '•• €' : fmt(Math.round(v));
 const blDot = x => /\.$/.test(x) ? x : x + '.';
 const blW = (k, w) => `<section class="bl-sec"><div class="bl-h">${k}</div>${w}</section>`;

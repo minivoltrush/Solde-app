@@ -35,12 +35,12 @@ function bdLoanRow({ l, x }) {
 }
 function bdSection() {
   if (!bdOn()) return '';
-  if (!bdHas()) return `<button class="row" data-a="bwOpen" data-v="" style="min-height:52px"><span class="grow">Ajouter un bien ou une dette<span class="sub">Logement, véhicule, prêts : ce qui est vraiment à vous</span></span><span class="mut">›</span></button>`;
+  if (!bdHas()) return `<button class="row" data-a="bwOpen" data-v="" style="min-height:52px"><span class="grow">Ajouter un bien ou une dette<span class="sub">Logement, véhicule, prêts : ce qui est vraiment à vous</span></span><span class="mut">›</span></button>${loEntry()}`;
   const D = bdNow();
   return `<section class="bd-sec"><div class="bd-h"><span class="num">Biens et dettes</span><span class="sub"><b class="${D.net < 0 ? 'down' : ''}">${blE(D.net)}</b> ${D.net < 0 ? 'au total' : 'à vous'}</span></div>
-${D.goods.map(bdGoodRow).join('')}${D.loans.map(bdLoanRow).join('')}
+${loHas() ? loEntry() : ''}${D.goods.map(bdGoodRow).join('')}${D.loans.map(bdLoanRow).join('')}
 <button class="btn bd-add" data-a="bwOpen" data-v="">Ajouter un bien ou une dette</button>
-<div class="bd-lg"><span><i></i>à vous</span><span><i class="due"></i>encore dû</span></div></section>`;
+<div class="bd-lg"><span><i></i>à vous</span><span><i class="due"></i>encore dû</span></div>${loHas() ? '' : loEntry()}</section>`;
 }
 /* ---------- la page d'un bien ---------- */
 const lerp = (A2, d) => { if (!A2.length) return 0; if (d <= A2[0][0]) return A2[0][1]; for (let k = 1; k < A2.length; k++) if (d <= A2[k][0]) { const [a, u] = A2[k - 1], [b, v] = A2[k]; return u + (v - u) * (d - a) / Math.max(1, b - a); } return A2[A2.length - 1][1]; };
@@ -81,6 +81,7 @@ function bdGoodPage(x) {
   return `<main class="page bd">${bdTop(bdName(g), 'bwEdit', 'g:' + g.id)}
 <div><div class="mut">À vous, aujourd'hui</div><div class="num bd-big${x.net < 0 ? ' down' : ''}">${blE(x.net)}</div><div class="mut">${say}${share}</div></div>${bdChart(x)}
 <div class="od-cs"><div><span>${g.kind === 'other' ? 'Estimation' : 'Valeur'}</span><strong class="num">${blE(x.v)}</strong></div><div><span>Reste dû</span><strong class="num">${blE(x.due)}</strong></div>${g.kind === 'other' ? `<div><span>Estimé en</span><strong class="num">${MOIS[E.parts(x.val.base.i).m]} ${E.parts(x.val.base.i).y}</strong></div>` : `<div><span>Depuis l'achat</span><strong class="num ${tone(gain)}">${gain > 0 ? '+' : ''}${blE(gain)}</strong></div>`}</div>
+${(q => q ? `<section>${q}</section>` : '')(loGoodLine(g))}
 <section><div class="dt-k">D'où vient la valeur</div><div class="bd-p">${bdWhy(x)}${fee ? ` Frais d'achat compris (${blE(fee)}) : ${gain - fee > 0 ? '+' : ''}${blE(gain - fee)}.` : ''}</div><button class="link" data-a="bdEst">${g.kind === 'other' ? 'Revoir l\'estimation' : 'Mettre mon estimation'}</button></section>
 <section><div class="dt-k">Chaque mois${tot && Ls.length + rules.length > 1 ? `<span>${money(-tot)}</span>` : ''}</div>${Ls.map(({ l, x: y }) => bdLine(esc(bdLName(l)), y.next ? money(-y.next.pay) : blE(-y.due), y.next ? y.next.cap > 0 ? `dont ${money(y.next.cap)} qui restent à vous` : `différé, jusqu'à la première mensualité` : 'reste à rendre', ['bdOpen', 'l:' + l.id])).join('')}${rules.map(r => bdLine(esc(r.label), money(-E.ruleMonth(r, t)), (r.every || 1) > 1 ? `${money(-E.amtAt(r, t))} ${esc(FREQ[r.every] || 'tous les ' + r.every + ' mois')}, ramenés au mois` : '')).join('')}${end.map(({ l }) => bdLine(esc(bdLName(l)), 'fini', 'remboursé en entier', ['bdOpen', 'l:' + l.id])).join('')}${!Ls.length && !rules.length && !end.length ? '<div class="sub">Rien n\'est rattaché à ce bien.</div>' : ''}
 <div class="bd-ls">${x.L.length ? '' : `<button class="link" data-a="bwOpen" data-v="l:${esc(g.id)}">Ajouter son prêt</button>`}${E.goodRules(S, g).length ? `<button class="link" data-a="bdRules">${rules.length ? 'Changer les échéances' : 'Rattacher ses charges'}</button>` : ''}</div></section></main>`;
@@ -98,7 +99,7 @@ function bdYears(x) {
 <div class="bd-ax yr"><span>${j !== 0 && mid(Math.max(0, j)) > .16 || j < 0 ? Y[0].y : ''}</span>${j >= 0 ? `<b style="left:${Math.max(6, Math.min(94, mid(j) * 100)).toFixed(1)}%">${now}</b>` : ''}<span>${j < n - 1 && mid(Math.max(0, j)) < .84 ? Y[n - 1].y : ''}</span></div><div class="bd-lg"><span><i></i>remboursé</span><span><i class="cost"></i>coût : intérêts et assurance</span></div></section>`;
 }
 function bdRuleLine(l, x) {
-  const r = E.ruleOf(S, l.rule); if (x.done) return r && E.ruleActive(r) ? `<div class="bd-n"><span class="grow">Cette dette est finie, mais « ${esc(r.label)} » est encore dans Chaque mois.</span><button class="btn" data-a="bdStop">L'arrêter</button></div>` : '';
+  const r = E.ruleOf(S, l.rule), g = loOn() && bdGood(l.good); if (g && g.loc && g.loc.acc === 'sep' && !r) return '<div class="bd-p">Payé par le compte de vos locations : votre reste à vivre n\'y touche pas.</div>'; if (x.done) return r && E.ruleActive(r) ? `<div class="bd-n"><span class="grow">Cette dette est finie, mais « ${esc(r.label)} » est encore dans Chaque mois.</span><button class="btn" data-a="bdStop">L'arrêter</button></div>` : '';
   if (r) return bdLine(esc(r.label), money(E.amtAt(r, T())), x.next && Math.abs(-E.amtAt(r, T()) - x.next.pay) > 100 ? 'son échéance dans Chaque mois ; calculée à ' + money(x.next.pay) : 'son échéance dans Chaque mois', ['bdLink', l.id]);
   return `<button class="bd-l" data-a="bdLink" data-v="${esc(l.id)}"><span class="grow"><b>Pas reliée à Chaque mois</b><span class="sub">${x.free ? 'une échéance régulière la ferait baisser seule' : 'sa mensualité n\'est peut-être pas dans votre reste à vivre'}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
 }
@@ -154,7 +155,7 @@ function bdLinkSheet() {
 }
 /* une échéance de Chaque mois pour cette dette : celle qui existe, ou une nouvelle ('+') ; elle n'est plus un abonnement */
 function bdSetRule(n, l, id, x) {
-  if (id === '+' && x.next) { const r = { id: 'm' + Date.now(), day: E.parts(x.next.i).d, amount: -x.next.pay, label: bdLName(l), on: true, from: T(), dest: '', destFrom: T(), every: 1, mk: 0 }; n.monthly.push(r); id = r.id; }
+  if (id === '+' && x.next) { let k = Date.now(); while (n.monthly.some(y => y.id === 'm' + k)) k++; const r = { id: 'm' + k, day: E.parts(x.next.i).d, amount: -x.next.pay, label: bdLName(l), on: true, from: T(), dest: '', destFrom: T(), every: 1, mk: 0 }; n.monthly.push(r); id = r.id; }
   l.rule = id === '+' ? '' : id; const r = n.monthly.find(y => y.id === l.rule); if (r) r.abo = false; (n.goods || []).forEach(g => { if (g.rules) g.rules = g.rules.filter(y => y !== l.rule); });
 }
 const bdForm = (sheet, o) => { ui.form = Object.assign(nf(), { date: E.iso(T()) }, o); ui.sheet = sheet; };

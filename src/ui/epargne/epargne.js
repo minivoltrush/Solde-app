@@ -32,6 +32,7 @@ function svBars(R) { const W = 340, H = 96, max = Math.max(1, ...R.map(r => r.in
 function svTable(R) { return `<div class="sy-row sy-h"><span>Année</span><span>Solde</span><span>Variation</span><span>Intérêts</span><span>Taux moyen</span></div>${R.slice().reverse().map(r => `<div class="sy-row"><span>${r.y}${r.cur ? '<small>en cours</small>' : ''}</span><span>${money(r.v)}${r.cur ? '' : '<small>au 31 déc.</small>'}</span><span class="${r.net ? tone(r.net) : ''}">${signed(r.net)}</span><span class="up">+${money(r.int)}${r.cur ? '<small>estimés</small>' : ''}</span><span>${r.rate != null ? num(r.rate, 2) + ' %' : '–'}</span></div>`).join('')}`; }
 function accInfo(a) { const t = T(), list = E.savingOps(S, a, YEND()), ty = E.SAVING_TYPES[a.type] || E.SAVING_TYPES.autre; return { list, ty, v: E.savingAt(a, t, list), it: E.interest(a, YEAR(), t, list), r: E.rateAt(a, t), label: a.name || ty.label }; }
 function savings() {
+  if (ui.view === 'loc') { if (loOn()) return locView(); ui.view = null; }
   if (ui.bd) { const p = bdPage(); if (p) return p; }
   const L = S.savings || [], SEL = svSel(), y = svY(), past = !svRange() && y < YEAR(), CC = colOn() && S.collect && S.collect.on !== false && S.collect.cat === 'savings' && S.collect.v ? S.collect : null; let tot = CC ? colVal(CC) : 0, intY = 0, intAcq = 0;
   const rows = L.map((a, k) => { const x = accInfoY(a, y), uc = a.type === 'av' && !past ? avUcOf(a.id).reduce((t, z) => t + ucVal(z.h), 0) : 0; tot += x.v + uc; intY += x.it.total; intAcq += x.it.acquired; return Object.assign(x, { a, k, uc }); });
