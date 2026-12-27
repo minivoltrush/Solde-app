@@ -1,0 +1,161 @@
+<div id="app">
+<main class="page bd ca">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Solde</button>
+<div class="bd-t">
+<h1>Citadine</h1>
+</div>
+<div id="ca-a">
+<div class="lo-h">
+<div class="num bd-big">289&nbsp;€</div>
+<p>par mois, tout compté, <b>en la payant comptant</b> : le moins cher sur 4&nbsp;ans. Le crédit revient à 42&nbsp;€ de plus par mois.</p>
+</div>
+<div class="ca-b">
+<div class="on">
+<button data-a="carWay" data-v="cash" aria-expanded="false">
+<span class="h">
+<b>Comptant</b>
+<strong>289&nbsp;€</strong>
+<span class="ch" aria-hidden="true">›</span>
+</span>
+<span class="tk">
+<i style="width:76.75%">
+</i>
+<i class="xi" style="width:10.53%">
+</i>
+</span>
+<span class="sub">24 000&nbsp;€ le premier jour</span>
+</button>
+</div>
+<div class="">
+<button data-a="carWay" data-v="cr" aria-expanded="false">
+<span class="h">
+<b>Crédit</b>
+<strong>331&nbsp;€</strong>
+<span class="ch" aria-hidden="true">›</span>
+</span>
+<span class="tk">
+<i style="width:76.75%">
+</i>
+<i class="xi" style="width:23.25%">
+</i>
+</span>
+<span class="sub">4 000&nbsp;€ le premier jour, puis 48 fois 472&nbsp;€</span>
+</button>
+</div>
+</div>
+<div class="ca-l">
+<span>
+<i class="xc">
+</i>ce qu'elle perd en valeur, 12 200&nbsp;€</span>
+<span>
+<i class="xi">
+</i>ce que coûte cette façon de payer</span>
+</div>
+</div>
+<section class="ca-s">
+<div class="ca-q">
+<span>Vous la gardez</span>
+<b class="num" id="ca-h">4&nbsp;ans</b>
+</div>
+<input id="ca-r-H" class="ra-r" type="range" min="0" max="9" step="1" value="3" style="--f:33.3%" data-in="car" data-ch="caSet" data-v="H" aria-label="Combien de temps vous la gardez" aria-valuetext="4&nbsp;ans">
+<div class="et-t">
+<span>1&nbsp;an</span>
+<span>
+</span>
+<span>10 ans</span>
+</div>
+<div class="ca-q">
+<span>Elle vaudrait alors</span>
+<b class="num" id="ca-v">11 800&nbsp;€</b>
+</div>
+<div class="ca-r">
+<input id="ca-r-V" class="ra-r" type="range" min="10" max="96" step="1" value="47" style="--f:43.0%" data-in="car" data-ch="caSet" data-v="V" aria-label="Sa valeur de revente" aria-valuetext="11 800&nbsp;€">
+<div class="ca-k" id="ca-k" hidden="" style="--m:0.0000">
+<i>
+</i>
+<span class="l">0&nbsp;€</span>
+</div>
+</div>
+<p class="ca-e" id="ca-e">
+</p>
+<p class="mut">Estimation : 20&nbsp;% perdus la première année, puis 15&nbsp;% par an. Une cote ou une annonce sera plus juste.</p>
+</section>
+<div id="ca-b">
+</div>
+<section>
+<div class="dt-k">Dans votre budget</div>
+<p>Un mois ordinaire vous laisse <b class="">538&nbsp;€</b>, et vos livrets ont <b>19 340&nbsp;€</b>.</p>
+<table class="ca-t">
+<thead>
+<tr>
+<th>
+</th>
+<th>Premier jour</th>
+<th>Par mois</th>
+<th>Il resterait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Comptant</th>
+<td class="down">24 000&nbsp;€</td>
+<td>–</td>
+<td class="b">538&nbsp;€</td>
+</tr>
+<tr>
+<th>Crédit</th>
+<td>4 000&nbsp;€</td>
+<td>472&nbsp;€</td>
+<td class="b">66&nbsp;€</td>
+</tr>
+</tbody>
+</table>
+<p class="mut">En rouge : plus que vos livrets, ou plus que ce qu'un mois vous laisse.</p>
+</section>
+<section>
+<div class="dt-k">Ce que l'app a retenu<button class="link" data-a="cgEdit" data-v="cways:cA">Autres façons</button>
+</div>
+<button class="bd-l" data-a="cgEdit" data-v="ccar:cA">
+<span class="grow">
+<b>La voiture</b>
+<span class="sub">neuve, vous roulez 14&nbsp;000&nbsp;km&nbsp;par&nbsp;an</span>
+</span>
+<strong>24 000&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="bd-l" data-a="cgEdit" data-v="ccr:cA">
+<span class="grow">
+<b>Crédit</b>
+<span class="sub">4&nbsp;ans, 4 000&nbsp;€ d'apport ; taux moyen, faute d'offre</span>
+</span>
+<strong>6,42&nbsp;%</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="bd-l" data-a="carPl" data-v="cA">
+<span class="grow">
+<b>Votre argent placé</b>
+<span class="sub">ce qu'il rapporterait sur un livret A</span>
+</span>
+<strong>1,7&nbsp;%</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<p class="fi-no">Carburant, assurance, entretien et carte grise sont les mêmes partout : ils ne sont pas comptés, sauf compris dans un loyer.</p>
+</section>
+<button class="btn pri end" data-a="carSigned" data-v="cA">C'est signé : la suivre</button>
+<button class="link ca-del" data-a="carDel" data-v="cA">Supprimer cette comparaison</button>
+</main>
+<div class="flash glass" role="status">
+<span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">Projet « Voiture » atteint. Votre patrimoine passe 25 000&nbsp;€</span>
+<button class="btn" data-a="noflash" aria-label="Fermer">×</button>
+</div>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>

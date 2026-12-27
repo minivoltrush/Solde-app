@@ -165,79 +165,16 @@
 </div>
 <div class="mut" style="font-size:12px">Même axe des dates, une échelle par courbe. Zone grise : à venir.</div>
 </section>
-<section class="bd-sec">
-<div class="bd-h">
-<span class="num">Biens et dettes</span>
-<span class="sub">
-<b class="">110 941&nbsp;€</b> à vous</span>
-</div>
-<button class="row lo-en" data-a="locOpen" data-v="">
-<span class="grow">Vos locations<span class="sub">3 logements, 1 513&nbsp;€ de loyers</span>
+<button class="row" data-a="bwOpen" data-v="" style="min-height:52px">
+<span class="grow">Ajouter un bien ou une dette<span class="sub">Logement, véhicule, prêts : ce qui est vraiment à vous</span>
 </span>
-<span class="lo-er">
-<strong class="up">+59&nbsp;€</strong>
-<span class="sub">par mois</span>
+<span class="mut">›</span>
+</button>
+<button class="row" data-a="cgOpen" data-v="" style="min-height:52px">
+<span class="grow">Une voiture à payer ou à louer ?<span class="sub">LOA, LLD, crédit, comptant : ce que chacun coûte</span>
 </span>
 <span class="mut" aria-hidden="true">›</span>
 </button>
-<button class="bd-r" data-a="bdOpen" data-v="g:gA">
-<span class="bd-rt">
-<span class="grow">
-<b>Studio des Lilas</b>
-<span class="sub">vaut 46 800&nbsp;€, reste 12 060&nbsp;€ à payer</span>
-</span>
-<span class="bd-rv">
-<span class="num">34 740&nbsp;€</span>
-<span class="sub">à vous</span>
-</span>
-</span>
-<span class="bd-bar">
-<i style="width:74.2%">
-</i>
-</span>
-</button>
-<button class="bd-r" data-a="bdOpen" data-v="g:gB">
-<span class="bd-rt">
-<span class="grow">
-<b>T2 du Port</b>
-<span class="sub">vaut 75 850&nbsp;€, reste 35 358&nbsp;€ à payer</span>
-</span>
-<span class="bd-rv">
-<span class="num">40 492&nbsp;€</span>
-<span class="sub">à vous</span>
-</span>
-</span>
-<span class="bd-bar">
-<i style="width:53.4%">
-</i>
-</span>
-</button>
-<button class="bd-r" data-a="bdOpen" data-v="g:gC">
-<span class="bd-rt">
-<span class="grow">
-<b>T3 République</b>
-<span class="sub">vaut 112 740&nbsp;€, reste 77 031&nbsp;€ à payer</span>
-</span>
-<span class="bd-rv">
-<span class="num">35 709&nbsp;€</span>
-<span class="sub">à vous</span>
-</span>
-</span>
-<span class="bd-bar">
-<i style="width:31.7%">
-</i>
-</span>
-</button>
-<button class="btn bd-add" data-a="bwOpen" data-v="">Ajouter un bien ou une dette</button>
-<div class="bd-lg">
-<span>
-<i>
-</i>à vous</span>
-<span>
-<i class="due">
-</i>encore dû</span>
-</div>
-</section>
 <section>
 <div style="display:flex;justify-content:space-between;align-items:center">
 <h2 style="margin:0">Projets</h2>
@@ -310,4 +247,57 @@
 </div>
 <button class="fab glass" data-a="newSaving" aria-label="Ajouter un livret">+</button>
 </nav>
+<div id="wiz" class="bw" style="animation:none" role="dialog" aria-modal="true" aria-label="Voiture">
+<div class="bw-h">
+<span class="mut">Voiture</span>
+<button class="link" data-a="bwClose">Fermer</button>
+</div>
+<div class="wz-rail" aria-hidden="true">
+<span class="ok">
+</span>
+<span class="cur">
+</span>
+<span class="">
+</span>
+<span class="">
+</span>
+<span class="">
+</span>
+</div>
+<div class="wz-body" data-st="ckind">
+<h1>Quel contrat ?</h1>
+<div class="bw-rs">
+<button class="bw-r on" data-a="cgSet" data-k="kind" data-v="loa" aria-pressed="true">
+<span class="grow">
+<b>LOA</b>
+<span class="sub">je pourrai l'acheter à la fin</span>
+</span>
+</button>
+<button class="bw-r" data-a="cgSet" data-k="kind" data-v="lld" aria-pressed="false">
+<span class="grow">
+<b>LLD</b>
+<span class="sub">je la rendrai à la fin</span>
+</span>
+</button>
+</div>
+<div class="bw-f txt">
+<label for="bw-C-name">Nom</label>
+<span class="bw-i">
+<input id="bw-C-name" maxlength="60" autocomplete="off" placeholder="Citadine, SUV…" value="" data-in="bw" data-v="C:name">
+</span>
+</div>
+<div class="bw-f half">
+<label for="bw-C-v">Prix de la voiture</label>
+<span class="bw-i">
+<input id="bw-C-v" inputmode="decimal" autocomplete="off" placeholder="facultatif" value="" data-in="bw" data-v="C:v">
+<span class="num">€</span>
+</span>
+</div>
+<p class="mut lw-n">Avec son prix, l'app dira si l'acheter à la fin vaut le coup.</p>
+<div class="wz-foot">
+<button class="btn" data-a="bwPrev" aria-label="Précédent">‹</button>
+<button class="btn pri" data-a="bwNext">Suivant</button>
+</div>
+</div>
+</div>
 </div>

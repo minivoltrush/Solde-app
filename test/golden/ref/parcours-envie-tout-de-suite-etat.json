@@ -456,7 +456,8 @@
    "wk": true,
    "recv": true,
    "prog": true,
-   "env": true
+   "env": true,
+   "car": true
   }
  },
  "invest": {
