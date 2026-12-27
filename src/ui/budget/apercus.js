@@ -3,8 +3,8 @@
    les cycles, Changer de situation).
    Dépend de : E.budgetDays (calc/budget.js), weekDays, hChain, ecartWord, realPace (calc/history.js), E.cycleCurves, E.situation, fluxSVG (solde/flux.js),
    aboData (solde/abonnements.js), rvTot, pdTot (previsionnel/), pgName (epargne/programme.js), blE (solde/bilan.js).
-   Règle : un aperçu montre de vraies données, jamais un exemple ; ce qui n'a rien à montrer n'y est pas ; coupée dans Fonctions optionnelles, une ligne
-   n'y est pas et une vignette reste à sa place, grise et verrouillée (verrou.js). */
+   Règle : un aperçu montre de vraies données, jamais un exemple ; une vignette qui n'a encore rien à montrer reste là, son dessin vide en pointillés, avec
+   ce qui la remplira (AP_VD) ; coupée dans Fonctions optionnelles, une ligne n'y est pas et une vignette reste à sa place, grise et verrouillée (verrou.js). */
 const AP_W = 92, AP_H = 32, apSvg = (x, w, h) => `<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 ${w || AP_W} ${h || AP_H}" width="${w || AP_W}" height="${h || AP_H}" aria-hidden="true">${x}</svg>`;
 const apNum = (v, u, c) => `<span class="bu-v"><b class="num${c ? ' ' + c : ''}">${v}</b><span>${u}</span></span>`;
 /* Chaque mois : les sorties du cycle, un trait par jour ; grises, déjà parties ; bleues, à venir ; rouges, en retard, comme sur sa page (racine carrée : les petites se voient) */
@@ -52,14 +52,41 @@ function apSit() {
   const Z = E.situation(S, T(), S.sit), top = Math.max(Z.now.in, Z.now.out, Z.next.in, Z.next.out, 1), bar = (X, y, c, on) => { const w = X.out / top * 144, f = Math.max(0, X.free) / top * 144; return (on ? `<rect x="0" y="${y}" width="${Math.max(3, w).toFixed(1)}" height="11" rx="4" fill="${c}"/>` : `<rect x=".6" y="${y + .6}" width="${Math.max(3, w - 1.2).toFixed(1)}" height="9.8" rx="4" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="3 2"/>`) + (f > 6 ? `<rect x="${(w + 2.6).toFixed(1)}" y="${y + .6}" width="${(f - 3.2).toFixed(1)}" height="9.8" rx="4" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="3 2" stroke-opacity=".6"/>` : ''); };
   return { Z, g: apSvg(bar(Z.now, 8, '#575A63', true) + bar(Z.next, 25, '#2236D9', Z.n > 0), 146, 44) };
 }
-/* une vignette, et une rangée de vignettes sous son titre (aussi pour raccourcis.js) ; k : la clé de sa fonction optionnelle (verrou.js) */
-const buTile = (a, v, t, sub, g, k) => `<button class="bu-c"${k ? ` data-lk="${k}"` : ''} data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${t}</b><span class="sub">${sub}</span></span>${k ? `<span class="lk-d">${g}</span>` : g}</button>`;
-const buTiles = (t, L) => L.length ? `<section class="bu-cs"><h2>${t}</h2><div>${L.join('')}</div></section>` : '';
+/* une vignette, et une rangée de vignettes sous son titre (aussi pour raccourcis.js) ; k : la clé de sa fonction optionnelle (verrou.js) ;
+   vd : rien à montrer encore, et ce qui la remplira (« + » devant : un toucher suffit ; sinon, il faut attendre) */
+const buTile = (a, v, t, sub, g, k, vd) => `<button class="bu-c${vd ? ' vd' : ''}"${k ? ` data-lk="${k}"` : ''} data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${t}</b><span class="sub">${sub}${vd ? `<span class="vd-a${vd[0] === '+' ? ' on' : ''}">${vd}</span>` : ''}</span></span>${k ? `<span class="lk-d">${g}</span>` : g}</button>`;
+/* une rangée : les vignettes remplies d'abord, les vides (L.z) ensuite */
+const buList = () => Object.assign([], { z: [] }), buAll = L => L.concat(L.z).join(''), buAdd = (L, h, vd) => (vd ? L.z : L).push(h);
+const buTiles = (t, L) => buAll(L) ? `<section class="bu-cs"><h2>${t}</h2><div>${buAll(L)}</div></section>` : '';
+const raDash = (x, y, w, h, r) => `<rect x="${x + .6}" y="${y + .6}" width="${(w - 1.2).toFixed(1)}" height="${(h - 1.2).toFixed(1)}" rx="${r}" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+/* les dessins vides, en pointillés gris : la forme qu'aura chacun une fois rempli */
+const AP_VD = (() => {
+  const G = '#B9BCC5', ln = (d, w) => `<path d="${d}" fill="none" stroke="${G}" stroke-width="${w || 1.6}" stroke-dasharray="3 2.4" stroke-linejoin="round" stroke-linecap="round"/>`, bx = (x, y, w, h, r) => raDash(x, y, w, h, r == null ? 3 : r), ax = y => `<path d="M0 ${y}H144" stroke="#D9DBE1" stroke-width="1.2"/>`, g = x => apSvg(x, 146, 44);
+  return {
+    flux: () => g(bx(0, 7, 5, 30, 2) + [[2, 12], [17, 9], [29, 13]].map(([y, h], k) => ln(`M8 ${11 + k * 11}C70 ${11 + k * 11} 74 ${y + h / 2} 134 ${y + h / 2}`, 1.3) + bx(138, y, 6, h, 2)).join('')),
+    abos: () => g([[0, 58], [60, 40], [102, 26], [130, 14]].map(([x, w]) => bx(x, 12, w, 20, 4)).join('')),
+    compare: () => g(ln('M1 6H26V14H52V19H82V28H112V37H142') + ln('M1 12H34V22H70V25H100V33H142', 1.2)),
+    sit: () => g(bx(0, 8, 100, 11, 4) + bx(0, 25, 78, 11, 4)),
+    film: () => g([20, 34, 26, 40].map((h, k) => bx(k * 26, 43 - h, 23, h)).join('') + `<circle cx="130" cy="22" r="12.4" fill="none" stroke="${G}" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M126.4 16v12l9.6-6z" fill="${G}"/>`),
+    wrap: () => g(ax(26) + [[8, 18], [26, 10], [14, 12], [26, 14], [4, 22]].map(([y, h], k) => bx(k * 29 + 3, y, 22, h)).join('')),
+    bilan: () => g(ax(40) + ln('M1 6H30V13H62V20H92V27H120V33H138') + `<circle cx="139" cy="33" r="3" fill="none" stroke="${G}" stroke-width="1.4"/>`),
+    ticket: () => g(`<path d="M2 1H142V38${'l-3.5 4l-3.5 -4'.repeat(20)}Z" fill="none" stroke="${G}" stroke-width="1.2" stroke-dasharray="3 2" stroke-linejoin="round"/>` + [0, 1, 2, 3, 4, 5, 6].map(k => `<rect x="${12 + k * 12}" y="30" width="8" height="1.6" rx=".8" fill="${G}"/>`).join('')),
+    blocs: () => g(bx(0, 0, 84, 44) + bx(87, 0, 57, 25) + bx(87, 28, 32, 16) + bx(122, 28, 22, 16)),
+    biens: () => g(ln('M2 43V20.5L22 3L42 20.5V43Z') + ln('M18 43V31.5a4 4 0 0 1 8 0V43', 1.2) + `<path d="M60 37H134" stroke="${G}" stroke-width="2" stroke-linecap="round" stroke-dasharray=".1 5"/><path d="M134 38V14" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/><path d="M134 14.5L121 19L134 23.5Z" fill="none" stroke="${G}" stroke-width="1.4" stroke-linejoin="round"/>`),
+    stats: () => g(ax(43) + ln('M2 38L26 33L50 35L74 24L98 26L120 14L138 7') + `<circle cx="139" cy="7" r="3" fill="none" stroke="${G}" stroke-width="1.4"/>`),
+    xray: () => g(bx(0, 0, 50, 44) + bx(52, 0, 40, 26) + bx(52, 28, 40, 16) + bx(94, 0, 28, 20) + bx(124, 0, 20, 20) + bx(94, 22, 24, 22) + bx(120, 22, 24, 22)),
+    age: () => g(bx(2, 17, 140, 10, 5) + [30, 100].map(x => ln(`M${x} 9V35`)).join('')),
+    dort: () => g(ln('M1 5H22V17H44V6H66V20H88V8H112V19H143') + bx(0, 27, 144, 16)),
+    patri: () => g(bx(0, 12, 62, 20, 4) + bx(64, 12, 48, 20, 4) + bx(114, 12, 30, 20, 4)),
+    chute: () => g(ax(12) + ln('M1 12L28 14L48 38L66 34L88 27L112 18L142 6')),
+    cible: () => g([[7, [52, 50, 38]], [25, [60, 42, 38]]].map(([y, W]) => { let x = 0; return W.map(w => { const r = bx(x, y, w, 13, 4); x += w + 2; return r; }).join(''); }).join(''))
+  };
+})();
 function budTiles() {
-  const out = [];
-  lkAdd(out, 'flux', () => { const F = fluxData('type'); if (!(F.tin && fxBase(F) > 0)) return null; const G = fluxFold(F); return ['fluxGo', '', 'Cash flow', 'où part la paie', fluxSVG(G, fluxLayout(G, AP_FX), '', true)]; });
-  lkAdd(out, 'abos', () => { const D = aboData(); if (!D || D.empty) return null; const mx = D.L[0].year || 1, gap = 2 * (D.L.length - 1); let x = 0; return ['aboGo', '', 'Abonnements', blE(D.tot / 12) + ' par mois', apSvg(D.L.map(a => { const w = Math.max(2, a.year / D.tot * (144 - gap)), r = `<rect x="${x.toFixed(1)}" y="12" width="${w.toFixed(1)}" height="20" rx="${Math.min(4, w / 2).toFixed(1)}" fill="#7B4FD6" fill-opacity="${(.35 + .6 * a.year / mx).toFixed(2)}"/>`; x += w + 2; return r; }).join(''), 146, 44)]; });
-  lkAdd(out, 'compare', () => { const g = apCmp(); return g && ['view', 'cmp', 'Comparer les cycles', 'celui-ci et ceux d\'avant', g]; });
-  { const { Z, g } = apSit(); if (Z.now.in || Z.now.out) out.push(buTile('sitOpen', '', 'Changer de situation', Z.n ? 'libre : ' + blE(Z.now.free) + ' → ' + blE(Z.next.free) : 'autre loyer, autre salaire', g)); }
+  const out = buList(), pay = '+ renseigner votre paie';
+  lkAdd(out, 'flux', () => { const F = fluxData('type'); if (!(F.tin && fxBase(F) > 0)) return ['sub', 'pay', LK.flux[0], LK.flux[1], AP_VD.flux(), pay]; const G = fluxFold(F); return ['fluxGo', '', 'Cash flow', 'où part la paie', fluxSVG(G, fluxLayout(G, AP_FX), '', true)]; });
+  lkAdd(out, 'abos', () => { const D = aboData(); if (!D || D.empty) return [...(S.monthly.length ? ['aboGo', ''] : ['sub', 'monthly']), LK.abos[0], LK.abos[1], AP_VD.abos(), '+ en indiquer un']; const mx = D.L[0].year || 1, gap = 2 * (D.L.length - 1); let x = 0; return ['aboGo', '', 'Abonnements', blE(D.tot / 12) + ' par mois', apSvg(D.L.map(a => { const w = Math.max(2, a.year / D.tot * (144 - gap)), r = `<rect x="${x.toFixed(1)}" y="12" width="${w.toFixed(1)}" height="20" rx="${Math.min(4, w / 2).toFixed(1)}" fill="#7B4FD6" fill-opacity="${(.35 + .6 * a.year / mx).toFixed(2)}"/>`; x += w + 2; return r; }).join(''), 146, 44)]; });
+  lkAdd(out, 'compare', () => { const g = apCmp(); return ['view', 'cmp', LK.compare[0], LK.compare[1], g || AP_VD.compare(), g ? '' : 'au prochain cycle']; });
+  { const { Z, g } = apSit(); if (Z.now.in || Z.now.out) out.push(buTile('sitOpen', '', 'Changer de situation', Z.n ? 'libre : ' + blE(Z.now.free) + ' → ' + blE(Z.next.free) : 'autre loyer, autre salaire', g)); else out.z.push(buTile('sub', 'pay', 'Changer de situation', 'autre loyer, autre salaire', AP_VD.sit(), '', pay)); }
   return buTiles('Regarder de plus près', out);
 }

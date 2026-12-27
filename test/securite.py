@@ -266,9 +266,13 @@ def envies(b, err):
     geste('attente', [('wiOpen', 'v1', 'Possible à la paie'), ('wiGrid', ''), ('wiSave', '', 'possible le'), ('mixOpen', '', 'Vos envies'), ('close', '')])
     for t, v in [('sub', 'trips'), ('sub', 'monthly'), ('sub', 'prog'), ('sub', 'notif'), ('sub', 'options'), ('sub', 'ai')]: act('tab', 'settings'); act(t, v); vu('réglages › ' + v)
     def tout(st): G.RACC(st); [x.update(ico=PIEGE) for x in st['trips']]; [x.update(name=PIEGE) for x in st['goods'] + st['loans']]; st['projects'] = [{'id': 'pj', 'name': PIEGE, 'goal': 900000, 'accts': [a['id'] for a in st['savings']]}]
+    def bientot(st): G.NEUF(st); st['envies'] = {'list': [], 'log': [], 'plan': [], 'past': []}; st['trips'] = [{'id': PIEGE, 'name': PIEGE, 'ico': PIEGE, 'start': 20800, 'end': 20803, 'budget': 20000}]
+    depart('cartes vides', bientot); act('tab', 'budget'); vu('budget › cartes vides', 'à la fin de'); pg.locator('.vd[data-a=openTrip]').click(); pg.wait_for_timeout(80); vu('budget › le film à venir')
     depart('toutes les fonctionnalités', tout); act('tab', 'invest'); pg.wait_for_timeout(300); act('tab', 'budget'); vu('budget › toutes les cartes', 'le film de vos dépenses')
     if not pg.locator('.bu-cs.ra [data-a=projEdit]').count() or 'onerror=' not in pg.evaluate("() => document.querySelector('.bu-cs.ra').textContent"): err.append('budget : les noms piégés ne sont pas affichés tels quels')
-    pg.locator('[data-a=filmOpen]').click(); pg.wait_for_timeout(200); vu('budget › film'); depart('attente', G.ENVIE(G.AISE, 24900, 9000))
+    act('tab', 'home'); pg.locator('button.dr').click(); pg.wait_for_timeout(100); vu('accueil › avec les projets', 'Voyages et projets compris')
+    if 'onerror=' not in pg.evaluate("() => document.querySelector('.dr-x').textContent"): err.append('accueil : le nom piégé d\'un projet n\'est pas affiché tel quel')
+    act('tab', 'budget'); pg.locator('[data-a=filmOpen]').click(); pg.wait_for_timeout(200); vu('budget › film'); depart('attente', G.ENVIE(G.AISE, 24900, 9000))
     act('tab', 'savings'); vu('épargne'); act('tab', 'budget'); vu('budget', 'Fonctionnalités'); act('tab', 'home'); act('ravOpen'); vu('d\'où vient ce chiffre', 'vos envies')
     pg.close(); return n
 

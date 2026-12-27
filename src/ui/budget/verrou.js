@@ -5,8 +5,8 @@
    - Appui long sur une carte en couleur, plus long : le même geste la reverrouille.
    Dépend de : buTile (apercus.js), featVal, featModel, FEATS (reglages/reglages.js), CHG (chaque interrupteur, avec ses effets), msBuzz (socle/mesure.js).
    Règles : le changement est enregistré tout de suite, l'animation ne fait que l'habiller (un autre affichage peut la couper sans rien perdre) ; une carte
-   grise n'apparaît que si elle aurait quelque chose à montrer, sans aucun montant ; en veille avec la carte à débit différé, elle n'y est pas ; avec le
-   modèle Simplifié non plus : une ligne en bas de page nomme alors ce qui est coupé (budShort, raccourcis.js). */
+   grise ne montre aucun montant, et son dessin est vide tant que la fonction n'aurait rien à montrer ; en veille avec la carte à débit différé, elle n'y est
+   pas ; avec le modèle Simplifié non plus : une ligne en bas de page nomme alors ce qui est coupé (budShort, raccourcis.js). */
 const LK = {
   flux: ['Cash flow', 'où part la paie'], abos: ['Abonnements', 'ce qu\'ils coûtent sur un an'], compare: ['Comparer les cycles', 'celui-ci et ceux d\'avant'],
   annee: ['Votre année', 'le récap, carte par carte'], wrap: ['Votre semaine en Bourse', 'le récap du vendredi soir'], bilan: ['Bilan du dernier cycle', 'ce que le mois a laissé'],
@@ -18,11 +18,11 @@ const LK_ON = 650, LK_OFF = 950, LK_WAIT = { on: 90, off: 260 }; /* durée de l'
 const lkQuiet = () => featModel() === 'simple';
 const lkLock = c => `<span class="lk-i${c ? ' ' + c : ''}" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="o" cx="22" cy="22" r="17"/><circle class="r" cx="22" cy="22" r="19.5" pathLength="1"/><g class="p"><path class="s" d="M17.4 21.5V17.2a4.6 4.6 0 0 1 9.2 0V21.5"/><rect class="b" x="14.4" y="20.6" width="15.2" height="11.4" rx="3.2"/><circle class="k" cx="22" cy="26.3" r="1.6"/></g></svg></span>`;
 /* une carte coupée : la même, grise, son dessin sous le cadenas ; hi : la grande, en tête de groupe */
-const lkTile = (k, t, g, hi) => `<div class="bu-c lk${hi ? ' hi' : ''}" data-lk="${k}"><button class="lk-b" data-a="lkAsk" data-v="${k}" aria-label="${t}, fonction coupée"><span class="bu-ct"><b>${t}</b><span class="sub">${LK[k][1]}</span></span><span class="lk-d">${g}${lkLock()}</span></button></div>`;
-/* ajoute à L la carte de la fonction k ; f(allumée) rend [action, valeur, nom, texte, dessin], ou rien si elle n'a rien à montrer ; off reçoit ce que Simplifié cache */
+const lkTile = (k, t, g, hi, vd) => `<div class="bu-c lk${hi ? ' hi' : ''}${vd ? ' vd' : ''}" data-lk="${k}"><button class="lk-b" data-a="lkAsk" data-v="${k}" aria-label="${t}, fonction coupée"><span class="bu-ct"><b>${t}</b><span class="sub">${LK[k][1]}</span></span><span class="lk-d">${g}${lkLock()}</span></button></div>`;
+/* ajoute à L (buList) la carte de la fonction k ; f(allumée) rend [action, valeur, nom, texte, dessin], et en plus ce qui la remplira si elle est encore vide ; off reçoit ce que Simplifié cache */
 function lkAdd(L, k, f, off) {
   if (cdOn() && CD_OFF.has(k)) return; const on = featVal(k); if (!on && lkQuiet()) { if (off) off.push(k); return; }
-  const x = f(on); if (x) L.push(on ? buTile(...x, k) : lkTile(k, x[2], x[4]));
+  const x = f(on); buAdd(L, on ? buTile(...x.slice(0, 5), k, x[5]) : lkTile(k, x[2], x[4], false, x[5]), x[5]);
 }
 /* ---------- l'appui long ---------- */
 let lkG = null, lkEat = false;

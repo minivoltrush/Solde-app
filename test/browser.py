@@ -78,6 +78,20 @@ with sync_playwright() as p:
         if((document.querySelector('main h1')||{}).textContent!=='Budget'||document.querySelector('.sheet,#wrap')||Math.abs(scrollY-y)>2)out.push(nom+' : le retour ne ramène pas à Budget ('+scrollY+', '+y+')')}
       go('tab','budget');if(document.querySelector('.ra-m,.lk'))out.push('plus rien à activer, et la page le propose encore');return {noms,out}}"""); print('raccourcis de Budget :', ', '.join(r['noms'])); errs+=['raccourcis : '+x for x in r['out']]
     if len(r['noms'])!=21: errs.append('raccourcis : 21 attendus, '+str(len(r['noms'])))
+    # presque rien d'enregistré (4.4.1.3) : chaque carte est encore là, vide, dit ce qui la remplira, ouvre quelque chose et ramène à Budget ; aucun montant, aucun mot coupé ; coupée, elle est vide sous son cadenas
+    st=json.loads(G.STATE); G.NEUF(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300)
+    r=pg.evaluate("""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},V=()=>[...document.querySelectorAll('.bu-cs .bu-c.vd')],out=[],noms=[];
+      go('tab','budget');if(document.documentElement.scrollWidth>innerWidth)out.push('la page déborde');const n=V().length,tout=document.querySelectorAll('.bu-cs .bu-c').length;
+      for(let k=0;k<n;k++){go('tab','budget');const c=V()[k],nom=c.querySelector('b').textContent,aide=c.querySelector('.vd-a');noms.push(nom);if(!aide||!aide.textContent||!c.querySelector('svg'))out.push(nom+' : ni dessin, ni ce qui la remplira');if(/NaN|undefined|null|€|%"?</.test(c.outerHTML))out.push(nom+' : dessin ou texte faux');if([...c.querySelectorAll('b,.sub')].some(e=>e.scrollWidth>e.clientWidth+1))out.push(nom+' : un texte déborde');
+        c.scrollIntoView();const y=scrollY,av=document.querySelector('main').outerHTML;c.click();await new Promise(r=>setTimeout(r,40));const page=document.querySelector('main').outerHTML!==av,par=!!document.querySelector('.sheet,#wrap,.bw');if(!page&&!par)out.push(nom+' ne mène nulle part');if(/NaN|undefined/.test(document.body.innerText))out.push(nom+' : écran faux');
+        const l=document.querySelector('main [data-a=navBack]');if(page&&!/Budget/.test((l||{}).textContent))out.push(nom+' : le retour ne dit pas Budget');window.soldeBack();await new Promise(r=>setTimeout(r,40));
+        if((document.querySelector('main h1')||{}).textContent!=='Budget'||document.querySelector('.sheet,#wrap,.bw')||Math.abs(scrollY-y)>2)out.push(nom+' : le retour ne ramène pas à Budget')}
+      return {noms,out,tout}}"""); print('cartes vides :', ', '.join(r['noms'])); errs+=['carte vide : '+x for x in r['out']]
+    if len(r['noms'])!=19 or r['tout']!=24: errs.append('cartes vides : 19 sur 24 attendues, %d sur %d'%(len(r['noms']),r['tout']))
+    # l'accueil : la dépense par jour est hors projets, un toucher ajoute la même avec eux, un second la retire, et l'accueil rouvre sans eux
+    st=json.loads(G.STATE); G.RACC(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); av=lambda: pg.evaluate("()=>[document.querySelector('.dr-r').textContent,document.querySelectorAll('.dr-p').length,(document.querySelector('.dr-x')||{textContent:''}).textContent,document.documentElement.scrollWidth<=innerWidth]"); a0=av(); y0=pg.evaluate("()=>{document.querySelector('.dr').scrollIntoView({block:'center'});return scrollY}")
+    pg.locator('button.dr').click(); pg.wait_for_timeout(60); a1=av(); y1=pg.evaluate('()=>scrollY'); act('tab','budget'); act('tab','home'); a2=av(); pg.locator('button.dr').click(); pg.locator('button.dr').click(); a3=av()
+    if not (a0[1:]==[1,'',True] and 'hors projets' in a0[0] and a1[0]==a0[0] and a1[1]==2 and 'Lille' in a1[2] and a1[3] and abs(y1-y0)<3 and a2==a0 and a3==a0): errs.append('accueil, dépense par jour avec les projets : '+str([a0,a1,a2,a3,y0,y1]))
     # les cartes grises (4.4.1.2) : un toucher propose l'appui ou le réglage, un appui long active et rien d'autre, glisser annule, un appui long sur la couleur recoupe ; ni montant, ni trace de l'animation
     st=json.loads(G.STATE); G.RACO(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab','invest'); pg.wait_for_timeout(500); act('tab','budget')
     KEYS=pg.evaluate("()=>[...document.querySelectorAll('.bu-c.lk')].map(c=>c.dataset.lk)"); print('cartes grises :', ', '.join(KEYS)); dit=lambda x: errs.append('carte grise '+x)
@@ -85,20 +99,21 @@ with sync_playwright() as p:
     r=pg.evaluate("()=>{const h=document.documentElement,c=document.querySelector('.bu-c.hi.lk'),l=()=>getComputedStyle(c).backgroundColor.match(/\\d+/g).slice(0,3).reduce((a,x)=>a+Number(x),0)/3,o=[l()];h.classList.add('oled');o.push(l());h.classList.remove('oled');return o}")  # la grande carte garde ses vraies couleurs sur fond noir : son gris doit y être sombre
     if not (r[0]>200 and r[1]<40): dit(' en tête : son gris sur fond noir, '+str(r))
     reg=lambda k: json.loads(pg.evaluate("()=>localStorage.getItem('solde.v2')"))['settings'].get(k)
-    def appui(k,ms,bouge=0):  # le doigt (ici la souris) reste posé ms millisecondes sur la carte (minuteurs accélérés 20 fois par le faux pont)
+    def glisse(k):  # le doigt se pose puis glisse aussitôt, dans la même tâche : la charge de la machine n'y change rien ; il reste posé, bien plus que la durée d'un appui
+        pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');c.scrollIntoView({block:'center'});const q=c.getBoundingClientRect(),f=(t,y)=>(document.elementFromPoint(q.left+30,q.top+24)||c).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,isPrimary:true,pointerType:'touch',button:0,clientX:q.left+30,clientY:q.top+24+y}));f('pointerdown',0);f('pointermove',30)}",k); pg.wait_for_timeout(90); pg.evaluate("()=>document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,isPrimary:true}))"); pg.wait_for_timeout(110)
+    def appui(k,ms):  # le doigt (ici la souris) reste posé ms millisecondes sur la carte (minuteurs accélérés 20 fois par le faux pont)
         c=pg.locator('.bu-c[data-lk=%s]'%k); c.evaluate("e=>e.scrollIntoView({block:'center'})"); q=c.bounding_box(); pg.mouse.move(q['x']+30,q['y']+24); y=pg.evaluate('()=>scrollY'); pg.mouse.down()
-        if bouge: pg.mouse.move(q['x']+30,q['y']+24+bouge)
         pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(110); pg.evaluate("()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))"); return y
     for k in KEYS:
         t=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');return c.textContent+(/NaN|undefined|null/.test(c.outerHTML)?' FAUX':'')+([...c.querySelectorAll('b,.sub')].some(e=>e.scrollWidth>e.clientWidth+1)?' DÉBORDE':'')}",k)
         if any(x in t for x in ['€','%','FAUX','DÉBORDE']): dit(k+' : '+t)
         y=appui(k,1); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']'),h=c&&c.querySelector('.lk-h'),b=h&&h.querySelector('button');return h?[document.querySelectorAll('.lk-h').length,h.getBoundingClientRect().top>=c.querySelector('b').getBoundingClientRect().bottom-1||h.getBoundingClientRect().left>=c.querySelector('b').getBoundingClientRect().right-1]:null}",k)
         if e!=[1,True] or reg(k): dit(k+' : le toucher ne propose pas les deux choix, '+str(e))
-        pg.locator('.lk-h button').click(); pg.wait_for_timeout(40); e=pg.evaluate("()=>{const r=document.querySelector('.ft-hi'),b=r&&r.getBoundingClientRect();return [document.querySelector('main h1').textContent,!!b&&b.top>0&&b.bottom<innerHeight]}")
+        e=pg.evaluate("()=>{document.querySelector('.lk-h button').click();const r=document.querySelector('.ft-hi'),b=r&&r.getBoundingClientRect();return [document.querySelector('main h1').textContent,!!b&&b.top>0&&b.bottom<innerHeight]}")
         if e!=['Fonctions optionnelles',True]: dit(k+' : son réglage n\'est pas montré, '+str(e))
         pg.evaluate('()=>window.soldeBack()'); pg.wait_for_timeout(40)
         if pg.evaluate("()=>document.querySelector('main h1').textContent")!='Budget' or abs(pg.evaluate('()=>scrollY')-y)>2: dit(k+' : le retour ne ramène pas à la carte')
-        appui(k,90,30)
+        glisse(k)
         if reg(k): dit(k+' : activée en faisant défiler')
         y=appui(k,90); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');return [!!c&&!c.matches('.lk'),document.querySelectorAll('.lk-z,.lk-on,.hold,.lk-h,.bu-c:not(.lk) .lk-i').length,document.querySelector('main h1').textContent,!!document.querySelector('.sheet,#wrap')]}",k)
         if e!=[True,0,'Budget',False] or reg(k) is not True: dit(k+' : l\'appui long n\'active pas proprement, '+str(e))

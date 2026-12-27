@@ -29,7 +29,7 @@ const envName = e => e || 'Sans enveloppe';
 const envTag = e => `<span style="display:inline-block;padding:0 6px;border-radius:6px;background:${ENVCOL[e] || '#575A63'};color:#fff;font-size:10.5px;font-weight:700;line-height:16px;margin-right:4px">${esc(e === 'Compte-titres' ? 'CTO' : e === 'Assurance vie' ? 'AV' : e || '—')}</span>`;
 /* Valeur, coût et plus-value d'une ligne en euros. Le prix de revient est dans la devise de cotation, ou en euros si précisé. */
 function lineEur(h, q) {
-  const fk = q ? fx(q.cur) : null; if (fk == null) return null;
+  const fk = q && q.price != null ? fx(q.cur) : null; if (fk == null) return null; /* jamais de cours reçu : pas de valeur, plutôt qu'un calcul faux */
   const P = E.position(h, null, fk), ve = q.price * h.qty * fk, ce = h.pru || (h.orders && h.orders.length) ? P.costE : null;
   const cn = h.pru ? h.pru * h.qty : null, vn = q.price * h.qty; /* en devise de cotation */
   return { ve, ce, ge: ce == null ? null : ve - ce, gp: ce ? (ve / ce - 1) * 100 : null, gn: cn == null || h.pruCur === 'EUR' ? null : vn - cn, gnp: cn && h.pruCur !== 'EUR' ? (vn / cn - 1) * 100 : null, realE: P.realE, fxKnown: P.fxKnown };

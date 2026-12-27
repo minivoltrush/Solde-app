@@ -1,6 +1,7 @@
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.4.1.3', '27 déc.', ['Accueil : votre dépense par jour est hors voyages et projets ; touchez-la pour la voir avec eux.', 'Budget : une carte sans rien à montrer reste là, vide, et dit ce qui la remplira.', 'Budget : « Biens et dettes » est toujours là, pour ajouter un logement, une voiture ou un prêt.', 'Correctif : sans aucun cours reçu, la Bourse en chiffres et le bilan PDF affichaient un montant faux.']],
   ['4.4.1.2', '27 déc.', ['Budget : une fonction coupée garde sa carte, grise ; restez appuyé pour l\'activer, et de même pour la couper.', 'Budget : trois cartes de plus, vos biens et dettes, la Bourse en chiffres, et votre prochain voyage ou projet.', 'Budget : « Faire un virement » quitte les cartes.']],
   ['4.4.1.1', '27 déc.', ['Budget : « Fonctionnalités » s\'étoffe : film d\'un projet, semaine en Bourse, argent en blocs, ticket, crise simulée, bilan PDF…', 'Budget : tout en bas, les fonctions qu\'il vous reste à activer.', 'Bilan de cycle, ticket, blocs et PDF : le retour ramène à la page d\'où vous venez.']],
   ['4.4.1', '26 déc.', ['Budget : « Fonctionnalités », des raccourcis en bas de la page : « Et si… ? », envies, virement, argent qui dort, patrimoine.', 'Patrimoine et « L\'argent qui dort » : le retour ramène à la page d\'où vous venez.']],

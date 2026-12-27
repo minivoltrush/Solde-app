@@ -69,11 +69,18 @@ const coneTag = c => { const e = v => S.settings.hidden ? '••' : fmt(Math.ro
 /* Par jour : le prévu (selon le jour : la moyenne des jours qui restent, E.dayMean), votre rythme réel et le possible sur une même règle. Rien sans dépense du quotidien, ou s'il ne reste rien par jour.
    Le plein va jusqu'au prévu ; au-delà du possible, le prévu est hachuré : il ne tient pas jusqu'à la paie. Les deux étiquettes du haut gardent
    288 px à elles deux : proches, elles ne se chevauchent pas. */
-const paceLine = (P, own) => `<button class="pace" data-a="paceOpen"><span class="grow">${own ? `À votre rythme réel (${S.settings.hidden ? '••' : fmt(P.v)}/jour)` : 'À ce rythme'}, il restera <b${P.proj < 0 ? ' class="neg"' : ''}>${S.settings.hidden ? '••' : eur0(P.proj)}</b> ${cdW('la veille de paie', 'après le débit')}</span><span aria-hidden="true">›</span></button>`;
-function dayRule(can, P, all, plan) {
-  if (!S.daily.on || !(S.daily.amount > 0) || !(can > 0)) return ''; const M = Math.max(plan, can, P ? P.vd : 0), x = v => (v / M * 100).toFixed(2), H = v => S.settings.hidden ? '••' : fmt(v).replace(',00', '');
-  const L = [['budget prévu', plan], ['à ne pas dépasser', can]].sort((a, b) => a[1] - b[1]), far = Math.max(62, L[1][1] / M * 100);
-  return `<div class="dr-t">Vos dépenses, par jour${all ? ', quotidien compris' : ''}</div><div class="dr"><div class="dr-b"><i class="can" style="width:${x(can)}%"></i><i class="ok" style="width:${x(Math.min(plan, can))}%"></i>${plan > can ? `<i class="over" style="left:${x(can)}%;width:${x(plan - can)}%"></i>` : ''}</div><span class="dr-l" style="left:0">${L[0][0]} <b>${H(L[0][1])}</b></span><span class="dr-l" style="right:min(${(100 - far).toFixed(2)}%,calc(100% - 288px))">${L[1][0]} <b>${H(L[1][1])}</b></span>${P ? `<i class="dr-p" style="left:${x(P.vd)}%"></i><span class="dr-r" style="left:clamp(96px,${x(P.vd)}%,calc(100% - 96px))">vous dépensez en vrai <b>${H(P.vd)}</b></span>` : ''}</div>${P ? paceLine(P) : ''}`;
+const paceLine = (P, own, tr) => `<button class="pace" data-a="paceOpen"><span class="grow">${own ? `À votre rythme réel (${S.settings.hidden ? '••' : fmt(P.v)}/jour)` : tr ? 'Hors projets' : 'À ce rythme'}, il restera <b${P.proj < 0 ? ' class="neg"' : ''}>${S.settings.hidden ? '••' : eur0(P.proj)}</b> ${cdW('la veille de paie', 'après le débit')}</span><span aria-hidden="true">›</span></button>`;
+/* Le rythme réel ne compte ni voyage ni projet. X (paceTrips, null sans dépense de projet sur 30 jours) : toucher la règle montre aussi le rythme avec eux,
+   un second repère, creux, et ce que chaque projet a coûté ; rien n'est gardé, l'accueil rouvre sans eux (ui.drT, remis à zéro par A.tab) et « il
+   restera » n'en tient jamais compte. an : la règle vient d'être touchée, les traits glissent de l'ancienne échelle à la nouvelle. */
+function dayRule(can, P, all, plan, X) {
+  if (!S.daily.on || !(S.daily.amount > 0) || !(can > 0)) return ''; if (!P) X = null; const op = !!X && !!ui.drT, an = X && ui.drAn; ui.drAn = false;
+  const vt = X ? Math.max(0, P.vd + X.v - P.v) : 0, M0 = Math.max(plan, can, P ? P.vd : 0), M1 = Math.max(M0, vt), M = op ? M1 : M0, W = op ? M0 : M1, x = v => (v / M * 100).toFixed(2), H = v => S.settings.hidden ? '••' : fmt(v).replace(',00', '');
+  const o = v => an ? `;--o:${(v / W * 100).toFixed(2)}%` : '', g = an ? ' go' : '', L = [['budget prévu', plan], ['à ne pas dépasser', can]].sort((a, b) => a[1] - b[1]), far = Math.max(62, L[1][1] / M * 100), hw = X ? 122 : 96;
+  const bar = `<span class="dr-b${g}"><i class="can" style="width:${x(can)}%${o(can)}"></i><i class="ok" style="width:${x(Math.min(plan, can))}%${o(Math.min(plan, can))}"></i>${plan > can ? `<i class="over" style="left:${x(can)}%;width:${x(plan - can)}%"></i>` : ''}</span><span class="dr-l" style="left:0">${L[0][0]} <b>${H(L[0][1])}</b></span><span class="dr-l" style="right:min(${(100 - far).toFixed(2)}%,calc(100% - 288px))">${L[1][0]} <b>${H(L[1][1])}</b></span>`;
+  const real = P ? `<i class="dr-p${g}" style="left:${x(P.vd)}%${o(P.vd)}"></i>${op ? `<i class="dr-p tr${g}" style="left:${x(vt)}%${o(P.vd)}"></i>` : ''}<span class="dr-r" style="left:clamp(${hw}px,${x(P.vd)}%,calc(100% - ${hw}px))">vous dépensez en vrai <b>${H(P.vd)}</b>${X ? '<u>hors projets</u>' : ''}</span>` : '';
+  const n = X ? X.L.slice(0, 3).map(y => (t => `${tripIco(t)} ${esc(t.name)} ${S.settings.hidden ? '••' : eur0(y.a)}`)(tripOf(y.id))).join(' · ') + (X.L.length > 3 ? '…' : '') : '';
+  return `<div class="dr-t">Vos dépenses, par jour${all ? ', quotidien compris' : ''}</div>${X ? `<button class="dr" data-a="drTrips" aria-expanded="${op}" aria-label="Vos dépenses par jour, avec ou sans vos voyages et projets">${bar}${real}</button>` : `<div class="dr">${bar}${real}</div>`}${op ? `<div class="dr-x${g}"><i></i><span>Voyages et projets compris : <b>${H(vt)}</b><span class="sub">${n}, sur 30 jours</span></span></div>` : ''}${P ? paceLine(P, 0, op) : ''}`;
 }
 function home() {
   if (ui.view === 'carte') { if (!cdOn()) ui.view = null; else return cdView(); }
@@ -93,7 +100,7 @@ function home() {
   if (ui.view === 'trip' || ui.view === 'trecap') return tripView();
   const s = E.summary(S, T()), X = ravNow(s), qOn = X.parts.q.on, ref = S.daily.on ? E.dayMean(S, s).a : 1300, diff = X.perDay === null ? 0 : X.perDay - ref;
   /* la règle compte tout ce qui se dépense : quand le quotidien est retiré du reste à vivre (Composer), sa part revient dans la limite */
-  const PC = realPace(), RL = X.perDay === null ? '' : dayRule(qOn ? Math.round((X.v + X.parts.q.a) / Math.max(1, s.days - s.tripD)) : X.perDay, PC, qOn, ref);
+  const PC = realPace(), RL = X.perDay === null ? '' : dayRule(qOn ? Math.round((X.v + X.parts.q.a) / Math.max(1, s.days - s.tripD)) : X.perDay, PC, qOn, ref, paceTrips(PC));
   const fr = fresh(s.age);
   /* À venir : jusqu'à la paie comprise (avec la carte : jusqu'à son débit) ; la suite est repliée (ui.upAll) */
   const all = s.card ? cdList(s) : E.ops(S, S.anchor, s.next.i, false, T()), cut = all.filter(e => e.i <= (s.card ? s.card.d : s.pay.i)).length, list = ui.upAll ? all : all.slice(0, cut), rest = all.length - cut;
@@ -162,4 +169,8 @@ Object.assign(A, {
   range: v => { ui.range = v; ui.hover = null; ui.pan = 0; },
   panNow: () => { ui.pan = 0; ui.hover = null; },
   upMore: () => { ui.upAll = !ui.upAll; }
+});
+/* actions (data-a) */
+Object.assign(A, {
+  drTrips: () => { ui.drT = !ui.drT; ui.drAn = true; }
 });

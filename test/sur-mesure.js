@@ -119,6 +119,23 @@ module.exports = function (E, eq) {
       const e = H.dailyEstimate(), p = H.realPace(), q = H.dailyStats(), c = H.hCycleStats(D(18), D(31)); return [[e && e.v, p && p.v, q && Math.round(q.med), c.spend, c.plan, c.trips].join(), H.hWeekType(H.hChain()).every(v => v == null || Math.round(v) === 1400), H.ownDays(D(18), 14).filter(x => x.i < D(24) || x.i > D(27)).every(x => Math.abs(x.spent - x.cov * 100) < 1)].join(); };
     [[1, 22], [1, 13], [1, 9], [2, 19]].forEach(([k, h]) => eq(`quotidien habituel : une mise à jour tous les ${k} j à ${h} h, sans rien du voyage`, go(k, h), '1400,1400,1400,1400,1400,4,true,true'));
     eq('quotidien habituel : trop peu de jours hors du voyage, pas d\'estimation', go(5, 19).split(',')[0], ''); }
+  /* accueil, « vous dépensez en vrai » : 14 € par jour, et des projets. Que leurs dépenses soient notées le jour même, le lendemain, dix jours après, avant le
+     départ, après le retour, ou débitées plus tard, le rythme reste 14 € ; compter les projets (paceTrips) est à part, et vaut ce qu'ils ont coûté. Seule une
+     dépense de projet jamais notée, chez soi, ne se distingue pas du quotidien. [rythme, avec les projets, leur coût] */
+  { const V = 1400, VOY = Object.assign({}, LY, { start: D(24), end: D(27) }), CH = { name: 'Cadeaux', home: 1, start: D(20), end: D(27), budget: 40000 }, jours = f => { for (let n = 18; n <= 31; n++) f(n); };
+    const note = (n, a, o) => { const x = gift(n, a, o), f = x.i <= S.anchor ? E.tripFind(S, H.hChain(), x) : null; S = E.tripPut(S, x, f ? f.k : null, f && f.u); live(); }, vie = n => n >= 24 && n <= 27 ? 7000 : V, lit = () => { const p = H.realPace(), x = H.paceTrips(p); return [p.v, x && x.v, x && x.a].join(); };
+    [['chez soi, deux cadeaux notés le jour même', CH, () => jours(n => { const g = n === 21 || n === 24; if (g) { at(n, 18); note(n, 9000, { id: 'g' + n, label: 'Cadeau ' + n }); } upd(n, V + (g ? 9000 : 0)); }), '1400,2686,18000'],
+      ['chez soi, noté le lendemain', CH, () => jours(n => { upd(n, V + (n === 21 ? 9000 : 0)); if (n === 22) { at(22, 23); note(21, 9000); } }), '1400,2043,9000'],
+      ['chez soi, noté dix jours après', CH, () => { jours(n => upd(n, V + (n === 21 ? 9000 : 0))); at(31, 23); note(21, 9000); }, '1400,2043,9000'],
+      ['chez soi, débité deux jours après', CH, () => jours(n => { if (n === 21) { at(21, 18); note(21, 9000); } upd(n, V + (n === 23 ? 9000 : 0)); }), '1400,2043,9000'],
+      ['chez soi, jamais noté', CH, () => jours(n => upd(n, V + (n === 21 ? 9000 : 0))), '2043,,'],
+      ['voyage à 70 € par jour', VOY, () => jours(n => upd(n, vie(n))), '1400,3000,28000'],
+      ['voyage, billets payés et notés avant', VOY, () => { at(19, 18); note(19, 12000, { label: 'Billets' }); jours(n => upd(n, vie(n) + (n === 19 ? 12000 : 0))); }, '1400,3857,40000'],
+      ['voyage, billets notés à la fin', VOY, () => { jours(n => upd(n, vie(n) + (n === 19 ? 12000 : 0))); at(31, 23); note(19, 12000, { label: 'Billets' }); }, '1400,3857,40000'],
+      ['voyage, taxi payé après le retour', VOY, () => jours(n => { if (n === 29) { at(29, 18); note(29, 8000, { label: 'Taxi' }); } upd(n, vie(n) + (n === 29 ? 8000 : 0)); }), '1400,3571,36000'],
+      ['sur mesure, cadeau noté', Object.assign({}, VOY, { adv: Object.assign({}, FETE) }), () => jours(n => { const g = n === 25; if (g) { at(25, 18); note(25, 14000); } upd(n, n >= 24 && n <= 27 ? 3000 + (g ? 14000 : 0) : V); }), '1400,2857,26000']
+    ].forEach(([nom, tr, f, w]) => { start(tr); f(); eq('dépense par jour, ' + nom, lit(), w); if (nom === 'voyage, billets notés à la fin' || nom === 'sur mesure, cadeau noté') { const C = E.tripRecap(S, S.trips[0], D(31)); eq('avec les projets : le coût dit par le récap, ' + nom, C.total, Number(w.split(',')[2])); } });
+    start(VOY); eq('avec les projets : rien tant qu\'aucun n\'a coûté', H.paceTrips(H.realPace()), null); }
   /* tout est dépensé comme prévu, d'heure en heure : aucun écart nulle part (mises à jour, semaines, projet), où que tombent les mises à jour. Chaque
      heure pèse ce que pèse son jour (hWSplit) ; au retour, il reste ce que le quotidien laisse, pas un dépassement venu du voyage. Le disponible se lit
      dès le 21 : la semaine d'avant crédite aussi le jour de la première saisie, dont la dépense n'est pas connue */

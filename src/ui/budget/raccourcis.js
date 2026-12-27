@@ -1,14 +1,14 @@
 /* Budget · « Fonctionnalités », tout en bas de l'onglet : des raccourcis vers ce qui est rangé ailleurs dans l'app, en trois groupes, « Récaps », « Voir
    autrement », « Essayer, préparer », dans les mêmes vignettes que « Regarder de plus près » (apercus.js) ; une grande carte bleue en tête du premier.
-   Dépend de : buTile, apSvg (budget/apercus.js), lkAdd, lkTile, LK (budget/verrou.js), E.summary, wifState (solde/etsi.js), E.sprDays (calc/etaler.js), wiNow,
-   wiIco (envies/envies.js), dortData (epargne/dort.js), projInfo (epargne/projets.js), bdNow, bdName, bdLName (epargne/biens.js), E.goodCurve, patriData,
+   Dépend de : buTile, buList, buAdd, buAll, apSvg, raDash, AP_VD (budget/apercus.js), lkAdd, lkTile, LK (budget/verrou.js), E.summary, wifState
+   (solde/etsi.js), E.sprDays (calc/etaler.js), wiNow, wiIco (envies/envies.js), dortData (epargne/dort.js), projInfo (epargne/projets.js), bdNow, bdName, bdLName (epargne/biens.js), E.goodCurve, patriData,
    ntData, ntOn, ntTotal, bkItems (patrimoine/), yrData, ylAny (patrimoine/annee.js), E.tripRecap, vgFilm (previsionnel/recap.js), wrapData
    (bourse/semaine.js), chSum (bourse/chute.js), xrData (bourse/xray.js), tgAccts (bourse/cible.js), flowsOf (bourse/chiffres.js), clOf, clSyms
    (bourse/clotures.js), ageData (historique/age.js), E.ravSteps, ravNow (solde/composer.js), E.cycleCurves, weekDays, blE (solde/bilan.js).
    Règles : un raccourci ouvre l'outil lui-même, jamais une page intermédiaire, et le retour ramène à Budget ; le dessin vient de vraies données, en pointillés
-   s'il n'y en a pas encore ; un outil qui n'a rien à montrer n'y est pas ; un outil coupé dans Fonctions optionnelles reste à sa place, gris et verrouillé
-   (verrou.js). Rien ici de ce que la page montre déjà au-dessus. */
-const raDash = (x, y, w, h, r) => `<rect x="${x + .6}" y="${y + .6}" width="${(w - 1.2).toFixed(1)}" height="${(h - 1.2).toFixed(1)}" rx="${r}" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+   s'il n'y en a pas encore ; un outil qui n'a encore rien à montrer garde sa carte, vide, en fin de groupe, avec ce qui la remplira (« + » : un toucher ouvre
+   de quoi l'ajouter ; sinon, il faut attendre, et elle ouvre l'outil, qui l'explique) ; un outil coupé dans Fonctions optionnelles reste à sa place, gris et
+   verrouillé (verrou.js) ; « Votre année » n'est là qu'en décembre et en janvier, avec son récap. Rien ici de ce que la page montre déjà au-dessus. */
 /* des parts côte à côte, larges comme leur montant : [montant, couleur] ; to : la valeur que représente toute la largeur */
 function raBar(L, y, h, to) {
   const P = L.filter(p => p[0] > 0), sum = to || P.reduce((s, p) => s + p[0], 0), W = 144 - 2 * Math.max(0, P.length - 1); let x = 0;
@@ -27,7 +27,7 @@ function raEt() {
 }
 /* les envies, trois au plus, chacune à sa date sur un fil qui part d'aujourd'hui (plus pâle : hors de portée d'ici un an) ; aucune encore : un rond vide */
 function raWi(L) {
-  const line = x => `<path d="M4 22H${x}" stroke="#D9DBE1" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="#2236D9"/>`; if (!L.length) return apSvg(line(118) + '<circle cx="131" cy="22" r="12" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2"/>', 146, 44);
+  const line = x => `<path d="M4 22H${x}" stroke="#D9DBE1" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="${L.length ? '#2236D9' : '#B9BCC5'}"/>`; if (!L.length) return apSvg(line(118) + '<circle cx="131" cy="22" r="12" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2"/>', 146, 44);
   const t = T(), P = L.slice(0, 3), n = P.length, far = Math.max(1, ...P.map(x => (x.due == null ? t : x.due) - t)), X = P.map(x => x.due == null ? 131 : Math.max(28, (x.due - t) / far * 131)); for (let k = n - 1, m = 131; k >= 0; k--) { X[k] = Math.min(X[k], m); m = X[k] - 32; }
   return apSvg(line(131) + P.map((x, k) => `<circle cx="${X[k].toFixed(1)}" cy="22" r="14" fill="#F4F5F7"/><text x="${X[k].toFixed(1)}" y="28" font-size="17" class="ra-em" text-anchor="middle"${x.due == null ? ' opacity=".45"' : ''}>${wiIco(x.e)}</text>`).join(''), 146, 44);
 }
@@ -146,37 +146,39 @@ function raGood() {
   const l = D.loans.slice().sort((a, b) => b.x.due - a.x.due)[0]; return l && { v: 'l:' + esc(l.l.id), n: raCut(bdLName(l.l), 26), s: l.x.due ? Math.floor((l.x.amt - l.x.due) / Math.max(1, l.x.amt) * 100) + ' % remboursés' : 'remboursé', g: raBien(null, l.x) };
 }
 function budShort() {
-  if (!S.banks.length || !hasLog()) return ''; const t = T(), D = patriData(), H = S.invest.holdings.filter(h => !h.avId), inv = H.length > 0, G = [], off = [], tile = (L, ...x) => L.push(buTile(...x)), opt = (L, k, f) => lkAdd(L, k, f, off); let hero = '';
+  if (!S.banks.length || !hasLog()) return ''; const t = T(), D = patriData(), H = S.invest.holdings.filter(h => !h.avId), inv = H.length > 0, G = [], off = [], tile = (L, a, v, n, s, g, vd) => buAdd(L, buTile(a, v, n, s, g, '', vd), vd), opt = (L, k, f) => lkAdd(L, k, f, off); let hero = '';
+  const next = (S.trips || []).filter(x => x.end >= t).sort((a, b) => a.start - b.start)[0], line = '+ ajouter un titre', soon = 'dès que les cours seront là', liv = '+ ajouter un livret', sans = { wrap: ['helpOpen', 'wrap'], xray: ['xrOpen', ''], chute: ['chOpen', ''], cible: ['helpOpen', 'cible'] }, bou = k => inv ? [...sans[k], LK[k][0], LK[k][1], AP_VD[k](), soon] : ['newHolding', '', LK[k][0], LK[k][1], AP_VD[k](), line];
   /* Récaps : ce qui est passé, à revoir */
-  { const L = [], big = (a, v, n, s, g, k) => { hero = `<button class="bu-c hi"${k ? ` data-lk="${k}"` : ''} data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${n}</b><span class="sub">${s}</span></span>${k ? `<span class="lk-d">${g}</span>` : g}</button>`; };
+  { const L = buList(), big = (a, v, n, s, g, k) => { hero = `<button class="bu-c hi"${k ? ` data-lk="${k}"` : ''} data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${n}</b><span class="sub">${s}</span></span>${k ? `<span class="lk-d">${g}</span>` : g}</button>`; };
     if (E.yearFresh(t)) { const on = yrOn(); if (!on && lkQuiet()) off.push('annee'); else { let Y = null; try { Y = yrData(E.yearOf(t)); } catch (e) {} if (Y && (Y.on || ylAny(Y.y))) { if (on) big('yrOpen', Y.y, 'Votre année ' + Y.y, LK.annee[1], raYear(Y, t, true), 'annee'); else hero = lkTile('annee', 'Votre année ' + Y.y, raYear(Y, t), true); } } }
     const V = raLast(t); if (V) { const n = tripIco(V.tr) + ' ' + raCut(V.tr.name, 26), s = (V.film ? 'le film de vos dépenses' : 'ce qu\'il a coûté') + ', ' + blE(V.C.total); if (hero) tile(L, 'filmOpen', esc(V.tr.id), n, s, raFilm(V.C)); else big('filmOpen', esc(V.tr.id), n, s, raFilm(V.C, true)); }
-    if (inv) opt(L, 'wrap', () => { const m = wrapMonNow(), w = wrapData(m); return w && !w.empty ? ['wrapOpen', m, LK.wrap[0], `<span class="${tone(w.pct)}">${wrPc(w.pct)}</span>, ${esc(raLow(wrRange(w)))}`, raWeek(w)] : null; });
-    opt(L, 'bilan', () => { const c = E.cycleCurves(S, t, 2)[1]; return c && c.pts.length > 1 ? ['bilanOpen', c.end + 1, LK.bilan[0], 'fini à ' + blE(c.pts[c.pts.length - 1].v), raCyc(c)] : null; });
-    { const we = t - (t + 4) % 7; if ((S.log.find(l => !l.err) || { i: t }).i <= we) tile(L, 'view', 'recap', 'Ticket de la semaine', 'du ' + dm(we - 6) + ' au ' + dm(we), raTick(we)); }
+    else tile(L, next ? 'openTrip' : 'newTrip', next ? esc(next.id) : '', 'Le film d\'un voyage', 'vos dépenses en images', AP_VD.film(), next ? 'à la fin de «\u00a0' + raCut(next.name, 16) + '\u00a0»' : '+ prévoir un voyage');
+    opt(L, 'wrap', () => { const m = inv ? wrapMonNow() : 0, w = inv && wrapData(m); return w && !w.empty ? ['wrapOpen', m, LK.wrap[0], `<span class="${tone(w.pct)}">${wrPc(w.pct)}</span>, ${esc(raLow(wrRange(w)))}`, raWeek(w)] : bou('wrap'); });
+    opt(L, 'bilan', () => { const c = E.cycleCurves(S, t, 2)[1]; return c && c.pts.length > 1 ? ['bilanOpen', c.end + 1, LK.bilan[0], 'fini à ' + blE(c.pts[c.pts.length - 1].v), raCyc(c)] : ['helpOpen', 'bilan', LK.bilan[0], LK.bilan[1], AP_VD.bilan(), 'à la fin de celui-ci']; });
+    { const we = t - (t + 4) % 7; if ((S.log.find(l => !l.err) || { i: t }).i <= we) tile(L, 'view', 'recap', 'Ticket de la semaine', 'du ' + dm(we - 6) + ' au ' + dm(we), raTick(we)); else tile(L, 'helpOpen', 'notif', 'Ticket de la semaine', 'ce que chaque jour a coûté', AP_VD.ticket(), 'à partir du ' + dm(we + 7)); }
     G.push(['Récaps', L, hero]); }
   /* Voir autrement : ce qui est là aujourd'hui */
-  { const L = [], B = E.blocks(bkItems(D), 144 / 44); if (B.rects.length > 1) tile(L, 'blocsGo', '', 'Votre argent en blocs', `${BK_G[B.groups[0].id][0]} : ${bkPct(B.groups[0].v / B.tot * 100)}`, raBloc(B));
-    if ((S.goods || []).length || (S.loans || []).length) opt(L, 'biens', on => { const X = raGood(); return X && ['bdOpen', X.v, on ? X.n : LK.biens[0], X.s, X.g]; });
+  { const L = buList(), B = E.blocks(bkItems(D), 144 / 44); if (B.rects.length > 1) tile(L, 'blocsGo', '', 'Votre argent en blocs', `${BK_G[B.groups[0].id][0]} : ${bkPct(B.groups[0].v / B.tot * 100)}`, raBloc(B)); else tile(L, 'newSaving', '', 'Votre argent en blocs', 'chaque part à sa taille', AP_VD.blocs(), liv);
+    opt(L, 'biens', on => { const X = raGood(); return X ? ['bdOpen', X.v, on ? X.n : LK.biens[0], X.s, X.g] : ['bwOpen', '', LK.biens[0], 'logement, voiture, prêt', AP_VD.biens(), '+ ajouter un bien ou un prêt']; });
     opt(L, 'cascade', () => { const X = ravNow(); return ['ravOpen', '', LK.cascade[0], 'le reste à vivre, ' + blE(X.v), raCas(X)]; });
-    { const O = H.flatMap(h => (h.orders || []).map(o => o.i)).filter(Boolean), a = O.length ? Math.min(...O) : 0; if (a) { const r = t - a >= 365 ? E.xirr(flowsOf(H).F) : null; tile(L, 'openStats', '', 'La Bourse en chiffres', r == null ? 'gains, frais et habitudes' : `<span class="${tone(r)}">${wrPc(r * 100)}</span> par an`, raStat(H, a)); } }
-    if (inv) opt(L, 'xray', () => { const X = xrData(); return X.cos.length ? ['xrOpen', '', LK.xray[0], X.cos.slice(0, 2).map(c => esc(c.l)).join(', ') + '…', raEtf(X)] : null; });
-    opt(L, 'age', () => { const M = ageData(); return M && ['ageOpen', '', LK.age[0], esc(ageWord(M)) + ' avant d\'être dépensé', raAge(M)]; });
-    opt(L, 'dort', () => { const X = dortData(); return X && ['dortOpen', '', LK.dort[0], X.dz ? blE(X.dz) + ' sur votre compte' : 'rien de trop sur le compte', raDort(X)]; });
-    if (D.liv.length || S.invest.holdings.length || D.col || bdHas()) tile(L, 'view', 'patri', 'Patrimoine', money(ntTotal(D)), raPatri(D));
+    { const O = H.flatMap(h => (h.orders || []).map(o => o.i)).filter(Boolean), a = O.length ? Math.min(...O) : 0; if (a) { const r = t - a >= 365 ? E.xirr(flowsOf(H).F) : null; tile(L, 'openStats', '', 'La Bourse en chiffres', r == null ? 'gains, frais et habitudes' : `<span class="${tone(r)}">${wrPc(r * 100)}</span> par an`, raStat(H, a)); } else tile(L, 'bourseAdd', '', 'La Bourse en chiffres', 'gains, frais et habitudes', AP_VD.stats(), '+ ajouter un achat'); }
+    opt(L, 'xray', () => { const X = inv && xrData(); return X && X.cos.length ? ['xrOpen', '', LK.xray[0], X.cos.slice(0, 2).map(c => esc(c.l)).join(', ') + '…', raEtf(X)] : X && X.tot ? ['xrOpen', '', LK.xray[0], LK.xray[1], AP_VD.xray(), 'aucun fonds reconnu'] : bou('xray'); });
+    opt(L, 'age', () => { const M = ageData(); return M ? ['ageOpen', '', LK.age[0], esc(ageWord(M)) + ' avant d\'être dépensé', raAge(M)] : ['ageOpen', '', LK.age[0], LK.age[1], AP_VD.age(), 'après quelques mises à jour']; });
+    opt(L, 'dort', () => { const X = dortData(); return X ? ['dortOpen', '', LK.dort[0], X.dz ? blE(X.dz) + ' sur votre compte' : 'rien de trop sur le compte', raDort(X)] : ['dortOpen', '', LK.dort[0], LK.dort[1], AP_VD.dort(), 'après deux cycles suivis']; });
+    if (D.liv.length || S.invest.holdings.length || D.col || bdHas()) tile(L, 'view', 'patri', 'Patrimoine', money(ntTotal(D)), raPatri(D)); else tile(L, 'newSaving', '', 'Patrimoine', 'tout ce que vous avez', AP_VD.patri(), liv);
     G.push(['Voir autrement', L]); }
   /* Essayer, préparer : ce qui vient */
-  { const L = []; tile(L, 'wifOpen', '', 'Et si…\u00a0?', 'essayer une dépense', raWif());
-    if (inv) opt(L, 'chute', () => { const X = chSum(true); return X && ['chOpen', '', LK.chute[0], raLow(X.txt), raChute(X)]; });
-    { const tr = (S.trips || []).filter(x => x.end >= t).sort((a, b) => a.start - b.start)[0]; if (tr) tile(L, 'openTrip', esc(tr.id), tripIco(tr) + ' ' + raCut(tr.name, 26), tr.start > t ? (tr.start === t + 1 ? 'demain' : 'dans ' + days(tr.start - t)) + ', ' + blE(tr.budget) : tr.end === t ? 'dernier jour' : 'jour ' + (t - tr.start + 1) + ' sur ' + (tr.end - tr.start + 1), raVoy(tr, t)); else tile(L, 'newTrip', '', 'Un voyage, un projet', 'un budget rien que pour lui', raVoy(null, t)); }
-    if (inv) opt(L, 'cible', () => { const A = tgAccts(), a = A.find(x => x.set) || A[0]; return a && a.v > 0 ? ['tgOpen', '', LK.cible[0], a.set ? 'la part voulue de chaque titre' : 'à fixer, titre par titre', raBut(a)] : null; });
-    opt(L, 'envies', () => { const W = wiNow(), x = W[0]; return [...(x ? ['sub', 'trips'] : ['wiNew', '']), LK.envies[0], x ? raCut(x.e.name, 22) + (x.due == null ? '' : x.due <= t ? ', dès maintenant' : ', le\u00a0' + dm(x.due)) : LK.envies[1], raWi(W)]; });
-    if (D.liv.length || projBourse().length) { const P = (S.projects || []).map((p, k) => ({ p, k, f: p.goal > 0 ? projInfo(p, true).cur / p.goal : 0 })).sort((a, b) => (a.f >= 1) - (b.f >= 1) || b.f - a.f)[0]; if (P) tile(L, 'projEdit', P.k, raCut(P.p.name || 'Projet', 26), P.f >= 1 ? 'objectif atteint' : Math.floor(P.f * 100) + ' % de ' + blE(P.p.goal), raProj(Math.max(0, Math.min(1, P.f)))); else tile(L, 'projNew', '', 'Un projet d\'épargne', 'un objectif, et sa date', apSvg(raDash(0, 14, 144, 16, 7), 146, 44)); }
-    if (S.daily && S.daily.on) opt(L, 'etale', () => ['etNew', '', LK.etale[0], LK.etale[1], raEt()]);
-    if (D.liv.length || S.invest.holdings.length) tile(L, 'rpOpen', '', 'Votre bilan en PDF', 'à garder ou à partager', raPdf(D));
+  { const L = buList(); tile(L, 'wifOpen', '', 'Et si…\u00a0?', 'essayer une dépense', raWif());
+    opt(L, 'chute', () => { const X = chSum(true); return X ? ['chOpen', '', LK.chute[0], raLow(X.txt), raChute(X)] : bou('chute'); });
+    { const tr = next; if (tr) tile(L, 'openTrip', esc(tr.id), tripIco(tr) + ' ' + raCut(tr.name, 26), tr.start > t ? (tr.start === t + 1 ? 'demain' : 'dans ' + days(tr.start - t)) + ', ' + blE(tr.budget) : tr.end === t ? 'dernier jour' : 'jour ' + (t - tr.start + 1) + ' sur ' + (tr.end - tr.start + 1), raVoy(tr, t)); else tile(L, 'newTrip', '', 'Un voyage, un projet', 'un budget rien que pour lui', raVoy(null, t), '+ en prévoir un'); }
+    opt(L, 'cible', () => { const A = tgAccts(), a = A.find(x => x.set) || A[0]; return a && a.v > 0 ? ['tgOpen', '', LK.cible[0], a.set ? 'la part voulue de chaque titre' : 'à fixer, titre par titre', raBut(a)] : inv && !a ? ['newHolding', '', LK.cible[0], LK.cible[1], AP_VD.cible(), '+ ajouter un deuxième titre'] : bou('cible'); });
+    opt(L, 'envies', () => { const W = wiNow(), x = W[0]; return [...(x ? ['sub', 'trips'] : ['wiNew', '']), LK.envies[0], x ? raCut(x.e.name, 22) + (x.due == null ? '' : x.due <= t ? ', dès maintenant' : ', le\u00a0' + dm(x.due)) : LK.envies[1], raWi(W), x ? '' : '+ en noter une']; });
+    { const ok = D.liv.length || projBourse().length, P = !ok ? null : (S.projects || []).map((p, k) => ({ p, k, f: p.goal > 0 ? projInfo(p, true).cur / p.goal : 0 })).sort((a, b) => (a.f >= 1) - (b.f >= 1) || b.f - a.f)[0]; if (P) tile(L, 'projEdit', P.k, raCut(P.p.name || 'Projet', 26), P.f >= 1 ? 'objectif atteint' : Math.floor(P.f * 100) + ' % de ' + blE(P.p.goal), raProj(Math.max(0, Math.min(1, P.f)))); else tile(L, ok ? 'projNew' : 'newSaving', '', 'Un projet d\'épargne', 'un objectif, et sa date', apSvg(raDash(0, 14, 144, 16, 7), 146, 44), ok ? '+ en créer un' : liv); }
+    opt(L, 'etale', () => { const on = S.daily && S.daily.on; return [...(on ? ['etNew', ''] : ['sub', 'daily']), LK.etale[0], LK.etale[1], raEt(), !on ? '+ régler le quotidien' : (S.spr || []).length ? '' : '+ en étaler une']; });
+    tile(L, 'rpOpen', '', 'Votre bilan en PDF', 'à garder ou à partager', raPdf(D));
     G.push(['Essayer, préparer', L]); }
   const N = off.slice(0, 4).map(k => k === 'biens' ? 'biens et dettes' : raLow(LK[k][0].replace(/\u00a0\?$/, ''))), one = N.join(', ') + (off.length > 4 ? '…' : '');
-  return `<section class="bu-cs ra"><h2>Fonctionnalités</h2>${G.filter(g => g[1].length || g[2]).map(([n, L, h]) => `<h3>${n}</h3>${h || ''}${L.length ? `<div>${L.join('')}</div>` : ''}`).join('')}${one ? `<button class="row ra-m" data-a="sub" data-v="options"><span class="grow">D'autres à activer<span class="sub">${one.charAt(0).toUpperCase() + one.slice(1)}</span></span><span class="mut" aria-hidden="true">›</span></button>` : ''}</section>`;
+  return `<section class="bu-cs ra"><h2>Fonctionnalités</h2>${G.map(([n, L, h]) => `<h3>${n}</h3>${h || ''}<div>${buAll(L)}</div>`).join('')}${one ? `<button class="row ra-m" data-a="sub" data-v="options"><span class="grow">D'autres à activer<span class="sub">${one.charAt(0).toUpperCase() + one.slice(1)}</span></span><span class="mut" aria-hidden="true">›</span></button>` : ''}</section>`;
 }
 /* actions de cet écran (data-a) : un projet terminé s'ouvre et son film se joue */
 Object.assign(A, {

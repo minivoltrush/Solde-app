@@ -41,6 +41,7 @@ function xrBars(L, tot) {
 }
 function xrView() {
   const X = xrData(), back = backLink() + '<h1>Ce que vous possédez vraiment <span class="beta">BETA</span></h1>';
+  if (!X.tot && S.invest.holdings.length) return `<main class="page">${back}<div class="mut">Vos lignes de Bourse n'ont pas encore de cours : revenez ici une fois connecté.</div></main>`;
   if (!X.tot) return `<main class="page">${back}<div class="mut">Ajoutez une ligne de Bourse, un ETF qui suit le MSCI World par exemple : vous verrez ici les entreprises, les pays et les secteurs qu'il contient, en euros.</div></main>`;
   const ov = X.overlap.slice(0, 6), wh = w => w.direct ? 'en direct' : w.idx;
   return `<main class="page">${back}
