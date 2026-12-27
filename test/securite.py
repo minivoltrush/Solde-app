@@ -502,7 +502,8 @@ def drive(b, err):
         if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par une sauvegarde : ' + nom)
         if txt and txt not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('drive, ' + nom + ' : « ' + txt + ' » absent')
     def fichier(nom):
-        pg.set_input_files('[data-ch=file]', os.path.join(ROOT, 'test', 'sauvegarde', 'exemple.solde'))
+        # comme au doigt : on touche le champ, la page se redessine pendant qu'Android montre ses fichiers, puis le fichier choisi arrive
+        el = pg.query_selector('[data-ch=file]'); el.dispatch_event('click'); pg.evaluate("() => window.soldeBk({ op: 'forget' })"); el.set_input_files(os.path.join(ROOT, 'test', 'sauvegarde', 'exemple.solde'))
         try: pg.wait_for_selector('[data-a=dvPick]', timeout=5000)  # le fichier se lit : plus long quand la machine est chargée
         except Exception: pass
         vu(nom + ' › copies', 'Quelle copie'); act('dvPick', '2026-12-01'); vu(nom + ' › remplacer', 'Remplacer' if nom == 'réglages' else '')
