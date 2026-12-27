@@ -52,7 +52,7 @@ function featKept() { const K = [['prog', 'votre épargne programmée'], ['biens
 function featModelsHTML() {
   const cur = featModel(), M = FEAT_MODELS.find(([m]) => m === cur);
   const d = M ? M[2] + (cur !== 'simple' ? '' : featKept()) : 'Personnalisé, d\'après vos choix ci-dessous.';
-  return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les collections et les fonctions en test ne changent pas. Une fonction coupée disparaît entièrement de l\'app.')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
+  return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les collections et les fonctions en test ne changent pas. Une fonction coupée disparaît de l\'app ; seule sa carte, en bas de Budget, reste là, grise (pas avec Simplifié).')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
 }
 Object.assign(A, {
   /* applique un modèle : chaque fonction d'usage allumée ou coupée, d'un seul geste (Annuler dans le bandeau) */

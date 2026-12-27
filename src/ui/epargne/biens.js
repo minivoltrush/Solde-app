@@ -70,7 +70,8 @@ function bdWhy(x) {
   const near = E.zoneNear(g), q = X.f + X.v.length - 1, y0 = Math.floor(X.f / 4), nq = (q % 4) + 1;
   return `${base}, ${B.own ? 'suivie' : 'suivis'} par l'indice officiel des ${g.ty === 'house' ? 'maisons' : 'appartements'}, ${b(near && g.zone !== 'prov' ? near : E.zoneName(g.zone))} : <span class="bd-nw">${bdPc((k - 1) * 100)}.${info(`Indice Notaires-Insee des logements anciens, publié chaque trimestre ; le dernier connu : ${nq}${nq === 1 ? 'er' : 'e'} trimestre ${Math.floor(q / 4)}. Il suit une zone entière, pas votre rue : un ordre de grandeur, à corriger par une estimation si vous en avez une.${near && g.zone !== 'prov' ? ' Cette zone n\'a pas d\'indice propre pour ce type de logement : celui de sa région est suivi.' : ''}${E.parts(B.i).y < y0 ? ' Pour cette zone, il commence en ' + y0 + '.' : ''}`)}</span>`;
 }
-const bdBack = () => { const f = (ui.bd || {}).from; return `<button class="link" data-a="bdBack" style="align-self:flex-start">‹ ${f === 'patri' ? 'Patrimoine' : f && f.k ? esc(bdName(bdGood(f.id) || { kind: 'other' })) : 'Épargne'}</button>`; };
+/* from : la page du bien d'où l'on a ouvert son prêt, ou l'inverse ; sinon le retour suit le chemin (Épargne, Patrimoine, Budget) */
+const bdBack = () => { const f = (ui.bd || {}).from; return f ? `<button class="link" data-a="bdBack" style="align-self:flex-start">‹ ${esc(f.k === 'g' ? bdName(bdGood(f.id) || { kind: 'other' }) : bdLName(bdLoan(f.id) || {}))}</button>` : backLink(); };
 const bdTop = (name, ed, id) => `${bdBack()}<div class="bd-t"><h1>${esc(name)}</h1><button class="link" data-a="${ed}" data-v="${esc(id)}">Modifier</button></div>`;
 const bdLine = (l, v, sub, a) => `<${a ? 'button' : 'div'} class="bd-l"${a ? ` data-a="${a[0]}" data-v="${esc(a[1])}"` : ''}><span class="grow"><b>${l}</b>${sub ? `<span class="sub">${sub}</span>` : ''}</span><strong>${v}</strong>${a ? '<span class="mut" aria-hidden="true">›</span>' : ''}</${a ? 'button' : 'div'}>`;
 function bdGoodPage(x) {
@@ -159,8 +160,8 @@ function bdSetRule(n, l, id, x) {
 const bdForm = (sheet, o) => { ui.form = Object.assign(nf(), { date: E.iso(T()) }, o); ui.sheet = sheet; };
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  bdOpen: v => { const [k, id] = [v[0], v.slice(2)], cur = ui.bd; ui.bd = { k, id, from: ui.tab === 'home' ? 'patri' : cur ? (k === 'g' && cur.from && cur.from.k === 'g' && cur.from.id === id ? cur.from.from : { k: cur.k, id: cur.id, from: cur.from }) : null }; ui.tab = 'savings'; ui.view = null; ui.sheet = null; window.scrollTo(0, 0); },
-  bdBack: () => { const f = ui.bd && ui.bd.from; ui.bd = null; if (f === 'patri') { ui.tab = 'home'; ui.view = 'patri'; } else if (f && f.k && (f.k === 'g' ? bdGood(f.id) : bdLoan(f.id))) ui.bd = f; window.scrollTo(0, 0); },
+  bdOpen: v => { const [k, id] = [v[0], v.slice(2)], cur = ui.bd; ui.bd = { k, id, from: cur ? (k === 'g' && cur.from && cur.from.k === 'g' && cur.from.id === id ? cur.from.from : { k: cur.k, id: cur.id, from: cur.from }) : null }; ui.tab = 'savings'; ui.view = null; ui.sheet = null; window.scrollTo(0, 0); },
+  bdBack: () => { const f = ui.bd && ui.bd.from; if (f && (f.k === 'g' ? bdGood(f.id) : bdLoan(f.id))) { ui.bd = f; window.scrollTo(0, 0); } else navBack(); },
   bdEst: () => { const x = bdNow().goods.find(y => y.g.id === ui.bd.id); bdForm('bdest', { v: x ? bwTxt(x.val.v) : '' }); },
   bdEstSave: () => { const f = ui.form, v = parse(f.v), i = f.date ? E.toDay(f.date) : NaN; if (!(v >= 0)) { f.error = 'Indiquez un montant.'; return; } if (!(i <= T())) { f.error = 'Date passée ou du jour.'; return; } const n = E.copy(S), g = n.goods.find(x => x.id === ui.bd.id); if (i < g.i) { f.error = 'Date antérieure à l\'achat.'; return; } g.est = (g.est || []).filter(e => e.i !== i).concat({ i, v }).sort((a, b) => a.i - b.i); commit(n, 'Estimation enregistrée'); return true; },
   bdEstDel: v => { const n = E.copy(S), g = n.goods.find(x => x.id === ui.bd.id); g.est = g.est.filter(e => e.i !== Number(v)); commit(n, g.est.length || g.kind === 'other' ? 'Estimation retirée' : g.kind === 'home' ? 'Retour à l\'indice officiel' : 'Retour au prix d\'achat'); return true; },

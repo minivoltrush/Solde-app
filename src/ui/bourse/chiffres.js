@@ -79,7 +79,7 @@ ${scrubChart('tw', idx.map(p => ({ t: p.t, v: p.v })), { H: 130, unit: 'base 100
   const proj = (yrs, rr) => { let v = all.val; for (let m = 0; m < yrs * 12; m++) v = v * Math.pow(1 + rr, 1 / 12) + perMonth; return v; };
   const card = (l, v, sub, cl) => `<div style="border:1.5px solid #E3E4E8;border-radius:14px;padding:10px 12px;min-width:0"><div class="mut" style="font-size:12px">${l}</div><div class="num ${cl || ''}" style="font-size:26px;line-height:1.15">${v}</div><div class="mut" style="font-size:12px;line-height:1.3">${sub}</div></div>`;
   const bar = (obj, cols) => { const T0 = Object.values(obj).reduce((s, v) => s + v, 0) || 1, E2 = Object.entries(obj).sort((a, b) => b[1] - a[1]); return `<div style="display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px">${E2.map(([n, v]) => `<span style="flex:${v};background:${cols[n] || '#9A9CA3'}"></span>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px">${E2.map(([n, v]) => `<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${cols[n] || '#9A9CA3'};margin-right:5px"></span>${esc(n)} ${num(v / T0 * 100, 0)} %</span>`).join('')}</div>`; };
-  return `<main class="page"><div style="display:flex;justify-content:space-between"><button class="link" data-a="closeStats">‹ Bourse</button><button class="link" data-a="exportAi">Exporter pour une IA</button></div><h1 style="margin:0">En chiffres</h1>
+  return `<main class="page"><div style="display:flex;justify-content:space-between">${backLink()}<button class="link" data-a="exportAi">Exporter pour une IA</button></div><h1 style="margin:0">En chiffres</h1>
 <section><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
 ${card('Rendement annuel (TRI)', r == null ? '–' : pc(r * 100), r == null ? 'pas assez d\'ordres datés' : span < 365 ? 'annualisé, sur ' + Math.round(span / 30) + ' mois : à prendre avec recul' : 'annualisé, versements compris', r == null ? '' : tone(r))}
 ${card('Gain total', sgn(gainTot), 'latent et réalisé' + (divAll().length ? ', dividendes' : '') + ', frais déduits', tone(gainTot))}
@@ -125,6 +125,5 @@ function acctField(f) {
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  closeStats: () => { ui.view = null; window.scrollTo(0, 0); },
   openStats: () => { ui.view = 'stats'; ui.tab = 'invest'; ui.sheet = null; window.scrollTo(0, 0); }
 });

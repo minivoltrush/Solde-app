@@ -265,7 +265,7 @@ def envies(b, err):
     depart('attente', G.ENVIE(G.AISE, 24900, 9000)); vu('attente')
     geste('attente', [('wiOpen', 'v1', 'Possible à la paie'), ('wiGrid', ''), ('wiSave', '', 'possible le'), ('mixOpen', '', 'Vos envies'), ('close', '')])
     for t, v in [('sub', 'trips'), ('sub', 'monthly'), ('sub', 'prog'), ('sub', 'notif'), ('sub', 'options'), ('sub', 'ai')]: act('tab', 'settings'); act(t, v); vu('réglages › ' + v)
-    def tout(st): G.RACC(st); [x.update(ico=PIEGE) for x in st['trips']]; st['projects'] = [{'id': 'pj', 'name': PIEGE, 'goal': 900000, 'accts': [a['id'] for a in st['savings']]}]
+    def tout(st): G.RACC(st); [x.update(ico=PIEGE) for x in st['trips']]; [x.update(name=PIEGE) for x in st['goods'] + st['loans']]; st['projects'] = [{'id': 'pj', 'name': PIEGE, 'goal': 900000, 'accts': [a['id'] for a in st['savings']]}]
     depart('toutes les fonctionnalités', tout); act('tab', 'invest'); pg.wait_for_timeout(300); act('tab', 'budget'); vu('budget › toutes les cartes', 'le film de vos dépenses')
     if not pg.locator('.bu-cs.ra [data-a=projEdit]').count() or 'onerror=' not in pg.evaluate("() => document.querySelector('.bu-cs.ra').textContent"): err.append('budget : les noms piégés ne sont pas affichés tels quels')
     pg.locator('[data-a=filmOpen]').click(); pg.wait_for_timeout(200); vu('budget › film'); depart('attente', G.ENVIE(G.AISE, 24900, 9000))

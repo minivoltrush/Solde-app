@@ -76,8 +76,37 @@ with sync_playwright() as p:
         const page=document.querySelector('main').outerHTML!==av,par=!!document.querySelector('.sheet,#wrap');if(!page&&!par)out.push(nom+' ne mène nulle part');if(c.dataset.a==='filmOpen'&&!document.querySelector('.page.vg.play'))out.push(nom+' : le film ne se joue pas');
         const l=document.querySelector('main [data-a=navBack]');if(page&&!/Budget/.test((l||{}).textContent))out.push(nom+' : le retour ne dit pas Budget');if(page&&l&&k%2)l.click();else window.soldeBack();await new Promise(r=>setTimeout(r,40));
         if((document.querySelector('main h1')||{}).textContent!=='Budget'||document.querySelector('.sheet,#wrap')||Math.abs(scrollY-y)>2)out.push(nom+' : le retour ne ramène pas à Budget ('+scrollY+', '+y+')')}
-      go('tab','budget');if(document.querySelector('.ra-m'))out.push('plus rien à activer, et la page le propose encore');return {noms,out}}"""); print('raccourcis de Budget :', ', '.join(r['noms'])); errs+=['raccourcis : '+x for x in r['out']]
-    if len(r['noms'])!=19: errs.append('raccourcis : 19 attendus, '+str(len(r['noms'])))
+      go('tab','budget');if(document.querySelector('.ra-m,.lk'))out.push('plus rien à activer, et la page le propose encore');return {noms,out}}"""); print('raccourcis de Budget :', ', '.join(r['noms'])); errs+=['raccourcis : '+x for x in r['out']]
+    if len(r['noms'])!=21: errs.append('raccourcis : 21 attendus, '+str(len(r['noms'])))
+    # les cartes grises (4.4.1.2) : un toucher propose l'appui ou le réglage, un appui long active et rien d'autre, glisser annule, un appui long sur la couleur recoupe ; ni montant, ni trace de l'animation
+    st=json.loads(G.STATE); G.RACO(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab','invest'); pg.wait_for_timeout(500); act('tab','budget')
+    KEYS=pg.evaluate("()=>[...document.querySelectorAll('.bu-c.lk')].map(c=>c.dataset.lk)"); print('cartes grises :', ', '.join(KEYS)); dit=lambda x: errs.append('carte grise '+x)
+    if len(KEYS)!=15 or pg.locator('.ra-m').count(): dit(': 15 attendues et aucune ligne « à activer », '+str(len(KEYS)))
+    r=pg.evaluate("()=>{const h=document.documentElement,c=document.querySelector('.bu-c.hi.lk'),l=()=>getComputedStyle(c).backgroundColor.match(/\\d+/g).slice(0,3).reduce((a,x)=>a+Number(x),0)/3,o=[l()];h.classList.add('oled');o.push(l());h.classList.remove('oled');return o}")  # la grande carte garde ses vraies couleurs sur fond noir : son gris doit y être sombre
+    if not (r[0]>200 and r[1]<40): dit(' en tête : son gris sur fond noir, '+str(r))
+    reg=lambda k: json.loads(pg.evaluate("()=>localStorage.getItem('solde.v2')"))['settings'].get(k)
+    def appui(k,ms,bouge=0):  # le doigt (ici la souris) reste posé ms millisecondes sur la carte (minuteurs accélérés 20 fois par le faux pont)
+        c=pg.locator('.bu-c[data-lk=%s]'%k); c.evaluate("e=>e.scrollIntoView({block:'center'})"); q=c.bounding_box(); pg.mouse.move(q['x']+30,q['y']+24); y=pg.evaluate('()=>scrollY'); pg.mouse.down()
+        if bouge: pg.mouse.move(q['x']+30,q['y']+24+bouge)
+        pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(110); pg.evaluate("()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))"); return y
+    for k in KEYS:
+        t=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');return c.textContent+(/NaN|undefined|null/.test(c.outerHTML)?' FAUX':'')+([...c.querySelectorAll('b,.sub')].some(e=>e.scrollWidth>e.clientWidth+1)?' DÉBORDE':'')}",k)
+        if any(x in t for x in ['€','%','FAUX','DÉBORDE']): dit(k+' : '+t)
+        y=appui(k,1); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']'),h=c&&c.querySelector('.lk-h'),b=h&&h.querySelector('button');return h?[document.querySelectorAll('.lk-h').length,h.getBoundingClientRect().top>=c.querySelector('b').getBoundingClientRect().bottom-1||h.getBoundingClientRect().left>=c.querySelector('b').getBoundingClientRect().right-1]:null}",k)
+        if e!=[1,True] or reg(k): dit(k+' : le toucher ne propose pas les deux choix, '+str(e))
+        pg.locator('.lk-h button').click(); pg.wait_for_timeout(40); e=pg.evaluate("()=>{const r=document.querySelector('.ft-hi'),b=r&&r.getBoundingClientRect();return [document.querySelector('main h1').textContent,!!b&&b.top>0&&b.bottom<innerHeight]}")
+        if e!=['Fonctions optionnelles',True]: dit(k+' : son réglage n\'est pas montré, '+str(e))
+        pg.evaluate('()=>window.soldeBack()'); pg.wait_for_timeout(40)
+        if pg.evaluate("()=>document.querySelector('main h1').textContent")!='Budget' or abs(pg.evaluate('()=>scrollY')-y)>2: dit(k+' : le retour ne ramène pas à la carte')
+        appui(k,90,30)
+        if reg(k): dit(k+' : activée en faisant défiler')
+        y=appui(k,90); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');return [!!c&&!c.matches('.lk'),document.querySelectorAll('.lk-z,.lk-on,.hold,.lk-h,.bu-c:not(.lk) .lk-i').length,document.querySelector('main h1').textContent,!!document.querySelector('.sheet,#wrap')]}",k)
+        if e!=[True,0,'Budget',False] or reg(k) is not True: dit(k+' : l\'appui long n\'active pas proprement, '+str(e))
+        if abs(pg.evaluate('()=>scrollY')-y)>2: dit(k+' : la page a bougé en activant')
+        appui(k,120); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');return [!!c&&c.matches('.lk'),document.querySelectorAll('.lk-z,.lk-off,.hold,.lk-h,.bu-c:not(.lk) .lk-i').length,document.querySelector('main h1').textContent,!!document.querySelector('.sheet,#wrap')]}",k)
+        if e!=[True,0,'Budget',False] or reg(k): dit(k+' : l\'appui long ne la recoupe pas proprement, '+str(e))
+    act('tab','settings'); act('sub','options'); act('featModel','simple'); act('tab','budget')
+    if pg.locator('.lk').count() or not pg.locator('.ra-m').count(): dit(': Simplifié montre des cartes grises, ou ne dit pas ce qui est coupé')
     ctx.close()
     # mesurer entre deux jours (4.3.30), avec de vrais doigts : glisser tout de suite lit un jour, glisser en hauteur fait défiler, un appui long mesure ; une
     # poignée se reprend, un toucher bref efface, deux doigts ne mesurent pas, et la page ne défile pas pendant la mesure

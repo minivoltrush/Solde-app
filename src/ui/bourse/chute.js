@@ -31,8 +31,8 @@ const chDay = (c, n) => n != null ? chWhen(n) : c.r ? 'après ' + (E.parts(T()).
 const chPc = v => (v < 0 ? '−' : '+') + Math.abs(Math.round(v)) + '\u00a0%', chGain = v => (v < 0 ? '−' : v > 0 ? '+' : '') + blE(Math.abs(v));
 /* la réponse en une ligne, pour la carte du carrousel et le raccourci de Budget (budget/raccourcis.js) : m, ce qui est versé par mois (0 : rien) ; n, les
    mois pour rattraper la perte, null s'il en faut plus de 50 ans */
-function chSum() {
-  if (!chOn()) return null; const D = chData(); if (!(D.v > 0)) return null; const c = chSet(D), b = chRun(D, c).back, on = c.m > 0 && (D.month > 0 || !!ui.ch), n = on ? b.w : b.a;
+function chSum(all) { /* all : même coupée dans Fonctions optionnelles (carte verrouillée de Budget) */
+  if (!(all ? S.invest.holdings.length : chOn())) return null; const D = chData(); if (!(D.v > 0)) return null; const c = chSet(D), b = chRun(D, c).back, on = c.m > 0 && (D.month > 0 || !!ui.ch), n = on ? b.w : b.a;
   return { D, c, b, on, n, m: on ? c.m : 0, txt: n != null ? chYear(n) + ' pour s\'en remettre' : c.r ? 'Plus de 50 ans pour s\'en remettre' : 'La perte resterait' };
 }
 /* la carte du carrousel : la réponse, puis la crise dont on parle */
