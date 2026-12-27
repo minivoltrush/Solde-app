@@ -101,6 +101,7 @@ Object.assign(A, {
     if (k === 'wif') { ui.tab = 'home'; ui.view = null; ui.sub = ''; return A.wifOpen(); }
     if (k === 'proj') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; return A.projNew(); }
     if (k === 'chute') { ui.sub = ''; return A.chOpen(); }
+    if (k === 'car') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; if (caHas()) return A.carOpen(''); return A.cgOpen(''); }
     if (k === 'loc') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; if (loHas()) return A.locOpen(''); return A.lwOpen(''); }
     if (k === 'tour') return A.replayTour();
     if (k === 'col') return A.openCollect(); }

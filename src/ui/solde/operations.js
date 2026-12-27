@@ -7,7 +7,7 @@ const RULE_EX = { out: ['Loyer', 'Électricité', 'Internet', 'Mobile', 'Mutuell
   in: ['Aide CAF', 'Remboursement coloc', 'Pension', 'Allocations', 'Retraite', 'Loyer reçu', 'Bourse d\'études'] };
 /* sur deux rangs qui défilent ensemble ; ceux que vous avez déjà passent à la fin */
 function ruleExHTML(f) {
-  const nm = s => ' ' + String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ', H = S.monthly.filter(E.ruleActive).map(r => nm(r.label)), has = n => H.some(h => h.includes(nm(n)));
+  const nm = s => ' ' + String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ', H = S.monthly.filter(ruleOn).map(r => nm(r.label)), has = n => H.some(h => h.includes(nm(n)));
   const L = RULE_EX[f.sign === 'in' ? 'in' : 'out'].map(x => typeof x === 'string' ? [x, 1] : x), A0 = L.filter(x => !has(x[0])).concat(L.filter(x => has(x[0])));
   const b = ([n, e]) => `<button class="tr-ch${f.label === n ? ' on' : ''}" data-a="tpl" data-v="${esc(n)}" aria-pressed="${f.label === n}">${n}${e > 1 ? `<small>${e === 12 ? 'par an' : 'tous les ' + e + ' mois'}</small>` : ''}</button>`;
   return `<div class="tr-chs ex" role="group" aria-label="Exemples">${[0, 1].map(k => `<div>${A0.filter((x, n) => n % 2 === k).map(b).join('')}</div>`).join('')}</div>`;
@@ -44,15 +44,18 @@ const FREQ = { 3: 'tous les 3 mois', 6: 'tous les 6 mois', 12: 'chaque année' }
 /* Montants datés (E.amtLog, E.amtSet) : un nouveau montant vaut à partir d'une échéance pas encore comptée par une saisie ;
    les échéances d'avant gardent le leur, l'historique n'est jamais réécrit. */
 const dmy = i => dm(i) + (E.parts(i).y !== E.parts(T()).y ? ' ' + E.parts(i).y : '');
-/* échéances à venir, pas encore comptées par une saisie (après la dernière gardée, si elle est arrêtée) */
-function ruleNext(r, n) { const G = E.segs(r), g = G[G.length - 1], o = E.shapeNext(r, Math.max(S.anchor, g && g.to != null ? g.to : -1e9), n, S); return o.length ? o : [T()]; }
+/* le dernier jour d'une opération qui a une fin prévue, encore devant ; et si elle court toujours : sans fin, ou avec une échéance d'ici là */
+const ruleTo = r => { const G = E.segs(r), g = G[G.length - 1]; return g && g.to != null && g.to > S.anchor && E.shapeNext(g, S.anchor, 1, S)[0] <= g.to ? g.to : null; };
+const ruleOn = r => E.ruleActive(r) || ruleTo(r) != null;
+/* échéances à venir, pas encore comptées par une saisie : jusqu'à la fin prévue s'il y en a une ; arrêtée, celles d'après la dernière gardée */
+function ruleNext(r, n) { const G = E.segs(r), g = G[G.length - 1], to = ruleTo(r), o = E.shapeNext(r, Math.max(S.anchor, to == null && g && g.to != null ? g.to : -1e9), n, S).filter(i => to == null || i <= to); return o.length ? o : [T()]; }
 /* nouvelle forme (jour, fréquence) : ses échéances à venir dans un mois où aucune ancienne n'est déjà comptée */
 function shapeOpts(r, sh, n) { const done = new Set(E.ops(S, S.anchor - 400, S.anchor, true).filter(o => o.rule === r.id).map(o => E.mkey(o.nominal))); const o = E.shapeNext(sh, S.anchor, n + 6, S).filter(i => !done.has(E.mkey(i))).slice(0, n); return o.length ? o : [T()]; }
 /* forme choisie dans le formulaire, null tant que le jour ou le mois manque ; day 'ap' : le lendemain de la paie (épargne programmée), gardé tel quel */
 function formShape(f) { const ev = Number(f.every || 1), d = parseInt(f.day, 10); if (f.day === 'ap' && ev === 1) return pgShape('ap'); return d >= 1 && d <= 31 && (ev === 1 || f.mk !== '') ? { day: d, every: ev, mk: ev > 1 ? Number(f.mk) : 0 } : null; }
 const shapeChanged = (r, sh) => !!sh && (!!sh.ap !== !!r.ap || (!sh.ap && sh.day !== r.day) || sh.every !== (r.every || 1) || (sh.every > 1 && (sh.mk - (r.mk || 0)) % sh.every !== 0));
 /* dates proposées pour « à partir de » : celles de la nouvelle forme si le jour ou la fréquence change, sinon les prochaines échéances */
-function effOpts(f) { const r = S.monthly.find(x => x.id === f.id); if (!r) return []; const sh = formShape(f); return E.ruleActive(r) && shapeChanged(r, sh) ? shapeOpts(r, sh, 2) : ruleNext(r, 2); }
+function effOpts(f) { const r = S.monthly.find(x => x.id === f.id); if (!r) return []; const sh = formShape(f); return ruleOn(r) && shapeChanged(r, sh) ? shapeOpts(r, sh, 2) : ruleNext(r, 2); }
 /* dernière échéance passée (nominale, déjà comptée), sinon null */
 /* terminée : la dernière échéance gardée, ou jamais comptée (règle coupée avant la 4.1.22) */
 function ruleEndTxt(r) { const G = E.segs(r); if (!G.length) return 'coupée, jamais comptée'; const g = G[G.length - 1], P = E.ops(S, g.to - 400, g.to, true).filter(o => o.rule === r.id); return P.length ? 'arrêtée, dernière le ' + dmy(P[P.length - 1].nominal) : 'arrêtée'; }
@@ -60,7 +63,7 @@ function ruleLastDone(r) { const P = E.ops(S, S.anchor - 800, S.anchor, true).fi
 function ruleAmtLog(r) { const L = E.amtLog(r), t = T(); if (L.length < 2) return ''; return L.map((e, k) => money(Math.abs(e.a)) + ' ' + (!k ? 'jusqu\'au ' + dmy(L[1].i - 1) : e.i > t ? 'à partir du ' + dmy(e.i) : 'depuis le ' + dmy(e.i))).join(' · '); }
 function ruleEffHTML() {
   const f = ui.form, r = S.monthly.find(x => x.id === f.id); if (!r) return ''; const O = effOpts(f), k = Math.min(Number(f.effN) || 0, O.length - 1);
-  return `<div class="rv-l">${E.ruleActive(r) ? 'Montant, jour ou fréquence changés : à partir de l\'échéance du' : 'Montant changé : à partir de l\'échéance du'}</div><div class="segs">${O.map((i, n) => `<button class="seg${n === k ? ' on' : ''}" data-a="formSet" data-k="effN" data-v="${n}" aria-pressed="${n === k}">${dmy(i)}</button>`).join('')}</div>`;
+  return `<div class="rv-l">${ruleOn(r) ? 'Montant, jour ou fréquence changés : à partir de l\'échéance du' : 'Montant changé : à partir de l\'échéance du'}</div><div class="segs">${O.map((i, n) => `<button class="seg${n === k ? ' on' : ''}" data-a="formSet" data-k="effN" data-v="${n}" aria-pressed="${n === k}">${dmy(i)}</button>`).join('')}</div>`;
 }
 function ruleAmtBlock(f) {
   const r = S.monthly.find(x => x.id === f.id); if (!r) return ''; const log = ruleAmtLog(r);
@@ -83,14 +86,16 @@ function ruleRefundHTML(f, r) {
 <div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="formSet" data-k="act" data-v="">Annuler</button><button class="btn pri" data-a="ruleRefundGo">Enregistrer</button></div>`;
 }
 function ruleActs(f) {
-  const r = S.monthly.find(x => x.id === f.id); if (!r) return ''; const on = E.ruleActive(r);
+  const r = S.monthly.find(x => x.id === f.id); if (!r) return ''; const on = ruleOn(r), to = ruleTo(r), car = to != null && caOf(r.id);
   if (f.act === 'refund') return ruleRefundHTML(f, r);
   if (f.act === 'del') return `<div class="warn" style="font-size:13.5px;line-height:1.45">${ruleDelTxt(r)}</div><div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="formSet" data-k="act" data-v="">Annuler</button><button class="btn danger" data-a="deleteOp">Supprimer quand même</button></div>`;
   if (f.act === 'stop') { const ld = ruleLastDone(r), O = [ld != null ? ld : S.anchor].concat(ruleNext(r, 2)), k = Math.min(Number(f.stopN) || 0, O.length - 1);
     return `<div class="rv-blk"><div class="rv-l">Dernière échéance</div><div class="segs">${O.map((i, n) => `<button class="seg${n === k ? ' on' : ''}" data-a="formSet" data-k="stopN" data-v="${n}" aria-pressed="${n === k}">${n ? dmy(i) : ld != null ? dmy(i) + ', passée' : 'Aucune'}</button>`).join('')}</div><div class="mut" style="font-size:12.5px">Les échéances jusque-là restent comptées, épargne comprise. Elle rejoint « Arrêtées », en bas de Chaque mois, d'où vous pourrez la reprendre.</div></div><div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="formSet" data-k="act" data-v="">Annuler</button><button class="btn pri" data-a="ruleStopGo">Arrêter</button></div>`; }
   const R = on ? [] : ruleNext(r, 2), k = Math.min(Number(f.resN) || 0, R.length - 1);
   const lo = ruleLastOcc(r), rf = lo ? `<div class="rf-row"><span class="mut">Passée le ${dmy(lo.i)} : ${signed(lo.amount)}</span><button class="link" data-a="ruleRefund">Annulée ou rendue ?</button></div>` : '';
-  return rf + (on ? '' : `<div class="rv-blk"><div class="rv-l">Reprendre à partir de l'échéance du</div><div class="segs">${R.map((i, n) => `<button class="seg${n === k ? ' on' : ''}" data-a="formSet" data-k="resN" data-v="${n}" aria-pressed="${n === k}">${dmy(i)}</button>`).join('')}</div><div class="mut" style="font-size:12.5px">Les mois arrêtés restent vides.</div></div>`) +
+  /* une fin prévue : dite ici, et retirée d'un toucher ; celle d'une voiture en location vient de son contrat */
+  const en = to == null ? '' : `<div class="rf-row"><span class="mut">Dernière échéance le ${dmy(to)}</span>${car ? `<button class="link" data-a="carOpen" data-v="l:${esc(car.id)}">Fin du contrat</button>` : '<button class="link" data-a="ruleNoEnd">Sans fin</button>'}</div>`;
+  return rf + en + (on ? '' : `<div class="rv-blk"><div class="rv-l">Reprendre à partir de l'échéance du</div><div class="segs">${R.map((i, n) => `<button class="seg${n === k ? ' on' : ''}" data-a="formSet" data-k="resN" data-v="${n}" aria-pressed="${n === k}">${dmy(i)}</button>`).join('')}</div><div class="mut" style="font-size:12.5px">Les mois arrêtés restent vides.</div></div>`) +
     `<div style="display:flex;justify-content:space-between;align-items:center">${on ? '<button class="btn" data-a="formSet" data-k="act" data-v="stop">Arrêter</button>' : '<button class="btn" data-a="ruleResumeGo">Reprendre</button>'}<button class="btn pri" data-a="saveOp">Enregistrer</button></div><button class="link" data-a="formSet" data-k="act" data-v="del" style="align-self:flex-start;color:#C8261B">Supprimer complètement…</button>`;
 }
 /* ligne de Budget › Chaque mois : le montant de la prochaine échéance, et le changement de montant le plus proche */
@@ -126,9 +131,9 @@ Object.assign(A, {
       if (f.id) {
         /* montant, jour, fréquence : à partir de l'échéance choisie ; les échéances d'avant gardent leur montant et leur date */
         const r = n.monthly.find(q => q.id === f.id), O = effOpts(f), eff = O[Math.min(Number(f.effN) || 0, O.length - 1)], ch = [];
-        if (shapeChanged(r, sh)) { if (E.ruleActive(r)) E.ruleShape(r, eff, sh); else Object.assign(r, sh); ch.push(ev > 1 ? FREQ[ev] : 'le ' + d + ' du mois'); }
+        if (shapeChanged(r, sh)) { if (ruleOn(r)) { E.ruleShape(r, eff, sh); caFollow(n, r.id); } else Object.assign(r, sh); ch.push(ev > 1 ? FREQ[ev] : 'le ' + d + ' du mois'); }
         if (E.amtAt(r, eff) !== sg * m) { E.amtSet(r, eff, sg * m); ch.push(money(m)); }
-        if (ch.length) msg = f.label.trim() + ' : ' + ch.join(', ') + (E.ruleActive(r) || ch.includes(money(m)) ? ' à partir du ' + dmy(eff) : '');
+        if (ch.length) msg = f.label.trim() + ' : ' + ch.join(', ') + (ruleOn(r) || ch.includes(money(m)) ? ' à partir du ' + dmy(eff) : '');
         const nd = sg < 0 ? f.dest || '' : ''; if (nd !== (r.dest || '')) r.destFrom = T(); Object.assign(r, { label: f.label.trim(), dest: nd });
         if (cdOn()) { const cd = sg < 0 && !nd && !!f.card; if (cd !== (r.card != null)) { E.cardRule(n, r.id, cd, Date.now()); if (!ch.length) msg = r.label + (cd ? ' : payée avec la carte' : ' : prélevée sur le compte'); } }
       }
@@ -158,6 +163,7 @@ Object.assign(A, {
     commit(n, r.label + ' du ' + dm(o.i) + ' annulé' + (pi != null ? ', à nouveau le ' + dm(pi) : '')); return true; },
   ruleStopGo: () => { const f = ui.form, n = E.copy(S), r = n.monthly.find(x => x.id === f.id); if (!r) return; const ld = ruleLastDone(r), O = [S.anchor].concat(ruleNext(r, 2)), k = Math.min(Number(f.stopN) || 0, O.length - 1);
     E.ruleStop(r, O[k]); commit(n, r.label + ' arrêtée' + (k ? ', dernière le ' + dmy(O[k]) : ld != null ? ', dernière le ' + dmy(ld) : '')); return true; },
+  ruleNoEnd: () => { const n = E.copy(S), r = n.monthly.find(x => x.id === ui.form.id); if (!r) return; E.ruleEnd(r, null); commit(n, r.label + ' : sans date de fin'); return true; },
   ruleResumeGo: () => { const f = ui.form, n = E.copy(S), r = n.monthly.find(x => x.id === f.id); if (!r) return; const R = ruleNext(r, 2), i = R[Math.min(Number(f.resN) || 0, R.length - 1)];
     E.ruleResume(r, i); commit(n, r.label + ' : reprend le ' + dmy(i)); return true; },
   deleteOp: () => {

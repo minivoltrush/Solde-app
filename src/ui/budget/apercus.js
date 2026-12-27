@@ -26,7 +26,7 @@ function apHist() {
 }
 function budRows(B) {
   const t = T(), X = E.fluxSpan(S, t, 'cycle'), row = (k, sub, right) => `<button class="row bu-r" data-a="sub" data-v="${k}">${icon(k)}<span class="grow">${PAGES[k]}<span class="sub">${sub}</span></span>${right || '<span class="mut" aria-hidden="true">›</span>'}</button>`, out = [];
-  { const L = S.monthly.filter(r => E.ruleActive(r)), n = L.length && E.ops(S, Math.max(t - 1, S.anchor), t + 62, false, t).find(o => o.kind === 'mensuel');
+  { const L = S.monthly.filter(ruleOn), n = L.length && E.ops(S, Math.max(t - 1, S.anchor), t + 62, false, t).find(o => o.kind === 'mensuel');
     out.push(row('monthly', L.length ? L.length + ' opération' + (L.length > 1 ? 's' : '') + (n ? ', ' + dWhen(n.i) + ' :<br>' + esc(n.label) : '') : 'Loyer, abonnements, remboursements', apRules(X))); }
   { const p = E.paydays(S, t + 100).find(x => x.i > Math.max(t, S.anchor)); out.push(row('pay', p && p.amount ? `la prochaine ${dWhen(p.i)}${p.assumed ? ',<br>date supposée' : ''}` : 'À renseigner', p && p.amount ? apNum(blE(p.amount), 'dans ' + days(p.i - t)) : '')); }
   { const P = realPace(); out.push(row('daily', S.daily.on ? `${money(S.daily.amount)} par jour${wdOn() ? ' en moyenne' : ''}${P ? ',<br>en vrai ' + money(P.vd) : ''}` : 'Non estimées', S.daily.on ? apDaily() : '')); }

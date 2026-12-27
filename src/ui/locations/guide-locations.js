@@ -185,6 +185,8 @@ function lwSave(W, more) {
   if (o && W.step !== 'lacc') loFollow(n, g, E.rentIn(o, T()), S.anchor + 1);
   if (!W.id) { n.settings.loc = true; n.settings.biens = true; } const msg = W.id ? bdName(g) + ' : modifié' : bdName(g) + ' : location ajoutée'; ui.bw = null; ui.bd = null; if (!W.id) { ui.tab = 'savings'; ui.view = 'loc'; ui.loc = more ? '' : 'g:' + g.id; ui.nav = null; window.scrollTo(0, 0); } if (more) { prev = S; S = n; save(); lwOpen(); ui.flash = ''; render(); } else commit(n, msg); bdRefresh(); return true;
 }
+/* ce que ce guide change dans la coque commune (bwKit) */
+const LW_KIT = { n: 'Vos locations', steps: lwSteps, V: LW_V, live: lwLive, next: lwNext, save: lwSave, go: W => W.step === 'lhi' ? 'Commencer' : '', more: W => W.step === 'lsum' ? '<button class="link bw-c" data-a="lwMore">Enregistrer et ajouter un autre logement</button>' : '' };
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   lwOpen: v => { lwOpen(v); },

@@ -8,7 +8,7 @@
    Périodes : 'type' (le mois type : un mois ordinaire, voir fluxType), 'cycle' (de la dernière paie à la veille de la suivante, passé compris ;
    avec opt.real, ce qui est déjà parti est au réel : la page Budget, calc/budget.js, et « Ce cycle » disent alors le même chiffre),
    'month' (l'année / 12), 'year' (les 365 jours à venir ; plus montré, il sert au mois moyen), 'past' (un cycle terminé, au réel : fluxPast).
-   Dépend de E (engine.js : ops, dailyOf, summary, lastPay, paydays, segs, ruleActive, shapeNext, amtAt ; abonnements.js : isAbo ;
+   Dépend de E (engine.js : ops, dailyOf, summary, lastPay, paydays, segs, ruleLive, shapeNext, amtAt ; abonnements.js : isAbo ;
    programme.js : progKind). Montants en centimes, jours depuis 1970. */
 (function (root) {
 'use strict';
@@ -101,7 +101,7 @@ function fluxType(st, t, opt) {
   const abos = opt.abos !== false, src = [], use = [], reg = [], sav = [], inv = [], AB = { k: 'abo', a: 0, items: [] }, desc = (x, y) => y.a - x.a || (x.l || x.label).localeCompare(y.l || y.label);
   const nx = (E.paydays(st, t + 62).find(p => p.i >= t) || {}).amount, sal = st.pay && st.pay.salary || nx || 0;
   if (sal > 0) src.push({ k: 'paie', a: sal, items: [{ id: 'pay', label: 'Salaire', a: sal, n: 1 }] });
-  (st.monthly || []).filter(r => E.ruleActive(r)).forEach(r => {
+  (st.monthly || []).filter(r => E.ruleLive(r, t + 30)).forEach(r => { /* une fin prévue : comptée tant qu'il en reste plus d'un mois */
     const G = E.segs(r), g = G[G.length - 1], ev = g.every || 1, i = E.shapeNext(g, Math.max(t - 1, (g.from || 0) - 1), 1, st)[0], a0 = E.amtAt(r, i != null ? i : t), a = Math.round(Math.abs(a0) / ev);
     if (!a) return; const it = { id: r.id, label: r.label, a, n: 1 / ev, every: ev, full: Math.abs(a0), i: i != null ? i : null, day: g.day, ap: !!g.ap, dest: r.dest };
     const one = f => ({ k: 'r:' + r.id, f, l: r.label, a, items: [it] });

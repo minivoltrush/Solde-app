@@ -83,7 +83,7 @@ function rulesAt(st, t) {
   rows.sort((x, y) => x.i - y.i || !!y.pay - !!x.pay || x.a - y.a);
   /* une opération en cours dont les prochaines échéances ont toutes été annulées : à son jour habituel, elle ne disparaît pas de la page */
   const L = (st.monthly || []).filter(r => !seen.has(r.id)), lost = L.filter(E.ruleActive).map(r => { const i = E.shapeNext(r, far, 1, st)[0]; return { r, i, n: i, late: false, a: E.amtAt(r, i), here: false }; }).filter(x => x.i != null);
-  const days = budgetDays(st, t, X.from, X.to), year = { out: 0, in: 0 }; (st.monthly || []).filter(E.ruleActive).forEach(r => { const x = rows.concat(lost).find(q => q.r === r), a = Math.round(E.amtAt(r, x ? x.n : now) * 12 / (r.every || 1)); if (a < 0) year.out -= a; else year.in += a; });
+  const days = budgetDays(st, t, X.from, X.to), year = { out: 0, in: 0 }; (st.monthly || []).filter(r => E.ruleLive(r, now + 30)).forEach(r => { const x = rows.concat(lost).find(q => q.r === r), a = Math.round(E.amtAt(r, x ? x.n : now) * 12 / (r.every || 1)); if (a < 0) year.out -= a; else year.in += a; });
   year.in += 12 * ((st.pay && st.pay.salary) || (next && next.amount) || 0);
   return { from: X.from, to: X.to, opened: X.pay != null ? X.pay : null, first, next: next || null, left: sum(rows.filter(x => x.here && x.a < 0), x => -x.a), gone: sum(days, d => d.g), days, rows: rows.concat(lost), off: L.filter(r => !E.ruleActive(r)), year };
 }

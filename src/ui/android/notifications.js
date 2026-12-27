@@ -1,6 +1,7 @@
 /* Android · notifications : plan des 60 prochains jours envoyé au téléphone (fullPlan, syncNotif).
    Dépend de : E.plan (calc/engine.js), budget de la semaine (solde/semaine.js), à recevoir (previsionnel/recevoir.js). Java : Notifs.java lit ce plan.
-   Règle : E.plan rédige le reste à vivre ; on y ajoute l'invite de la semaine, la relance à recevoir, le ticket et le masquage des montants. */
+   Règle : E.plan rédige le reste à vivre ; on y ajoute l'invite de la semaine, la relance à recevoir, la fin d'une location de voiture, le ticket et le
+   masquage des montants. */
 function fullPlan() {
   const plan = E.plan(S, T(), fmt, dm, { mat: matNow() }), rd = S.invest.remindDay;
   if (rd) plan.forEach(p => { if (Number(p.d.slice(8)) === rd) { if (!p.t) p.t = 'Rappel : investissement du mois'; else p.b += ' Rappel : votre investissement du mois.'; } });
@@ -20,6 +21,8 @@ function fullPlan() {
   });
   if (K.recv) plan.forEach(p => { const d = E.toDay(p.d), L = rvPend().filter(r => r.dueI != null && d > r.dueI && (d - r.dueI - 1) % 14 === 0); if (!L.length) return; const txt = L.map(r => r.name + ' : prévu ' + rvDueTxt(r).toLowerCase() + ', toujours rien').join(' · ') + '.';
     if (!p.t) { p.t = 'À recevoir : toujours rien'; p.b = txt + (p.b ? ' ' + p.b : ''); } else p.b += ' ' + txt; });
+  /* une voiture louée : 3 mois avant la fin du contrat, 1 mois avant, et le jour même */
+  if (K.car) plan.forEach(p => { const d = E.toDay(p.d); caRun().forEach(l => { const k = E.leaseSoon(l, d); if (k == null) return; const [t, b] = caSoon(l, k); if (!p.t) { p.t = t; p.b = b + (p.b ? ' ' + p.b : ''); p.x = 'savings'; } else p.b = (p.b ? p.b + ' ' : '') + t + '. ' + b; }); });
   /* poche : connue seulement pour aujourd'hui (les dépenses des jours suivants ne le sont pas encore) */
   const pkN = K.pk && S.daily && S.daily.on && hasLog() ? pkNotif() : null;
   if (pkN) plan.forEach(p => { if (p.d !== E.iso(T())) return; if (!p.t) { p.t = pkN; } else p.b = (p.b ? p.b + ' ' : '') + pkN + '.'; });

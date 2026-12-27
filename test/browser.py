@@ -96,7 +96,7 @@ def raccourcis(b):
         const l=document.querySelector('main [data-a=navBack]');if(page&&!/Budget/.test((l||{}).textContent))out.push(nom+' : le retour ne dit pas Budget');if(page&&l&&k%2)l.click();else window.soldeBack();await new Promise(r=>setTimeout(r,40));
         if((document.querySelector('main h1')||{}).textContent!=='Budget'||document.querySelector('.sheet,#wrap')||Math.abs(scrollY-y)>2)out.push(nom+' : le retour ne ramène pas à Budget ('+scrollY+', '+y+')')}
       go('tab','budget');if(document.querySelector('.ra-m,.lk'))out.push('plus rien à activer, et la page le propose encore');return {noms,out}}"""); print('raccourcis de Budget :', ', '.join(r['noms'])); errs+=['raccourcis : '+x for x in r['out']]
-    if len(r['noms'])!=22: errs.append('raccourcis : 22 attendus, '+str(len(r['noms'])))
+    if len(r['noms'])!=23: errs.append('raccourcis : 23 attendus, '+str(len(r['noms'])))
     # presque rien d'enregistré (4.4.1.3) : chaque carte est encore là, vide, dit ce qui la remplira, ouvre quelque chose et ramène à Budget ; aucun montant, aucun mot coupé ; coupée, elle est vide sous son cadenas
     st=json.loads(G.STATE); G.NEUF(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300)
     r=pg.evaluate("""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},V=()=>[...document.querySelectorAll('.bu-cs .bu-c.vd')],out=[],noms=[];
@@ -106,7 +106,7 @@ def raccourcis(b):
         const l=document.querySelector('main [data-a=navBack]');if(page&&!/Budget/.test((l||{}).textContent))out.push(nom+' : le retour ne dit pas Budget');window.soldeBack();await new Promise(r=>setTimeout(r,40));
         if((document.querySelector('main h1')||{}).textContent!=='Budget'||document.querySelector('.sheet,#wrap,.bw')||Math.abs(scrollY-y)>2)out.push(nom+' : le retour ne ramène pas à Budget')}
       return {noms,out,tout}}"""); print('cartes vides :', ', '.join(r['noms'])); errs+=['carte vide : '+x for x in r['out']]
-    if len(r['noms'])!=20 or r['tout']!=25: errs.append('cartes vides : 20 sur 25 attendues, %d sur %d'%(len(r['noms']),r['tout']))
+    if len(r['noms'])!=21 or r['tout']!=26: errs.append('cartes vides : 21 sur 26 attendues, %d sur %d'%(len(r['noms']),r['tout']))
     # l'accueil : la dépense par jour est hors projets, un toucher ajoute la même avec eux, un second la retire, et l'accueil rouvre sans eux
     st=json.loads(G.STATE); G.RACC(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); av=lambda: pg.evaluate("()=>[document.querySelector('.dr-r').textContent,document.querySelectorAll('.dr-p').length,(document.querySelector('.dr-x')||{textContent:''}).textContent,document.documentElement.scrollWidth<=innerWidth]"); a0=av(); y0=pg.evaluate("()=>{document.querySelector('.dr').scrollIntoView({block:'center'});return scrollY}")
     pg.locator('button.dr').click(); pg.wait_for_timeout(60); a1=av(); y1=pg.evaluate('()=>scrollY'); act('tab','budget'); act('tab','home'); a2=av(); pg.locator('button.dr').click(); pg.locator('button.dr').click(); a3=av()
@@ -120,7 +120,7 @@ def grises(b):
     # les cartes grises (4.4.1.2) : un toucher propose l'appui ou le réglage, un appui long active et rien d'autre, glisser annule, un appui long sur la couleur recoupe ; ni montant, ni trace de l'animation
     st=json.loads(G.STATE); G.RACO(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab','invest'); pg.wait_for_timeout(500); act('tab','budget')
     KEYS=pg.evaluate("()=>[...document.querySelectorAll('.bu-c.lk')].map(c=>c.dataset.lk)"); print('cartes grises :', ', '.join(KEYS)); dit=lambda x: errs.append('carte grise '+x)
-    if len(KEYS)!=16 or pg.locator('.ra-m').count(): dit(': 16 attendues et aucune ligne « à activer », '+str(len(KEYS)))
+    if len(KEYS)!=17 or pg.locator('.ra-m').count(): dit(': 17 attendues et aucune ligne « à activer », '+str(len(KEYS)))
     r=pg.evaluate("()=>{const h=document.documentElement,c=document.querySelector('.bu-c.hi.lk'),l=()=>getComputedStyle(c).backgroundColor.match(/\\d+/g).slice(0,3).reduce((a,x)=>a+Number(x),0)/3,o=[l()];h.classList.add('oled');o.push(l());h.classList.remove('oled');return o}")  # la grande carte garde ses vraies couleurs sur fond noir : son gris doit y être sombre
     if not (r[0]>200 and r[1]<40): dit(' en tête : son gris sur fond noir, '+str(r))
     reg=lambda k: json.loads(pg.evaluate("()=>localStorage.getItem('solde.v2')"))['settings'].get(k)

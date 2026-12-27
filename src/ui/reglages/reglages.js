@@ -6,7 +6,7 @@ const setSw = (label, a, on, sub, extra) => `<label class="row"><span class="gro
 function settings() {
   /* la liste : ce qui parle de l'app ; ce qui parle de votre argent est dans l'onglet Budget (BUDGET_SUBS, socle/navigation.js) */
   if (!ui.sub) {
-    const n = S.notif, kinds = Object.keys(E.KINDS).filter(k => Object.assign({}, E.KINDS, n.kinds)[k]).length;
+    const n = S.notif, kinds = Object.keys(E.KINDS).filter(k => Object.assign({}, E.KINDS, n.kinds)[k] && (k !== 'car' || caRun().length)).length;
     const sub = {
       banks: S.banks.length + (S.banks.length > 1 ? ' banques · ' : ' banque · ') + money(E.total(S)),
       sync: () => { const L = syLinked(), ko = L.filter(({ a }) => (syStatus(a) || {}).c === 'ko').length; return !ebHint() ? 'Vos livrets mis à jour depuis la banque' : L.length ? L.length + ' livret' + (L.length > 1 ? 's' : '') + (ko ? ' · ' + ko + ' en échec' : ' · à jour') : 'Application enregistrée · aucun livret'; },
@@ -14,7 +14,7 @@ function settings() {
       notif: n.on ? (n.weekly ? 'Le lundi' : 'Chaque jour') + ' à ' + n.hour + ' h' + (n.minute ? ' ' + String(n.minute).padStart(2, '0') : '') + ' · ' + kinds + ' types' : 'Désactivées',
       display: S.settings.hidden ? 'Montants masqués' : 'Montants visibles',
       ai: aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android',
-      options: () => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.marks, loOn(), S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), k = L.filter(Boolean).length; return k ? k + ' activée' + (k > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; },
+      options: () => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.marks, loOn(), caOn(), S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), k = L.filter(Boolean).length; return k ? k + ' activée' + (k > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; },
       collect: S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine',
       data: 'Exporter, importer, export pour une IA', pc: () => mirRowSub(), help: 'Chercher, gestes courants, une page par sujet', log: 'Version ' + LOG[0][0] + ' · ' + LOG.length + ' mises à jour' };
     const on = { sync: syOn(), collect: colOn(), pc: mirAvail() }, beta = { sync: ' · BETA', collect: ' · BETA' };
@@ -98,6 +98,7 @@ const FEATS = [
     ['Et si le marché chutait ?', 'Une crise étalée, et le temps pour rattraper la perte', [['chute', '', 'Dans la Bourse, la dernière des cartes à faire glisser, après vos lignes. Vous réglez la force de la crise, sa durée et le rendement ensuite : le temps pour rattraper la perte, en versant et sans rien verser. Rien n\'est enregistré.']]],
     ['Biens et dettes', 'Logement, véhicule, prêts : votre patrimoine net', [['biens', '', 'En bas de l\'Épargne : la valeur d\'un bien, ce qu\'il reste à payer, et ce qui est vraiment à vous. Chaque prêt se calcule seul, relié à son échéance de Chaque mois.']]],
     ['Vos locations', 'Des logements loués : loyers, prêts, impôt', [['loc', '', 'Pour chaque logement que vous louez, vide ou meublé, à votre nom, à plusieurs ou par une société : ce qu\'il vous laisse par mois une fois tout payé, sa rentabilité après impôt, ses prêts, et les cases à remplir. Un guide pose les questions une par une. Dans l\'Épargne, avec Biens et dettes.']]],
+    ['Voiture et leasing', 'LOA, LLD, crédit ou comptant, comparés et suivis', [['car', '', 'Avant de signer : ce que chaque façon de payer une voiture vous coûte par mois, une fois tout compté. Après : les loyers qui restent, les kilomètres et la fin du contrat. Un guide pose les questions une par une. Dans l\'Épargne.']]],
     ['Dates marquantes', 'Un point sur la courbe du patrimoine', [['marks', '', 'Nouveau travail, déménagement, gros achat : un point discret sur la courbe, et votre rythme avant et depuis. Se note sous la courbe, dans Patrimoine.']]],
     ['Envies', 'Un achat qui peut attendre', [['envies', '', 'Un nom, un prix : l\'app dit à quelle paie l\'achat passe, et peut en mettre une part de côté d\'ici là. Dans Budget › Prévisionnel.']]],
     ['Récaps en cartes', 'Votre semaine en Bourse, votre année', [
@@ -120,7 +121,7 @@ const FEATS = [
     ['Étaler une dépense <span class="beta">BETA</span>', 'Payée un jour, comptée sur plusieurs', [['etale', '', 'Grosses courses, plein, coiffeur : la dépense compte un peu chaque jour, sur une semaine, jusqu\'à deux. Depuis le bouton +, ou sous le budget de la semaine après une mise à jour qui dépasse. Vos soldes et le reste à vivre ne changent pas.']]],
     ['Capture de votre banque <span class="beta">BETA</span>', 'Partagée à Solde, elle prépare la mise à jour', [['share', '', 'Dans l\'app de votre banque, faites une capture d\'écran, puis « Partager » › Solde : Claude y lit le solde avec votre clé (l\'image part chez Anthropic) et la mise à jour s\'ouvre préremplie. Certaines banques interdisent les captures.']]]]]
 ];
-const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'etale', 'sync', 'share', 'marks', 'cible', 'calcBar', 'loc'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'etale', 'sync', 'share', 'marks', 'cible', 'calcBar', 'loc', 'car'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : S.settings[k] !== false;
 /* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
 function featRow([l, sub, P0, where], gi) {
@@ -174,6 +175,7 @@ Object.assign(CHG, {
   envies: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   /* les locations sont des biens : les allumer remet Biens et dettes, couper celui-ci les coupe */
   loc: (el, k) => { S.settings[k] = el.checked; if (el.checked) S.settings.biens = true; else if (ui.view === 'loc') ui.view = null; save(); syncWidgets(); return render(); },
+  car: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'car') ui.view = null; save(); syncWidgets(); return render(); },
   biens: (el, k) => { S.settings[k] = el.checked; if (!el.checked) { ui.bd = null; if (S.settings.loc) S.settings.loc = false; if (ui.view === 'loc') ui.view = null; } save(); syncWidgets(); return render(); },
   abos: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   flux: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'flux') ui.view = null; save(); return render(); },

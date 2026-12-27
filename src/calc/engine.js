@@ -131,16 +131,21 @@ function amtSet(r, from, a) {
    r.on, r.day, r.every et r.mk restent ceux de la dernière période (affichage, totaux). */
 function segs(r) { return r.per || (r.on === false ? [] : [Object.assign({ from: r.from || 0, to: null, day: r.day, every: r.every || 1, mk: r.mk || 0 }, r.ap ? { ap: 1 } : {})]); }
 const ruleActive = r => { const G = segs(r); return !!G.length && G[G.length - 1].to == null; };
+/* en cours le jour t : sans fin, ou avec une fin prévue plus tard (le dernier loyer d'une voiture) */
+const ruleLive = (r, t) => { const G = segs(r), g = G[G.length - 1]; return !!g && (g.to == null || g.to > t); };
 const mStart = i => { const p = parts(i); return monthDay(p.y, p.m, 1); };
-/* arrêt : dernière échéance gardée au jour nominal to (une période vide disparaît) */
-function ruleStop(r, to) { const G = segs(r).map(g => Object.assign({}, g)), g = G[G.length - 1]; if (g && g.to == null) { if (to >= g.from) g.to = to; else G.pop(); } r.per = G; r.on = false; return r; }
+/* arrêt : dernière échéance gardée au jour nominal to, plus tôt que la fin prévue s'il y en avait une (une période vide disparaît) */
+function ruleStop(r, to) { const G = segs(r).map(g => Object.assign({}, g)), g = G[G.length - 1]; if (g && (g.to == null || g.to > to)) { if (to >= g.from) g.to = to; else G.pop(); } r.per = G; r.on = false; return r; }
+/* la fin prévue de la période en cours : son dernier jour nominal, ou null, sans fin ; une fin d'avant son début ne change rien */
+function ruleEnd(r, to) { const G = segs(r).map(g => Object.assign({}, g)), g = G[G.length - 1]; if (!g || (to != null && to < g.from)) return r; g.to = to; r.per = G; r.on = to == null; return r; }
 /* reprise : nouvelle période à partir du jour nominal from, au jour et à la fréquence actuels */
 function ruleResume(r, from) { const G = segs(r).map(g => Object.assign({}, g)); if (G.length && G[G.length - 1].to == null) return r; G.push(Object.assign({ from, to: null, day: r.day, every: r.every || 1, mk: r.mk || 0 }, r.ap ? { ap: 1 } : {})); r.per = G; r.on = true; return r; }
-/* nouveau jour ou nouvelle fréquence à partir de l'échéance from : l'ancienne période s'arrête à la fin du mois d'avant (jamais deux échéances le même mois) */
+/* nouveau jour ou nouvelle fréquence à partir de l'échéance from : l'ancienne période s'arrête à la fin du mois d'avant (jamais deux échéances le même mois) ;
+   la fin prévue reste */
 function ruleShape(r, from, sh) {
-  const G = segs(r).map(g => Object.assign({}, g)), g = G[G.length - 1], end = mStart(from) - 1;
-  if (g && g.to == null) { if (end >= g.from) g.to = end; else G.pop(); }
-  G.push(Object.assign({ from, to: null, day: sh.day, every: sh.every || 1, mk: sh.mk || 0 }, sh.ap ? { ap: 1 } : {})); r.per = G; r.on = true; Object.assign(r, { day: sh.day, every: sh.every || 1, mk: sh.mk || 0 }); if (sh.ap) r.ap = 1; else delete r.ap; return r;
+  const G = segs(r).map(g => Object.assign({}, g)), g = G[G.length - 1], end = mStart(from) - 1, to = g && g.to != null && g.to >= from ? g.to : null;
+  if (g && (g.to == null || to != null)) { if (end >= g.from) g.to = end; else G.pop(); }
+  G.push(Object.assign({ from, to, day: sh.day, every: sh.every || 1, mk: sh.mk || 0 }, sh.ap ? { ap: 1 } : {})); r.per = G; r.on = to == null; Object.assign(r, { day: sh.day, every: sh.every || 1, mk: sh.mk || 0 }); if (sh.ap) r.ap = 1; else delete r.ap; return r;
 }
 /* Versement « après la paie » (forme ap, épargne programmée) : le lendemain de la paie de chaque mois, à sa vraie date (calendrier de l'État,
    jour ouvré, paie de la liste à 12 jours près), et non un jour fixe : une paie qui va du 22 au 29 mettrait sinon deux versements dans un cycle. */
@@ -590,7 +595,7 @@ function cycleEnd(st, payI) {
    Contenus (S.notif.kinds) : rav (reste à vivre), soon (opérations du lendemain), low (point bas), cycle (bilan à la paie), stale (soldes anciens),
    recap (ticket du dimanche) ici ; pk (budget de la semaine), wk (semaine à fixer) et recv (relance à recevoir) sont ajoutés par l'interface (fullPlan).
    Le soir (heure de notification après 15 h), on parle du lendemain. */
-const KINDS = { rav: true, pk: true, soon: true, low: true, cycle: true, stale: true, recap: true, wk: true, recv: true, prog: true, env: true };
+const KINDS = { rav: true, pk: true, soon: true, low: true, cycle: true, stale: true, recap: true, wk: true, recv: true, prog: true, env: true, car: true };
 function plan(st, today, money, dm, o) {
   const out = [], n = st.notif || {}, k = Object.assign({}, KINDS, n.kinds), evening = (n.hour === undefined ? 20 : n.hour) >= 15, mo = { mat: (o || {}).mat };
   const sg = c => (c > 0 ? '+' : '') + money(c), CD = api.cardOn(st); let eve = null; if (CD) st = api.cardSeen(st, today); /* carte : les achats sont connus jusqu'à aujourd'hui */
@@ -683,7 +688,7 @@ function logTree(log) {
   });
   return [...G];
 }
-const api = { logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleStop, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
+const api = { logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleLive, ruleStop, ruleEnd, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les envies (calc/envies.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
-if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./locations.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
+if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./locations.js')(api), require('./voiture.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

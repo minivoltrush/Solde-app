@@ -58,7 +58,7 @@ function insCheck() {
   ok(!dup.length, dup.length ? 'Virement peut-être en double : ' + dup.join(' ; ') + '.' : 'Aucun virement en double.');
   const both = []; L.forEach(l => { const late = (l.late || []).map(x => hOp(x).l); (l.done || []).forEach(d => { const n = String(d).replace(' (date supposée)', ''); if (late.includes(n)) both.push(n + ' le ' + dm(l.i)); }); });
   ok(!both.length, both.length ? 'Opération à la fois passée et en retard dans une même saisie : ' + both.join(' ; ') + '.' : 'Aucune opération comptée à la fois passée et en retard.');
-  const X = S.extras || [], dx = []; X.forEach((a, x) => { if (X.some((b, y) => y > x && b.i === a.i && b.amount === a.amount && b.label === a.label)) dx.push(a.label + ' le ' + dm(a.i)); const r = (S.monthly || []).find(r => r.on && r.amount === a.amount && r.label === a.label && E.parts(a.i).d === r.day); if (r) dx.push(a.label + ' le ' + dm(a.i) + ' (aussi en mensuel)'); });
+  const X = S.extras || [], dx = []; X.forEach((a, x) => { if (X.some((b, y) => y > x && b.i === a.i && b.amount === a.amount && b.label === a.label)) dx.push(a.label + ' le ' + dm(a.i)); const r = (S.monthly || []).find(r => ruleOn(r) && r.amount === a.amount && r.label === a.label && E.parts(a.i).d === r.day); if (r) dx.push(a.label + ' le ' + dm(a.i) + ' (aussi en mensuel)'); });
   ok(!dx.length, dx.length ? 'Opération peut-être en double : ' + dx.join(' ; ') + '.' : 'Aucune opération en double.');
   return out;
 }

@@ -252,6 +252,12 @@ const h2={qty:0,pruCur:'EUR',orders:[{i:10,side:'buy',qty:2,price:50}]};eq('prix
   E.ruleResume(P.monthly[0],d('2027-01-10'));eq('reprise : le trou reste vide',occ(P,'2026-09-01','2027-02-28').join(),'2026-09-10,2026-10-10,2027-01-10,2027-02-10');
   E.ruleShape(P.monthly[0],d('2027-03-25'),{day:25,every:1,mk:0});eq('nouveau jour : avant au 10, après au 25',occ(P,'2027-02-01','2027-04-30').join(),'2027-02-10,2027-03-25,2027-04-25');
   const Q=E.copy(P);Q.monthly=[{id:'ep',day:10,amount:-5000,label:'Épargne LEP',on:true,from:d('2026-01-01'),dest:'l1'}];E.ruleShape(Q.monthly[0],d('2027-02-25'),{day:25,every:1,mk:0});eq('nouveau jour : jamais deux échéances le même mois',occ(Q,'2027-01-01','2027-03-31').join(),'2027-01-10,2027-02-25,2027-03-25');
+  /* une fin prévue : comptée jusque-là, et tout se règle encore avant elle */
+  {const R=()=>({id:'ep',day:5,amount:-28900,label:'Voiture',on:true,from:d('2026-01-01')}),W=r=>Object.assign(E.copy(P),{monthly:[r],extras:[],over:{}}),r=E.ruleEnd(R(),d('2027-04-05')),V=d('2026-12-08');
+    eq('fin prévue : comptée jusque-là, puis plus rien',occ(W(r),'2027-01-01','2027-08-31').join(),'2027-01-05,2027-02-05,2027-03-05,2027-04-05');eq('fin prévue : en cours jusqu\'à la veille',[E.ruleActive(r),E.ruleLive(r,V),E.ruleLive(r,d('2027-04-04')),E.ruleLive(r,d('2027-04-05'))].join(),'false,true,true,false');
+    eq('fin prévue : un nouveau jour la garde',occ(W(E.ruleShape(E.copy(r),d('2027-02-02'),{day:2,every:1,mk:0})),'2027-01-01','2027-08-31').join(),'2027-01-05,2027-02-02,2027-03-02,2027-04-02');eq('fin prévue : arrêtée plus tôt',occ(W(E.ruleStop(E.copy(r),d('2027-02-05'))),'2027-01-01','2027-08-31').join(),'2027-01-05,2027-02-05');
+    eq('fin prévue : retirée, elle court à nouveau',(q=>[q.on,occ(W(q),'2027-04-01','2027-06-30').length].join())(E.ruleEnd(E.copy(r),null)),'true,3');eq('fin prévue : déjà arrêtée, un arrêt plus tard ne la rallume pas',occ(W(E.ruleStop(E.ruleStop(R(),d('2027-01-05')),d('2027-06-05'))),'2027-01-01','2027-08-31').join(),'2027-01-05');
+    eq('fin prévue : une fin d\'avant son début ne change rien',E.ruleEnd({id:'w',day:5,amount:-100,on:true,from:d('2027-01-01')},d('2026-05-05')).per,undefined);}
   eq('arrêt avant le début de la période : période retirée',E.ruleStop({id:'z',day:5,amount:-100,per:[{from:0,to:d('2026-05-05'),day:5},{from:d('2027-01-05'),to:null,day:5}]},d('2026-12-31')).per.length,1);
   eq('règle coupée d\'avant : jamais comptée',E.segs({id:'o',day:5,amount:-100,on:false}).length,0);
   eq('échéances à venir d\'une forme',E.shapeNext({day:15,every:3,mk:E.mkey(d('2026-12-15'))},d('2026-12-10'),2).map(E.iso).join(),'2026-12-15,2027-03-15'); }
@@ -323,7 +329,7 @@ require('./etaler.js')(E, eq); require('./regles-semaine.js')(E, eq);
 require('./ordre.js')(E, eq);
 require('./cible.js')(E, eq);
 require('./ligne.js')(E, eq);
-require('./biens.js')(E, eq); require('./locations.js')(E, eq);
+require('./biens.js')(E, eq); require('./locations.js')(E, eq); require('./voiture.js')(E, eq);
 require('./situation.js')(E, eq);
 require('./envies.js')(E, eq);
 require('./synchro.js')(E, eq);

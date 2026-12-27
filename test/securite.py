@@ -485,6 +485,61 @@ def locations(b, err, m):
     lus = pg.evaluate("() => JSON.parse(localStorage.getItem('solde.v2'))"); tour(' (import)', lus); pg.close(); return n
 
 
+def voitures(b, err, m):
+    """La voiture : chaque page, chaque façon dépliée, chaque feuille et chaque étape du guide, à date figée, tous les textes piégés, dans les différents états d'une location (m = 0) ;
+    puis une sauvegarde fabriquée (identifiants, montants, durées, jours et choix faux), chargée telle quelle (m = 1), ou importée (m = 2)."""
+    import golden as G
+    pg = b.new_page(viewport={'width': 412, 'height': 900}); pg.set_default_timeout(3000); pg.clock.set_fixed_time(G.NOW); pg.add_init_script(G.MOCK); n = 0
+    pg.on('pageerror', lambda e: err.append('page (voiture), ' + OU[0] + ' : ' + str(e)))
+    url = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
+    def act(a, v='', k=''):
+        pg.evaluate("([a, v, k]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; if (k) b.dataset.k = k; (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }", [a, v, k]); pg.wait_for_timeout(40)
+    def vu(nom, txt=''):
+        nonlocal n; n += 1; OU[0] = nom
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('img[src=\"x\"], svg[onload], [onerror]').length > 0"): err.append('injection par une voiture : ' + nom)
+        t = pg.evaluate("() => document.getElementById('app').textContent")
+        if txt and txt not in t: err.append('voiture, ' + nom + ' : « ' + txt + ' » absent')
+        if re.search('NaN|undefined|Infinity|\\[object', t): err.append('voiture, ' + nom + ' : ' + re.search('.{0,60}(NaN|undefined|Infinity|\\[object).{0,30}', t, re.S).group(0))
+    def etat(*k): st = json.loads(G.STATE); G.AUTO(*k)(st); st = pieger(st)[0]; st['yrSeen'] = 9999; [tr.update(seen=1) for tr in st['trips']]; return st
+    def charge(nom, st):
+        OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300)
+    def tour(q, st):
+        act('tab', 'savings'); vu('épargne' + q, 'Voiture'); act('tab', 'budget'); vu('budget' + q); act('carOpen'); vu('accueil' + q, 'Comparer une voiture'); act('tab', 'home')
+        def etapes(L, i):
+            for s in L: act('cgEdit', s + ':' + i); vu('modifier › ' + s + q); act('bwSave'); vu('modifier › ' + s + ', enregistré' + q); act('bwClose')
+        ids = lambda k: [x['id'] for x in st['car'][k] if isinstance(x, dict) and isinstance(x.get('id'), str)]
+        for i in ids('C'):
+            act('carOpen', 'c:' + i); vu('comparaison' + q)
+            if not pg.locator('main.ca .ca-b').count(): continue  # écartée au chargement
+            for k in ('cash', 'cr', 'buy', 'back', 'lld'): act('carWay', k); vu('comparaison › ' + k + q)
+            for a in ('carPl', 'carSigned'): act('carOpen', 'c:' + i); act(a, i); vu('comparaison › ' + a + q); act('close')
+            etapes(('ccar', 'cways', 'ccr', 'cloa', 'clld'), i)
+        for i in ids('L'):
+            act('carOpen', 'l:' + i); vu('location' + q)
+            if not pg.locator('main.ca .lo-h').count(): continue
+            for a in ('carKm', 'carVal', 'carEnd'): act('carOpen', 'l:' + i); act(a, i); vu('location › ' + a + q); act('close')
+            etapes(('ckind', 'cdeal', 'cdate', 'crule'), i)
+        act('exportAi'); pg.wait_for_timeout(150); f = pg.evaluate("() => (window.__out.files.filter(f => f[0].endsWith('.md')).pop() || ['', ''])[1]"); vu('export' + q)
+        if 'Voiture' not in f: err.append('voiture : absente de l\'export pour une IA' + q)
+    if not m:
+        for k in (('lie', 'signe'), ('achetee', 'cote'), ('rendue', 'basse'), ('lld', 'louer'), ('nu', 'payer')): st = etat(*k); charge('voiture, ' + ' '.join(k), st); tour(' (' + ' '.join(k) + ')', st)
+        charge('voiture', etat('lie')); act('carOpen', 'l:lA'); vu('location au nom piégé', 'onerror='); act('editRule', 'lv'); vu('son échéance', 'Fin du contrat'); act('close')
+        # le guide, avec des noms piégés tapés à la main : comparer, puis signer ; suivre une location
+        f = lambda k, v: pg.locator('#bw-' + k).fill(v)
+        act('cgOpen'); vu('guide', 'Votre voiture'); act('cgSet', 'cmp', 'mode'); f('C-name', PIEGE); f('C-v', '24000'); f('C-km', '14000'); vu('guide › prix'); act('bwNext'); vu('guide › façons', 'Que comparer'); act('bwNext'); vu('guide › crédit', 'Le crédit'); act('bwNext'); f('loa-a', '289'); f('loa-n', '37'); f('loa-o', '12900'); vu('guide › LOA'); act('bwNext'); f('lld-a', '319'); f('lld-n', '37'); vu('guide › LLD'); act('bwSave'); vu('guide › comparée', 'onerror=')
+        i = pg.evaluate("() => JSON.parse(localStorage.getItem('solde.v2')).car.C.pop().id"); act('carSigned', i); vu('guide › signer', 'Laquelle'); act('carSign', 'cash'); vu('guide › signée comptant', 'Votre véhicule'); act('bwSave'); vu('guide › signée, dans les biens', 'onerror=')
+        act('cgOpen', 'own'); f('C-name', PIEGE); act('bwNext'); f('loa-a', '389'); f('loa-n', '49'); act('bwNext'); vu('guide › livraison'); act('bwNext'); vu('guide › loyer', 'Chaque mois'); act('cgAll'); vu('guide › échéances'); act('bwSave'); vu('guide › suivie', 'onerror='); pg.close(); return n
+    # une sauvegarde fabriquée : tout ce que l'app écrit d'elle-même est faux
+    st = etat('lie', 'signe'); c, l = st['car']['C'][0], st['car']['L'][0]; X = lambda *k: {x: PIEGE for x in k}; W = X('f', 'dep', 'o', 'fee', 'km', 'kp', 'svc')
+    faux = dict(c, id='c2', occ=PIEGE, km=PIEGE, pl=PIEGE, H=PIEGE, res=X('n', 'v'), sg=X('k', 'id'), k={'cash': PIEGE, 'cr': {'ap': PIEGE, 'r': 5, 'n': 48, 'avg': PIEGE}, 'loa': dict(W, a=28900, n=37), 'lld': PIEGE, PIEGE: PIEGE})
+    st['car']['C'] = [dict(c, id='cA' + PIEGE, sg={'k': PIEGE, 'id': 'lA'}), faux, dict(c, id='c3', v=PIEGE), dict(c, id='c4', k=PIEGE), dict(c, id=PIEGE, k={'loa': dict(W, a=PIEGE, n=PIEGE), 'cash': True}, res=PIEGE), PIEGE, {}, None]
+    st['car']['L'] = [dict(l, id='lA' + PIEGE, rule=PIEGE, k0=PIEGE, v=PIEGE, res=PIEGE, occ=PIEGE, odo=[PIEGE, X('i', 'k'), {'i': 20600, 'k': PIEGE}, {'i': 20700, 'k': 21000}], **W), dict(l, id='l2', out=dict(X('p', 'g'), i=20700, how='buy')), dict(l, id='l3', out=PIEGE, odo=PIEGE), dict(l, id='l4', kind=PIEGE), dict(l, id='l5', i=PIEGE), dict(l, id='l6', i=9e14), PIEGE, {}, None]
+    if m == 1: charge('voiture, sauvegarde fabriquée', st); tour(' (sauvegarde fabriquée)', st); act('tab', 'home'); vu('accueil (sauvegarde fabriquée)', 'Reste à vivre'); st['car'] = PIEGE; charge('voiture, illisible', st); act('tab', 'savings'); vu('épargne (illisible)', 'Une voiture à payer'); pg.close(); return n
+    st.update(app='solde', v=2); OU[0] = 'voiture, import'; pg.goto(url); pg.evaluate("() => { localStorage.clear(); localStorage.setItem('solde.news', '999'); }"); pg.goto(url); pg.wait_for_timeout(200)
+    pg.locator('input[type=file]').first.set_input_files({'name': 'sauvegarde.json', 'mimeType': 'application/json', 'buffer': json.dumps(st).encode()}); pg.wait_for_timeout(300); act('confirmImport'); pg.wait_for_timeout(300); vu('import › accueil', 'Reste à vivre')
+    lus = pg.evaluate("() => JSON.parse(localStorage.getItem('solde.v2'))"); tour(' (import)', lus); pg.close(); return n
+
+
 def annee(b, err, m):
     """« Votre année » (ui/patrimoine/annee.js, annee-vie.js), à date figée : l'année entière aux noms, émojis et identifiants piégés, chaque carte, montants visibles ou masqués ; le récap
     d'un projet ouvert depuis sa ligne et le retour ; l'image à partager (m = 0) ; la même par un fichier importé, puis une sauvegarde aux valeurs fausses (m = 1)."""
@@ -610,6 +665,7 @@ def partie(km):
         elif k == 11: n = annee(b, err, m)
         elif k == 6: n = biens(b, err)
         elif k == 12: n = locations(b, err, m)
+        elif k == 13: n = voitures(b, err, m)
         elif k == 8: n = projets(b, err, m)
         else: n = drive(b, err)
         b.close()
@@ -618,10 +674,10 @@ def partie(km):
 
 def main():
     # les parties attendent bien plus qu'elles ne calculent (≈ 1 min de processeur en tout) : douze à la fois, les plus longues d'abord
-    with ProcessPoolExecutor(12) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(10, 0), (12, 0), (12, 1), (12, 2), (6, 0), (3, 0), (8, 0), (8, 1), (11, 0), (11, 1), (4, 0), (5, 0), (7, 0)]))
+    with ProcessPoolExecutor(12) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(10, 0), (12, 0), (12, 1), (12, 2), (13, 0), (13, 1), (13, 2), (6, 0), (3, 0), (8, 0), (8, 1), (11, 0), (11, 1), (4, 0), (5, 0), (7, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(11)} de « Votre année » piégée, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(12)} de locations piégées, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(11)} de « Votre année » piégée, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(12)} de locations piégées, {n(13)} de voitures piégées, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

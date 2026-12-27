@@ -296,6 +296,30 @@ def LOUE(*k):
         if 'coupe' in k: st['settings']['loc'] = False
         if 'neuf' in k: c = C2['loc']; d = D(2026, 3, 1); c.update({'from': d, 'L': [dict(c['L'][0], i=d)]}); c['mob']['i'] = d; st['goods'], st['loans'] = [C2], [st['loans'][2]]; st['loc']['m'] = 'auto'  # habité, puis loué meublé depuis mars
     return f
+# Voiture (fictive) : une citadine comparée de quatre façons, une familiale louée en LOA qui roule trop. AUTO(…) : 'lie', son loyer dans Chaque mois ; 'sous', dans le
+# forfait, avec dépôt et remise en état ; 'tard', livrée en février ; 'lld', une LLD sans prix ni relevé ; 'nu', ni forfait, ni option, ni prix ; 'fini', contrat terminé ;
+# 'rendue' ou 'achetee' ; 'signe', la comparaison devenue cette location ; 'cmp' ou 'seul', l'une sans l'autre ; 'louer' ou 'payer', deux façons seulement ; 'basse', une
+# revente basse ; 'cote', votre estimation, gardée six ans.
+def AUTO(*k):
+    def f(st):
+        from datetime import date
+        D = lambda *d: (date(*d) - date(1970, 1, 1)).days
+        W = {'cash': True, 'cr': {'ap': 400000, 'r': 6.42, 'n': 48, 'avg': True}, 'loa': {'f': 300000, 'a': 28900, 'n': 37, 'o': 1290000, 'km': 12000}, 'lld': {'f': 200000, 'a': 31900, 'n': 37, 'km': 15000, 'svc': 40000}}
+        c = {'id': 'cA', 'name': 'Citadine', 'v': 2400000, 'occ': False, 'km': 14000, 'k': {q: W[q] for q in (('loa', 'lld') if 'louer' in k else ('cash', 'cr') if 'payer' in k else W)}}
+        l = {'id': 'lA', 'kind': 'loa', 'name': 'Familiale', 'i': D(2025, 3, 20), 'f': 400000, 'a': 38900, 'n': 49, 'o': 1650000, 'km': 15000, 'v': 3400000, 'occ': False, 'k0': 15, 'odo': [{'i': D(2025, 9, 10), 'k': 9800}, {'i': D(2026, 12, 1), 'k': 33400}], 'rule': ''}
+        if 'sous' in k: l.update(dep=60000, fee=30000, odo=[{'i': D(2025, 9, 10), 'k': 6100}, {'i': D(2026, 12, 1), 'k': 22900}])
+        if 'tard' in k: l.update(i=D(2027, 2, 10), odo=[])
+        if 'lld' in k: l.update(kind='lld', name='', odo=[])
+        if 'fini' in k or 'rendue' in k or 'achetee' in k: l.update(i=D(2022, 10, 20), odo=[{'i': D(2026, 11, 10), 'k': 60100}])
+        for q in ('o', 'v') if 'lld' in k else ('km', 'o', 'v') if 'nu' in k else (): l.pop(q)
+        if 'lie' in k: l['rule'] = 'lv'; a = D(2025, 3, 21); st['monthly'].append({'id': 'lv', 'day': 20, 'amount': -38900, 'label': 'LOA Familiale', 'on': False, 'from': a, 'dest': '', 'destFrom': a, 'every': 1, 'mk': 0, 'abo': False, 'per': [{'from': a, 'to': D(2026, 10, 20) if 'fini' in k else D(2029, 3, 20), 'day': 20, 'every': 1, 'mk': 0}]})
+        if 'rendue' in k: l['out'] = {'i': D(2026, 11, 21), 'how': 'back'}
+        if 'achetee' in k: l['out'] = {'i': D(2026, 11, 21), 'how': 'buy', 'p': 1650000, 'g': 'gV'}; st.setdefault('goods', []).append({'id': 'gV', 'kind': 'car', 'name': 'Familiale', 'i': D(2026, 11, 21), 'v': 1650000, 'part': 100, 'loss': 15, 'est': [{'i': D(2026, 11, 21), 'v': 1670000}]}); st['settings']['biens'] = True
+        if 'signe' in k: c['sg'] = {'k': 'loa', 'id': 'lA'}
+        if 'basse' in k: c['res'] = {'n': 37, 'v': 900000}
+        if 'cote' in k: c.update(res={'n': 72, 'v': 1150000}, H=72)
+        st['car'] = {'C': [] if 'seul' in k else [c], 'L': [] if 'cmp' in k else [l]}; st['settings']['car'] = True
+    return f
 # projet chez soi : Noël en cours, et une saisie de ce midi où 160 € sont sortis (un cadeau pas encore noté)
 def NOEL(s):
   L = s['log'][-1]; n = json.loads(json.dumps(L)); d = 20795
@@ -361,14 +385,14 @@ def ANNEE(f=None, **o):
         st.clear(); st.update(json.loads(AN[k])); f and f(st)
     return g
 def INVITE(st): st.update(yrSeen=0); [tr.update(seen=1) for tr in st['trips']]  # le récap d'un projet tout juste fini passerait devant
-def RACC(st):  # Budget › Fonctionnalités : toutes les cartes (biens, trois logements loués, trois envies, une dépense étalée, un voyage terminé, les fonctions coupées au départ) ; celles de la Bourse attendent les cours : RACB
-    RICHE(st); BIENS()(st); X = json.loads(STATE); LOUE()(X); st['goods'] += X['goods']; st['loans'] += X['loans']; st['loc'] = X['loc']; st['settings'].update(etale=True, xray=True, age=True, cible=True, loc=True, tmi=30); L = st['log'][-1]; st['spr'] = [{'id': 'p1', 'i': L['i'] - 2, 'a': 4200, 'n': 7, 'l': 'Courses', 'at': L['at']}]
+def RACC(st):  # Budget › Fonctionnalités : toutes les cartes (biens, trois logements loués, une voiture en LOA, trois envies, une dépense étalée, un voyage terminé, les fonctions coupées au départ) ; celles de la Bourse attendent les cours : RACB
+    RICHE(st); BIENS()(st); X = json.loads(STATE); LOUE()(X); st['goods'] += X['goods']; st['loans'] += X['loans']; st['loc'] = X['loc']; AUTO()(st); st['settings'].update(etale=True, xray=True, age=True, cible=True, loc=True, tmi=30); L = st['log'][-1]; st['spr'] = [{'id': 'p1', 'i': L['i'] - 2, 'a': 4200, 'n': 7, 'l': 'Courses', 'at': L['at']}]
     st['trips'].append({'id': 'tl', 'name': 'Lille', 'ico': '🚄', 'start': 20782, 'end': 20785, 'budget': 30000, 'seen': 20786}); st['extras'] += [{'id': 'xl%d' % k, 'i': i, 'amount': -a, 'label': l, 'trip': 'tl', 'dest': ''} for k, (i, a, l) in enumerate([(20776, 5800, 'Train'), (20782, 7400, 'Chambre'), (20784, 3150, 'Restaurant')])]
     st['envies'] = {'list': [{'id': 'v1', 'name': 'Vélo électrique pliant et léger', 'a': 89000, 'at': L['i'] - 9}, {'id': 'v2', 'name': 'Casque', 'a': 6000, 'at': L['i'] - 5}, {'id': 'v3', 'name': 'Canapé', 'a': 9900000, 'at': L['i'] - 2}], 'log': [], 'plan': [], 'past': []}
 def NEUF(st):  # un compte et une seule mise à jour, rien d'autre : toutes les cartes de Budget sont là, vides ; les fonctions BETA allumées
     L = st['log'][-1]; st.update(monthly=[], extras=[], trips=[], savings=[], moves=[], projects=[], recv=[], pend=[], spr=[], goods=[], loans=[], envies=None, sit=None); st.pop('collect', None); st['invest'].update(holdings=[], accounts=[]); st['pay'].update(list=[], salary=0, status=''); st['daily'].update(on=False)
-    st['log'] = [{k: v for k, v in L.items() if k != 'pass'} | {'done': [], 'late': [], 'early': []}]; st['settings'].update(xray=True, age=True, cible=True, etale=True, loc=True)
-def RACO(st): RACC(st); st['settings'].update({k: False for k in ['xray', 'age', 'cible', 'etale', 'annee', 'wrap', 'bilan', 'cascade', 'dort', 'chute', 'envies', 'biens', 'loc', 'flux', 'abos', 'compare']})  # toutes les fonctions à interrupteur coupées : cartes grises
+    st['log'] = [{k: v for k, v in L.items() if k != 'pass'} | {'done': [], 'late': [], 'early': []}]; st['settings'].update(xray=True, age=True, cible=True, etale=True, loc=True, car=True)
+def RACO(st): RACC(st); st['settings'].update({k: False for k in ['xray', 'age', 'cible', 'etale', 'annee', 'wrap', 'bilan', 'cascade', 'dort', 'chute', 'envies', 'biens', 'loc', 'car', 'flux', 'abos', 'compare']})  # toutes les fonctions à interrupteur coupées : cartes grises
 RACB = lambda f=RACC: [('etat', f), A('tab', 'invest'), A('tab', 'budget')]
 def SANS_EPARGNE(st): st.update(savings=[], moves=[], projects=[]); st['invest'].update(holdings=[]); st['monthly'] = [m for m in st['monthly'] if not m.get('dest')]
 def RIEN(st): SANS_EPARGNE(st); st.update(log=[], history=[], trips=[], extras=[], envies={'list': [], 'log': [], 'plan': [], 'past': []})
@@ -403,6 +427,19 @@ def LG(n, own='me', ty='vide', acc='cur', **o):
          [W('own', 'co' if co else own)] + ([F('R-part', '50')] if own == 'few' else [F('R-cn', 'SCI de la gare'), F('R-cp', '60'), W('ct', own)] if co else []), [F('L-0-a', '80000'), F('L-0-r', '1,8'), F('L-0-n', '20'), F('L-0-i', '2022-06-05'), F('D-ins', '12')],
          [W('ty', ty), F('R-r', '610'), F('R-c', '40')], [F('R-tf', '780'), F('R-as', '95'), F('R-cop', '820')], [W('acc', acc)]] + ([] if own == 'is' else [[A('lwTmi', '30')]])
     return LOA(1) + [A('tab', 'savings'), A('lwOpen')] + [x for p in S[:n] for x in p + [A('bwNext')]]
+AU = lambda v='', *k: [('etat', AUTO(*k)), A('carOpen', v)]
+CARO = [('etat', lambda s: s['settings'].update(car=True))]  # l'option allumée, aucune voiture
+# le guide de la voiture, écran par écran : comparer ('cmp'), ou suivre une location ('own') ; CG(n) s'arrête au n-ième écran, vide
+def CG(n, v='cmp'):
+    F = lambda *L: [('f', '#bw-' + k, x) for k, x in L]
+    S = {'cmp': [F(('C-name', 'Citadine'), ('C-v', '24000'), ('C-km', '14000')), [], F(('cr-ap', '4000')), F(('loa-f', '3000'), ('loa-a', '289'), ('loa-n', '37'), ('loa-o', '12900'), ('loa-km', '12000')), F(('lld-f', '2000'), ('lld-a', '319'), ('lld-n', '37'), ('lld-km', '15000'))],
+         'own': [F(('C-name', 'Familiale'), ('C-v', '34000')), F(('loa-f', '4000'), ('loa-a', '389'), ('loa-n', '49'), ('loa-o', '16500'), ('loa-km', '15000')), F(('F-i', '2025-03-20'), ('F-k0', '15'), ('F-k', '33400'))]}[v]
+    return CARO + [A('tab', 'savings'), A('cgOpen')] + ([A('cgSet', v, k='mode')] if n else []) + [x for p in S[:max(0, n - 1)] for x in p + [A('bwNext')]]
+CGL = [('f', '#bw-lld-a', '319'), ('f', '#bw-lld-n', '37'), ('f', '#bw-lld-km', '15000')]
+CGT = CG(3, 'own') + [('f', '#bw-F-i', '2027-02-10'), ('ch', '#bw-F-i', '2027-02-10')]  # livrée plus tard
+def LOYER(st): st['settings'].update(car=True); st['monthly'].append({'id': 'zv', 'day': 20, 'amount': -38900, 'label': 'Prélèvement auto', 'on': True, 'from': 20168})  # le loyer déjà noté dans Chaque mois
+CGR = [('etat', LOYER)] + CG(4, 'own')[1:]
+CSL = lambda k, v: ('js', "(() => { const e = document.getElementById('ca-r-%s'); e.value = %d; ['input', 'change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); })()" % (k, v))  # un curseur glissé, puis lâché
 BWG = BW('home') + [('f', '#bw-G-v', '186000'), ('f', '#bw-G-i', '2021-06-14'), ('f', '#bw-G-fee', '14600'), ('ch', '#bw-zone', 'ara'), ('js', 'new Promise(r => setTimeout(r, 300))')]
 BWP = lambda a, r, n, i, ins='': [('f', '#bw-L-0-a', a), ('f', '#bw-L-0-r', r), ('f', '#bw-L-0-n', n), ('f', '#bw-L-0-i', i)] + ([('f', '#bw-D-ins', ins)] if ins else [])
 BWL = BWG + [A('bwNext')] + BWP('170000', '1,55', '25', '2021-08-05', '42,50')
@@ -469,6 +506,16 @@ SCENES = [
   ('guide-loc', LG(0)), ('guide-loc-logement', LG(1)), ('guide-loc-lequel', [('etat', lambda s: (LOUE('libre')(s), s['goods'].pop(0), s['goods'].pop(1))), A('lwOpen'), A('bwNext')]), ('guide-loc-lequel-pris', [('etat', LOUE('libre')), A('lwOpen'), A('lwSet', 'gB', k='gid')]), ('guide-loc-pret-question', [('etat', lambda s: (LOUE('libre')(s), s['loans'].pop(1))), A('lwOpen', 'gB')]), ('guide-loc-a-qui', LG(2)), ('guide-loc-a-plusieurs', LG(2) + [A('lwSet', 'few', k='own')]), ('guide-loc-societe', LG(2) + [A('lwSet', 'co', k='own')]), ('guide-loc-societe-connue', [('etat', LOUE('co')), A('lwOpen'), ('f', '#bw-G-name', 'Studio'), ('f', '#bw-G-v', '90000'), ('f', '#bw-G-i', '2024-02-01'), ('ch', '#bw-zone', 'ara'), ('js', 'new Promise(r => setTimeout(r, 300))'), A('lwSet', 'n', k='has'), A('bwNext'), A('lwSet', 'co', k='own')]),
   ('guide-loc-pret', LG(3)), ('guide-loc-loyer', LG(4)), ('guide-loc-loyer-sci-meuble', LG(4, 'ir') + [A('lwSet', 'meu', k='ty')]), ('guide-loc-couts', LG(5)), ('guide-loc-couts-meuble', LG(5, 'me', 'meu')), ('guide-loc-compte', LG(6)), ('guide-loc-compte-a-part', LG(6, 'is')), ('guide-loc-impot', LG(7)), ('guide-loc-fin', LG(8)), ('guide-loc-fin-sci', LG(8, 'ir', 'vide', 'sep')), ('guide-loc-fin-societe', LG(7, 'is', 'meu', 'sep')), ('guide-loc-fin-famille', LG(8, 'fam', 'meu', 'sep')), ('guide-loc-impot-famille', LG(7, 'fam', 'meu', 'sep')), ('guide-loc-fin-moitie', LG(8, 'few', 'meu')), ('guide-loc-erreur', LG(4) + [A('bwNext')]),
   ('loc-modifier-cout', LO('g:gC') + [A('lwEdit', 'lcost:gC')]), ('loc-modifier-meuble', LO('impot') + [A('lwMeu', 'gB')]), ('loc-modifier-a-qui', LO('g:gB', 'co') + [A('lwEdit', 'lown:gB')]), ('loc-modifier-compte', LO('g:gB', 'lie') + [A('lwEdit', 'lacc:gB')]), ('loc-modifier-compte-a-part', LO('g:gB', 'lie') + [A('lwEdit', 'lacc:gB'), A('lwSet', 'sep', k='acc')]), ('aide-loc', SET('help') + [A('helpOpen', 'f:loc')]), ('aide-louer', SET('help') + [A('helpOpen', 'd:louer')]),
+  ('voiture', AU()), ('voiture-masque', [('etat', lambda s: (AUTO()(s), CACHE(s))), A('carOpen')]), ('voiture-rien', CARO + [A('carOpen')]), ('voiture-terminees', AU('', 'signe', 'rendue')), ('voiture-epargne', [('etat', AUTO()), A('tab', 'savings')]), ('voiture-epargne-rien', CARO + [A('tab', 'savings')]), ('voiture-epargne-finie', [('etat', AUTO('seul', 'fini')), A('tab', 'savings')]), ('voiture-budget', [('etat', AUTO('seul')), A('tab', 'budget')]), ('voiture-budget-comparee', [('etat', AUTO('cmp')), A('tab', 'budget')]), ('voiture-notifications', [('etat', AUTO())] + SET('notif')),
+  ('voiture-comparaison', AU('c:cA')), ('voiture-comparaison-masquee', [('etat', lambda s: (AUTO()(s), CACHE(s))), A('carOpen', 'c:cA'), A('carWay', 'cr')]), ('voiture-comparaison-louer', AU('c:cA', 'louer')), ('voiture-comparaison-payer', AU('c:cA', 'payer')), ('voiture-comparaison-basse', AU('c:cA', 'basse') + [A('carWay', 'back')]), ('voiture-comparaison-cote', AU('c:cA', 'cote') + [A('carWay', 'lld')]), ('voiture-comparaison-signee', AU('c:cA', 'signe')), ('voiture-supprimer', AU('c:cA') + [A('carDel', 'cA')]),
+] + [('voiture-comparaison-' + n, AU('c:cA') + [A('carWay', k)]) for n, k in [('comptant', 'cash'), ('credit', 'cr'), ('loa', 'buy'), ('lld', 'lld')]] + [
+  ('voiture-location', AU('l:lA', 'lie')), ('voiture-location-masquee', [('etat', lambda s: (AUTO()(s), CACHE(s))), A('carOpen', 'l:lA')]), ('voiture-location-rendue', AU('l:lA', 'rendue')), ('voiture-location-achetee', AU('l:lA', 'achetee')),
+] + [('voiture-location-' + k, AU('l:lA', k)) for k in ['sous', 'tard', 'lld', 'nu', 'fini']] + [
+  ('voiture-compteur', AU('l:lA') + [A('carKm', 'lA')]), ('voiture-compteur-erreur', AU('l:lA') + [A('carKm', 'lA'), ('f', '#ca-k', '100'), A('carKmSave')]), ('voiture-valeur', AU('l:lA') + [A('carVal', 'lA')]), ('voiture-fin', AU('l:lA', 'lie') + [A('carEnd', 'lA')]), ('voiture-fin-achetee', AU('l:lA') + [A('carEnd', 'lA'), A('formSet', 'buy', k='how')]), ('voiture-fin-lld', AU('l:lA', 'lld') + [A('carEnd', 'lA')]), ('voiture-taux', AU('c:cA') + [A('carPl', 'cA')]), ('voiture-signer', AU('c:cA') + [A('carSigned', 'cA')]),
+  ('voiture-operation', [('etat', AUTO('lie'))] + SET('monthly') + [A('editRule', 'lv')]), ('voiture-chaque-mois', [('etat', AUTO('lie'))] + SET('monthly')), ('aide-voiture', SET('help') + [A('helpOpen', 'f:car')]), ('aide-comparer-voiture', SET('help') + [A('helpOpen', 'd:voiture')]),
+] + [('voiture-modifier-' + s[1:], AU('c:cA') + [A('cgEdit', s + ':cA')]) for s in ['ccar', 'cways', 'ccr', 'cloa', 'clld']] + [('voiture-modifier-' + s[1:], AU('l:lA', 'lie') + [A('cgEdit', s + ':lA')]) for s in ['ckind', 'cdeal', 'cdate', 'crule']] + [
+  ('guide-voiture', CG(0)), ('guide-voiture-prix', CG(1)), ('guide-voiture-prix-erreur', CG(1) + [A('bwNext')]), ('guide-voiture-facons', CG(2)), ('guide-voiture-credit', CG(3)), ('guide-voiture-loa', CG(4)), ('guide-voiture-loa-plus', CG(4) + [A('cgMore', 'loa'), A('cgUnit', 'loa')]), ('guide-voiture-lld', CG(5) + CGL),
+  ('guide-voiture-contrat', CG(1, 'own')), ('guide-voiture-loyers', CG(2, 'own')), ('guide-voiture-livraison', CG(3, 'own')), ('guide-voiture-livraison-tard', CGT), ('guide-voiture-loyer', CG(4, 'own')), ('guide-voiture-loyer-tard', CGT + [A('bwNext')]), ('guide-voiture-loyer-reconnu', CGR), ('guide-voiture-loyer-autres', CGR + [A('cgAll')]),
   ('patrimoine-net-negatif', [('etat', lambda s: BIENS('sous')(s) or s.update(goods=s['goods'][1:], savings=[])), A('view', 'patri')]), ('accueil-biens', [('etat', BIENS())]), ('vue-rapport-biens', [('etat', BIENS('montre')), A('rpOpen'), A('rpPreset', 'complet')]), ('vue-rapport-compta-biens', [('etat', BIENS('montre')), A('rpOpen'), A('rpStyle', 'compta'), A('rpPreset', 'complet')]),
   ('accueil', []), ('accueil-masque', [A('hide')]), ('accueil-calendrier', [A('calMode', '1')]), ('accueil-deux-paies', [A('range', 'deux')]),
   ('accueil-a-valider', [('etat', A_VALIDER)]),
@@ -600,6 +647,7 @@ SCENES = [
 CHANGES = [
   ('carte', SET('options') + [CH('carte', chk=True)]), ('carte-couper', CDT + SET('options') + [CH('carte', chk=False)]), ('buyDaily', CDT + [A('buyNew'), CH('buyDaily', chk=False)]), ('ruleCard', CDT + SET('monthly') + [A('editRule', 'm8'), CH('ruleCard', chk=True)]),
   ('wdAuto', QS + [CH('wdAuto', chk=False)]),
+  ('car', SET('options') + [CH('car', chk=True)]), ('car-couper', AU() + [CH('car', chk=False)]), ('caSet', AU('c:cA') + [CSL('H', 3)]), ('caSet-valeur', AU('c:cA') + [CSL('V', 90)]), ('cgDate', CGT), ('cgFirst', CGT + [A('bwNext'), ('ch', '[data-ch=cgFirst]', None)]),
   ('loc', SET('options') + [CH('loc', chk=True)]), ('loc-couper', LO() + [CH('loc', chk=False)]), ('loc-biens-coupes', LO() + [CH('biens', chk=False)]), ('lwPick', LO('g:gB', 'lie') + [A('lwEdit', 'lacc:gB'), ('ch', '#lw-rr', '+')]), ('lwPick-pret', LO('g:gB', 'lie') + [A('lwEdit', 'lacc:gB'), ('ch', '#lw-lrlB', '')]), ('lwStop', LO('g:gB', 'lie') + [A('lwEdit', 'lacc:gB'), A('lwSet', 'sep', k='acc'), ('ch', '[data-ch=lwStop]', None)]),
   ('lwPre', LO('g:gB') + [A('lwEdit', 'lrent:gB'), A('lwSet', 'meu', k='ty'), ('ch', '[data-ch=lwPre]', None)]), ('loAdd', LO('g:gB') + [A('locWk'), ('ch', '[data-ch=loAdd]', None)]), ('loCpt', LO('set') + [('ch', '#lo-cpt', '600')]), ('loCpt-faux', LO('set') + [('ch', '#lo-cpt', 'abc')]),
   ('biens', BD() + [CH('biens', chk=False)]), ('bdRule', BD() + [A('bdOpen', 'g:g1'), A('bdRules'), CH('bdRule', 'bt', chk=False)]), ('bwZone', BW('home') + [CH('bwZone', val='d75')]), ('bwGood', BD() + [A('bwEdit', 'l:l3'), CH('bwGood', val='g2')]),
@@ -641,7 +689,12 @@ JOURNEYS = [
   ('parcours-loc-loyer', LO('g:gB', 'lie') + [A('locRent'), ('f', '#lo-r', '900'), A('locRentSave')]), ('parcours-loc-mois', LO('g:gB', 'lie') + [A('locOff', str(2026 * 12 + 11)), A('locOff', str(2026 * 12 + 6))]), ('parcours-loc-travaux', LO('g:gB') + [A('locWk'), ('f', '#lo-a', '350'), ('f', '#lo-n', 'Peinture'), ('f', '#lo-d', '2026-11-20'), A('locWkSave')]),
   ('parcours-loc-fin', LO('g:gB', 'lie') + [A('locEnd'), ('f', '#lo-d', '2027-01-31'), A('locEndSave'), A('locEnd'), ('f', '#lo-d', '2026-12-31'), A('locEndSave')]), ('parcours-loc-reste', LO('g:gB', 'lie') + [A('locEnd'), ('f', '#lo-d', '2027-01-31'), A('locEndSave'), A('locEnd'), A('locEndDel')]), ('parcours-loc-reloue', LO('g:gB', 'lie') + [A('locEnd'), ('f', '#lo-d', '2026-10-31'), A('locEndSave'), A('locBack'), ('f', '#lo-d', '2027-01-01'), A('locBackSave')]), ('parcours-loc-retirer', LO('g:gB', 'lie') + [A('locSet'), A('locDel'), A('locDel')]),
   ('parcours-loc-meuble', LO('impot', 'lie') + [A('lwMeu', 'gB'), ('f', '#bw-R-chd', '2026-09-01'), A('bwSave')]), ('parcours-loc-a-part', LO('g:gB', 'lie') + [A('lwEdit', 'lacc:gB'), A('lwSet', 'sep', k='acc'), A('bwSave')]), ('parcours-loc-relier', LO('g:gB') + [A('lwEdit', 'lacc:gB'), ('ch', '#lw-rr', '+'), ('ch', '#lw-lrlB', '+'), A('bwSave')]),
-  ('parcours-loc-part', LO('set', 'co') + [A('locCo', 'c1'), ('f', '#lo-p', '75'), A('locCoSave')]), ('parcours-loc-deficits', LO('set') + [A('locDef'), ('f', '#lo-v', '1200'), A('locDefSave')]), ('parcours-loc-export', [('etat', LOUE('co', 'deux')), A('tab', 'savings')]), ('parcours-loc-bien-efface', LO('', 'lie') + [A('bdOpen', 'g:gB'), A('bwEdit', 'g:gB'), A('bwDel')]),
+  ('parcours-loc-part', LO('set', 'co') + [A('locCo', 'c1'), ('f', '#lo-p', '75'), A('locCoSave')]), ('parcours-loc-deficits', LO('set') + [A('locDef'), ('f', '#lo-v', '1200'), A('locDefSave')]), 
+  ('parcours-voiture', CG(5) + CGL + [A('bwSave')]), ('parcours-voiture-loa', AU('c:cA', 'cmp') + [A('carSigned', 'cA'), A('carSign', 'loa'), ('f', '#bw-F-i', '2026-12-01'), A('bwNext'), A('bwSave')]), ('parcours-voiture-comptant', AU('c:cA', 'cmp') + [A('carSigned', 'cA'), A('carSign', 'cash'), A('bwSave')]), ('parcours-voiture-credit', AU('c:cA', 'cmp') + [A('carSigned', 'cA'), A('carSign', 'cr'), A('bwNext'), A('bwNext'), A('bwSave')]),
+  ('parcours-voiture-suivre', CG(4, 'own') + [A('bwSave')]), ('parcours-voiture-tard', CGT + [A('bwNext'), A('bwSave')]), ('parcours-voiture-reconnue', CGR + [A('bwSave')]), ('parcours-voiture-facon', AU('c:cA', 'payer') + [A('cgEdit', 'cways:cA'), A('cgSet', 'lld', k='on'), A('bwNext')] + CGL + [A('bwSave')]), ('parcours-voiture-taux', AU('c:cA') + [A('carPl', 'cA'), ('f', '#ca-pl', '3'), A('carPlSave')]),
+  ('parcours-voiture-loyer', AU('l:lA', 'lie') + [A('cgEdit', 'cdeal:lA'), ('f', '#bw-loa-a', '399'), A('bwSave')]), ('parcours-voiture-delier', AU('l:lA', 'lie') + [A('cgEdit', 'crule:lA'), A('cgSet', '', k='rule'), A('bwSave')]), ('parcours-voiture-jour', [('etat', AUTO('lie'))] + SET('monthly') + [A('editRule', 'lv'), A('formSet', '1', k='dayOpen'), A('formSet', '3', k='day'), A('saveOp')]), ('parcours-voiture-compteur', AU('l:lA') + [A('carKm', 'lA'), ('f', '#ca-k', '33650'), A('carKmSave')]), ('parcours-voiture-valeur', AU('l:lA') + [A('carVal', 'lA'), ('f', '#ca-v', '15000'), A('carValSave')]),
+  ('parcours-voiture-rendue', AU('l:lA', 'lie') + [A('carEnd', 'lA'), A('carEndSave')]), ('parcours-voiture-achetee', AU('l:lA', 'lie', 'fini') + [A('carEnd', 'lA'), A('formSet', 'buy', k='how'), A('carEndSave')]), ('parcours-voiture-reprise', AU('l:lA', 'achetee') + [A('carBack', 'lA')]), ('parcours-voiture-retirer', AU('l:lA', 'lie') + [A('carDel', 'lA'), A('carDel', 'lA')]), ('parcours-voiture-supprimer', AU('c:cA') + [A('carDel', 'cA'), A('carDel', 'cA')]),
+  ('parcours-loc-bien-efface', LO('', 'lie') + [A('bdOpen', 'g:gB'), A('bwEdit', 'g:gB'), A('bwDel')]),
   ('parcours-etaler', [('etat', ETAL([0, 14, 9000])), ('c', '.et-q'), ('f', '[data-in=etal][data-v=l]', 'Plein'), ('js', "(() => { const e = document.getElementById('et-r'); e.value = 10; e.dispatchEvent(new Event('input', { bubbles: true })); })()"), ('c', '#et-ok')]),
   ('parcours-etaler-main', [('etat', ETAL()), A('newExtra'), ('f', '#f-amount', '84'), ('c', '.sheet [data-a=etNew]'), ('c', '#et-ok')]), ('parcours-etaler-attendue', [('etat', ETAL(att=[[0, 8400, 'Courses']])), A('openUpdate'), ('f', '.sheet input[id^=u-]', '522,49'), ('c', '[data-a=saveUpdate]')]),
   ('parcours-etaler-deux', [('etat', ETAL([0, 14, 9000], spr=[5000, 7, 'Courses'])), A('etOpen', '67'), ('f', '#et-a', '30'), ('c', '#et-ok')]), ('parcours-etaler-arret', [('etat', ETAL([0, 14, 9000], spr=[8400, 7, 'Courses'])), A('etOpen', '67', k='c1'), A('etDel')]),
@@ -807,6 +860,8 @@ def run(out):
             load(); cur[0] = 'export IA'; step(A('exportAi')); pg.wait_for_timeout(400)
             F = [f for f in outputs()['files'] if f[0].endswith('.md')]
             write('export-ia.md', F[-1][1] if F else '(aucun export)\n')
+            st = json.loads(STATE); LOUE('co', 'deux')(st); AUTO('lie')(st); load(json.dumps(st)); cur[0] = 'export IA, suivis'; step(A('exportAi')); pg.wait_for_timeout(400); F = [f for f in outputs()['files'] if f[0].endswith('.md')]
+            write('export-ia-suivis.md', F[-1][1] if F else '(aucun export)\n')
         # écrans, sous-pages et feuilles
         for name, steps in mine(SCENES):
             if ONLY and not re.search(ONLY, name): continue

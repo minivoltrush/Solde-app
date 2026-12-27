@@ -12,6 +12,7 @@ document.addEventListener('input', ev => {
   if (k === 'so') { soIn(el.value); return; }
   if (k === 'again') { raIn(el); return; }
   if (k === 'etal') { etLive(el); return; }
+  if (k === 'car') { caLive(el); return; }
   if (k === 'syq') { if (ui.sy) { ui.sy.q = el.value; syFilter(); } return; }
   if (k === 'ebApp') { ebForm.app = el.value; return; }
   if (k === 'riText') { ui.ri.text = el.value; const b = document.querySelector('[data-a=riGo]'), ok = ui.ri.files.length || el.value.trim().length > 20; if (b) { b.disabled = !ok; b.innerHTML = 'Lire avec Claude' + (ok ? ' · ' + riEur(riCost()) : ''); } return; }

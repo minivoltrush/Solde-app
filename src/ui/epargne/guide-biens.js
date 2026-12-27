@@ -1,7 +1,8 @@
 /* Épargne · biens et dettes : le guide de création, plein écran (ui.bw), qui sert aussi à modifier.
    Quoi, puis le bien, puis son prêt, puis l'échéance de Chaque mois qui le paie. Un bien sans prêt s'arrête au deuxième écran ; une dette seule
    saute le deuxième. La valeur, la courbe du prêt et la mensualité se calculent pendant la saisie (#bw-live).
-   Sa coque sert aussi au guide des locations (W.R, locations/guide-locations.js), qui a ses propres écrans et reprend ici le bien et le prêt.
+   Sa coque sert aussi au guide des locations (W.R, locations/guide-locations.js), qui a ses propres écrans et reprend ici le bien et le prêt, et à celui
+   d'une voiture à comparer ou en location (W.C, voiture/guide-voiture.js) : bwKit rend ce que chacun y change.
    Dépend de : E.goodVal, loanAt, ruleFor (calc/biens.js), loadIx, bdName, bdSetRule (biens.js), riFile, riEur, RI_MAX (ia/reprise.js) et aiTool pour lire une offre.
    Règles : rien n'est enregistré avant la fin ; l'échéance reconnue reste celle de Chaque mois, jamais une seconde ; Claude recopie, l'app calcule. */
 const BW_G = [['home', 'Un logement', 'valeur suivie par l\'indice officiel de votre zone'], ['car', 'Un véhicule', 'perd de la valeur avec l\'âge'], ['other', 'Un autre bien', 'montre, moto, œuvre : votre estimation']];
@@ -21,8 +22,11 @@ function bwEdit(v) {
   else { const l = bdLoan(id); if (!l) return; W.step = 'loan'; W.D = Object.assign(bwNewL(l.kind, l.good, bwNum(l.part || 100)), { name: l.name || '', ins: l.ins ? bwTxt(l.ins) : '' }); if (l.lines) { W.D.L = l.lines.map(x => ({ a: bwTxt(x.a), r: bwNum(x.r), n: String(x.n % 12 ? x.n : x.n / 12), u: x.n % 12 ? 'm' : 'y', i: E.iso(x.i), df: x.df ? String(x.df) : '', dt: x.dt || 'int' })); W.D.more = l.lines.length > 1 || !!l.lines[0].df; } else W.D.a = bwTxt(l.a); }
   ui.bw = W; ui.sheet = null;
 }
+/* un autre guide dans la même coque : { n (son nom), steps, V (ses écrans), live, next, save, bare (un écran sans bouton : on y touche un choix), go (le texte
+   du bouton), more (dessous) } */
+const bwKit = W => W.R ? LW_KIT : W.C ? CG_KIT : null;
 /* les écrans du guide, d'après ce qui est ajouté */
-function bwSteps(W) { if (W.R) return lwSteps(W); if (W.id) return [W.step]; const G = W.G, D = W.D; if (W.on) return ['loan', 'rule']; if (!G && !D) return ['what', 'good', 'loan', 'rule']; return ['what'].concat(G ? ['good'] : [], !G || W.has === 'y' ? ['loan'].concat(D && bwFree(D.kind) && !E.ruleFor(S, 0, 1, T(), '').length ? [] : ['rule']) : []); }
+function bwSteps(W) { const K = bwKit(W); if (K) return K.steps(W); if (W.id) return [W.step]; const G = W.G, D = W.D; if (W.on) return ['loan', 'rule']; if (!G && !D) return ['what', 'good', 'loan', 'rule']; return ['what'].concat(G ? ['good'] : [], !G || W.has === 'y' ? ['loan'].concat(D && bwFree(D.kind) && !E.ruleFor(S, 0, 1, T(), '').length ? [] : ['rule']) : []); }
 /* la saisie → un bien, une dette ; une chaîne : ce qui manque */
 const bwPart = s => { const p = dec(s); return p > 0 && p < 100 ? p : 100; }, bwDay = s => s ? E.toDay(s) : NaN;
 function bwGood(G) {
@@ -47,7 +51,7 @@ function bwLiveHTML() {
     const V = E.goodCurve({ loans: [] }, g, t, X).val, v = V[V.length - 1][1], q = X ? X.f + X.v.length - 1 : 0;
     return `<div class="bw-sp">${bwSpark(V, '#2236D9', '#ECEEFD')}<span class="num ${g.kind === 'car' ? 'tr' : 'br'}">${blE(v)}</span></div><div class="bw-ax"><span>${bdMY(g.i)}</span><span>${X ? `indice officiel, ${q % 4 + 1}${q % 4 ? 'e' : 'er'} trimestre ${Math.floor(q / 4)}` : 'aujourd\'hui'}</span></div>`;
   }
-  if (W.R && W.step !== 'loan') return lwLive(); if (W.step !== 'loan' || bwFree(W.D.kind)) return ''; const l = bwLoan(W.R ? Object.assign({}, W.D, { part: '100' }) : W.D); if (typeof l === 'string') return ''; const x = E.loanAt(S, l, t); if (x.bad) return '<div class="warn">La mensualité ne couvre pas les intérêts.</div>';
+  { const K = bwKit(W); if (K && W.step !== 'loan') return K.live(); } if (W.step !== 'loan' || bwFree(W.D.kind)) return ''; const l = bwLoan(W.R ? Object.assign({}, W.D, { part: '100' }) : W.D); if (typeof l === 'string') return ''; const x = E.loanAt(S, l, t); if (x.bad) return '<div class="warn">La mensualité ne couvre pas les intérêts.</div>';
   const R = x.rows, st = Math.max(1, Math.floor(R.length / 80)), P = [[R[0].i - 30, x.amt]].concat(R.filter((r, k) => k % st === 0 || k === R.length - 1).map(r => [r.i, x.sh(r.left)])), m = R.find(r => !r.df && !r.x);
   return `<div class="bw-sp">${bwSpark(P, '#2236D9', '', true)}<span class="num tr">${money(x.sh(m.pay))}<small>par mois${l.part < 100 ? ', votre part' : ''}</small></span></div><div class="bw-ax"><span>${bdMY(x.start)}</span><span>${bdMY(x.end)}</span></div>`;
 }
@@ -56,7 +60,7 @@ function bwLive() { const el = document.getElementById('bw-live'); if (el) el.in
 function bwIn(v, val) { const W = ui.bw; if (!W) return; const [o, a, b] = v.split(':'); if (o === 'L') { const L = W.D.L[Number(a)]; if (L) L[b] = val; } else W[o][a] = val; if (v === 'G:i') bwIx(); bwLive(); }
 function bwIx() { const G = ui.bw && ui.bw.G, i = G && bwDay(G.i); if (G && G.kind === 'home' && G.zone && i <= T()) loadIx(E.zoneSer(G), i); }
 /* ---------- les écrans ---------- */
-const bwF = (lab, v, val, unit, o) => { o = o || {}; const id = 'bw-' + v.replace(/:/g, '-'); return `<div class="bw-f${o.cls ? ' ' + o.cls : ''}"><label for="${id}">${lab}</label><span class="bw-i"><input id="${id}" ${o.type ? `type="${o.type}"` : o.text ? 'maxlength="60"' : 'inputmode="decimal"'} autocomplete="off" placeholder="${esc(o.ph || '')}" value="${esc(val)}" data-in="bw" data-v="${v}" ${o.x || ''}>${unit ? (o.u ? `<button class="num bw-u" data-a="bwUnit" data-v="${o.u}" aria-label="Changer d'unité">${unit}</button>` : `<span class="num">${unit}</span>`) : ''}</span></div>`; };
+const bwF = (lab, v, val, unit, o) => { o = o || {}; const id = 'bw-' + v.replace(/:/g, '-'); return `<div class="bw-f${o.cls ? ' ' + o.cls : ''}"><label for="${id}">${lab}</label><span class="bw-i"><input id="${id}" ${o.type ? `type="${o.type}"` : o.text ? 'maxlength="60"' : 'inputmode="decimal"'} autocomplete="off" placeholder="${esc(o.ph || '')}" value="${esc(val)}" data-in="bw" data-v="${v}" ${o.x || ''}>${unit ? (o.u ? `<button class="num bw-u" data-a="${o.ua || 'bwUnit'}" data-v="${o.u}" aria-label="Changer d'unité">${unit}</button>` : `<span class="num">${unit}</span>`) : ''}</span></div>`; };
 const bwSeg = (k, cur, L, lab) => `<div class="bw-seg" role="group"${lab ? ` aria-label="${lab}"` : ''}>${L.map(([v, l]) => `<button class="${cur === v ? 'on' : ''}" data-a="bwSet" data-k="${k}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
 function bwWhat() {
   const T2 = L => `<div class="bw-g">${L.map(([k, l, d], n) => `<button class="wz-opt${n === L.length - 1 ? ' w' : ''}" data-a="bwPick" data-v="${k}"><b>${l}</b><span class="sub">${d}</span></button>`).join('')}</div>`;
@@ -97,9 +101,9 @@ ${W.rule && W.rule !== '+' ? `<p>Rien n'est compté deux fois : votre reste à v
 }
 function bwHTML() {
   const W = ui.bw; if (!W) return ''; const st = bwSteps(W), si = Math.max(0, st.indexOf(W.step)), last = W.step !== 'what' && si === st.length - 1;
-  const N = W.R ? 'Vos locations' : 'Biens et dettes', sum = W.R && W.step === 'lsum', body = (W.R && LW_V[W.step] || { what: bwWhat, good: bwGoodStep, loan: bwLoanStep, rule: bwRuleStep }[W.step])(W);
-  const foot = W.step === 'what' ? '' : `<div class="wz-foot">${si ? '<button class="btn" data-a="bwPrev" aria-label="Précédent">‹</button>' : ''}<button class="btn pri" data-a="${last ? 'bwSave' : 'bwNext'}">${last ? 'Enregistrer' : W.step === 'lhi' ? 'Commencer' : 'Suivant'}</button></div>${sum ? '<button class="link bw-c" data-a="lwMore">Enregistrer et ajouter un autre logement</button>' : W.id && !W.R ? `<button class="link bw-c" data-a="bwDel">Supprimer</button>` : ''}`;
-  return `<div id="wiz" class="bw" style="${ui.wizSeen ? 'animation:none' : ''}" role="dialog" aria-modal="true" aria-label="${N}"><div class="bw-h"><span class="mut">${N}</span><button class="link" data-a="bwClose">Fermer</button></div>${st.length > 1 ? `<div class="wz-rail" aria-hidden="true">${st.map((x, n) => `<span class="${n === si ? 'cur' : n < si ? 'ok' : ''}"></span>`).join('')}</div>` : ''}<div class="wz-body" data-st="${W.step}">${body}${W.err ? `<div class="warn">${esc(W.err)}</div>` : ''}${foot}</div></div>`;
+  const K = bwKit(W), N = K ? K.n : 'Biens et dettes', body = (K && K.V[W.step] || { what: bwWhat, good: bwGoodStep, loan: bwLoanStep, rule: bwRuleStep }[W.step])(W);
+  const bare = K ? K.bare && K.bare(W) : W.step === 'what', btns = bare ? '' : `<div class="wz-foot">${si ? '<button class="btn" data-a="bwPrev" aria-label="Précédent">‹</button>' : ''}<button class="btn pri" data-a="${last ? 'bwSave' : 'bwNext'}">${K && K.go && K.go(W, last) || (last ? 'Enregistrer' : 'Suivant')}</button></div>${K ? K.more ? K.more(W) : '' : W.id ? `<button class="link bw-c" data-a="bwDel">Supprimer</button>` : ''}`;
+  return `<div id="wiz" class="bw" style="${ui.wizSeen ? 'animation:none' : ''}" role="dialog" aria-modal="true" aria-label="${N}"><div class="bw-h"><span class="mut">${N}</span><button class="link" data-a="bwClose">Fermer</button></div>${st.length > 1 ? `<div class="wz-rail" aria-hidden="true">${st.map((x, n) => `<span class="${n === si ? 'cur' : n < si ? 'ok' : ''}"></span>`).join('')}</div>` : ''}<div class="wz-body" data-st="${W.step}">${body}${W.err ? `<div class="warn">${esc(W.err)}</div>` : ''}${btns}</div></div>`;
 }
 /* ---------- lire une offre de prêt : Claude recopie, l'app calcule ---------- */
 const bwCost = f => E.repCost(1500 + f.tok, 1500);
@@ -131,13 +135,13 @@ Object.assign(A, {
   bwAsk: () => { bwAsk(); return true; },
   bwPrev: () => { const W = ui.bw, st = bwSteps(W); W.err = ''; W.step = st[Math.max(0, st.indexOf(W.step) - 1)]; },
   bwNext: () => {
-    if (ui.bw.R) return lwNext(ui.bw); const W = ui.bw, x = W.step === 'good' ? bwGood(W.G) : bwLoan(W.D); W.err = ''; if (typeof x === 'string') { W.err = x; return; }
+    { const K = bwKit(ui.bw); if (K) return K.next(ui.bw); } const W = ui.bw, x = W.step === 'good' ? bwGood(W.G) : bwLoan(W.D); W.err = ''; if (typeof x === 'string') { W.err = x; return; }
     if (W.step === 'good') { const k = x.kind === 'home' ? 'immo' : 'conso'; if (!W.D || W.D.kind !== k) W.D = bwNewL(k, '', W.G.part); }
     else { const y = E.loanAt(S, x, T()); if (y.bad) { W.err = 'La mensualité ne couvre pas les intérêts.'; return; } W.rule = null; W.all = false; }
     const st = bwSteps(W); W.step = st[Math.min(st.length - 1, st.indexOf(W.step) + 1)];
   },
   bwSave: () => {
-    if (ui.bw.R) return lwSave(ui.bw); const W = ui.bw, n = E.copy(S), id = Date.now().toString(36); W.err = ''; let g = null, l = null; const st = bwSteps(W);
+    { const K = bwKit(ui.bw); if (K) return K.save(ui.bw); } const W = ui.bw, n = E.copy(S), id = Date.now().toString(36); W.err = ''; let g = null, l = null; const st = bwSteps(W);
     if (W.G) { g = bwGood(W.G); if (typeof g === 'string') { W.err = g; return; } } if (W.D && (W.id || !W.G || st.includes('loan'))) { l = bwLoan(W.D); if (typeof l === 'string') { W.err = l; return; } }
     n.goods = n.goods || []; n.loans = n.loans || []; let msg = '', bd = null;
     if (W.id) {
@@ -145,6 +149,7 @@ Object.assign(A, {
       else { const o = n.loans.find(x => x.id === W.id); if (o.lines) Object.assign(o, l); else Object.assign(o, { name: l.name, good: l.good, a: l.a }); if (o.ev) o.ev = o.ev.filter(e => (e.k || 0) < o.lines.length); if (!o.lines ? false : E.loanAt(n, o, T()).bad) { W.err = 'La mensualité ne couvre pas les intérêts.'; return; } msg = bdLName(o) + ' : modifié'; }
     } else {
       if (g) { g.id = 'g' + id; n.goods.push(g); bd = { k: 'g', id: g.id }; msg = bdName(g) + ' ajouté'; if (g.kind === 'home' && g.ty === 'house' || g.kind === 'car' && !g.name) msg += 'e'; if (g.name || g.kind === 'other') msg = bdName(g) + ' : ajouté'; }
+      if (g && W.from) { caSign(n, W.from, W.D ? 'cr' : 'cash', g.id); n.settings.biens = true; }
       if (l) { l.id = 'l' + id; if (g) l.good = g.id; n.loans.push(l); if (!g) { bd = l.good ? { k: 'g', id: l.good } : { k: 'l', id: l.id }; msg = bdLName(l) + ' : ajouté'; } if (W.rule) bdSetRule(n, l, W.rule, E.loanAt(n, l, T())); }
     }
     if (bd) { ui.bd = Object.assign(bd, { from: null }); ui.tab = 'savings'; ui.view = null; window.scrollTo(0, 0); }

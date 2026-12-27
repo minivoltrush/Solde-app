@@ -9,7 +9,7 @@
      ou a (emprunté), i (jour de l'enregistrement), back: [{ i, a }] — une dette libre, qui baisse quand on rembourse }.
    Règles : un prêt se calcule seul, jour après jour ; une échéance liée est celle de Chaque mois, jamais une seconde (le reste à vivre ne bouge pas) ;
    la valeur d'un logement est ce qu'il a coûté, suivie par l'indice officiel de sa zone, sinon votre dernière estimation, suivie de la même façon.
-   Dépend de E (engine.js : parts, monthDay, ops, segs, ruleActive, amtAt, shapeNext). Montants en centimes, jours depuis 1970. */
+   Dépend de E (engine.js : parts, monthDay, ops, segs, ruleActive, ruleLive, amtAt, shapeNext). Montants en centimes, jours depuis 1970. */
 (function (root) {
 'use strict';
 function makeBiens(E) {
@@ -97,11 +97,13 @@ function freeBack(st, L, t) {
 }
 /* ---------- l'échéance de Chaque mois ---------- */
 const ruleOf = (st, id) => id && (st.monthly || []).find(r => r.id === id) || null;
+/* les échéances déjà prises par une dette ou une voiture en location (calc/voiture.js), sauf celle de but */
+const taken = (st, but) => new Set((st.loans || []).concat((st.car || {}).L || []).filter(l => l.id !== but).map(l => l.rule).filter(Boolean));
 /* Les échéances qui peuvent être celle d'un prêt : sortantes, en cours, sans destination d'épargne, pas déjà prises par une autre dette. La plus proche du
    montant d'abord, à égalité celle du même jour ; exact au centime, near à 3 % ou 5 € près. pay en centimes, day du mois. */
 function ruleFor(st, pay, day, t, but) {
-  const used = new Set((st.loans || []).filter(l => l.id !== but).map(l => l.rule).filter(Boolean));
-  return (st.monthly || []).filter(r => E.ruleActive(r) && !r.dest && r.amount < 0 && (r.every || 1) === 1 && !used.has(r.id)).map(r => { const a = -E.amtAt(r, t), d = Math.abs(a - pay); return { id: r.id, label: r.label, day: r.day, a, exact: d === 0, near: d <= Math.max(500, pay * .03), d }; }).sort((x, y) => x.d - y.d || Math.abs(x.day - day) - Math.abs(y.day - day));
+  const used = taken(st, but);
+  return (st.monthly || []).filter(r => E.ruleLive(r, t) && !r.dest && r.amount < 0 && (r.every || 1) === 1 && !used.has(r.id)).map(r => { const a = -E.amtAt(r, t), d = Math.abs(a - pay); return { id: r.id, label: r.label, day: r.day, a, exact: d === 0, near: d <= Math.max(500, pay * .03), d }; }).sort((x, y) => x.d - y.d || Math.abs(x.day - day) - Math.abs(y.day - day));
 }
 /* ce qu'une échéance coûte par mois (une taxe annuelle ramenée au mois), en positif */
 const ruleMonth = (r, t) => Math.round(-E.amtAt(r, t) / (r.every || 1));
@@ -109,7 +111,7 @@ const RUN = /\b(copro\w*|syndic|fonciere?s?|habitation|ordures|chauffage|eau|ele
 const flat = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /* les échéances qu'on peut rattacher à un bien, les plus probables d'abord : celles des dettes sont déjà comptées avec elles */
 function goodRules(st, g) {
-  const used = new Set((st.loans || []).map(l => l.rule).filter(Boolean)), other = new Set((st.goods || []).filter(x => x.id !== g.id).flatMap(x => x.rules || []));
+  const used = taken(st), other = new Set((st.goods || []).filter(x => x.id !== g.id).flatMap(x => x.rules || []));
   return (st.monthly || []).filter(r => E.ruleActive(r) && !r.dest && r.amount < 0 && !used.has(r.id) && !other.has(r.id)).map(r => ({ id: r.id, label: r.label, on: (g.rules || []).includes(r.id), guess: RUN.test(flat(r.label)) })).sort((a, b) => b.on - a.on || b.guess - a.guess || a.label.localeCompare(b.label));
 }
 /* ---------- ensemble ---------- */
