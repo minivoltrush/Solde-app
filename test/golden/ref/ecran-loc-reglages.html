@@ -1,0 +1,117 @@
+<div id="app">
+<main class="page bd">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Solde</button>
+<div class="bd-t">
+<h1>Réglages des locations</h1>
+</div>
+<section>
+<div class="dt-k">Votre tranche d'imposition</div>
+<div class="segs lo-tm" role="group" aria-label="Tranche d'imposition">
+<button class="seg" data-a="locTmi" data-v="0" aria-pressed="false">0 %</button>
+<button class="seg" data-a="locTmi" data-v="11" aria-pressed="false">11 %</button>
+<button class="seg on" data-a="locTmi" data-v="30" aria-pressed="true">30 %</button>
+<button class="seg" data-a="locTmi" data-v="41" aria-pressed="false">41 %</button>
+<button class="seg" data-a="locTmi" data-v="45" aria-pressed="false">45 %</button>
+</div>
+<p class="mut lo-tx">Revenu imposable de 29 579 à 84 577 € par part (barème 2026).</p>
+</section>
+<section>
+<div class="dt-k">Déclarer vos locations meublées</div>
+<div class="bw-rs lw-r0">
+<button class="bw-r" data-a="locReg" data-k="m" data-v="auto" aria-pressed="false">
+<span class="grow">
+<b>Je ne sais pas</b>
+<span class="sub">l'app prend le moins cher des deux</span>
+</span>
+</button>
+<button class="bw-r" data-a="locReg" data-k="m" data-v="micro" aria-pressed="false">
+<span class="grow">
+<b>Au forfait</b>
+<span class="sub">50&nbsp;% des loyers ne sont pas imposés</span>
+</span>
+</button>
+<button class="bw-r on" data-a="locReg" data-k="m" data-v="reel" aria-pressed="true">
+<span class="grow">
+<b>Au réel</b>
+<span class="sub">charges, intérêts et usure du logement déduits</span>
+</span>
+</button>
+</div>
+<p class="fi-no">Au-delà de 83 600&nbsp;€ de loyers meublés par an, c'est au réel d'office.</p>
+</section>
+<section>
+<div class="dt-k">Votre comptable</div>
+<div class="bw-f half">
+<label for="lo-cpt">Son prix par an</label>
+<span class="bw-i">
+<input id="lo-cpt" inputmode="decimal" autocomplete="off" placeholder="0" value="420" data-ch="loCpt">
+<span class="num">€</span>
+</span>
+</div>
+<p class="fi-no">Réparti entre vos logements meublés, et déduit des loyers au réel.</p>
+</section>
+<section>
+<div class="dt-k">Vos sociétés</div>
+<button class="bd-l" data-a="locCo" data-v="c1">
+<span class="grow">
+<b>SCI des quais</b>
+<span class="sub">votre part : 50&nbsp;%, chaque associé paie sur sa part</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="bd-l" data-a="locCo" data-v="c2">
+<span class="grow">
+<b>Société des Tilleuls</b>
+<span class="sub">votre part : 60&nbsp;%, elle paie l'impôt elle-même</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="link" data-a="locCo" data-v="">Ajouter une société</button>
+</section>
+<section>
+<div class="dt-k">Déficits des années passées</div>
+<button class="bd-l" data-a="locDef">
+<span class="grow">
+<b>vides : 3 000&nbsp;€, meublés : 4 500&nbsp;€, usure : 12 000&nbsp;€</b>
+<span class="sub">au 1<sup>er</sup> janvier 2026 : ils baissent l'impôt des années suivantes</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+<section>
+<div class="dt-k">Logement par logement</div>
+<button class="bd-l" data-a="locOpen" data-v="g:gA">
+<span class="grow">
+<b>Studio des Lilas</b>
+<span class="sub">loué meublé</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="bd-l" data-a="locOpen" data-v="g:gB">
+<span class="grow">
+<b>T2 du Port</b>
+<span class="sub">loué vide</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="bd-l" data-a="locOpen" data-v="g:gC">
+<span class="grow">
+<b>T3 République</b>
+<span class="sub">loué meublé</span>
+</span>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="link" data-a="lwOpen" data-v="">Ajouter un logement</button>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(0%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="page">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="false">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>
