@@ -40,7 +40,7 @@ function xrBars(L, tot) {
   return R.map(x => `<div class="xr-r"><span class="xr-l">${esc(x.l)}</span><span class="xr-t"><i style="width:${(x.v / mx * 100).toFixed(1)}%"${x.l === 'Non classé' || x.l === 'Autres' ? ' class="gr"' : ''}></i></span><span class="xr-p">${xrPct(x.v, tot)}</span><span class="xr-e">${blE(x.v)}</span></div>`).join('');
 }
 function xrView() {
-  const X = xrData(), back = '<button class="link" data-a="xrBack" style="align-self:flex-start">‹ Bourse</button><h1>Ce que vous possédez vraiment <span class="beta">BETA</span></h1>';
+  const X = xrData(), back = backLink() + '<h1>Ce que vous possédez vraiment <span class="beta">BETA</span></h1>';
   if (!X.tot) return `<main class="page">${back}<div class="mut">Ajoutez une ligne de Bourse, un ETF qui suit le MSCI World par exemple : vous verrez ici les entreprises, les pays et les secteurs qu'il contient, en euros.</div></main>`;
   const ov = X.overlap.slice(0, 6), wh = w => w.direct ? 'en direct' : w.idx;
   return `<main class="page">${back}
@@ -60,6 +60,5 @@ function xrRow() {
   return `<button class="row" data-a="xrOpen" style="min-height:56px;gap:12px"><span class="hd-ico" aria-hidden="true">◫</span><span class="grow">Ce que vous possédez vraiment <span class="beta">BETA</span><span class="sub">${top.length ? esc(top.join(', ')) + '… à travers vos lignes' : 'Les entreprises de vos fonds, en euros'}</span></span><span class="mut">›</span></button>`;
 }
 Object.assign(A, {
-  xrOpen: () => { ui.view = 'xray'; ui.tab = 'invest'; ui.sheet = null; window.scrollTo(0, 0); },
-  xrBack: () => { ui.view = null; ui.tab = 'invest'; window.scrollTo(0, 0); }
+  xrOpen: () => { ui.view = 'xray'; ui.tab = 'invest'; ui.sheet = null; window.scrollTo(0, 0); }
 });

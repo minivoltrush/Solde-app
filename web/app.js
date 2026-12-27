@@ -443,7 +443,7 @@ const VIEWS = { carte: 'Votre carte', flux: 'Cash flow', abos: 'Vos abonnements'
 const navCalme = (...T) => ['home', ...T].includes(ui.tab) && !(ui.view || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.bw || ui.av || ui.pw || ui.picker || ui.guide || ui.coach != null);
 const navKey = () => ui.tab === 'settings' ? 's:' + (ui.sub || '') + (ui.sub === 'help' && ui.hp ? ':' + ui.hp : '') : ui.tab === 'savings' && ui.bd ? 'bd' : !ui.view ? ui.tab : 'v:' + ui.view + (ui.view === 'flux' ? ui.fxPast ? ':' + ui.fxPast : '' : ui.view === 'trip' || ui.view === 'trecap' ? ':' + ui.tripId : ui.view === 'bilan' ? ':' + ui.bilan : '');
 /* la page au-dessus d'une autre, quand on n'est passé par nulle part */
-const navUp = k => k === 's:' ? 'budget' : /^s:help:/.test(k) ? 's:help' : k === 's:hour' ? 's:notif' : /^s:/.test(k) ? BUDGET_SUBS.includes(k.slice(2)) ? 'budget' : 's:' : /^v:(flux|bilan):/.test(k) ? 'v:cycles' : /^v:trecap:/.test(k) ? 'v:trip:' + k.slice(9) : { 'v:flux': 'budget', 'v:abos': 'budget', 'v:cmp': 's:hist', 'v:cycles': 's:hist', 'v:age': 's:hist', 'v:dort': 'savings', bd: 'savings', 'v:blocs': 'v:patri', 'v:stats': 'invest', 'v:xray': 'invest', 'v:cible': 'invest', 'v:chute': 'invest' }[k] || 'home';
+const navUp = k => k === 's:' ? 'budget' : /^s:help:/.test(k) ? 's:help' : k === 's:hour' ? 's:notif' : /^s:/.test(k) ? BUDGET_SUBS.includes(k.slice(2)) ? 'budget' : 's:' : /^v:(flux|bilan):/.test(k) ? 'v:cycles' : /^v:trecap:/.test(k) ? 'v:trip:' + k.slice(9) : { 'v:flux': 'budget', 'v:abos': 'budget', 'v:cmp': 's:hist', 'v:cycles': 's:hist', 'v:age': 's:hist', 'v:dort': 'savings', bd: 'savings', 'v:blocs': 'v:patri', 'v:rapport': 'v:patri', 'v:stats': 'invest', 'v:xray': 'invest', 'v:cible': 'invest', 'v:chute': 'invest' }[k] || 'home';
 const navName = k => TABS[k] || (k === 's:' ? 'Réglages' : k === 'bd' ? 'Biens et dettes' : /^s:help:/.test(k) ? helpName(k.slice(7)) : /^s:/.test(k) ? PAGES[k.slice(2)] : /^v:trip:/.test(k) ? (tripOf(k.slice(7)) || {}).name || VIEWS.trip : /^v:flux:/.test(k) ? 'Entrées et sorties' : VIEWS[k.split(':')[1]]) || 'Solde';
 /* la page montrée rejoint le chemin ; celle d'avant garde sa hauteur (ui.navAt, notée au toucher) */
 function navSee() {
@@ -461,8 +461,8 @@ function navTo(k, bd) {
 }
 /* revient à la page d'avant, à la hauteur où on l'a laissée (ui.navY, lu par render) ; faux s'il n'y a plus rien derrière */
 function navBack() { if (navKey() === 'home') return false; const p = navPrev(); navTo(p.k, p.bd); ui.navY = p.y || 0; if (p.wr) { YR = null; ui.wrap = p.wr; wrapDraw(false); } return true; }
-/* le lien de retour d'une page */
-const backLink = () => `<button class="link" data-a="navBack" style="align-self:flex-start">‹ ${esc(navPrev().wr ? 'Votre année' : navName(navPrev().k))}</button>`;
+/* le lien de retour d'une page ; css : un style de plus (en blanc, sur un fond bleu) */
+const backLink = css => `<button class="link" data-a="navBack" style="align-self:flex-start${css ? ';' + css : ''}">‹ ${esc(navPrev().wr ? 'Votre année' : navName(navPrev().k))}</button>`;
 /* l'entrée des Réglages. Ce sont ceux de toute l'app : dans Budget (app) l'entrée le dit et se voit ; sur l'accueil, dans Épargne et dans Bourse,
    une roue discrète mène au même endroit */
 const setBtn = app => `<button class="tb-set${app ? ' app' : ''}" data-a="tab" data-v="settings" aria-label="Réglages de l'app"><svg viewBox="0 0 24 24" width="${app ? 18 : 22}" height="${app ? 18 : 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GEAR}</svg>${app ? 'Réglages de l\'app' : ''}</button>`;
@@ -2068,7 +2068,7 @@ function bilanView() {
   const t = T(), p = ui.bilan || E.lastPay(S, t), end = p - 1, start = E.lastPay(S, end), K = E.cycleCurves(S, t, 13), closes = K.slice(1).map(k => k.end + 1), ix = closes.indexOf(p);
   const B = E.cycleBook(S, start, end), CH = hChain(), st = hCycleStats(start, end, CH), f = S.cycles && S.cycles[p] !== undefined ? S.cycles[p] : null, b = s => `<b>${s}</b>`, sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + blE(Math.abs(v)), tn = v => Math.abs(v) < 1000 ? '' : tone(v);
   const nav = `<div class="bl-nav"><button class="bl-arr" data-a="bilanOpen" data-v="${start}" aria-label="Cycle d'avant" ${ix < 0 || ix >= closes.length - 1 ? 'disabled' : ''}>‹</button><span>Cycle du ${dm(start)} au ${dm(end)}${E.parts(end).y !== E.parts(t).y ? ' ' + E.parts(end).y : ''}</span><button class="bl-arr" data-a="bilanOpen" data-v="${ix > 0 ? closes[ix - 1] : ''}" aria-label="Cycle suivant" ${ix > 0 ? '' : 'disabled'}>›</button></div>`;
-  const top = `<button class="link" data-a="navUp" data-v="v:cycles" style="align-self:flex-start">‹ Fins de cycle</button>${nav}`;
+  const top = (navPrev().k === 'v:cycles' ? backLink() : `<div class="set-t">${backLink()}<button class="link" data-a="navUp" data-v="v:cycles">Fins de cycle</button></div>`) + nav;
   if (B.end == null) return `<main class="page bl">${top}<h1 class="bl-t">Le bilan</h1><p class="bl-lede">Aucune mise à jour pendant ce cycle : il n'y a rien à raconter. Une saisie la veille de la paie suffit pour le prochain bilan.</p></main>`;
   const C = CH.filter(c => c.l && c.l.after != null && !c.err && c.l.i >= start && c.l.i <= end), OPS = C.flatMap(c => (c.pass || []).filter(o => o.a).map(o => ({ i: c.l.i, l: o.l, a: o.a, k: o.k }))), byDay = {}; OPS.forEach(o => { (byDay[o.i] = byDay[o.i] || []).push(o); });
   /* le chiffre et son verdict, la courbe du cycle */
@@ -2666,7 +2666,7 @@ function recap() {
   for (let k = 0; k < 30; k++) { seed = (seed * 1103515245 + 12345) % 2147483648; bars += `<span style="display:inline-block;width:${1 + seed % 3}px;height:34px;background:#101114;margin-right:${1 + (seed >> 4) % 2}px"></span>`; }
   const teeth = 'background:radial-gradient(circle at 7px -1px,transparent 6px,#FFFEF8 6.5px) 0 0/14px 10px repeat-x';
   return `<main class="page" style="gap:0;background:#2236D9;min-height:100vh;color:#fff">
-<div style="display:flex;justify-content:space-between;align-items:center"><button class="link" style="color:#fff" data-a="view" data-v="">‹ Solde</button><span style="font-size:13px;opacity:.85">du ${dm(ws)} au ${dm(we)}</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center">${backLink('color:#fff')}<span style="font-size:13px;opacity:.85">du ${dm(ws)} au ${dm(we)}</span></div>
 <div style="position:relative;transform:rotate(-1deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,.3));margin-top:16px">
 <div style="height:10px;${teeth}"></div>
 <div style="background:#FFFEF8;padding:14px 18px 6px;${mono};font-size:12.5px;line-height:1.65;color:#101114">
@@ -3032,13 +3032,15 @@ function budTiles() {
   { const { Z, g } = apSit(); if (Z.now.in || Z.now.out) tile('sitOpen', '', 'Changer de situation', Z.n ? 'libre : ' + blE(Z.now.free) + ' → ' + blE(Z.next.free) : 'autre loyer, autre salaire', g); }
   return buTiles('Regarder de plus près', out);
 }
-/* Budget · « Fonctionnalités », tout en bas de l'onglet : des raccourcis vers des outils rangés ailleurs dans l'app (accueil, bouton « + », Prévisionnel,
-   Épargne, Patrimoine), dans les mêmes vignettes que « Regarder de plus près » (apercus.js).
-   Dépend de : buTile, buTiles, apSvg (budget/apercus.js), E.summary, wifState (solde/etsi.js), etNewOk (solde/etaler.js), E.sprDays (calc/etaler.js), wiOn, wiNow,
-   wiIco (envies/envies.js), dortData (epargne/dort.js), patriData, ntData, ntOn, ntTotal (patrimoine/), yrOn, yrData, ylAny (patrimoine/annee.js), blE (solde/bilan.js).
+/* Budget · « Fonctionnalités », tout en bas de l'onglet : des raccourcis vers ce qui est rangé ailleurs dans l'app, en trois groupes, « Récaps », « Voir
+   autrement », « Essayer, préparer », dans les mêmes vignettes que « Regarder de plus près » (apercus.js) ; une grande carte bleue en tête du premier.
+   Dépend de : buTile, apSvg (budget/apercus.js), E.summary, wifState (solde/etsi.js), etNewOk (solde/etaler.js), E.sprDays (calc/etaler.js), wiOn, wiNow, wiIco
+   (envies/envies.js), dortData (epargne/dort.js), projInfo (epargne/projets.js), patriData, ntData, ntOn, ntTotal, bkItems (patrimoine/), yrOn, yrData, ylAny
+   (patrimoine/annee.js), E.tripRecap, vgFilm (previsionnel/recap.js), wrapData (bourse/semaine.js), chSum (bourse/chute.js), xrData (bourse/xray.js), tgAccts
+   (bourse/cible.js), ageData (historique/age.js), E.ravSteps, ravNow (solde/composer.js), E.cycleCurves, weekDays, blE (solde/bilan.js).
    Règles : un raccourci ouvre l'outil lui-même, jamais une page intermédiaire, et le retour ramène à Budget ; le dessin vient de vraies données, en pointillés
-   s'il n'y en a pas encore ; un outil coupé dans Fonctions optionnelles, ou qui n'a rien à montrer, n'y est pas. Rien ici de ce que la page montre déjà au-dessus.
-   « Et si le marché chutait ? » n'y est pas exprès : son entrée reste la dernière carte de la Bourse. */
+   s'il n'y en a pas encore ; un outil coupé dans Fonctions optionnelles, ou qui n'a rien à montrer, n'y est pas : la dernière ligne nomme ceux qui sont encore à
+   activer. Rien ici de ce que la page montre déjà au-dessus. */
 const raDash = (x, y, w, h, r) => `<rect x="${x + .6}" y="${y + .6}" width="${(w - 1.2).toFixed(1)}" height="${(h - 1.2).toFixed(1)}" rx="${r}" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2"/>`;
 /* des parts côte à côte, larges comme leur montant : [montant, couleur] ; to : la valeur que représente toute la largeur */
 function raBar(L, y, h, to) {
@@ -3060,7 +3062,7 @@ function raEt() {
 function raWi(L) {
   const line = x => `<path d="M4 22H${x}" stroke="#D9DBE1" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="#2236D9"/>`; if (!L.length) return apSvg(line(118) + '<circle cx="131" cy="22" r="12" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2"/>', 146, 44);
   const t = T(), P = L.slice(0, 3), n = P.length, far = Math.max(1, ...P.map(x => (x.due == null ? t : x.due) - t)), X = P.map(x => x.due == null ? 131 : Math.max(28, (x.due - t) / far * 131)); for (let k = n - 1, m = 131; k >= 0; k--) { X[k] = Math.min(X[k], m); m = X[k] - 32; }
-  return apSvg(line(131) + P.map((x, k) => `<circle cx="${X[k].toFixed(1)}" cy="22" r="14" fill="#F4F5F7"/><text x="${X[k].toFixed(1)}" y="28" font-size="17" text-anchor="middle"${x.due == null ? ' opacity=".45"' : ''}>${wiIco(x.e)}</text>`).join(''), 146, 44);
+  return apSvg(line(131) + P.map((x, k) => `<circle cx="${X[k].toFixed(1)}" cy="22" r="14" fill="#F4F5F7"/><text x="${X[k].toFixed(1)}" y="28" font-size="17" class="ra-em" text-anchor="middle"${x.due == null ? ' opacity=".45"' : ''}>${wiIco(x.e)}</text>`).join(''), 146, 44);
 }
 /* un virement : des comptes vers l'épargne et la Bourse (ou le deuxième compte), des blocs hauts comme leurs montants (racine carrée : le petit se voit) */
 function raMove(a, b, c) {
@@ -3079,22 +3081,107 @@ function raPatri(D) {
   return apSvg(raBar([[D.liv.reduce((s, x) => s + x.v, 0), '#0F7A36'], [D.pea.v, PAMBER], [D.col, '#C2428A'], [D.cpt, '#7D89EC']], 12, 20), 146, 44);
 }
 /* l'année : le patrimoine fin de mois par fin de mois ; sinon les douze mois, ceux qui sont passés en bleu */
-function raYear(Y, t) {
-  const V = Y.on && !Y.wait ? Y.B.tot : [], hi = Math.max(1, ...V); if (V.length > 2) { const w = 144 / V.length; return apSvg(V.map((v, k) => { const h = Math.max(2, Math.max(0, v) / hi * 38); return `<rect x="${(k * w).toFixed(1)}" y="${(42 - h).toFixed(1)}" width="${(w - 2.5).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#0F7A36" fill-opacity="${(.3 + .7 * (k + 1) / V.length).toFixed(2)}"/>`; }).join(''), 146, 44); }
-  const m = E.parts(t).y > Y.y ? 11 : E.parts(t).m; return apSvg(MOIS_L.map((_, k) => `<rect x="${(k % 6 * 24.4).toFixed(1)}" y="${k < 6 ? 3 : 24}" width="22" height="17" rx="4" fill="${k <= m ? '#2236D9' : '#E3E4E8'}" fill-opacity="${k <= m ? (.4 + k * .05).toFixed(2) : 1}"/>`).join(''), 146, 44);
+function raYear(Y, t, big) {
+  const V = Y.on && !Y.wait ? Y.B.tot : [], hi = Math.max(1, ...V); if (V.length > 2) { const w = 144 / V.length; return apSvg(V.map((v, k) => { const h = Math.max(2, Math.max(0, v) / hi * 38); return `<rect x="${(k * w).toFixed(1)}" y="${(42 - h).toFixed(1)}" width="${(w - 2.5).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${big ? '#fff' : '#0F7A36'}" fill-opacity="${(.3 + .7 * (k + 1) / V.length).toFixed(2)}"/>`; }).join(''), 146, 44); }
+  const m = E.parts(t).y > Y.y ? 11 : E.parts(t).m; return apSvg(MOIS_L.map((_, k) => `<rect x="${(k % 6 * 24.4).toFixed(1)}" y="${k < 6 ? 3 : 24}" width="22" height="17" rx="4" fill="${big ? '#fff' : k <= m ? '#2236D9' : '#E3E4E8'}" fill-opacity="${k <= m ? (.4 + k * .05).toFixed(2) : big ? .2 : 1}"/>`).join(''), 146, 44);
 }
+/* un projet terminé : une barre par jour, la vie courante en ardoise, le noté dessus en bleu, et le bouton de lecture du film */
+function raFilm(C, hi) {
+  const P = C.steps, n = P.length, top = Math.max(1, ...P.map(s => s.v)), w = Math.min(26, 106 / n), g = w > 4 ? 2.5 : .6, r = (x, y, h, c, o) => h > .3 ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(w - g).toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(3, h / 2, w / 4).toFixed(1)}" fill="${c}" fill-opacity="${o}"/>` : '';
+  return apSvg(P.map((s, k) => { const a = Math.max(0, s.life + s.est) / top * 40, b = Math.max(0, s.noted) / top * 40; return r(k * w, 43 - a, a, hi ? '#fff' : '#575A63', hi ? .45 : 1) + r(k * w, 43 - a - b, b, hi ? '#fff' : '#2236D9', 1); }).join('') + `<path d="M0 43.4H${(n * w).toFixed(1)}" stroke="${hi ? '#fff' : '#D9DBE1'}" stroke-opacity="${hi ? .4 : 1}" stroke-width="1.2"/><circle cx="130" cy="22" r="13" fill="${hi ? '#fff' : '#2236D9'}"/><path d="M126.4 16v12l9.6-6z" fill="${hi ? '#2236D9' : '#fff'}"/>`, 146, 44);
+}
+/* la semaine en Bourse : une barre par séance, au-dessus ou au-dessous du zéro */
+function raWeek(w) {
+  const V = w.days.map(d => d.future ? 0 : d.pct || 0), hi = Math.max(0, ...V), lo = Math.min(0, ...V), k = 38 / Math.max(.01, hi - lo), z = 3 + hi * k;
+  return apSvg(`<path d="M0 ${z.toFixed(1)}H144" stroke="#D9DBE1" stroke-width="1.2"/>` + w.days.map((d, j) => { const h = Math.max(1.5, Math.abs(V[j]) * k), x = j * 29 + 3; return d.future ? `<circle cx="${x + 11}" cy="${z.toFixed(1)}" r="2.2" fill="#B9BCC5"/>` : `<rect x="${x}" y="${(V[j] >= 0 ? z - h : z).toFixed(1)}" width="22" height="${h.toFixed(1)}" rx="${Math.min(4, h / 2).toFixed(1)}" fill="${V[j] >= 0 ? '#0F7A36' : '#C8261B'}"/>`; }).join(''), 146, 44);
+}
+/* un cycle terminé : son solde, jour après jour, jusqu'à la veille de la paie */
+function raCyc(c) {
+  const P = c.pts, n = c.end - c.start + 1, V = P.map(p => p.v).concat(0), hi = Math.max(...V), lo = Math.min(...V), X = d => (1 + d / n * 138).toFixed(1), Y = v => (4 + (hi - v) / Math.max(1, hi - lo) * 37).toFixed(1), z = P[P.length - 1];
+  const d = P.map((p, k) => (k ? 'H' + X(p.d) + 'V' : 'M' + X(p.d) + ' ') + Y(p.v)).join('') + 'H' + X(z.d + 1);
+  return apSvg(`<path d="${d}V${Y(0)}H${X(P[0].d)}Z" fill="#2236D9" fill-opacity=".1"/><path d="M1 ${Y(0)}H144" stroke="#D9DBE1" stroke-width="1.2"/><path d="${d}" fill="none" stroke="#2236D9" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(z.d + 1)}" cy="${Y(z.v)}" r="3.4" fill="#2236D9"/>`, 146, 44);
+}
+/* le ticket : ce que chaque jour de la semaine a coûté, sur un papier dentelé */
+function raTick(we) {
+  const D = weekDays(we - 6, 7), top = Math.max(1, ...D.map(d => d.spent || 0)); let seed = we, x = 104, code = ''; while (x < 134) { seed = (seed * 1103515245 + 12345) % 2147483648; const w = 1 + seed % 3; code += `<rect x="${x}" y="8" width="${w}" height="24" fill="#101114"/>`; x += w + 1 + (seed >> 4) % 2; }
+  return apSvg(`<path d="M2 1H142V38${'l-3.5 4l-3.5 -4'.repeat(20)}Z" fill="#fff" stroke="#B9BCC5" stroke-width="1.2" stroke-linejoin="round"/>${D.map((d, k) => { const h = d.cov > 0 ? Math.max(1.5, Math.max(0, d.spent) / top * 24) : 1.5; return `<rect x="${12 + k * 12}" y="${(32 - h).toFixed(1)}" width="8" height="${h.toFixed(1)}" rx="1" fill="${d.cov > 0 ? '#101114' : '#D9DBE1'}"/>`; }).join('')}${code}`, 146, 44);
+}
+/* le patrimoine en blocs, le même que sa page */
+const raBloc = B => apSvg(B.rects.map(r => `<rect x="${(r.x * 144 + .7).toFixed(1)}" y="${(r.y * 44 + .7).toFixed(1)}" width="${Math.max(.5, r.w * 144 - 1.4).toFixed(1)}" height="${Math.max(.5, r.h * 44 - 1.4).toFixed(1)}" rx="2.5" fill="${BK_G[r.g][1]}"/>`).join(''), 146, 44);
+/* le reste à vivre pas à pas : du solde au chiffre affiché ; les huit plus grosses étapes à leur place, les autres réunies avant la fin */
+function raCas(X) {
+  const R = E.ravSteps(S, T()), L = R.ops.map(e => e.amount).concat(R.saving ? -R.saving : [], R.res ? -R.res : [], R.later ? -R.later : [], X.v - R.rav || []), cut = L.map(Math.abs).sort((a, b) => b - a)[7] || 0, K = L.filter(v => v && Math.abs(v) >= cut).slice(0, 8), rest = X.v - R.base - K.reduce((s, v) => s + v, 0); if (rest) K.push(rest);
+  let run = R.base; const B = [[0, run, '#575A63']].concat(K.map(v => { const a = run; run += v; return [a, run, v < 0 ? '#C8261B' : '#0F7A36']; }), [[0, X.v, '#2236D9']]), V = B.flatMap(b => [b[0], b[1]]), hi = Math.max(...V), lo = Math.min(...V), Y = v => 2 + (hi - v) / Math.max(1, hi - lo) * 40, w = 144 / B.length;
+  return apSvg(`<path d="M0 ${Y(0).toFixed(1)}H144" stroke="#D9DBE1" stroke-width="1.2"/>` + B.map(([a, b, c], k) => `<rect x="${(k * w).toFixed(1)}" y="${Math.min(Y(a), Y(b)).toFixed(1)}" width="${(w - 2.5).toFixed(1)}" height="${Math.max(1.5, Math.abs(Y(a) - Y(b))).toFixed(1)}" rx="1.5" fill="${c}"/>`).join(''), 146, 44);
+}
+/* les entreprises derrière les fonds : les douze premières, larges comme leur part */
+const raEtf = X => apSvg(E.squarify(X.cos.slice(0, 12).map(c => ({ id: c.id, v: c.v })), 0, 0, 144, 44).map((r, k) => `<rect x="${(r.x + .7).toFixed(1)}" y="${(r.y + .7).toFixed(1)}" width="${Math.max(.5, r.w - 1.4).toFixed(1)}" height="${Math.max(.5, r.h - 1.4).toFixed(1)}" rx="2.5" fill="#2236D9" fill-opacity="${k < 3 ? 1 : k < 7 ? .6 : .32}"/>`).join(''), 146, 44);
+/* l'âge de l'argent : du jour où il est arrivé à aujourd'hui, un trait par paie */
+function raAge(M) {
+  const t = T(), span = Math.max(45, M.age + 12), X = i => Math.max(4, 140 - (t - i) / span * 136).toFixed(1);
+  return apSvg(`<path d="M4 22H140" stroke="#E3E4E8" stroke-width="8" stroke-linecap="round"/><path d="M${X(M.from)} 22H140" stroke="#2236D9" stroke-width="8" stroke-linecap="round"/>${M.pays.filter(p => p > t - span && p <= t).map(p => `<path d="M${X(p)} 9V35" stroke="#0F7A36" stroke-width="2" stroke-linecap="round"/>`).join('')}`, 146, 44);
+}
+/* une crise puis la remontée : ce que vaut la Bourse, comparé à tout ce qu'on y a mis, jusqu'à ce que la perte soit rattrapée */
+function raChute(X) {
+  const { c, D, n, m } = X, N = Math.max(c.d + 6, Math.min(n == null ? E.CR_SEE : Math.round(n * 1.12), 600)), L = E.crPath({ v: D.v, month: m }, c, N).map(q => q[0] / q[1] - 1), lo = Math.min(...L, -.01), hi = Math.max(...L, .02), Y = v => (3 + (hi - v) / (hi - lo) * 38).toFixed(1), p = (a, b) => L.slice(a, b + 1).map((v, k) => ((a + k) / N * 144).toFixed(1) + ' ' + Y(v)).join('L');
+  return apSvg(`<path d="M0 ${Y(0)}H144" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M${p(0, c.d)}" fill="none" stroke="#C8261B" stroke-width="2.2" stroke-linejoin="round"/><path d="M${p(c.d, N)}" fill="none" stroke="#2236D9" stroke-width="2.2" stroke-linejoin="round"/>${n != null ? `<circle cx="${(n / N * 144).toFixed(1)}" cy="${Y(0)}" r="3.4" fill="#0F7A36"/>` : ''}`, 146, 44);
+}
+/* la cible d'un compte de Bourse : ses lignes aujourd'hui, et dessous la part voulue ; en pointillés tant qu'elle n'est pas fixée */
+function raBut(a) {
+  const col = partCol(), L = a.L.slice().sort((x, y) => y.qty * (y.p || 0) - x.qty * (x.p || 0)).map((x, n) => [x.qty * (x.p || 0), x.t, col(x.k, n)]);
+  return apSvg(raBar(L.map(x => [x[0], x[2]]), 7, 13) + (a.set ? raBar(L.map(x => [x[1], x[2]]), 25, 13) : raDash(0, 25, 144, 13, 4)), 146, 44);
+}
+/* un projet d'épargne : ce qui est déjà là, sur la longueur de l'objectif */
+const raProj = f => apSvg(`<rect x="0" y="14" width="144" height="16" rx="8" fill="#E3E4E8"/>${f > 0 ? `<rect x="0" y="14" width="${Math.max(16, f * 144).toFixed(1)}" height="16" rx="8" fill="${f < 1 ? '#2236D9' : '#0F7A36'}"/>` : ''}`, 146, 44);
+/* le bilan en PDF : ses premières pages, les familles du patrimoine sur la deuxième */
+function raPdf(D) {
+  const V = [[D.cpt, '#7D89EC'], [D.liv.reduce((s, x) => s + x.v, 0), '#0F7A36'], [D.pea.v, PAMBER], [D.col, '#C2428A']].filter(x => x[0] > 0), top = Math.max(1, ...V.map(x => x[0])), pg = (x, g) => `<rect x="${x}" y="1" width="31" height="42" rx="2.5" fill="#fff" stroke="#B9BCC5" stroke-width="1.2"/>${g}`, ln = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="2" rx="1" fill="#D9DBE1"/>`;
+  return apSvg(pg(1, '<rect x="5" y="6" width="18" height="4" rx="1" fill="#101114"/><rect x="5" y="13" width="23" height="15" rx="2" fill="#2236D9"/>' + ln(5, 33, 23) + ln(5, 37, 15)) + pg(38, V.map(([v, c], k) => `<rect x="${42 + k * 6}" y="${(36 - Math.max(2, v / top * 26)).toFixed(1)}" width="4.5" height="${Math.max(2, v / top * 26).toFixed(1)}" rx="1" fill="${c}"/>`).join('') + ln(42, 38, 23)) + pg(75, [6, 11, 16, 21, 26, 31, 36].map((y, k) => ln(79, y, k % 3 ? 23 : 14)).join('')) + pg(112, ln(116, 6, 14) + '<circle cx="127.5" cy="24" r="8" fill="none" stroke="#2236D9" stroke-width="4" stroke-dasharray="32 19"/>' + ln(116, 38, 23)), 146, 44);
+}
+/* le dernier projet terminé dont on connaît la dépense, et son récap */
+function raLast(t) {
+  for (const tr of (S.trips || []).filter(x => x.end < t).sort((a, b) => b.end - a.end).slice(0, 4)) { const C = E.tripRecap(S, tr, t); if (C.total > 0) return { tr, C, film: C.steps.length > 1 && !vgStill() }; }
+  return null;
+}
+const raCut = (s, n) => esc(s.length > n ? s.slice(0, n - 1) + '…' : s);
+const raLow = s => s.charAt(0).toLowerCase() + s.slice(1);
+/* ce qui est coupé au départ et montrerait quelque chose : [réglage, nom] */
+const raMore = inv => [['xray', 'contenu de vos ETF', inv], ['cible', 'quoi acheter ce mois-ci', inv], ['age', 'âge de votre argent', !cdOn()], ['etale', 'étaler une dépense', !cdOn()]].filter(([k, , ok]) => ok && !S.settings[k]).map(x => x[1]);
 function budShort() {
-  const t = T(), out = [], add = (...x) => out.push(buTile(...x)); if (!S.banks.length || !hasLog()) return '';
-  add('wifOpen', '', 'Et si… ?', 'essayer une dépense', raWif());
-  if (etNewOk()) add('etNew', '', 'Étaler une dépense', 'sur plusieurs jours, BETA', raEt());
-  if (wiOn()) { const L = wiNow(), x = L[0]; add(...(x ? ['sub', 'trips'] : ['wiNew', '']), 'Envies', x ? esc(x.e.name.length > 22 ? x.e.name.slice(0, 21) + '…' : x.e.name) + (x.due == null ? '' : x.due <= t ? ', dès maintenant' : ', le\u00a0' + dm(x.due)) : 'un achat qui peut attendre', raWi(L)); }
-  const D = patriData(), put = D.liv.reduce((s, x) => s + x.v, 0) + D.pea.v, B = S.banks.filter(b => E.counted(b)), has = D.liv.length || (S.invest.accounts || []).length;
-  if (has || B.length > 1) add('moveNew', '', 'Faire un virement', 'entre vos comptes', has ? raMove(E.total(S), put, '#0F7A36') : raMove(B[0].balance, B.slice(1).reduce((s, b) => s + b.balance, 0), '#7D89EC'));
-  if (featOn('dort')) { const X = dortData(); if (X) add('dortOpen', '', 'L\'argent qui dort', X.dz ? blE(X.dz) + ' sur votre compte' : 'rien de trop sur le compte', raDort(X)); }
-  if (D.liv.length || S.invest.holdings.length || D.col || bdHas()) add('view', 'patri', 'Patrimoine', money(ntTotal(D)), raPatri(D));
-  if (yrOn() && E.yearFresh(t)) { let Y = null; try { Y = yrData(E.yearOf(t)); } catch (e) {} if (Y && (Y.on || ylAny(Y.y))) add('yrOpen', Y.y, 'Votre année ' + Y.y, 'le récap en cartes', raYear(Y, t)); }
-  return buTiles('Fonctionnalités', out);
+  if (!S.banks.length || !hasLog()) return ''; const t = T(), D = patriData(), inv = S.invest.holdings.some(h => !h.avId), G = [], tile = (L, ...x) => L.push(buTile(...x)); let hero = '';
+  /* Récaps : ce qui est passé, à revoir */
+  { const L = [], big = (a, v, n, s, g) => { hero = `<button class="bu-c hi" data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${n}</b><span class="sub">${s}</span></span>${g}</button>`; };
+    if (yrOn() && E.yearFresh(t)) { let Y = null; try { Y = yrData(E.yearOf(t)); } catch (e) {} if (Y && (Y.on || ylAny(Y.y))) big('yrOpen', Y.y, 'Votre année ' + Y.y, 'le récap, carte par carte', raYear(Y, t, true)); }
+    const V = raLast(t); if (V) { const n = tripIco(V.tr) + ' ' + raCut(V.tr.name, 26), s = (V.film ? 'le film de vos dépenses' : 'ce qu\'il a coûté') + ', ' + blE(V.C.total); if (hero) tile(L, 'filmOpen', esc(V.tr.id), n, s, raFilm(V.C)); else big('filmOpen', esc(V.tr.id), n, s, raFilm(V.C, true)); }
+    if (featOn('wrap') && inv) { const m = wrapMonNow(), w = wrapData(m); if (w && !w.empty) tile(L, 'wrapOpen', m, 'Votre semaine en Bourse', `<span class="${tone(w.pct)}">${wrPc(w.pct)}</span>, ${esc(raLow(wrRange(w)))}`, raWeek(w)); }
+    if (featOn('bilan')) { const c = E.cycleCurves(S, t, 2)[1]; if (c && c.pts.length > 1) tile(L, 'bilanOpen', c.end + 1, 'Bilan du dernier cycle', 'fini à ' + blE(c.pts[c.pts.length - 1].v), raCyc(c)); }
+    { const we = t - (t + 4) % 7; if ((S.log.find(l => !l.err) || { i: t }).i <= we) tile(L, 'view', 'recap', 'Ticket de la semaine', 'du ' + dm(we - 6) + ' au ' + dm(we), raTick(we)); }
+    G.push(['Récaps', L, hero]); }
+  /* Voir autrement : ce qui est là aujourd'hui */
+  { const L = [], B = E.blocks(bkItems(D), 144 / 44); if (B.rects.length > 1) tile(L, 'blocsGo', '', 'Votre argent en blocs', `${BK_G[B.groups[0].id][0]} : ${bkPct(B.groups[0].v / B.tot * 100)}`, raBloc(B));
+    if (featOn('cascade')) { const X = ravNow(); tile(L, 'ravOpen', '', 'D\'où vient ce chiffre\u00a0?', 'le reste à vivre, ' + blE(X.v), raCas(X)); }
+    if (xrOn() && inv) { const X = xrData(); if (X.cos.length) tile(L, 'xrOpen', '', 'Contenu de vos ETF', X.cos.slice(0, 2).map(c => esc(c.l)).join(', ') + '…', raEtf(X)); }
+    if (ageOn()) { const M = ageData(); if (M) tile(L, 'ageOpen', '', 'L\'âge de votre argent', esc(ageWord(M)) + ' avant d\'être dépensé', raAge(M)); }
+    if (featOn('dort')) { const X = dortData(); if (X) tile(L, 'dortOpen', '', 'L\'argent qui dort', X.dz ? blE(X.dz) + ' sur votre compte' : 'rien de trop sur le compte', raDort(X)); }
+    if (D.liv.length || S.invest.holdings.length || D.col || bdHas()) tile(L, 'view', 'patri', 'Patrimoine', money(ntTotal(D)), raPatri(D));
+    G.push(['Voir autrement', L]); }
+  /* Essayer, préparer : ce qui vient */
+  { const L = []; tile(L, 'wifOpen', '', 'Et si…\u00a0?', 'essayer une dépense', raWif());
+    { const X = chSum(); if (X) tile(L, 'chOpen', '', 'Et si le marché chutait\u00a0?', raLow(X.txt), raChute(X)); }
+    if (tgOn()) { const A = tgAccts(), a = A.find(x => x.set) || A[0]; if (a && a.v > 0) tile(L, 'tgOpen', '', 'Votre cible', a.set ? 'la part voulue de chaque titre' : 'à fixer, titre par titre', raBut(a)); }
+    if (wiOn()) { const W = wiNow(), x = W[0]; tile(L, ...(x ? ['sub', 'trips'] : ['wiNew', '']), 'Envies', x ? raCut(x.e.name, 22) + (x.due == null ? '' : x.due <= t ? ', dès maintenant' : ', le\u00a0' + dm(x.due)) : 'un achat qui peut attendre', raWi(W)); }
+    if (D.liv.length || projBourse().length) { const P = (S.projects || []).map((p, k) => ({ p, k, f: p.goal > 0 ? projInfo(p, true).cur / p.goal : 0 })).sort((a, b) => (a.f >= 1) - (b.f >= 1) || b.f - a.f)[0]; if (P) tile(L, 'projEdit', P.k, raCut(P.p.name || 'Projet', 26), P.f >= 1 ? 'objectif atteint' : Math.floor(P.f * 100) + ' % de ' + blE(P.p.goal), raProj(Math.max(0, Math.min(1, P.f)))); else tile(L, 'projNew', '', 'Un projet d\'épargne', 'un objectif, et sa date', apSvg(raDash(0, 14, 144, 16, 7), 146, 44)); }
+    if (etNewOk()) tile(L, 'etNew', '', 'Étaler une dépense', 'sur plusieurs jours, BETA', raEt());
+    { const put = D.liv.reduce((s, x) => s + x.v, 0) + D.pea.v, B = S.banks.filter(b => E.counted(b)), has = D.liv.length || (S.invest.accounts || []).length; if (has || B.length > 1) tile(L, 'moveNew', '', 'Faire un virement', 'entre vos comptes', has ? raMove(E.total(S), put, '#0F7A36') : raMove(B[0].balance, B.slice(1).reduce((s, b) => s + b.balance, 0), '#7D89EC')); }
+    if (D.liv.length || S.invest.holdings.length) tile(L, 'rpOpen', '', 'Votre bilan en PDF', 'à garder ou à partager', raPdf(D));
+    G.push(['Essayer, préparer', L]); }
+  const off = raMore(inv), one = off.join(', ');
+  return `<section class="bu-cs ra"><h2>Fonctionnalités</h2>${G.filter(g => g[1].length || g[2]).map(([n, L, h]) => `<h3>${n}</h3>${h || ''}${L.length ? `<div>${L.join('')}</div>` : ''}`).join('')}${one ? `<button class="row ra-m" data-a="sub" data-v="options"><span class="grow">D'autres à activer<span class="sub">${one.charAt(0).toUpperCase() + one.slice(1)}</span></span><span class="mut" aria-hidden="true">›</span></button>` : ''}</section>`;
 }
+/* actions de cet écran (data-a) : un projet terminé s'ouvre et son film se joue */
+Object.assign(A, {
+  filmOpen: v => { A.openTrip(v); vgFilm(v); }
+});
 /* Budget · Chaque mois (sous-page monthly) : ce qui reste à payer avant la paie, en premier ; les sorties du cycle jour par jour, qu'un doigt lit ; puis
    chaque opération à la date de sa prochaine échéance, la paie à sa place parmi elles. Dessous : les arrêtées, une année ordinaire, Cash flow et
    Abonnements, les jours ouvrés.
@@ -5314,7 +5401,7 @@ const projBName = a => envName(a.env) + (a.bank ? ' ' + a.bank : '');
 /* valeur d'un compte de Bourse, en centimes : ses lignes au dernier cours (rattachées, sinon même enveloppe et même banque) et ses espèces */
 function projBVal(a) { const t = T(); return Math.round(((S.invest.holdings || []).filter(h => (h.acc ? h.acc === a.id : envOf(h) === a.env && (h.bank || '') === (a.bank || '')) && !h.avId && E.position(h, t).qty > 0).reduce((v, h) => { const L = lineEur(h, S.invest.cache[h.sym]); return v + (L ? L.ve : 0); }, 0) + acctCash(a)) * 100); }
 function projInfo(p, quick) {
-  const t = T(), ids = p.accts || [], L = (S.savings || []).filter(a => ids.includes(a.id)), B = projBourse().filter(a => ids.includes('i:' + a.id)), H = t + 1826;
+  const t = T(), ids = p.accts || [], L = (S.savings || []).filter(a => ids.includes(a.id)), B = projBourse().filter(a => ids.includes('i:' + a.id)), H = quick ? t : t + 1826; /* quick : la valeur d'aujourd'hui seule */
   const lists = L.map(a => E.savingOps(S, a, H)), bv = B.reduce((s, a) => s + projBVal(a), 0);
   /* Bourse : la valeur du jour, plus les versements programmés vers ces comptes ; jamais de rendement supposé */
   const bIn = B.length && !quick ? E.ops(S, t + 1, H).filter(o => B.some(a => o.dest === 'i:' + a.id)) : [];
@@ -7371,7 +7458,7 @@ function xrBars(L, tot) {
   return R.map(x => `<div class="xr-r"><span class="xr-l">${esc(x.l)}</span><span class="xr-t"><i style="width:${(x.v / mx * 100).toFixed(1)}%"${x.l === 'Non classé' || x.l === 'Autres' ? ' class="gr"' : ''}></i></span><span class="xr-p">${xrPct(x.v, tot)}</span><span class="xr-e">${blE(x.v)}</span></div>`).join('');
 }
 function xrView() {
-  const X = xrData(), back = '<button class="link" data-a="xrBack" style="align-self:flex-start">‹ Bourse</button><h1>Ce que vous possédez vraiment <span class="beta">BETA</span></h1>';
+  const X = xrData(), back = backLink() + '<h1>Ce que vous possédez vraiment <span class="beta">BETA</span></h1>';
   if (!X.tot) return `<main class="page">${back}<div class="mut">Ajoutez une ligne de Bourse, un ETF qui suit le MSCI World par exemple : vous verrez ici les entreprises, les pays et les secteurs qu'il contient, en euros.</div></main>`;
   const ov = X.overlap.slice(0, 6), wh = w => w.direct ? 'en direct' : w.idx;
   return `<main class="page">${back}
@@ -7391,8 +7478,7 @@ function xrRow() {
   return `<button class="row" data-a="xrOpen" style="min-height:56px;gap:12px"><span class="hd-ico" aria-hidden="true">◫</span><span class="grow">Ce que vous possédez vraiment <span class="beta">BETA</span><span class="sub">${top.length ? esc(top.join(', ')) + '… à travers vos lignes' : 'Les entreprises de vos fonds, en euros'}</span></span><span class="mut">›</span></button>`;
 }
 Object.assign(A, {
-  xrOpen: () => { ui.view = 'xray'; ui.tab = 'invest'; ui.sheet = null; window.scrollTo(0, 0); },
-  xrBack: () => { ui.view = null; ui.tab = 'invest'; window.scrollTo(0, 0); }
+  xrOpen: () => { ui.view = 'xray'; ui.tab = 'invest'; ui.sheet = null; window.scrollTo(0, 0); }
 });
 /* Bourse · frais annuels estimés : gestion des fonds (TER), contrats, tenue de compte.
    Dépend de : lineEur. */
@@ -8048,7 +8134,8 @@ document.addEventListener('keydown', ev => { const h = ui.view === 'cible' && ev
    Quatre réglages, dans ui.ch : p, la baisse en % ; d, sa durée en mois ; r, le rendement ensuite, en % par an ; m, versé par mois, en
    centimes (au départ, les versements programmés vers la Bourse, sinon 100 € ; à 0 €, les deux cas n'en font qu'un, et la page n'en montre
    qu'un). Le rond de la courbe règle p et d d'un seul geste.
-   L'entrée est la dernière carte du carrousel, après les lignes (bourseTop, bourse/semaine.js) : jamais sous la courbe ni en haut de la page.
+   Dans la Bourse, l'entrée est la dernière carte du carrousel, après les lignes (bourseTop, bourse/semaine.js) : jamais sous la courbe ni en haut de
+   la page. Un raccourci y mène aussi, tout en bas de Budget (budget/raccourcis.js).
    Dépend de : E.crisis, crPath, crRate, CRISES, CR_SEE (calc/chute.js), E.progPlans (calc/programme.js), lineEur, acctCash (comptes.js), ucVal
    (epargne/assurance-vie.js), projInfo (epargne/projets.js), patriData, ntTotal (patrimoine), blE (solde/bilan.js).
    Règles : la perte se mesure sur tout ce qui a été mis, la valeur du jour et chaque versement depuis ; un versement n'est jamais montré
@@ -8073,10 +8160,16 @@ const chDurC = n => n % 12 ? n + ' mois' : n === 12 ? '1 an' : n / 12 + ' ans', 
 /* pas de date : le marché ne remonte pas (0 % par an), ou il lui faut plus de 50 ans */
 const chDay = (c, n) => n != null ? chWhen(n) : c.r ? 'après ' + (E.parts(T()).y + 50) : 'jamais';
 const chPc = v => (v < 0 ? '−' : '+') + Math.abs(Math.round(v)) + '\u00a0%', chGain = v => (v < 0 ? '−' : v > 0 ? '+' : '') + blE(Math.abs(v));
+/* la réponse en une ligne, pour la carte du carrousel et le raccourci de Budget (budget/raccourcis.js) : m, ce qui est versé par mois (0 : rien) ; n, les
+   mois pour rattraper la perte, null s'il en faut plus de 50 ans */
+function chSum() {
+  if (!chOn()) return null; const D = chData(); if (!(D.v > 0)) return null; const c = chSet(D), b = chRun(D, c).back, on = c.m > 0 && (D.month > 0 || !!ui.ch), n = on ? b.w : b.a;
+  return { D, c, b, on, n, m: on ? c.m : 0, txt: n != null ? chYear(n) + ' pour s\'en remettre' : c.r ? 'Plus de 50 ans pour s\'en remettre' : 'La perte resterait' };
+}
 /* la carte du carrousel : la réponse, puis la crise dont on parle */
 function chCard() {
-  if (!chOn()) return ''; const D = chData(); if (!(D.v > 0)) return ''; const c = chSet(D), b = chRun(D, c).back, on = c.m > 0 && (D.month > 0 || !!ui.ch), n = on ? b.w : b.a;
-  return `<button class="dt-card" data-a="chOpen"><svg class="ch-i" width="44" height="38" viewBox="0 0 44 38" aria-hidden="true"><path d="M2 14l7-3 6 2 5-6" stroke="#0F7A36"/><path d="M20 7l4 10 2-3 4 16" stroke="#C8261B"/><path d="M30 30l12-15" stroke="#2236D9"/></svg><span class="grow"><span class="dt-k">Et si le marché chutait ?</span><strong>${n != null ? chYear(n) + ' pour s\'en remettre' : c.r ? 'Plus de 50 ans pour s\'en remettre' : 'La perte resterait'}</strong><span class="sub">${chPc(-c.p)} en ${chDurC(c.d)}${on && b.a != null ? ' ; ' + chYear(b.a) + ' sans verser' : ''}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
+  const X = chSum(); if (!X) return ''; const { c, b, on } = X;
+  return `<button class="dt-card" data-a="chOpen"><svg class="ch-i" width="44" height="38" viewBox="0 0 44 38" aria-hidden="true"><path d="M2 14l7-3 6 2 5-6" stroke="#0F7A36"/><path d="M20 7l4 10 2-3 4 16" stroke="#C8261B"/><path d="M30 30l12-15" stroke="#2236D9"/></svg><span class="grow"><span class="dt-k">Et si le marché chutait ?</span><strong>${X.txt}</strong><span class="sub">${chPc(-c.p)} en ${chDurC(c.d)}${on && b.a != null ? ' ; ' + chYear(b.a) + ' sans verser' : ''}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
 }
 /* ---------- la page ---------- */
 const chBig = (n, c) => { const u = (v, l) => `${v}<small>${l}</small>`; if (n == null) return `<span class="num">${c.r ? `<small class="a">plus de</small>${u(50, 'ans')}` : 'Jamais'}</span>`; const y = Math.floor(n / 12), m = n % 12; return `<span class="num${y > 9 && m > 9 ? ' l' : ''}">${n < 24 && n !== 12 ? u(n, 'mois') : u(y, y > 1 ? 'ans' : 'an') + (m ? u(m, 'mois') : '')}</span>`; };
@@ -9050,7 +9143,7 @@ function bkSmall(B, ix, neg) {
 }
 function blocsView() {
   const D = patriData(), by = ui.bkBy === 'line' && S.invest.holdings.some(h => !h.avId) ? 'line' : 'acct', L = bkItems(D, by), W = 350, H = 400, B = E.blocks(L, W / H, BK_MIN / H), ix = {}; L.forEach(o => { ix[o.id] = o; });
-  const sel = B.rects.find(r => r.id === ui.bkSel) || null, o = sel && ix[sel.id], neg = L.filter(x => x.v < 0), back = '<button class="link" data-a="view" data-v="patri" style="align-self:flex-start">‹ Patrimoine</button>';
+  const sel = B.rects.find(r => r.id === ui.bkSel) || null, o = sel && ix[sel.id], neg = L.filter(x => x.v < 0), back = backLink();
   if (!B.rects.length) return `<main class="page">${back}<h1>En blocs</h1><div class="mut">Rien à montrer pour l'instant : ajoutez un compte, un livret ou une ligne de Bourse.</div></main>`;
   const read = o ? `<div class="bk-rd"><i style="background:${BK_G[sel.g][1]}"></i><span class="grow"><b>${esc(o.l)}</b><span class="sub">${esc(o.sub)}</span></span><span class="bk-am"><b>${blE(o.v)}</b><span class="sub">${bkPct(sel.p)}</span></span><button class="btn" data-a="${o.a}" data-v="${esc(o.k)}">Ouvrir</button></div>`
     : `<div class="bk-rd"><span class="grow mut">Touchez un bloc pour le lire.</span></div>`;
@@ -9990,7 +10083,7 @@ function rapportView() {
   const chip = ([k, l]) => { const on = !!o.sec[k], dis = (k === 'lines' || k === 'risk') && !o.sec.inv || k === 'col' && !(colOn() && S.collect && S.collect.v) || k === 'bd' && !bdHas() || k === 'cpt' && !S.banks.length || k === 'inv' && !S.invest.holdings.length || k === 'liv' && !(S.savings || []).length;
     return dis ? '' : `<button class="rp-chip${on ? ' on' : ''}" data-a="rpSec" data-v="${k}" aria-pressed="${on}"><span aria-hidden="true">${on ? '✓' : '+'}</span>${l}</button>`; };
   return `<main class="page rp" style="gap:0">
-<div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="rpBack">‹ ${ui.rpFrom === 'data' ? 'Réglages' : 'Patrimoine'}</button></div>
+${backLink()}
 <h1 class="rp-t">Bilan de patrimoine</h1>
 <p class="mut rp-lede">Un PDF à envoyer : ce que vous possédez au ${dLong(T())}.</p>
 <div class="rp-prev" aria-label="Aperçu du document">${doc ? doc.pages.map((_, k) => `<div class="rp-pg" role="img" aria-label="Page ${k + 1} sur ${n}">${doc.toSVG(k)}</div>`).join('') : `<div class="warn">Aperçu impossible : ${esc(err)}</div>`}</div>
@@ -10032,8 +10125,7 @@ async function rpShare() {
 const rpSet = x => { S.settings.rpt = Object.assign({}, S.settings.rpt || {}, x); save(); };
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  rpOpen: v => { ui.rpFrom = v || ''; ui.tab = 'home'; ui.view = 'rapport'; ui.sheet = null; window.scrollTo(0, 0); setTimeout(() => { refresh(false).catch(() => {}); }, 0); },
-  rpBack: () => { if (ui.rpFrom === 'data' || ui.rpFrom === 'help') { ui.view = null; ui.tab = 'settings'; ui.sub = ui.rpFrom; } else ui.view = 'patri'; window.scrollTo(0, 0); },
+  rpOpen: () => { ui.tab = 'home'; ui.view = 'rapport'; ui.sheet = null; window.scrollTo(0, 0); setTimeout(() => { refresh(false).catch(() => {}); }, 0); },
   rpPreset: v => { const o = rpOpts(); rpSet(v === 'perso' ? { preset: 'perso', sec: (S.settings.rpt || {}).sec || o.sec } : { preset: v }); },
   /* toucher une section passe en « Sur mesure », à partir de ce qui est montré */
   rpSec: v => { const o = rpOpts(), sec = Object.assign({}, o.sec, { [v]: !o.sec[v] }); rpSet({ preset: 'perso', sec }); },
@@ -10195,6 +10287,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.4.1.1', '27 déc.', ['Budget : « Fonctionnalités » s\'étoffe : film d\'un projet, semaine en Bourse, argent en blocs, ticket, crise simulée, bilan PDF…', 'Budget : tout en bas, les fonctions qu\'il vous reste à activer.', 'Bilan de cycle, ticket, blocs et PDF : le retour ramène à la page d\'où vous venez.']],
   ['4.4.1', '26 déc.', ['Budget : « Fonctionnalités », des raccourcis en bas de la page : « Et si… ? », envies, virement, argent qui dort, patrimoine.', 'Patrimoine et « L\'argent qui dort » : le retour ramène à la page d\'où vous venez.']],
   ['4.4.0.4', '26 déc.', ['Correctif : les dépenses d\'un projet pouvaient gonfler l\'estimation de votre dépense par jour.', 'Correctif : au retour d\'un voyage, la semaine pouvait annoncer un dépassement qui venait du voyage.', 'Bilan de cycle : « Le quotidien » ne compte plus les jours d\'un projet.']],
   ['4.4.0.3', '26 déc.', ['Correctif : sur la courbe de la semaine, la bulle se trompait quand un projet reportait un gros dépassement.', 'Semaine : la bulle d\'un jour de projet dit tout ce qui est noté ce jour-là.']],
@@ -10933,7 +11026,7 @@ function pageData() {
   if (demo) return demoData();
   if (ui.ri) return riPage();
   const sw = setSw;
-  return `${dvBlock()}${sw('Sauvegarde automatique chaque semaine', 'autoBackup', S.settings.autoBackup !== false, BR ? (S.settings.lastBackup ? 'Dernière le ' + new Date(S.settings.lastBackup).toLocaleDateString('fr-FR') + ', dans Téléchargements.' : 'Dans Téléchargements, à la prochaine ouverture.') : 'Dans l\'app Android.')}${dvAvail() ? '' : '<div class="mut">Tout reste sur ce téléphone. Exportez de temps en temps, par exemple vers votre drive.</div>'}<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-a="export">Exporter</button><label class="btn" style="display:inline-flex;align-items:center">Importer<input class="vh" type="file" accept=".json,.solde,application/json" data-ch="file"></label></div><button class="row" data-a="rpOpen" data-v="data" style="margin-top:6px"><span class="grow">Bilan de patrimoine<span class="sub">PDF à envoyer : livrets, Bourse, courbes et chiffres clés, à composer avant de partager.</span></span><span class="mut">›</span></button>${aiF('repr') ? `<button class="row" data-a="riOpen"><span class="grow">Reprendre le passé avec Claude<span class="sub">Anciens soldes, livrets ou ordres de Bourse, lus dans vos captures et relevés. À vos frais.</span></span><span class="mut">›</span></button>` : ''}<button class="row" data-a="exportAi"><span class="grow">Exporter pour une IA<span class="sub">Fichier Markdown (.md) : budget, épargne, lignes, cours du jour, ordres, frais. À joindre dans un chat.</span></span><span class="mut">›</span></button><button class="btn danger" data-a="reset" style="align-self:flex-start;margin-top:14px">${ui.resetArm ? 'Confirmer l\'effacement' : 'Tout effacer'}</button>`;
+  return `${dvBlock()}${sw('Sauvegarde automatique chaque semaine', 'autoBackup', S.settings.autoBackup !== false, BR ? (S.settings.lastBackup ? 'Dernière le ' + new Date(S.settings.lastBackup).toLocaleDateString('fr-FR') + ', dans Téléchargements.' : 'Dans Téléchargements, à la prochaine ouverture.') : 'Dans l\'app Android.')}${dvAvail() ? '' : '<div class="mut">Tout reste sur ce téléphone. Exportez de temps en temps, par exemple vers votre drive.</div>'}<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-a="export">Exporter</button><label class="btn" style="display:inline-flex;align-items:center">Importer<input class="vh" type="file" accept=".json,.solde,application/json" data-ch="file"></label></div><button class="row" data-a="rpOpen" style="margin-top:6px"><span class="grow">Bilan de patrimoine<span class="sub">PDF à envoyer : livrets, Bourse, courbes et chiffres clés, à composer avant de partager.</span></span><span class="mut">›</span></button>${aiF('repr') ? `<button class="row" data-a="riOpen"><span class="grow">Reprendre le passé avec Claude<span class="sub">Anciens soldes, livrets ou ordres de Bourse, lus dans vos captures et relevés. À vos frais.</span></span><span class="mut">›</span></button>` : ''}<button class="row" data-a="exportAi"><span class="grow">Exporter pour une IA<span class="sub">Fichier Markdown (.md) : budget, épargne, lignes, cours du jour, ordres, frais. À joindre dans un chat.</span></span><span class="mut">›</span></button><button class="btn danger" data-a="reset" style="align-self:flex-start;margin-top:14px">${ui.resetArm ? 'Confirmer l\'effacement' : 'Tout effacer'}</button>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
@@ -11477,7 +11570,7 @@ Object.assign(A, {
     if (k === 'move') return A.moveNew('');
     if (k === 'prog') return A.progOpen();
     if (k === 'carte') return A.cardSetOpen();
-    if (k === 'rapport') return A.rpOpen('help');
+    if (k === 'rapport') return A.rpOpen();
     if (k === 'wif') { ui.tab = 'home'; ui.view = null; ui.sub = ''; return A.wifOpen(); }
     if (k === 'proj') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; return A.projNew(); }
     if (k === 'chute') { ui.sub = ''; return A.chOpen(); }
@@ -11496,7 +11589,7 @@ const HELP_FEATS = [
   { k: 'abos', t: 'Vos abonnements', s: 'Ce qu\'ils coûtent sur un an, et sans eux', th: 'mois', kw: 'abonnement résilier streaming musique prix augmentation coût netflix spotify', p: ['Une vignette de Budget, et en bas de Chaque mois, d\'un glissement depuis « Cash flow » (option activée d\'office) : vos abonnements comparés entre eux, sur les 12 prochains mois, changements de prix compris.', ['Ce qui compte comme abonnement', 'Seulement les abonnements : le loyer, les charges, l\'énergie, les assurances, les mutuelles, les crédits et ce qui dépasse 100 € par mois sont écartés d\'office, d\'après le libellé et le montant. Un oubli ? « C\'est un abonnement » dans la liste des écartées ; à l\'inverse, « Ce n\'est pas un abonnement » dans la fiche.'], ['Votre année', 'Si tout ce qui rentre dans l\'année (paies et échéances entrantes) payait d\'abord vos abonnements, du plus cher au moins cher, ils seraient tous payés le jour indiqué ; la bande est zoomée sur le début de l\'année pour que chacun se voie.'], ['Et sans… ?', 'Touchez − pour retirer un abonnement, en simulation. L\'app recalcule ce que vous gagneriez par an, par jour, sur le reste à vivre de ce cycle (calcul exact, comme s\'il s\'arrêtait aujourd\'hui) et les intérêts d\'un an sur votre meilleur livret (approché). Rien n\'est enregistré.'], ['Au fil du cycle', 'Chaque abonnement à son jour, entre deux paies. Touchez-en un pour sa fiche : par jour, en jours de rentrées et de quotidien, ce qu\'il a coûté depuis que Solde suit vos comptes, ses changements de prix.'], ['L\'avis de Claude', 'Avec l\'IA active (Réglages › IA, « Abonnements · Avis ») : à la demande, Claude Sonnet repère doublons, prix élevés et hausses, et chiffre les économies possibles. Il reçoit les libellés, montants et fréquences de vos abonnements, vos rentrées et votre quotidien.']], go: [['Chaque mois', 'sub:monthly']] },
   { k: 'demo', t: 'Le mode test', s: 'Tout essayer sur des données fictives', th: 'app', kw: 'démo essayer fictif découvrir tester exemple', p: ['Six mois de données inventées : deux comptes et une carte resto, la paie, les échéances, des saisies avec leurs écarts, un voyage passé et un à venir, des livrets, la Bourse.', 'Vos vraies données ne sont ni lues ni modifiées. Notifications, widgets, sauvegardes et Miroir restent les vôtres pendant le test.', 'Tout se manipule et s\'enregistre, dans le test seulement. Le bandeau bleu permet de recommencer ou de quitter à tout moment.', 'Les données fictives sont gardées pour la fois suivante ; au-delà d\'une semaine, elles sont refaites au jour.'], go: [['Tester ou quitter', 'demo:']] },
   { k: 'auth', t: 'Une copie authentique', s: 'D\'où vient l\'app, et ses nouvelles versions', th: 'app', kw: 'github apk signature officiel version nouveauté installer mise à jour application sécurité télécharger', p: ['Solde est publié sur GitHub, dans le dépôt minivoltrush/Solde-app : chaque version y est compilée et signée automatiquement. N\'installez l\'APK que depuis ses releases.', ['Nouvelle version', 'À l\'ouverture, Solde la propose dans une fenêtre, avec ses nouveautés. « Installer » ouvre sa page sur GitHub ; « Plus tard » : un seul rappel, trois jours après, puis elle reste dans Réglages › Journal des versions.'], ['Ce qui a changé', 'Après la mise à jour, « Nouveautés » s\'ouvre une fois : tout ce qui a changé depuis votre version, rangé par sujet.'], ['Vérifier votre copie', 'Réglages › Journal des versions dit si votre copie est l\'officielle : signée par la clé de l\'auteur (son empreinte est rappelée en dessous, la même que dans le README du dépôt et les notes de chaque release). Une copie signée par une autre clé ne vient pas de ce dépôt : ne lui confiez pas vos données.'], ['Une mise à jour refusée', 'Android refuse d\'installer une mise à jour signée par une autre clé que celle de l\'app en place : une fausse version ne peut pas remplacer la vôtre sans que vous la désinstalliez.'], ['Ce qui passe par internet', 'La page de l\'app n\'a aucun accès au réseau : les cours et Claude passent par le code Android, limité à quelques adresses. Une sauvegarde reçue d\'ailleurs ne peut ni exécuter de code ni envoyer vos données.']], go: [['Journal des versions', 'sub:log']] },
-  { k: 'budget', t: 'L\'onglet Budget', s: 'Ce que devient votre paie, poste par poste', th: 'mois', kw: 'répartition salaire reste libre bande échéance', p: ['Ce que devient la paie en cours. Le grand chiffre est ce qu\'il en reste libre : ce qui est rentré, moins les échéances, les abonnements, ce qui est mis de côté, les projets, les dépenses exceptionnelles et le quotidien.', ['Les bandes', 'Une bande par poste, haute comme son montant : pleine pour ce qui est déjà parti, hachurée pour ce qui doit encore partir d\'ici la paie. Touchez-en une pour ouvrir la page qui la règle.'], ['Le quotidien', 'Le quotidien compte ce que vos mises à jour ont vraiment vu partir depuis la paie, puis votre montant par jour pour les jours qui restent.'], ['Le lien avec l\'accueil', 'Sous les bandes, le lien avec l\'accueil : le reste à vivre compte aussi ce qui restait avant cette paie et le quotidien à venir.'], ['Il manque de l\'argent ?', 'Il manque de l\'argent sur cette paie ? Un trait rouge montre où elle s\'arrête : la suite est prise sur ce qui restait avant.'], ['Au début', 'Les premières semaines, sans solde d\'avant la paie, la page montre un mois ordinaire.'], ['Tout ce qui se règle', 'Dessous, tout ce qui se règle : opérations de chaque mois, paies, quotidien, historique, prévisionnel, épargne programmée. Tout en bas, « Fonctionnalités » ouvre d\'un toucher des outils rangés ailleurs : « Et si… ? », vos envies, un virement, l\'argent qui dort, le patrimoine, et votre année en décembre et en janvier. Une fonction coupée dans Fonctions optionnelles n\'y est pas. Les réglages de toute l\'app s\'ouvrent en haut à droite, avec le bouton « Réglages de l\'app » ; la roue de Solde, d\'Épargne et de Bourse y mène aussi. « Masquer les montants » est en haut de cette page. « ‹ » et le bouton retour du téléphone ramènent à la page d\'où vous venez.']], go: [['Ouvrir Budget', 'tab:budget']] },
+  { k: 'budget', t: 'L\'onglet Budget', s: 'Ce que devient votre paie, poste par poste', th: 'mois', kw: 'répartition salaire reste libre bande échéance raccourci fonctionnalités', p: ['Ce que devient la paie en cours. Le grand chiffre est ce qu\'il en reste libre : ce qui est rentré, moins les échéances, les abonnements, ce qui est mis de côté, les projets, les dépenses exceptionnelles et le quotidien.', ['Les bandes', 'Une bande par poste, haute comme son montant : pleine pour ce qui est déjà parti, hachurée pour ce qui doit encore partir d\'ici la paie. Touchez-en une pour ouvrir la page qui la règle.'], ['Le quotidien', 'Le quotidien compte ce que vos mises à jour ont vraiment vu partir depuis la paie, puis votre montant par jour pour les jours qui restent.'], ['Le lien avec l\'accueil', 'Sous les bandes, le lien avec l\'accueil : le reste à vivre compte aussi ce qui restait avant cette paie et le quotidien à venir.'], ['Il manque de l\'argent ?', 'Il manque de l\'argent sur cette paie ? Un trait rouge montre où elle s\'arrête : la suite est prise sur ce qui restait avant.'], ['Au début', 'Les premières semaines, sans solde d\'avant la paie, la page montre un mois ordinaire.'], ['Tout ce qui se règle', 'Dessous, tout ce qui se règle : opérations de chaque mois, paies, quotidien, historique, prévisionnel, épargne programmée. Les réglages de toute l\'app s\'ouvrent en haut à droite, avec le bouton « Réglages de l\'app » ; la roue de Solde, d\'Épargne et de Bourse y mène aussi. « Masquer les montants » est en haut de cette page. « ‹ » et le bouton retour du téléphone ramènent à la page d\'où vous venez.'], ['Fonctionnalités', 'Tout en bas, des cartes ouvrent d\'un toucher ce qui est rangé ailleurs dans l\'app, et le retour ramène à Budget. « Récaps » : votre année en décembre et en janvier, le film de votre dernier voyage ou projet, la semaine en Bourse, le dernier cycle, le ticket de la semaine. « Voir autrement » : votre argent en blocs, le calcul du reste à vivre, l\'argent qui dort, le patrimoine. « Essayer, préparer » : « Et si… ? », une crise en Bourse, vos envies, un projet d\'épargne, un virement, le bilan en PDF. Une carte n\'apparaît que si elle a quelque chose à montrer. La dernière ligne nomme les fonctions encore à activer.']], go: [['Ouvrir Budget', 'tab:budget']] },
   { k: 'flux', t: 'Cash flow', s: 'Où va l\'argent, en un schéma', th: 'mois', kw: 'entrées sorties dépenses revenus diagramme mois type', p: ['Une vignette de Budget, et en bas de Chaque mois (option activée d\'office) : où va l\'argent, en un diagramme de flux. À gauche ce qui rentre (salaire, rentrées régulières et ponctuelles, argent repris à l\'épargne), au centre le total, à droite ce qu\'il devient.', ['Le mois type', 'Le mois type, d\'abord : un mois ordinaire, sans rien qui bouge. Votre paie habituelle et vos rentrées régulières ; chacune de vos échéances à part, ramenée au mois (une assurance trimestrielle compte pour un tiers) ; vos abonnements ensemble ; votre budget de chaque jour actuel, comme si chaque semaine se passait ainsi. Ce qui reste est laissé vide, en pointillés : l\'imprévu ou l\'épargne le rempliront.'], ['Ce cycle et le mois moyen', 'Ce cycle et le mois moyen montrent ce qui est prévu, par familles tirées de ce que l\'app sait déjà, sans catégories à tenir : échéances, abonnements (si l\'analyse des abonnements est active), le quotidien (votre budget de chaque jour, celui de la courbe, jours de voyage exclus), voyages, exceptionnel, épargne (livrets) et investissement (Bourse) : versements programmés et virements déjà faits. Puis le reste, ou ce que les sorties prennent sur votre solde quand elles dépassent les rentrées.'], ['Du prévu au réel', 'Ce cycle va de la paie à la veille de la suivante, au réel jusqu\'à aujourd\'hui : pour le quotidien, ce que vos mises à jour ont vu partir, puis votre budget des jours qui restent ; le mois moyen est celui des 12 prochains mois, exceptions comprises. Les montants sont ceux du reste à vivre ; une somme à recevoir n\'y entre qu\'une fois arrivée.'], ['Isoler un poste', 'Touchez une couleur, un nom ou une ligne pour l\'isoler : son poids, son détail, et l\'écran qui la règle (une échéance du mois type s\'ouvre directement). « Partager l\'image » enregistre le diagramme dans Images › Solde et ouvre le partage ; les montants y sont masqués si l\'app les masque.']], go: [['Chaque mois', 'sub:monthly']] },
   { k: 'mix', t: 'Composer le reste à vivre', s: 'Choisir ce que le grand chiffre compte', th: 'solde', kw: 'personnaliser calcul quotidien matelas retirer inclure addition', p: ['Touchez le grand chiffre de l\'accueil : le reste à vivre posé comme une addition. Le solde estimé moins les échéances d\'ici la paie : c\'est le reste à vivre de base.', ['Ce que vous pouvez retirer', 'Dessous, ce que vous pouvez retirer aussi, d\'un interrupteur : le quotidien d\'ici la paie, les dépenses à débiter, un matelas à garder. Le total se refait aussitôt.'], ['Le quotidien d\'ici la paie', 'Ce qui reste du budget de cette semaine, puis le montant de chaque jour jusqu\'à la veille de la paie, jours de voyage exclus. Compté, le reste à vivre devient ce qui est libre en plus du quotidien : dépenser dans le budget ne le fait plus bouger.'], ['Deux chiffres', 'Sans le compter, l\'accueil donne les deux chiffres : le reste à vivre, et dessous « Sans le quotidien ».'], ['Le matelas', 'Le matelas est celui choisi dans L\'argent qui dort, sinon le plus gros imprévu de vos derniers cycles. Les sommes à recevoir ne comptent jamais avant leur arrivée.'], ['Rien à taper', 'Aucun montant à taper : chaque part est calculée. Le même chiffre sert partout : par jour, notification, widgets, Et si, ticket et bilan.'], ['Le calcul, pas à pas', 'Le point d\'interrogation, à côté de « Reste à vivre », garde le calcul pas à pas.']], go: [['Calculs et budgets', 'sub:calc']] },
   { k: 'pocket', t: 'Le budget de la semaine', s: 'Ce que vous pouvez dépenser d\'ici dimanche', th: 'jour', kw: 'semaine disponible hebdomadaire dépassé lundi report bloc demain dimanche soir marge nuit minuit projet', p: ['Touchez le bloc « À dépenser cette semaine » de l\'accueil. Chaque matin, au début de vos heures actives, le montant du jour s\'ajoute ; ce que vous dépensez s\'en retire, d\'après vos mises à jour de soldes.', ['À dépenser', '« À dépenser », c\'est ce que vous pouvez dépenser tout de suite en restant dans le prévu : ce que vous n\'avez pas dépensé lundi reste là mardi. Si vous avez dépensé plus, le budget est dépassé pour l\'instant et se remplit à nouveau les jours suivants. La journée se termine quand la suivante commence, au début de vos heures actives : si vous mettez à jour après minuit, la dépense compte encore pour la veille.'], ['Demain', '« +15,00 € demain » : ce qui s\'ajoutera le matin. Si le chiffre ne monte pas simplement de ce montant (un projet se termine, un achat est déjà prévu, le reste à vivre est trop juste), c\'est le chiffre de demain qui est écrit : « 22,40 € demain ». Tout ce que l\'app annonce suppose que rien d\'autre n\'est dépensé d\'ici là.'], ['Pendant un voyage ou un projet', 'Le montant de ces jours vient du projet. Ce que vous n\'avez pas dépensé en fin de journée lui retourne : il le partage entre les jours qui restent, ou le rend au reste à vivre quand il se termine. Le chiffre de la semaine peut donc baisser d\'un jour à l\'autre sans dépense : cet argent n\'est pas perdu, il est ailleurs.'], ['Depuis votre dernière saisie', 'Depuis votre dernière saisie, la dépense est estimée au montant du jour et montrée en hachuré, « à confirmer » : elle n\'est pas retirée du chiffre, la saisie suivante donne la vraie dépense.'], ['Les sept cases', 'Une par jour, la case est son montant, le bleu ce que vous avez dépensé, le rouge ce qui dépasse, le hachuré ce qui reste à confirmer.'], ['Quand le reste à vivre est court', 'Si le reste à vivre ne couvre pas tout le budget, « À dépenser » est plafonné : « reste à vivre trop juste ».'], ['La courbe de la semaine', 'Dans la feuille de la semaine, la courbe montre le budget jour après jour ; en pointillés, ce qu\'il deviendrait sans autre dépense. Glissez le doigt dessus : le plus ou le moins de chaque jour. Un soir passé montre ce qu\'il vous restait ce soir-là, sans compter les achats notés pour les jours suivants ; pour un jour de voyage ou de projet, la bulle dit aussi où est allé ce qui n\'a pas été dépensé.'], ['Une série', 'Une série s\'affiche quand plusieurs jours de suite restent sous le montant du jour.'], ['Garder le reste', 'Par défaut, le budget repart de zéro chaque lundi. Avec « Garder le reste pour la semaine suivante », ce qui reste, ou ce qui manque, passe à la semaine suivante.'], ['Le soir, en notification', 'La notification du soir peut donner le budget du jour. Sans saisie aujourd\'hui, c\'est un maximum.'], ['Dans le reste à vivre', 'Le budget est une part du reste à vivre : la barre de la feuille montre cette semaine, les jours suivants jusqu\'à la paie, et ce qui reste libre.'], ['Semaine après semaine', 'Budget › Montant par jour : les semaines du cycle de paie et la première du suivant, dépensé, dépassé et effet sur le reste à vivre.'], ['Choisir ce qui s\'affiche', 'Réglages, Calculs et budgets : le bloc de la semaine peut montrer « À dépenser » (par défaut) ou l\'écart au prévu.']] },

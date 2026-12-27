@@ -30,7 +30,7 @@ function recap() {
   for (let k = 0; k < 30; k++) { seed = (seed * 1103515245 + 12345) % 2147483648; bars += `<span style="display:inline-block;width:${1 + seed % 3}px;height:34px;background:#101114;margin-right:${1 + (seed >> 4) % 2}px"></span>`; }
   const teeth = 'background:radial-gradient(circle at 7px -1px,transparent 6px,#FFFEF8 6.5px) 0 0/14px 10px repeat-x';
   return `<main class="page" style="gap:0;background:#2236D9;min-height:100vh;color:#fff">
-<div style="display:flex;justify-content:space-between;align-items:center"><button class="link" style="color:#fff" data-a="view" data-v="">‹ Solde</button><span style="font-size:13px;opacity:.85">du ${dm(ws)} au ${dm(we)}</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center">${backLink('color:#fff')}<span style="font-size:13px;opacity:.85">du ${dm(ws)} au ${dm(we)}</span></div>
 <div style="position:relative;transform:rotate(-1deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,.3));margin-top:16px">
 <div style="height:10px;${teeth}"></div>
 <div style="background:#FFFEF8;padding:14px 18px 6px;${mono};font-size:12.5px;line-height:1.65;color:#101114">

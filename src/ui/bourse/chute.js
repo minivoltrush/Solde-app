@@ -3,7 +3,8 @@
    Quatre réglages, dans ui.ch : p, la baisse en % ; d, sa durée en mois ; r, le rendement ensuite, en % par an ; m, versé par mois, en
    centimes (au départ, les versements programmés vers la Bourse, sinon 100 € ; à 0 €, les deux cas n'en font qu'un, et la page n'en montre
    qu'un). Le rond de la courbe règle p et d d'un seul geste.
-   L'entrée est la dernière carte du carrousel, après les lignes (bourseTop, bourse/semaine.js) : jamais sous la courbe ni en haut de la page.
+   Dans la Bourse, l'entrée est la dernière carte du carrousel, après les lignes (bourseTop, bourse/semaine.js) : jamais sous la courbe ni en haut de
+   la page. Un raccourci y mène aussi, tout en bas de Budget (budget/raccourcis.js).
    Dépend de : E.crisis, crPath, crRate, CRISES, CR_SEE (calc/chute.js), E.progPlans (calc/programme.js), lineEur, acctCash (comptes.js), ucVal
    (epargne/assurance-vie.js), projInfo (epargne/projets.js), patriData, ntTotal (patrimoine), blE (solde/bilan.js).
    Règles : la perte se mesure sur tout ce qui a été mis, la valeur du jour et chaque versement depuis ; un versement n'est jamais montré
@@ -28,10 +29,16 @@ const chDurC = n => n % 12 ? n + ' mois' : n === 12 ? '1 an' : n / 12 + ' ans', 
 /* pas de date : le marché ne remonte pas (0 % par an), ou il lui faut plus de 50 ans */
 const chDay = (c, n) => n != null ? chWhen(n) : c.r ? 'après ' + (E.parts(T()).y + 50) : 'jamais';
 const chPc = v => (v < 0 ? '−' : '+') + Math.abs(Math.round(v)) + '\u00a0%', chGain = v => (v < 0 ? '−' : v > 0 ? '+' : '') + blE(Math.abs(v));
+/* la réponse en une ligne, pour la carte du carrousel et le raccourci de Budget (budget/raccourcis.js) : m, ce qui est versé par mois (0 : rien) ; n, les
+   mois pour rattraper la perte, null s'il en faut plus de 50 ans */
+function chSum() {
+  if (!chOn()) return null; const D = chData(); if (!(D.v > 0)) return null; const c = chSet(D), b = chRun(D, c).back, on = c.m > 0 && (D.month > 0 || !!ui.ch), n = on ? b.w : b.a;
+  return { D, c, b, on, n, m: on ? c.m : 0, txt: n != null ? chYear(n) + ' pour s\'en remettre' : c.r ? 'Plus de 50 ans pour s\'en remettre' : 'La perte resterait' };
+}
 /* la carte du carrousel : la réponse, puis la crise dont on parle */
 function chCard() {
-  if (!chOn()) return ''; const D = chData(); if (!(D.v > 0)) return ''; const c = chSet(D), b = chRun(D, c).back, on = c.m > 0 && (D.month > 0 || !!ui.ch), n = on ? b.w : b.a;
-  return `<button class="dt-card" data-a="chOpen"><svg class="ch-i" width="44" height="38" viewBox="0 0 44 38" aria-hidden="true"><path d="M2 14l7-3 6 2 5-6" stroke="#0F7A36"/><path d="M20 7l4 10 2-3 4 16" stroke="#C8261B"/><path d="M30 30l12-15" stroke="#2236D9"/></svg><span class="grow"><span class="dt-k">Et si le marché chutait ?</span><strong>${n != null ? chYear(n) + ' pour s\'en remettre' : c.r ? 'Plus de 50 ans pour s\'en remettre' : 'La perte resterait'}</strong><span class="sub">${chPc(-c.p)} en ${chDurC(c.d)}${on && b.a != null ? ' ; ' + chYear(b.a) + ' sans verser' : ''}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
+  const X = chSum(); if (!X) return ''; const { c, b, on } = X;
+  return `<button class="dt-card" data-a="chOpen"><svg class="ch-i" width="44" height="38" viewBox="0 0 44 38" aria-hidden="true"><path d="M2 14l7-3 6 2 5-6" stroke="#0F7A36"/><path d="M20 7l4 10 2-3 4 16" stroke="#C8261B"/><path d="M30 30l12-15" stroke="#2236D9"/></svg><span class="grow"><span class="dt-k">Et si le marché chutait ?</span><strong>${X.txt}</strong><span class="sub">${chPc(-c.p)} en ${chDurC(c.d)}${on && b.a != null ? ' ; ' + chYear(b.a) + ' sans verser' : ''}</span></span><span class="mut" aria-hidden="true">›</span></button>`;
 }
 /* ---------- la page ---------- */
 const chBig = (n, c) => { const u = (v, l) => `${v}<small>${l}</small>`; if (n == null) return `<span class="num">${c.r ? `<small class="a">plus de</small>${u(50, 'ans')}` : 'Jamais'}</span>`; const y = Math.floor(n / 12), m = n % 12; return `<span class="num${y > 9 && m > 9 ? ' l' : ''}">${n < 24 && n !== 12 ? u(n, 'mois') : u(y, y > 1 ? 'ans' : 'an') + (m ? u(m, 'mois') : '')}</span>`; };

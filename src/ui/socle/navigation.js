@@ -17,7 +17,7 @@ const VIEWS = { carte: 'Votre carte', flux: 'Cash flow', abos: 'Vos abonnements'
 const navCalme = (...T) => ['home', ...T].includes(ui.tab) && !(ui.view || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.bw || ui.av || ui.pw || ui.picker || ui.guide || ui.coach != null);
 const navKey = () => ui.tab === 'settings' ? 's:' + (ui.sub || '') + (ui.sub === 'help' && ui.hp ? ':' + ui.hp : '') : ui.tab === 'savings' && ui.bd ? 'bd' : !ui.view ? ui.tab : 'v:' + ui.view + (ui.view === 'flux' ? ui.fxPast ? ':' + ui.fxPast : '' : ui.view === 'trip' || ui.view === 'trecap' ? ':' + ui.tripId : ui.view === 'bilan' ? ':' + ui.bilan : '');
 /* la page au-dessus d'une autre, quand on n'est passé par nulle part */
-const navUp = k => k === 's:' ? 'budget' : /^s:help:/.test(k) ? 's:help' : k === 's:hour' ? 's:notif' : /^s:/.test(k) ? BUDGET_SUBS.includes(k.slice(2)) ? 'budget' : 's:' : /^v:(flux|bilan):/.test(k) ? 'v:cycles' : /^v:trecap:/.test(k) ? 'v:trip:' + k.slice(9) : { 'v:flux': 'budget', 'v:abos': 'budget', 'v:cmp': 's:hist', 'v:cycles': 's:hist', 'v:age': 's:hist', 'v:dort': 'savings', bd: 'savings', 'v:blocs': 'v:patri', 'v:stats': 'invest', 'v:xray': 'invest', 'v:cible': 'invest', 'v:chute': 'invest' }[k] || 'home';
+const navUp = k => k === 's:' ? 'budget' : /^s:help:/.test(k) ? 's:help' : k === 's:hour' ? 's:notif' : /^s:/.test(k) ? BUDGET_SUBS.includes(k.slice(2)) ? 'budget' : 's:' : /^v:(flux|bilan):/.test(k) ? 'v:cycles' : /^v:trecap:/.test(k) ? 'v:trip:' + k.slice(9) : { 'v:flux': 'budget', 'v:abos': 'budget', 'v:cmp': 's:hist', 'v:cycles': 's:hist', 'v:age': 's:hist', 'v:dort': 'savings', bd: 'savings', 'v:blocs': 'v:patri', 'v:rapport': 'v:patri', 'v:stats': 'invest', 'v:xray': 'invest', 'v:cible': 'invest', 'v:chute': 'invest' }[k] || 'home';
 const navName = k => TABS[k] || (k === 's:' ? 'Réglages' : k === 'bd' ? 'Biens et dettes' : /^s:help:/.test(k) ? helpName(k.slice(7)) : /^s:/.test(k) ? PAGES[k.slice(2)] : /^v:trip:/.test(k) ? (tripOf(k.slice(7)) || {}).name || VIEWS.trip : /^v:flux:/.test(k) ? 'Entrées et sorties' : VIEWS[k.split(':')[1]]) || 'Solde';
 /* la page montrée rejoint le chemin ; celle d'avant garde sa hauteur (ui.navAt, notée au toucher) */
 function navSee() {
@@ -35,8 +35,8 @@ function navTo(k, bd) {
 }
 /* revient à la page d'avant, à la hauteur où on l'a laissée (ui.navY, lu par render) ; faux s'il n'y a plus rien derrière */
 function navBack() { if (navKey() === 'home') return false; const p = navPrev(); navTo(p.k, p.bd); ui.navY = p.y || 0; if (p.wr) { YR = null; ui.wrap = p.wr; wrapDraw(false); } return true; }
-/* le lien de retour d'une page */
-const backLink = () => `<button class="link" data-a="navBack" style="align-self:flex-start">‹ ${esc(navPrev().wr ? 'Votre année' : navName(navPrev().k))}</button>`;
+/* le lien de retour d'une page ; css : un style de plus (en blanc, sur un fond bleu) */
+const backLink = css => `<button class="link" data-a="navBack" style="align-self:flex-start${css ? ';' + css : ''}">‹ ${esc(navPrev().wr ? 'Votre année' : navName(navPrev().k))}</button>`;
 /* l'entrée des Réglages. Ce sont ceux de toute l'app : dans Budget (app) l'entrée le dit et se voit ; sur l'accueil, dans Épargne et dans Bourse,
    une roue discrète mène au même endroit */
 const setBtn = app => `<button class="tb-set${app ? ' app' : ''}" data-a="tab" data-v="settings" aria-label="Réglages de l'app"><svg viewBox="0 0 24 24" width="${app ? 18 : 22}" height="${app ? 18 : 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GEAR}</svg>${app ? 'Réglages de l\'app' : ''}</button>`;

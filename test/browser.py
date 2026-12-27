@@ -66,17 +66,18 @@ with sync_playwright() as p:
         for x in L: act(*x)
         large(n)
     ctx.close()
-    # Budget › Fonctionnalités (4.4.1), à 320 px : chaque raccourci ouvre quelque chose, et le retour ramène à Budget, à la même hauteur
-    ctx=b.new_context(viewport={'width':320,'height':640},locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('raccourcis: '+str(e)))
-    st=json.loads(G.STATE); G.RACC(st); pg.goto(url); pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300)
-    r=pg.evaluate("""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},V=()=>[...[...document.querySelectorAll('.bu-cs')].pop().querySelectorAll('.bu-c')],out=[],noms=[];
+    # Budget › Fonctionnalités (4.4.1), à 320 px, cours compris : chaque raccourci ouvre quelque chose, et le retour ramène à Budget, à la même hauteur ; le film d'un projet se joue
+    ctx=b.new_context(viewport={'width':320,'height':640},locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('raccourcis: '+str(e)))
+    st=json.loads(G.STATE); G.RACC(st); pg.goto(url); pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab','invest'); pg.wait_for_timeout(500)
+    r=pg.evaluate("""async()=>{const go=(a,v)=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v||'';document.body.appendChild(x);x.click();x.remove()},V=()=>[...document.querySelectorAll('.bu-cs.ra .bu-c')],out=[],noms=[];
       go('tab','budget');if(document.documentElement.scrollWidth>innerWidth)out.push('la page déborde');const n=V().length;
-      for(let k=0;k<n;k++){go('tab','budget');const c=V()[k],nom=c.querySelector('b').textContent;noms.push(nom);if(/NaN|undefined|null/.test(c.outerHTML))out.push(nom+' : dessin ou texte faux');c.scrollIntoView();const y=scrollY,av=document.querySelector('main').outerHTML;c.click();await new Promise(r=>setTimeout(r,30));
-        const page=document.querySelector('main').outerHTML!==av,par=!!document.querySelector('.sheet,#wrap');if(!page&&!par)out.push(nom+' ne mène nulle part');
-        const l=document.querySelector('main [data-a=navBack]');if(page&&!/Budget/.test((l||{}).textContent))out.push(nom+' : le retour ne dit pas Budget');window.soldeBack();await new Promise(r=>setTimeout(r,30));
+      for(let k=0;k<n;k++){go('tab','budget');const c=V()[k],nom=c.querySelector('b').textContent;noms.push(nom);if(/NaN|undefined|null/.test(c.outerHTML))out.push(nom+' : dessin ou texte faux');if([...c.querySelectorAll('b,.sub')].some(e=>e.scrollWidth>e.clientWidth+1))out.push(nom+' : un texte déborde');
+        c.scrollIntoView();const y=scrollY,av=document.querySelector('main').outerHTML;c.click();await new Promise(r=>setTimeout(r,40));
+        const page=document.querySelector('main').outerHTML!==av,par=!!document.querySelector('.sheet,#wrap');if(!page&&!par)out.push(nom+' ne mène nulle part');if(c.dataset.a==='filmOpen'&&!document.querySelector('.page.vg.play'))out.push(nom+' : le film ne se joue pas');
+        const l=document.querySelector('main [data-a=navBack]');if(page&&!/Budget/.test((l||{}).textContent))out.push(nom+' : le retour ne dit pas Budget');if(page&&l&&k%2)l.click();else window.soldeBack();await new Promise(r=>setTimeout(r,40));
         if((document.querySelector('main h1')||{}).textContent!=='Budget'||document.querySelector('.sheet,#wrap')||Math.abs(scrollY-y)>2)out.push(nom+' : le retour ne ramène pas à Budget ('+scrollY+', '+y+')')}
-      return {noms,out}}"""); print('raccourcis de Budget :', ', '.join(r['noms'])); errs+=['raccourcis : '+x for x in r['out']]
-    if len(r['noms'])!=7: errs.append('raccourcis : 7 attendus, '+str(r['noms']))
+      go('tab','budget');if(document.querySelector('.ra-m'))out.push('plus rien à activer, et la page le propose encore');return {noms,out}}"""); print('raccourcis de Budget :', ', '.join(r['noms'])); errs+=['raccourcis : '+x for x in r['out']]
+    if len(r['noms'])!=19: errs.append('raccourcis : 19 attendus, '+str(len(r['noms'])))
     ctx.close()
     # mesurer entre deux jours (4.3.30), avec de vrais doigts : glisser tout de suite lit un jour, glisser en hauteur fait défiler, un appui long mesure ; une
     # poignée se reprend, un toucher bref efface, deux doigts ne mesurent pas, et la page ne défile pas pendant la mesure

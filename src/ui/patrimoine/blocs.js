@@ -36,7 +36,7 @@ function bkSmall(B, ix, neg) {
 }
 function blocsView() {
   const D = patriData(), by = ui.bkBy === 'line' && S.invest.holdings.some(h => !h.avId) ? 'line' : 'acct', L = bkItems(D, by), W = 350, H = 400, B = E.blocks(L, W / H, BK_MIN / H), ix = {}; L.forEach(o => { ix[o.id] = o; });
-  const sel = B.rects.find(r => r.id === ui.bkSel) || null, o = sel && ix[sel.id], neg = L.filter(x => x.v < 0), back = '<button class="link" data-a="view" data-v="patri" style="align-self:flex-start">‹ Patrimoine</button>';
+  const sel = B.rects.find(r => r.id === ui.bkSel) || null, o = sel && ix[sel.id], neg = L.filter(x => x.v < 0), back = backLink();
   if (!B.rects.length) return `<main class="page">${back}<h1>En blocs</h1><div class="mut">Rien à montrer pour l'instant : ajoutez un compte, un livret ou une ligne de Bourse.</div></main>`;
   const read = o ? `<div class="bk-rd"><i style="background:${BK_G[sel.g][1]}"></i><span class="grow"><b>${esc(o.l)}</b><span class="sub">${esc(o.sub)}</span></span><span class="bk-am"><b>${blE(o.v)}</b><span class="sub">${bkPct(sel.p)}</span></span><button class="btn" data-a="${o.a}" data-v="${esc(o.k)}">Ouvrir</button></div>`
     : `<div class="bk-rd"><span class="grow mut">Touchez un bloc pour le lire.</span></div>`;

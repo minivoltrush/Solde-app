@@ -6,7 +6,7 @@ const projBName = a => envName(a.env) + (a.bank ? ' ' + a.bank : '');
 /* valeur d'un compte de Bourse, en centimes : ses lignes au dernier cours (rattachées, sinon même enveloppe et même banque) et ses espèces */
 function projBVal(a) { const t = T(); return Math.round(((S.invest.holdings || []).filter(h => (h.acc ? h.acc === a.id : envOf(h) === a.env && (h.bank || '') === (a.bank || '')) && !h.avId && E.position(h, t).qty > 0).reduce((v, h) => { const L = lineEur(h, S.invest.cache[h.sym]); return v + (L ? L.ve : 0); }, 0) + acctCash(a)) * 100); }
 function projInfo(p, quick) {
-  const t = T(), ids = p.accts || [], L = (S.savings || []).filter(a => ids.includes(a.id)), B = projBourse().filter(a => ids.includes('i:' + a.id)), H = t + 1826;
+  const t = T(), ids = p.accts || [], L = (S.savings || []).filter(a => ids.includes(a.id)), B = projBourse().filter(a => ids.includes('i:' + a.id)), H = quick ? t : t + 1826; /* quick : la valeur d'aujourd'hui seule */
   const lists = L.map(a => E.savingOps(S, a, H)), bv = B.reduce((s, a) => s + projBVal(a), 0);
   /* Bourse : la valeur du jour, plus les versements programmés vers ces comptes ; jamais de rendement supposé */
   const bIn = B.length && !quick ? E.ops(S, t + 1, H).filter(o => B.some(a => o.dest === 'i:' + a.id)) : [];

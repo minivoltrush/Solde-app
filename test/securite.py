@@ -265,6 +265,10 @@ def envies(b, err):
     depart('attente', G.ENVIE(G.AISE, 24900, 9000)); vu('attente')
     geste('attente', [('wiOpen', 'v1', 'Possible à la paie'), ('wiGrid', ''), ('wiSave', '', 'possible le'), ('mixOpen', '', 'Vos envies'), ('close', '')])
     for t, v in [('sub', 'trips'), ('sub', 'monthly'), ('sub', 'prog'), ('sub', 'notif'), ('sub', 'options'), ('sub', 'ai')]: act('tab', 'settings'); act(t, v); vu('réglages › ' + v)
+    def tout(st): G.RACC(st); [x.update(ico=PIEGE) for x in st['trips']]; st['projects'] = [{'id': 'pj', 'name': PIEGE, 'goal': 900000, 'accts': [a['id'] for a in st['savings']]}]
+    depart('toutes les fonctionnalités', tout); act('tab', 'invest'); pg.wait_for_timeout(300); act('tab', 'budget'); vu('budget › toutes les cartes', 'le film de vos dépenses')
+    if not pg.locator('.bu-cs.ra [data-a=projEdit]').count() or 'onerror=' not in pg.evaluate("() => document.querySelector('.bu-cs.ra').textContent"): err.append('budget : les noms piégés ne sont pas affichés tels quels')
+    pg.locator('[data-a=filmOpen]').click(); pg.wait_for_timeout(200); vu('budget › film'); depart('attente', G.ENVIE(G.AISE, 24900, 9000))
     act('tab', 'savings'); vu('épargne'); act('tab', 'budget'); vu('budget', 'Fonctionnalités'); act('tab', 'home'); act('ravOpen'); vu('d\'où vient ce chiffre', 'vos envies')
     pg.close(); return n
 
@@ -494,7 +498,10 @@ def drive(b, err):
         if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par une sauvegarde : ' + nom)
         if txt and txt not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('drive, ' + nom + ' : « ' + txt + ' » absent')
     def fichier(nom):
-        pg.set_input_files('[data-ch=file]', os.path.join(ROOT, 'test', 'sauvegarde', 'exemple.solde')); pg.wait_for_timeout(400); vu(nom + ' › copies', 'Quelle copie'); act('dvPick', '2026-12-01'); vu(nom + ' › remplacer', 'Remplacer' if nom == 'réglages' else '')
+        pg.set_input_files('[data-ch=file]', os.path.join(ROOT, 'test', 'sauvegarde', 'exemple.solde'))
+        try: pg.wait_for_selector('[data-a=dvPick]', timeout=5000)  # le fichier se lit : plus long quand la machine est chargée
+        except Exception: pass
+        vu(nom + ' › copies', 'Quelle copie'); act('dvPick', '2026-12-01'); vu(nom + ' › remplacer', 'Remplacer' if nom == 'réglages' else '')
     pg.goto(url); pg.evaluate("([s, p]) => { localStorage.clear(); localStorage.setItem('solde.news', '999'); localStorage.setItem('piege', p); localStorage.setItem('solde.v2', s); }", [json.dumps(st), json.dumps(st)]); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(400)
     vu('accueil, copie ancienne', 'Dernière copie'); act('dvSee'); vu('réglages, relié', 'copies'); act('dvNew'); vu('emplacement', 'Drive'); act('close'); fichier('réglages'); act('close')
     act('sitOpen'); vu('situation', 'Parking')

@@ -10,7 +10,7 @@ function rapportView() {
   const chip = ([k, l]) => { const on = !!o.sec[k], dis = (k === 'lines' || k === 'risk') && !o.sec.inv || k === 'col' && !(colOn() && S.collect && S.collect.v) || k === 'bd' && !bdHas() || k === 'cpt' && !S.banks.length || k === 'inv' && !S.invest.holdings.length || k === 'liv' && !(S.savings || []).length;
     return dis ? '' : `<button class="rp-chip${on ? ' on' : ''}" data-a="rpSec" data-v="${k}" aria-pressed="${on}"><span aria-hidden="true">${on ? '✓' : '+'}</span>${l}</button>`; };
   return `<main class="page rp" style="gap:0">
-<div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="rpBack">‹ ${ui.rpFrom === 'data' ? 'Réglages' : 'Patrimoine'}</button></div>
+${backLink()}
 <h1 class="rp-t">Bilan de patrimoine</h1>
 <p class="mut rp-lede">Un PDF à envoyer : ce que vous possédez au ${dLong(T())}.</p>
 <div class="rp-prev" aria-label="Aperçu du document">${doc ? doc.pages.map((_, k) => `<div class="rp-pg" role="img" aria-label="Page ${k + 1} sur ${n}">${doc.toSVG(k)}</div>`).join('') : `<div class="warn">Aperçu impossible : ${esc(err)}</div>`}</div>
@@ -52,8 +52,7 @@ async function rpShare() {
 const rpSet = x => { S.settings.rpt = Object.assign({}, S.settings.rpt || {}, x); save(); };
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  rpOpen: v => { ui.rpFrom = v || ''; ui.tab = 'home'; ui.view = 'rapport'; ui.sheet = null; window.scrollTo(0, 0); setTimeout(() => { refresh(false).catch(() => {}); }, 0); },
-  rpBack: () => { if (ui.rpFrom === 'data' || ui.rpFrom === 'help') { ui.view = null; ui.tab = 'settings'; ui.sub = ui.rpFrom; } else ui.view = 'patri'; window.scrollTo(0, 0); },
+  rpOpen: () => { ui.tab = 'home'; ui.view = 'rapport'; ui.sheet = null; window.scrollTo(0, 0); setTimeout(() => { refresh(false).catch(() => {}); }, 0); },
   rpPreset: v => { const o = rpOpts(); rpSet(v === 'perso' ? { preset: 'perso', sec: (S.settings.rpt || {}).sec || o.sec } : { preset: v }); },
   /* toucher une section passe en « Sur mesure », à partir de ce qui est montré */
   rpSec: v => { const o = rpOpts(), sec = Object.assign({}, o.sec, { [v]: !o.sec[v] }); rpSet({ preset: 'perso', sec }); },
