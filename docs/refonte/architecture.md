@@ -27,7 +27,7 @@ src/
     socle/        etat.js (S, ui, save, commit, audit) · formats.js · reseau.js · icones.js · rendu.js · formulaires.js
                   graphe-doigt.js · mesure.js · banques.js · actions.js (l'objet A et les actions générales ; chaque écran y ajoute les siennes) · navigation.js (le chemin suivi, les retours) · evenements.js · demarrage.js
     solde/        accueil.js · mise-a-jour.js · operations.js · semaine.js · quotidien.js · selon-le-jour.js · etsi.js · calendrier.js · cycles.js · ticket.js
-    budget/       budget.js (l'onglet Budget) · apercus.js (ses lignes et ses vignettes) · raccourcis.js (« Fonctionnalités », en bas) · chaque-mois.js
+    budget/       budget.js (l'onglet Budget) · apercus.js (ses lignes et ses vignettes) · raccourcis.js (« Fonctionnalités », en bas) · verrou.js (les cartes grises des fonctions coupées, appui long) · chaque-mois.js
     historique/   historique.js · entre-deux.js · detail.js · stats.js · inspection.js · reconstitution.js
     previsionnel/ recevoir.js · debiter.js · voyages.js · projet-jours.js · sur-mesure.js · courbe.js · page.js (Budget › Prévisionnel)
     epargne/      epargne.js · graphiques.js · livret.js · projets.js · rendement-reel.js · reprise.js · parts-sociales.js · assurance-vie.js
