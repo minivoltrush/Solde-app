@@ -8,6 +8,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.view.View;
+import android.widget.RemoteViews;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -15,7 +17,8 @@ import java.time.ZoneId;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/* Notifications du reste à vivre : le texte de chaque jour est préparé par l'app. */
+/* Notifications du reste à vivre : le contenu de chaque jour est préparé par l'app (fullPlan ; l'ordre et ce qui tient : calc/notification.js) :
+   t et b, la notification repliée ; s, de quand datent les soldes ; g, le chiffre de tête ; r, les lignes du tableau. Ici, on le dessine (table). */
 final class Notifs {
   static final String CH = "reste";
   static SharedPreferences prefs(Context c) { return c.getSharedPreferences("notif", Context.MODE_PRIVATE); }
@@ -73,27 +76,58 @@ final class Notifs {
     SharedPreferences p = prefs(c);
     if (!p.getBoolean("on", false)) return;
     if (p.getBoolean("weekly", false) && LocalDate.now().getDayOfWeek() != DayOfWeek.MONDAY) return;
-    String title = "Solde", body = "Ouvrez Solde pour actualiser votre reste à vivre.", x = "", bt = "";
+    JSONObject day = null;
     try {
       JSONArray a = new JSONArray(p.getString("plan", "[]"));
       String today = LocalDate.now().toString();
       for (int i = 0; i < a.length(); i++) {
         JSONObject o = a.getJSONObject(i);
-        if (today.equals(o.getString("d"))) { title = o.getString("t"); body = o.getString("b"); x = o.optString("x", ""); bt = o.optString("bt", ""); break; }
+        if (today.equals(o.getString("d"))) { day = o; break; }
       }
     } catch (Exception e) { }
-    if (title.isEmpty()) return; // rien à signaler aujourd'hui
-    show(c, title, body, 1, true, x, bt);
+    if (day == null) show(c, "Solde", "Ouvrez Solde pour actualiser votre reste à vivre."); /* au-delà des 60 jours */
+    else if (!day.optString("t").isEmpty()) showDay(c, day); /* sinon, rien à signaler aujourd'hui */
   }
+
+  /* la notification du jour (id 1), gardée pour être redessinée après une saisie (reshow) */
+  static void showDay(Context c, JSONObject o) {
+    prefs(c).edit().putString("last", o.toString()).putString("done", "[]").apply();
+    build(c, o.optString("t"), o.optString("b"), 1, true, o.optString("x"), o.optString("bt"), new java.util.HashSet<>(), false, o);
+  }
+
+  /* Le tableau, déplié : le chiffre de tête (g), puis les lignes (r). null si le jour n'en a pas : la forme simple d'Android suffit.
+     Grands caractères : moins de lignes, les détails partent d'abord ; au-delà de sa hauteur, Android couperait le bas sans le dire. */
+  static RemoteViews table(Context c, JSONObject o) {
+    JSONArray r = o == null ? null : o.optJSONArray("r"); JSONObject g = o == null ? null : o.optJSONObject("g"); if (r == null || r.length() == 0) return null;
+    java.util.List<JSONObject> L = new java.util.ArrayList<>(); for (int k = 0; k < r.length(); k++) L.add(r.optJSONObject(k));
+    float f = c.getResources().getConfiguration().fontScale; boolean s = android.os.Build.VERSION.SDK_INT >= 31; int max = f > 1.15f ? Math.max(3, Math.round(5 / f)) : s ? 5 : 4; /* Android 11 et avant : volet moins haut */
+    for (int k = L.size() - 1; k >= 0 && L.size() > max; k--) if (L.get(k).has("s")) L.remove(k); while (L.size() > max) L.remove(L.size() - 1);
+    RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.notif); v.removeAllViews(R.id.nt_rows);
+    if (g == null) v.setViewVisibility(R.id.nt_head, View.GONE);
+    else {
+      boolean p = "+".equals(g.optString("c")); v.setTextViewText(p ? R.id.nt_bigp : R.id.nt_big, g.optString("a")); v.setViewVisibility(p ? R.id.nt_bigp : R.id.nt_big, View.VISIBLE); v.setViewVisibility(p ? R.id.nt_big : R.id.nt_bigp, View.GONE);
+      text(v, R.id.nt_m, g.optString("m")); text(v, R.id.nt_u, g.optString("u")); text(v, R.id.nt_v, g.optString("v")); text(v, R.id.nt_vl, g.optString("vl"));
+    }
+    for (int k = 0; k < L.size(); k++) {
+      JSONObject x = L.get(k); String col = x.optString("c"), a = x.optString("a"); boolean all = "F".equals(col) || "A".equals(col);
+      RemoteViews w = new RemoteViews(c.getPackageName(), "F".equals(col) ? R.layout.notif_faire : "A".equals(col) ? R.layout.notif_alerte : x.has("s") ? R.layout.notif_detail : x.has("n") ? R.layout.notif_ligne_n : R.layout.notif_ligne);
+      w.setTextViewText(R.id.nt_l, x.optString("l")); w.setTextViewText(R.id.nt_w, x.optString("w")); if (!all && !x.has("s") && x.has("n")) w.setTextViewText(R.id.nt_n, x.optString("n"));
+      int id = "+".equals(col) ? R.id.nt_ap : "-".equals(col) ? R.id.nt_am : R.id.nt_a; if (id != R.id.nt_a) w.setViewVisibility(R.id.nt_a, View.GONE); text(w, id, a);
+      if (s && f > 1.05f) w.setViewLayoutWidth(R.id.nt_l, 62 * f, android.util.TypedValue.COMPLEX_UNIT_DIP); /* la colonne des libellés suit la taille du texte */
+      if (x.optString("l").isEmpty() || k == 0 && g == null) w.setViewVisibility(R.id.nt_f, View.GONE); /* filet : au début d'un sujet */
+      v.addView(R.id.nt_rows, w);
+    }
+    return v;
+  }
+  static void text(RemoteViews v, int id, String s) { v.setTextViewText(id, s); v.setViewVisibility(id, s.isEmpty() ? View.GONE : View.VISIBLE); }
 
   static void show(Context c, String title, String body) { show(c, title, body, 1, true); }
 
   static void show(Context c, String title, String body, int id, boolean action) { show(c, title, body, id, action, "", ""); }
 
   static void show(Context c, String title, String body, int id, boolean action, String x, String bt) {
-    /* la notification du jour (id 1, avec boutons) est gardée pour être redessinée après une saisie (ReplyReceiver) */
     if (id == 1 && action) try { prefs(c).edit().putString("last", new JSONObject().put("t", title).put("b", body).put("x", x).put("bt", bt).toString()).putString("done", "[]").apply(); } catch (Exception e) { }
-    build(c, title, body, id, action, x, bt, new java.util.HashSet<>(), false);
+    build(c, title, body, id, action, x, bt, new java.util.HashSet<>(), false, null);
   }
 
   /* ---------- Saisie depuis la notification : un bouton par compte (réponse directe), au plus 3 boutons en tout ----------
@@ -116,7 +150,7 @@ final class Notifs {
         title = card ? done.length() > 1 ? done.length() + " achats notés" : "Achat noté" : done.length() > 1 ? "Soldes saisis" : "Solde saisi"; body = sb + "\nLe reste à vivre se recalcule à l'ouverture de Solde.";
       }
       if (err != null) body = err + (body.isEmpty() ? "" : "\n" + body);
-      build(c, title, body, 1, true, last.optString("x", ""), last.optString("bt", ""), ids, true);
+      build(c, title, body, 1, true, last.optString("x", ""), last.optString("bt", ""), ids, true, null);
     } catch (Exception e) { }
   }
   static Notification.Action replyAct(Context c, String id, String name, int rc) {
@@ -138,19 +172,21 @@ final class Notifs {
     return L.toArray(new Notification.Action[0]);
   }
 
-  static void build(Context c, String title, String body, int id, boolean action, String x, String bt, java.util.Set<String> done, boolean quiet) {
+  static void build(Context c, String title, String body, int id, boolean action, String x, String bt, java.util.Set<String> done, boolean quiet, JSONObject day) {
     NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
     nm.createNotificationChannel(new NotificationChannel(CH, "Reste à vivre", NotificationManager.IMPORTANCE_DEFAULT));
     Intent oi = new Intent(c, MainActivity.class); if (!x.isEmpty()) oi.putExtra("action", x); else if (title.startsWith("🧾")) oi.putExtra("action", "recap");
     PendingIntent open = PendingIntent.getActivity(c, id == 1 ? 0 : 100 + id, oi, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     Notification pub = new Notification.Builder(c, CH).setSmallIcon(R.drawable.ic_notif).setContentTitle("Solde").setContentText(id == WrapReceiver.ID ? "Votre semaine en Bourse est prête." : id == 2 ? "Une alerte de cours a sonné." : "Votre reste à vivre du jour est prêt.").build();
-    Notification n = new Notification.Builder(c, CH)
+    Notification.Builder nb = new Notification.Builder(c, CH)
       .setSmallIcon(R.drawable.ic_notif).setColor(0xFF2236D9)
       .setContentTitle(title).setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body))
       .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(quiet)
       .setActions(actions(c, action, bt, done))
-      .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(pub).build();
-    try { nm.notify(id, n); } catch (SecurityException e) { }
+      .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(pub);
+    RemoteViews tb = table(c, day); if (tb != null) nb.setStyle(new Notification.DecoratedCustomViewStyle()).setCustomBigContentView(tb);
+    if (day != null && !day.optString("s").isEmpty()) nb.setSubText(day.optString("s"));
+    try { nm.notify(id, nb.build()); } catch (SecurityException e) { }
   }
 
   static Notification.Action act(Context c, String label, String a, int rc) {

@@ -472,7 +472,8 @@ public class MainActivity extends Activity {
       });
     }
     @JavascriptInterface public void test(String t, String b) { Notifs.show(MainActivity.this, t, b); }
-    @JavascriptInterface public void test2(String t, String b, String x, String bt) { Notifs.show(MainActivity.this, t, b, 1, true, x, bt); }
+    /* « Envoyer un essai » : le jour du plan, tel qu'il arrivera */
+    @JavascriptInterface public void testDay(String day) { try { Notifs.showDay(MainActivity.this, new org.json.JSONObject(day)); } catch (Exception e) { } }
 
     /* GET pour les cours : réponse rendue à window.__httpDone(id, code, texte) */
     /* Logo d'une banque : icône du site (apple-touch-icon), sinon Google puis DuckDuckGo. Renvoyé en PNG base64, refusé s'il fait moins de 32 px. */

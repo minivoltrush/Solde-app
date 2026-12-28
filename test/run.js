@@ -29,8 +29,8 @@ eq('journal',JSON.stringify([U.log.length,U.log[0].est,U.log[0].after,U.log[0].l
 // paies supposées après le 27/01
 const pays=E.paydays(S,E.toDay('2027-03-30'));eq('paie supposée',E.iso(pays.find(p=>p.assumed).i),'2027-02-27');
 // plan de notifications
-S.notif.hour=8;const pl=E.plan(S,T,c=>eur(c),i=>E.iso(i));eq('plan',pl.length,60);eq('notif titre',pl[0].t,"49.95 par jour jusqu'au 2026-12-22");
-S.notif.hour=20;eq('soir',E.plan(S,T,c=>eur(c),i=>E.iso(i))[0].t,"Demain : 51.49 par jour jusqu'au 2026-12-22");
+S.notif.hour=8;const pl=E.plan(S,T,c=>eur(c),i=>E.iso(i));eq('plan',pl.length,60);eq('notif titre',pl[0].t,"49.95 par jour");
+S.notif.hour=20;eq('soir',E.plan(S,T,c=>eur(c),i=>E.iso(i))[0].t,"51.49 par jour");
 // les widgets « par jour » et « prochaines opérations » donnent le jour même, comme l'accueil, que la notification soit du matin ou du soir
 for(const h of [8,20]){const Sw=E.copy(S);Sw.notif.hour=h;const P=E.plan(Sw,T,c=>eur(c),i=>E.iso(i));eq('widget : par jour et paie du jour même (notification à '+h+' h)',P.findIndex((x,k)=>{const s=E.summary(Sw,T+k);return x.w!==(s.perDay===null?'Paie demain':eur(s.perDay)+' / jour')||x.p!=='paie le '+E.iso(s.pay.i);}),-1);
   eq('volet : le reste à vivre, le montant par jour et le dernier jour, du jour même (notification à '+h+' h)',P.findIndex((x,k)=>{const s=E.summary(Sw,T+k),X=E.ravMix(Sw,s,{});return x.v!==X.v||x.q!==X.perDay||x.u!==s.last;}),-1);}
@@ -45,13 +45,13 @@ eq('février repris',E.paydays(S5,E.toDay('2027-03-01')).find(p=>p.assumed).amou
 const ids=E.ops(S,T,E.toDay('2026-12-01')).filter(x=>x.label==='Électricité').map(x=>x.id);
 const S6=E.update(S,T,{},[],ids,null);eq('total passé',E.ops(S6,T,E.toDay('2026-12-01')).some(x=>x.label==='Électricité'),false);
 // notif : veille d'un gros prélèvement
-S.notif.hour=8;eq('demain loyer',E.plan(S,E.toDay('2026-12-04'),c=>eur(c),i=>E.iso(i)).map(p=>p.t+p.b)[0].includes('Loyer -1350.00'),true);
+S.notif.hour=8;eq('demain loyer',E.plan(S,E.toDay('2026-12-04'),c=>eur(c),i=>E.iso(i)).map(p=>p.b+JSON.stringify(p.r))[0].includes('Loyer'),true);
 // mise de côté et semaine
 const S7=E.copy(S);S7.saving=20000;const s7=E.summary(S7,T);eq('mise de côté',eur(s7.rav),'1048.79');eq('par jour',eur(s7.perDay),'41.95');
 eq('semaine (ven→dim)',s.weekDays,3);eq('budget semaine',eur(s.week),'149.85');
 // bilan de cycle à la paie du 22/12
 const S8=E.copy(S);S8.cycles={[E.toDay('2026-12-22')]:80000};const c=E.cycleEnd(S8,E.toDay('2026-12-22'));eq('fin de cycle',eur(c.v)+' '+eur(c.diff),'923.79 123.79');
-S8.notif.hour=8;eq('notif paie',E.plan(S8,E.toDay('2026-12-22'),x=>eur(x),i=>E.iso(i))[0].t,"Paie aujourd'hui : fin de cycle");
+S8.notif.hour=8;eq('notif paie',E.plan(S8,E.toDay('2026-12-22'),x=>eur(x),i=>E.iso(i))[0].t,"Paie aujourd'hui : +1520.00");
 // épargne : 1 000 € toute l'année sur un livret A (1,7 en janvier, 1,5 de février à juillet, 1,7 ensuite)
 const jan=E.toDay('2026-01-01'),fin=E.toDay('2026-12-31');
 const acc={type:'livretA',start:{i:jan,v:100000},ops:[],rates:[]};
@@ -322,6 +322,7 @@ require('./carte.js')(E, eq); require('./recherche.js')(E, eq); require('./calcu
 require('./programme.js')(E, eq);
 require('./voyages.js')(E, eq);
 require('./recap-projet.js')(E, eq);
+require('./notification.js')(E, eq);
 require('./gif.js')(require('../src/calc/gif.js'), eq);
 require('./sur-mesure.js')(E, eq);
 require('./selon-le-jour.js')(E, eq);

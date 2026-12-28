@@ -585,50 +585,62 @@ function cycleEnd(st, payI) {
   return v === null ? null : { v, forecast: f === undefined ? null : f, diff: f === undefined ? null : v - f };
 }
 
-/* Textes des notifications et du widget, préparés pour les 60 prochains jours.
-   Contenus (S.notif.kinds) : rav (reste à vivre), soon (opérations du lendemain), low (point bas), cycle (bilan à la paie), stale (soldes anciens),
-   recap (ticket du dimanche) ici ; pk (budget de la semaine), wk (semaine à fixer) et recv (relance à recevoir) sont ajoutés par l'interface (fullPlan).
-   Le soir (heure de notification après 15 h), on parle du lendemain. */
+/* La notification du jour et les widgets, préparés pour les 60 prochains jours.
+   Contenus (S.notif.kinds) : rav (montant par jour, reste à vivre), soon (opérations du lendemain), low (point bas, passage sous zéro), cycle (paie,
+   fin de cycle), stale (soldes anciens), recap (ticket du dimanche), prog (virement à faire), env (poche pleine) ici ; pk (budget de la semaine),
+   wk (semaine à fixer), recv (relance à recevoir) et car sont ajoutés par l'interface (fullPlan).
+   Chaque contenu est un sujet (G) ; l'ordre, le titre et ce qui tient sont l'affaire de E.notifLay (notification.js), rejouée par fullPlan.
+   Le soir (heure de notification après 15 h), le montant par jour est celui du lendemain.
+   o : { mat : matelas ; m0 : écrit une estimation (l'interface l'arrondit à l'euro) ; m1 : écrit un montant connu } ; à défaut, money. */
 const KINDS = { rav: true, pk: true, soon: true, low: true, cycle: true, stale: true, recap: true, wk: true, recv: true, prog: true, env: true, car: true };
 function plan(st, today, money, dm, o) {
-  const out = [], n = st.notif || {}, k = Object.assign({}, KINDS, n.kinds), evening = (n.hour === undefined ? 20 : n.hour) >= 15, mo = { mat: (o || {}).mat };
-  const sg = c => (c > 0 ? '+' : '') + money(c), CD = api.cardOn(st); let eve = null; if (CD) st = api.cardSeen(st, today); /* carte : les achats sont connus jusqu'à aujourd'hui */
-  const ready = k.env && !CD && (st.settings || {}).envies !== false ? api.potFull(st, Math.max(today - 1, st.anchor), today + 60) : [];
+  o = o || {}; const out = [], n = st.notif || {}, k = Object.assign({}, KINDS, n.kinds), evening = (n.hour === undefined ? 20 : n.hour) >= 15, mo = { mat: o.mat }, m0 = o.m0 || money, m1 = o.m1 || money;
+  const sg = c => (c > 0 ? '+' : '') + money(c), s1 = c => (c > 0 ? '+' : '') + m1(c), CD = api.cardOn(st); let eve = null; if (CD) st = api.cardSeen(st, today); /* carte : les achats sont connus jusqu'à aujourd'hui */
+  const ready = k.env && !CD && (st.settings || {}).envies !== false ? api.potFull(st, Math.max(today - 1, st.anchor), today + 60) : [], real = x => x.label.replace(' (date supposée)', '');
   for (let d = today; d < today + 60; d++) {
-    const ref = evening ? d + 1 : d, s = summary(st, ref), X = ravMix(st, s, mo), qd = X.parts.q.on ? ' en plus du quotidien' : '', lines = [];
-    let t = '';
+    const ref = evening ? d + 1 : d, s = summary(st, ref), X = ravMix(st, s, mo), qd = X.parts.q.on, to = 'jusqu\'au ' + dm(s.last), G = [];
     /* w et p, les widgets « par jour » et « prochaines opérations » (Widget.java) : affichés toute la journée, ils donnent le jour même, comme
        l'accueil, alors qu'une notification du soir parle du lendemain (déjà calculé au tour d'avant, eve) */
     const D = !evening ? { s, X } : eve || (z => ({ s: z, X: ravMix(st, z, mo) }))(summary(st, d)), w = D.X.perDay === null ? CD ? money(D.X.v) : 'Paie demain' : money(D.X.perDay) + ' / jour'; eve = { s, X };
     /* widget « prochaines opérations » (Widget.java) : à pointer (p = 1) une opération passée depuis la dernière mise à jour, ou décochée
        (alors montrée à sa date attendue) ; c'est la seule règle du retard côté widget */
-    const next = ops(st, st.anchor, d + 62, false, d).filter(x => tripOpens(st, x)).slice(0, 8).map(x => ({ l: x.label.replace(' (date supposée)', ''), a: sg(x.amount), d: dm(x.late != null ? x.late : x.i), c: x.amount > 0 ? 1 : -1, p: x.i < d || x.late != null ? 1 : 0 }));
-    const tom = ops(st, Math.max(d, st.anchor), d + 1).filter(x => x.i === d + 1 && tripOpens(st, x));
-    if (k.cycle && !CD && paydays(st, ref).some(p => p.i === ref && ref > st.anchor)) {
-      const c = cycleEnd(st, ref);
-      if (c) { t = (ref === d ? 'Paie aujourd\'hui' : 'Paie demain') + ' : fin de cycle'; lines.push('Fin de cycle estimée à ' + money(c.v) + (c.diff !== null ? ', ' + sg(c.diff) + ' par rapport à la prévision.' : '.')); }
+    const next = ops(st, st.anchor, d + 62, false, d).filter(x => tripOpens(st, x)).slice(0, 8).map(x => ({ l: real(x), a: sg(x.amount), d: dm(x.late != null ? x.late : x.i), c: x.amount > 0 ? 1 : -1, p: x.i < d || x.late != null ? 1 : 0 }));
+    let H = null, x = '';
+    if (k.rav) H = X.perDay === null ? { a: m0(X.v), m: 'reste à vivre', u: CD ? to : 'paie demain', t: 'Reste à vivre ' + m0(X.v), y: 'Reste à vivre ' + m0(X.v) + (CD ? ' ' + to : ', paie demain'), z: CD ? to.charAt(0).toUpperCase() + to.slice(1) : 'Paie demain' }
+      : { a: m0(X.perDay), m: 'par jour', u: qd ? 'en plus du quotidien' : to, v: m0(X.v) + (qd ? ' à vivre' : ''), vl: qd ? to : 'reste à vivre', t: m0(X.perDay) + ' par jour' + (qd ? ' en plus' : ''), y: m0(X.perDay) + ' par jour ' + (qd ? 'en plus du quotidien' : to), z: 'Reste à vivre ' + m0(X.v) };
+    /* la paie : elle prend la tête, puis le cycle qui finit (cycleEnd) et ce qui vient ensuite */
+    const pay = k.cycle && !CD ? paydays(st, ref).find(p => p.i === ref && ref > st.anchor) : null, c = pay ? cycleEnd(st, ref) : null, day = ref === d ? 'aujourd\'hui' : 'demain';
+    if (c) {
+      if (pay.amount > 0) H = { a: '+' + m0(pay.amount), m: 'paie ' + day, u: pay.assumed ? 'date supposée' : '', v: H && X.perDay !== null ? m0(X.perDay) : '', vl: H && X.perDay !== null ? 'par jour ensuite' : '', c: '+', t: 'Paie ' + day + ' : +' + m0(pay.amount), z: '' };
+      G.push({ o: 1, l: 'Ce cycle', w: c.v < 0 ? 'Il finit à' : 'Il vous reste', a: m0(c.v), c: c.v < 0 ? '-' : '', sub: c.diff === null ? [] : [{ w: 'par rapport au prévu', a: (c.diff > 0 ? '+' : '') + m0(c.diff), c: c.diff < 0 ? '-' : '+' }], say: c.v < 0 ? 'Ce cycle finit à ' + m0(c.v) : 'Il vous reste ' + m0(c.v) + ' de ce cycle', t: 'Paie ' + day + ' : fin de cycle' });
+      if (k.rav) G.push({ o: 1, l: 'Ensuite', w: 'Reste à vivre au ' + dm(s.last), a: m0(X.v) });
+      if (ref === d) x = 'bilan';
+    }
+    if (k.low) {
+      if (s.neg !== null && s.neg <= s.to) G.push(Object.assign({ o: 0, l: 'Alerte', w: 'Sous zéro le ' + dm(s.neg), c: 'A', say: 'Sous zéro le ' + dm(s.neg), top: true }, s.low.i === s.neg ? { a: m0(s.low.v) } : { sub: [{ w: 'au plus bas, le ' + dm(s.low.i), a: m0(s.low.v), c: '-' }] }));
+      else if (s.low.v < (n.low || 0)) G.push({ o: 5, l: 'Point bas', w: 'le ' + dm(s.low.i), a: m0(s.low.v), say: 'Point bas ' + m0(s.low.v) + ' le ' + dm(s.low.i) });
     }
     /* versement programmé du jour (épargne, Bourse) : à faire, puis à valider dans l'app (programme.js) ; une fois validé, plus rien */
-    if (k.prog && (st.settings || {}).prog !== false && d > st.anchor) { const pv = ops(st, d - 1, d).filter(x => x.kind === 'mensuel' && x.dest && x.amount < 0 && ((st.over || {})[x.id] || {}).ok == null);
-      if (pv.length) { const txt = pv.map(x => x.label + ' ' + money(-x.amount)).join(', '); if (!t) t = 'Virement à faire : ' + txt; else lines.push('Virement à faire aujourd\'hui : ' + txt + '.'); lines.push('Validez-le dans Solde une fois fait.'); } }
+    if (k.prog && (st.settings || {}).prog !== false && d > st.anchor) ops(st, d - 1, d).filter(y => y.kind === 'mensuel' && y.dest && y.amount < 0 && ((st.over || {})[y.id] || {}).ok == null).forEach(y => {
+      const nm = api.notifTo(st, y.dest), a = m1(-y.amount); G.push({ o: 2, l: 'À faire', w: nm ? 'Virement vers ' + nm : y.label, a, c: 'F', say: 'À faire : ' + (nm ? 'virement vers ' + nm : y.label) + ', ' + a, prog: 1, dest: y.dest }); });
+    /* soldes anciens : l'âge est celui du jour de la notification, même le soir. Carte : le compte se calcule seul ; ce sont les achats qui peuvent manquer */
+    const age = d - (CD ? api.cardLast(st, today) : st.anchor);
+    if (k.stale && age >= (n.staleDays || 7)) G.push(CD ? { o: 2, l: 'À faire', w: 'Noter vos achats', a: age + ' j', c: 'F', sub: [{ w: 'aucun depuis le ' + dm(d - age) }], say: 'Aucun achat noté depuis ' + age + ' jours', weak: 1 }
+      : { o: 2, l: 'À faire', w: 'Mettre vos soldes à jour', a: age + ' j', c: 'F', say: 'À faire : mettre vos soldes à jour', t: 'Mettez vos soldes à jour', weak: 1 });
     /* une poche que le versement du jour finit de remplir (poches.js) */
-    { const nm = ready.filter(x => x.i === d).map(x => x.p.name).join(', '); if (nm) { if (!t) t = 'La somme est là : ' + nm; else lines.push('La somme est là : ' + nm + '.'); } }
-    if (k.soon && tom.length) { const txt = tom.map(x => x.label.replace(' (date supposée)', '') + ' ' + sg(x.amount)).join(', '); if (!t) t = 'Demain : ' + txt; else lines.push('Demain : ' + txt + '.'); }
-    if (k.rav) { if (!t) t = (X.perDay === null ? CD ? 'Reste à vivre' : 'Paie demain' : (evening ? 'Demain : ' : '') + money(X.perDay) + ' par jour' + (qd || ' jusqu\'au ' + dm(s.last))); lines.push('Reste à vivre ' + money(X.v) + (qd ? ' jusqu\'au ' + dm(s.last) : '') + (s.age > 0 ? ', soldes saisis il y a ' + s.age + ' j.' : '.')); }
-    if (k.low) {
-      if (s.neg !== null && s.neg <= s.to) { if (!t) t = 'Attention : sous zéro le ' + dm(s.neg); else lines.push('Attention : sous zéro le ' + dm(s.neg) + '.'); }
-      else if (s.low.v < (n.low || 0)) { if (!t) t = 'Point bas ' + money(s.low.v) + ' le ' + dm(s.low.i); else lines.push('Point bas ' + money(s.low.v) + ' le ' + dm(s.low.i) + '.'); }
+    ready.filter(y => y.i === d).forEach(y => G.push({ o: 3, l: 'Poche', w: y.p.name, a: 'pleine', c: '+', say: 'La somme est là : ' + y.p.name }));
+    if (k.soon) {
+      const T = ops(st, Math.max(d, st.anchor), d + 1).filter(y => y.i === d + 1 && tripOpens(st, y) && !(c && y.kind === 'paie')), sum = T.reduce((t, y) => t + y.amount, 0);
+      if (T.length) G.push({ o: 4, l: 'Demain', list: T.map(y => ({ w: real(y), a: s1(y.amount), v: y.amount, c: y.amount > 0 ? '+' : '' })), f: s1, say: 'Demain : ' + (T.length > 2 ? T.length + ' opérations, ' + s1(sum) : T.map(y => real(y) + ' ' + s1(y.amount)).join(', ')) });
+      else if (H && !c) G.push({ o: 4, l: 'Demain', w: 'Rien de prévu', say: 'Rien de prévu demain', weak: 2 });
     }
-    if (k.stale && s.age >= (n.staleDays || 7)) { const txt = 'Soldes saisis il y a ' + s.age + ' jours : pensez à les mettre à jour.'; if (!t) t = 'Mettez vos soldes à jour'; lines.push(txt); }
-    /* carte : le compte se calcule seul ; ce sont les achats qui peuvent manquer */
-    if (k.stale && CD) { const j = d - api.cardLast(st, today); if (j >= (n.staleDays || 7)) { if (!t) t = 'Aucun achat noté depuis ' + j + ' jours'; lines.push('Aucun achat noté depuis ' + j + ' jours : le reste à vivre est peut-être trop haut.'); } }
     if (k.recap && (d + 4) % 7 === 0) {
-      const wk = ops(st, d - 7, d, true).filter(x => x.kind !== 'exceptionnel' && x.amount < 0).length;
-      lines.unshift((wk ? wk + ' prélèvement' + (wk > 1 ? 's' : '') + ' passé' + (wk > 1 ? 's' : '') + ' cette semaine' : 'Aucun prélèvement cette semaine') + ', reste à vivre ' + money(X.v) + '.' + (t ? ' ' + t + (/\.$/.test(t) ? '' : '.') : ''));
-      t = 'Votre ticket de la semaine est prêt';
+      const wk = ops(st, d - 7, d, true).filter(y => y.kind !== 'exceptionnel' && y.amount < 0).length; x = 'recap';
+      G.push({ o: 6, l: 'Semaine', w: wk ? wk + ' prélèvement' + (wk > 1 ? 's' : '') + ' passé' + (wk > 1 ? 's' : '') : 'Aucun prélèvement', n: 'ticket prêt', say: 'Votre ticket de la semaine est prêt', recap: 1 });
     }
-    /* v, q, u, le reste à vivre dans le volet (Volet.java) : du jour même lui aussi, par jour (null : pas de montant par jour) et dernier jour couvert */
-    out.push({ d: iso(d), t, b: lines.join(' '), w, p: CD ? 'débit le ' + dm(D.s.card.d) : D.s.pay.i ? 'paie le ' + dm(D.s.pay.i) : '', n: next, v: D.X.v, q: D.X.perDay, u: D.s.last });
+    /* s : de quand datent les soldes, à côté du nom de l'app. v, q, u, le reste à vivre dans le volet (Volet.java) : du jour même lui aussi,
+       par jour (null : pas de montant par jour) et dernier jour couvert. H et G : pour fullPlan, qui les complète puis les retire */
+    out.push(Object.assign({ d: iso(d) }, api.notifLay(H, G), { x, s: CD ? 'dernier achat le ' + dm(d - age) : age > 0 ? 'soldes du ' + dm(st.anchor) : 'soldes à jour', w, p: CD ? 'débit le ' + dm(D.s.card.d) : D.s.pay.i ? 'paie le ' + dm(D.s.pay.i) : '', n: next, v: D.X.v, q: D.X.perDay, u: D.s.last, H, G }));
   }
   return out;
 }
@@ -684,5 +696,5 @@ function logTree(log) {
 }
 const api = { logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleLive, ruleStop, ruleEnd, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les poches (calc/poches.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
-if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./locations.js')(api), require('./voiture.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./poches.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
+if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./locations.js')(api), require('./voiture.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./poches.js')(api), require('./notification.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

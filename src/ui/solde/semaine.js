@@ -104,16 +104,29 @@ ${dot.length > 1 ? `<path d="${path(dot)}" fill="none" stroke="#2236D9" stroke-w
 </svg>${nowPt ? `<i class="pk-now${P.now < 0 ? ' neg' : ''}" style="left:${(nowPt[0] / W * 100).toFixed(2)}%;top:${(Y(nowPt[1]) / H * 100).toFixed(2)}%"></i>` : ''}`,
     P.days.map((d, k) => ({ t: d.i, v: lvl[k] })), { fx: k => (P.days[k].i === t && P.days[k].open ? k + fr : k + 1) / 7, tip });
 }
-/* la notification d'aujourd'hui, écrite à la dernière ouverture de l'app. Ouverte la nuit : elle dit la journée qui vient, une fois son budget ouvert */
-const pkNotif = () => hxAt(Math.max(Date.now(), dayTs(T()) + hActW()[0] * 3600000), pkSay);
+/* la notification d'aujourd'hui, écrite à la dernière ouverture de l'app. Ouverte la nuit : elle dit la journée qui vient, une fois son budget ouvert.
+   pkNotif : la phrase (réglages) ; pkLine : la ligne « Semaine » du tableau (E.notifLay), arrondie à l'euro ; les deux lisent pkNow */
+const pkAt = f => hxAt(Math.max(Date.now(), dayTs(T()) + hActW()[0] * 3600000), f), pkNotif = () => pkAt(pkSay), pkLine = () => pkAt(pkRow);
+/* { now : disponible, négatif s'il est dépassé ; eve, sun : notification du soir, dimanche ; nx : demain matin ; old : dernier jour dont les dépenses sont
+   comptées, null si c'est aujourd'hui ; out : ce qui passe à la semaine suivante } */
+function pkNow() {
+  const t = T(), P = pocket(E.weekMon(t)), n = S.notif || {}, eve = (n.hour === undefined ? 20 : n.hour) >= 15, sun = (t + 3) % 7 === 6, last = (S.log || []).filter(l => !l.err && l.after != null).pop(), nx = eve && !sun && wkNext(P, wkAvail(P.a, null, P)); /* avant de garder les achats prévus */
+  return { now: cdOn() ? Math.min(P.now, P.free) : P.now /* achats prévus d'ici dimanche gardés */, eve, sun: eve && sun, nx: nx || null, old: !cdOn() && last && last.i < t ? last.i : null, out: S.daily.carry && P.out ? P.out : 0 };
+}
 function pkSay() {
-  const t = T(), P = pocket(E.weekMon(t)), n = S.notif || {}, eve = (n.hour === undefined ? 20 : n.hour) >= 15, sun = (t + 3) % 7 === 6, last = (S.log || []).filter(l => !l.err && l.after != null).pop(), M = v => (v < 0 ? '−' : '') + fmt(Math.abs(v)), nx = eve && !sun && wkNext(P, wkAvail(P.a, null, P));
-  const old = !cdOn() && last && last.i < t ? ' (dépenses comptées jusqu\'au ' + dm(last.i) + ')' : ''; if (cdOn()) P.now = Math.min(P.now, P.free); /* achats prévus d'ici dimanche gardés */
-  const say = end => (P.now < 0 ? 'Budget de la semaine dépassé de ' + (old ? 'au moins ' : '') + M(-P.now) : 'Budget de la semaine : ' + (old ? 'au plus ' : '') + M(P.now) + end) + old;
-  if (!eve) return say(' disponibles ce matin');
+  const k = pkNow(), M = v => (v < 0 ? '−' : '') + fmt(Math.abs(v)), old = k.old != null ? ' (dépenses comptées jusqu\'au ' + dm(k.old) + ')' : '', nx = k.nx;
+  const say = end => (k.now < 0 ? 'Budget de la semaine dépassé de ' + (old ? 'au moins ' : '') + M(-k.now) : 'Budget de la semaine : ' + (old ? 'au plus ' : '') + M(k.now) + end) + old;
+  if (!k.eve) return say(' disponibles ce matin');
   /* dimanche : ce qui passe à la semaine suivante, sans le reste d'un jour de projet, qui retourne au projet */
-  if (sun) return say(' non dépensés') + (S.daily.carry && P.out ? ', ' + (P.out === P.now ? '' : M(Math.abs(P.out)) + ' ') + (P.out > 0 ? 'gardés' : 'reportés') + ' pour la semaine suivante' : '');
+  if (k.sun) return say(' non dépensés') + (k.out ? ', ' + (k.out === k.now ? '' : M(Math.abs(k.out)) + ' ') + (k.out > 0 ? 'gardés' : 'reportés') + ' pour la semaine suivante' : '');
   return say(' disponibles') + (!nx ? '' : nx.v == null ? ', ' + fmt(nx.cr) + ' de plus demain matin' : nx.v < 0 ? ', encore de ' + M(-nx.v) + ' demain matin' : ', ' + M(nx.v) + ' demain matin');
+}
+/* le jour des soldes, écrit en tête de la notification, dit déjà jusqu'où les dépenses sont comptées */
+function pkRow() {
+  const k = pkNow(), nx = k.nx, neg = k.now < 0, a = eur0(k.now);
+  return { o: 6, weak: 1, l: 'Semaine', w: neg ? 'Dépassé' : k.sun ? 'Non dépensés' : 'Disponible', a, c: neg ? '-' : '',
+    n: k.sun ? (k.out ? (k.out === k.now ? '' : eur0(Math.abs(k.out)) + ' ') + (k.out > 0 ? 'gardés' : 'reportés') : '') : !nx ? '' : nx.v == null ? '+ ' + eur0(nx.cr) + ' demain' : 'puis ' + eur0(nx.v) + ' demain',
+    say: 'Semaine : ' + (neg ? 'budget dépassé de ' + eur0(-k.now) : a + (k.sun ? ' non dépensés' : ' disponibles')) };
 }
 const pkWhen = i => i === T() ? 'ce matin' : i === T() + 1 ? 'demain matin' : ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][E.parts(i).wd] + ' matin';
 /* le budget dans le reste à vivre : une barre (budget disponible, réserve des jours suivants, marge ou manque) et ce que devient le reste

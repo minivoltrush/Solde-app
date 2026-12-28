@@ -42,7 +42,7 @@ Object.assign(A, {
   kindTog: v => { const K = Object.assign({}, E.KINDS, S.notif.kinds); S.notif.kinds = Object.assign(K, { [v]: !K[v] }); if (!S.notif.kinds[v] && ui.nopt === v) ui.nopt = ''; save(); },
   kindOpt: v => { ui.nopt = ui.nopt === v ? '' : v; },
   notifWeekly: v => { S.notif.weekly = v === 'true'; save(); },
-  testNotif: () => { const p = fullPlan().find(x => x.t) || { t: 'Solde', b: 'Rien à signaler.' }; if (BR.test2) BR.test2(p.t, p.b, p.x || '', p.bt || ''); else BR.test(p.t, p.b); ui.flash = 'Notification envoyée'; }
+  testNotif: () => { const p = fullPlan().find(x => x.t) || { t: 'Solde', b: 'Rien à signaler.' }; if (BR.testDay) BR.testDay(JSON.stringify(p)); else BR.test(p.t, p.b); ui.flash = 'Notification envoyée'; }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {

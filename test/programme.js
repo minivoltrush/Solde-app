@@ -57,8 +57,8 @@ module.exports = function (E, eq) {
   eq('prog : comptée par la mise à jour', [E.progDue(S5, t).length, E.progMark(S5, t, id, 'later')].join(), '0,false');
   /* la notification du jour */
   const S6 = E.copy(S); S6.notif.hour = 8; const N = E.plan(S6, t, c => (c / 100).toFixed(2) + ' €', i => E.iso(i));
-  eq('prog : notification le jour du versement', N.find(n => n.d === '2026-12-15').t, 'Virement à faire : PEA 50.00 €');
-  S6.notif.kinds = { prog: false }; eq('prog : notification coupée', /Virement/.test(E.plan(S6, t, c => String(c), i => E.iso(i)).find(n => n.d === '2026-12-15').t), false);
+  eq('prog : notification le jour du versement', N.find(n => n.d === '2026-12-15').b, 'À faire : PEA, 50.00 €');
+  S6.notif.kinds = { prog: false }; eq('prog : notification coupée', /irement/.test(JSON.stringify(E.plan(S6, t, c => String(c), i => E.iso(i)).find(n => n.d === '2026-12-15').r)), false);
   /* le bilan d'un cycle : les versements programmés sont gardés, pas dépensés */
   const B = E.cycleBook(S, d('2026-10-22'), d('2026-11-21'));
   eq('prog : bilan, versements comptés comme virés', [B.moved, B.kept].join(), [15000 + 3000, 80000 - 50000 + 18000].join());

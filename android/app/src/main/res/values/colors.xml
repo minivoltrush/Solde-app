@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- le trait de la courbe dans le volet : encre, clair quand le volet est sombre (values-night) -->
-<resources><color name="volet_trait">#101114</color></resources>
+<!-- les couleurs des notifications sur un volet clair ; celles d'un volet sombre sont dans values-night. volet_trait : la courbe du volet ;
+     notif_* : le tableau de la notification du jour (gris des légendes, à faire, alerte, montant en plus ou en moins, filet entre deux sujets) -->
+<resources>
+  <color name="volet_trait">#101114</color>
+  <color name="notif_gris">#5D5F6B</color>
+  <color name="notif_faire">#2236D9</color>
+  <color name="notif_moins">#C8261B</color>
+  <color name="notif_plus">#0F7A36</color>
+  <color name="notif_filet">#1F101114</color>
+</resources>

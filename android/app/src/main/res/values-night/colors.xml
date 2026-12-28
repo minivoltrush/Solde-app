@@ -1,2 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="volet_trait">#F4F5F7</color></resources>
+<resources>
+  <color name="volet_trait">#F4F5F7</color>
+  <color name="notif_gris">#C4C6CF</color>
+  <color name="notif_faire">#AFBAFF</color>
+  <color name="notif_moins">#FFB4AB</color>
+  <color name="notif_plus">#8FD9A8</color>
+  <color name="notif_filet">#33FFFFFF</color>
+</resources>

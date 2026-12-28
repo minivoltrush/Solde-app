@@ -77,7 +77,7 @@ MOCK = r"""(() => {
     canal: () => sessionStorage.getItem('pre') ? 'pre' : sessionStorage.getItem('canal') || '', ebHint: () => sessionStorage.getItem('eb') ? '…4c5d' : '', ebSet: () => '…4c5d', ebClear: () => {},
     ebCall: (m, p, b, id) => { O.urls.push('eb:' + m + ' ' + p.replace(/[?].*$/, '')); const [c, r] = ebAns(m, p); st(() => window.__httpDone(id, c, JSON.stringify(r)), 1); },
     setPlan: (p, on, h, m, w) => O.plans.push({ plan: JSON.parse(p), on, h, m, w }), setWidgets: j => O.widgets.push(JSON.parse(j)), setAlerts: j => O.alerts.push(JSON.parse(j)), alertsHit: () => sessionStorage.getItem('hits') || '{}',
-    notifAllowed: () => true, askNotif: () => {}, test: (t, b) => O.notifs.push([t, b]), test2: (t, b, x, bt) => O.notifs.push([t, b, x, bt]),
+    notifAllowed: () => true, askNotif: () => {}, test: (t, b) => O.notifs.push([t, b]), testDay: j => O.notifs.push(JSON.parse(j)),
     saveFile: (n, t) => { O.files.push([n, t]); return 'Téléchargements'; }, shareFile: (n, t, m) => O.files.push([n, t, m]),
     signer: () => JSON.stringify({ sha: '61:EB:BE:23:87:FE:B4:22:5D:F2:07:2F:2D:E4:99:E4:62:B2:4B:C4:D5:9D:5C:2A:0D:85:A3:EA:8D:F8:8C:9A', ok: true }),
     /* accès à Internet (Net.java) : l'état vient de sessionStorage (net) ; rien d'écrit : aucun choix fait, tout est permis */

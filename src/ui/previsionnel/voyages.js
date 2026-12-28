@@ -21,7 +21,7 @@ const tripModeOf = tr => E.tripAdv(tr) ? '2' : tr.home ? '1' : '0';
 /* où en est une dépense du projet, pour sa ligne */
 const tripWhere = e => { const Z = E.tripState(S, e, T()), g = e.amount > 0; return Z.s === 'in' ? (Z.i === e.i ? '' : (g ? 'reçue le ' : 'débitée le ') + dm(Z.i)) : Z.s === 'wait' ? `<span class="tr-w">pas encore ${g ? 'reçue' : 'débitée'}</span>` : Z.s === 'next' ? 'prévue' : ''; };
 /* « du 18 déc. au 29 déc. », « le mar. 22 déc. » pour un seul jour */
-const tripFrom = tr => tr.start === tr.end ? 'le ' + dmw(tr.start) : `du ${E.parts(tr.start).m === E.parts(tr.end).m && tr.end - tr.start < 31 ? dm(tr.start).split(' ')[0] : dm(tr.start)} au ${dm(tr.end)}`;
+const tripFrom = tr => tr.start === tr.end ? 'le ' + dmw(tr.start) : `du ${E.parts(tr.start).m === E.parts(tr.end).m && tr.end - tr.start < 31 ? dm(tr.start).split(/\s/)[0] : dm(tr.start)} au ${dm(tr.end)}`;
 /* « 18 → 22 », ou « 28 déc. → 3 janv. » d'un mois à l'autre */
 const tripSpan = (a, b) => { const p = E.parts(a), q = E.parts(b); return a === b ? dm(a) : p.m === q.m && p.y === q.y ? p.d + ' → ' + q.d : dm(a) + ' → ' + dm(b); };
 /* le bandeau bleu : ce qu'il reste pour aujourd'hui, avant le départ ce que chaque jour aura */

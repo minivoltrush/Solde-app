@@ -20,6 +20,7 @@ src/
     bourse.js                  position d'une ligne, règle de la veille Yahoo, XIRR (complète E)
     history.js                 historique des soldes saisie par saisie, semaine, budget de la semaine, et leurs statistiques
                                (imprévus inhabituels, virements internes, ponctualité, rythme réel, dépense du quotidien)
+    notification.js            la notification du jour : titre, ligne repliée, tableau (complète E)
     previsionnel.js            à recevoir et à débiter : montants retenus, rapprochement d'une hausse, retards
     selon-le-jour.js           ce que coûte chaque jour de la semaine, lu dans les mises à jour (complète E)
     flux.js · budget.js        le cash flow, et la paie en cours de l'onglet Budget (complètent E)
@@ -62,7 +63,7 @@ test/                          run.js, history.js (+ tests des nouveaux modules 
 
 1. **Un nouvel écran** (ex. « Budget annuel » dans Épargne) : `src/ui/epargne/budget-annuel.js` (la fonction d'écran et ses actions via `Object.assign(A, …)`), une ligne dans la liste de `build.py`, une entrée dans la table des feuilles de `ui/socle/rendu.js` s'il s'agit d'une feuille, ou un lien dans `ui/epargne/epargne.js`. Si l'écran calcule un montant : `src/calc/…` et son test Node. Trois à quatre fichiers, tous nommés.
 2. **Une nouvelle règle de calcul** (ex. « la mise de côté n'est retirée qu'après le 15 ») : `src/calc/engine.js` (`summary`) et `test/run.js`. L'accueil, les notifications et les widgets en héritent sans être touchés.
-3. **Un nouveau contenu de notification** (ex. « rappel du loyer ») : la clé dans `KINDS` et le texte dans `E.plan` (`src/calc/engine.js`) si c'est un calcul du moteur, ou un ajout dans `fullPlan` (`src/ui/android/notifications.js`) s'il dépend de l'interface ; la ligne d'aperçu dans `ui/reglages/notifications.js`. Java ne change pas (il affiche ce que le plan donne).
+3. **Un nouveau contenu de notification** (ex. « rappel du loyer ») : la clé dans `KINDS` et un sujet (format en tête de `src/calc/notification.js`) dans `E.plan` (`src/calc/engine.js`) si c'est un calcul du moteur, ou dans `fullPlan` (`src/ui/android/notifications.js`) s'il dépend de l'interface ; la ligne d'aperçu dans `ui/reglages/notifications.js`. Java ne change pas (il affiche ce que le plan donne).
 
 Aucune des trois ne touche « un peu partout ».
 

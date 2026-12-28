@@ -85,7 +85,7 @@ module.exports = function (E, eq) {
   /* ---------- La notification ---------- */
   { const n = tag(put(S0, { id: 'pc', name: 'PC', a: 45000, v: 25000 }), n => { n.monthly[0].pots = [{ i: 0, p: 'pc' }]; n.notif = Object.assign({}, n.notif, { hour: 9, kinds: { rav: false, soon: false, low: false, cycle: false, stale: false, recap: false, prog: false } }); }), P = E.plan(n, t, c => (c / 100).toFixed(2), i => E.iso(i)).filter(x => x.t);
     eq('notification : le jour où le versement finit de la remplir', J(P.map(x => [x.d, x.t])), '[["2027-01-05","La somme est là : PC"]]'); n.notif.kinds.prog = true; const Q = E.plan(n, t, c => (c / 100).toFixed(2), i => E.iso(i)).filter(x => x.t).map(x => x.d + ' ' + x.t + ' / ' + x.b);
-    eq('notification : avec le virement à faire', Q[0], '2027-01-05 Virement à faire : Épargne 100.00 / Validez-le dans Solde une fois fait. La somme est là : PC.'); n.settings.envies = false; eq('notification : fonction coupée', E.plan(n, t, c => c, i => E.iso(i)).some(x => /somme est là/.test(x.t + x.b)), false); }
+    eq('notification : avec le virement à faire', Q[0], '2027-01-05 À faire : virement vers le Livret A, 100.00 / La somme est là : PC'); n.settings.envies = false; eq('notification : fonction coupée', E.plan(n, t, c => c, i => E.iso(i)).some(x => /somme est là/.test(x.t + x.b)), false); }
 
   /* ---------- Au hasard ---------- */
   let s = 20261228; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }, ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), P = ['p1', 'p2', 'p3', ''], one = () => P[ri(0, 3)]; let bad = 0, sets = 0, n2 = 0, cuts = 0;
