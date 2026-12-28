@@ -3,8 +3,30 @@
   "plan": [
    {
     "d": "2026-12-08",
-    "t": "Demain : 133,69 € par jour jusqu'au 31 déc.",
-    "b": "Reste à vivre 2 540,17 €. Budget de la semaine : 11,80 € disponibles, 21,80 € demain matin.",
+    "t": "134 € par jour",
+    "b": "Semaine : 12 € disponibles",
+    "g": {
+     "a": "134 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 540 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     },
+     {
+      "w": "Disponible",
+      "l": "Semaine",
+      "n": "puis 22 € demain",
+      "a": "12 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "127,17 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -71,8 +93,25 @@
    },
    {
     "d": "2026-12-09",
-    "t": "Demain : Épargne LEP −50,00 €",
-    "b": "Reste à vivre 2 530,17 €.",
+    "t": "141 € par jour",
+    "b": "Demain : Épargne LEP −50 €",
+    "g": {
+     "a": "141 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 530 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Épargne LEP",
+      "l": "Demain",
+      "a": "−50 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "133,69 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -139,8 +178,35 @@
    },
    {
     "d": "2026-12-10",
-    "t": "Virement à faire : Épargne LEP 50,00 €",
-    "b": "Validez-le dans Solde une fois fait. Demain : Stockage en ligne −1,99 €. Reste à vivre 2 530,17 €. Rappel : votre investissement du mois.",
+    "t": "149 € par jour",
+    "b": "À faire : virement vers le LEP, 50 €",
+    "g": {
+     "a": "149 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 530 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Virement vers le LEP",
+      "l": "À faire",
+      "a": "50 €",
+      "c": "F"
+     },
+     {
+      "w": "Investissement du mois",
+      "c": "F"
+     },
+     {
+      "w": "Stockage en ligne",
+      "l": "Demain",
+      "a": "−1,99 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "140,57 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -207,8 +273,25 @@
    },
    {
     "d": "2026-12-11",
-    "t": "Demain : Cadeau −120,00 €",
-    "b": "Reste à vivre 2 530,17 €.",
+    "t": "158 € par jour",
+    "b": "Demain : Cadeau −120 €",
+    "g": {
+     "a": "158 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 530 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Cadeau",
+      "l": "Demain",
+      "a": "−120 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "148,83 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -275,8 +358,24 @@
    },
    {
     "d": "2026-12-12",
-    "t": "Demain : 167,68 € par jour jusqu'au 31 déc.",
-    "b": "Reste à vivre 2 515,17 €.",
+    "t": "168 € par jour",
+    "b": "Rien de prévu demain",
+    "g": {
+     "a": "168 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 515 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "158,14 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -343,8 +442,29 @@
    },
    {
     "d": "2026-12-13",
-    "t": "Votre ticket de la semaine est prêt",
-    "b": "2 prélèvements passés cette semaine, reste à vivre 2 500,17 €. Demain : 178,58 € par jour jusqu'au 31 déc. Reste à vivre 2 500,17 €. Budget de la semaine prochaine à fixer.",
+    "t": "179 € par jour",
+    "b": "Votre ticket de la semaine est prêt",
+    "g": {
+     "a": "179 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 500 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     },
+     {
+      "w": "2 prélèvements passés",
+      "l": "Semaine",
+      "n": "ticket prêt"
+     }
+    ],
+    "x": "recap",
+    "s": "dernier achat le 8 déc.",
     "w": "167,68 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -408,13 +528,29 @@
     "v": 251517,
     "q": 16768,
     "u": "31 décembre",
-    "x": "recap",
     "bt": "week"
    },
    {
     "d": "2026-12-14",
-    "t": "Demain : Assurance auto −90,00 €",
-    "b": "Reste à vivre 2 486,17 €.",
+    "t": "191 € par jour",
+    "b": "Demain : Assurance auto −90 €",
+    "g": {
+     "a": "191 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 486 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Assurance auto",
+      "l": "Demain",
+      "a": "−90 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "178,58 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -481,8 +617,44 @@
    },
    {
     "d": "2026-12-15",
-    "t": "Demain : Musique en ligne −10,99 €",
-    "b": "Reste à vivre 2 472,17 €. Aucun achat noté depuis 7 jours : le reste à vivre est peut-être trop haut. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+    "t": "206 € par jour",
+    "b": "Toujours pas reçu : Remboursement mutuelle",
+    "g": {
+     "a": "206 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 472 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "7 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Remboursement mutuelle",
+      "l": "Attendu",
+      "a": "≈ 45 €"
+     },
+     {
+      "w": "prévu d'ici fin novembre, toujours rien",
+      "s": 1
+     },
+     {
+      "w": "Musique en ligne",
+      "l": "Demain",
+      "a": "−10,99 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "191,24 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -549,8 +721,34 @@
    },
    {
     "d": "2026-12-16",
-    "t": "Demain : 223,47 € par jour jusqu'au 31 déc.",
-    "b": "Reste à vivre 2 458,17 €. Aucun achat noté depuis 8 jours : le reste à vivre est peut-être trop haut.",
+    "t": "223 € par jour",
+    "b": "Aucun achat noté depuis 8 jours",
+    "g": {
+     "a": "223 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 458 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "8 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "206,01 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -617,8 +815,35 @@
    },
    {
     "d": "2026-12-17",
-    "t": "Demain : Hôtel −150,00 €",
-    "b": "Reste à vivre 2 444,17 €. Aucun achat noté depuis 9 jours : le reste à vivre est peut-être trop haut.",
+    "t": "244 € par jour",
+    "b": "Demain : Hôtel −150 €",
+    "g": {
+     "a": "244 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 444 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "9 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Hôtel",
+      "l": "Demain",
+      "a": "−150 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "223,47 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -685,8 +910,35 @@
    },
    {
     "d": "2026-12-18",
-    "t": "Demain : Box internet −24,99 €",
-    "b": "Reste à vivre 2 444,17 €. Aucun achat noté depuis 10 jours : le reste à vivre est peut-être trop haut.",
+    "t": "244 € par jour",
+    "b": "Demain : Box internet −24,99 €",
+    "g": {
+     "a": "244 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 444 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "10 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Box internet",
+      "l": "Demain",
+      "a": "−24,99 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "244,42 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -753,8 +1005,35 @@
    },
    {
     "d": "2026-12-19",
-    "t": "Demain : Virement vers LEP −100,00 €",
-    "b": "Reste à vivre 2 444,17 €. Aucun achat noté depuis 11 jours : le reste à vivre est peut-être trop haut.",
+    "t": "244 € par jour",
+    "b": "Demain : Virement vers LEP −100 €",
+    "g": {
+     "a": "244 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 444 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "11 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Virement vers LEP",
+      "l": "Demain",
+      "a": "−100 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "244,42 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -821,8 +1100,39 @@
    },
    {
     "d": "2026-12-20",
-    "t": "Votre ticket de la semaine est prêt",
-    "b": "4 prélèvements passés cette semaine, reste à vivre 2 444,17 €. Demain : 244,42 € par jour jusqu'au 31 déc. Reste à vivre 2 444,17 €. Aucun achat noté depuis 12 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "t": "244 € par jour",
+    "b": "Votre ticket de la semaine est prêt",
+    "g": {
+     "a": "244 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 444 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "12 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     },
+     {
+      "w": "4 prélèvements passés",
+      "l": "Semaine",
+      "n": "ticket prêt"
+     }
+    ],
+    "x": "recap",
+    "s": "dernier achat le 8 déc.",
     "w": "244,42 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -886,13 +1196,40 @@
     "v": 244417,
     "q": 24442,
     "u": "31 décembre",
-    "x": "recap",
     "bt": "week"
    },
    {
     "d": "2026-12-21",
-    "t": "Demain : Salaire +1 520,00 €",
-    "b": "Reste à vivre 2 444,17 €. Aucun achat noté depuis 13 jours : le reste à vivre est peut-être trop haut.",
+    "t": "244 € par jour",
+    "b": "Demain : Salaire +1 520 €",
+    "g": {
+     "a": "244 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 444 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "13 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Salaire",
+      "l": "Demain",
+      "a": "+1 520 €",
+      "c": "+"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "244,42 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -959,8 +1296,35 @@
    },
    {
     "d": "2026-12-22",
-    "t": "Demain : Assurance auto −48,30 €",
-    "b": "Reste à vivre 2 430,17 €. Aucun achat noté depuis 14 jours : le reste à vivre est peut-être trop haut.",
+    "t": "270 € par jour",
+    "b": "Demain : Assurance auto −48,30 €",
+    "g": {
+     "a": "270 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 430 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "14 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Assurance auto",
+      "l": "Demain",
+      "a": "−48,30 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "244,42 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1027,8 +1391,34 @@
    },
    {
     "d": "2026-12-23",
-    "t": "Demain : 302,02 € par jour jusqu'au 31 déc.",
-    "b": "Reste à vivre 2 416,17 €. Aucun achat noté depuis 15 jours : le reste à vivre est peut-être trop haut.",
+    "t": "302 € par jour",
+    "b": "Aucun achat noté depuis 15 jours",
+    "g": {
+     "a": "302 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 416 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "15 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "270,02 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1095,8 +1485,34 @@
    },
    {
     "d": "2026-12-24",
-    "t": "Demain : 343,17 € par jour jusqu'au 31 déc.",
-    "b": "Reste à vivre 2 402,17 €. Aucun achat noté depuis 16 jours : le reste à vivre est peut-être trop haut.",
+    "t": "343 € par jour",
+    "b": "Aucun achat noté depuis 16 jours",
+    "g": {
+     "a": "343 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 402 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "16 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "302,02 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1163,8 +1579,34 @@
    },
    {
     "d": "2026-12-25",
-    "t": "Demain : 398,03 € par jour jusqu'au 31 déc.",
-    "b": "Reste à vivre 2 388,17 €. Aucun achat noté depuis 17 jours : le reste à vivre est peut-être trop haut.",
+    "t": "398 € par jour",
+    "b": "Aucun achat noté depuis 17 jours",
+    "g": {
+     "a": "398 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 388 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "17 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "343,17 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1231,8 +1673,34 @@
    },
    {
     "d": "2026-12-26",
-    "t": "Demain : 474,83 € par jour jusqu'au 31 déc.",
-    "b": "Reste à vivre 2 374,17 €. Aucun achat noté depuis 18 jours : le reste à vivre est peut-être trop haut.",
+    "t": "475 € par jour",
+    "b": "Aucun achat noté depuis 18 jours",
+    "g": {
+     "a": "475 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 374 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "18 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "398,03 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1299,8 +1767,39 @@
    },
    {
     "d": "2026-12-27",
-    "t": "Votre ticket de la semaine est prêt",
-    "b": "1 prélèvement passé cette semaine, reste à vivre 2 360,17 €. Demain : 590,04 € par jour jusqu'au 31 déc. Reste à vivre 2 360,17 €. Aucun achat noté depuis 19 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "t": "590 € par jour",
+    "b": "Votre ticket de la semaine est prêt",
+    "g": {
+     "a": "590 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 360 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "19 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     },
+     {
+      "w": "1 prélèvement passé",
+      "l": "Semaine",
+      "n": "ticket prêt"
+     }
+    ],
+    "x": "recap",
+    "s": "dernier achat le 8 déc.",
     "w": "474,83 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1364,13 +1863,38 @@
     "v": 237417,
     "q": 47483,
     "u": "31 décembre",
-    "x": "recap",
     "bt": "week"
    },
    {
     "d": "2026-12-28",
-    "t": "Demain : 782,06 € par jour jusqu'au 31 déc.",
-    "b": "Reste à vivre 2 346,17 €. Aucun achat noté depuis 20 jours : le reste à vivre est peut-être trop haut.",
+    "t": "782 € par jour",
+    "b": "Aucun achat noté depuis 20 jours",
+    "g": {
+     "a": "782 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 346 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "20 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "590,04 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1437,8 +1961,44 @@
    },
    {
     "d": "2026-12-29",
-    "t": "Demain : Forfait mobile −12,99 €",
-    "b": "Reste à vivre 2 332,17 €. Aucun achat noté depuis 21 jours : le reste à vivre est peut-être trop haut. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+    "t": "1 166 € par jour",
+    "b": "Toujours pas reçu : Remboursement mutuelle",
+    "g": {
+     "a": "1 166 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 332 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "21 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Remboursement mutuelle",
+      "l": "Attendu",
+      "a": "≈ 45 €"
+     },
+     {
+      "w": "prévu d'ici fin novembre, toujours rien",
+      "s": 1
+     },
+     {
+      "w": "Forfait mobile",
+      "l": "Demain",
+      "a": "−12,99 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "782,06 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1505,8 +2065,35 @@
    },
    {
     "d": "2026-12-30",
-    "t": "Demain : Carte à débit différé −304,10 €",
-    "b": "Reste à vivre 2 318,17 €. Aucun achat noté depuis 22 jours : le reste à vivre est peut-être trop haut.",
+    "t": "2 318 € par jour",
+    "b": "Demain : Carte à débit différé −304,10 €",
+    "g": {
+     "a": "2 318 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 déc.",
+     "v": "2 318 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "22 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Carte à débit différé",
+      "l": "Demain",
+      "a": "−304,10 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "1 166,09 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1573,8 +2160,35 @@
    },
    {
     "d": "2026-12-31",
-    "t": "Demain : Électricité −146,00 €",
-    "b": "Reste à vivre 3 297,91 €. Aucun achat noté depuis 23 jours : le reste à vivre est peut-être trop haut.",
+    "t": "106 € par jour",
+    "b": "Demain : Électricité −146 €",
+    "g": {
+     "a": "106 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 298 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "23 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Électricité",
+      "l": "Demain",
+      "a": "−146 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "2 318,17 € / jour",
     "p": "débit le 31 déc.",
     "n": [
@@ -1641,8 +2255,42 @@
    },
    {
     "d": "2027-01-01",
-    "t": "Demain : 109,46 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 283,91 €. Aucun achat noté depuis 24 jours : le reste à vivre est peut-être trop haut. Prime : prévu d'ici la fin de l'année, toujours rien.",
+    "t": "109 € par jour",
+    "b": "Toujours pas reçu : Prime",
+    "g": {
+     "a": "109 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 284 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "24 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Prime",
+      "l": "Attendu"
+     },
+     {
+      "w": "prévu d'ici la fin de l'année, toujours rien",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "106,38 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -1709,8 +2357,35 @@
    },
    {
     "d": "2027-01-02",
-    "t": "Demain : Mutuelle −21,40 €",
-    "b": "Reste à vivre 3 269,91 €. Aucun achat noté depuis 25 jours : le reste à vivre est peut-être trop haut.",
+    "t": "113 € par jour",
+    "b": "Demain : Mutuelle −21,40 €",
+    "g": {
+     "a": "113 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 270 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "25 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Mutuelle",
+      "l": "Demain",
+      "a": "−21,40 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "109,46 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -1777,8 +2452,45 @@
    },
    {
     "d": "2027-01-03",
-    "t": "Votre ticket de la semaine est prêt",
-    "b": "5 prélèvements passés cette semaine, reste à vivre 3 255,91 €. Demain : Remboursement Léa +480,00 €, Assurance habitation −9,60 €. Reste à vivre 3 255,91 €. Aucun achat noté depuis 26 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "t": "116 € par jour",
+    "b": "Demain : Remboursement Léa +480 €, Assurance habitation −9,60 €",
+    "g": {
+     "a": "116 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 256 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "26 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Remboursement Léa",
+      "l": "Demain",
+      "a": "+480 €",
+      "c": "+"
+     },
+     {
+      "w": "Assurance habitation",
+      "a": "−9,60 €"
+     },
+     {
+      "w": "5 prélèvements passés",
+      "l": "Semaine",
+      "n": "ticket prêt"
+     }
+    ],
+    "x": "recap",
+    "s": "dernier achat le 8 déc.",
     "w": "112,76 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -1842,13 +2554,49 @@
     "v": 326991,
     "q": 11276,
     "u": "31 janvier",
-    "x": "recap",
     "bt": "week"
    },
    {
     "d": "2027-01-04",
-    "t": "Demain : Remboursement Hugo +480,00 €, Aide au logement +190,00 €, Loyer −1 350,00 €",
-    "b": "Reste à vivre 3 241,91 €. Aucun achat noté depuis 27 jours : le reste à vivre est peut-être trop haut.",
+    "t": "120 € par jour",
+    "b": "Demain : 3 opérations, −680 €",
+    "g": {
+     "a": "120 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 242 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "27 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Remboursement Hugo",
+      "l": "Demain",
+      "a": "+480 €",
+      "c": "+"
+     },
+     {
+      "w": "Aide au logement",
+      "a": "+190 €",
+      "c": "+"
+     },
+     {
+      "w": "Loyer",
+      "a": "−1 350 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "116,28 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -1915,8 +2663,34 @@
    },
    {
     "d": "2027-01-05",
-    "t": "Demain : 124,15 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 227,91 €. Aucun achat noté depuis 28 jours : le reste à vivre est peut-être trop haut.",
+    "t": "124 € par jour",
+    "b": "Aucun achat noté depuis 28 jours",
+    "g": {
+     "a": "124 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 228 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "28 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "120,07 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -1983,8 +2757,34 @@
    },
    {
     "d": "2027-01-06",
-    "t": "Demain : 128,56 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 213,91 €. Aucun achat noté depuis 29 jours : le reste à vivre est peut-être trop haut.",
+    "t": "129 € par jour",
+    "b": "Aucun achat noté depuis 29 jours",
+    "g": {
+     "a": "129 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 214 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "29 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "124,15 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2051,8 +2851,34 @@
    },
    {
     "d": "2027-01-07",
-    "t": "Demain : 133,33 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 199,91 €. Aucun achat noté depuis 30 jours : le reste à vivre est peut-être trop haut.",
+    "t": "133 € par jour",
+    "b": "Aucun achat noté depuis 30 jours",
+    "g": {
+     "a": "133 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 200 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "30 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "128,56 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2119,8 +2945,34 @@
    },
    {
     "d": "2027-01-08",
-    "t": "Demain : 138,52 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 185,91 €. Aucun achat noté depuis 31 jours : le reste à vivre est peut-être trop haut.",
+    "t": "139 € par jour",
+    "b": "Aucun achat noté depuis 31 jours",
+    "g": {
+     "a": "139 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 186 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "31 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "133,33 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2187,8 +3039,35 @@
    },
    {
     "d": "2027-01-09",
-    "t": "Demain : Épargne LEP −50,00 €",
-    "b": "Reste à vivre 3 171,91 €. Aucun achat noté depuis 32 jours : le reste à vivre est peut-être trop haut.",
+    "t": "144 € par jour",
+    "b": "Demain : Épargne LEP −50 €",
+    "g": {
+     "a": "144 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 172 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "32 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Épargne LEP",
+      "l": "Demain",
+      "a": "−50 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "138,52 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2255,8 +3134,45 @@
    },
    {
     "d": "2027-01-10",
-    "t": "Votre ticket de la semaine est prêt",
-    "b": "3 prélèvements passés cette semaine, reste à vivre 3 157,91 €. Virement à faire : Épargne LEP 50,00 €. Validez-le dans Solde une fois fait. Demain : Stockage en ligne −1,99 €. Reste à vivre 3 157,91 €. Aucun achat noté depuis 33 jours : le reste à vivre est peut-être trop haut. Rappel : votre investissement du mois. Budget de la semaine prochaine à fixer.",
+    "t": "150 € par jour",
+    "b": "À faire : virement vers le LEP, 50 €",
+    "g": {
+     "a": "150 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 158 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Virement vers le LEP",
+      "l": "À faire",
+      "a": "50 €",
+      "c": "F"
+     },
+     {
+      "w": "Noter vos achats",
+      "a": "33 j",
+      "c": "F"
+     },
+     {
+      "w": "Investissement du mois",
+      "c": "F"
+     },
+     {
+      "w": "Stockage en ligne",
+      "l": "Demain",
+      "a": "−1,99 €"
+     },
+     {
+      "w": "3 prélèvements passés",
+      "l": "Semaine",
+      "n": "ticket prêt"
+     }
+    ],
+    "x": "recap",
+    "s": "dernier achat le 8 déc.",
     "w": "144,18 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2320,13 +3236,38 @@
     "v": 317191,
     "q": 14418,
     "u": "31 janvier",
-    "x": "recap",
     "bt": "week"
    },
    {
     "d": "2027-01-11",
-    "t": "Demain : 157,20 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 143,91 €. Aucun achat noté depuis 34 jours : le reste à vivre est peut-être trop haut.",
+    "t": "157 € par jour",
+    "b": "Aucun achat noté depuis 34 jours",
+    "g": {
+     "a": "157 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 144 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "34 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "150,38 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2393,8 +3334,43 @@
    },
    {
     "d": "2027-01-12",
-    "t": "Demain : 164,73 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 129,91 €. Aucun achat noté depuis 35 jours : le reste à vivre est peut-être trop haut. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+    "t": "165 € par jour",
+    "b": "Toujours pas reçu : Remboursement mutuelle",
+    "g": {
+     "a": "165 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 130 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "35 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Remboursement mutuelle",
+      "l": "Attendu",
+      "a": "≈ 45 €"
+     },
+     {
+      "w": "prévu d'ici fin novembre, toujours rien",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "157,20 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2461,8 +3437,34 @@
    },
    {
     "d": "2027-01-13",
-    "t": "Demain : 173,11 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 115,91 €. Aucun achat noté depuis 36 jours : le reste à vivre est peut-être trop haut.",
+    "t": "173 € par jour",
+    "b": "Aucun achat noté depuis 36 jours",
+    "g": {
+     "a": "173 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 116 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "36 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "164,73 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2529,8 +3531,34 @@
    },
    {
     "d": "2027-01-14",
-    "t": "Demain : 182,47 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 101,91 €. Aucun achat noté depuis 37 jours : le reste à vivre est peut-être trop haut.",
+    "t": "182 € par jour",
+    "b": "Aucun achat noté depuis 37 jours",
+    "g": {
+     "a": "182 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 102 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "37 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "173,11 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2597,8 +3625,43 @@
    },
    {
     "d": "2027-01-15",
-    "t": "Demain : Musique en ligne −10,99 €",
-    "b": "Reste à vivre 3 087,91 €. Aucun achat noté depuis 38 jours : le reste à vivre est peut-être trop haut. Prime : prévu d'ici la fin de l'année, toujours rien.",
+    "t": "193 € par jour",
+    "b": "Toujours pas reçu : Prime",
+    "g": {
+     "a": "193 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 088 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "38 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Prime",
+      "l": "Attendu"
+     },
+     {
+      "w": "prévu d'ici la fin de l'année, toujours rien",
+      "s": 1
+     },
+     {
+      "w": "Musique en ligne",
+      "l": "Demain",
+      "a": "−10,99 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "182,47 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2665,8 +3728,34 @@
    },
    {
     "d": "2027-01-16",
-    "t": "Demain : 204,93 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 073,91 €. Aucun achat noté depuis 39 jours : le reste à vivre est peut-être trop haut.",
+    "t": "205 € par jour",
+    "b": "Aucun achat noté depuis 39 jours",
+    "g": {
+     "a": "205 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 074 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "39 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "192,99 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2733,8 +3822,39 @@
    },
    {
     "d": "2027-01-17",
-    "t": "Votre ticket de la semaine est prêt",
-    "b": "2 prélèvements passés cette semaine, reste à vivre 3 059,91 €. Demain : 218,57 € par jour jusqu'au 31 janv. Reste à vivre 3 059,91 €. Aucun achat noté depuis 40 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "t": "219 € par jour",
+    "b": "Votre ticket de la semaine est prêt",
+    "g": {
+     "a": "219 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 060 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "40 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     },
+     {
+      "w": "2 prélèvements passés",
+      "l": "Semaine",
+      "n": "ticket prêt"
+     }
+    ],
+    "x": "recap",
+    "s": "dernier achat le 8 déc.",
     "w": "204,93 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2798,13 +3918,39 @@
     "v": 307391,
     "q": 20493,
     "u": "31 janvier",
-    "x": "recap",
     "bt": "week"
    },
    {
     "d": "2027-01-18",
-    "t": "Demain : Box internet −24,99 €",
-    "b": "Reste à vivre 3 045,91 €. Aucun achat noté depuis 41 jours : le reste à vivre est peut-être trop haut.",
+    "t": "234 € par jour",
+    "b": "Demain : Box internet −24,99 €",
+    "g": {
+     "a": "234 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 046 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "41 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Box internet",
+      "l": "Demain",
+      "a": "−24,99 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "218,57 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2871,8 +4017,34 @@
    },
    {
     "d": "2027-01-19",
-    "t": "Demain : 252,66 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 031,91 €. Aucun achat noté depuis 42 jours : le reste à vivre est peut-être trop haut.",
+    "t": "253 € par jour",
+    "b": "Aucun achat noté depuis 42 jours",
+    "g": {
+     "a": "253 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 032 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "42 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "234,30 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -2939,8 +4111,34 @@
    },
    {
     "d": "2027-01-20",
-    "t": "Demain : 274,36 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 017,91 €. Aucun achat noté depuis 43 jours : le reste à vivre est peut-être trop haut.",
+    "t": "274 € par jour",
+    "b": "Aucun achat noté depuis 43 jours",
+    "g": {
+     "a": "274 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 018 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "43 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "252,66 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3007,8 +4205,34 @@
    },
    {
     "d": "2027-01-21",
-    "t": "Demain : 300,39 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 3 003,91 €. Aucun achat noté depuis 44 jours : le reste à vivre est peut-être trop haut.",
+    "t": "300 € par jour",
+    "b": "Aucun achat noté depuis 44 jours",
+    "g": {
+     "a": "300 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "3 004 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "44 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "274,36 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3075,8 +4299,35 @@
    },
    {
     "d": "2027-01-22",
-    "t": "Demain : Assurance auto −48,30 €",
-    "b": "Reste à vivre 2 989,91 €. Aucun achat noté depuis 45 jours : le reste à vivre est peut-être trop haut.",
+    "t": "332 € par jour",
+    "b": "Demain : Assurance auto −48,30 €",
+    "g": {
+     "a": "332 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "2 990 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "45 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Assurance auto",
+      "l": "Demain",
+      "a": "−48,30 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "300,39 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3143,8 +4394,34 @@
    },
    {
     "d": "2027-01-23",
-    "t": "Demain : 371,99 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 2 975,91 €. Aucun achat noté depuis 46 jours : le reste à vivre est peut-être trop haut.",
+    "t": "372 € par jour",
+    "b": "Aucun achat noté depuis 46 jours",
+    "g": {
+     "a": "372 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "2 976 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "46 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "332,21 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3211,8 +4488,39 @@
    },
    {
     "d": "2027-01-24",
-    "t": "Votre ticket de la semaine est prêt",
-    "b": "2 prélèvements passés cette semaine, reste à vivre 2 961,91 €. Demain : 423,13 € par jour jusqu'au 31 janv. Reste à vivre 2 961,91 €. Aucun achat noté depuis 47 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "t": "423 € par jour",
+    "b": "Votre ticket de la semaine est prêt",
+    "g": {
+     "a": "423 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "2 962 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "47 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     },
+     {
+      "w": "2 prélèvements passés",
+      "l": "Semaine",
+      "n": "ticket prêt"
+     }
+    ],
+    "x": "recap",
+    "s": "dernier achat le 8 déc.",
     "w": "371,99 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3276,13 +4584,38 @@
     "v": 297591,
     "q": 37199,
     "u": "31 janvier",
-    "x": "recap",
     "bt": "week"
    },
    {
     "d": "2027-01-25",
-    "t": "Demain : 491,32 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 2 947,91 €. Aucun achat noté depuis 48 jours : le reste à vivre est peut-être trop haut.",
+    "t": "491 € par jour",
+    "b": "Aucun achat noté depuis 48 jours",
+    "g": {
+     "a": "491 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "2 948 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "48 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "423,13 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3349,8 +4682,45 @@
    },
    {
     "d": "2027-01-26",
-    "t": "Demain : Salaire +1 520,00 €",
-    "b": "Reste à vivre 2 933,91 €. Aucun achat noté depuis 49 jours : le reste à vivre est peut-être trop haut. Remboursement mutuelle : prévu d'ici fin novembre, toujours rien.",
+    "t": "587 € par jour",
+    "b": "Toujours pas reçu : Remboursement mutuelle",
+    "g": {
+     "a": "587 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "2 934 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "49 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Remboursement mutuelle",
+      "l": "Attendu",
+      "a": "≈ 45 €"
+     },
+     {
+      "w": "prévu d'ici fin novembre, toujours rien",
+      "s": 1
+     },
+     {
+      "w": "Salaire",
+      "l": "Demain",
+      "a": "+1 520 €",
+      "c": "+"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "491,32 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3417,8 +4787,34 @@
    },
    {
     "d": "2027-01-27",
-    "t": "Demain : 729,98 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 2 919,91 €. Aucun achat noté depuis 50 jours : le reste à vivre est peut-être trop haut.",
+    "t": "730 € par jour",
+    "b": "Aucun achat noté depuis 50 jours",
+    "g": {
+     "a": "730 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "2 920 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "50 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "586,78 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3485,8 +4881,34 @@
    },
    {
     "d": "2027-01-28",
-    "t": "Demain : 968,64 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 2 905,91 €. Aucun achat noté depuis 51 jours : le reste à vivre est peut-être trop haut.",
+    "t": "969 € par jour",
+    "b": "Aucun achat noté depuis 51 jours",
+    "g": {
+     "a": "969 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "2 906 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "51 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "729,98 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3553,8 +4975,43 @@
    },
    {
     "d": "2027-01-29",
-    "t": "Demain : Forfait mobile −12,99 €",
-    "b": "Reste à vivre 2 891,91 €. Aucun achat noté depuis 52 jours : le reste à vivre est peut-être trop haut. Prime : prévu d'ici la fin de l'année, toujours rien.",
+    "t": "1 446 € par jour",
+    "b": "Toujours pas reçu : Prime",
+    "g": {
+     "a": "1 446 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "2 892 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "52 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Prime",
+      "l": "Attendu"
+     },
+     {
+      "w": "prévu d'ici la fin de l'année, toujours rien",
+      "s": 1
+     },
+     {
+      "w": "Forfait mobile",
+      "l": "Demain",
+      "a": "−12,99 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "968,64 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3621,8 +5078,34 @@
    },
    {
     "d": "2027-01-30",
-    "t": "Demain : 2 877,91 € par jour jusqu'au 31 janv.",
-    "b": "Reste à vivre 2 877,91 €. Aucun achat noté depuis 53 jours : le reste à vivre est peut-être trop haut.",
+    "t": "2 878 € par jour",
+    "b": "Aucun achat noté depuis 53 jours",
+    "g": {
+     "a": "2 878 €",
+     "m": "par jour",
+     "u": "jusqu'au 31 janv.",
+     "v": "2 878 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "53 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "1 445,96 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3689,8 +5172,40 @@
    },
    {
     "d": "2027-01-31",
-    "t": "Votre ticket de la semaine est prêt",
-    "b": "1 prélèvement passé cette semaine, reste à vivre 3 767,65 €. Demain : Électricité −146,00 €. Reste à vivre 3 767,65 €. Aucun achat noté depuis 54 jours : le reste à vivre est peut-être trop haut. Budget de la semaine prochaine à fixer.",
+    "t": "135 € par jour",
+    "b": "Demain : Électricité −146 €",
+    "g": {
+     "a": "135 €",
+     "m": "par jour",
+     "u": "jusqu'au 28 févr.",
+     "v": "3 768 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "54 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Électricité",
+      "l": "Demain",
+      "a": "−146 €"
+     },
+     {
+      "w": "1 prélèvement passé",
+      "l": "Semaine",
+      "n": "ticket prêt"
+     }
+    ],
+    "x": "recap",
+    "s": "dernier achat le 8 déc.",
     "w": "2 877,91 € / jour",
     "p": "débit le 31 janv.",
     "n": [
@@ -3754,13 +5269,38 @@
     "v": 287791,
     "q": 287791,
     "u": "31 janvier",
-    "x": "recap",
     "bt": "week"
    },
    {
     "d": "2027-02-01",
-    "t": "Demain : 139,02 € par jour jusqu'au 28 févr.",
-    "b": "Reste à vivre 3 753,65 €. Aucun achat noté depuis 55 jours : le reste à vivre est peut-être trop haut.",
+    "t": "139 € par jour",
+    "b": "Aucun achat noté depuis 55 jours",
+    "g": {
+     "a": "139 €",
+     "m": "par jour",
+     "u": "jusqu'au 28 févr.",
+     "v": "3 754 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "55 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "134,56 € / jour",
     "p": "débit le 28 févr.",
     "n": [
@@ -3827,8 +5367,35 @@
    },
    {
     "d": "2027-02-02",
-    "t": "Demain : Mutuelle −21,40 €",
-    "b": "Reste à vivre 3 739,65 €. Aucun achat noté depuis 56 jours : le reste à vivre est peut-être trop haut.",
+    "t": "144 € par jour",
+    "b": "Demain : Mutuelle −21,40 €",
+    "g": {
+     "a": "144 €",
+     "m": "par jour",
+     "u": "jusqu'au 28 févr.",
+     "v": "3 740 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "56 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Mutuelle",
+      "l": "Demain",
+      "a": "−21,40 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "139,02 € / jour",
     "p": "débit le 28 févr.",
     "n": [
@@ -3895,8 +5462,40 @@
    },
    {
     "d": "2027-02-03",
-    "t": "Demain : Remboursement Léa +480,00 €, Assurance habitation −9,60 €",
-    "b": "Reste à vivre 3 725,65 €. Aucun achat noté depuis 57 jours : le reste à vivre est peut-être trop haut.",
+    "t": "149 € par jour",
+    "b": "Demain : Remboursement Léa +480 €, Assurance habitation −9,60 €",
+    "g": {
+     "a": "149 €",
+     "m": "par jour",
+     "u": "jusqu'au 28 févr.",
+     "v": "3 726 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "57 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Remboursement Léa",
+      "l": "Demain",
+      "a": "+480 €",
+      "c": "+"
+     },
+     {
+      "w": "Assurance habitation",
+      "a": "−9,60 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "143,83 € / jour",
     "p": "débit le 28 févr.",
     "n": [
@@ -3963,8 +5562,45 @@
    },
    {
     "d": "2027-02-04",
-    "t": "Demain : Remboursement Hugo +480,00 €, Aide au logement +190,00 €, Loyer −1 350,00 €",
-    "b": "Reste à vivre 3 711,65 €. Aucun achat noté depuis 58 jours : le reste à vivre est peut-être trop haut.",
+    "t": "155 € par jour",
+    "b": "Demain : 3 opérations, −680 €",
+    "g": {
+     "a": "155 €",
+     "m": "par jour",
+     "u": "jusqu'au 28 févr.",
+     "v": "3 712 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "58 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Remboursement Hugo",
+      "l": "Demain",
+      "a": "+480 €",
+      "c": "+"
+     },
+     {
+      "w": "Aide au logement",
+      "a": "+190 €",
+      "c": "+"
+     },
+     {
+      "w": "Loyer",
+      "a": "−1 350 €"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "149,03 € / jour",
     "p": "débit le 28 févr.",
     "n": [
@@ -4031,8 +5667,34 @@
    },
    {
     "d": "2027-02-05",
-    "t": "Demain : 160,77 € par jour jusqu'au 28 févr.",
-    "b": "Reste à vivre 3 697,65 €. Aucun achat noté depuis 59 jours : le reste à vivre est peut-être trop haut.",
+    "t": "161 € par jour",
+    "b": "Aucun achat noté depuis 59 jours",
+    "g": {
+     "a": "161 €",
+     "m": "par jour",
+     "u": "jusqu'au 28 févr.",
+     "v": "3 698 €",
+     "vl": "reste à vivre",
+     "c": ""
+    },
+    "r": [
+     {
+      "w": "Noter vos achats",
+      "l": "À faire",
+      "a": "59 j",
+      "c": "F"
+     },
+     {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
+      "w": "Rien de prévu",
+      "l": "Demain"
+     }
+    ],
+    "x": "",
+    "s": "dernier achat le 8 déc.",
     "w": "154,65 € / jour",
     "p": "débit le 28 févr.",
     "n": [
