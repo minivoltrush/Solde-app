@@ -627,7 +627,7 @@ SCENES = [
   ('feuille-dividende', [A('tab', 'invest'), ('c', '[data-a=divOpen]')]), ('feuille-ligne-dividendes', [A('tab', 'invest'), ('w', '[data-a=divAll]'), A('openDetail', '2')]), ('accueil-apres-paie', [A('upMore')]),
   ('feuille-livret-depart', [A('tab', 'savings'), A('openSaving', '0'), A('editStart')]), ('feuille-livret-taux', [A('tab', 'savings'), A('openSaving', '3'), A('newRate')]),
   ('feuille-livret-modifier', [A('tab', 'savings'), A('openSaving', '1'), A('editSaving')]),
-  ('reglages-options-bulle', SET('options') + [('c', '.ft .ib')]), ('reglages-synchro', [PRE, ('etat', SYNCHRO)] + SET('sync')), ('reglages-options-test', [PRE, ('etat', SYNCHRO)] + SET('options')), ('epargne-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings')]),
+  ('reglages-options-bulle', SET('options') + [('c', '.ft .ib')]), ('reglages-options-recherche', SET('options') + [('f', '#fq', 'fantome')]), ('reglages-options-recherche-rien', SET('options') + [('f', '#fq', 'xyzzy')]), ('reglages-synchro', [PRE, ('etat', SYNCHRO)] + SET('sync')), ('reglages-options-test', [PRE, ('etat', SYNCHRO)] + SET('options')), ('epargne-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings')]),
   ('feuille-livret-synchro', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3')]), ('feuille-livret-synchro-op', [PRE, ('etat', SYNCHRO), A('tab', 'savings'), A('openSaving', '3'), A('editSop', 'yA')]),
   ('feuille-synchro-banques', [PRE, ('etat', SYNCHRO), A('syLinkOpen')]), ('feuille-synchro-accord', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple')]),
   ('feuille-synchro-comptes', [PRE, ('etat', SYNCHRO), A('syLinkOpen'), A('syBank', 'Banque Exemple'), ('f', '#sy-ret', 'https://localhost/solde?code=c0de1234'), A('syCode')]),

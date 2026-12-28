@@ -123,19 +123,42 @@ const FEATS = [
 ];
 const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'etale', 'sync', 'share', 'marks', 'cible', 'calcBar', 'loc', 'car'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : S.settings[k] !== false;
-/* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé */
-function featRow([l, sub, P0, where], gi) {
+/* Chercher une fonction : le moteur de l'Aide (calc/recherche.js) sur les lignes ci-dessus. Les mots que l'on taperait et que la ligne n'emploie
+   pas viennent de la page d'Aide de la fonction (HELP_FEATS, kw), sinon d'ici. */
+const FEAT_KW = { cascade: 'détail explication pourquoi addition point d\'interrogation', compare: 'comparer superposer mois précédent', frise: 'futur chronologie dates calendrier', vgPop: 'vacances résumé film', wkAmt: 'hebdomadaire montant', wkSep: 'trait ligne', ghost: 'retard comparaison', cone: 'incertitude probabilité',
+  dort: 'livret placer réveiller inutilisé', surplus: 'excédent reste', wrapPop: 'popup fenêtre', names: 'étiquette libellé', crop: 'agrandir échelle', frais: 'ancien vieux flou', oled: 'dark nuit thème écran', live: 'animation couleur épaisseur', calcBar: 'calculatrice addition soustraction signe', featCol: 'pokemon carte booster display jeu', age: 'ancienneté durée' };
+const featTxt = l => l.replace(/ <.*/, ''), featHere = g => g[2][0][0] !== 'share' || !!(BR && BR.setShareIn);
+let featIx = null; /* l'index, fait une fois : les lignes ne changent pas en cours de route */
+function featFind(q) {
+  if (!featIx) featIx = E.finder([].concat(...FEATS.map(([, L], a) => L.map((g, b) => ({ g, gi: a + '.' + b, t: featTxt(g[0]), s: g[1], kw: g[2].map(([k]) => FEAT_KW[k] || (HELP_FEATS.find(x => x.k === k) || {}).kw || '').join(' '), p: g[2].map(([, n, d]) => n ? [featTxt(n), d] : d) })))).concat({ sync: 1, t: 'Synchro bancaire', s: 'En pause', kw: 'banque connexion automatique relevé' }));
+  return featIx.find(q, 40).filter(r => r.p.sync || featHere(r.p.g));
+}
+/* une ligne : titre et info-bulle, phrase, interrupteur ; dessous, les pastilles du groupe s'il est allumé. hit : trouvée par la recherche, {
+   q : ce qui est cherché, montré en bleu, cut : la phrase qui y répond, à la place du sous-titre } */
+function featRow([l0, sub0, P0, where], gi, hit) {
+  const l = hit ? helpTx(featTxt(l0), hit.q) + l0.slice(featTxt(l0).length) : l0, sub = hit ? helpTx(hit.cut || sub0, hit.q) : sub0;
   /* en veille avec la carte à débit différé : la ligne le dit, le réglage reste */
   const zz = cdOn(), P = zz ? P0.filter(([k]) => !CD_OFF.has(k)) : P0; if (!P.length) return `<div class="ft" style="opacity:.5"><div class="ft-r"><span class="grow"><span class="ft-t">${l}</span><span class="sub">En veille avec la carte à débit différé</span></span></div></div>`;
   const one = P0.length === 1, on = P.some(([k]) => featVal(k)), txt = one ? P[0][2] : P.map(([, n, d]) => n.replace(/ <.*/, '') + ' : ' + d).join('\n') + (where ? '\n' + where : '');
-  const sw = `<input class="sw" type="checkbox" role="switch" aria-label="${l.replace(/ <.*/, '')}" ${one ? `data-ch="${P[0][0]}"` : `data-ch="featGrp" data-v="${gi}"`} ${on ? 'checked' : ''}>`;
+  const sw = `<input class="sw" type="checkbox" role="switch" aria-label="${featTxt(l0)}" ${one ? `data-ch="${P[0][0]}"` : `data-ch="featGrp" data-v="${gi}"`} ${on ? 'checked' : ''}>`;
   return `<div class="ft"><div class="ft-r"><span class="grow"><span class="ft-t">${l}${info(txt)}</span><span class="sub">${sub}</span></span><label class="ft-s">${sw}</label></div>${!one && on ? `<div class="ft-p">${P.filter(p => !p[3] || featVal(p[3])).map(([k, n]) => `<label class="ft-c${featVal(k) ? ' on' : ''}"><input type="checkbox" data-ch="${k}" ${featVal(k) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>` : ''}</div>`;
 }
-function pageOptions() {
-  const sync = SY_ON ? (syPre() ? featRow(['Synchro bancaire <span class="beta">BETA</span>', 'Vos livrets mis à jour depuis la banque', [['sync', '', 'Versions de test seulement, par Enable Banking : opérations importées et signalées, solde de la banque. Vos saisies à la main restent. Réglages › Synchro bancaire.']]], '') : '')
+const featSync = () => SY_ON ? (syPre() ? featRow(['Synchro bancaire <span class="beta">BETA</span>', 'Vos livrets mis à jour depuis la banque', [['sync', '', 'Versions de test seulement, par Enable Banking : opérations importées et signalées, solde de la banque. Vos saisies à la main restent. Réglages › Synchro bancaire.']]], '') : '')
     : '<div class="ft" style="opacity:.5"><div class="ft-r"><span class="grow"><span class="ft-t">Synchro bancaire <span class="beta">BETA</span></span><span class="sub">En pause</span></span><label class="ft-s"><input class="sw" type="checkbox" role="switch" aria-label="Synchro bancaire" disabled></label></div></div>';
-  return `${featModelsHTML()}${FEATS.map(([t, L], a) => `<section><h2>${t}${t === 'En test' ? info('Des fonctions encore en rodage, hors des modèles : leurs chiffres peuvent changer d\'une version à l\'autre.') : ''}</h2>${L.map((g, b) => g[2][0][0] === 'share' && !(BR && BR.setShareIn) ? '' : featRow(g, a + '.' + b)).join('')}${t === 'En test' ? sync : ''}</section>`).join('')}`;
+/* la page : la recherche en tête ; vide, le modèle puis toutes les fonctions */
+function featBody() {
+  const q = (ui.fq || '').trim();
+  if (q.length < 2) return `${featModelsHTML()}${FEATS.map(([t, L], a) => `<section><h2>${t}${t === 'En test' ? info('Des fonctions encore en rodage, hors des modèles : leurs chiffres peuvent changer d\'une version à l\'autre.') : ''}</h2>${L.map((g, b) => featHere(g) ? featRow(g, a + '.' + b) : '').join('')}${t === 'En test' ? featSync() : ''}</section>`).join('')}`;
+  const R = featFind(q), H = R.map(r => r.p.sync ? featSync() : featRow(r.p.g, r.p.gi, { q, cut: r.cut })).filter(Boolean);
+  return `<section class="fq-l"><div class="dt-k" role="status">${H.length ? H.length + (H.length > 1 ? ' fonctions' : ' fonction') : 'Aucune fonction'}</div>${H.join('') || `<div class="hp-no">${esc(fine('Rien sur « ' + q + ' » parmi les fonctions optionnelles. L\'Aide couvre toute l\'app.'))}</div><button class="btn" data-a="fqHelp">Chercher dans l'Aide</button>`}</section>`;
 }
+const pageOptions = () => `<div class="hq${ui.fq ? ' on' : ''}">${HQ_I}<input id="fq" data-in="fq" value="${esc(ui.fq || '')}" placeholder="Chercher une fonction" aria-label="Chercher une fonction" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60"><button data-a="fqClear" aria-label="Effacer la recherche">×</button></div><div id="fq-r">${featBody()}</div>`;
+/* pendant qu'on tape : seule la liste change, le clavier reste ouvert */
+function featLive() { const r = document.getElementById('fq-r'), x = document.querySelector('.hq'); if (r) r.innerHTML = featBody(); if (x) x.classList.toggle('on', !!ui.fq); }
+Object.assign(A, {
+  fqClear: () => { ui.fq = ''; render(); const el = document.getElementById('fq'); if (el) el.focus(); return true; },
+  fqHelp: () => { const q = ui.fq; A.sub('help'); ui.hq = q; }
+});
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
   /* un groupe entier : coupé, tout s'éteint ; remis, ses fonctions d'office (toutes s'il n'en a pas) */

@@ -54,7 +54,9 @@ let mirLive = false;
 /* Mode test : drapeau et données fictives à part (socle/mode-test.js) ; fixé au chargement, changé seulement en rechargeant la page */
 const DEMO_ON = 'solde.demoOn', DEMO_KEY = 'solde.demo';
 let demo = false;
-function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.normPay(JSON.parse(t)); } catch (e) {} if (!st || !(st.anchor >= T() - 7)) { st = E.demo(T()); try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} } S = tripLive(tripUp(st)); }
+/* les données fictives vont toujours jusqu'à aujourd'hui : elles continuent là où le test les a laissées (E.demoTo), ou sont refaites après un mois sans ouvrir le test */
+const demoNext = st => { try { return E.demoTo(st, T(), Date.now()); } catch (e) { return st; } };
+function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.normPay(JSON.parse(t)); } catch (e) {} const was = st; st = demoNext(st && st.anchor >= T() - 31 ? tripUp(st) : E.demo(T())); if (st !== was) try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} S = tripLive(st); }
 function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); E.enOld(S, T()); E.cardOld(S); E.locSafe(S); E.carSafe(S); S = tripLive(tripUp(S)); } } catch (e) { storageOk = false; } }
 function keep() { const t = JSON.stringify(S); if (demo) { localStorage.setItem(DEMO_KEY, t); return; } if (mirLive) try { BR.mirrorPut(t); } catch (e) {} try { localStorage.setItem(KEY, t); } catch (e) { keepFull(t); } }
 /* plus de place : les cours gardés (ils se retéléchargent) et le mode test la laissent aux données ; sinon le dire, sans rien perdre en mémoire */

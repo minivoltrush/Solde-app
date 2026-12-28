@@ -372,6 +372,15 @@ def aide(b):
         st=json.loads(G.STATE); nom.startswith('avec') and G.CARTE(st); pg.goto(url); pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300)
         r=pg.evaluate(AIDE); print('aide', nom, ':', r['pages'], 'pages,', r['boutons'], 'boutons'); errs+=['aide '+nom+' : '+x for x in r['out']]
         if nom.startswith('avec'): ctx.close(); continue
+        # la recherche des fonctions optionnelles : le clavier reste, l'interrupteur trouvé marche, « × » et le retour la vident
+        vf=lambda n,c:None if c else errs.append('fonctions, recherche : '+n); trouve=lambda: pg.evaluate("[...document.querySelectorAll('#fq-r .sw')].map(e=>e.getAttribute('aria-label'))")
+        pg.goto(url); pg.wait_for_timeout(300); act('tab','settings'); act('sub','options'); pg.click('#fq')
+        for mot,nom in [('leasing','Voiture et leasing'),('impot','Fiscalité'),('nuit','Mode sombre OLED'),('pokmon','Collections Pokémon'),('fantome','Repères'),('locataire','Vos locations'),('krach','Et si le marché chutait ?')]:
+            pg.fill('#fq',''); pg.keyboard.type(mot,delay=3); vf(mot+' ne trouve pas '+nom,nom in trouve()[:2])
+        vf('le champ perd le clavier en tapant',pg.evaluate("document.activeElement.id")=='fq'); pg.fill('#fq','nuit'); pg.locator('#fq-r .sw').first.click(); pg.wait_for_timeout(120)
+        vf('l\'interrupteur trouvé ne marche pas',pg.evaluate("document.documentElement.classList.contains('oled')") and pg.input_value('#fq')=='nuit'); pg.locator('#fq-r .sw').first.click(); pg.wait_for_timeout(80)
+        pg.fill('#fq','widget'); vf('rien de trouvé ne mène pas à l\'Aide',trouve()==[] and pg.locator('[data-a=fqHelp]').count()==1); pg.click('[data-a=fqHelp]'); vf('la recherche ne suit pas dans l\'Aide',pg.input_value('#hq')=='widget')
+        act('sub','options'); vf('la recherche reste au retour',pg.input_value('#fq')=='' and pg.locator('#fq-r h2').count()>5)
         va=lambda n,c:None if c else errs.append('aide : '+n); pg.goto(url); pg.wait_for_timeout(300); act('tab','settings'); act('sub','help'); pg.click('#hq'); pg.keyboard.type('annulée puis rendue',delay=5)
         va('le champ perd le clavier en tapant',pg.evaluate("document.activeElement.id")=='hq'); va('rien de trouvé en tapant',pg.locator('#hq-r [data-at]').count()>0); pg.keyboard.press('Enter'); va('Entrée garde le clavier',pg.evaluate("document.activeElement.id")!='hq')
         pg.locator('#hq-r .hp-r').first.click(); pg.wait_for_timeout(150); y=pg.evaluate("(document.getElementById('hp-at')||document.body).getBoundingClientRect().top"); va('la page ne s\'ouvre pas au paragraphe trouvé (%d)'%y,0<=y<=90 and pg.locator('#hp-at mark').count()>0)
