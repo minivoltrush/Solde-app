@@ -655,6 +655,8 @@ SCENES = [
   ('guide-bourse', [A('tab', 'invest'), A('bgOpenNew')]),
 ] + [('guide-' + g, [A('guideStart', g)]) for g in ['update', 'hist', 'savings', 'invest', 'patri']] + [
   ('guide-update-2', [A('guideStart', 'update'), A('guideNext')]),
+] + [('guide-echeance-%d' % (k + 1), [('etat', NEUF), A('guideStart', 'echeance')] + x) for k, x in enumerate((lambda N, o, m, l, a, d, s: [[], [o], [o, m], [o, m, N], [o, m, l], [o, m, l, a, N], [o, m, l, a, N, d], [o, m, l, a, N, d, s], [o, m, l, a, N, d, s, N], [o, m, l, a, N, d, s, N, N], [o, m, l, A('guideEnd')]])(A('guideNext'), A('newExtra'), A('opKind', 'rule'), A('tpl', 'Loyer'), ('f', '#f-amount', '740'), A('formSet', '15', k='day'), A('saveOp')))] + [
+  ('guide-echeance-mois', [('etat', NEUF), A('guideStart', 'echeance'), A('newExtra'), A('opKind', 'rule'), A('tpl', 'Taxe foncière'), ('f', '#f-amount', '900'), A('guideNext'), A('formSet', '15', k='day')]), ('guide-echeance-rejoue', [A('guideStart', 'echeance')]), ('explication', [A('filmShow')]), ('explication-3', [A('filmShow'), A('filmTo', '2')]), ('feuille-op-vers-mois', [A('newExtra'), ('f', '#f-amount', '12,5'), ('f', '#f-label', 'Presse'), A('opKind', 'rule')]), ('feuille-op-retour', [A('newExtra'), ('f', '#f-label', 'Presse'), A('opKind', 'rule'), A('opKind', 'extra')]),
 ] + [('guide-poche-%d' % (k + 1), [('etat', SANS), A('guideStart', 'poche')] + x) for k, x in enumerate((lambda N, n, a, i: [[], [N], [N, N], [N, N, N], [N, N, N, n, N], [N, N, N, n, N, a, N], [N, N, N, n, N, a, N, N], [N, N, N, n, N, a, N, N, i, N], [N, N, N, n, N, a, N, N, i, N, A('potSave')]])(A('guideNext'), ('f', '#pn-n', 'PC portable'), ('f', '#pn-a', '800'), ('f', '#pn-i', '300')))] + [
   ('guide-poche-premiere-fois', [('etat', lambda s: (SANS(s), s['settings'].pop('gd'))), A('tab', 'savings'), A('potNew')]), ('guide-poche-manque', [('etat', lambda s: (SANS(s), s['settings'].pop('gd'))), A('tab', 'savings'), A('potNew'), A('potSave')]),
   ('guide-projet', [('etat', lambda s: (AISE(s), s.update(projects=[]))), A('guideStart', 'projet')]), ('guide-projet-2', [('etat', lambda s: (AISE(s), s.update(projects=[]))), A('guideStart', 'projet'), A('guideNext')]), ('guide-projet-3', [('etat', lambda s: (AISE(s), s.update(projects=[]))), A('guideStart', 'projet'), A('guideNext'), A('guideNext')]), ('guide-projet-premiere-fois', [('etat', lambda s: (AISE(s), s.update(projects=[]), s['settings'].pop('gd'))), A('tab', 'savings'), A('projNew'), A('pjTo', 'sav')]),
@@ -693,7 +695,7 @@ CHANGES = [
   ('late', [A('openUpdate'), ('ch', '[data-ch=late]', None)]), ('passed', [A('openUpdate'), ('ch', '[data-ch=passed]', None)]),
   ('tripIco', [A('newTrip'), CH('tripIco', val='🎄🎁')]), ('tmSw', TR() + [A('tmOpen'), CH('tmSw', 'real', chk=False)]), ('tmDay', TR(dict(FETE, days={'20797': 3000})) + [A('tmOpen'), ('ch', '.tr-sel', '20798')]), ('mvRule', [A('moveNew'), CH('mvRule', chk=True)]), ('featGrp', SET('options') + [CH('featGrp', v='1.1', chk=False)]), ('sync', [PRE, ('etat', SYNCHRO)] + SET('options') + [CH('sync', chk=False)]), ('mvSeen', [A('moveEdit', 'v1'), CH('mvSeen', chk=True)]),
   ('virement-champ', [A('moveNew'), ('chs-in', 'lab', 'Essai')]),
-  ('obDaily', [CH('obDaily', chk=False)]), ('obNotif', [CH('obNotif', chk=False)]),
+  ('obNotif', [CH('obNotif', chk=False)]),
   ('bgOpen', [A('tab', 'invest'), A('bgOpenNew'), CH('bgOpen', val='2025-01-01')]), ('bgRetire', [A('tab', 'invest'), A('bgOpenNew'), CH('bgRetire', val='a2040')]),
   ('bgAbroad', [A('tab', 'invest'), A('bgOpenNew'), CH('bgAbroad', chk=True)]), ('bgAttach', [A('tab', 'invest'), A('bgOpenNew'), CH('bgAttach', chk=True)]),
   ('rpSub', [A('rpOpen'), CH('rpSub', val='Pour Papa et Maman')]), ('rpRound', [A('rpOpen'), CH('rpRound', chk=True)]), ('rpMono', [A('rpOpen'), CH('rpMono', chk=True)]),
@@ -915,8 +917,8 @@ def run(out):
         if not PART:
             # premier lancement : visite d'accueil, puis import d'un fichier
             load(None); cur[0] = 'premier lancement'; write('ecran-premier-lancement.html', html())
-            step(A('obNext')); step(A('obNext')); write('ecran-premier-lancement-choix.html', html()); step(A('netPick', 'use')); step(A('obNext')); write('ecran-premier-lancement-2.html', html())
-            load(None); step(A('obNext')); step(A('netPick', 'cut')); step(A('obNext')); step(A('obBack')); write('ecran-premier-lancement-coupe.html', html())
+            [step(A('filmTo', '3')), write('ecran-premier-lancement-explication.html', html())]; step(A('obNext')); write('ecran-premier-lancement-soldes.html', html()); step(('f', '#obb0', '1640')); step(A('obNext')); step(('f', '#ob-pay', '2026-12-28')); step(('f', '#ob-sal', '1980')); write('ecran-premier-lancement-paie.html', html()); step(A('obNext')); write('ecran-premier-lancement-jour.html', html()); step(A('obNext')); step(A('obNext')); write('ecran-premier-lancement-choix.html', html()); step(A('netPick', 'use')); step(A('obNext')); settle(); write('ecran-premier-lancement-2.html', html())
+            load(None); step(A('obNext')); step(('f', '#obb0', '1640')); step(A('obNext')); step(('f', '#ob-pay', '2026-12-28')); [step(A('obNext')) for _ in range(2)]; step(A('netPick', 'cut')); write('ecran-premier-lancement-coupe.html', html())
             load(None); step(('fichier', 'input[type=file]', os.path.join(ROOT, 'test', 'fixture.json'))); pg.wait_for_timeout(200); write('ecran-import.html', html())
         b.close()
     write('erreurs.txt' if PART is None else 'erreurs-%d.txt' % PART, '\n'.join(errs) + ('\n' if errs else ''))

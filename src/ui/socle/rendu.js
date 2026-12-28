@@ -27,7 +27,7 @@ function render() {
   }
   if (S) { app.insertAdjacentHTML('beforeend', (demo ? demoBand() : '') + wizHTML() + pwHTML() + avHTML() + bgHTML() + bwHTML() + pickerHTML()); ui.wizSeen = !!(ui.wiz || ui.pw || ui.av || ui.bg || ui.bw); if (ui.picker) pickFilter(); }
   const s2 = document.querySelector('.sheet'); if (s2 && top) s2.scrollTop = top;
-  coach(); guideShow();
+  coach(); guideShow(); filmOn();
   const auto = !ui.guide && document.querySelector('.sheet.enter [data-auto]'); if (auto) setTimeout(() => auto.focus(), 60); /* pas de clavier pendant un guide */
   try { segsFix(); } catch (e) {}
   try { msPaint(); } catch (e) {}

@@ -36,7 +36,7 @@ src/
     patrimoine/   patrimoine.js · virements.js · paliers.js · collections-marche.js · collections-zebradex.js · collections-ecran.js
     reglages/     reglages.js · comptes.js · paies.js · notifications.js · donnees.js · premier-lancement.js · mise-a-jour-app.js · journal-des-versions.js (LOG)
     (chaque sous-page de Budget ou de Réglages est une fonction pageXxx dans le fichier de son domaine ; settings() garde l'accueil et la table)
-    aide/         visite.js · guides.js (GUIDES) · guides-pas-a-pas.js · aide.js · fonctions.js (HELP_FEATS)
+    aide/         visite.js · film.js (l'explication animée) · guides.js (GUIDES) · guides-pas-a-pas.js · aide.js · fonctions.js (HELP_FEATS)
     ia/           ia.js · page.js · quotidien.js · bourse.js · export.js
     android/      notifications.js (fullPlan, syncNotif) · widgets.js (widgetSnap)
   style.css, banks.json, zb.js, archivo.woff2

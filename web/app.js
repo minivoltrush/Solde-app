@@ -49,7 +49,7 @@ function audTrack() {
   auditBal = cur;
 }
 const ui = { sub: '', coach: null, detail: null, tab: 'home', sheet: null, form: {}, range: 'cycle', hover: null, flash: '', error: '', resetArm: false,
-  ob: { step: 0, notif: true, banks: [{ name: 'Banque principale', balance: '' }], pay: '', payDay: '27', salary: '', daily: true, dailyAmount: '13,00' },
+  ob: { step: 0, notif: true, banks: [{ name: 'Banque principale', balance: '' }], pay: '', payDay: '27', salary: '', dailyAmount: '15' },
   search: { q: '', results: [], busy: false, error: '' }, invBusy: false, invError: '' };
 
 /* Miroir vers le PC (reglages/miroir.js) : actif, chaque écriture part aussi au serveur du téléphone */
@@ -217,7 +217,7 @@ function render() {
   }
   if (S) { app.insertAdjacentHTML('beforeend', (demo ? demoBand() : '') + wizHTML() + pwHTML() + avHTML() + bgHTML() + bwHTML() + pickerHTML()); ui.wizSeen = !!(ui.wiz || ui.pw || ui.av || ui.bg || ui.bw); if (ui.picker) pickFilter(); }
   const s2 = document.querySelector('.sheet'); if (s2 && top) s2.scrollTop = top;
-  coach(); guideShow();
+  coach(); guideShow(); filmOn();
   const auto = !ui.guide && document.querySelector('.sheet.enter [data-auto]'); if (auto) setTimeout(() => auto.focus(), 60); /* pas de clavier pendant un guide */
   try { segsFix(); } catch (e) {}
   try { msPaint(); } catch (e) {}
@@ -235,7 +235,7 @@ function amountBox(id, value, attrs, cls, pre) {
 function sheetHTML() {
   if (!ui.sheet) { shownSheet = null; return ''; }
   const enter = shownSheet !== ui.sheet ? ' enter' : ''; shownSheet = ui.sheet;
-  const inner = { etal: etSheet, vgif: vpSheet, mark: markSheet, again: againSheet, achat: buySheet, cdtot: cdTotSheet, cdset: cdSetSheet, bk: dvSheet, bkopen: dvOpenSheet, sit: sitSheet, bdest: bdEstSheet, bdev: bdEvSheet, bdpay: bdPaySheet, bdrules: bdRulesSheet, bdlink: bdLinkSheet, loset: loSetSheet, lorent: loRentSheet, lowk: loWkSheet, loend: loEndSheet, loco: loCoSheet, lodef: loDefSheet, carpl: caPlSheet, carsign: caSignSheet, carkm: caKmSheet, carval: caValSheet, carend: caEndSheet, pot: potSheet, potnew: potNewSheet, potbuy: potBuySheet, pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, pjkind: pjKindSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripadj: tmSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, prevenir: soSheet, mesure: mesureSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, news: newsSheet, ord: ordSheet, syLink: syLinkSheet }[ui.sheet]();
+  const inner = { film: filmSheet, etal: etSheet, vgif: vpSheet, mark: markSheet, again: againSheet, achat: buySheet, cdtot: cdTotSheet, cdset: cdSetSheet, bk: dvSheet, bkopen: dvOpenSheet, sit: sitSheet, bdest: bdEstSheet, bdev: bdEvSheet, bdpay: bdPaySheet, bdrules: bdRulesSheet, bdlink: bdLinkSheet, loset: loSetSheet, lorent: loRentSheet, lowk: loWkSheet, loend: loEndSheet, loco: loCoSheet, lodef: loDefSheet, carpl: caPlSheet, carsign: caSignSheet, carkm: caKmSheet, carval: caValSheet, carend: caEndSheet, pot: potSheet, potnew: potNewSheet, potbuy: potBuySheet, pend: pendSheet, week: weekSheet, rb: rbSheet, chk: chkSheet, aud: audSheet, rc: rcSheet, wif: wifSheet, proj: projSheet, pjkind: pjKindSheet, yrPop: yrPopSheet, move: moveSheet, histedit: histEditSheet, acct: acctSheet, sdetail: savingDetail, zbpick: zbPickSheet, patri: patriSheet, order: orderSheet, badd: bourseAddSheet, recv: recvSheet, trip: tripSheet, tripadj: tmSheet, tripop: tripOpSheet, sop: sopSheet, srate: srateSheet, saving: savingSheet, pay: paySheet, detail: detailSheet, prevenir: soSheet, mesure: mesureSheet, op: opSheet, update: updateSheet, bank: bankSheet, hbank: hBankSheet, rav: ravSheet, mix: mixSheet, abo: aboSheet, prog: progSheet, wrapPop: wrapPopSheet, div: divSheet, holding: holdingSheet, import: importSheet, appMaj: appMajSheet, news: newsSheet, ord: ordSheet, syLink: syLinkSheet }[ui.sheet]();
   return `<div class="scrim${enter}" data-a="close"></div><div class="sheet${enter}" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div>`;
 }
 const head = t => `<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:18px">${t}</strong><button class="link" data-a="close">Fermer</button></div>`;
@@ -467,7 +467,7 @@ const A = {
   undo: () => { if (prev) { S = prev; prev = null; save(); ui.flash = 'Annulé'; } },
   noflash: () => { ui.flash = ''; },
   close: () => { ui.sheet = null; },
-  formSet: (v, el) => { if (ui.sheet === 'saving' && el.dataset.k === 'type' && v === 'parts' && ui.form.k === undefined) { openParts(null); return; } if (ui.sheet === 'saving' && el.dataset.k === 'type' && v === 'av' && ui.form.k === undefined) { openAv(null); return; } ui.form[el.dataset.k] = v; ui.form.error = ''; },
+  formSet: (v, el) => { if (ui.sheet === 'saving' && el.dataset.k === 'type' && v === 'parts' && ui.form.k === undefined) { openParts(null); return; } if (ui.sheet === 'saving' && el.dataset.k === 'type' && v === 'av' && ui.form.k === undefined) { openAv(null); return; } ui.form[el.dataset.k] = v; ui.form.error = ''; guidePick(el.dataset.k); },
   openPicker: v => { ui.picker = { key: v, q: '' }; },
   closePicker: () => { ui.picker = null; },
   pickBank: v => { ui.form[ui.picker.key] = v; ui.picker = null; },
@@ -787,7 +787,7 @@ function home() {
   if (s.neg !== null) alerts.push(alNeg(s));
   if (s.age >= 7) alerts.push(alStale(s));
   if (s.card) { const h = cdAsk(); if (h) alerts.push(h); }
-  const steps = [[S.monthly.length > 0, 'Ajoutez ce qui revient chaque mois', 'Loyer, abonnements, remboursements.', 'newRule', '']];
+  const some = S.monthly.length > 0, steps = [[some, 'Ajoutez ce qui revient chaque mois', some ? 'Les autres : ' + (s.card ? 'dans Budget, « Chaque mois ».' : '+, puis « Chaque mois ». Tant qu\'il en manque, vos chiffres sont trop hauts.') : 'Loyer, abonnement : on vous montre comment.', some || s.card ? 'newRule' : 'guideStart', some || s.card ? '' : 'echeance']];
   if (BR) steps.push([S.notif.on, 'Activez la notification du soir', 'Votre reste à vivre, sans ouvrir l\'app.', 'sub', 'notif']);
   steps.push(s.card ? [S.card.ops.some(o => !o.init), 'Notez vos achats par carte', 'Un montant suffit : le reste à vivre suit.', 'buyNew', ''] : [S.history.length > 1, 'Mettez vos soldes à jour de temps en temps', 'Le bouton en haut garde le calcul juste.', 'openUpdate', ''], [(S.savings || []).length > 0, 'Ajoutez vos livrets', 'Onglet Épargne : plafonds et intérêts.', 'tab', 'savings'], [S.invest.holdings.length > 0, 'Suivez vos ETF et actions', 'Facultatif, dans l\'onglet Bourse.', 'tab', 'invest']);
   const guide = S.settings.guide === false ? '' : `<section id="c-guide" style="margin-top:20px;border:1.5px solid #101114;border-radius:18px;padding:12px 14px 6px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Pour bien démarrer</h2><button class="link" data-a="guideOff">Masquer</button></div>${steps.map(([done, l, sub, a, v], n) => `<button class="row" data-a="${a}" data-v="${v}"><span class="num ${done ? 'up' : 'pos'}" style="width:22px;font-size:20px">${done ? '✓' : n + 1}</span><span class="grow"${done ? ' style="color:#575A63"' : ''}>${l}<span class="sub">${sub}</span></span></button>`).join('')}</section>`;
@@ -1054,9 +1054,11 @@ function ruleWhen(f) {
     (open && ev > 1 ? `<div class="dg-h"><span>La prochaine fois, en</span></div><div class="dg m${ev}" role="group" aria-label="Mois de la prochaine fois">${ruleMonths(d, ev).map(k => { const on = f.mk !== '' && (k - Number(f.mk)) % ev === 0; return `<button class="dg-d${on ? ' on' : ''}" data-a="formSet" data-k="mk" data-v="${k}" aria-pressed="${on}">${MOIS_C[k % 12]}</button>`; }).join('')}</div>` : '');
 }
 function opSheet() {
-  const f = ui.form, neuf = f.mode === 'rule' && !f.id, title = { extra: f.id ? 'Opération exceptionnelle' : 'Nouvelle opération exceptionnelle', rule: f.id ? 'Échéance régulière' : 'Nouvelle échéance régulière', occ: 'Ce mois-ci' }[f.mode];
+  const f = ui.form, neuf = f.mode === 'rule' && !f.id, title = { extra: f.id ? 'Opération exceptionnelle' : 'Nouvelle opération', rule: f.id ? 'Échéance régulière' : 'Nouvelle opération', occ: 'Ce mois-ci' }[f.mode];
+  /* ce qui s'ajoute avec + arrive une fois, ou revient : le choix d'abord, ce qui est déjà écrit suit */
+  const kind = f.id || f.mode === 'occ' ? '' : `<div class="segs op-k" role="group" aria-label="Une fois, ou chaque mois">${[['extra', 'Une fois'], ['rule', 'Chaque mois']].map(([k, l]) => `<button class="seg${f.mode === k ? ' on' : ''}" data-a="opKind" data-v="${k}" aria-pressed="${f.mode === k}">${l}</button>`).join('')}</div>`;
   const amt = amountBox('f-amount', f.amount, `data-in="form" data-v="amount"${neuf ? '' : ' data-auto'} aria-label="Montant"`, f.sign === 'in' ? 'plus' : 'minus', f.sign === 'in' ? '+' : '\u2212'), lab = field('Libellé', 'f-label', 'label', 'text', neuf ? 'placeholder="choisir ou écrire"' : '');
-  return head(title) + (neuf ? signChips() + lab + ruleExHTML(f) + amt : amt + signChips() + lab) +
+  return head(title) + kind + (neuf ? signChips() + `<div class="op-q">${lab}${ruleExHTML(f)}</div>` + amt : amt + signChips() + lab) +
     (f.mode === 'rule' ? ruleWhen(f) : field('Date', 'f-date', 'date', 'date', `min="${E.iso(opMin())}"`)) +
     (f.mode !== 'occ' && f.sign === 'out' ? `<label class="lab" for="f-dest">Destination<select id="f-dest" class="in" style="flex:0 1 210px;text-align:right;font-size:14px" data-in="form" data-v="dest"><option value="">Dépense</option>${(S.savings || []).map(a => `<option value="${esc(a.id)}" ${f.dest === a.id ? 'selected' : ''}>Vers ${esc(a.name || (E.SAVING_TYPES[a.type] || {}).label || 'livret')}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}${(S.invest.accounts || []).filter(x => x.env !== 'Assurance vie').map(x => `<option value="i:${esc(x.id)}" ${f.dest === 'i:' + x.id ? 'selected' : ''}>Vers ${esc(envName(x.env) || 'Bourse')}${x.bank ? ' · ' + esc(x.bank) : ''}</option>`).join('')}${f.dest === 'bourse' ? '<option value="bourse" selected>Vers la Bourse (sans compte)</option>' : ''}</select></label>${f.dest && f.dest.startsWith('i:') ? '<div class="mut">Compté dans les versements et les espèces du compte, à sa date.</div>' : f.dest && f.dest !== 'bourse' ? '<div class="mut">Ajoutée automatiquement aux opérations du livret, à la même date.</div>' + potChips(f.dest, f.pot, 'pot') : f.dest === 'bourse' ? '<div class="mut">Choisissez le compte de Bourse pour compter ce versement.</div>' : ''}` : '') +
     (f.mode === 'rule' && cdOn() && f.sign === 'out' && !f.dest && !f.act ? `<label class="row cd-q"><span class="grow">Payée avec la carte<span class="sub">${f.card ? 'Comptée dans le débit du mois' : 'Non : prélevée directement sur le compte'}</span></span><input class="sw" type="checkbox" role="switch" data-ch="ruleCard" ${f.card ? 'checked' : ''}></label>` : '') +
@@ -1140,9 +1142,11 @@ function opFrom(id) { const s = E.summary(S, T()); return E.ops(S, S.anchor, s.n
 Object.assign(A, {
   newExtra: () => { ui.form = Object.assign(nf(), { mode: 'extra', sign: 'out', amount: '', label: '', date: E.iso(Math.max(T(), opMin())) }); ui.sheet = 'op'; ui.flash = ''; },
   /* un exemple : le nom, et sa fréquence tant que vous ne l'avez pas choisie (evSet) ; puis le montant, s'il manque */
-  tpl: v => { const f = ui.form, x = RULE_EX.out.concat(RULE_EX.in).find(e => e[0] === v); f.label = v; f.error = ''; if (!f.evSet) f.every = x ? x[1] : 1; if (!String(f.amount || '').trim()) setTimeout(() => { const a = document.getElementById('f-amount'); if (a) a.focus(); }, 30); },
+  tpl: v => { const f = ui.form, x = RULE_EX.out.concat(RULE_EX.in).find(e => e[0] === v); f.label = v; f.error = ''; if (!f.evSet) f.every = x ? x[1] : 1; if (!String(f.amount || '').trim()) setTimeout(() => { const a = document.getElementById('f-amount'); if (a) a.focus(); }, 30); guidePick('tpl'); },
   ruleEv: v => { ui.form.every = Number(v); ui.form.evSet = true; },
   newRule: () => { ui.form = Object.assign(nf(), { mode: 'rule', sign: 'out', amount: '', label: '', every: 1, mk: '', day: '' }); ui.sheet = 'op'; },
+  /* une fois ou chaque mois : le montant, le sens et le nom restent ; la date ou le jour se choisit de nouveau */
+  opKind: v => { const f = ui.form; if (f.id || f.mode === v) return; const o = f.keep || {}, k = { amount: f.amount, label: f.label, sign: f.sign, dest: f.dest || '', pot: f.pot || '' }; (v === 'rule' ? A.newRule : A.newExtra)(); Object.assign(ui.form, o, k, { keep: f.mode === 'rule' ? { day: f.day, every: f.every, evSet: f.evSet, mk: f.mk } : { date: f.date } }); },
   editRule: v => { const r = S.monthly.find(x => x.id === v), a0 = E.amtAt(r, ruleNext(r, 1)[0]); ui.form = Object.assign(nf(), { mode: 'rule', id: r.id, effN: 0, stopN: 0, resN: 0, act: '', dest: r.dest || '', pot: E.potLast(r), card: r.card != null, sign: a0 > 0 ? 'in' : 'out', amount: plain(Math.abs(a0)), label: r.label, day: r.ap ? 'ap' : String(r.day), every: r.every || 1, mk: r.every > 1 ? r.mk || 0 : '', dayOpen: '' }); ui.sheet = 'op'; },
   editOp: v => {
     const e = opFrom(v); if (!e) return;
@@ -1151,10 +1155,11 @@ Object.assign(A, {
   },
   saveOp: () => {
     const f = ui.form, m = parse(f.amount), sg = f.sign === 'in' ? 1 : -1, n = E.copy(S);
-    if (!(m > 0)) { f.error = 'Indiquez un montant.'; return; }
-    if (f.mode !== 'occ' && !f.label.trim()) { f.error = 'Indiquez un libellé.'; return; }
+    const miss = (id, say) => { f.error = say; guideMiss(id, say); };
+    if (!(m > 0)) return miss('f-amount', 'Indiquez un montant.');
+    if (f.mode !== 'occ' && !f.label.trim()) return miss('f-label', 'Indiquez un libellé.');
     if (f.mode === 'rule') {
-      const sh = formShape(f); if (!sh) { f.error = parseInt(f.day, 10) ? 'Choisissez le mois de la prochaine fois.' : 'Choisissez le jour du mois.'; return; }
+      const sh = formShape(f); if (!sh) return miss(parseInt(f.day, 10) ? 'mk' : 'day', parseInt(f.day, 10) ? 'Choisissez le mois de la prochaine fois.' : 'Choisissez le jour du mois.');
       const d = sh.day, ev = sh.every, per = { every: ev, mk: sh.mk };
       let msg = f.id ? 'Échéance modifiée' : 'Échéance ajoutée';
       if (f.id) {
@@ -11531,6 +11536,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.4.8', '28 déc.', ['Premier lancement : une explication animée de quinze secondes, puis quatre questions courtes.', 'Premier lancement : l\'app vous fait ajouter une première échéance à sa vraie place, et montre ce qu\'elle change.', 'Bouton + : « Une fois » ou « Chaque mois », sans quitter la feuille.', 'Aide : l\'explication animée et le guide « Ajouter une échéance » se revoient quand vous voulez.']],
   ['4.4.7', '28 déc.', ['Notification du jour : un tableau, toujours dans le même ordre : par jour, à faire, demain, la semaine.', 'Notification : le montant par jour reste le titre, sauf la veille de la paie ou si le compte passe sous zéro.', 'Notification : la date de vos derniers soldes s\'affiche à côté du nom de l\'app.', 'Le dimanche, toucher la notification ouvre toujours le ticket de la semaine.', 'Correctif : le soir, l\'âge des soldes était compté un jour de trop.']],
   ['4.4.6', '28 déc.', ['Épargne : « Nouveau projet » demande si c\'est un objectif ou un achat, exemple à l\'appui.', 'Projets et poches : passez de l\'un à l\'autre à tout moment, sans rien retaper ; l\'argent ne bouge pas.', 'Android 16 : l\'app est préparée pour lui, sans rien changer à l\'usage.', 'Accès à Internet : la politique de confidentialité s\'ouvre en bas de la page.', 'Play Store : une copie de l\'app lui est destinée, que lui seul mettra à jour.']],
   ['4.4.5', '28 déc.', ['Épargne : des poches dans un livret, une part gardée pour un achat ; son solde ne change pas.', 'Virement vers un livret : juste le livret, ou une de ses poches.', 'Vos envies deviennent des poches, à remplir ; leur réserve revient dans votre reste à vivre.', 'Première poche, premier projet d\'épargne : un guide montre quoi écrire, champ par champ ; il reste dans l\'Aide.', 'Projet d\'épargne : à compter sans l\'argent des poches, si vous voulez.', 'Livret : les opérations passent avant les taux.', 'Budget : une fonction coupée n\'y a plus de carte.']],
@@ -12043,7 +12049,7 @@ Object.assign(CHG, {
   infl: (el, k) => { const n = E.copy(S); if (!String(el.value).trim()) { delete n.settings.infl; return commit(n, 'Inflation automatique'); } const v = dec(el.value); if (v > -20 && v < 50) { n.settings.infl = v; return commit(n, 'Inflation : ' + num(v, 1) + ' %'); } return false; /* valeur refusée : on redessine seulement */ },
   hidden: (el, k) => { const n = E.copy(S); n.settings.hidden = el.checked; return commit(n); }
 });
-/* Réglages · Accès à Internet : le choix du premier lancement, la page (tout couper, ou un service à la fois) et ce que la Bourse affiche
+/* Réglages · Accès à Internet : le choix du premier lancement (netCards), la page (tout couper, ou un service à la fois) et ce que la Bourse affiche
    quand ses cours sont coupés.
    Dépend de : netRead, netOk, netAll, netAsk, netPut, netMaster, netJoin, netWrite, NET_LATER (socle/acces.js), setSw, tabTop, dvAvail, dvSt (drive.js),
    aiAvail, aiHint (ia/ia.js), colOn, syOn, mirClock.
@@ -12086,12 +12092,13 @@ ${all ? '<div class="na-say">Rien ne sort sur Internet. Seul votre PC, si vous l
 <div class="mut" style="font-size:12.5px;line-height:1.45">Un lien que vous touchez s'ouvre dans votre navigateur, avec sa propre connexion.${all ? '' : ' Votre PC, s\'il est relié, passe par votre réseau local, pas par Internet.'} <a href="${REPO_URL}/blob/main/CONFIDENTIALITE.md" rel="noopener" style="color:inherit">Politique de confidentialité</a></div>`;
 }
 /* ---------- premier lancement ---------- */
-function netChoice() {
+function netCards() {
   const c = (k, t, s) => `<button class="na-c${ui.netPick === k ? ' on' : ''}" data-a="netPick" data-v="${k}" aria-pressed="${ui.netPick === k}"><b>${t}</b><span>${s}</span></button>`;
-  return `<h1>Accès à Internet</h1><div class="mut" style="font-size:15px;line-height:1.45">L'app n'a ni compte ni serveur : vos données restent sur ce téléphone. Quelques fonctions ont quand même besoin d'Internet.</div>
-${c('use', 'Autoriser ce que j\'utilise', 'Cours de Bourse, ' + (plOn() ? '' : 'nouvelles versions, ') + 'inflation, copie d\'Android. Chaque accès se coupe ensuite, un par un.')}${c('cut', 'Tout couper', 'L\'app ne contacte personne. Pas de cours de Bourse, pas de logos, pas d\'IA, pas de copie en ligne. Le reste marche pareil.')}
+  return `<div class="mut" style="font-size:14px;line-height:1.45">Vos données restent sur ce téléphone, sans compte ni serveur.${!S && netAsk() ? ' Rien n\'en est sorti jusqu\'ici.' : ''}</div>
+${c('use', 'Autoriser ce que j\'utilise', 'Cours de Bourse, ' + (plOn() ? '' : 'nouvelles versions, ') + 'inflation, copie d\'Android. Chaque accès se coupe ensuite, un par un.')}${c('cut', 'Tout couper', 'Aucun contact : ni cours de Bourse, ni logos, ni IA, ni copie en ligne. Le reste marche pareil.')}
 <div class="mut" style="font-size:13px">Vous pourrez changer d'avis dans Réglages.</div>`;
 }
+const netChoice = () => '<h1>Accès à Internet</h1>' + netCards();
 /* le choix fait : « ce que j'utilise » laisse fermés les accès des options coupées, qui s'ouvriront avec elles */
 function netChoose() {
   if (!ui.netPick) { ui.error = 'Choisissez l\'un des deux.'; return false; }
@@ -12208,33 +12215,37 @@ Object.assign(A, {
   hourGo: () => { const n = E.copy(S), r = E.goodHour(S, T()); Object.assign(n.notif, { hour: r.h, minute: 0, tip: -1 }); commit(n, 'Notification à ' + hrT(r.h * 60)); return true; },
   hourKeep: () => { const n = E.copy(S); n.notif.tip = -1; commit(n, 'Notification gardée à ' + hrT(E.goodHour(S, T()).cur)); return true; }
 });
-/* Réglages · premier lancement : accès à Internet (netChoice, acces-internet.js), soldes, paie, quotidien, notifications, ou import d'un fichier.
-   Dépend de : ui.ob, actions obNext/obBack/start (socle/actions.js). */
+/* Réglages · premier lancement : l'explication animée (aide/film.js), quatre questions (soldes, paie, quotidien, notification et accès à Internet :
+   netCards, acces-internet.js), ou une sauvegarde reprise. À la fin, l'accueil s'ouvre sur le guide « echeance » (aide/guides.js) : on ajoute
+   une vraie échéance, à sa vraie place, pour savoir refaire seul.
+   Dépend de : ui.ob, filmHTML, GUIDES.
+   Règle : une question par écran, peu de mots, aucun montant calculé avant que l'essentiel soit connu : il serait faux, et on se demanderait
+   pourquoi. Rien ne sort du téléphone avant le choix d'accès, le dernier (état « attend », Acces.java). */
+const OB_N = 4, OB_D = [10, 15, 20, 30];
 function onboarding() {
-  const o = ui.ob, st = o.step || 0;
-  const dots = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">${[1, 2, 3, 4].map(n => `<div style="height:4px;border-radius:2px;background:${n <= st ? '#2236D9' : '#D9DBE1'}"></div>`).join('')}</div>`;
-  const nav = label => `${ui.error ? `<div class="warn">${esc(ui.error)}</div>` : ''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">${st ? '<button class="link" data-a="obBack">Retour</button>' : '<span></span>'}<button class="btn pri big" data-a="obNext">${label}</button></div>`;
+  const o = ui.ob, st = o.step || 0, warn = ui.error ? `<div class="warn">${esc(ui.error)}</div>` : '', go = l => `<div class="ob-end">${warn}<button class="btn pri big" data-a="obNext">${l}</button></div>`;
+  if (st === 0) return `<main class="page ob"><div><h1 class="ob-t">Solde</h1><p class="ob-p">Ce que vous pouvez dépenser par jour, jusqu'à la paie.</p></div>${filmHTML()}<div class="ob-end">${warn}<button class="btn pri big" data-a="obNext">Commencer</button><div class="mut">${OB_N} questions, puis on ajoute une échéance ensemble.</div><label class="link">J'ai déjà une sauvegarde<input class="vh" type="file" accept=".json,.solde,application/json" data-ch="file"></label><button class="link" data-a="demoStart">Tester d'abord, avec des données fictives</button></div></main>`;
   let body;
-  if (st === 0) body = `<h1 style="font-size:64px">Solde</h1><div style="font-size:19px;line-height:1.35;font-weight:650">Ce que vous pouvez dépenser par jour, jusqu'à la paie.</div>
-<div>${['Vous donnez vos soldes et ce qui revient chaque mois.', 'L\'app calcule votre reste à vivre, jour après jour.', 'Une notification vous prévient le soir de ce qui arrive.'].map((t, n) => `<div class="row" style="border:0;align-items:flex-start"><span class="num pos" style="font-size:26px;width:24px">${n + 1}</span><span class="grow" style="font-size:15px;line-height:1.4">${t}</span></div>`).join('')}</div>
-<div class="mut">Deux minutes suffisent. Tout reste sur ce téléphone.</div>` + nav('Commencer') + `<label class="link" style="display:inline-flex;align-items:center;align-self:flex-start">J'ai déjà une sauvegarde<input class="vh" type="file" accept=".json,.solde,application/json" data-ch="file"></label><button class="link" data-a="demoStart" style="align-self:flex-start">Tester d'abord, avec des données fictives</button>`;
-  else if (st === 1) body = netChoice() + nav('Continuer');
-  else if (st === 2) body = `<h1>Vos comptes</h1><div class="mut">Le solde affiché par chaque banque, maintenant.</div>${o.banks.map((b, k) => `<div><input id="obn${k}" class="in" style="border:0;font-size:14px;height:30px;color:#575A63" value="${esc(b.name)}" aria-label="Nom de la banque" data-in="obBank" data-k="${k}" data-v="name">${amountBox('obb' + k, b.balance, `data-in="obBank" data-k="${k}" data-v="balance" aria-label="Solde"`)}</div>`).join('')}<button class="link" data-a="obAddBank" style="align-self:flex-start">Ajouter une banque</button>` + nav('Continuer');
-  else if (st === 3) body = `<h1>Votre paie</h1><div class="mut">Le calcul s'arrête la veille de la prochaine paie.</div><label class="lab" for="ob-pay">Prochaine paie<input id="ob-pay" class="in" type="date" min="${E.iso(T() + 1)}" value="${esc(o.pay)}" data-in="ob" data-v="pay"></label><div><div class="mut">Salaire net</div>${amountBox('ob-sal', o.salary, 'data-in="ob" data-v="salary" aria-label="Salaire net"')}</div>` + nav('Continuer');
-  else body = `<h1>Au quotidien</h1><label class="row" style="border:0"><span class="grow">Estimer mes petites dépenses<span class="sub">Courses, repas, sorties : inutile de les saisir une à une.</span></span><input class="sw" type="checkbox" role="switch" data-ch="obDaily" ${o.daily ? 'checked' : ''}></label>${o.daily ? `<div><div class="mut">Par jour</div>${amountBox('ob-d', o.dailyAmount, 'data-in="ob" data-v="dailyAmount" aria-label="Montant par jour"')}</div>` : ''}${BR ? `<label class="row"><span class="grow">Notification chaque soir<span class="sub">À 20 h, modifiable dans Réglages.</span></span><input class="sw" type="checkbox" role="switch" data-ch="obNotif" ${o.notif ? 'checked' : ''}></label>` : ''}` + nav('Terminer');
-  return `<main class="page" style="min-height:100dvh;justify-content:center;gap:18px">${st ? dots : ''}${body}</main>`;
+  if (st === 1) body = `<h1>Combien avez-vous sur votre compte\u00a0?</h1><div class="mut">Le solde que votre banque affiche en ce moment.</div>${o.banks.map((b, k) => `<div><input id="obn${k}" class="in ob-b" value="${esc(b.name)}" aria-label="Nom de la banque" data-in="obBank" data-k="${k}" data-v="name">${amountBox('obb' + k, b.balance, `data-in="obBank" data-k="${k}" data-v="balance" aria-label="Solde"`)}</div>`).join('')}<button class="link" data-a="obAddBank" style="align-self:flex-start">Ajouter une banque</button>` + go('Continuer');
+  else if (st === 2) body = `<h1>Quand arrive votre paie\u00a0?</h1><label class="lab" for="ob-pay">La prochaine<input id="ob-pay" class="in" type="date" min="${E.iso(T() + 1)}" value="${esc(o.pay)}" data-in="ob" data-v="pay"></label><div><div class="mut">Montant net, environ</div>${amountBox('ob-sal', o.salary, 'data-in="ob" data-v="salary" aria-label="Salaire net"')}</div>` + go('Continuer');
+  else if (st === 3) { const d = parse(o.dailyAmount || '0'); body = `<h1>Combien dépensez-vous par jour\u00a0?</h1><div class="mut">Courses, repas, sorties. Une idée suffit\u00a0: vous n'aurez pas à les noter.</div><div>${amountBox('ob-d', o.dailyAmount, 'data-in="ob" data-v="dailyAmount" aria-label="Montant par jour"')}</div><div class="tr-chs ob-w" role="group" aria-label="Montants courants">${OB_D.map(x => `<button class="tr-ch${d === x * 100 ? ' on' : ''}" data-a="obDay" data-v="${x}" aria-pressed="${d === x * 100}">${x} €</button>`).join('')}</div>` + go('Continuer'); }
+  else body = `<h1>Pour finir</h1>${BR ? `<label class="row ob-r"><span class="grow">Une notification chaque soir<span class="sub">Ce qu'il vous reste, et ce qui part demain. À 20\u00a0h, réglable.</span></span><input class="sw" type="checkbox" role="switch" data-ch="obNotif" ${o.notif ? 'checked' : ''}></label>` : ''}<h2 class="ob-h">L'app peut-elle aller sur Internet\u00a0?</h2>${netCards()}` + go('Terminer');
+  return `<main class="page ob"><div class="ob-top"><button class="link" data-a="obBack" aria-label="Retour">‹</button><div class="ob-dots" aria-hidden="true">${Array.from({ length: OB_N }, (_, k) => `<i class="${k + 1 < st ? 'ok' : k + 1 === st ? 'on' : ''}"></i>`).join('')}</div><span>${st} sur ${OB_N}</span></div>${body}</main>`;
 }
+/* « Entrée » au clavier vaut « Continuer » */
+document.addEventListener('keydown', ev => { if (S || ev.key !== 'Enter' || !(ui.ob.step > 0) || ui.sheet || ev.target.tagName !== 'INPUT') return; ev.preventDefault(); ev.target.blur(); if (A.obNext() !== true) render(); });
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   obNext: () => {
-    const o = ui.ob; ui.error = '';
-    if (o.step === 1 && !netChoose()) return;
-    if (o.step === 2) for (const b of o.banks) if (!isFinite(parse(b.balance || '0'))) { ui.error = 'Solde invalide pour ' + b.name + '.'; return; }
-    if (o.step === 3) { if (!(o.pay && E.toDay(o.pay) > T())) { ui.error = 'Indiquez la date de la prochaine paie.'; return; } if (!isFinite(parse(o.salary || '0'))) { ui.error = 'Salaire invalide.'; return; } }
-    if (o.step === 4) return A.start();
-    o.step = (o.step || 0) + 1; if (o.step === 1 && !netAsk()) ui.netPick = netAll() ? 'cut' : 'use'; /* un choix déjà fait sur ce téléphone */ window.scrollTo(0, 0);
+    const o = ui.ob, st = o.step || 0; ui.error = '';
+    if (st === 1) for (const b of o.banks) if (!isFinite(parse(b.balance || '0'))) { ui.error = 'Solde invalide pour ' + b.name + '.'; return; }
+    if (st === 2) { if (!(o.pay && E.toDay(o.pay) > T())) { ui.error = 'Indiquez la date de la prochaine paie.'; return; } if (!isFinite(parse(o.salary || '0'))) { ui.error = 'Salaire invalide.'; return; } }
+    if (st === 3 && !(parse(o.dailyAmount || '0') >= 0)) { ui.error = 'Montant invalide.'; return; }
+    if (st === OB_N) return netChoose() ? A.start() : undefined;
+    o.step = st + 1; if (o.step === OB_N && !netAsk()) ui.netPick = netAll() ? 'cut' : 'use'; /* un choix déjà fait sur ce téléphone */ window.scrollTo(0, 0);
   },
   obBack: () => { ui.ob.step--; ui.error = ''; },
+  obDay: v => { ui.ob.dailyAmount = v; },
   obAddBank: () => { ui.ob.banks.push({ name: 'Banque ' + (ui.ob.banks.length + 1), balance: '' }); },
   start: () => {
     const o = ui.ob, st = E.blank(T());
@@ -12242,15 +12253,14 @@ Object.assign(A, {
     if (!st.banks.length) { ui.error = 'Ajoutez au moins une banque.'; return; }
     const pay = o.pay ? E.toDay(o.pay) : NaN; if (!(pay > T())) { ui.error = 'Indiquez la date de la prochaine paie.'; return; }
     const sal = parse(o.salary || '0'), d = parse(o.dailyAmount || '0'); if (!isFinite(sal) || !(d >= 0)) { ui.error = 'Montant invalide.'; return; }
-    st.pay = { day: E.parts(pay).d, salary: sal, list: [{ i: pay, amount: sal }] }; st.daily = { on: o.daily, amount: d || 1300 };
+    st.pay = { day: E.parts(pay).d, salary: sal, list: [{ i: pay, amount: sal }] }; st.daily = { on: d > 0, amount: d || 1300 };
     st.history = [{ i: T(), v: E.total(st) }];
     st.notif.on = !!(o.notif && BR); if (st.notif.on && !BR.notifAllowed()) BR.askNotif();
-    S = st; save(); ui.error = ''; ui.coach = 0;
+    S = st; save(); ui.error = ''; ui.tab = 'home'; ui.sub = ''; ui.view = null; A.guideStart('echeance');
   }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
-  obDaily: (el, k) => { ui.ob.daily = el.checked; return render(); },
   obNotif: (el, k) => { ui.ob.notif = el.checked; return; }
 });
 /* Réglages · feuille d'une paie (date et montant, passée ou à venir).
@@ -12643,7 +12653,7 @@ Object.assign(A, {
   sitDrop: () => siPut(s => { const f = ui.form; if (f.id === '$cost') s.cost = 0; else { delete s.ch[f.id]; s.add = s.add.filter(x => x.id !== f.id); } }),
   sitClear: () => siPut(s => { s.ch = {}; s.add = []; s.cost = 0; })
 });
-/* Aide · visite guidée de l'accueil au premier lancement (TOUR, coach).
+/* Aide · visite guidée de l'accueil, bulle par bulle, depuis l'Aide (TOUR, coach). Le premier lancement, lui, ouvre le guide « echeance » (guides.js).
    Dépend de : ui.coach, l'écran d'accueil (sélecteurs des éléments montrés). */
 const TOUR = [
   ['#c-rav', 'Votre reste à vivre', 'Ce qu\'il reste d\'ici la paie, une fois vos opérations prévues déduites. Touchez-le pour voir le calcul pas à pas.'],
@@ -12653,7 +12663,7 @@ const TOUR = [
   ['.fab', 'Un imprévu ?', 'Une grosse dépense ou une rentrée à venir s\'ajoute avec +. Pas les petits achats.'],
   ['.tab[data-v=savings]', 'Épargne', 'Vos livrets : plafonds, taux et intérêts de l\'année. Ils n\'entrent pas dans le reste à vivre.'],
   ['.tab[data-v=invest]', 'Bourse', 'Vos ETF et actions : cours, courbe, alertes. Facultatif.'],
-  ['.tab[data-v=budget]', 'Ce qui revient chaque mois', 'Loyer, abonnements, remboursements : à ajouter dans Budget. On commence ?']];
+  ['.tab[data-v=budget]', 'Ce qui revient chaque mois', 'Loyer, abonnements, remboursements : ils s\'ajoutent avec +, et se retrouvent dans Budget. On en ajoute un ?']];
 function coach() {
   let el = document.getElementById('coach');
   if (ui.coach === null || !S || ui.tab !== 'home' || ui.sheet) { if (el) el.remove(); return; }
@@ -12665,17 +12675,75 @@ function coach() {
     const r = target.getBoundingClientRect(), pad = 6, below = r.top < innerHeight / 2, last = ui.coach === TOUR.length - 1;
     el.innerHTML = `<div class="hole" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div>
 <div class="tip glass" role="dialog" aria-live="polite" style="${below ? 'top:' + Math.min(r.bottom + 14, innerHeight - 190) : 'bottom:' + Math.max(innerHeight - r.top + 14, 20)}px"><div class="mut" style="font-size:12px">${ui.coach + 1} sur ${TOUR.length}</div><div style="font-size:17px;font-weight:700;margin:2px 0 4px">${title}</div><div style="font-size:14px;line-height:1.4">${text}</div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><button class="link" data-a="tourEnd">Passer</button><button class="btn pri" data-a="${last ? 'tourGo' : 'tourNext'}">${last ? 'Ajouter mon loyer' : 'Suivant'}</button></div></div>`;
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><button class="link" data-a="tourEnd">Passer</button><button class="btn pri" data-a="${last ? 'tourGo' : 'tourNext'}">${last ? 'Montrez-moi' : 'Suivant'}</button></div></div>`;
   });
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   tourNext: () => { ui.coach++; },
   tourEnd: () => { ui.coach = null; S.settings.toured = true; save(); },
-  tourGo: () => { ui.coach = null; S.settings.toured = true; save(); ui.tab = 'settings'; ui.sub = 'monthly'; A.newRule(); A.tpl('Loyer'); },
+  tourGo: () => { ui.coach = null; S.settings.toured = true; save(); A.guideStart('echeance'); },
   replayTour: () => { ui.tab = 'home'; ui.sub = ''; ui.coach = 0; window.scrollTo(0, 0); },
   showGuide: () => { S.settings.guide = true; save(); ui.tab = 'home'; ui.sub = ''; },
   guideOff: () => { S.settings.guide = false; save(); }
+});
+/* Aide · l'explication animée : comment Solde calcule, en quatre temps (premier lancement, puis Réglages › Aide › Bien démarrer).
+   Une seule courbe qui se transforme : la paie arrive, les échéances s'en retirent, le reste se partage entre les jours, un solde recopié
+   corrige la suite. Les chiffres sont fictifs et tous tirés de FM : la légende ne peut pas contredire le dessin.
+   Dépend de : render() (appelle filmOn après chaque dessin), .fm (style.css).
+   Règle : le film ne redessine jamais la page, il ne touche qu'à ses propres éléments ; un toucher sur un trait va à ce temps ; animations
+   réduites : rien ne bouge seul, les traits se touchent. */
+const FM = { pay: 1980, n: 28, ops: [[5, 740, 'Loyer'], [9, 54, ''], [14, 38, 'Assurance'], [20, 45, 'Abonnements']], at: 12, real: 640,
+  T: [3000, 4200, 3800, 4600], cap: [['Votre paie arrive.', 'Solde part de ce qu\'il y a sur votre compte.'], ['Vos échéances sont déjà retirées.', 'Notées une fois, comptées chaque mois.'], ['Le reste se partage entre les jours.', 'Voilà ce que vous pouvez dépenser.'], ['Vous recopiez votre solde.', 'De temps en temps, et le chiffre se corrige.']] };
+const fmFix = FM.ops.reduce((t, o) => t + o[1], 0), fmDay = (FM.pay - fmFix) / FM.n, fmLeft = FM.ops.filter(o => o[0] >= FM.at).reduce((t, o) => t + o[1], 0), fmDay2 = (FM.real - fmLeft) / (FM.n - FM.at);
+const fmE = v => Math.round(v).toLocaleString('fr-FR').replace(/\s/g, '\u202f') + '\u00a0€', fmZ = x => (x = Math.max(0, Math.min(1, x)), 1 - Math.pow(1 - x, 3));
+let fmS = null;
+/* le temps k, à p (0 à 1) de son mouvement : solde de chaque jour, grand chiffre et son mot */
+function fmAt(k, p) {
+  const V = [], rise = k ? 1 : fmZ(p), op = j => k > 1 ? 1 : k ? fmZ(p * 1.9 - j * 0.3) : 0, q = k > 2 ? 1 : k > 1 ? fmZ(p) : 0, u = k > 2 ? fmZ(p * 1.5 - 0.5) : 0; let v = FM.pay * rise, gone = 0;
+  for (let i = 0; i < FM.n; i++) {
+    FM.ops.forEach((o, j) => { if (o[0] === i) { v -= o[1] * op(j); gone += o[1] * op(j); } });
+    if (i === FM.at) v += (FM.real - (FM.pay - FM.at * fmDay - (fmFix - fmLeft))) * u;
+    V.push(v); v -= (i >= FM.at ? fmDay + (fmDay2 - fmDay) * u : fmDay) * q;
+  }
+  const big = !k ? [FM.pay * rise, 'sur le compte'] : k === 1 ? [FM.pay - gone, 'à vivre jusqu\'à la paie'] : k === 2 ? [fmDay, 'par jour'] : [fmDay + (fmDay2 - fmDay) * u, 'par jour, recalculé'];
+  return { V, big, op, mark: k > 2 ? fmZ(p * 2) : 0 };
+}
+/* les hauteurs en % : le dessin prend la place qu'on lui laisse */
+const fmY = v => 100 - Math.max(0, v) / (FM.pay * 1.08) * 100;
+const fmPath = V => V.map((v, i) => (i ? 'V' : 'M0 ') + fmY(v).toFixed(2) + 'H' + ((i + 1) / FM.n * 100).toFixed(2)).join('');
+function filmHTML() {
+  return `<div class="fm" id="fm"><div class="fm-n"><b class="num" id="fm-b"></b><span id="fm-w"></span></div>
+<div class="fm-g" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="fm-a" fill="#2236D9"/><path id="fm-l" fill="none" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="fm-d" id="fm-d">${'<i></i>'.repeat(FM.n)}</div><div class="fm-h" id="fm-h" style="left:${(FM.at / FM.n * 100).toFixed(2)}%"></div>
+${FM.ops.map((o, j) => o[2] ? `<span id="fm-o${j}" style="left:${(o[0] / FM.n * 100).toFixed(2)}%">${o[2]}<b>−${fmE(o[1])}</b></span>` : '').join('')}<em id="fm-m" style="left:${(FM.at / FM.n * 100).toFixed(2)}%"></em><span class="t" id="fm-t" style="left:${(FM.at / FM.n * 100).toFixed(2)}%">Votre solde<b>${fmE(FM.real)}</b></span></div>
+<div class="fm-c" id="fm-c"></div><div class="fm-p">${FM.cap.map((c, k) => `<button data-a="filmTo" data-v="${k}" aria-label="${k + 1} sur ${FM.cap.length} : ${c[0]}"><i></i></button>`).join('')}</div></div>`;
+}
+/* une image du film : k, le temps ; ms, depuis son début */
+function fmDraw(k, ms) {
+  const $i = id => document.getElementById('fm-' + id), F = fmAt(k, Math.min(1, ms / 1700)), d = fmPath(F.V), n = document.getElementById('fm'); if (!n) return;
+  $i('l').setAttribute('d', d); $i('a').setAttribute('d', d + 'V100H0Z'); $i('b').textContent = fmE(F.big[0]); $i('w').textContent = F.big[1];
+  FM.ops.forEach((o, j) => { const e = $i('o' + j); if (e) { e.style.opacity = k === 1 ? fmZ(F.op(j) * 2 - 1) : 0; e.style.top = fmY(F.V[o[0]]) + '%'; } });
+  $i('d').style.opacity = k === 2 ? fmZ(ms / 900) : 0; $i('h').style.opacity = F.mark; const y = fmY(F.V[FM.at]) + '%'; ['m', 't'].forEach(x => { $i(x).style.opacity = F.mark; $i(x).style.top = y; });
+  if (n.dataset.k !== String(k)) { n.dataset.k = k; $i('c').innerHTML = `<b>${FM.cap[k][0]}</b><div>${FM.cap[k][1]}</div>`; }
+  n.querySelectorAll('.fm-p i').forEach((e, j) => { e.style.setProperty('--w', (j < k ? 100 : j > k ? 0 : fmStill() ? 100 : Math.min(100, ms / FM.T[k] * 100)).toFixed(1) + '%'); });
+}
+const fmStill = () => { try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+/* après chaque dessin de la page : le film reprend où il en était s'il est à l'écran, s'arrête sinon */
+function filmOn() {
+  if (!document.getElementById('fm')) { fmS = null; return; }
+  if (!fmS) fmS = { k: 0, t: 0, at: 0 }; if (fmStill()) return fmDraw(fmS.k, 1e6);
+  fmDraw(fmS.k, fmS.t); if (!fmS.run) { fmS.run = true; fmS.at = 0; requestAnimationFrame(fmTick); }
+}
+/* une image longue (app en arrière-plan) ne fait pas sauter un temps entier */
+function fmTick(now) {
+  const s = fmS; if (!s) return; if (!document.getElementById('fm')) { fmS = null; return; }
+  s.t += s.at ? Math.min(60, now - s.at) : 0; s.at = now; if (s.t >= FM.T[s.k]) { s.k = (s.k + 1) % FM.cap.length; s.t = 0; } fmDraw(s.k, s.t); requestAnimationFrame(fmTick);
+}
+const filmSheet = () => head('Comment ça marche') + filmHTML() + '<button class="btn pri" data-a="close">J\'ai compris</button>';
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  filmTo: v => { if (fmS) { fmS.k = Number(v); fmS.t = 0; fmDraw(fmS.k, fmStill() ? 1e6 : 0); } return true; },
+  filmShow: () => { ui.sheet = 'film'; }
 });
 /* Aide · guides pas à pas des écrans les plus riches (GUIDES). Données et gestes de chaque étape.
    cd : seulement avec la carte à débit différé ; sans : sans elle (il n'y a plus de solde à recopier) ; on() : seulement si c'est vrai ; first : il part tout
@@ -12688,7 +12756,26 @@ const gH2 = (txt, root) => { const h = [...(root || document).querySelectorAll('
 const gLab = id => { const i = document.getElementById(id); return i && i.closest('label'); };
 /* le livret proposé d'office pour une poche : son rang */
 const gdPot = () => String((S.savings || []).findIndex(a => a.id === E.potHome(S, T())));
+/* la dernière échéance ajoutée pendant le guide, et ce qu'elle change : le grand chiffre avant, puis après */
+const gdRav = () => ravNow(E.summary(S, T())).v;
+function gdEffet() {
+  const r = S.monthly[S.monthly.length - 1], a = (ui.guide || {}).rav, b = gdRav(); if (!r || a == null) return 'Chaque échéance ajoutée rend ce chiffre plus juste.';
+  return a === b ? r.label + ' tombe après votre paie\u00a0: cette échéance comptera à ce moment-là.' : 'Avant\u00a0: ' + money(a) + '. Avec cette échéance\u00a0: ' + money(b) + '. Chacune que vous ajoutez rend ce chiffre plus juste.';
+}
 const GUIDES = {
+  /* part à la fin du premier lancement (premier-lancement.js), et reste dans l'Aide : ajouter une échéance à sa vraie place, voir ce qu'elle change, savoir où elle est */
+  echeance: { t: 'Ajouter une échéance', d: 'Loyer, abonnement : où, comment, et ce que ça change', sans: 1, later: 'Plus tard', ph: ['Où l\'ajouter', 'La remplir', 'Ce que ça change'], go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; ui.flash = ''; window.scrollTo(0, 0); }, end: () => { if (ui.sheet === 'op') ui.sheet = null; /* « Plus tard », en route : retour à l'écran, la feuille ne reste pas à moitié remplie */ },
+    steps: [
+      { p: 0, s: '.fab[data-a=newExtra]', use: 1, tap: 1, prep: () => { ui.sheet = null; ui.tab = 'home'; ui.view = null; ui.sub = ''; }, done: () => ui.sheet === 'op', t: 'Ajoutons une échéance', x: 'Tout ce qui revient s\'ajoute avec +. Touchez-le.', y: () => S.monthly.length ? 'Tout ce qui revient s\'ajoute avec +. Touchez-le.' : 'Il manque encore ce qui part chaque mois\u00a0: loyer, abonnements, assurances. Touchez +.' },
+      { p: 0, s: '.sheet .op-k', use: 1, tap: 1, prep: () => { if (ui.sheet !== 'op' || ui.form.id) A.newExtra(); else A.opKind('extra'); }, done: () => ui.sheet === 'op' && ui.form.mode === 'rule', t: 'Elle revient ?', x: 'Touchez « Chaque mois ».' },
+      { p: 1, s: '.sheet .op-q', id: 'f-label', use: 1, pick: 'tpl', prep: () => { if (ui.sheet !== 'op' || ui.form.id) A.newExtra(); A.opKind('rule'); }, need: () => ui.form.label && ui.form.label.trim() ? '' : 'Touchez un exemple, ou écrivez son nom.', t: 'C\'est quoi ?', x: 'Touchez un exemple, ou écrivez son nom.' },
+      { p: 1, s: '.sheet .amount', f: '#f-amount', use: 1, need: () => parse(ui.form.amount) > 0 ? '' : 'Écrivez un montant, même approximatif.', t: 'Combien ?', x: 'À peu près suffit, ça se corrige.' },
+      { p: 1, s: '.sheet .dg', id: 'day', use: 1, pick: 'day', need: () => parseInt(ui.form.day, 10) ? '' : 'Touchez le jour du mois.', t: 'Quel jour ?', x: 'Celui où elle quitte votre compte.' },
+      { p: 1, s: '.sheet .dg[aria-label^="Mois de"]', id: 'mk', use: 1, pick: 'mk', need: () => formShape(ui.form) ? '' : 'Touchez le mois.', t: 'Quel mois ?', x: 'Elle ne tombe pas tous les mois. La prochaine, c\'est quand ?' },
+      { p: 1, s: '.sheet [data-a=saveOp]', use: 1, tap: 1, prep: () => { ui.guide.rav = gdRav(); }, done: () => ui.sheet !== 'op', t: 'Enregistrez', x: 'Elle sera comptée à chaque fois, sans rien refaire.' },
+      { p: 2, s: '#c-rav', prep: () => { GUIDES.echeance.go(); ui.guide.lo = ui.guide.k; }, t: 'Votre reste à vivre', x: 'Chaque échéance ajoutée rend ce chiffre plus juste.', y: gdEffet },
+      { p: 2, s: '.bu-r[data-v=monthly]', prep: () => { ui.sheet = null; ui.tab = 'budget'; ui.view = null; ui.sub = ''; }, t: 'Toutes sont rangées ici', x: 'Budget, puis « Chaque mois » : pour les voir, en changer une ou l\'arrêter.' },
+      { p: 2, s: 'button[data-a=openUpdate]', prep: () => { GUIDES.echeance.go(); }, ok: 'C\'est parti', t: 'Et ensuite ?', x: 'Deux ou trois fois par semaine, recopiez ici le solde de votre banque. C\'est tout.' }] },
   carte: { t: 'Carte à débit différé', d: 'Noter ses achats, le reste suit', cd: 1, go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); },
     steps: [
       { s: '.cd-t [data-a=buyNew]', t: 'Noter un achat', x: 'Après chaque paiement par carte, touchez ce bouton et tapez le montant. C\'est tout. Un achat prévu dans quelques jours se note de la même façon : choisissez son jour.' },
@@ -12771,7 +12858,9 @@ const GUIDES = {
    ui.guide = { id, k : l'étape, from : la première étape montrée, lo : « Précédent » ne remonte pas avant, at : l'étape déjà installée (champ activé), say :
    ce qui manque, dit en rouge dans la bulle }.
    Une étape « use » laisse sa zone utilisable : on y écrit, on y touche ; tout le reste de l'écran attend. f : le champ qui prend le clavier ; done() : vrai
-   quand le geste est fait, l'étape suivante s'ouvre d'elle-même ; tap : seul ce geste fait avancer (pas de « Suivant »).
+   quand le geste est fait, l'étape suivante s'ouvre d'elle-même ; tap : seul ce geste fait avancer (pas de « Suivant ») ; pick : choisir ceci d'un toucher fait
+   avancer aussi (guidePick) ; need() : ce qui manque encore pour passer à la suite ; y() : le texte de la bulle quand il dépend de vos chiffres ; ok : le mot
+   du dernier bouton. ph : un long guide se compte en parties (st.p), pas en étapes ; later : le mot pour en sortir, au début.
    Dépend de : GUIDES (aide/guides.js), render. */
 const guideSt = () => ui.guide && GUIDES[ui.guide.id].steps[ui.guide.k];
 function guideEnter(k) { const G = GUIDES[ui.guide.id], st = G.steps[k]; ui.guide.k = k; ui.guide.say = ''; if (st && st.prep) st.prep(); }
@@ -12783,6 +12872,8 @@ function guideFirst(id) { if (ui.guide || (S.settings.gd || {})[id]) return; con
 function guideMiss(id, say) { const k = ui.guide ? GUIDES[ui.guide.id].steps.findIndex(x => x.f === '#' + id || x.id === id) : -1; if (k < 0) return false; guideEnter(k); ui.guide.say = say; ui.guide.at = -1; return true; }
 /* la hauteur visible au-dessus du clavier : Android le pose par-dessus la page (--kb), un navigateur réduit la vue */
 const guideVh = () => { const c = getComputedStyle(document.documentElement), px = k => parseFloat(c.getPropertyValue(k)) || 0; return Math.min(window.visualViewport ? window.visualViewport.height : innerHeight, innerHeight - px('--kb') - px('--cb')); };
+/* un exemple ou un jour touché pendant l'étape qui l'attend : on passe à la suite */
+function guidePick(k) { const st = guideSt(); if (st && st.pick === k) A.guideNext(); }
 function guideShow() {
   let el = document.getElementById('gcoach');
   if (!ui.guide || !S) { if (el) el.remove(); return; }
@@ -12801,8 +12892,8 @@ function guideShow() {
     if (!ui.guide || ui.guide.k !== k || !document.body.contains(target)) return;
     const fresh = ui.guide.at !== k; ui.guide.at = k;
     el.innerHTML = `<div class="hole"></div>${st.use ? '<i class="gb"></i>'.repeat(4) : ''}
-<div class="tip glass${fresh ? '' : ' still'}" role="dialog" aria-live="polite"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mut" style="font-size:12px">${esc(G.t)} · ${k + 1 - o} sur ${n - o}</span><span class="g-dots">${G.steps.slice(o).map((_, j) => `<i class="${j === k - o ? 'on' : ''}"></i>`).join('')}</span></div><div style="font-size:17px;font-weight:700;margin:4px 0">${esc(st.t)}</div>${ui.guide.say ? `<div class="warn" style="font-size:14px">${esc(ui.guide.say)}</div>` : `<div style="font-size:14px;line-height:1.45">${esc(st.x)}</div>`}
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><button class="link" data-a="guideEnd">${last ? 'Fermer' : 'Quitter'}</button><span style="display:flex;gap:8px">${k > ui.guide.lo ? '<button class="btn" data-a="guidePrev">Précédent</button>' : ''}${st.tap ? '' : `<button class="btn pri" data-a="guideNext">${last ? 'Terminer' : 'Suivant'}</button>`}</span></div></div>`;
+<div class="tip glass${fresh ? '' : ' still'}" role="dialog" aria-live="polite"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mut" style="font-size:12px">${G.ph ? esc(G.ph[st.p]) + ` · ${st.p + 1} sur ${G.ph.length}` : esc(G.t) + ` · ${k + 1 - o} sur ${n - o}`}</span><span class="g-dots">${(G.ph || G.steps.slice(o)).map((_, j) => `<i class="${j === (G.ph ? st.p : k - o) ? 'on' : ''}"></i>`).join('')}</span></div><div style="font-size:17px;font-weight:700;margin:4px 0">${esc(st.t)}</div>${ui.guide.say ? `<div class="warn" style="font-size:14px">${esc(ui.guide.say)}</div>` : `<div style="font-size:14px;line-height:1.45">${esc(st.y ? st.y() : st.x)}</div>`}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><button class="link" data-a="guideEnd"${G.ph && last ? ' style="visibility:hidden"' : ''}>${last ? 'Fermer' : G.later && st.p < G.ph.length - 1 ? G.later : 'Quitter'}</button><span style="display:flex;gap:8px">${k > ui.guide.lo ? '<button class="btn" data-a="guidePrev">Précédent</button>' : ''}${st.tap ? '' : `<button class="btn pri" data-a="guideNext">${last ? st.ok || 'Terminer' : 'Suivant'}</button>`}</span></div></div>`;
     guidePlace();
     const f = fresh && st.f ? document.querySelector(st.f) : null; if (f && document.activeElement !== f) f.focus({ preventScroll: true });
   }), anim ? 400 : 0);
@@ -12828,7 +12919,7 @@ document.addEventListener('keydown', ev => { const st = ev.key === 'Enter' && gu
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   guideStart: v => { if (!GUIDES[v]) return; guideOpen(v, 0); GUIDES[v].go(); guideEnter(0); },
-  guideNext: () => { const G = GUIDES[ui.guide.id]; if (ui.guide.k + 1 >= G.steps.length) return A.guideEnd(); guideEnter(ui.guide.k + 1); },
+  guideNext: () => { const G = GUIDES[ui.guide.id], st = guideSt(), no = st && st.need ? st.need() : ''; if (no) { ui.guide.say = no; ui.guide.at = -1; return; } if (ui.guide.k + 1 >= G.steps.length) return A.guideEnd(); guideEnter(ui.guide.k + 1); },
   guidePrev: () => { let k = ui.guide.k - 1; const G = GUIDES[ui.guide.id], lo = ui.guide.lo; while (k > lo && !gq(G.steps[k].s) && !G.steps[k].prep) k--; guideEnter(Math.max(lo, k)); },
   guideEnd: () => { const G = ui.guide && GUIDES[ui.guide.id]; if (G && G.end) G.end(); ui.guide = null; }
 });
@@ -12836,7 +12927,7 @@ Object.assign(A, {
    Une page de l'Aide : { k : sa clé, t : titre, s : sous-titre, th : thème, kw : mots qu'on taperait pour la chercher, e : étapes, p : paragraphes,
      go : boutons [libellé, où] (helpGo), gd : guide interactif (GUIDES, ou « tour »), see : pages à voir ensuite,
      img : images [{ src, alt, l : légende }] rangées dans src/aide/, vid : vidéo { src, img : première image, l : ce qu'elle montre } }.
-   cd : seulement avec la carte à débit différé ; sans : sans elle ; top : montré d'office sous la recherche.
+   cd : seulement avec la carte à débit différé ; sans : sans elle ; ec : la première étape, avec elle ; top : montré d'office sous la recherche.
    Règle : une étape est un geste, avec le nom exact du bouton à toucher. Un écran qui change, c'est ici qu'on le dit aussi. */
 const HELP_TH = [
   ['solde', 'Le reste à vivre', 'Le grand chiffre, la courbe, les mises à jour'],
@@ -12864,9 +12955,9 @@ const HELP_DO = [
   { k: 'maj', sans: 1, top: 1, t: 'Mettre à jour mes soldes', s: 'Le geste qui garde tout juste', th: 'solde', kw: 'mise à jour maj actualiser solde banque saisir recopier', gd: 'update',
     e: ['Sur Solde, touchez « Mettre à jour ».', 'Tapez le solde que votre banque affiche en ce moment, compte par compte.', 'Décochez ce qui n\'est pas encore passé sur votre compte.', 'Touchez « Enregistrer ». Deux ou trois fois par semaine suffisent.'], go: [['Mettre à jour', 'upd']], see: ['f:upd'] },
   { k: 'prevu', sans: 1, top: 1, t: 'Prévoir une dépense ou une rentrée', s: 'Une facture, un cadeau, un remboursement', th: 'prevoir', kw: 'ajouter exceptionnel ponctuel chèque achat futur à venir',
-    e: ['Sur Solde, touchez « + », en bas à droite.', 'Choisissez « Dépense » ou « Rentrée », puis le montant, le nom et la date.', 'Touchez « Enregistrer » : le reste à vivre en tient compte tout de suite.', 'Pas les petits achats : ils sont déjà dans vos dépenses du quotidien.'], go: [['Ajouter', 'extra']], see: ['f:trip', 'f:recv', 'f:poche'] },
-  { k: 'mois', top: 1, t: 'Ajouter un loyer ou un abonnement', s: 'Tout ce qui revient à date fixe', th: 'mois', kw: 'échéance prélèvement mensuel facture électricité internet assurance crédit récurrent nouveau netflix spotify',
-    e: ['Dans Budget, ouvrez « Chaque mois », puis touchez « Ajouter ».', 'Touchez un exemple ou écrivez le nom, puis tapez le montant.', 'Choisissez le jour du prélèvement. Par trimestre, semestre ou an : le jour, puis le mois.', 'Touchez « Enregistrer » : il est compté à chaque fois, sans rien refaire.'], go: [['Ajouter', 'rule']], see: ['f:month', 'f:abos'] },
+    e: ['Sur Solde, touchez « + », en bas à droite, et laissez « Une fois ».', 'Choisissez « Dépense » ou « Rentrée », puis le montant, le nom et la date.', 'Touchez « Enregistrer » : le reste à vivre en tient compte tout de suite.', 'Pas les petits achats : ils sont déjà dans vos dépenses du quotidien.'], go: [['Ajouter', 'extra']], see: ['f:trip', 'f:recv', 'f:poche'] },
+  { k: 'mois', top: 1, t: 'Ajouter un loyer ou un abonnement', s: 'Tout ce qui revient à date fixe', th: 'mois', kw: 'échéance prélèvement mensuel facture électricité internet assurance crédit récurrent nouveau netflix spotify', gd: 'echeance', ec: 'Dans Budget, ouvrez « Chaque mois », puis touchez « Ajouter ».',
+    e: ['Sur Solde, touchez « + », puis « Chaque mois ». Vous les retrouvez toutes dans Budget, « Chaque mois ».', 'Touchez un exemple ou écrivez le nom, puis tapez le montant.', 'Choisissez le jour du prélèvement. Par trimestre, semestre ou an : le jour, puis le mois.', 'Touchez « Enregistrer » : il est compté à chaque fois, sans rien refaire.'], go: [['Ajouter', 'rule']], see: ['f:month', 'f:abos'] },
   { k: 'paie', top: 1, t: 'Corriger la date ou le montant de ma paie', s: 'Elle arrive plus tôt, ou elle change', th: 'mois', kw: 'paye salaire prime treizième mois virement employeur retard avance pension retraite',
     e: ['Dans Budget, ouvrez « Paies ».', 'Touchez la prochaine paie, corrigez sa date ou son montant, puis enregistrez.', 'Le jour change pour de bon ? Réglez « Jour habituel », plus bas sur la même page.'], go: [['Voir mes paies', 'sub:pay']], see: ['f:month'] },
   { k: 'jour', sans: 1, top: 1, t: 'Régler mon budget de tous les jours', s: 'Courses, repas, sorties', th: 'jour', kw: 'montant par jour quotidien dépense estimation changer',
@@ -12883,8 +12974,8 @@ const HELP_DO = [
     e: ['Gardez les offres sous la main : premier loyer, loyer, durée, kilomètres compris et, pour une LOA, prix de l\'option d\'achat.', 'Touchez « Ouvrir le guide », ci-dessous, puis « Comparer avant de signer ». Retirez les façons qui ne vous intéressent pas.', 'Le résultat va de la façon la moins chère à la plus chère. Touchez-en une pour voir ce qui la compose.', 'Faites glisser « Vous la gardez » et « Elle vaudrait alors » : le classement suit.', 'Une fois que vous avez choisi, « C\'est signé » suit la location sans rien retaper.'], go: [['Ouvrir le guide', 'car']], see: ['f:car', 'f:biens', 'f:sit'] },
   { k: 'copie', top: 1, t: 'Garder une copie de mes données', s: 'Pour ne rien perdre, ou changer de téléphone', th: 'app', kw: 'sauvegarder sauvegarde google drive restaurer importer nouveau téléphone transférer perdu',
     e: ['Dans Réglages, ouvrez « Sauvegarde et export ».', 'Touchez « Choisir l\'emplacement », puis prenez Google Drive.', 'Un code protège le fichier, si vous voulez. Notez-le : personne ne peut le retrouver.', 'Nouveau téléphone : installez Solde, touchez « J\'ai déjà une sauvegarde » et ouvrez ce fichier.'], go: [['Sauvegarde', 'sub:data']], see: ['f:data'] },
-  { k: 'start', t: 'Bien démarrer', s: 'Vos comptes, votre paie, ce qui revient', th: 'app', kw: 'commencer début installer configurer première fois débuter visite',
-    e: ['Dans Réglages, ouvrez « Comptes » : vos banques et leur solde du jour.', 'Dans Budget, ouvrez « Paies » : le jour et le montant de votre paie.', 'Dans Budget, ouvrez « Chaque mois » : loyer, abonnements, remboursements.', 'Sur Solde, le grand chiffre dit ce qu\'il vous reste.'], go: [['Visite de l\'accueil', 'tour'], ['Remettre « Pour bien démarrer »', 'first']], see: ['f:rav', 'f:demo'] },
+  { k: 'start', t: 'Bien démarrer', s: 'Vos comptes, votre paie, ce qui revient', th: 'app', kw: 'commencer début installer configurer première fois débuter visite vidéo explication animation comprendre comment ça marche',
+    e: ['Dans Réglages, ouvrez « Comptes » : vos banques et leur solde du jour.', 'Dans Budget, ouvrez « Paies » : le jour et le montant de votre paie.', 'Dans Budget, ouvrez « Chaque mois » : loyer, abonnements, remboursements.', 'Sur Solde, le grand chiffre dit ce qu\'il vous reste.'], gd: 'echeance', go: [['Revoir l\'explication animée', 'film'], ['Visite de l\'accueil', 'tour'], ['Remettre « Pour bien démarrer »', 'first']], see: ['f:rav', 'f:demo'] },
   { k: 'arreter', t: 'Arrêter un abonnement', s: 'Résilié, ou un crédit terminé', th: 'mois', kw: 'résilier supprimer enlever annuler stopper fin loyer échéance netflix spotify',
     e: ['Dans Budget › Chaque mois, touchez l\'abonnement.', 'Touchez « Arrêter », puis choisissez sa dernière échéance.', 'Ce qui est déjà passé reste compté. « Supprimer », lui, effacerait aussi le passé.'], go: [['Chaque mois', 'sub:monthly']], see: ['f:month', 'f:abos'] },
   { k: 'livret', t: 'Ajouter un livret', s: 'Son taux et son plafond sont déjà remplis', th: 'epargne', kw: 'livret a ldds lep pel cel épargne nouveau compte créer',
@@ -12929,7 +13020,7 @@ const fine = s => String(s == null ? '' : s).replace(/« /g, '«\u00a0').replace
 /* toutes les pages, chacune sous sa clé (id) ; un écran guidé qui n'a pas sa page en a une, tirée de son guide */
 function helpPages() {
   const cd = cdOn(), as = (g, L, o) => L.map(x => Object.assign({ id: g + x.k }, x, o)), G = [['hist', 'solde', 'écart dépassement marge journal courbe réel attendu précision'], ['savings', 'epargne', 'livret taux total rendement inflation']];
-  return as('d:', HELP_DO.filter(x => cd ? !x.sans : !x.cd), { w: 1.3 }).concat(as('f:', HELP_FEATS.filter(x => (!x.pre || (SY_ON && syPre())) && (!x.rb || RB_ON) && (!x.sur || x.sur === (plOn() ? 'play' : 'apk')))),
+  return as('d:', HELP_DO.filter(x => cd ? !x.sans : !x.cd).map(x => cd && x.ec ? Object.assign({}, x, { e: [x.ec].concat(x.e.slice(1)) }) : x), { w: 1.3 }).concat(as('f:', HELP_FEATS.filter(x => (!x.pre || (SY_ON && syPre())) && (!x.rb || RB_ON) && (!x.sur || x.sur === (plOn() ? 'play' : 'apk')))),
     G.filter(([k]) => GUIDES[k]).map(([k, th, kw]) => ({ id: 'g:' + k, k, t: GUIDES[k].t, s: GUIDES[k].d, th, kw, gd: k, p: GUIDES[k].steps.map(x => [x.t, x.x]) })), as('a:', helpAssets()));
 }
 const helpOf = id => helpPages().find(p => p.id === id);
@@ -13007,6 +13098,7 @@ Object.assign(A, {
     if (k === 'car') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; if (caHas()) return A.carOpen(''); return A.cgOpen(''); }
     if (k === 'loc') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; if (loHas()) return A.locOpen(''); return A.lwOpen(''); }
     if (k === 'tour') return A.replayTour();
+    if (k === 'film') return A.filmShow();
     if (k === 'col') return A.openCollect(); }
 });
 /* Aide · les pages par fonctionnalité (HELP_FEATS). Données seulement : les explications de l'app vivent ici, pas dans le journal des versions.

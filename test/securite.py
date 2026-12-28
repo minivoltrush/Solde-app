@@ -466,6 +466,14 @@ def biens(b, err):
     act('bwNext'); vu('guide › offre lue, suite'); pg.close(); return n
 
 
+def exporter(pg, act):
+    """L'export pour une IA relit d'abord les cours : il arrive quand il arrive, trois secondes au plus (au-delà, la vérification qui suit échoue)."""
+    pg.evaluate("() => { window.__out.files = window.__out.files.filter(f => !f[0].endsWith('.md')); }"); act('exportAi')
+    try: pg.wait_for_function("() => window.__out.files.some(f => f[0].endsWith('.md'))", timeout=3000)
+    except Exception: pass
+    pg.wait_for_timeout(60)
+
+
 def locations(b, err, m):
     """Vos locations : chaque page, chaque feuille et chaque étape du guide, sur un état à date figée dont tous les textes sont piégés (m = 0) ; puis une sauvegarde fabriquée (identifiants,
     façons de louer, montants et jours faux), chargée telle quelle (m = 1), ou importée (m = 2)."""
@@ -499,7 +507,7 @@ def locations(b, err, m):
         act('locOpen', 'impot'); act('locTY', '2025'); vu('impôt 2025' + q)
         act('locOpen', 'set'); act('locDef'); vu('déficits' + q); act('close')
         for c in (st['loc'].get('cos') or []): act('locCo', c.get('id', '')); vu('société' + q); act('close')
-        act('exportAi'); pg.wait_for_timeout(150); f = pg.evaluate("() => (window.__out.files.filter(f => f[0].endsWith('.md')).pop() || ['', ''])[1]"); vu('export' + q)
+        exporter(pg, act); f = pg.evaluate("() => (window.__out.files.filter(f => f[0].endsWith('.md')).pop() || ['', ''])[1]"); vu('export' + q)
         if 'Logements loués' not in f: err.append('locations : absentes de l\'export pour une IA' + q)
     if not m:
         st = etat('lie', 'co', 'passe', 'def'); charge('locations', st); tour('', st)
@@ -555,7 +563,7 @@ def voitures(b, err, m):
             if not pg.locator('main.ca .lo-h').count(): continue
             for a in ('carKm', 'carVal', 'carEnd'): act('carOpen', 'l:' + i); act(a, i); vu('location › ' + a + q); act('close')
             etapes(('ckind', 'cdeal', 'cdate', 'crule'), i)
-        act('exportAi'); pg.wait_for_timeout(150); f = pg.evaluate("() => (window.__out.files.filter(f => f[0].endsWith('.md')).pop() || ['', ''])[1]"); vu('export' + q)
+        exporter(pg, act); f = pg.evaluate("() => (window.__out.files.filter(f => f[0].endsWith('.md')).pop() || ['', ''])[1]"); vu('export' + q)
         if 'Voiture' not in f: err.append('voiture : absente de l\'export pour une IA' + q)
     if not m:
         for k in (('lie', 'signe'), ('achetee', 'cote'), ('rendue', 'basse'), ('lld', 'louer'), ('nu', 'payer')): st = etat(*k); charge('voiture, ' + ' '.join(k), st); tour(' (' + ' '.join(k) + ')', st)

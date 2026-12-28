@@ -9,7 +9,26 @@ const gH2 = (txt, root) => { const h = [...(root || document).querySelectorAll('
 const gLab = id => { const i = document.getElementById(id); return i && i.closest('label'); };
 /* le livret proposé d'office pour une poche : son rang */
 const gdPot = () => String((S.savings || []).findIndex(a => a.id === E.potHome(S, T())));
+/* la dernière échéance ajoutée pendant le guide, et ce qu'elle change : le grand chiffre avant, puis après */
+const gdRav = () => ravNow(E.summary(S, T())).v;
+function gdEffet() {
+  const r = S.monthly[S.monthly.length - 1], a = (ui.guide || {}).rav, b = gdRav(); if (!r || a == null) return 'Chaque échéance ajoutée rend ce chiffre plus juste.';
+  return a === b ? r.label + ' tombe après votre paie\u00a0: cette échéance comptera à ce moment-là.' : 'Avant\u00a0: ' + money(a) + '. Avec cette échéance\u00a0: ' + money(b) + '. Chacune que vous ajoutez rend ce chiffre plus juste.';
+}
 const GUIDES = {
+  /* part à la fin du premier lancement (premier-lancement.js), et reste dans l'Aide : ajouter une échéance à sa vraie place, voir ce qu'elle change, savoir où elle est */
+  echeance: { t: 'Ajouter une échéance', d: 'Loyer, abonnement : où, comment, et ce que ça change', sans: 1, later: 'Plus tard', ph: ['Où l\'ajouter', 'La remplir', 'Ce que ça change'], go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; ui.flash = ''; window.scrollTo(0, 0); }, end: () => { if (ui.sheet === 'op') ui.sheet = null; /* « Plus tard », en route : retour à l'écran, la feuille ne reste pas à moitié remplie */ },
+    steps: [
+      { p: 0, s: '.fab[data-a=newExtra]', use: 1, tap: 1, prep: () => { ui.sheet = null; ui.tab = 'home'; ui.view = null; ui.sub = ''; }, done: () => ui.sheet === 'op', t: 'Ajoutons une échéance', x: 'Tout ce qui revient s\'ajoute avec +. Touchez-le.', y: () => S.monthly.length ? 'Tout ce qui revient s\'ajoute avec +. Touchez-le.' : 'Il manque encore ce qui part chaque mois\u00a0: loyer, abonnements, assurances. Touchez +.' },
+      { p: 0, s: '.sheet .op-k', use: 1, tap: 1, prep: () => { if (ui.sheet !== 'op' || ui.form.id) A.newExtra(); else A.opKind('extra'); }, done: () => ui.sheet === 'op' && ui.form.mode === 'rule', t: 'Elle revient ?', x: 'Touchez « Chaque mois ».' },
+      { p: 1, s: '.sheet .op-q', id: 'f-label', use: 1, pick: 'tpl', prep: () => { if (ui.sheet !== 'op' || ui.form.id) A.newExtra(); A.opKind('rule'); }, need: () => ui.form.label && ui.form.label.trim() ? '' : 'Touchez un exemple, ou écrivez son nom.', t: 'C\'est quoi ?', x: 'Touchez un exemple, ou écrivez son nom.' },
+      { p: 1, s: '.sheet .amount', f: '#f-amount', use: 1, need: () => parse(ui.form.amount) > 0 ? '' : 'Écrivez un montant, même approximatif.', t: 'Combien ?', x: 'À peu près suffit, ça se corrige.' },
+      { p: 1, s: '.sheet .dg', id: 'day', use: 1, pick: 'day', need: () => parseInt(ui.form.day, 10) ? '' : 'Touchez le jour du mois.', t: 'Quel jour ?', x: 'Celui où elle quitte votre compte.' },
+      { p: 1, s: '.sheet .dg[aria-label^="Mois de"]', id: 'mk', use: 1, pick: 'mk', need: () => formShape(ui.form) ? '' : 'Touchez le mois.', t: 'Quel mois ?', x: 'Elle ne tombe pas tous les mois. La prochaine, c\'est quand ?' },
+      { p: 1, s: '.sheet [data-a=saveOp]', use: 1, tap: 1, prep: () => { ui.guide.rav = gdRav(); }, done: () => ui.sheet !== 'op', t: 'Enregistrez', x: 'Elle sera comptée à chaque fois, sans rien refaire.' },
+      { p: 2, s: '#c-rav', prep: () => { GUIDES.echeance.go(); ui.guide.lo = ui.guide.k; }, t: 'Votre reste à vivre', x: 'Chaque échéance ajoutée rend ce chiffre plus juste.', y: gdEffet },
+      { p: 2, s: '.bu-r[data-v=monthly]', prep: () => { ui.sheet = null; ui.tab = 'budget'; ui.view = null; ui.sub = ''; }, t: 'Toutes sont rangées ici', x: 'Budget, puis « Chaque mois » : pour les voir, en changer une ou l\'arrêter.' },
+      { p: 2, s: 'button[data-a=openUpdate]', prep: () => { GUIDES.echeance.go(); }, ok: 'C\'est parti', t: 'Et ensuite ?', x: 'Deux ou trois fois par semaine, recopiez ici le solde de votre banque. C\'est tout.' }] },
   carte: { t: 'Carte à débit différé', d: 'Noter ses achats, le reste suit', cd: 1, go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); },
     steps: [
       { s: '.cd-t [data-a=buyNew]', t: 'Noter un achat', x: 'Après chaque paiement par carte, touchez ce bouton et tapez le montant. C\'est tout. Un achat prévu dans quelques jours se note de la même façon : choisissez son jour.' },

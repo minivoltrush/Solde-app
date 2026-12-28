@@ -46,7 +46,7 @@ function audTrack() {
   auditBal = cur;
 }
 const ui = { sub: '', coach: null, detail: null, tab: 'home', sheet: null, form: {}, range: 'cycle', hover: null, flash: '', error: '', resetArm: false,
-  ob: { step: 0, notif: true, banks: [{ name: 'Banque principale', balance: '' }], pay: '', payDay: '27', salary: '', daily: true, dailyAmount: '13,00' },
+  ob: { step: 0, notif: true, banks: [{ name: 'Banque principale', balance: '' }], pay: '', payDay: '27', salary: '', dailyAmount: '15' },
   search: { q: '', results: [], busy: false, error: '' }, invBusy: false, invError: '' };
 
 /* Miroir vers le PC (reglages/miroir.js) : actif, chaque écriture part aussi au serveur du téléphone */

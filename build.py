@@ -18,7 +18,7 @@ UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('patrimoine', ['paliers', 'virements', 'collections-marche', 'collections-zebradex', 'collections-ecran', 'patrimoine', 'dates-marquantes', 'net', 'blocs', 'annee', 'annee-vie', 'rapport', 'rapport-compta', 'rapport-page']),
   ('fiscalite', ['fiscalite']),
   ('reglages', ['journal-des-versions', 'mise-a-jour-app', 'reglages', 'acces-internet', 'notifications', 'bonne-heure', 'premier-lancement', 'paies', 'comptes', 'donnees', 'miroir', 'drive', 'situation']),
-  ('aide', ['visite', 'guides', 'guides-pas-a-pas', 'gestes', 'aide', 'fonctions']),
+  ('aide', ['visite', 'film', 'guides', 'guides-pas-a-pas', 'gestes', 'aide', 'fonctions']),
   ('ia', ['ia', 'quotidien', 'page', 'bourse', 'semaine', 'abonnements', 'reprise', 'export']),
   ('android', ['notifications', 'reponse', 'widgets', 'volet']),
   ('socle', ['evenements', 'demarrage']),

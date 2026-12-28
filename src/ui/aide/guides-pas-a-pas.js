@@ -2,7 +2,9 @@
    ui.guide = { id, k : l'étape, from : la première étape montrée, lo : « Précédent » ne remonte pas avant, at : l'étape déjà installée (champ activé), say :
    ce qui manque, dit en rouge dans la bulle }.
    Une étape « use » laisse sa zone utilisable : on y écrit, on y touche ; tout le reste de l'écran attend. f : le champ qui prend le clavier ; done() : vrai
-   quand le geste est fait, l'étape suivante s'ouvre d'elle-même ; tap : seul ce geste fait avancer (pas de « Suivant »).
+   quand le geste est fait, l'étape suivante s'ouvre d'elle-même ; tap : seul ce geste fait avancer (pas de « Suivant ») ; pick : choisir ceci d'un toucher fait
+   avancer aussi (guidePick) ; need() : ce qui manque encore pour passer à la suite ; y() : le texte de la bulle quand il dépend de vos chiffres ; ok : le mot
+   du dernier bouton. ph : un long guide se compte en parties (st.p), pas en étapes ; later : le mot pour en sortir, au début.
    Dépend de : GUIDES (aide/guides.js), render. */
 const guideSt = () => ui.guide && GUIDES[ui.guide.id].steps[ui.guide.k];
 function guideEnter(k) { const G = GUIDES[ui.guide.id], st = G.steps[k]; ui.guide.k = k; ui.guide.say = ''; if (st && st.prep) st.prep(); }
@@ -14,6 +16,8 @@ function guideFirst(id) { if (ui.guide || (S.settings.gd || {})[id]) return; con
 function guideMiss(id, say) { const k = ui.guide ? GUIDES[ui.guide.id].steps.findIndex(x => x.f === '#' + id || x.id === id) : -1; if (k < 0) return false; guideEnter(k); ui.guide.say = say; ui.guide.at = -1; return true; }
 /* la hauteur visible au-dessus du clavier : Android le pose par-dessus la page (--kb), un navigateur réduit la vue */
 const guideVh = () => { const c = getComputedStyle(document.documentElement), px = k => parseFloat(c.getPropertyValue(k)) || 0; return Math.min(window.visualViewport ? window.visualViewport.height : innerHeight, innerHeight - px('--kb') - px('--cb')); };
+/* un exemple ou un jour touché pendant l'étape qui l'attend : on passe à la suite */
+function guidePick(k) { const st = guideSt(); if (st && st.pick === k) A.guideNext(); }
 function guideShow() {
   let el = document.getElementById('gcoach');
   if (!ui.guide || !S) { if (el) el.remove(); return; }
@@ -32,8 +36,8 @@ function guideShow() {
     if (!ui.guide || ui.guide.k !== k || !document.body.contains(target)) return;
     const fresh = ui.guide.at !== k; ui.guide.at = k;
     el.innerHTML = `<div class="hole"></div>${st.use ? '<i class="gb"></i>'.repeat(4) : ''}
-<div class="tip glass${fresh ? '' : ' still'}" role="dialog" aria-live="polite"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mut" style="font-size:12px">${esc(G.t)} · ${k + 1 - o} sur ${n - o}</span><span class="g-dots">${G.steps.slice(o).map((_, j) => `<i class="${j === k - o ? 'on' : ''}"></i>`).join('')}</span></div><div style="font-size:17px;font-weight:700;margin:4px 0">${esc(st.t)}</div>${ui.guide.say ? `<div class="warn" style="font-size:14px">${esc(ui.guide.say)}</div>` : `<div style="font-size:14px;line-height:1.45">${esc(st.x)}</div>`}
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><button class="link" data-a="guideEnd">${last ? 'Fermer' : 'Quitter'}</button><span style="display:flex;gap:8px">${k > ui.guide.lo ? '<button class="btn" data-a="guidePrev">Précédent</button>' : ''}${st.tap ? '' : `<button class="btn pri" data-a="guideNext">${last ? 'Terminer' : 'Suivant'}</button>`}</span></div></div>`;
+<div class="tip glass${fresh ? '' : ' still'}" role="dialog" aria-live="polite"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mut" style="font-size:12px">${G.ph ? esc(G.ph[st.p]) + ` · ${st.p + 1} sur ${G.ph.length}` : esc(G.t) + ` · ${k + 1 - o} sur ${n - o}`}</span><span class="g-dots">${(G.ph || G.steps.slice(o)).map((_, j) => `<i class="${j === (G.ph ? st.p : k - o) ? 'on' : ''}"></i>`).join('')}</span></div><div style="font-size:17px;font-weight:700;margin:4px 0">${esc(st.t)}</div>${ui.guide.say ? `<div class="warn" style="font-size:14px">${esc(ui.guide.say)}</div>` : `<div style="font-size:14px;line-height:1.45">${esc(st.y ? st.y() : st.x)}</div>`}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><button class="link" data-a="guideEnd"${G.ph && last ? ' style="visibility:hidden"' : ''}>${last ? 'Fermer' : G.later && st.p < G.ph.length - 1 ? G.later : 'Quitter'}</button><span style="display:flex;gap:8px">${k > ui.guide.lo ? '<button class="btn" data-a="guidePrev">Précédent</button>' : ''}${st.tap ? '' : `<button class="btn pri" data-a="guideNext">${last ? st.ok || 'Terminer' : 'Suivant'}</button>`}</span></div></div>`;
     guidePlace();
     const f = fresh && st.f ? document.querySelector(st.f) : null; if (f && document.activeElement !== f) f.focus({ preventScroll: true });
   }), anim ? 400 : 0);
@@ -59,7 +63,7 @@ document.addEventListener('keydown', ev => { const st = ev.key === 'Enter' && gu
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   guideStart: v => { if (!GUIDES[v]) return; guideOpen(v, 0); GUIDES[v].go(); guideEnter(0); },
-  guideNext: () => { const G = GUIDES[ui.guide.id]; if (ui.guide.k + 1 >= G.steps.length) return A.guideEnd(); guideEnter(ui.guide.k + 1); },
+  guideNext: () => { const G = GUIDES[ui.guide.id], st = guideSt(), no = st && st.need ? st.need() : ''; if (no) { ui.guide.say = no; ui.guide.at = -1; return; } if (ui.guide.k + 1 >= G.steps.length) return A.guideEnd(); guideEnter(ui.guide.k + 1); },
   guidePrev: () => { let k = ui.guide.k - 1; const G = GUIDES[ui.guide.id], lo = ui.guide.lo; while (k > lo && !gq(G.steps[k].s) && !G.steps[k].prep) k--; guideEnter(Math.max(lo, k)); },
   guideEnd: () => { const G = ui.guide && GUIDES[ui.guide.id]; if (G && G.end) G.end(); ui.guide = null; }
 });

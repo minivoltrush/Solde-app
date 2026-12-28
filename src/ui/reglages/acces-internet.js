@@ -1,4 +1,4 @@
-/* Réglages · Accès à Internet : le choix du premier lancement, la page (tout couper, ou un service à la fois) et ce que la Bourse affiche
+/* Réglages · Accès à Internet : le choix du premier lancement (netCards), la page (tout couper, ou un service à la fois) et ce que la Bourse affiche
    quand ses cours sont coupés.
    Dépend de : netRead, netOk, netAll, netAsk, netPut, netMaster, netJoin, netWrite, NET_LATER (socle/acces.js), setSw, tabTop, dvAvail, dvSt (drive.js),
    aiAvail, aiHint (ia/ia.js), colOn, syOn, mirClock.
@@ -41,12 +41,13 @@ ${all ? '<div class="na-say">Rien ne sort sur Internet. Seul votre PC, si vous l
 <div class="mut" style="font-size:12.5px;line-height:1.45">Un lien que vous touchez s'ouvre dans votre navigateur, avec sa propre connexion.${all ? '' : ' Votre PC, s\'il est relié, passe par votre réseau local, pas par Internet.'} <a href="${REPO_URL}/blob/main/CONFIDENTIALITE.md" rel="noopener" style="color:inherit">Politique de confidentialité</a></div>`;
 }
 /* ---------- premier lancement ---------- */
-function netChoice() {
+function netCards() {
   const c = (k, t, s) => `<button class="na-c${ui.netPick === k ? ' on' : ''}" data-a="netPick" data-v="${k}" aria-pressed="${ui.netPick === k}"><b>${t}</b><span>${s}</span></button>`;
-  return `<h1>Accès à Internet</h1><div class="mut" style="font-size:15px;line-height:1.45">L'app n'a ni compte ni serveur : vos données restent sur ce téléphone. Quelques fonctions ont quand même besoin d'Internet.</div>
-${c('use', 'Autoriser ce que j\'utilise', 'Cours de Bourse, ' + (plOn() ? '' : 'nouvelles versions, ') + 'inflation, copie d\'Android. Chaque accès se coupe ensuite, un par un.')}${c('cut', 'Tout couper', 'L\'app ne contacte personne. Pas de cours de Bourse, pas de logos, pas d\'IA, pas de copie en ligne. Le reste marche pareil.')}
+  return `<div class="mut" style="font-size:14px;line-height:1.45">Vos données restent sur ce téléphone, sans compte ni serveur.${!S && netAsk() ? ' Rien n\'en est sorti jusqu\'ici.' : ''}</div>
+${c('use', 'Autoriser ce que j\'utilise', 'Cours de Bourse, ' + (plOn() ? '' : 'nouvelles versions, ') + 'inflation, copie d\'Android. Chaque accès se coupe ensuite, un par un.')}${c('cut', 'Tout couper', 'Aucun contact : ni cours de Bourse, ni logos, ni IA, ni copie en ligne. Le reste marche pareil.')}
 <div class="mut" style="font-size:13px">Vous pourrez changer d'avis dans Réglages.</div>`;
 }
+const netChoice = () => '<h1>Accès à Internet</h1>' + netCards();
 /* le choix fait : « ce que j'utilise » laisse fermés les accès des options coupées, qui s'ouvriront avec elles */
 function netChoose() {
   if (!ui.netPick) { ui.error = 'Choisissez l\'un des deux.'; return false; }

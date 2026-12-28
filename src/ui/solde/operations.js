@@ -25,9 +25,11 @@ function ruleWhen(f) {
     (open && ev > 1 ? `<div class="dg-h"><span>La prochaine fois, en</span></div><div class="dg m${ev}" role="group" aria-label="Mois de la prochaine fois">${ruleMonths(d, ev).map(k => { const on = f.mk !== '' && (k - Number(f.mk)) % ev === 0; return `<button class="dg-d${on ? ' on' : ''}" data-a="formSet" data-k="mk" data-v="${k}" aria-pressed="${on}">${MOIS_C[k % 12]}</button>`; }).join('')}</div>` : '');
 }
 function opSheet() {
-  const f = ui.form, neuf = f.mode === 'rule' && !f.id, title = { extra: f.id ? 'Opération exceptionnelle' : 'Nouvelle opération exceptionnelle', rule: f.id ? 'Échéance régulière' : 'Nouvelle échéance régulière', occ: 'Ce mois-ci' }[f.mode];
+  const f = ui.form, neuf = f.mode === 'rule' && !f.id, title = { extra: f.id ? 'Opération exceptionnelle' : 'Nouvelle opération', rule: f.id ? 'Échéance régulière' : 'Nouvelle opération', occ: 'Ce mois-ci' }[f.mode];
+  /* ce qui s'ajoute avec + arrive une fois, ou revient : le choix d'abord, ce qui est déjà écrit suit */
+  const kind = f.id || f.mode === 'occ' ? '' : `<div class="segs op-k" role="group" aria-label="Une fois, ou chaque mois">${[['extra', 'Une fois'], ['rule', 'Chaque mois']].map(([k, l]) => `<button class="seg${f.mode === k ? ' on' : ''}" data-a="opKind" data-v="${k}" aria-pressed="${f.mode === k}">${l}</button>`).join('')}</div>`;
   const amt = amountBox('f-amount', f.amount, `data-in="form" data-v="amount"${neuf ? '' : ' data-auto'} aria-label="Montant"`, f.sign === 'in' ? 'plus' : 'minus', f.sign === 'in' ? '+' : '\u2212'), lab = field('Libellé', 'f-label', 'label', 'text', neuf ? 'placeholder="choisir ou écrire"' : '');
-  return head(title) + (neuf ? signChips() + lab + ruleExHTML(f) + amt : amt + signChips() + lab) +
+  return head(title) + kind + (neuf ? signChips() + `<div class="op-q">${lab}${ruleExHTML(f)}</div>` + amt : amt + signChips() + lab) +
     (f.mode === 'rule' ? ruleWhen(f) : field('Date', 'f-date', 'date', 'date', `min="${E.iso(opMin())}"`)) +
     (f.mode !== 'occ' && f.sign === 'out' ? `<label class="lab" for="f-dest">Destination<select id="f-dest" class="in" style="flex:0 1 210px;text-align:right;font-size:14px" data-in="form" data-v="dest"><option value="">Dépense</option>${(S.savings || []).map(a => `<option value="${esc(a.id)}" ${f.dest === a.id ? 'selected' : ''}>Vers ${esc(a.name || (E.SAVING_TYPES[a.type] || {}).label || 'livret')}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}${(S.invest.accounts || []).filter(x => x.env !== 'Assurance vie').map(x => `<option value="i:${esc(x.id)}" ${f.dest === 'i:' + x.id ? 'selected' : ''}>Vers ${esc(envName(x.env) || 'Bourse')}${x.bank ? ' · ' + esc(x.bank) : ''}</option>`).join('')}${f.dest === 'bourse' ? '<option value="bourse" selected>Vers la Bourse (sans compte)</option>' : ''}</select></label>${f.dest && f.dest.startsWith('i:') ? '<div class="mut">Compté dans les versements et les espèces du compte, à sa date.</div>' : f.dest && f.dest !== 'bourse' ? '<div class="mut">Ajoutée automatiquement aux opérations du livret, à la même date.</div>' + potChips(f.dest, f.pot, 'pot') : f.dest === 'bourse' ? '<div class="mut">Choisissez le compte de Bourse pour compter ce versement.</div>' : ''}` : '') +
     (f.mode === 'rule' && cdOn() && f.sign === 'out' && !f.dest && !f.act ? `<label class="row cd-q"><span class="grow">Payée avec la carte<span class="sub">${f.card ? 'Comptée dans le débit du mois' : 'Non : prélevée directement sur le compte'}</span></span><input class="sw" type="checkbox" role="switch" data-ch="ruleCard" ${f.card ? 'checked' : ''}></label>` : '') +
@@ -111,9 +113,11 @@ function opFrom(id) { const s = E.summary(S, T()); return E.ops(S, S.anchor, s.n
 Object.assign(A, {
   newExtra: () => { ui.form = Object.assign(nf(), { mode: 'extra', sign: 'out', amount: '', label: '', date: E.iso(Math.max(T(), opMin())) }); ui.sheet = 'op'; ui.flash = ''; },
   /* un exemple : le nom, et sa fréquence tant que vous ne l'avez pas choisie (evSet) ; puis le montant, s'il manque */
-  tpl: v => { const f = ui.form, x = RULE_EX.out.concat(RULE_EX.in).find(e => e[0] === v); f.label = v; f.error = ''; if (!f.evSet) f.every = x ? x[1] : 1; if (!String(f.amount || '').trim()) setTimeout(() => { const a = document.getElementById('f-amount'); if (a) a.focus(); }, 30); },
+  tpl: v => { const f = ui.form, x = RULE_EX.out.concat(RULE_EX.in).find(e => e[0] === v); f.label = v; f.error = ''; if (!f.evSet) f.every = x ? x[1] : 1; if (!String(f.amount || '').trim()) setTimeout(() => { const a = document.getElementById('f-amount'); if (a) a.focus(); }, 30); guidePick('tpl'); },
   ruleEv: v => { ui.form.every = Number(v); ui.form.evSet = true; },
   newRule: () => { ui.form = Object.assign(nf(), { mode: 'rule', sign: 'out', amount: '', label: '', every: 1, mk: '', day: '' }); ui.sheet = 'op'; },
+  /* une fois ou chaque mois : le montant, le sens et le nom restent ; la date ou le jour se choisit de nouveau */
+  opKind: v => { const f = ui.form; if (f.id || f.mode === v) return; const o = f.keep || {}, k = { amount: f.amount, label: f.label, sign: f.sign, dest: f.dest || '', pot: f.pot || '' }; (v === 'rule' ? A.newRule : A.newExtra)(); Object.assign(ui.form, o, k, { keep: f.mode === 'rule' ? { day: f.day, every: f.every, evSet: f.evSet, mk: f.mk } : { date: f.date } }); },
   editRule: v => { const r = S.monthly.find(x => x.id === v), a0 = E.amtAt(r, ruleNext(r, 1)[0]); ui.form = Object.assign(nf(), { mode: 'rule', id: r.id, effN: 0, stopN: 0, resN: 0, act: '', dest: r.dest || '', pot: E.potLast(r), card: r.card != null, sign: a0 > 0 ? 'in' : 'out', amount: plain(Math.abs(a0)), label: r.label, day: r.ap ? 'ap' : String(r.day), every: r.every || 1, mk: r.every > 1 ? r.mk || 0 : '', dayOpen: '' }); ui.sheet = 'op'; },
   editOp: v => {
     const e = opFrom(v); if (!e) return;
@@ -122,10 +126,11 @@ Object.assign(A, {
   },
   saveOp: () => {
     const f = ui.form, m = parse(f.amount), sg = f.sign === 'in' ? 1 : -1, n = E.copy(S);
-    if (!(m > 0)) { f.error = 'Indiquez un montant.'; return; }
-    if (f.mode !== 'occ' && !f.label.trim()) { f.error = 'Indiquez un libellé.'; return; }
+    const miss = (id, say) => { f.error = say; guideMiss(id, say); };
+    if (!(m > 0)) return miss('f-amount', 'Indiquez un montant.');
+    if (f.mode !== 'occ' && !f.label.trim()) return miss('f-label', 'Indiquez un libellé.');
     if (f.mode === 'rule') {
-      const sh = formShape(f); if (!sh) { f.error = parseInt(f.day, 10) ? 'Choisissez le mois de la prochaine fois.' : 'Choisissez le jour du mois.'; return; }
+      const sh = formShape(f); if (!sh) return miss(parseInt(f.day, 10) ? 'mk' : 'day', parseInt(f.day, 10) ? 'Choisissez le mois de la prochaine fois.' : 'Choisissez le jour du mois.');
       const d = sh.day, ev = sh.every, per = { every: ev, mk: sh.mk };
       let msg = f.id ? 'Échéance modifiée' : 'Échéance ajoutée';
       if (f.id) {
