@@ -185,7 +185,7 @@
 <span class="mut">›</span>
 </button>
 <button class="row" data-a="projNew" style="min-height:52px">
-<span class="grow">Créer un projet d'épargne<span class="sub">Un objectif, des livrets ou des comptes de Bourse, une date si vous voulez</span>
+<span class="grow">Nouveau projet<span class="sub">Un objectif d'épargne, ou un achat à préparer</span>
 </span>
 <span class="mut">›</span>
 </button>
@@ -248,50 +248,52 @@
 <strong style="font-size:18px">Nouveau projet</strong>
 <button class="link" data-a="close">Fermer</button>
 </div>
-<label class="lab" for="pj-name">Nom<input id="pj-name" class="in" type="text" value="" data-in="form" data-v="name" maxlength="40" placeholder="ex. Voiture, apport, voyage">
-</label>
-<div>
-<div class="mut">Objectif</div>
-<div class="amount slim">
-<input id="pj-goal" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="" data-in="form" data-v="goal" aria-label="Objectif">
-<span class="num" style="font-size:24px">€</span>
-</div>
-</div>
-<div class="mut">Livrets comptés</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px">
-<button class="btn" style="min-height:32px;font-size:12.5px;" data-a="projAcc" data-v="l1" aria-pressed="false">Livret A · 5 100,00&nbsp;€</button>
-<button class="btn" style="min-height:32px;font-size:12.5px;" data-a="projAcc" data-v="l2" aria-pressed="false">LEP · 2 800,00&nbsp;€</button>
-</div>
-<div class="mut">Comptes de Bourse comptés</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px">
-<button class="btn" style="min-height:32px;font-size:12.5px;" data-a="projAcc" data-v="i:amxeqkxc00" aria-pressed="false">PEA BoursoBank · 29 668,60&nbsp;€</button>
-<button class="btn" style="min-height:32px;font-size:12.5px;" data-a="projAcc" data-v="i:amxeqkxc01" aria-pressed="false">Compte-titres BoursoBank · 200,00&nbsp;€</button>
-</div>
-<div class="mut" style="font-size:12px">Comptés au dernier cours, espèces comprises : leur part peut baisser.</div>
-<label class="lab" for="pj-date">Date cible (facultatif)<input id="pj-date" class="in" type="date" value="" data-in="form" data-v="date" min="2026-12-09">
-</label>
-<div class="mut" style="font-size:12px">Avec une date, l'app calcule ce qu'il faut verser chaque mois. Sans date, elle dit quand vos versements prévus l'atteindront.</div>
-<div style="display:flex;justify-content:space-between;align-items:center">
-<span>
+<div class="pk-h">Exemple avec un livret de 5 000 €</div>
+<button class="pk-c" data-a="pjTo" data-v="sav">
+<span class="pk-t">Un objectif d'épargne<i aria-hidden="true">›</i>
 </span>
-<button class="btn pri" data-a="projSave">Enregistrer</button>
-</div>
+<span class="pk-x">Faire grandir une somme : un apport, une réserve, des études.</span>
+<span class="pk-b" aria-hidden="true">
+<i style="width:100%">
+</i>
+</span>
+<span class="pk-l">
+<b>Apport : 5 000 € sur 20 000 €</b>
+<span>tout le livret compte</span>
+</span>
+<span class="pk-e">Une fois atteint, l'app vous prévient. L'argent reste placé.</span>
+</button>
+<button class="pk-c" data-a="pjTo" data-v="buy">
+<span class="pk-t">Un achat<i aria-hidden="true">›</i>
+</span>
+<span class="pk-x">Mettre de côté pour une chose : un PC, un vélo, un canapé.</span>
+<span class="pk-b" aria-hidden="true">
+<i style="width:12%">
+</i>
+</span>
+<span class="pk-l">
+<b>💻 PC : 600 € sur 900 €</b>
+<span>le reste, 4 400 €, est à part</span>
+</span>
+<span class="pk-e">Le jour venu, « C'est acheté » : l'argent revient sur votre compte.</span>
+</button>
+<p class="mut pk-n">Un doute ? Vous pourrez passer de l'un à l'autre, sans rien retaper.</p>
 </div>
 </div>
 <div id="gcoach" class="use">
-<div class="hole" style="left: 12px; top: 358px; width: 366px; height: 56px;">
+<div class="hole" style="left: 12px; top: 364.688px; width: 366px; height: 212.156px;">
 </div>
-<i class="gb" style="left: 0px; right: 0px; top: 0px; height: 358px;">
+<i class="gb" style="left: 0px; right: 0px; top: 0px; height: 364.688px;">
 </i>
-<i class="gb" style="inset: 414px 0px 0px;">
+<i class="gb" style="inset: 576.844px 0px 0px;">
 </i>
-<i class="gb" style="left: 0px; width: 12px; top: 358px; height: 56px;">
+<i class="gb" style="left: 0px; width: 12px; top: 364.688px; height: 212.156px;">
 </i>
-<i class="gb" style="left: 378px; right: 0px; top: 358px; height: 56px;">
+<i class="gb" style="left: 378px; right: 0px; top: 364.688px; height: 212.156px;">
 </i>
-<div class="tip glass" role="dialog" aria-live="polite" style="top: 426px;">
+<div class="tip glass" role="dialog" aria-live="polite" style="top: 588.844px;">
 <div style="display:flex;justify-content:space-between;align-items:center">
-<span class="mut" style="font-size:12px">Un projet d'épargne · 2 sur 7</span>
+<span class="mut" style="font-size:12px">Un projet d'épargne · 2 sur 8</span>
 <span class="g-dots">
 <i class="">
 </i>
@@ -307,10 +309,12 @@
 </i>
 <i class="">
 </i>
+<i class="">
+</i>
 </span>
 </div>
-<div style="font-size:17px;font-weight:700;margin:4px 0">Son nom</div>
-<div style="font-size:14px;line-height:1.45">Écrivez à quoi servira cet argent.</div>
+<div style="font-size:17px;font-weight:700;margin:4px 0">Un objectif d'épargne</div>
+<div style="font-size:14px;line-height:1.45">Il compte tout l'argent des livrets choisis ; un achat n'en garde qu'une part. Touchez cette carte.</div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
 <button class="link" data-a="guideEnd">Quitter</button>
 <span style="display:flex;gap:8px">

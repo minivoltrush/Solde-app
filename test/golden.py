@@ -857,7 +857,7 @@ def run(out):
 
         def html():
             h = pg.evaluate("() => { const c = document.body.cloneNode(true); c.querySelectorAll('script').forEach(x => x.remove()); return c.innerHTML; }")
-            h = re.sub(r'(class="(?:scrim|sheet)[^"]*?) enter"', r'\1"', h).replace('<div id="wiz" style="animation:none"', '<div id="wiz" style=""')  # animations d'entrée : selon l'instant, sans intérêt
+            h = re.sub(r'(class="(?:scrim|sheet)[^"]*?) enter"', r'\1"', h).replace('<div id="wiz" style="animation:none"', '<div id="wiz" style=""').replace('class="tip glass still"', 'class="tip glass"')  # animations d'entrée : selon l'instant, sans intérêt
             return re.sub(r'>\s*<', '>\n<', h).strip() + '\n'
 
         def write(name, text):

@@ -1,0 +1,46 @@
+TEXTES POUR LA FICHE DU PLAY STORE (à copier-coller)
+
+=== Nom de l'application (30 caractères au plus) ===
+Solde : budget jusqu'à la paie
+
+=== Description courte (80 au plus) ===
+Ce qu'il vous reste jusqu'à la paie, sans compte ni connexion à votre banque.
+
+=== Description complète (4 000 au plus) ===
+Combien vous reste-t-il vraiment d'ici la prochaine paie ? Solde répond en un chiffre, puis montre le calcul.
+
+Vous saisissez vos soldes de temps en temps, vos échéances une seule fois. L'app déduit ce qui doit encore partir et vous dit ce que vous pouvez dépenser cette semaine.
+
+CE QU'ELLE FAIT
+• Reste à vivre jusqu'à la paie, avec la courbe de votre compte et son point le plus bas.
+• Budget de la semaine : ce que vous pouvez dépenser, ce qui est déjà parti.
+• Budget de la paie, poste par poste : échéances, abonnements, épargne, quotidien.
+• Voyages et projets : leur budget est mis de côté dès qu'il compte.
+• Livrets : intérêts calculés par quinzaine, place avant le plafond.
+• Poches : une part d'un livret gardée pour un achat, avec le jour où la somme sera là.
+• Bourse : la valeur de vos lignes, d'après vos ordres. L'app ne passe aucun ordre.
+• Patrimoine : comptes, livrets, Bourse, biens et prêts au même endroit.
+• Rappel du jour et widgets pour l'écran d'accueil.
+
+VOS DONNÉES RESTENT CHEZ VOUS
+• Ni compte à créer, ni serveur, ni publicité, ni mesure d'audience.
+• Aucune connexion à votre banque : c'est vous qui saisissez.
+• Vous choisissez ce que l'app contacte, service par service, ou rien du tout.
+• Sauvegarde dans un fichier, à l'endroit de votre choix.
+
+POUR ESSAYER
+Un mode test remplit l'app de données fictives : vous voyez tout sans rien saisir.
+
+Solde est une app d'information : elle ne donne pas de conseil en investissement, ne gère pas votre argent et ne prête rien. Le code est public.
+
+=== Nouveautés de la première version ===
+Première version sur le Play Store.
+
+=== Informations de connexion : instruction pour l'examinateur ===
+Aucun identifiant. Pour voir l'app remplie, touchez « Tester d'abord, avec des données fictives » au premier lancement. L'IA, facultative, demande la clé API de l'utilisateur ; tout le reste marche sans elle.
+
+=== Message aux testeurs ===
+Salut ! Je mets mon app Solde sur le Play Store. Google me demande 12 testeurs pendant 14 jours. Ouvre ce lien avec ton compte Google, accepte, puis installe l'app et garde-la deux semaines. Un mode test permet de tout voir sans rien saisir. Dis-moi ce qui te gêne. Merci !
+
+=== Étape 3 du guide : la commande pour préparer votre clé (sur le PC, une seule ligne) ===
+java -jar pepk.jar --keystore=solde-app.p12 --alias=solde --output=solde-cle.zip --include-cert --rsa-aes-encryption --encryption-key-path=encryption_public_key.pem

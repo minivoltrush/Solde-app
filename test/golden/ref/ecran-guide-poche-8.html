@@ -32,13 +32,6 @@
 </span>
 <span class="sub" style="white-space:nowrap">17 850,00&nbsp;€ avant le plafond</span>
 </span>
-<span class="lvp-l">
-<span class="lvp-g">
-<i style="width:37.5%">
-</i>
-<b>💻 300&nbsp;€</b>
-</span>
-</span>
 </button>
 <button class="row" data-a="openSaving" data-v="1" style="flex-wrap:wrap;padding:10px 0;gap:12px">
 <span class="grow">LEP<span class="sub">BoursoBank · 2,50 %</span>
@@ -271,80 +264,65 @@
 <div class="grab">
 </div>
 <div style="display:flex;justify-content:space-between;align-items:center">
-<strong style="font-size:18px">
-<span class="lvp-hd">
-<span aria-hidden="true">💻</span>PC portable</span>
-</strong>
+<strong style="font-size:18px">Nouvelle poche</strong>
 <button class="link" data-a="close">Fermer</button>
 </div>
-<div class="lvp-top">
-<span class="num">300&nbsp;€</span>
-<button class="lvp-in" data-a="openSaving" data-v="0">dans Livret A</button>
+<div class="pk-s">
+<div class="segs" role="group" aria-label="Objectif ou achat">
+<button class="seg" data-a="pjTo" data-v="sav" aria-pressed="false">Objectif d'épargne</button>
+<button class="seg on" data-a="pjTo" data-v="buy" aria-pressed="true">Achat</button>
 </div>
-<div class="lvp-ch">
-<span class="lvp-gl">800&nbsp;€</span>
-<div class="scrub" data-sc="pot" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
-<svg viewBox="0 0 340 112" preserveAspectRatio="none" style="width:100%;height:112px;display:block" role="img" aria-label="Ce que contient la poche, au fil des versements">
-<defs>
-<pattern id="lvph" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-<rect width="6" height="6" fill="#F1F3FE">
-</rect>
-<rect width="1.4" height="6" fill="#BAC2F6">
-</rect>
-</pattern>
-</defs>
-<line x1="0" x2="340" y1="3" y2="3" stroke="#A3A6AE" stroke-dasharray="2 4" vector-effect="non-scaling-stroke">
-</line>
-<path d="M0.0 111.0H145.7V70.5H194.3V112H0Z" fill="#DDE2FC">
-</path>
-<path d="M0.0 111.0H145.7V70.5H194.3" fill="none" stroke="#2236D9" stroke-width="2.4" vector-effect="non-scaling-stroke">
-</path>
-<line x1="0" x2="340" y1="112" y2="112" stroke="#D9DBE1" stroke-width="2" vector-effect="non-scaling-stroke">
-</line>
-</svg>
-<i class="lvp-dot" style="left:50.00%;top:70.5px">
-</i>
-<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
-</i>
-<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #2236D9;display:none;pointer-events:none;transform:translate(-50%,-50%)">
-</i>
-<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
+<div class="pk-w">
+<span>Une part d'un livret, gardée pour cet achat.</span>
+<button class="link" data-a="pjWhat">Quelle différence ?</button>
 </div>
 </div>
-<div class="lvp-ax">
-<span style="left:0">8&nbsp;déc.</span>
-<span class="n" style="left:clamp(34px,50.00%,calc(100% - 34px))">aujourd'hui</span>
+<div class="wi-top">
+<button class="wi-ico" id="pn-e" data-a="potGrid" aria-label="Changer l'émoji" aria-expanded="false">
+<span>💻</span>
+</button>
+<input id="pn-n" class="wi-n grow" type="text" maxlength="40" autocomplete="off" placeholder="PC portable" aria-label="Nom" value="PC portable" data-in="form" data-v="name" data-auto="">
+<label class="wi-pr">
+<input id="pn-a" class="num" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Prix" size="1" style="width:3.0100000000000002ch" value="800" data-in="form" data-v="a">
+<span class="num" aria-hidden="true">€</span>
+</label>
+</div>
+<div class="lvp-q">
+<div class="lvp-d" id="pn-l">
+<span>Dans</span>
+<div class="hy" role="group" aria-label="Livret">
+<button class="hf on" data-a="potAcc" data-v="l1" aria-pressed="true">Livret A</button>
+<button class="hf" data-a="potAcc" data-v="l2" aria-pressed="false">LEP</button>
 </div>
 </div>
-<div class="lvp-w">
-<b>Il manque 500&nbsp;€</b>
-<span>Aucun versement prévu vers cette poche</span>
-</div>
-<div class="lvp-k">
-<button class="btn pri" data-a="potPay" data-v="kmxeqkxc0">Verser</button>
-<button class="btn" data-a="potBuy" data-v="kmxeqkxc0">C'est acheté</button>
-</div>
-<h2 style="margin:8px 0 0">Mouvements</h2>
-<div>
-<div class="row" style="min-height:44px">
-<span class="d" style="min-width:52px">8&nbsp;déc.</span>
-<span class="grow">Mis dans la poche</span>
-<strong>+300&nbsp;€</strong>
-</div>
-</div>
-<div class="lvp-ft">
-<span>
+<label class="lvp-d" for="pn-i">
+<span>Déjà de côté</span>
+<span class="lvp-am">
+<input id="pn-i" class="in" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Déjà de côté" value="300" data-in="form" data-v="in">
+<span>€</span>
 </span>
-<button class="link" data-a="potEdit" data-v="kmxeqkxc0">Modifier la poche</button>
+</label>
+</div>
+<div id="pn-h">
+<div class="mut lvp-fr">5 100&nbsp;€ de libre sur Livret A</div>
+</div>
+<button class="btn pri wi-go" data-a="potSave">Ajouter</button>
 </div>
 </div>
+<div id="gcoach" class="use">
+<div class="hole" style="left: 12px; top: 770px; width: 366px; height: 62px;">
 </div>
-<div id="gcoach" class="">
-<div class="hole" style="left: 12px; top: 590px; width: 366px; height: 47px;">
-</div>
-<div class="tip glass" role="dialog" aria-live="polite" style="bottom: 266px;">
+<i class="gb" style="left: 0px; right: 0px; top: 0px; height: 770px;">
+</i>
+<i class="gb" style="inset: 832px 0px 0px;">
+</i>
+<i class="gb" style="left: 0px; width: 12px; top: 770px; height: 62px;">
+</i>
+<i class="gb" style="left: 378px; right: 0px; top: 770px; height: 62px;">
+</i>
+<div class="tip glass" role="dialog" aria-live="polite" style="bottom: 86px;">
 <div style="display:flex;justify-content:space-between;align-items:center">
-<span class="mut" style="font-size:12px">Une poche · 8 sur 10</span>
+<span class="mut" style="font-size:12px">Une poche · 8 sur 11</span>
 <span class="g-dots">
 <i class="">
 </i>
@@ -366,14 +344,16 @@
 </i>
 <i class="">
 </i>
+<i class="">
+</i>
 </span>
 </div>
-<div style="font-size:17px;font-weight:700;margin:4px 0">Votre poche</div>
-<div style="font-size:14px;line-height:1.45">Ce qu'il manque encore, et le jour où la somme sera là quand des versements sont prévus.</div>
+<div style="font-size:17px;font-weight:700;margin:4px 0">Ajouter</div>
+<div style="font-size:14px;line-height:1.45">Touchez ce bouton : la poche est créée.</div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
 <button class="link" data-a="guideEnd">Quitter</button>
 <span style="display:flex;gap:8px">
-<button class="btn pri" data-a="guideNext">Suivant</button>
+<button class="btn" data-a="guidePrev">Précédent</button>
 </span>
 </div>
 </div>
