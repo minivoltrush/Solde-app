@@ -235,7 +235,8 @@ function tripEst(st, day) { const out = {}; if (day > st.anchor + 1) (st.trips |
 /* les échéances de la règle r au mois k (année × 12 + mois), sans les changements faits pour une seule fois (over) */
 function ruleOcc(st, r, k) {
   return segs(r).flatMap(g => { if (g.every > 1 && (((k - (g.mk || 0)) % g.every) + g.every) % g.every) return []; const i0 = shapeDay(st, g, k), i = wdOn(st) ? toWorkday(i0, 1) : i0;
-    return i0 >= (g.from || 0) && (g.to == null || i0 <= g.to) ? [{ id: r.id + '@' + k, i, nominal: i0, wd: i !== i0, amount: amtAt(r, i0), label: r.label, kind: 'mensuel', rule: r.id, dest: r.dest || '' }] : []; });
+    const pot = r.pots ? api.potAt(r, i0) : '';
+    return i0 >= (g.from || 0) && (g.to == null || i0 <= g.to) ? [Object.assign({ id: r.id + '@' + k, i, nominal: i0, wd: i !== i0, amount: amtAt(r, i0), label: r.label, kind: 'mensuel', rule: r.id, dest: r.dest || '' }, pot ? { pot } : null)] : []; });
 }
 /* les échéances dues hors des mois k0 à k1 et déplacées à un jour de ]from, to] (repoussées, toujours en retard, ou avancées) : une échéance déplacée
    garde le mois où elle était due, qui peut être loin de la période regardée. Rend [[règle, échéance]] */
@@ -256,7 +257,7 @@ function ops(st, from, to, keepDone, day) {
   const k0 = mkey(from) - 1, k1 = mkey(to), one = (r, o) => { if (!(CD && r.card != null && o.nominal >= r.card)) add(o.id, o); }; /* payée avec la carte : dans son débit */
   movedOcc(st, k0, k1, from, to).forEach(([r, o]) => one(r, o));
   for (let k = k0; k <= k1; k++) st.monthly.forEach(r => ruleOcc(st, r, k).forEach(o => one(r, o)));
-  st.extras.forEach(e => add(e.id, Object.assign({ i: e.i, amount: e.amount, label: e.label, kind: 'exceptionnel', dest: e.dest || '', trip: e.trip || '' })));
+  st.extras.forEach(e => add(e.id, Object.assign({ i: e.i, amount: e.amount, label: e.label, kind: 'exceptionnel', dest: e.dest || '', trip: e.trip || '' }, e.pot ? { pot: e.pot } : null)));
   (st.trips || []).forEach(tr => {
     const A = tripAdv(tr), end = tripLife(tr) === 'share' && !tripReal(tr) ? Math.min(day || 0, tr.end) : day || 0, i = Math.max(A && A.now ? 0 : tr.start, st.anchor + 1, end), j = CD ? Math.max(i, api.cardPer(st, i).d) : i; if (tr.end < i || j <= from || j > to) return; /* payé par la carte : le jour de son débit */
     const rest = tripRun(st, tr, i).held; if (rest > 0) out.push({ id: 'trip@' + tr.id, origin: j, i: j, amount: -rest, label: tr.name + ' : reste du budget', kind: 'voyage', trip: tr.id });
@@ -280,13 +281,6 @@ function project(st, until, day) {
   return { v, byDay, exp };
 }
 
-/* La réserve des envies (calc/envies.js) au jour i : ce qui est réservé (log) et les parts des paies atteintes ce jour-là (plan). 0 si la fonction
-   est coupée, ou si l'utilisateur ne la retire pas de son reste à vivre (settings.mix.env, Composer) ; all : la réserve même dans ce cas. */
-function held(st, i, all) {
-  const V = st.envies, c = st.settings || {}; if (!V || c.envies === false || api.cardOn(st) || (!all && (c.mix || {}).env === false)) return 0;
-  return Math.max(0, sum((V.log || []).map(x => x.a)) + sum((V.plan || []).map(x => x.i <= i ? x.a : 0)));
-}
-
 /* Reste à vivre au jour « today » (aujourd'hui compris, jour de paie exclu).
    from : premier jour dont les opérations sont encore à venir ; first : premier jour qui partage le reste ; pay.i : le jour qui ferme la période ;
    to : dernier jour dont les opérations comptent, la veille de la paie ; last : le jour nommé à l'écran ; x1 et x2 : jusqu'où vont la courbe et « À
@@ -300,25 +294,25 @@ function summary(st, today) {
   let to = pay.i - 1; if (K) { const W = ops(st, K.d, K.d2 - 1, false, t).filter(e => !api.cardIn(K, e)); let m = P.v[to = K.d]; for (let i = K.d + 1; i < K.d2; i++) { const v = P.v[i] - sum(W.map(e => e.i <= i ? e.amount : 0)); if (v < m) { m = v; to = i; } } }
   /* achats attendus entre le dernier jour noté et t (une notification des jours suivants) : dépensés, pas encore débités */
   const gone = K ? sum(P.exp.filter(e => e.i < t && e.d >= from && e.d <= to).map(e => e.a)) : 0;
-  const raw = base + sum(ops(st, from - 1, to, false, t).filter(e => !K || api.cardIn(K, e)).map(e => e.amount)) - gone, saving = st.saving || 0, res = held(st, t), later = K ? api.cardLater(st, t, K) : 0, rav = raw - saving - res - later;
+  const raw = base + sum(ops(st, from - 1, to, false, t).filter(e => !K || api.cardIn(K, e)).map(e => e.amount)) - gone, saving = st.saving || 0, later = K ? api.cardLater(st, t, K) : 0, rav = raw - saving - later;
   const days = pay.i - first, tripD = days > 0 ? [...Array(days)].filter((_, k) => tripAt(st, first + k)).length : 0, perDay = days > 0 ? Math.round(rav / Math.max(1, days - tripD)) : null;
   const weekDays = Math.min(7 - parts(first).wd, days), x1 = K ? to : pay.i, x2 = K ? K.until : next.i, eve = K ? K.d : to;
   let low = null; for (let i = from - 1; i <= to; i++) if (!low || P.v[i] < low.v) low = { i, v: P.v[i] };
   let neg = null; for (let i = t; i <= x2; i++) if (P.v[i] < 0) { neg = i; break; }
   /* nowOk : le solde estimé, moins ce qui a été validé aujourd'hui (« C'est fait ») */
   const nowOk = base + sum(ops(st, from - 1, t).filter(e => isOk(st, e.id)).map(e => e.amount));
-  return { today: t, age: K ? 0 : t - st.anchor, now: base, nowOk, raw, saving, res, later, rav, days, tripD, perDay, week: perDay === null ? null : perDay * weekDays, weekDays, pay, next, low, eve: { i: eve, v: P.v[eve] }, neg, P, from, first, to, last: K ? K.c1 : pay.i, x1, x2, card: K };
+  return { today: t, age: K ? 0 : t - st.anchor, now: base, nowOk, raw, saving, later, rav, days, tripD, perDay, week: perDay === null ? null : perDay * weekDays, weekDays, pay, next, low, eve: { i: eve, v: P.v[eve] }, neg, P, from, first, to, last: K ? K.c1 : pay.i, x1, x2, card: K };
 }
 
 /* Le reste à vivre pas à pas (« D'où vient ce chiffre ? ») : le solde saisi, le quotidien estimé et les opérations attendues depuis la saisie
    (jusqu'à la veille du premier jour compté) donnent le solde estimé ; puis chaque opération jusqu'à la veille de la paie, la mise de côté,
-   la réserve des envies (res), ce qui est noté d'avance pour après la période de la carte (later), le reste à vivre et les jours qui le partagent (un jour de voyage n'en prend pas). Deux égalités tenues au
-   centime (testées) : saisi + Σ avant − quotidien = estimé ; estimé + Σ opérations − mise de côté − réserve − noté d'avance = reste à vivre. */
+   ce qui est noté d'avance pour après la période de la carte (later), le reste à vivre et les jours qui le partagent (un jour de voyage n'en prend pas). Deux égalités tenues au
+   centime (testées) : saisi + Σ avant − quotidien = estimé ; estimé + Σ opérations − mise de côté − noté d'avance = reste à vivre. */
 function ravSteps(st, today) {
   const s = summary(st, today), first = s.first, from = s.from;
   const est = tripEst(st, s.today); let dly = 0; if (!s.card) for (let i = st.anchor + 1; i <= from - 1; i++) dly += api.dayCash(st, i) + (est[i] || 0);
   const days = []; for (let i = first; i < s.pay.i; i++) days.push({ i, trip: !!tripAt(st, i) });
-  return { saisi: total(st), anchor: st.anchor, before: ops(st, st.anchor, from - 1, false, s.today), dly, base: s.now, first, ops: ops(st, from - 1, s.to, false, s.today).filter(e => !s.card || api.cardIn(s.card, e)), saving: s.saving, res: s.res, later: s.later, rav: s.rav, pay: s.pay, to: s.to, days, perDay: s.perDay, card: s.card };
+  return { saisi: total(st), anchor: st.anchor, before: ops(st, st.anchor, from - 1, false, s.today), dly, base: s.now, first, ops: ops(st, from - 1, s.to, false, s.today).filter(e => !s.card || api.cardIn(s.card, e)), saving: s.saving, later: s.later, rav: s.rav, pay: s.pay, to: s.to, days, perDay: s.perDay, card: s.card };
 }
 /* Composer le reste à vivre (feuille Composer, ouverte en touchant le grand chiffre) : le reste à vivre du moteur (summary), moins ce que
    l'utilisateur choisit d'y compter, st.settings.mix = { q, pd, mat } (rien par défaut) ; jamais un montant saisi, chaque part est calculée :
@@ -599,6 +593,7 @@ const KINDS = { rav: true, pk: true, soon: true, low: true, cycle: true, stale: 
 function plan(st, today, money, dm, o) {
   const out = [], n = st.notif || {}, k = Object.assign({}, KINDS, n.kinds), evening = (n.hour === undefined ? 20 : n.hour) >= 15, mo = { mat: (o || {}).mat };
   const sg = c => (c > 0 ? '+' : '') + money(c), CD = api.cardOn(st); let eve = null; if (CD) st = api.cardSeen(st, today); /* carte : les achats sont connus jusqu'à aujourd'hui */
+  const ready = k.env && !CD && (st.settings || {}).envies !== false ? api.potFull(st, Math.max(today - 1, st.anchor), today + 60) : [];
   for (let d = today; d < today + 60; d++) {
     const ref = evening ? d + 1 : d, s = summary(st, ref), X = ravMix(st, s, mo), qd = X.parts.q.on ? ' en plus du quotidien' : '', lines = [];
     let t = '';
@@ -613,12 +608,11 @@ function plan(st, today, money, dm, o) {
       const c = cycleEnd(st, ref);
       if (c) { t = (ref === d ? 'Paie aujourd\'hui' : 'Paie demain') + ' : fin de cycle'; lines.push('Fin de cycle estimée à ' + money(c.v) + (c.diff !== null ? ', ' + sg(c.diff) + ' par rapport à la prévision.' : '.')); }
     }
-    /* une envie dont la somme est réunie avec la paie du jour (envies.js) ; la mise à jour des soldes le confirme */
-    if (k.env && (st.settings || {}).envies !== false && d > st.anchor) { const L = ((st.envies || {}).list || []).filter(e => e.due === d && e.ok == null);
-      if (L.length) { const nm = L.map(e => e.name).join(', '); if (!t) t = 'Possible aujourd\'hui : ' + nm; else lines.push('Possible aujourd\'hui : ' + nm + '.'); lines.push('Mettez vos soldes à jour pour le confirmer.'); } }
     /* versement programmé du jour (épargne, Bourse) : à faire, puis à valider dans l'app (programme.js) ; une fois validé, plus rien */
     if (k.prog && (st.settings || {}).prog !== false && d > st.anchor) { const pv = ops(st, d - 1, d).filter(x => x.kind === 'mensuel' && x.dest && x.amount < 0 && ((st.over || {})[x.id] || {}).ok == null);
       if (pv.length) { const txt = pv.map(x => x.label + ' ' + money(-x.amount)).join(', '); if (!t) t = 'Virement à faire : ' + txt; else lines.push('Virement à faire aujourd\'hui : ' + txt + '.'); lines.push('Validez-le dans Solde une fois fait.'); } }
+    /* une poche que le versement du jour finit de remplir (poches.js) */
+    { const nm = ready.filter(x => x.i === d).map(x => x.p.name).join(', '); if (nm) { if (!t) t = 'La somme est là : ' + nm; else lines.push('La somme est là : ' + nm + '.'); } }
     if (k.soon && tom.length) { const txt = tom.map(x => x.label.replace(' (date supposée)', '') + ' ' + sg(x.amount)).join(', '); if (!t) t = 'Demain : ' + txt; else lines.push('Demain : ' + txt + '.'); }
     if (k.rav) { if (!t) t = (X.perDay === null ? CD ? 'Reste à vivre' : 'Paie demain' : (evening ? 'Demain : ' : '') + money(X.perDay) + ' par jour' + (qd || ' jusqu\'au ' + dm(s.last))); lines.push('Reste à vivre ' + money(X.v) + (qd ? ' jusqu\'au ' + dm(s.last) : '') + (s.age > 0 ? ', soldes saisis il y a ' + s.age + ' j.' : '.')); }
     if (k.low) {
@@ -688,7 +682,7 @@ function logTree(log) {
   });
   return [...G];
 }
-const api = { logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleLive, ruleStop, ruleEnd, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, held, summary, due, update, plan, fromLegacy };
-/* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les envies (calc/envies.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
-if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./locations.js')(api), require('./voiture.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./envies.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
+const api = { logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleLive, ruleStop, ruleEnd, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+/* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les poches (calc/poches.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
+if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./locations.js')(api), require('./voiture.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./poches.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

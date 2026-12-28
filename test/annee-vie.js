@@ -75,10 +75,10 @@ module.exports = function (E, eq) {
   eq('semaines : trois semaines, rien', (() => { const X = make(E, t, { from: '2026-11-22' }), h = hx(X); return wk(X, h, E.yearLogs(X, Y, t)); })(), null);
 
   // les dates
-  const g = { goals: [{ i: d('2026-08-29'), name: 'Matelas' }], envies: S.envies.past, caps: [{ i: d('2026-09-30'), c: 500000 }], opened: [{ i: d('2026-04-15'), l: 'LDDS' }] }, L = E.yearDates(S, Y, t, T, B, P, g), many = E.yearDates(S, Y, t, T, B, P, Object.assign({ max: 99 }, g));
+  const g = { goals: [{ i: d('2026-08-29'), name: 'Matelas' }], pots: E.potBought(S), caps: [{ i: d('2026-09-30'), c: 500000 }], opened: [{ i: d('2026-04-15'), l: 'LDDS' }] }, L = E.yearDates(S, Y, t, T, B, P, g), many = E.yearDates(S, Y, t, T, B, P, Object.assign({ max: 99 }, g));
   eq('dates : huit au plus, dans l\'ordre', [L.length, L.every((x, k) => !k || L[k - 1].i <= x.i)].join(), '8,true');
   eq('dates : l\'augmentation', many.filter(x => x.k === 'pay').map(x => iso(x.i) + ' ' + x.was + ' ' + x.v).join(), '2026-07-28 208000 214000');
-  eq('dates : un achat de la liste d\'envies n\'est dit qu\'une fois', [many.filter(x => x.l === 'Vélo').length, (many.find(x => x.k === 'out') || {}).l].join(), '1,Lunettes');
+  eq('dates : un achat payé par une poche n\'est dit qu\'une fois', [many.filter(x => x.l === 'Vélo').length, (many.find(x => x.k === 'out') || {}).l].join(), '1,Lunettes');
   eq('dates : la plus grosse rentrée ponctuelle', many.find(x => x.k === 'in').l, 'Remboursement d\'impôts');
   { const X = E.copy(S); X.pay.list = P.L.map((c, k) => ({ i: c.i, amount: 200000 + k * 777 })); eq('dates : une paie qui varie chaque mois n\'est pas une augmentation', E.yearDates(X, Y, t, null, null, E.yearPays(X, Y, t), { max: 99 }).some(x => x.k === 'pay'), false); }
   { const X = make(E, t, { from: '2026-11-05' }), b = E.yearBal(X, Y, t), has = (B1, D) => D.some(x => x.k === 'hi' || x.k === 'lo'); eq('dates : le plus haut et le plus bas attendent six semaines de suivi', [b.pts.length > 7, b.to - b.from < 45, has(b, E.yearDates(X, Y, t, null, b, null, { max: 99 })), has(B, many)].join(), 'true,true,false,true'); }

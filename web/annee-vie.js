@@ -121,7 +121,7 @@ function yearWeeks(D, o) {
 
 /* ---------- Les dates de l'année ----------
    Ce qui est vraiment arrivé, dans l'ordre, sans jamais dépasser max lignes : d'abord ce qui compte le plus (r : son rang). T : yearTrips ; B : yearBal ; P : yearPays ;
-   o : { envies : achats de la liste d'envies, marks : dates marquantes, goals : [{ i, name, ico }], opened : [{ i, l }] livrets ouverts, caps : [{ i, c }] palier passé
+   o : { pots : achats payés par une poche (E.potBought), marks : dates marquantes, goals : [{ i, name, ico }], opened : [{ i, l }] livrets ouverts, caps : [{ i, c }] palier passé
    pour de bon (au mois), max }. Rend [{ i, k, r, … }] ; mo : la date n'est connue qu'au mois. Le plus haut et le plus bas du solde attendent six semaines de suivi. */
 function yearDates(st, y, t, T, B, P, o) {
   const [y0, y1] = bounds(y, t), W = yearLogs(st, y, t), L = [], inn = i => i >= y0 && i <= y1, same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase(); o = o || {};
@@ -130,7 +130,7 @@ function yearDates(st, y, t, T, B, P, o) {
   if (T) T.L.slice().sort((a, b) => b.v - a.v).forEach((x, n) => put(n < 3 ? 2 : 6, 'trip', Math.max(y0, x.start), { x }));
   if (B && B.pts.length > 7 && B.to - B.from >= 45) { put(3, 'lo', B.lo.i, { v: B.lo.v }); put(4, 'hi', B.hi.i, { v: B.hi.v }); }
   (o.goals || []).forEach(g => put(3, 'goal', g.i, { l: g.name, ico: g.ico })); (o.caps || []).forEach(c => put(4, 'cap', c.i, { v: c.c, mo: 1 })); (o.opened || []).forEach(a => put(5, 'open', a.i, { l: a.l }));
-  const V = (o.envies || []).slice().sort((a, b) => b.paid - a.paid); V.forEach((e, n) => put(n ? 6 : 4, 'env', e.i, { l: e.name, ico: e.ico, v: e.paid }));
+  const V = (o.pots || []).slice().sort((a, b) => b.paid - a.paid); V.forEach((e, n) => put(n ? 6 : 4, 'env', e.i, { l: e.name, ico: e.ico, v: e.paid }));
   (o.marks || []).forEach(m => put(2, 'mark', m.i, { l: m.l }));
   /* la plus grosse dépense et la plus grosse rentrée ponctuelles, déjà passées, si elles ne sont pas dites autrement */
   const X = (st.extras || []).filter(e => !e.trip && !e.dest && inn(e.i) && e.i <= st.anchor && !((st.over || {})[e.id] || {}).cancel && !V.some(v => same(v.name, e.label) && Math.abs(v.i - e.i) <= 5)), out = X.filter(e => e.amount <= -10000).sort((a, b) => a.amount - b.amount)[0], into = X.filter(e => e.amount >= 10000).sort((a, b) => b.amount - a.amount)[0];

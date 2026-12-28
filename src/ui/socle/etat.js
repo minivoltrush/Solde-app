@@ -1,12 +1,12 @@
 /* Socle · état de l'app : S (données), ui (état d'interface), chargement, sauvegarde (save), validation (commit), journal d'audit des soldes.
    Dépend de : E (calc/engine.js), makeHistory (calc/history.js). Fragment de l'IIFE assemblée par build.py.
-   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour la vraie dépense des projets (tr.use), l'historique du montant par jour, sa répartition du lundi (wdTrack), la semaine figée, la réserve des envies (wiKeep), les fins de cycle, les comptes, les paliers, les projets, puis Android.
+   Règle : toute modification passe par save() ou commit() ; save() met aussi à jour la vraie dépense des projets (tr.use), l'historique du montant par jour, sa répartition du lundi (wdTrack), la semaine figée, les fins de cycle, les comptes, les paliers, les projets, puis Android.
    S s'écrit par keep() : dans le WebView (localStorage) et, Miroir vers le PC actif, au serveur du téléphone (BR.mirrorPut, reglages/miroir.js).
    Mode test (socle/mode-test.js) : S vient de E.demo et s'écrit sous DEMO_KEY, jamais sous KEY ni vers le PC. */
 const E = window.Engine, KEY = 'solde.v2', BR = window.AndroidBridge || null;
 const PV = window.Previsionnel; /* calc/previsionnel.js : à recevoir, à débiter */
 /* Fonction optionnelle activée d'office (Réglages › Fonctions optionnelles) : coupée seulement par S.settings[k] === false.
-   Clés : cascade (« D'où vient ce chiffre ? »), abos (analyse des abonnements), frise (prévisionnel), vgPop (le récap d'un projet s'ouvre seul à la fin), bilan (bilan d'un cycle), compare (comparer les cycles), dort (l'argent qui dort), envies (un achat qui peut attendre, et sa réserve). */
+   Clés : cascade (« D'où vient ce chiffre ? »), abos (analyse des abonnements), frise (prévisionnel), vgPop (le récap d'un projet s'ouvre seul à la fin), bilan (bilan d'un cycle), compare (comparer les cycles), dort (l'argent qui dort), envies (les poches d'un livret ; la clé a gardé le nom de la fonction d'avant la 4.4.5). */
 const featOn = k => !S || !S.settings || (S.settings[k] !== false && !(CD_OFF.has(k) && cdOn()));
 /* Carte à débit différé (option settings.carte, calc/carte.js) : le solde du compte n'y suit pas les achats. Tant qu'elle est active, ce qui compare
    deux soldes ou lit la veille de la paie se met en veille (CD_OFF) : le réglage de l'utilisateur ne change pas, il est retrouvé quand on l'arrête.
@@ -56,8 +56,8 @@ const DEMO_ON = 'solde.demoOn', DEMO_KEY = 'solde.demo';
 let demo = false;
 /* les données fictives vont toujours jusqu'à aujourd'hui : elles continuent là où le test les a laissées (E.demoTo), ou sont refaites après un mois sans ouvrir le test */
 const demoNext = st => { try { return E.demoTo(st, T(), Date.now()); } catch (e) { return st; } };
-function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.normPay(JSON.parse(t)); } catch (e) {} const was = st; st = demoNext(st && st.anchor >= T() - 31 ? tripUp(st) : E.demo(T())); if (st !== was) try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} S = tripLive(st); }
-function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); E.enOld(S, T()); E.cardOld(S); E.locSafe(S); E.carSafe(S); S = tripLive(tripUp(S)); } } catch (e) { storageOk = false; } }
+function demoLoad() { let st = null; try { const t = localStorage.getItem(DEMO_KEY); if (t) st = E.potSafe(E.normPay(JSON.parse(t)), T()); } catch (e) {} const was = st; st = demoNext(st && st.anchor >= T() - 31 ? tripUp(st) : E.demo(T())); if (st !== was) try { localStorage.setItem(DEMO_KEY, JSON.stringify(st)); } catch (e) {} S = tripLive(st); }
+function load() { try { demo = localStorage.getItem(DEMO_ON) === '1'; } catch (e) {} if (demo) return demoLoad(); try { const t = localStorage.getItem(KEY); if (t) { S = E.normPay(JSON.parse(t)); if (!S.notif.kinds) Object.assign(S.notif, { kinds: Object.assign({}, E.KINDS), hour: 20, minute: 0 }); E.potSafe(S, T()); E.cardOld(S); E.locSafe(S); E.carSafe(S); S = tripLive(tripUp(S)); } } catch (e) { storageOk = false; } }
 function keep() { const t = JSON.stringify(S); if (demo) { localStorage.setItem(DEMO_KEY, t); return; } if (mirLive) try { BR.mirrorPut(t); } catch (e) {} try { localStorage.setItem(KEY, t); } catch (e) { keepFull(t); } }
 /* plus de place : les cours gardés (ils se retéléchargent) et le mode test la laissent aux données ; sinon le dire, sans rien perdre en mémoire */
 function keepFull(t) {
@@ -68,7 +68,7 @@ function dailyHistTrack() { if (!S || !S.daily) return; const H = S.dailyHist ||
 function save() {
   HX.clear(); try { E.tripUsed(S, HX.tripUse()); } catch (e) {}
   try { audTrack(); } catch (e) {}
-  try { dailyHistTrack(); wdTrack(); weekAutoFreeze(); } catch (e) {} try { wiKeep(); } catch (e) {}
+  try { dailyHistTrack(); wdTrack(); weekAutoFreeze(); } catch (e) {}
   noteCycle(); try { syncAccounts(S); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {}
   try { keep(); storageOk = true; } catch (e) { storageOk = false; }
   syncNotif();

@@ -73,7 +73,7 @@ function raCar() {
 }
 /* sa carte de Budget : [action, valeur, nom, texte, dessin, ce qui la remplira] */
 function caTile() {
-  const l = caRun()[0], c = caC().filter(x => !caSg(x)).slice(-1)[0], n = l || c; if (!n) return ['cgOpen', '', LK.car[0], LK.car[1], raCar(), '+ comparer ou suivre'];
+  const l = caRun()[0], c = caC().filter(x => !caSg(x)).slice(-1)[0], n = l || c; if (!n) return ['cgOpen', '', BU_N.car[0], BU_N.car[1], raCar(), '+ comparer ou suivre'];
   if (l) { const x = E.leaseAt(S, l, T()); return ['carOpen', 'l:' + esc(l.id), raCut(caName(l), 26), x.over ? 'contrat fini' : `${blE(x.due)} à payer d'ici ${bdMY(x.end)}`, raCar()]; } const w = E.carCmp(c, caH(c), caPl(c)).A[0]; return ['carOpen', 'c:' + esc(c.id), raCut(caName(c), 26), `${blE(w.pm)} par mois, ${CA_G[w.k]}`, raCar()];
 }
 /* actions de cet écran (data-a) */

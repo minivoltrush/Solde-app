@@ -331,7 +331,7 @@ require('./cible.js')(E, eq);
 require('./ligne.js')(E, eq);
 require('./biens.js')(E, eq); require('./locations.js')(E, eq); require('./voiture.js')(E, eq);
 require('./situation.js')(E, eq);
-require('./envies.js')(E, eq);
+require('./poches.js')(E, eq);
 require('./synchro.js')(E, eq);
 require('./bourse-semaine.js')(E, eq);
 require('./mosaique.js')(E, eq);

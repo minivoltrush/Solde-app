@@ -4,7 +4,7 @@
    d'ailleurs : E.safeIn y retire de quoi écrire dans une page */
 function impParse(o, legacy) {
   if (o && o.app === 'solde') o = E.safeIn(o);
-  const n = o && o.app === 'solde' && o.v === 2 ? (o.savings = (o.savings || []).map(E.migrateSaving), E.carSafe(E.locSafe(E.cardOld(E.normPay(o))))) : legacy && o && o.historique_quotidien ? E.fromLegacy(o, T()) : null;
+  const n = o && o.app === 'solde' && o.v === 2 ? (o.savings = (o.savings || []).map(E.migrateSaving), E.potSafe(E.carSafe(E.locSafe(E.cardOld(E.normPay(o)))), T())) : legacy && o && o.historique_quotidien ? E.fromLegacy(o, T()) : null;
   return n && n.banks ? n : null;
 }
 /* feuille « Remplacer les données ? » ; envoyées par le PC (ui.impPC) : l'heure, ce que ce téléphone perdrait, Refuser */

@@ -1,10 +1,14 @@
 /* Aide · guides pas à pas des écrans les plus riches (GUIDES). Données et gestes de chaque étape.
-   cd : seulement avec la carte à débit différé ; sans : sans elle (il n'y a plus de solde à recopier).
+   cd : seulement avec la carte à débit différé ; sans : sans elle (il n'y a plus de solde à recopier) ; on() : seulement si c'est vrai ; first : il part tout
+   seul la première fois (guideFirst), à l'étape marquée « first ». Étapes utilisables (use, tap, f, done) : voir guides-pas-a-pas.js.
    Dépend de : ui, les écrans guidés. */
 /* ---------- Guides interactifs : visites pas à pas des écrans les plus riches ----------
    Chaque étape vise un élément de l'écran (sélecteur ou fonction) ; une étape dont l'élément n'existe pas est sautée. */
 const gq = s => typeof s === 'function' ? s() : document.querySelector(s);
 const gH2 = (txt, root) => { const h = [...(root || document).querySelectorAll('h2')].find(x => x.textContent.trim().startsWith(txt)); return h ? (h.closest('section') || h) : null; };
+const gLab = id => { const i = document.getElementById(id); return i && i.closest('label'); };
+/* le livret proposé d'office pour une poche : son rang */
+const gdPot = () => String((S.savings || []).findIndex(a => a.id === E.potHome(S, T())));
 const GUIDES = {
   carte: { t: 'Carte à débit différé', d: 'Noter ses achats, le reste suit', cd: 1, go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); },
     steps: [
@@ -40,7 +44,28 @@ const GUIDES = {
       { s: () => gH2('Rendement réel'), t: 'Rendement réel', x: 'Vos taux face à l\'inflation (chiffre officiel mis à jour chaque semaine) : ce que votre épargne gagne vraiment en pouvoir d\'achat.' },
       { s: () => gH2('Mouvements') || document.querySelector('main [data-a=moveNew]'), t: 'Virements', x: 'Vos virements entre comptes courants, livrets et comptes de Bourse : immédiats ou programmés, jamais comptés comme une dépense. L\'app prévient si un livret est plein ou si un retrait pose problème.' },
       { s: 'button.row[data-a=openSaving]', t: 'Un livret', x: 'Chaque ligne : solde, taux, plafond et intérêts de l\'année. Touchez-la pour le détail.' },
-      { s: () => gH2('Taux', document.querySelector('.sheet')), t: 'Le détail', x: 'Les changements de taux, les opérations et le calcul des intérêts par quinzaine, tel que la banque le fait.', prep: () => { if ((S.savings || []).length) A.openSaving(0); } }] },
+      { s: () => gH2('Taux', document.querySelector('.sheet')), t: 'Le détail', x: 'Plus haut, ses opérations. Ici, son taux, mis à jour avec l\'app quand il change ; dessous, les intérêts quinzaine par quinzaine, comptés comme votre banque.', prep: () => { if ((S.savings || []).length) A.openSaving(0); } }] },
+  poche: { t: 'Une poche', d: 'Garder une part d\'un livret pour un achat', sans: 1, first: 1, on: () => potOn() && !!E.potHome(S, T()), go: () => { ui.tab = 'savings'; ui.view = null; ui.sub = ''; ui.bd = null; ui.sheet = null; window.scrollTo(0, 0); },
+    steps: [
+      { s: () => document.querySelector(`button.row[data-a=openSaving][data-v="${gdPot()}"]`), use: 1, prep: () => { ui.sheet = null; }, done: () => ui.sheet === 'sdetail', t: 'Tout part d\'un livret', x: 'Une poche est une part de ce livret, gardée pour un achat. Touchez votre livret.' },
+      { s: '.sheet [data-a=potNew]', use: 1, prep: () => { if (ui.sheet !== 'sdetail') A.openSaving(gdPot()); }, done: () => ui.sheet === 'potnew', t: 'Créer une poche', x: 'Touchez ici. Un livret peut en avoir plusieurs, une par achat.' },
+      { s: '#pn-n', f: '#pn-n', use: 1, first: 1, prep: () => { if (ui.sheet !== 'potnew') A.potNew(''); }, t: 'Son nom', x: 'Écrivez ce que vous voulez acheter, par exemple « PC » ou « Vélo ». L\'émoji suit le nom ; touchez-le ensuite pour en changer.' },
+      { s: '.sheet .wi-pr', f: '#pn-a', use: 1, t: 'Son prix', x: 'Même approximatif : la poche est pleine quand elle y arrive. Il se corrige plus tard.' },
+      { s: '#pn-l', use: 1, t: 'Son livret', x: 'L\'argent reste sur ce livret, avec ses intérêts. La poche dit seulement à quoi il servira.' },
+      { s: () => { const i = document.getElementById('pn-i'); return i && i.closest('.lvp-d'); }, id: 'pn-i', f: '#pn-i', use: 1, t: 'Déjà de côté ?', x: 'Une part du livret est déjà pour cet achat ? Écrivez combien. Sinon, laissez vide.' },
+      { s: '.sheet [data-a=potSave]', use: 1, tap: 1, done: () => ui.sheet !== 'potnew', t: 'Ajouter', x: 'Touchez ce bouton : la poche est créée.' },
+      { s: '.sheet .lvp-w', prep: () => { ui.guide.lo = ui.guide.k; }, t: 'Votre poche', x: 'Ce qu\'il manque encore, et le jour où la somme sera là quand des versements sont prévus.' },
+      { s: '.sheet [data-a=potPay]', t: 'La remplir', x: '« Verser » y met de l\'argent. Dans tout virement vers ce livret, vous choisissez aussi : juste le livret, ou une de ses poches.' },
+      { s: '.sheet [data-a=potBuy]', t: 'Le jour de l\'achat', x: '« C\'est acheté » ferme la poche et note le retour de l\'argent sur votre compte.' }] },
+  projet: { t: 'Un projet d\'épargne', d: 'Un objectif, suivi sur vos livrets', first: 1, on: () => (S.savings || []).length > 0, go: () => { ui.tab = 'savings'; ui.view = null; ui.sub = ''; ui.bd = null; ui.sheet = null; window.scrollTo(0, 0); },
+    steps: [
+      { s: 'main [data-a=projNew]', use: 1, prep: () => { ui.sheet = null; }, done: () => ui.sheet === 'proj', t: 'Un objectif d\'épargne', x: 'Un apport, une voiture, une réserve : une somme à atteindre, suivie sur un ou plusieurs livrets. Touchez ici.' },
+      { s: () => gLab('pj-name'), f: '#pj-name', use: 1, first: 1, prep: () => { if (ui.sheet !== 'proj') A.projNew(); }, t: 'Son nom', x: 'Écrivez à quoi servira cet argent.' },
+      { s: () => { const i = document.getElementById('pj-goal'); return i && i.closest('.amount'); }, f: '#pj-goal', use: 1, t: 'L\'objectif', x: 'La somme à atteindre.' },
+      { s: () => { const b = document.querySelector('.sheet [data-a=projAcc]'); return b && b.parentElement; }, id: 'pj-accts', use: 1, t: 'Les livrets comptés', x: 'Touchez ceux dont l\'argent compte pour ce projet. Un livret compte en entier, et peut servir à plusieurs projets.' },
+      { s: () => gLab('pj-date'), id: 'pj-date', use: 1, t: 'Une date, si vous en avez une', x: 'Avec une date, l\'app calcule ce qu\'il faut verser chaque mois. Sans date, elle dit quand vos versements prévus l\'atteindront.' },
+      { s: '.sheet [data-a=projSave]', use: 1, tap: 1, done: () => ui.sheet !== 'proj', t: 'Enregistrer', x: 'Touchez ce bouton : le projet est créé.' },
+      { s: () => [...document.querySelectorAll('main .prj')].pop(), prep: () => { ui.guide.lo = ui.guide.k; }, t: 'Votre projet', x: 'La barre montre ce qui est déjà là, puis un trait par versement prévu. Pour le modifier, touchez-le.' }] },
   invest: { t: 'Bourse', d: 'Comptes, lignes, ordres, analyses', go: () => { ui.tab = 'invest'; ui.view = null; ui.sub = ''; ui.sheet = null; window.scrollTo(0, 0); },
     steps: [
       { s: '.bleed.blue', t: 'Votre portefeuille', x: 'La valeur de tous vos comptes, la plus-value depuis l\'achat et la variation du jour. Cours différés d\'environ 15 minutes.' },
@@ -61,4 +86,3 @@ const GUIDES = {
       { s: () => gH2('Disponibilité'), t: 'Disponibilité', x: 'Ce qui est mobilisable tout de suite contre ce qui est investi, et les plus-values comprises dans le total.' },
       { s: '[data-a=patriOpen]', t: 'Vos couleurs', x: 'Couleurs, repères et inclusion des comptes courants : la présentation se règle ici.' }] }
 };
-(window.visualViewport || window).addEventListener('resize', () => { if (ui.guide) guideShow(); });

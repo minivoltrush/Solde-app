@@ -25,7 +25,7 @@ function ylData(Y) {
   const K = S.daily.on && z > a ? E.yearWeeks(ownDays(a, z - a + 1), { act: hActLen(), bud: dlyDay, off: i => !!E.tripAt(S, i) }) : null, WT = K ? hWeekType(CH.filter(c => c.l.i >= y0 && c.l.i <= y1)) : [];
   /* le palier de patrimoine passé pour de bon : fin de mois par fin de mois, jamais redescendu dessous */
   const tot = Y.B.tot, caps = []; if (Y.B.order.length) { const c = CAPS.filter(v => v > tot[0] && v <= tot[Y.last]).pop(); let k = Y.last; while (c && k > 1 && tot[k - 1] >= c) k--; if (c) caps.push({ i: Y.days[k], c }); }
-  const D = E.yearDates(st, y, t, T0, B, P, { caps, envies: ((S.envies || {}).past || []).filter(e => e.paid > 0), marks: dqOn() ? dqList() : [], goals: (S.projects || []).filter(p => p.hit).map(p => ({ i: p.hit, name: p.name })),
+  const D = E.yearDates(st, y, t, T0, B, P, { caps, pots: E.potBought(S), marks: dqOn() ? dqList() : [], goals: (S.projects || []).filter(p => p.hit).map(p => ({ i: p.hit, name: p.name })),
     opened: (S.savings || []).filter(s => s.start && s.start.i >= y0 && E.yearOwn(S, s, hChain())).map(s => ({ i: s.start.i, l: s.name || (E.SAVING_TYPES[s.type] || {}).label || 'Livret' })), max: innerHeight >= 780 ? 8 : innerHeight >= 700 ? 7 : innerHeight >= 610 ? 6 : 5 });
   const pays = F ? ((F.src.find(g => g.k === 'paie') || { items: [] }).items[0] || {}).n || 0 : 0;
   return Y.life = { W, T: T0, P, F, B, K, k0: a, WT, D, pays };
@@ -158,7 +158,7 @@ function ylDates(V, y) {
   const say = x => ({
     first: () => ['Votre première mise à jour', m(x.v)], trip: () => [`${tripIco(x.x.tr)} ${esc(x.x.name)}`, [x.x.n > 1 ? days(x.x.n) : '', m(x.x.v)].filter(Boolean).join(', ')],
     lo: () => ['Votre solde au plus bas', m(x.v)], hi: () => ['Votre solde au plus haut', m(x.v)], goal: () => ['Objectif atteint', esc(x.l)], cap: () => ['Votre patrimoine passe un palier', hid ? '' : m(x.v)], open: () => ['Un nouveau livret', esc(x.l)],
-    env: () => [`${x.ico ? esc(x.ico) + ' ' : ''}${esc(x.l)}`, 'une envie achetée' + (hid ? '' : ', ' + m(x.v))], mark: () => [esc(x.l), 'votre date marquante'], out: () => [esc(x.l), 'achat exceptionnel' + (hid ? '' : ', ' + m(x.v))], in: () => [esc(x.l), hid ? '' : '+' + m(x.v)],
+    env: () => [`${x.ico ? esc(x.ico) + ' ' : ''}${esc(x.l)}`, 'un achat préparé' + (hid ? '' : ', ' + m(x.v))], mark: () => [esc(x.l), 'votre date marquante'], out: () => [esc(x.l), 'achat exceptionnel' + (hid ? '' : ', ' + m(x.v))], in: () => [esc(x.l), hid ? '' : '+' + m(x.v)],
     pay: () => [x.v > x.was ? 'Votre paie augmente' : 'Votre paie baisse', hid ? '' : `${m(x.v)}, ${m(Math.abs(x.v - x.was))} de ${x.v > x.was ? 'plus' : 'moins'}`]
   })[x.k]();
   return [{ th: 'white', id: 'dates', html: `<div class="wr-k wr-in">L'année en dates</div><div class="yl-d">${L.map((x, j) => { const [a, b] = say(x), p = E.parts(x.i); return `<div class="wr-in" style="--d:${60 + j * 80}ms"><time>${x.mo ? MOIS_C[p.m] : dm(x.i)}</time><i style="--c:${C[x.k]}"></i><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span></div>`; }).join('')}</div>` }];

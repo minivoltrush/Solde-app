@@ -117,8 +117,8 @@ function home() {
   const guide = S.settings.guide === false ? '' : `<section id="c-guide" style="margin-top:20px;border:1.5px solid #101114;border-radius:18px;padding:12px 14px 6px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Pour bien démarrer</h2><button class="link" data-a="guideOff">Masquer</button></div>${steps.map(([done, l, sub, a, v], n) => `<button class="row" data-a="${a}" data-v="${v}"><span class="num ${done ? 'up' : 'pos'}" style="width:22px;font-size:20px">${done ? '✓' : n + 1}</span><span class="grow"${done ? ' style="color:#575A63"' : ''}>${l}<span class="sub">${sub}</span></span></button>`).join('')}</section>`;
   { const c = hChain().filter(z => z.tot != null && !z.err && !z.rec && z.k >= 0).pop(); if (c && !c.l.rq && c.l.i >= T() - 7) { const q = rvAsk(c, true); if (q) alerts.push(q); } }
   { const d = progDueHTML(true) + ordHome(); if (d) alerts.push(d); }
-  /* une question à la fois : celle des envies attend les autres */
-  if (!alerts.length) { const w = s.card ? cdCheck(s) : wiHomeCard(); if (w) alerts.push(w); }
+  /* une question à la fois : celle des poches attend les autres */
+  if (!alerts.length) { const w = s.card ? cdCheck(s) : potHomeCard(); if (w) alerts.push(w); }
   const lastPay = E.paydays(S, T()).filter(p => p.i <= T() && p.i > T() - 6).pop(), cyc = lastPay && !s.card ? E.cycleEnd(S, lastPay.i) : null;
   if (cyc && S.cycSeen !== lastPay.i) { const sp = cycSurplus(lastPay.i, cyc), best = sp ? bestLivret(sp) : null; alerts.push(cycHome(lastPay.i, cyc, `${best ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><button class="btn" data-a="surplusGo" data-v="${lastPay.i}" style="min-height:34px;font-size:13px">Mettre ${money(sp)} sur ${esc(addrName('s:' + best.id))}</button><button class="link" data-a="surplusNo" data-v="${lastPay.i}" style="font-size:13px">Non merci</button></div>` : ''}`)); }
   /* les jours qui suivent la paie : ce que le cycle n'utilisera pas peut rejoindre un livret (épargne/dort.js) */
@@ -127,7 +127,7 @@ function home() {
   return `<main class="page" style="gap:0">${alerts.join('')}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:${alerts.length ? 10 : 0}px">${(l => featOn('cascade') ? `<button class="cs-q" data-a="ravOpen">${l}<i aria-hidden="true">?</i></button>` : l)(`<span class="mut">Reste à vivre jusqu'au ${dm(s.last)}${s.pay.assumed ? ' (supposé)' : ''}</span>`)}<span class="hm-s">${S.settings.hidden ? '<button class="link" data-a="hide">Afficher</button>' : ''}${setBtn()}</span></div>
 <button id="c-rav" class="num cs-big" data-a="mixOpen" aria-label="Reste à vivre : composer le chiffre" style="white-space:nowrap;color:${X.v < 0 ? '#C8261B' : '#101114'}${ui.live ? `;font-stretch:${ui.live.stretch}%;transition:font-stretch .6s` : ''}" ${ui.live ? `title="Cycle avancé à ${Math.round(ui.live.prog * 100)} %"` : ''}>${ravBig(X.v, fr)}</button>
-${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${wiHomeLine(s)}${ravQLine(X, fr)}
+${s.saving ? `<div class="mut" style="margin-top:4px">après ${money(s.saving)} mis de côté pour la fin du cycle</div>` : ''}${ravQLine(X, fr)}
 ${s.card ? cdHome(s) : `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="mut">Solde estimé ${moneyF(s.nowOk, fr)} · saisi ${s.age === 0 ? 'aujourd\'hui' : 'il y a ' + days(s.age)}</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>`}
 ${wkl}
 <div style="margin-top:6px">${chartHTML(s)}</div>

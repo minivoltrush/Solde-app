@@ -36,12 +36,14 @@ function rateList(acc) {
 }
 function rateAt(acc, i) { let r = 0; for (const x of rateList(acc)) if (x.i <= i) r = x.r; return r; }
 
-/* Opérations d'un livret : les siennes, plus celles venues des opérations mensuelles et exceptionnelles dirigées vers lui */
+/* Opérations d'un livret : les siennes, plus celles venues des opérations mensuelles et exceptionnelles dirigées vers lui ; pot : la poche servie ou
+   payeuse (poches.js), quand il y en a une */
 function savingOps(st, acc, to) {
   const own = (acc.ops || []).map(o => Object.assign({ auto: false }, o));
   const start = acc.start ? acc.start.i : 0;
-  const linked = st ? ops(st, start, to, true).filter(e => e.dest === acc.id).map(e => ({ id: 'l:' + e.id, i: e.i, amount: -e.amount, label: e.label, auto: true })) : [];
-  const key = 's:' + acc.id, mv = st ? (st.moves || []).filter(m => m.to === key || m.from === key).map(m => ({ id: 'mv:' + m.id, i: m.i, amount: m.to === key ? m.amount : -m.amount, label: m.lab || 'Virement', auto: true, move: m.id })) : [];
+  const tag = (o, p) => { if (p) o.pot = p; return o; };
+  const linked = st ? ops(st, start, to, true).filter(e => e.dest === acc.id).map(e => tag({ id: 'l:' + e.id, i: e.i, amount: -e.amount, label: e.label, auto: true }, e.pot)) : [];
+  const key = 's:' + acc.id, mv = st ? (st.moves || []).filter(m => m.to === key || m.from === key).map(m => tag({ id: 'mv:' + m.id, i: m.i, amount: m.to === key ? m.amount : -m.amount, label: m.lab || 'Virement', auto: true, move: m.id }, m.to === key ? m.pot : m.potF)) : [];
   return own.concat(linked, mv).sort((a, b) => a.i - b.i);
 }
 /* Solde du livret au soir du jour i */
@@ -86,6 +88,24 @@ function wakeGain(st, t) {
   const M = (st.moves || []).filter(m => m.wake && !m.prog && m.i <= t);
   return { n: M.length, amount: M.reduce((s, m) => s + m.amount, 0), gain: Math.round(M.reduce((s, m) => s + m.amount * (m.wr || 0) / 100 * Math.max(0, t - qStart(m.i)) / 365, 0)), since: M.length ? Math.min(...M.map(m => m.i)) : null };
 }
+/* ---------- Un virement entre dans l'état, ou en sort (modifient st) ----------
+   m = { id, from, to, amount, i } ; o : { t : aujourd'hui, now : l'instant (ms), last : celui de la dernière saisie, seen : elle le compte déjà, at : son
+   heure, s'il était déjà dans les soldes avant d'être modifié }. À venir, il est programmé : le moteur le compte à sa date. Daté d'avant la dernière
+   saisie, ou déjà compté par elle, il est dans les soldes. Sinon les comptes courants changent tout de suite (applied). */
+const moveShift = (st, m, sg) => (st.banks || []).forEach(b => { if (m.from === 'cc:' + b.id) b.balance -= sg * m.amount; if (m.to === 'cc:' + b.id) b.balance += sg * m.amount; });
+function moveIn(st, m, o) {
+  m.t = o.now;
+  if (o.at != null && m.i <= o.t) m.t = o.at;
+  else if (m.i > o.t) m.prog = true;
+  else if (m.i >= st.anchor && !o.seen) { moveShift(st, m, 1); m.applied = true; }
+  else m.t = m.i >= st.anchor ? o.last - 1 : new Date(E.iso(m.i) + 'T12:00:00').getTime();
+  st.moves = (st.moves || []).concat(m); return m;
+}
+/* appliqué depuis la dernière saisie (last), il est rendu aux comptes ; déjà dans les soldes, il en sort sans les changer. Rend son heure dans ce cas, sinon null */
+function moveOut(st, id, last) {
+  const m = (st.moves || []).find(x => x.id === id); if (!m) return null; st.moves = st.moves.filter(x => x !== m);
+  if (m.applied && !m.hist && !(last > m.t)) { moveShift(st, m, -1); return null; } return m.prog ? null : m.t;
+}
 /* Ancien format (soldes saisis) : solde de départ et opérations par différence */
 function migrateSaving(acc) {
   if (acc.start || !acc.history) return acc;
@@ -100,7 +120,7 @@ function migrateSaving(acc) {
    Profils : prudent (z 1,28, 9 fois sur 10 ; plancher = matelas), equi (z 0,67, 3 fois sur 4 ; demi-matelas), ambi (z 0, dérive seule ; plancher 0).
    Confiance faible (sp null : moins de 6 saisies comparables) : marge forfaitaire, 50 % du quotidien de référence par jour plus l'excès du rythme
    réel, et le montant divisé par deux. Rien si la saisie a plus de 3 jours ou s'il y a moins de 3 saisies sur 90 jours. Toujours : la courbe
-   prévue reste ≥ 0 après virement (hard). La réserve des envies (E.held) n'est jamais proposée. Montants ronds de 50 €, 50 € au moins, place du
+   prévue reste ≥ 0 après virement (hard). Montants ronds de 50 €, 50 € au moins, place du
    livret comprise.
    o = { sp: {mu, sd} | null, mat, prof, pace (centimes par jour) | null, room (centimes) | null, n : saisies sur 90 jours }.
    Rend { why } si rien, sinon { amt, raw, hard, floor, conf, prof, lowI, from, to, pts: [{ i, v, w }] } (w : pire cas du jour). Centimes. */
@@ -112,7 +132,7 @@ function aside(st, t, o) {
   const first = s.today === a ? s.today + 1 : s.today, from = first - 1, to = s.next.i - 1, sp = o.sp, conf = sp ? 'ok' : 'low';
   const floor = Math.round((o.mat || 0) * P.f / 1000) * 1000, pts = [];
   for (let i = from; i <= to; i++) {
-    const v = s.P.v[i] - E.held(st, i, true), d = Math.max(0, i - a); if (s.P.v[i] == null) continue;
+    const v = s.P.v[i], d = Math.max(0, i - a); if (s.P.v[i] == null) continue;
     let w;
     if (sp) w = v + Math.min(0, sp.mu) * d - P.z * sp.sd * Math.sqrt(d);
     else { let k = 0; for (let j = a + 1; j <= i; j++) { const dl = E.dailyAvg(st, j); k += (0.5 * Math.max(dl, o.pace || 0) * (pr === 'ambi' ? 0 : 1) + Math.max(0, (o.pace || 0) - dl)) * E.wdShare(st, j); } w = v - k; }
@@ -182,7 +202,7 @@ function savFlows(list, from, to) {
 }
 /* verdict d'un montant choisi : dans la marge du profil, juste (au-dessus de zéro, pas de la marge), ou trop (la courbe passe sous zéro) */
 const asideVerdict = (A, x) => x <= A.raw ? 'ok' : x <= A.hard ? 'juste' : 'trop';
-return { SAVING_TYPES, pelRate, rateList, rateAt, savingOps, savingAt, reachBy, interest, qStart, qOut, wakeGain, migrateSaving, aside, asideVerdict, ASIDE, savFlows, isInt, intFreq, INT_FREE, intPer, intOf, intCalc, intDue, intPaid, intIn, taxAt };
+return { SAVING_TYPES, pelRate, rateList, rateAt, savingOps, savingAt, reachBy, interest, qStart, qOut, wakeGain, moveIn, moveOut, migrateSaving, aside, asideVerdict, ASIDE, savFlows, isInt, intFreq, INT_FREE, intPer, intOf, intCalc, intDue, intPaid, intIn, taxAt };
 }
 if (typeof module !== 'undefined') module.exports = makeEpargne; else Object.assign(root.Engine, makeEpargne(root.Engine));
 })(this);

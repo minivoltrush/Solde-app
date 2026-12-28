@@ -6,7 +6,7 @@
    facultative) : le moteur la compte dès aujourd'hui (reste à vivre, livret, Bourse, cash flow, bilan). Le jour venu, on la valide d'un
    toucher : fait, demain, ou pas ce mois (E.progMark) ; une fois les soldes mis à jour, la mise à jour l'a comptée.
    Dépend de : E.progPlans, progOcc, progDue, progMark, progSuggest (calc/programme.js), addrName, addrOf (patrimoine/virements.js),
-   accInfo (epargne/epargne.js), dtRate (epargne/dort.js), blE (solde/bilan.js), FREQ (solde/operations.js).
+   accInfo (epargne/epargne.js), potChips, potOk, potSet (epargne/poches.js), dtRate (epargne/dort.js), blE (solde/bilan.js), FREQ (solde/operations.js).
    Règles : le calcul fait foi, l'utilisateur valide au plus d'un toucher ; rien n'est réécrit dans le passé (montant et jour changent à
    partir d'une échéance à venir, arrêter garde ce qui est passé ou validé). Fonction optionnelle « prog ». */
 const PG_COL = { sav: '#12907A', inv: '#1E6B8F' }, PG_KIND = { sav: 'Épargne', inv: 'Bourse' };
@@ -112,7 +112,7 @@ function progSheet() {
   return head(f.id ? 'Versement programmé' : 'Programmer un versement') + `<div class="mut">Il part chaque mois de votre compte courant. Solde le compte dès aujourd'hui ; le jour venu, vous le validez d'un toucher.</div>
 ${amountBox('pg-amt', f.amount, 'data-in="form" data-v="amount" aria-label="Montant par mois"', '', '')}<div class="pg-pm">€ par mois</div>
 ${G.amt && parse(String(f.amount || '')) !== G.amt ? `<button class="pg-sg" data-a="progSug" data-v="${G.amt}"><b>Conseillé : ${blE(G.amt)}</b><span>${G.kept != null ? 'la moitié de votre libre sur un mois type, au plus ce que votre compte garde vraiment' : 'la moitié de votre libre sur un mois type'}</span></button>` : ''}
-<div class="pg-lab">Vers</div>${L.length ? grp('sav') + grp('inv') : '<div class="mut">Ajoutez d\'abord un livret (Épargne) ou un compte de Bourse.</div>'}
+<div class="pg-lab">Vers</div>${L.length ? grp('sav') + potChips(f.dest, f.pot, 'pot') + grp('inv') : '<div class="mut">Ajoutez d\'abord un livret (Épargne) ou un compte de Bourse.</div>'}
 ${tgOwn(f.dest) ? `<div class="pg-lab">Pour investir dans</div><button class="row" data-a="tgOpen" style="min-height:52px"><span class="grow">Selon votre cible<span class="sub">${tgOwn(f.dest).map(l => l.t + ' % ' + esc(shortName(S.invest.holdings[l.k]))).join(', ')}</span></span><span class="mut" aria-hidden="true">›</span></button>` : lines.length ? `<div class="pg-lab">Pour investir dans</div><div class="pg-chs">${lines.map(h => `<button class="pg-ch sm${f.sym === h.sym ? ' on' : ''}" data-a="formSet" data-k="sym" data-v="${esc(h.sym)}" aria-pressed="${f.sym === h.sym}"><span>${esc(h.name || h.sym)}</span></button>`).join('')}<button class="pg-ch sm${!f.sym ? ' on' : ''}" data-a="formSet" data-k="sym" data-v="" aria-pressed="${!f.sym}"><span>Je verrai</span></button></div>` : ''}
 <div class="pg-lab">Le</div><div class="pg-days">${pgDayOpts().map(([d, l]) => `<button class="pg-dy${d === 'ap' ? ' ap' : ''}${day === d ? ' on' : ''}" data-a="formSet" data-k="day" data-v="${d}" aria-pressed="${day === d}"><b>${d === 'ap' ? 'Après la paie' : d === 1 ? '1er' : d}</b>${l ? `<small>${l}</small>` : ''}</button>`).join('')}<label class="pg-dy other${pgDayOpts().some(([d]) => d === day) ? '' : ' on'}"><input type="number" min="1" max="31" inputmode="numeric" value="${pgDayOpts().some(([d]) => d === day) ? '' : esc(String(f.day || ''))}" placeholder="autre" data-in="form" data-v="day" aria-label="Autre jour du mois"></label></div>
 ${fx ? `<div class="pg-fx">${E.progKind(f.dest) === 'inv' ? ordHint(m, f.sym, f.dest) : ''}<div><span>Mois type, libre</span><b>${blE(fx.f0)} → ${blE(fx.f1)}</b></div><div><span>${fx.first < fx.pay ? cdW('Ce cycle, reste à vivre', 'Reste à vivre') : f.id ? 'Prochain versement' : 'Premier versement'}</span><b>${fx.first < fx.pay ? blE(fx.r0) + ' → ' + blE(fx.r1) : 'le ' + dm(fx.first) + cdW(', après la paie', '')}</b></div>${fx.f1 < 0 ? '<div class="warn" style="font-size:13px">Plus que ce qui reste libre : un mois ordinaire puiserait dans votre solde.</div>' : ''}</div>` : ''}
@@ -121,20 +121,20 @@ ${f.error ? `<div class="warn">${esc(f.error)}</div>` : ''}
 ${f.id ? `<div class="mut" style="font-size:12.5px">Les changements valent à partir de la prochaine échéance ; arrêter garde celles déjà passées ou validées.</div><button class="link" data-a="editRule" data-v="${esc(f.id)}" style="align-self:flex-start">Toutes les options ›</button>` : ''}`;
 }
 /* la règle d'un versement, à partir du formulaire */
-const pgLabel = f => { const n = pgName(f.dest), l = f.sym ? pgLine(f.sym) : ''; return l ? n + ' · ' + l : n; };
+const pgLabel = f => { const n = pgName(f.dest), k = potOk(f.dest, f.pot), l = f.sym ? pgLine(f.sym) : k ? E.potFind(S, k).name : ''; return l ? n + ' · ' + l : n; };
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   progOpen: () => { if (featOn('prog')) A.sub('prog'); },
   progNew: (v, el) => { const d = el && el.dataset && el.dataset.k || ((S.savings || [])[0] ? S.savings[0].id : ''), G = E.progSuggest(S, T(), { abos: featOn('abos') }), a = el && el.dataset && el.dataset.amt ? Number(el.dataset.amt) : G.amt;
-    ui.form = Object.assign(nf(), { dest: pgDests().some(x => x.d === d) ? d : (pgDests()[0] || {}).d || '', amount: a ? plain(a) : '', day: String(pgDayOpts()[0][0]), sym: '' }); ui.sheet = 'prog'; ui.flash = ''; },
+    ui.form = Object.assign(nf(), { dest: pgDests().some(x => x.d === d) ? d : (pgDests()[0] || {}).d || '', amount: a ? plain(a) : '', day: String(pgDayOpts()[0][0]), sym: '', pot: '' }); ui.sheet = 'prog'; ui.flash = ''; },
   progEdit: v => { const r = S.monthly.find(x => x.id === v); if (!r) return; const p = E.progPlans(S, T()).find(x => x.id === v);
-    ui.form = Object.assign(nf(), { id: r.id, dest: r.dest, amount: plain(p ? p.a : -r.amount), day: r.ap ? 'ap' : String(r.day), sym: r.sym || '', auto: r.label === pgLabel({ dest: r.dest, sym: r.sym }) }); ui.sheet = 'prog'; ui.flash = ''; },
+    ui.form = Object.assign(nf(), { id: r.id, dest: r.dest, amount: plain(p ? p.a : -r.amount), day: r.ap ? 'ap' : String(r.day), sym: r.sym || '', pot: E.potLast(r), auto: r.label === pgLabel({ dest: r.dest, sym: r.sym, pot: E.potLast(r) }) }); ui.sheet = 'prog'; ui.flash = ''; },
   progSug: v => { ui.form.amount = plain(Number(v)); },
   progSave: () => {
     const f = ui.form, m = Math.abs(parse(String(f.amount || '').trim()) || 0), day = pgDay(f), t = T();
     if (!(m > 0)) { f.error = 'Indiquez un montant.'; return; } if (!f.dest) { f.error = 'Choisissez où il va.'; return; } if (!pgDayOk(day)) { f.error = 'Jour entre 1 et 31.'; return; }
     const n = E.copy(S), lab = pgLabel(f), sh = pgShape(day);
-    if (!f.id) { n.monthly.push(Object.assign({ id: 'm' + Date.now(), amount: -m, label: lab, on: true, from: t, dest: f.dest, destFrom: t }, sh, f.sym ? { sym: f.sym } : {}));
+    if (!f.id) { n.monthly.push(Object.assign({ id: 'm' + Date.now(), amount: -m, label: lab, on: true, from: t, dest: f.dest, destFrom: t }, sh, f.sym ? { sym: f.sym } : {}, potSet(f.dest, f.pot, true)));
       const first = E.shapeNext(sh, t - 1, 1, S)[0]; commit(n, blE(m) + ' chaque mois vers ' + pgName(f.dest) + ', le premier le ' + dm(first)); return true; }
     const r = n.monthly.find(x => x.id === f.id); if (!r) return;
     /* jour : la nouvelle forme commence au mois prochain si l'échéance de ce mois est déjà passée, sinon à sa prochaine date */
@@ -143,14 +143,12 @@ Object.assign(A, {
     /* montant : à partir de la prochaine échéance (celles d'aujourd'hui ou d'avant gardent le leur) */
     const nx = E.shapeNext(E.segs(r)[E.segs(r).length - 1], t, 1, n)[0]; if (nx != null && E.amtAt(r, nx) !== -m) E.amtSet(r, nx, -m);
     if (f.dest !== r.dest) { r.dest = f.dest; r.destFrom = t; }
+    E.potAtSet(r, nx != null ? nx : t, potOk(f.dest, f.pot));
     if (f.sym) r.sym = f.sym; else delete r.sym;
     if (f.auto || f.dest !== (S.monthly.find(x => x.id === f.id) || {}).dest) r.label = lab;
     commit(n, 'Versement modifié, à partir du ' + dm(nx != null ? nx : t)); return true;
   },
-  progStop: () => { const f = ui.form, n = E.copy(S), r = n.monthly.find(x => x.id === f.id); if (!r) return; const t = T();
-    /* gardées : celles d'avant la dernière saisie, et celles validées depuis */
-    const ok = E.progOcc(S, t, S.anchor, t).filter(o => o.rule === r.id && o.state === 'ok').map(o => o.nominal), at = Math.max(S.anchor, ...ok);
-    E.ruleStop(r, at); commit(n, r.label + ' : versements arrêtés'); return true; },
+  progStop: () => { const n = E.copy(S), r = E.progStop(n, T(), ui.form.id); if (!r) return; commit(n, r.label + ' : versements arrêtés'); return true; },
   progOk: v => { const n = E.copy(S), o = E.progDue(S, T()).find(x => x.id === v); if (!o || !E.progMark(n, T(), v, 'ok', Date.now())) return; commit(n, blE(o.a) + ' versés sur ' + pgName(o.dest) + (/^i:/.test(o.dest) ? ', en espèces jusqu\'à votre ordre' : ' : c\'est noté')); return true; },
   progLater: v => { const n = E.copy(S); if (!E.progMark(n, T(), v, 'later')) return; commit(n, 'Reporté à demain'); return true; },
   progSkip: v => { const n = E.copy(S), o = E.progOcc(S, T(), S.anchor, T() + 400).find(x => x.id === v); if (!o || !E.progMark(n, T(), v, 'skip')) return; commit(n, 'Pas ce mois : ' + blE(o.a) + ' restent sur votre compte'); return true; },

@@ -37,22 +37,22 @@ function pageDisplay() {
 /* Modèles de fonctions : Simplifié (l'essentiel), Standard (les réglages d'origine), Avancé (tout, outils compris).
    Ils ne règlent que les fonctions d'usage : ni l'apparence (OLED, chiffre vivant), ni les collections, ni le miroir,
    ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible,
-   les biens et dettes et les envies s'il y en a : leur réserve ne disparaît pas d'un changement de modèle. */
+   les biens et dettes et les poches s'il y en a : elles ne disparaissent pas d'un changement de modèle. */
 const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc', 'wrap', 'annee', 'chute', 'vgPop', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
 const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
   ['std', 'Standard', 'Analyses et conseils compris.'],
   ['adv', 'Avancé', 'Tout, avec les repères de la courbe et l\'inspection.']];
-const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : [], featIsOn('envies') && wiList().length ? ['envies'] : [], bdHas() ? ['biens'] : []);
+const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : [], featIsOn('envies') && (S.pots || []).some(p => !p.done) ? ['envies'] : [], bdHas() ? ['biens'] : []);
 /* le réglage lui-même, pas featOn : la carte à débit différé met des fonctions en veille sans y toucher */
 const featIsOn = k => FEAT_STD.includes(k) ? S.settings[k] !== false : !!S.settings[k];
 const featModel = () => (FEAT_MODELS.find(([m]) => { const on = featModelOn(m); return FEAT_STD.concat(FEAT_ADV).every(k => featIsOn(k) === on.includes(k)); }) || [null])[0];
 /* ce que Simplifié garde, parce que c'est rempli */
-function featKept() { const K = [['prog', 'votre épargne programmée'], ['biens', 'vos biens et dettes'], ['envies', 'vos envies']].filter(([k]) => featIsOn(k)).map(x => x[1]); if (!K.length) return ''; const s = K.length > 1 ? K.slice(0, -1).join(', ') + ' et ' + K[K.length - 1] : K[0]; return ' ' + s[0].toUpperCase() + s.slice(1) + (K.length > 1 || !featIsOn('prog') ? ' restent.' : ' reste.'); }
+function featKept() { const K = [['prog', 'votre épargne programmée'], ['biens', 'vos biens et dettes'], ['envies', 'vos poches']].filter(([k]) => featIsOn(k)).map(x => x[1]); if (!K.length) return ''; const s = K.length > 1 ? K.slice(0, -1).join(', ') + ' et ' + K[K.length - 1] : K[0]; return ' ' + s[0].toUpperCase() + s.slice(1) + (K.length > 1 || !featIsOn('prog') ? ' restent.' : ' reste.'); }
 function featModelsHTML() {
   const cur = featModel(), M = FEAT_MODELS.find(([m]) => m === cur);
   const d = M ? M[2] + (cur !== 'simple' ? '' : featKept()) : 'Personnalisé, d\'après vos choix ci-dessous.';
-  return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les collections et les fonctions en test ne changent pas. Une fonction coupée disparaît de l\'app ; seule sa carte, en bas de Budget, reste là, grise (pas avec Simplifié).')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
+  return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les collections et les fonctions en test ne changent pas. Une fonction coupée disparaît de l\'app, sa carte en bas de Budget comprise ; elle se rallume ici.')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
 }
 Object.assign(A, {
   /* applique un modèle : chaque fonction d'usage allumée ou coupée, d'un seul geste (Annuler dans le bandeau) */
@@ -69,7 +69,7 @@ Object.assign(A, {
    Plusieurs clés : l'interrupteur coupe ou remet le groupe (CHG.featGrp), les pastilles règlent chacune. */
 const FEATS = [
   ['Votre carte', [
-    ['Carte à débit différé', 'Vos achats prélevés en une fois, chaque mois', [['carte', '', 'Vous notez vos achats au fil des jours. Leur total devient un seul prélèvement, à sa date, et le reste à vivre en tient compte tout de suite. Aucun solde à saisir.\nFins de cycle, envies et conseils d\'épargne se mettent en veille tant qu\'elle est active : ils comparent des soldes, qui ne suivent plus vos achats.']]]]],
+    ['Carte à débit différé', 'Vos achats prélevés en une fois, chaque mois', [['carte', '', 'Vous notez vos achats au fil des jours. Leur total devient un seul prélèvement, à sa date, et le reste à vivre en tient compte tout de suite. Aucun solde à saisir.\nFins de cycle, poches des livrets et conseils d\'épargne se mettent en veille tant qu\'elle est active : ils comparent des soldes, qui ne suivent plus vos achats.']]]]],
   ['Analyses', [
     ['Calcul du reste à vivre', 'Le « ? » de l\'accueil, pas à pas', [['cascade', '', 'Le « ? » à côté du reste à vivre ouvre le calcul en cascade, puis une case par jour jusqu\'à la paie.']]],
     ['Dépenses fixes', 'Vos abonnements et où va l\'argent', [
@@ -94,13 +94,13 @@ const FEATS = [
       ['dort', 'Argent qui dort', 'ce que votre compte n\'utilise jamais, et où le placer.'],
       ['surplus', 'Surplus <span class="beta">BETA</span>', 'un cycle fini au-dessus de la prévision : la différence est proposée vers votre meilleur livret.']]],
     ['Épargne programmée', 'Un versement par mois, validé d\'un toucher', [['prog', '', 'Vers un livret ou la Bourse. Réglé dans Budget, compté dès aujourd\'hui, rappelé dans la notification le jour venu.']]],
+    ['Poches d\'un livret', 'Une part gardée pour un achat', [['envies', '', 'Un nom, un prix : en versant sur un livret, vous dites si l\'argent va dans une poche, et l\'app dit quand la somme sera là. L\'argent reste sur le livret, et rien d\'autre ne change : ni son solde, ni votre reste à vivre. Dans la fiche d\'un livret.']]],
     ['Quoi acheter ce mois-ci', 'Combien de parts de chaque titre, selon votre cible', [['cible', '', 'Vous fixez la part voulue de chaque ligne d\'un compte ; à chaque versement, Solde compte les parts à acheter pour vous en rapprocher, sans rien vendre. Solde ne recommande aucun titre. En bas de la Bourse, sous Répartition.']]],
     ['Et si le marché chutait ?', 'Une crise étalée, et le temps pour rattraper la perte', [['chute', '', 'Dans la Bourse, la dernière des cartes à faire glisser, après vos lignes. Vous réglez la force de la crise, sa durée et le rendement ensuite : le temps pour rattraper la perte, en versant et sans rien verser. Rien n\'est enregistré.']]],
     ['Biens et dettes', 'Logement, véhicule, prêts : votre patrimoine net', [['biens', '', 'En bas de l\'Épargne : la valeur d\'un bien, ce qu\'il reste à payer, et ce qui est vraiment à vous. Chaque prêt se calcule seul, relié à son échéance de Chaque mois.']]],
     ['Vos locations', 'Des logements loués : loyers, prêts, impôt', [['loc', '', 'Pour chaque logement que vous louez, vide ou meublé, à votre nom, à plusieurs ou par une société : ce qu\'il vous laisse par mois une fois tout payé, sa rentabilité après impôt, ses prêts, et les cases à remplir. Un guide pose les questions une par une. Dans l\'Épargne, avec Biens et dettes.']]],
     ['Voiture et leasing', 'LOA, LLD, crédit ou comptant, comparés et suivis', [['car', '', 'Avant de signer : ce que chaque façon de payer une voiture vous coûte par mois, une fois tout compté. Après : les loyers qui restent, les kilomètres et la fin du contrat. Un guide pose les questions une par une. Dans l\'Épargne.']]],
     ['Dates marquantes', 'Un point sur la courbe du patrimoine', [['marks', '', 'Nouveau travail, déménagement, gros achat : un point discret sur la courbe, et votre rythme avant et depuis. Se note sous la courbe, dans Patrimoine.']]],
-    ['Envies', 'Un achat qui peut attendre', [['envies', '', 'Un nom, un prix : l\'app dit à quelle paie l\'achat passe, et peut en mettre une part de côté d\'ici là. Dans Budget › Prévisionnel.']]],
     ['Récaps en cartes', 'Votre semaine en Bourse, votre année', [
       ['wrap', 'Semaine', 'le vendredi après la clôture de Paris, en tête de Bourse.'],
       ['wrapPop', 'Ouverture automatique', 'le récap de la semaine s\'ouvre seul une fois, du vendredi soir au lundi.', 'wrap'],

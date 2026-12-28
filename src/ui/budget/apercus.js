@@ -4,7 +4,16 @@
    Dépend de : E.budgetDays (calc/budget.js), weekDays, hChain, ecartWord, realPace (calc/history.js), E.cycleCurves, E.situation, fluxSVG (solde/flux.js),
    aboData (solde/abonnements.js), rvTot, pdTot (previsionnel/), pgName (epargne/programme.js), blE (solde/bilan.js).
    Règle : un aperçu montre de vraies données, jamais un exemple ; une vignette qui n'a encore rien à montrer reste là, son dessin vide en pointillés, avec
-   ce qui la remplira (AP_VD) ; coupée dans Fonctions optionnelles, une ligne n'y est pas et une vignette reste à sa place, grise et verrouillée (verrou.js). */
+   ce qui la remplira (AP_VD) ; une fonction coupée dans Fonctions optionnelles n'a ni ligne ni vignette, ici comme dans « Fonctionnalités »
+   (buOpt). */
+/* le nom et la phrase des cartes dont la fonction a un interrupteur dans Fonctions optionnelles */
+const BU_N = {
+  flux: ['Cash flow', 'où part la paie'], abos: ['Abonnements', 'ce qu\'ils coûtent sur un an'], compare: ['Comparer les cycles', 'celui-ci et ceux d\'avant'],
+  annee: ['Votre année', 'le récap, carte par carte'], wrap: ['Votre semaine en Bourse', 'le récap du vendredi soir'], bilan: ['Bilan du dernier cycle', 'ce que le mois a laissé'],
+  biens: ['Biens et dettes', 'ce qui est vraiment à vous'], loc: ['Vos locations', 'loyers, prêts et impôt'], car: ['Voiture et leasing', 'LOA, LLD, crédit ou comptant'], cascade: ['D\'où vient ce chiffre\u00a0?', 'le reste à vivre, pas à pas'], xray: ['Contenu de vos ETF', 'les entreprises derrière'],
+  age: ['L\'âge de votre argent', 'combien de jours il attend'], dort: ['L\'argent qui dort', 'ce qui ne sert jamais'], chute: ['Et si le marché chutait\u00a0?', 'une crise, puis la remontée'],
+  cible: ['Votre cible', 'combien de parts acheter'], envies: ['Poches d\'un livret', 'une part gardée pour un achat'], etale: ['Étaler une dépense', 'sur plusieurs jours, BETA']
+};
 const AP_W = 92, AP_H = 32, apSvg = (x, w, h) => `<svg class="bu-g1" preserveAspectRatio="xMinYMid" viewBox="0 0 ${w || AP_W} ${h || AP_H}" width="${w || AP_W}" height="${h || AP_H}" aria-hidden="true">${x}</svg>`;
 const apNum = (v, u, c) => `<span class="bu-v"><b class="num${c ? ' ' + c : ''}">${v}</b><span>${u}</span></span>`;
 /* Chaque mois : les sorties du cycle, un trait par jour ; grises, déjà parties ; bleues, à venir ; rouges, en retard, comme sur sa page (racine carrée : les petites se voient) */
@@ -33,8 +42,8 @@ function budRows(B) {
   if (cdOn()) { const p = cdWait().pop(); out.push(`<button class="row bu-r" data-a="view" data-v="carte">${icon('carte')}<span class="grow">${VIEWS.carte}<span class="sub">${cdSub(p)},<br>débitée ${dWhen(p.d)}</span></span>${apNum(blE(p.a), 'à débiter')}</button>`); }
   else { const c = hChain().filter(z => z.tot != null && !z.err && !z.rec).pop(), w = c && ecartWord(c.ord), n = (S.log || []).filter(l => !l.rec).length;
     out.push(row('hist', c ? `${dWhen(c.l.i)}, <b class="${w === 'dans le prévu' ? '' : tone(c.ord)}">${w === 'dans le prévu' ? w : money(Math.abs(Math.round(c.ord))) + ' de ' + w}</b>` : n ? 'une mise à jour, ' + dWhen(S.log[S.log.length - 1].i) : 'Aucune mise à jour pour l\'instant', apHist())); }
-  { const tr = (S.trips || []).filter(x => x.end >= t).sort((a, b) => a.start - b.start)[0], r = rvTot(), pd = pdPend().length ? pdTot() : 0, wait = [r.n ? (r.approx ? '≈ ' : '') + blE(r.v) + ' à recevoir' : '', pd ? blE(pd) + ' à débiter' : ''].filter(Boolean).join(', '), w = wiOn() ? wiList().length : 0;
-    out.push(row('trips', [tr ? tripIco(tr) + ' ' + esc(tr.name) + ', ' + tripFrom(tr) : '', wait, !tr && w ? w + ' envie' + (w > 1 ? 's' : '') : ''].filter(Boolean).join('<br>') || 'Voyages, projets, sommes en attente', tr ? apNum(blE(tr.budget), tr.start > t ? 'dans ' + days(tr.start - t) : 'en cours') : '')); }
+  { const tr = (S.trips || []).filter(x => x.end >= t).sort((a, b) => a.start - b.start)[0], r = rvTot(), pd = pdPend().length ? pdTot() : 0, wait = [r.n ? (r.approx ? '≈ ' : '') + blE(r.v) + ' à recevoir' : '', pd ? blE(pd) + ' à débiter' : ''].filter(Boolean).join(', ');
+    out.push(row('trips', [tr ? tripIco(tr) + ' ' + esc(tr.name) + ', ' + tripFrom(tr) : '', wait].filter(Boolean).join('<br>') || 'Voyages, projets, sommes en attente', tr ? apNum(blE(tr.budget), tr.start > t ? 'dans ' + days(tr.start - t) : 'en cours') : '')); }
   if (featOn('prog')) { const P = E.progPlans(S, t), d = E.progDue(S, t).length; out.push(row('prog', P.length ? esc(budAnd([...new Set(P.map(p => pgName(p.dest)))])) + (d ? ` · <b class="pg-warn">${d} à valider</b>` : '') : 'Un versement par mois, compté d\'avance', P.length ? apNum(blE(P.reduce((s, p) => s + p.month, 0)), 'par mois') : '')); }
   return out.join('');
 }
@@ -52,11 +61,13 @@ function apSit() {
   const Z = E.situation(S, T(), S.sit), top = Math.max(Z.now.in, Z.now.out, Z.next.in, Z.next.out, 1), bar = (X, y, c, on) => { const w = X.out / top * 144, f = Math.max(0, X.free) / top * 144; return (on ? `<rect x="0" y="${y}" width="${Math.max(3, w).toFixed(1)}" height="11" rx="4" fill="${c}"/>` : `<rect x=".6" y="${y + .6}" width="${Math.max(3, w - 1.2).toFixed(1)}" height="9.8" rx="4" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="3 2"/>`) + (f > 6 ? `<rect x="${(w + 2.6).toFixed(1)}" y="${y + .6}" width="${(f - 3.2).toFixed(1)}" height="9.8" rx="4" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="3 2" stroke-opacity=".6"/>` : ''); };
   return { Z, g: apSvg(bar(Z.now, 8, '#575A63', true) + bar(Z.next, 25, '#2236D9', Z.n > 0), 146, 44) };
 }
-/* une vignette, et une rangée de vignettes sous son titre (aussi pour raccourcis.js) ; k : la clé de sa fonction optionnelle (verrou.js) ;
-   vd : rien à montrer encore, et ce qui la remplira (« + » devant : un toucher suffit ; sinon, il faut attendre) */
-const buTile = (a, v, t, sub, g, k, vd) => `<button class="bu-c${vd ? ' vd' : ''}"${k ? ` data-lk="${k}"` : ''} data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${t}</b><span class="sub">${sub}${vd ? `<span class="vd-a${vd[0] === '+' ? ' on' : ''}">${vd}</span>` : ''}</span></span>${k ? `<span class="lk-d">${g}</span>` : g}</button>`;
+/* une vignette, et une rangée de vignettes sous son titre (aussi pour raccourcis.js) ; vd : rien à montrer encore, et ce qui la remplira (« + » devant :
+   un toucher suffit ; sinon, il faut attendre) */
+const buTile = (a, v, t, sub, g, vd) => `<button class="bu-c${vd ? ' vd' : ''}" data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${t}</b><span class="sub">${sub}${vd ? `<span class="vd-a${vd[0] === '+' ? ' on' : ''}">${vd}</span>` : ''}</span></span>${g}</button>`;
 /* une rangée : les vignettes remplies d'abord, les vides (L.z) ensuite */
 const buList = () => Object.assign([], { z: [] }), buAll = L => L.concat(L.z).join(''), buAdd = (L, h, vd) => (vd ? L.z : L).push(h);
+/* ajoute à L la carte de la fonction k, si elle est allumée ; f rend [action, valeur, nom, texte, dessin, ce qui la remplira si elle est vide], ou rien */
+function buOpt(L, k, f) { if (!featVal(k) || (cdOn() && CD_OFF.has(k))) return; const x = f(); if (x) buAdd(L, buTile(...x), x[5]); }
 const buTiles = (t, L) => buAll(L) ? `<section class="bu-cs"><h2>${t}</h2><div>${buAll(L)}</div></section>` : '';
 const raDash = (x, y, w, h, r) => `<rect x="${x + .6}" y="${y + .6}" width="${(w - 1.2).toFixed(1)}" height="${(h - 1.2).toFixed(1)}" rx="${r}" fill="none" stroke="#B9BCC5" stroke-width="1.2" stroke-dasharray="3 2"/>`;
 /* les dessins vides, en pointillés gris : la forme qu'aura chacun une fois rempli */
@@ -84,9 +95,9 @@ const AP_VD = (() => {
 })();
 function budTiles() {
   const out = buList(), pay = '+ renseigner votre paie';
-  lkAdd(out, 'flux', () => { const F = fluxData('type'); if (!(F.tin && fxBase(F) > 0)) return ['sub', 'pay', LK.flux[0], LK.flux[1], AP_VD.flux(), pay]; const G = fluxFold(F); return ['fluxGo', '', 'Cash flow', 'où part la paie', fluxSVG(G, fluxLayout(G, AP_FX), '', true)]; });
-  lkAdd(out, 'abos', () => { const D = aboData(); if (!D || D.empty) return [...(S.monthly.length ? ['aboGo', ''] : ['sub', 'monthly']), LK.abos[0], LK.abos[1], AP_VD.abos(), '+ en indiquer un']; const mx = D.L[0].year || 1, gap = 2 * (D.L.length - 1); let x = 0; return ['aboGo', '', 'Abonnements', blE(D.tot / 12) + ' par mois', apSvg(D.L.map(a => { const w = Math.max(2, a.year / D.tot * (144 - gap)), r = `<rect x="${x.toFixed(1)}" y="12" width="${w.toFixed(1)}" height="20" rx="${Math.min(4, w / 2).toFixed(1)}" fill="#7B4FD6" fill-opacity="${(.35 + .6 * a.year / mx).toFixed(2)}"/>`; x += w + 2; return r; }).join(''), 146, 44)]; });
-  lkAdd(out, 'compare', () => { const g = apCmp(); return ['view', 'cmp', LK.compare[0], LK.compare[1], g || AP_VD.compare(), g ? '' : 'au prochain cycle']; });
-  { const { Z, g } = apSit(); if (Z.now.in || Z.now.out) out.push(buTile('sitOpen', '', 'Changer de situation', Z.n ? 'libre : ' + blE(Z.now.free) + ' → ' + blE(Z.next.free) : 'autre loyer, autre salaire', g)); else out.z.push(buTile('sub', 'pay', 'Changer de situation', 'autre loyer, autre salaire', AP_VD.sit(), '', pay)); }
+  buOpt(out, 'flux', () => { const F = fluxData('type'); if (!(F.tin && fxBase(F) > 0)) return ['sub', 'pay', BU_N.flux[0], BU_N.flux[1], AP_VD.flux(), pay]; const G = fluxFold(F); return ['fluxGo', '', 'Cash flow', 'où part la paie', fluxSVG(G, fluxLayout(G, AP_FX), '', true)]; });
+  buOpt(out, 'abos', () => { const D = aboData(); if (!D || D.empty) return [...(S.monthly.length ? ['aboGo', ''] : ['sub', 'monthly']), BU_N.abos[0], BU_N.abos[1], AP_VD.abos(), '+ en indiquer un']; const mx = D.L[0].year || 1, gap = 2 * (D.L.length - 1); let x = 0; return ['aboGo', '', 'Abonnements', blE(D.tot / 12) + ' par mois', apSvg(D.L.map(a => { const w = Math.max(2, a.year / D.tot * (144 - gap)), r = `<rect x="${x.toFixed(1)}" y="12" width="${w.toFixed(1)}" height="20" rx="${Math.min(4, w / 2).toFixed(1)}" fill="#7B4FD6" fill-opacity="${(.35 + .6 * a.year / mx).toFixed(2)}"/>`; x += w + 2; return r; }).join(''), 146, 44)]; });
+  buOpt(out, 'compare', () => { const g = apCmp(); return ['view', 'cmp', BU_N.compare[0], BU_N.compare[1], g || AP_VD.compare(), g ? '' : 'au prochain cycle']; });
+  { const { Z, g } = apSit(); if (Z.now.in || Z.now.out) out.push(buTile('sitOpen', '', 'Changer de situation', Z.n ? 'libre : ' + blE(Z.now.free) + ' → ' + blE(Z.next.free) : 'autre loyer, autre salaire', g)); else out.z.push(buTile('sub', 'pay', 'Changer de situation', 'autre loyer, autre salaire', AP_VD.sit(), pay)); }
   return buTiles('Regarder de plus près', out);
 }

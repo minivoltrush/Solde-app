@@ -42,9 +42,14 @@ function progMark(st, t, id, how, at) {
   else return false;
   st.over = Object.assign({}, st.over, { [id]: o }); return true;
 }
+/* Arrêter le versement id (modifie st) : gardées, les échéances d'avant la dernière saisie et celles validées depuis. Rend sa règle, null s'il n'existe pas */
+function progStop(st, t, id) {
+  const r = (st.monthly || []).find(x => x.id === id); if (!r) return null;
+  E.ruleStop(r, Math.max(st.anchor, ...progOcc(st, t, st.anchor, t).filter(o => o.rule === id && o.state === 'ok').map(o => o.nominal))); return r;
+}
 /* Combien programmer chaque mois, en plus de ce qui l'est déjà : la moitié de ce qui reste libre sur un mois type (l'autre moitié pour
    l'imprévu), sans dépasser ce que le compte a vraiment gardé, en médiane, sur les trois derniers cycles complets (versements vers
-   l'épargne comptés comme gardés), moins la prochaine part réservée aux envies (calc/envies.js). Arrondi aux 10 € inférieurs. opt : { abos, except (id d'un versement qu'on modifie : compté comme libre) }.
+   l'épargne comptés comme gardés). Arrondi aux 10 € inférieurs. opt : { abos, except (id d'un versement qu'on modifie : compté comme libre) }.
    Rend { amt, free, kept (null sans deux cycles connus), n }. */
 function progSuggest(st, t, opt) {
   opt = opt || {}; let s = st;
@@ -53,7 +58,7 @@ function progSuggest(st, t, opt) {
   const P = (st.pay.list || []).map(p => p.i).filter(i => i <= t).sort((a, b) => a - b), K = [];
   for (let j = Math.max(1, P.length - 3); j < P.length; j++) { const b = E.cycleBook(st, P[j - 1], P[j] - 1); if (b.kept != null && b.n) K.push(b.kept); }
   const med = K.length >= 2 ? K.slice().sort((a, b) => a - b)[Math.floor((K.length - 1) / 2)] : null;
-  const env = (st.settings || {}).envies === false ? 0 : (((st.envies || {}).plan || []).find(x => x.i > t) || { a: 0 }).a, raw = Math.max(0, Math.min(free / 2, med != null ? med : Infinity) - env);
+  const raw = Math.max(0, Math.min(free / 2, med != null ? med : Infinity));
   return { amt: Math.floor(raw / 1000) * 1000, free, kept: med, n: K.length };
 }
 /* L'argent arrivé sur un compte de Bourse (dest = 'i:<id>'), en centimes : virements entre comptes et versements programmés. Un versement
@@ -86,7 +91,7 @@ function sentOut(st, t) {
   const L = new Set((st.savings || []).map(a => a.id)), I = new Set(((st.invest || {}).accounts || []).map(a => 'i:' + a.id)), over = st.over || {};
   return -E.ops(st, st.anchor, t).filter(e => e.dest && e.amount < 0 && (L.has(e.dest) || (I.has(e.dest) && (!e.rule || (over[e.id] || {}).ok != null)))).reduce((x, e) => x + e.amount, 0) || 0;
 }
-return { progKind, progPlans, progOcc, progDue, progMark, progSuggest, invIn, invCash, sentOut };
+return { progKind, progPlans, progOcc, progDue, progMark, progStop, progSuggest, invIn, invCash, sentOut };
 }
 if (typeof module !== 'undefined') module.exports = makeProg; else Object.assign(root.Engine, makeProg(root.Engine));
 })(this);

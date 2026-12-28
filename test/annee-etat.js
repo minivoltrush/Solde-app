@@ -1,6 +1,6 @@
 /* Une année fictive entière, pour les tests et les captures de « Votre année » (test/annee-vie.js, test/golden.py, docs) : douze mois simulés comme
    dans src/calc/demo.js (de vrais soldes bougés par les opérations du moteur et les achats du jour, relevés par E.update), avec des paies qui
-   changent, un abonnement arrêté, un prix qui monte, sept projets (deux chez soi, un en cours, un à venir), deux envies achetées, un livret ouvert en
+   changent, un abonnement arrêté, un prix qui monte, sept projets (deux chez soi, un en cours, un à venir), deux poches achetées, un livret ouvert en
    route et un objectif atteint. Déterministe. Aucun nom de personne, aucune donnée réelle.
    o.from : premier jour suivi (défaut le 20 décembre d'avant : l'année entière) ; o.trips : les projets gardés (rangs), défaut tous. */
 module.exports = function (E, t, o) {
@@ -42,7 +42,7 @@ module.exports = function (E, t, o) {
     [['04-20', 50000, 's:l2', 'Virement vers LDDS'], ['09-02', 40000, 's:l1', 'Virement vers Livret A']].forEach(([s, a, to, lab], k) => { if (d(s) !== i || d0 >= i) return; S.moves.push({ id: 'v' + k, from: 'cc:b1', to, amount: a, i, lab, t: ts(i, 14, 10) }); B.b1 -= a; S.banks[0].balance -= a; });
     if (i === last || i === d0 + 1 || (yes(w === 5 || w === 6 || w === 2 ? .75 : .42) && !(tr && yes(.5)))) S = E.update(S, i, { b1: Math.round(B.b1), b2: Math.round(B.b2) }, [], [], null, ts(i, w > 4 ? 18 : 21, Math.floor(r(0, 59))));
   }
-  S.envies = { list: [], log: [], plan: [], past: [{ id: 'e1', name: 'Casque audio', ico: '🎧', a: c(89), paid: c(79.9), i: d('03-03') }, { id: 'e2', name: 'Vélo', ico: '🚲', a: c(360), paid: c(340), i: d('06-13') }].filter(e => e.i > d0) };
+  S.pots = [{ id: 'e1', name: 'Casque audio', ico: '🎧', a: c(89), at: d('01-20'), sav: 'l1', log: [], done: { i: d('03-03'), a: c(79.9) } }, { id: 'e2', name: 'Vélo', ico: '🚲', a: c(360), at: d('02-10'), sav: 'l1', log: [], done: { i: d('06-13'), a: c(340) } }].filter(e => e.done.i > d0);
   S.projects = [{ id: 'g1', name: 'Matelas de 5 000 €', goal: c(5000), accts: ['l1'], date: null, hit: d('08-29') }];
   const ord = (id, s, qty, price, fees) => ({ id, i: d(s), side: 'buy', qty, price, fees: fees || 1 });
   S.invest = { remindDay: 7, accounts: [], wrapSeen: 99999, fx: {}, cache: {}, holdings: [{ sym: 'CW8.PA', name: 'Amundi MSCI World', env: 'PEA', qty: 0, pru: 0, orders: [ord('o1', '02-09', 1, 552), ord('o2', '05-07', 1, 561), ord('o3', '09-07', 1, 574)] }, { sym: 'PAEEM.PA', name: 'Amundi PEA Emergent', env: 'PEA', qty: 0, pru: 0, orders: [ord('o4', '03-09', 12, 24.1), ord('o5', '11-09', 10, 26.2)] }] };

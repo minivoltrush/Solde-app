@@ -31,6 +31,7 @@ module.exports = function (E, eq0) {
   eq('demo: lignes de Bourse et leurs cours', S.invest.holdings.every(h => h.qty === h.orders.reduce((a, o) => a + o.qty, 0) && S.invest.cache[h.sym].price > 0), true);
   eq('demo: carte prépayée hors budget', S.banks.filter(b => b.kind === 'wallet' && b.out).length, 1);
   eq('demo: montant par jour changé en route', S.dailyHist.length, 2);
+  { const V = E.potList(S, t); eq('demo: trois poches, aucune pleine, l\'une remplie chaque mois', [V.map(x => x.v > 0 && !x.full), E.potRules(S, 'k1', t).length, E.potSee(S, 'k1', t).ready > t], [[true, true, true], 1, true]); }
   /* quel que soit le jour : le total des comptes ne passe jamais sous zéro, le reste à vivre reste positif */
   let bad = [];
   for (let k = 0; k < 52; k += 3) {

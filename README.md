@@ -36,7 +36,7 @@ Une app d'information avant tout : tout reste sur le téléphone, sans compte ni
 - **Budget de la semaine** : le montant du jour crédité chaque matin, la dépense réelle déduite.
 - **Prévisionnel** : voyages (budget réservé), sommes à recevoir (comptées une fois arrivées), dépenses pas encore débitées.
 - **Notifications** quotidiennes et **widgets** Android.
-- **Épargne** : livrets réglementés (Livret A, LEP, LDDS…) au barème officiel, intérêts de l'année calculés par quinzaine, place restante avant le plafond, projets d'épargne avec date cible, virements entre comptes, rendement réel face à l'inflation.
+- **Épargne** : livrets réglementés (Livret A, LEP, LDDS…) au barème officiel, intérêts de l'année calculés par quinzaine, place restante avant le plafond, projets d'épargne avec date cible, poches (une part d'un livret gardée pour un achat), virements entre comptes, rendement réel face à l'inflation.
 - **Bourse** : PEA, compte-titres, PER et assurance vie ; ETF et actions avec cours Yahoo Finance, ordres d'achat et de vente, PRU, plus-values latentes, rendement annualisé, frais (TER, courtage), alertes de cours et courbe « valeur contre versé ».
 - **Biens et dettes** : un logement (indice officiel des prix de sa zone), un véhicule, des prêts calculés au centime ; ce qui est vraiment à vous.
 - **Patrimoine** : comptes, livrets et Bourse empilés dans le temps, lecture au doigt, une catégorie isolée d'un toucher.

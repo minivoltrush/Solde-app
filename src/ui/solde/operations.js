@@ -1,5 +1,5 @@
 /* Solde · opérations prévues : feuille d'une opération exceptionnelle ou régulière, fréquences, échéance d'un mois.
-   Dépend de : E.ops, E.shapeNext (calc/engine.js), dayGrid (socle/formulaires.js), livrets et comptes de Bourse (destination).
+   Dépend de : E.ops, E.shapeNext (calc/engine.js), dayGrid (socle/formulaires.js), livrets et comptes de Bourse (destination), potChips, potOk (epargne/poches.js).
    Règle : une nouvelle opération régulière se remplit dans l'ordre où l'on y pense : quoi, combien, quand. Un exemple touché remplit le nom,
    et la fréquence s'il en a une et que personne ne l'a choisie ; jamais le montant ni le jour. Le jour n'est jamais choisi d'office. */
 /* les exemples, les plus courants d'abord ; [nom, fréquence] quand il ne revient pas chaque mois */
@@ -29,10 +29,10 @@ function opSheet() {
   const amt = amountBox('f-amount', f.amount, `data-in="form" data-v="amount"${neuf ? '' : ' data-auto'} aria-label="Montant"`, f.sign === 'in' ? 'plus' : 'minus', f.sign === 'in' ? '+' : '\u2212'), lab = field('Libellé', 'f-label', 'label', 'text', neuf ? 'placeholder="choisir ou écrire"' : '');
   return head(title) + (neuf ? signChips() + lab + ruleExHTML(f) + amt : amt + signChips() + lab) +
     (f.mode === 'rule' ? ruleWhen(f) : field('Date', 'f-date', 'date', 'date', `min="${E.iso(opMin())}"`)) +
-    (f.mode !== 'occ' && f.sign === 'out' ? `<label class="lab" for="f-dest">Destination<select id="f-dest" class="in" style="flex:0 1 210px;text-align:right;font-size:14px" data-in="form" data-v="dest"><option value="">Dépense</option>${(S.savings || []).map(a => `<option value="${esc(a.id)}" ${f.dest === a.id ? 'selected' : ''}>Vers ${esc(a.name || (E.SAVING_TYPES[a.type] || {}).label || 'livret')}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}${(S.invest.accounts || []).filter(x => x.env !== 'Assurance vie').map(x => `<option value="i:${esc(x.id)}" ${f.dest === 'i:' + x.id ? 'selected' : ''}>Vers ${esc(envName(x.env) || 'Bourse')}${x.bank ? ' · ' + esc(x.bank) : ''}</option>`).join('')}${f.dest === 'bourse' ? '<option value="bourse" selected>Vers la Bourse (sans compte)</option>' : ''}</select></label>${f.dest && f.dest.startsWith('i:') ? '<div class="mut">Compté dans les versements et les espèces du compte, à sa date.</div>' : f.dest && f.dest !== 'bourse' ? '<div class="mut">Ajoutée automatiquement aux opérations du livret, à la même date.</div>' : f.dest === 'bourse' ? '<div class="mut">Choisissez le compte de Bourse pour compter ce versement.</div>' : ''}` : '') +
+    (f.mode !== 'occ' && f.sign === 'out' ? `<label class="lab" for="f-dest">Destination<select id="f-dest" class="in" style="flex:0 1 210px;text-align:right;font-size:14px" data-in="form" data-v="dest"><option value="">Dépense</option>${(S.savings || []).map(a => `<option value="${esc(a.id)}" ${f.dest === a.id ? 'selected' : ''}>Vers ${esc(a.name || (E.SAVING_TYPES[a.type] || {}).label || 'livret')}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}${(S.invest.accounts || []).filter(x => x.env !== 'Assurance vie').map(x => `<option value="i:${esc(x.id)}" ${f.dest === 'i:' + x.id ? 'selected' : ''}>Vers ${esc(envName(x.env) || 'Bourse')}${x.bank ? ' · ' + esc(x.bank) : ''}</option>`).join('')}${f.dest === 'bourse' ? '<option value="bourse" selected>Vers la Bourse (sans compte)</option>' : ''}</select></label>${f.dest && f.dest.startsWith('i:') ? '<div class="mut">Compté dans les versements et les espèces du compte, à sa date.</div>' : f.dest && f.dest !== 'bourse' ? '<div class="mut">Ajoutée automatiquement aux opérations du livret, à la même date.</div>' + potChips(f.dest, f.pot, 'pot') : f.dest === 'bourse' ? '<div class="mut">Choisissez le compte de Bourse pour compter ce versement.</div>' : ''}` : '') +
     (f.mode === 'rule' && cdOn() && f.sign === 'out' && !f.dest && !f.act ? `<label class="row cd-q"><span class="grow">Payée avec la carte<span class="sub">${f.card ? 'Comptée dans le débit du mois' : 'Non : prélevée directement sur le compte'}</span></span><input class="sw" type="checkbox" role="switch" data-ch="ruleCard" ${f.card ? 'checked' : ''}></label>` : '') +
     (f.mode === 'rule' && f.id && !f.act ? ruleAmtBlock(f) : '') +
-    (f.mode === 'extra' && !f.id && wiOn() && f.sign === 'out' ? '<button class="row" data-a="wiNew" style="min-height:48px"><span class="grow">Un achat qui peut attendre ?<span class="sub">L\'app dit à quelle paie il passe</span></span><span class="mut">›</span></button>' : '') +
+    (f.mode === 'extra' && !f.id && f.sign === 'out' && potOn() && (S.savings || []).some(E.potCan) ? '<button class="row" data-a="potNew" style="min-height:48px"><span class="grow">Un achat qui peut attendre ?<span class="sub">Mettez sa somme de côté, dans une poche de votre livret</span></span><span class="mut">›</span></button>' : '') +
     (f.mode === 'extra' && !f.id && f.sign === 'out' ? etPlus() : '') +
     (f.mode === 'extra' && !f.id ? '<button class="row" data-a="moveNew" data-v="" style="min-height:48px"><span class="grow">C\'est un virement vers un livret ou un compte ?<span class="sub">Immédiat, et jamais compté comme une dépense</span></span><span class="mut">›</span></button><div class="mut">Pour les montants qui sortent de l\'ordinaire, prévus ou à venir. Pas les petits achats : ils sont dans les dépenses du quotidien.</div>' : '') +
     (f.mode === 'occ' ? `<div class="mut">Change seulement l'échéance du ${dm(f.origin)}. Pour tous les mois : Budget › Chaque mois.</div>` : '') +
@@ -114,11 +114,11 @@ Object.assign(A, {
   tpl: v => { const f = ui.form, x = RULE_EX.out.concat(RULE_EX.in).find(e => e[0] === v); f.label = v; f.error = ''; if (!f.evSet) f.every = x ? x[1] : 1; if (!String(f.amount || '').trim()) setTimeout(() => { const a = document.getElementById('f-amount'); if (a) a.focus(); }, 30); },
   ruleEv: v => { ui.form.every = Number(v); ui.form.evSet = true; },
   newRule: () => { ui.form = Object.assign(nf(), { mode: 'rule', sign: 'out', amount: '', label: '', every: 1, mk: '', day: '' }); ui.sheet = 'op'; },
-  editRule: v => { const r = S.monthly.find(x => x.id === v), a0 = E.amtAt(r, ruleNext(r, 1)[0]); ui.form = Object.assign(nf(), { mode: 'rule', id: r.id, effN: 0, stopN: 0, resN: 0, act: '', dest: r.dest || '', card: r.card != null, sign: a0 > 0 ? 'in' : 'out', amount: plain(Math.abs(a0)), label: r.label, day: r.ap ? 'ap' : String(r.day), every: r.every || 1, mk: r.every > 1 ? r.mk || 0 : '', dayOpen: '' }); ui.sheet = 'op'; },
+  editRule: v => { const r = S.monthly.find(x => x.id === v), a0 = E.amtAt(r, ruleNext(r, 1)[0]); ui.form = Object.assign(nf(), { mode: 'rule', id: r.id, effN: 0, stopN: 0, resN: 0, act: '', dest: r.dest || '', pot: E.potLast(r), card: r.card != null, sign: a0 > 0 ? 'in' : 'out', amount: plain(Math.abs(a0)), label: r.label, day: r.ap ? 'ap' : String(r.day), every: r.every || 1, mk: r.every > 1 ? r.mk || 0 : '', dayOpen: '' }); ui.sheet = 'op'; },
   editOp: v => {
     const e = opFrom(v); if (!e) return;
     const x = S.extras.find(q => q.id === v);
-    ui.form = Object.assign(nf(), { mode: x ? 'extra' : 'occ', dest: x ? x.dest || '' : '', id: v, origin: e.origin, sign: e.amount > 0 ? 'in' : 'out', amount: plain(Math.abs(e.amount)), label: e.label, date: E.iso(e.i) }); ui.sheet = 'op';
+    ui.form = Object.assign(nf(), { mode: x ? 'extra' : 'occ', dest: x ? x.dest || '' : '', pot: x ? x.pot || '' : '', id: v, origin: e.origin, sign: e.amount > 0 ? 'in' : 'out', amount: plain(Math.abs(e.amount)), label: e.label, date: E.iso(e.i) }); ui.sheet = 'op';
   },
   saveOp: () => {
     const f = ui.form, m = parse(f.amount), sg = f.sign === 'in' ? 1 : -1, n = E.copy(S);
@@ -135,9 +135,10 @@ Object.assign(A, {
         if (E.amtAt(r, eff) !== sg * m) { E.amtSet(r, eff, sg * m); ch.push(money(m)); }
         if (ch.length) msg = f.label.trim() + ' : ' + ch.join(', ') + (ruleOn(r) || ch.includes(money(m)) ? ' à partir du ' + dmy(eff) : '');
         const nd = sg < 0 ? f.dest || '' : ''; if (nd !== (r.dest || '')) r.destFrom = T(); Object.assign(r, { label: f.label.trim(), dest: nd });
+        const pk = potOk(nd, f.pot); if (pk !== E.potLast(r)) { E.potAtSet(r, eff, pk); if (!ch.length) msg = r.label + (pk ? ' : dans ' + E.potFind(S, pk).name : ' : juste le livret') + ' à partir du ' + dmy(eff); }
         if (cdOn()) { const cd = sg < 0 && !nd && !!f.card; if (cd !== (r.card != null)) { E.cardRule(n, r.id, cd, Date.now()); if (!ch.length) msg = r.label + (cd ? ' : payée avec la carte' : ' : prélevée sur le compte'); } }
       }
-      else n.monthly.push(Object.assign({ id: 'm' + Date.now(), day: d, amount: sg * m, label: f.label.trim(), on: true, from: T(), dest: sg < 0 ? f.dest || '' : '', destFrom: T() }, per, cdOn() && sg < 0 && !f.dest && f.card ? { card: S.anchor + 1 } : {}));
+      else n.monthly.push(Object.assign({ id: 'm' + Date.now(), day: d, amount: sg * m, label: f.label.trim(), on: true, from: T(), dest: sg < 0 ? f.dest || '' : '', destFrom: T() }, per, sg < 0 ? potSet(f.dest, f.pot, true) : null, cdOn() && sg < 0 && !f.dest && f.card ? { card: S.anchor + 1 } : {}));
       return commit(n, msg), true;
     }
     const i = f.date ? E.toDay(f.date) : NaN; if (!(i >= opMin())) { f.error = 'Date après la dernière mise à jour (' + dm(S.anchor) + ').'; return; }
@@ -146,8 +147,8 @@ Object.assign(A, {
     const after = i <= S.anchor, id = f.mode === 'occ' || f.id ? f.id : 'x' + Date.now();
     if (/^pay@/.test(id) && !after) { const p = E.payMove(S, Number(id.slice(4)), i, sg * m); if (p) { commit(p, 'Paie attendue le ' + dmw(i)); return true; } } /* dans le calendrier : le cycle suit */
     if (f.mode === 'occ') { n.over[id] = Object.assign({}, n.over[id], { amount: sg * m, i }); delete n.over[id].late; }
-    else if (f.id) { if (n.over[id]) { delete n.over[id].i; delete n.over[id].late; } Object.assign(n.extras.find(x => x.id === id), { i, amount: sg * m, label: f.label.trim(), dest: sg < 0 ? f.dest || '' : '' }); }
-    else n.extras.push({ id, i, amount: sg * m, label: f.label.trim(), dest: sg < 0 ? f.dest || '' : '' });
+    else if (f.id) { if (n.over[id]) { delete n.over[id].i; delete n.over[id].late; } const x = n.extras.find(x => x.id === id); delete x.pot; Object.assign(x, { i, amount: sg * m, label: f.label.trim(), dest: sg < 0 ? f.dest || '' : '' }, sg < 0 ? potSet(f.dest, f.pot) : null); }
+    else n.extras.push(Object.assign({ id, i, amount: sg * m, label: f.label.trim(), dest: sg < 0 ? f.dest || '' : '' }, sg < 0 ? potSet(f.dest, f.pot) : null));
     if (after) n.over[id] = Object.assign({}, n.over[id], { i: S.anchor + 1, late: i });
     commit(n, f.mode === 'occ' ? 'Échéance modifiée pour ce mois' : f.id ? 'Opération modifiée' : 'Opération ajoutée'); return true;
   },
@@ -159,7 +160,7 @@ Object.assign(A, {
     if (pi != null && !(pi > S.anchor)) { f.error = 'Nouvelle date après votre dernière mise à jour (' + dm(S.anchor) + ').'; return; }
     const n = E.copy(S), now = Date.now(); n.over[o.id] = Object.assign({}, n.over[o.id], { cancel: true, refund: { i: ri, again: pi } });
     if (ri != null && ri > S.anchor) n.extras.push({ id: 'x' + now, i: ri, amount: -o.amount, label: r.label + (o.amount < 0 ? ' : rendu' : ' : repris'), dest: '', ref: o.id });
-    if (pi != null) n.extras.push({ id: 'x' + (now + 1), i: pi, amount: o.amount, label: r.label + ' : à nouveau', dest: o.amount < 0 ? r.dest || '' : '', ref: o.id });
+    if (pi != null) n.extras.push(Object.assign({ id: 'x' + (now + 1), i: pi, amount: o.amount, label: r.label + ' : à nouveau', dest: o.amount < 0 ? r.dest || '' : '', ref: o.id }, o.amount < 0 && o.pot ? { pot: o.pot } : null));
     commit(n, r.label + ' du ' + dm(o.i) + ' annulé' + (pi != null ? ', à nouveau le ' + dm(pi) : '')); return true; },
   ruleStopGo: () => { const f = ui.form, n = E.copy(S), r = n.monthly.find(x => x.id === f.id); if (!r) return; const ld = ruleLastDone(r), O = [S.anchor].concat(ruleNext(r, 2)), k = Math.min(Number(f.stopN) || 0, O.length - 1);
     E.ruleStop(r, O[k]); commit(n, r.label + ' arrêtée' + (k ? ', dernière le ' + dmy(O[k]) : ld != null ? ', dernière le ' + dmy(ld) : '')); return true; },

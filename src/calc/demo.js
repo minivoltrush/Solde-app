@@ -2,7 +2,7 @@
    demo(t) rend un état complet de six mois finissant la veille du jour t : deux comptes et une carte prépayée hors budget, échéances
    (dont un abonnement trimestriel et deux versements programmés), paies, montant par jour changé en route, saisies (environ trois par
    semaine, parfois deux le même jour) enregistrées par E.update comme dans l'app, un voyage passé et un à venir, à recevoir (dont une
-   somme reçue), à débiter, virements vers les livrets, livrets, Bourse (ordres et cours en cache), un projet.
+   somme reçue), à débiter, virements vers les livrets, livrets et leurs poches, Bourse (ordres et cours en cache), un projet.
    Simulation : le vrai solde de chaque compte bouge par les opérations du moteur (sauf la réserve d'un voyage, qui n'est pas un
    débit), les achats du jour aux heures actives, quelques imprévus et rentrées ; chaque saisie relève ces vrais soldes. L'écart de
    l'historique vient donc d'une vraie dépense, plus ou moins forte selon le mois.
@@ -44,7 +44,7 @@ function demo(t) {
     M('m5', 20, -10.99, 'Musique en ligne'), M('m6', 8, -13.49, 'Vidéo à la demande'), M('m7', 3, -14.2, 'Assurance habitation'),
     M('m8', 7, -38, 'Mutuelle'), M('m9', 2, -86.4, 'Transports'), M('m10', 1, -29.9, 'Salle de sport'),
     M('m11', 18, -135, 'Assurance auto', { every: 3, mk: E.mkey(t) + 1 }),
-    M('m12', 29, -100, 'Épargne Livret A', { ap: true, dest: 'l1', destFrom: d0, from: d0 }),
+    M('m12', 29, -100, 'Épargne Livret A', { ap: true, dest: 'l1', destFrom: d0, from: d0, pots: [{ i: t - 100, p: 'k1' }] }),
     M('m13', 6, -150, 'Investissement PEA', { dest: 'bourse', sym: 'WPEA.PA', destFrom: d0, from: d0 })];
   /* voyages : un week-end passé (vendredi au dimanche), un à venir */
   const s1 = E.weekMon(t - 75) + 4, f1 = E.weekMon(t + 18) + 4;
@@ -73,8 +73,8 @@ function demo(t) {
   at(t - 120, 15, 5, () => { B.b2 += c(25); });
   /* virements vers les livrets, saisis dans l'app (S.moves) */
   S.moves = [];
-  [[t - 95, 30000, 's:l1', 'Virement vers Livret A'], [t - 35, 20000, 's:l2', 'Virement vers LEP']].forEach(([i, a, to, lab], k) => {
-    const tm = ts(i, 14, 10); S.moves.push({ id: 'v' + (k + 1), from: 'cc:b1', to, amount: a, i, lab, t: tm }); at(i, 14, 10, () => { B.b1 -= a; }); });
+  [[t - 95, 30000, 's:l1', 'Virement vers Livret A'], [t - 35, 20000, 's:l2', 'Virement vers LEP', 'k3']].forEach(([i, a, to, lab, pot], k) => {
+    const tm = ts(i, 14, 10); S.moves.push(Object.assign({ id: 'v' + (k + 1), from: 'cc:b1', to, amount: a, i, lab, t: tm }, pot ? { pot } : null)); at(i, 14, 10, () => { B.b1 -= a; }); });
   /* une somme à recevoir arrivée (vente d'un vélo) */
   const rv = t - 30, rvT = ts(rv, 13, 45);
   at(rv, 13, 45, () => { B.b2 += c(120); });
@@ -105,6 +105,9 @@ function demo(t) {
   /* livrets */
   S.savings = [{ id: 'l1', type: 'livretA', name: 'Livret A', bank: 'Crédit Mutuel', start: { i: d0 - 400, v: c(4200) }, ops: [] },
     { id: 'l2', type: 'lep', name: 'LEP', bank: 'BoursoBank', start: { i: d0 - 250, v: c(2600) }, ops: [] }];
+  /* trois poches : l'une remplie chaque mois, une autre par un virement, la dernière d'une part déjà sur le livret */
+  S.pots = [{ id: 'k1', name: 'PC portable', ico: '💻', a: c(800), at: t - 100, sav: 'l1', log: [] }, { id: 'k2', name: 'Week-end à deux', ico: '🧳', a: c(250), at: t - 60, sav: 'l1', log: [{ i: t - 60, a: c(80), s: 'l1' }] },
+    { id: 'k3', name: 'Vélo', ico: '🚲', a: c(450), at: t - 35, sav: 'l2', log: [] }];
   S.projects = [{ name: 'Voyage au Japon', goal: c(6000), accts: ['l1'], date: t + 320 }];
   /* Bourse : un ETF acheté chaque mois après le versement programmé, deux autres lignes ; cours en cache (remplacés en ligne) */
   const ord = (id, i, qty, price, fees) => ({ id, i, side: 'buy', qty, price, fees });

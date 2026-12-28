@@ -42,7 +42,7 @@ function budBands(B) {
    Composer). Sans montants si le solde d'avant la paie ne colle pas, ou s'ils sont masqués. */
 function budHome(B) {
   if (cdOn()) return 'L\'accueil part de votre compte et y retire chaque débit de la carte à sa date : son chiffre est différent.';
-  const s = E.summary(S, T()), X = ravNow(s), { q, pd, mat } = X.parts, V = B.eve, H = v => `<b>${money(v)}</b>`, was = V.before - (s.res - V.env), next = s.raw - V.v, up = [], dn = [];
+  const s = E.summary(S, T()), X = ravNow(s), { q, pd, mat } = X.parts, V = B.eve, H = v => `<b>${money(v)}</b>`, was = V.before, next = s.raw - V.v, up = [], dn = [];
   const put = (v, l, l2) => { if (v > 0) up.push([v, l]); else if (v < 0) dn.push([-v, l2 || l]); };
   put(was, 'qui restaient avant cette paie', 'de découvert avant cette paie'); if (!q.on) put(next, 'de quotidien à venir'); put(-s.saving, 'mis de côté pour la fin du cycle'); if (pd.on) put(-pd.a, 'à débiter'); if (mat.on) put(-mat.a, 'de matelas');
   const sum = up.reduce((x, y) => x + y[0], 0) - dn.reduce((x, y) => x + y[0], 0), say = L => L.map(([v, l]) => H(v) + ' ' + l), and = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' et ' + L[L.length - 1] : L[0];

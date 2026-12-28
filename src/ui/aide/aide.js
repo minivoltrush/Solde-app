@@ -32,7 +32,7 @@ function helpPages() {
 }
 const helpOf = id => helpPages().find(p => p.id === id);
 /* le guide interactif d'une page, s'il existe avec les réglages d'aujourd'hui : [titre, étapes, action, valeur] */
-const helpGuide = k => k === 'tour' ? cdOn() ? null : ['La visite de l\'accueil', TOUR.length, 'replayTour', ''] : GUIDES[k] && !(cdOn() ? GUIDES[k].sans : GUIDES[k].cd) ? ['Montrez-moi sur l\'écran', GUIDES[k].steps.length, 'guideStart', k] : null;
+const helpGuide = k => k === 'tour' ? cdOn() ? null : ['La visite de l\'accueil', TOUR.length, 'replayTour', ''] : GUIDES[k] && !(cdOn() ? GUIDES[k].sans : GUIDES[k].cd) && (!GUIDES[k].on || GUIDES[k].on()) ? ['Montrez-moi sur l\'écran', GUIDES[k].steps.length, 'guideStart', k] : null;
 const HQ_I = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6 20 20"/></svg>', HP_P = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8.2 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4a.8.8 0 0 0-1.2.7z"/></svg>';
 /* un texte de l'Aide ; q : les mots cherchés, montrés en bleu */
 function helpTx(x, q) { const s = fine(x); if (!q) return esc(s); let o = '', e = 0; E.findMarks(s, q).forEach(([a, b]) => { o += esc(s.slice(e, a)) + '<mark>' + esc(s.slice(a, b)) + '</mark>'; e = b; }); return o + esc(s.slice(e)); }
@@ -99,6 +99,7 @@ Object.assign(A, {
     if (k === 'carte') return A.cardSetOpen();
     if (k === 'rapport') return A.rpOpen();
     if (k === 'wif') { ui.tab = 'home'; ui.view = null; ui.sub = ''; return A.wifOpen(); }
+    if (k === 'pot') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; return A.potNew(''); }
     if (k === 'proj') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; return A.projNew(); }
     if (k === 'chute') { ui.sub = ''; return A.chOpen(); }
     if (k === 'car') { ui.tab = 'savings'; ui.sub = ''; ui.view = null; if (caHas()) return A.carOpen(''); return A.cgOpen(''); }

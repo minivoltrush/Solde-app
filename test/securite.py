@@ -11,7 +11,7 @@
    part vers Android (notifications, widgets, saisie depuis la notification, sauvegardes, Miroir, verrou), chaque écran
    s'ouvre sous la CSP, et « Tout effacer » ramène aux vraies données au lieu de les effacer.
 4. Reprise par IA : un document piégé, relu puis enregistré, n'exécute rien.
-5. Envies (ui/envies/), à date figée : nom et émoji piégés, chaque feuille, chaque geste et chaque carte de l'accueil.
+5. Poches (ui/epargne/poches.js), à date figée : nom, émoji et identifiants piégés, chaque feuille, chaque geste, le guide de la première fois et chaque carte de l'accueil.
 6. Biens et dettes (ui/epargne/biens.js, guide-biens.js, ui/patrimoine/net.js) : noms, zone, natures et identifiants piégés, chaque page, chaque feuille,
    chaque étape du guide, le patrimoine net et le bilan ; l'offre lue par Claude revient piégée.
 7. Sauvegardes dans Drive (reglages/drive.js) et changement de situation (reglages/situation.js) : nom du fichier, jours et copies piégés, libellés piégés.
@@ -38,10 +38,12 @@ _l.setdefault('ops', []).append({'id': 'yA', 'i': 20780, 'amount': 5000, 'label'
 _l['ops'].append({'id': 'yB', 'i': 20781, 'amount': -1000, 'label': 'RETRAIT', 'src': 'eb', 'ext': 'r-b', 'ed': 1})
 _l['sync'] = {'p': 'eb', 'uid': 'acc-livret-1', 'ses': 'ses-0001', 'bank': _B, 'name': 'LIVRET', 'iban': '…1234', 'until': 20800, 'at': 0,
               'err': {'at': 0, 'm': _B}, 'rep': {'add': 1, 'match': 0, 'same': 0, 'old': 0, 'pend': 0, 'bal': 0, 'gap': 0}, 'del': [], 'm': {}}
-# les envies : deux, dont une avec les restes de la 4.3.19 (façon, dépense étalée), et un achat fait
-ETAT['envies'] = {'list': [{'id': 'v1', 'name': 'Machine à café', 'ico': '', 'a': 24900, 'at': 20760, 'was': 20845, 'say': 20845, 'due': 20845, 'way': {'w': 'vers', 'rule': 'mv', 'label': 'Épargne LEP', 'dest': 'l2', 'a': 5000, 'to': 4000, 'set': {}, 'end': 20850}},
-                           {'id': 'v2', 'name': 'Vélo', 'ico': '🚲', 'a': 18000, 'at': 20770, 'due': 20876}], 'log': [{'i': 20760, 'a': 9000, 'k': 'dep'}], 'plan': [],
-                  'fix': [{'key': 'mq', 'id': '', 'log': [], 'plan': [], 'rel': 0}], 'past': [{'id': 'v0', 'name': 'Casque', 'ico': '🎧', 'a': 8000, 'paid': 7900, 'i': 20750}], 'cyc': 20784}
+# les poches d'un livret : une que chaque mois remplit, une sans livret, une achetée ; et les envies d'une version d'avant la 4.4.5, reprises en poches à l'ouverture
+_P = next(a for a in ETAT['savings'] if a.get('type') not in ('pel', 'cat', 'parts', 'av'))
+ETAT['pots'] = [{'id': 'k1', 'name': 'PC portable', 'ico': '', 'a': 80000, 'at': 20760, 'sav': _P['id'], 'log': [{'i': 20760, 'a': 9000, 's': _P['id']}]}, {'id': 'k2', 'name': 'Vélo', 'ico': '🚲', 'a': 18000, 'at': 20770, 'sav': None, 'log': []},
+                {'id': 'k0', 'name': 'Casque', 'ico': '🎧', 'a': 8000, 'at': 20700, 'sav': _P['id'], 'log': [{'i': 20700, 'a': 8000, 's': _P['id']}], 'done': {'i': 20750, 'a': 7900}}]
+ETAT['envies'] = {'list': [{'id': 'v1', 'name': 'Machine à café', 'ico': '', 'a': 24900, 'at': 20760, 'was': 20845, 'say': 20845, 'due': 20845}], 'log': [{'i': 20760, 'a': 9000, 'k': 'dep'}], 'plan': [],
+                  'fix': [{'key': 'mq', 'id': '', 'log': [], 'plan': [], 'rel': 0}], 'past': [{'id': 'v0', 'name': 'Sac', 'ico': '🎒', 'a': 8000, 'paid': 7900, 'i': 20750}], 'cyc': 20784}
 # un versement vers la Bourse sans titre choisi : la fiche de l'ordre et ses titres proposés
 ETAT['monthly'].append({'id': 'mo', 'day': 12, 'amount': -15000, 'label': 'Versement PEA', 'on': True, 'dest': 'bourse', 'destFrom': 20700, 'from': 20700})
 for tr in ETAT['trips']: tr['seen'] = 1  # ces écrans prennent la date du jour : un voyage tout juste fini ouvrirait son récap à la place de l'accueil (vu dans projets),
@@ -112,10 +114,11 @@ def visite(pg, url, etat, verifie, moitie):
         pg.wait_for_timeout(120)
     n, rang, ou, vues = 0, 0, OU, set()
     subs = pages(pg, act)  # la liste des sous-pages se lit d'abord : une feuille ouverte en route peut la cacher
-    def mesure(nom):
-        """Chaque courbe encore jamais vue : la mesurer, puis revérifier l'écran, la feuille et toutes ses lignes."""
+    def mesure(nom, rouvrir):
+        """Chaque courbe encore jamais vue : la mesurer, puis revérifier l'écran, la feuille et toutes ses lignes. Fermer la mesure peut fermer la feuille : elle se rouvre pour la courbe suivante."""
         for c in pg.evaluate("() => [...document.querySelectorAll('.scrub')].map(e => e.dataset.sc)"):
             if c in vues: continue
+            if c not in pg.evaluate("() => [...document.querySelectorAll('.scrub')].map(e => e.dataset.sc)"): rouvrir()
             vues.add(c); ou[0] = nom + ' › mesure ' + c; fait = pg.evaluate(MESURE, c); verifie(ou[0]); act('msAll'); verifie(ou[0]); act('close')
             assert fait or c not in ('hist', 'cmp', 'pt'), 'mesure sans résultat : ' + c
     def lieu(nom, aller):
@@ -123,20 +126,20 @@ def visite(pg, url, etat, verifie, moitie):
         nonlocal n, rang
         rang += 1
         if rang % 4 != moitie: return
-        aller(); ou[0] = nom; n += 1; verifie(nom); mesure(nom)
+        aller(); ou[0] = nom; n += 1; verifie(nom); mesure(nom, aller)
         while pg.evaluate("() => { const e = document.querySelector('#app .fo-h[aria-expanded=false]'); if (e) e.click(); return !!e; }"):  # les sections repliées, une à une
             pg.wait_for_timeout(40); ou[0] = nom + ' › déplié'; verifie(ou[0])
         k = pg.evaluate("() => [...document.querySelectorAll('#app [data-a]')].filter(e => RX.test(e.dataset.a)).length".replace('RX', LIGNES))
         for i in range(min(k, 30)):
-            aller()
-            a = pg.evaluate("i => { const e = [...document.querySelectorAll('#app [data-a]')].filter(e => RX.test(e.dataset.a))[i]; if (!e) return ''; e.click(); return e.dataset.a + ' ' + (e.dataset.v || ''); }".replace('RX', LIGNES), i)
-            pg.wait_for_timeout(120); ou[0] = nom + ' › ' + a; verifie(ou[0]); mesure(ou[0]); act('close')
+            def ouvre(i=i):
+                aller(); return pg.evaluate("i => { const e = [...document.querySelectorAll('#app [data-a]')].filter(e => RX.test(e.dataset.a))[i]; if (!e) return ''; e.click(); return e.dataset.a + ' ' + (e.dataset.v || ''); }".replace('RX', LIGNES), i)
+            a = ouvre(); pg.wait_for_timeout(120); ou[0] = nom + ' › ' + a; verifie(ou[0]); mesure(ou[0], lambda: (ouvre(), pg.wait_for_timeout(120))); act('close')
     for t in ['home', 'budget', 'savings', 'invest', 'settings']:
         lieu(t, lambda t=t: act('tab', t))
     for v in VUES + (['carte'] if etat.get('card') else []):
         lieu('vue ' + v, lambda v=v: (act('tab', 'home'), act('view', v)))
-    for a in ['wiOpen', 'wiBuy', 'mixOpen']:
-        lieu('envie › ' + a, lambda a=a: (act('tab', 'home'), act(a, 'v1')))
+    for a in ['potOpen', 'potEdit', 'potBuy', 'potPay', 'mixOpen']:
+        lieu('poche › ' + a, lambda a=a: (act('tab', 'savings'), act(a, 'k1')))
     for s in subs:
         lieu('réglages › ' + s, lambda s=s: act('sub', s))
     return n
@@ -268,38 +271,47 @@ def capture(b, err):
     pg.close(); return n
 
 
-def envies(b, err):
-    """Envies : chaque carte de l'accueil, chaque feuille et chaque geste, sur des états à date figée dont les textes et l'émoji sont piégés."""
+def poches(b, err):
+    """Poches : chaque carte de l'accueil, chaque feuille, chaque geste et le guide de la première fois, sur des états à date figée dont les textes, l'émoji et les identifiants sont piégés."""
     import golden as G
     pg = b.new_page(viewport={'width': 412, 'height': 900}); pg.clock.set_fixed_time(G.NOW); pg.add_init_script(BRIDGE); n = 0
-    pg.on('pageerror', lambda e: err.append('page (envies), ' + OU[0] + ' : ' + str(e)))
+    pg.on('pageerror', lambda e: err.append('page (poches), ' + OU[0] + ' : ' + str(e)))
     url = 'file://' + os.path.join(ROOT, 'dist', 'solde.html')
-    def act(a, v=''):
-        pg.evaluate("([a, v]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }", [a, v]); pg.wait_for_timeout(60)
+    def act(a, v='', **d):
+        pg.evaluate("([a, v, d]) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v; Object.assign(b.dataset, d); (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }", [a, v, d]); pg.wait_for_timeout(60)
     def vu(nom, txt=''):
         nonlocal n; n += 1; OU[0] = nom
-        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('#app img[src=\"x\"], #app svg[onload], #app [onerror]').length > 0"): err.append('injection par une envie : ' + nom)
-        if txt and txt not in pg.evaluate("() => document.getElementById('app').textContent"): err.append('envies, ' + nom + ' : « ' + txt + ' » absent')
-    def depart(nom, f):
+        if pg.evaluate("() => (window.__x === 1 && !(window.__x = 0)) || document.querySelectorAll('img[src=\"x\"], svg[onload], [onerror]').length > 0"): err.append('injection par une poche : ' + nom)
+        if txt and txt not in pg.evaluate("() => document.body.textContent"): err.append('poches, ' + nom + ' : « ' + txt + ' » absent')
+    K = lambda k: k + PIEGE  # l'identifiant d'une poche, piégé lui aussi
+    def depart(nom, f, idp=True):
         st = json.loads(G.STATE); f(st); st = pieger(st)[0]
-        for e in st['envies']['list']: e['ico'] = PIEGE
+        for p in st.get('pots') or []: p.update(ico=PIEGE, **({'id': K(p['id'])} if idp else {}))
+        if idp:
+            for m in st['moves']: m.update({k: K(m[k]) for k in ('pot', 'potF') if m.get(k)})
+            for r in st['monthly']: [x.update(p=K(x['p'])) for x in r.get('pots') or [] if x['p']]
         OU[0] = nom; pg.goto(url); pg.evaluate('s => { localStorage.clear(); localStorage.setItem("solde.news", "999"); localStorage.setItem("solde.v2", s); }', json.dumps(st)); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(300)
     geste = lambda nom, L: [(act(*x[:2]), vu(nom + ' › ' + x[0], x[2] if len(x) > 2 else '')) for x in L]
-    depart('prête', G.ENVIE(G.AISE, 9000, 9000)); vu('prête', 'La somme est là')
-    geste('prête', [('wiOpen', 'v1', 'Aujourd\'hui'), ('wiBuy', 'v1', 'Prix payé'), ('wiBuyGo', '', 'achat enregistré')])
-    depart('reconnue', G.ENVIE(G.AISE, 18000, 6000, 21000)); vu('reconnue', 'C\'était…'); pg.locator('[data-a=wiWas]').first.click(); pg.wait_for_timeout(100); vu('reconnue › oui', 'achat reconnu')
-    depart('attente', G.ENVIE(G.AISE, 24900, 9000)); vu('attente')
-    geste('attente', [('wiOpen', 'v1', 'Possible à la paie'), ('wiGrid', ''), ('wiSave', '', 'possible le'), ('mixOpen', '', 'Vos envies'), ('close', '')])
+    depart('prête', G.PLEINE); vu('prête', 'La somme est là')
+    geste('prête', [('tab', 'savings'), ('openSaving', '0', 'la somme est là'), ('potOpen', K('k1'), 'C\'est acheté'), ('potBuy', K('k1'), 'Prix payé'), ('potBuyGo', '', 'achat enregistré'), ('tab', 'savings'), ('openSaving', '0', 'Achetées'), ('potOpen', K('k1'), 'payé le')])
+    depart('reconnue', G.IMPREVU); vu('reconnue', 'C\'était…'); pg.locator('[data-a=potWas]').first.click(); pg.wait_for_timeout(100); vu('reconnue › oui', 'Prix payé'); act('potBuyGo'); vu('reconnue › achat', 'achat enregistré')
+    depart('en cours', G.TROIS); act('tab', 'savings'); vu('en cours')
+    geste('en cours', [('potOpen', K('k4'), 'Il manque'), ('potEdit', K('k4'), 'Déjà de côté'), ('potGrid', ''), ('potSave', ''), ('potPay', K('k4'), 'Nouveau virement')]); pg.fill('#mv-amt', '20'); pg.wait_for_timeout(60); vu('en cours › virement', 'onerror='); act('moveSave'); vu('en cours › viré')
+    act('moveNew', 's:l1'); vu('en cours › retrait', 'Le reste du livret'); act('formSet', K('k2'), k='potF'); pg.fill('#mv-amt', '9000'); pg.wait_for_timeout(60); vu('en cours › retrait trop grand', 'ne suffit pas'); act('close')
+    geste('en cours', [('openSaving', '0'), ('newSop', '', 'Juste le livret'), ('close', ''), ('progNew', '', 'Juste le livret'), ('close', ''), ('projEdit', '0', 'Sans l\'argent des poches'), ('close', ''), ('moveEdit', 'v2', 'Virement'), ('close', '')])
+    def neuf(st): G.SANS(st); st['settings'].pop('gd')
+    depart('première', neuf); act('tab', 'savings'); act('potNew'); pg.wait_for_timeout(300); vu('guide', 'Son nom'); pg.fill('#pn-n', PIEGE[:40]); act('guideNext'); pg.fill('#pn-a', '80'); vu('guide › nom piégé'); act('guideNext'); act('guideNext'); act('guideNext'); act('potSave'); pg.wait_for_timeout(300); vu('guide › la poche', 'Votre poche'); act('guideEnd'); vu('guide › fini', 'onerror=')
+    depart('envies reprises', G.ENVIES); act('tab', 'savings'); vu('envies reprises'); act('openSaving', '0'); vu('envies reprises › livret', 'onerror=')
     for t, v in [('sub', 'trips'), ('sub', 'monthly'), ('sub', 'prog'), ('sub', 'notif'), ('sub', 'options'), ('sub', 'ai')]: act('tab', 'settings'); act(t, v); vu('réglages › ' + v)
     def tout(st): G.RACC(st); [x.update(ico=PIEGE) for x in st['trips']]; [x.update(name=PIEGE) for x in st['goods'] + st['loans']]; st['projects'] = [{'id': 'pj', 'name': PIEGE, 'goal': 900000, 'accts': [a['id'] for a in st['savings']]}]
-    def bientot(st): G.NEUF(st); st['envies'] = {'list': [], 'log': [], 'plan': [], 'past': []}; st['trips'] = [{'id': PIEGE, 'name': PIEGE, 'ico': PIEGE, 'start': 20800, 'end': 20803, 'budget': 20000}]
-    depart('cartes vides', bientot); act('tab', 'budget'); vu('budget › cartes vides', 'à la fin de'); pg.locator('.vd[data-a=openTrip]').click(); pg.wait_for_timeout(80); vu('budget › le film à venir')
-    depart('toutes les fonctionnalités', tout); act('tab', 'invest'); pg.wait_for_timeout(300); act('tab', 'budget'); vu('budget › toutes les cartes', 'le film de vos dépenses')
+    def bientot(st): G.NEUF(st); st['trips'] = [{'id': PIEGE, 'name': PIEGE, 'ico': PIEGE, 'start': 20800, 'end': 20803, 'budget': 20000}]
+    depart('cartes vides', bientot, False); act('tab', 'budget'); vu('budget › cartes vides', 'à la fin de'); pg.locator('.vd[data-a=openTrip]').click(); pg.wait_for_timeout(80); vu('budget › le film à venir')
+    depart('toutes les fonctionnalités', tout, False); act('tab', 'invest'); pg.wait_for_timeout(300); act('tab', 'budget'); vu('budget › toutes les cartes', 'le film de vos dépenses')
     if not pg.locator('.bu-cs.ra [data-a=projEdit]').count() or 'onerror=' not in pg.evaluate("() => document.querySelector('.bu-cs.ra').textContent"): err.append('budget : les noms piégés ne sont pas affichés tels quels')
     act('tab', 'home'); pg.locator('button.dr').click(); pg.wait_for_timeout(100); vu('accueil › avec les projets', 'Voyages et projets compris')
     if 'onerror=' not in pg.evaluate("() => document.querySelector('.dr-x').textContent"): err.append('accueil : le nom piégé d\'un projet n\'est pas affiché tel quel')
-    act('tab', 'budget'); pg.locator('[data-a=filmOpen]').click(); pg.wait_for_timeout(200); vu('budget › film'); depart('attente', G.ENVIE(G.AISE, 24900, 9000))
-    act('tab', 'savings'); vu('épargne'); act('tab', 'budget'); vu('budget', 'Fonctionnalités'); act('tab', 'home'); act('ravOpen'); vu('d\'où vient ce chiffre', 'vos envies')
+    act('tab', 'budget'); pg.locator('[data-a=filmOpen]').click(); pg.wait_for_timeout(200); vu('budget › film'); depart('en cours', G.AISE)
+    act('tab', 'budget'); vu('budget', 'Vos poches'); act('tab', 'home'); act('ravOpen'); vu('d\'où vient ce chiffre')
     pg.close(); return n
 
 
@@ -582,7 +594,7 @@ def annee(b, err, m):
         st = {}; G.ANNEE(f, **o)(st); st['settings']['marks'] = True; st['marks'] = [{'id': 'k1' + PIEGE, 'i': 20716, 'l': 'Travail' + PIEGE}]; st = pieger(st)[0]
         for e in st['extras']: e.update(trip=e['trip'] + PIEGE) if e.get('trip') else None
         for tr in st['trips']: tr.update(id=tr['id'] + PIEGE, ico=PIEGE)
-        for e in st['envies']['past']: e['ico'] = PIEGE
+        for p in st['pots']: p['ico'] = PIEGE
         for a in st['savings']: a['id'] += PIEGE
         for h in st['invest']['holdings']: h['env'] = PIEGE
         return st
@@ -618,7 +630,7 @@ def annee(b, err, m):
     act('close'); k, L = cartes('import')
     if k < 12: err.append(f'année : {k} cartes après l\'import piégé')
     # des valeurs fausses, comme en aurait une sauvegarde modifiée à la main : rien ne s'exécute, le récap s'ouvre
-    st = etat(); st['trips'][0].update(budget=PIEGE); st['trips'][1].update(use=PIEGE); st['envies']['past'] = [{'id': PIEGE, 'i': PIEGE, 'name': PIEGE, 'paid': PIEGE}, {'id': 'e', 'i': 20700, 'name': PIEGE, 'paid': 100, 'ico': 5}]; st['projects'] = [{'id': PIEGE, 'name': PIEGE, 'goal': PIEGE, 'accts': PIEGE, 'hit': PIEGE}, {'id': 'g', 'name': PIEGE, 'goal': 5, 'accts': [], 'hit': 20700}]; st['history'] = [{'i': 20400, 'v': PIEGE}] + st['history']
+    st = etat(); st['trips'][0].update(budget=PIEGE); st['trips'][1].update(use=PIEGE); st['pots'] = [{'id': PIEGE, 'name': PIEGE, 'sav': PIEGE, 'done': {'i': PIEGE, 'a': PIEGE}}, {'id': 'e', 'name': PIEGE, 'ico': 5, 'a': PIEGE, 'done': {'i': 20700, 'a': 100}}]; st['projects'] = [{'id': PIEGE, 'name': PIEGE, 'goal': PIEGE, 'accts': PIEGE, 'hit': PIEGE}, {'id': 'g', 'name': PIEGE, 'goal': 5, 'accts': [], 'hit': 20700}]; st['history'] = [{'i': 20400, 'v': PIEGE}] + st['history']
     depart('année, valeurs fausses', st)
     if not cartes('année, valeurs fausses')[0]: err.append('année : des valeurs fausses empêchent le récap')
     pg.close(); return n
@@ -688,7 +700,7 @@ def partie(km):
         elif k == 3: n = mode_test(b, err)  # les vraies données restent à l'écart
         elif k == 14: n = coupe(b, err, m)  # tout coupé : rien ne part
         elif k == 4: n = reprise(b, err)
-        elif k == 5: n = envies(b, err)
+        elif k == 5: n = poches(b, err)
         elif k == 10: n = divers(b, err)
         elif k == 11: n = annee(b, err, m)
         elif k == 6: n = biens(b, err)
@@ -705,7 +717,7 @@ def main():
     with ProcessPoolExecutor(12) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9, 14)] + [(10, 0), (12, 0), (12, 1), (12, 2), (13, 0), (13, 1), (13, 2), (6, 0), (3, 0), (8, 0), (8, 1), (11, 0), (11, 1), (4, 0), (5, 0), (7, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(14)} écrans avec tout coupé, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(11)} de « Votre année » piégée, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(12)} de locations piégées, {n(13)} de voitures piégées, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(14)} écrans avec tout coupé, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(11)} de « Votre année » piégée, {n(5)} écrans de poches piégées, {n(6)} de biens et dettes piégés, {n(12)} de locations piégées, {n(13)} de voitures piégées, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

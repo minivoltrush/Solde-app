@@ -1,6 +1,6 @@
 """L'interface dans Chrome headless : premiers pas, puis chaque écran où un défaut a déjà été vu. Doit finir par « ERREURS: aucune ».
    python3 test/browser.py               tout, les parties en parallèle (indépendantes, chacune son navigateur)
-   python3 test/browser.py grises aide   ces parties seulement"""
+   python3 test/browser.py poches aide   ces parties seulement"""
 import contextlib, io, json, os, re, sys, time, traceback
 from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
@@ -88,20 +88,53 @@ def blocs(b):
     if r['out'] or r['hit'] or not r['petits']: errs.append('blocs : '+str(r))
     ctx.close()
 
-def envies(b):
+def poches(b):
     global errs
-    # envies (4.3.19) : petit écran, grand prix ; rien ne déborde, et le reste à vivre baisse de ce qui est réservé, rien d'autre
-    ctx=b.new_context(viewport={'width':320,'height':640},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('envies: '+str(e))); st=json.loads(G.STATE); G.ENVIE(G.AISE,248000,9000)(st); st['envies']['log']=[]
-    pg.goto(url); pg.evaluate("s=>localStorage.setItem('solde.v2',s)",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(400)
-    act=lambda a,v='':ACT(pg,a,v)
-    large=lambda n:(lambda w:errs.append('envies : %s déborde (%d px)'%(n,w)) if w>320 else None)(pg.evaluate("()=>Math.max(document.documentElement.scrollWidth,...[...document.querySelectorAll('.pv-fz *, .sheet *, .wi-al2 *')].filter(e=>!e.closest('svg')&&!e.closest('.segs')&&!e.closest('.rv-chips')).map(e=>Math.ceil(e.getBoundingClientRect().right)))"))
-    rav=lambda:pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('solde.v2')),n=Engine.summary(s,Engine.toDay('2026-12-08'));return [n.rav,n.now,n.low.v,Engine.held(s,Engine.toDay('2026-12-08'))]}")
-    r0=rav(); act('wiOpen','v1'); act('wiSave'); act('mixOpen'); large('composer'); st=json.loads(pg.evaluate("()=>localStorage.getItem('solde.v2')")); st['envies']['log']=[{'i':20790,'a':5000,'k':'dep'}]; pg.evaluate("s=>localStorage.setItem('solde.v2',s)",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); r1=rav()
-    act('mixOpen'); pg.locator('[data-ch=mixEnv]').click(); pg.wait_for_timeout(150); r2=rav(); print('envies : 50 € mis de côté,', r0, '->', r1, ', interrupteur coupé ->', r2)
-    if r1!=[r0[0]-5000,r0[1],r0[2],5000] or r2!=[r0[0],r0[1],r0[2],0]: errs.append('envies : réserve '+str([r0,r1,r2]))
-    for n,L in [('accueil',[('tab','home')]),('prévisionnel',[('tab','budget'),('sub','trips')]),('feuille',[('wiOpen','v1')]),('achat',[('close',''),('wiBuy','v1')]),('nouvelle',[('close',''),('wiNew','')])]:
+    # les poches d'un livret (4.4.5), à 320 px : rien ne déborde ; ni le livret, ni le reste à vivre, ni le patrimoine ne changent quand on en crée, corrige ou supprime une ; un versement la remplit
+    ctx=b.new_context(viewport={'width':320,'height':640},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('poches: '+str(e))); act=lambda a,v='':ACT(pg,a,v)
+    def pose(f): st=json.loads(G.STATE); f(st); pg.goto(url); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(350)
+    dit=lambda x: errs.append('poches : '+x); tape=lambda q,v: (pg.fill(q,v),pg.wait_for_timeout(40))
+    large=lambda n:(lambda w:dit('%s déborde (%d px)'%(n,w)) if w>320 else None)(pg.evaluate("()=>Math.max(document.documentElement.scrollWidth,...[...document.querySelectorAll('.sheet *, .lvp-l *, .wi-al2 *')].filter(e=>!e.closest('svg')&&!e.closest('.hy,.lvp-s,.rv-chips,.segs-x')).map(e=>Math.ceil(e.getBoundingClientRect().right)))"))
+    lu=lambda: pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('solde.v2')),t=Engine.toDay('2026-12-08');return {rav:Engine.summary(s,t).rav,sav:s.savings.map(a=>Engine.savingAt(a,t,Engine.savingOps(s,a,t))),p:Object.fromEntries((s.pots||[]).map(p=>[p.name,Engine.potIn(s,p.id,t)]))}}")
+    pose(G.TROIS); r0=lu(); act('tab','savings'); large('Épargne')
+    if pg.evaluate("()=>[...document.querySelectorAll('.lvp-l')].some(e=>e.getBoundingClientRect().height>40)"): dit('la ligne d\'un livret passe sur deux lignes')
+    for n,L in [('livret',[('openSaving','0')]),('poche',[('potOpen','k1')]),('poche achetée',[('potOpen','k0')]),('poche corrigée',[('potEdit','k4')]),('achat',[('potBuy','k1')]),('versement',[('potPay','k4')]),('projet',[('close',''),('projEdit','0')])]:
         for x in L: act(*x)
         large(n)
+    act('close'); act('potNew'); tape('#pn-n','Un nom de poche bien trop long'); tape('#pn-a','12345,50'); tape('#pn-i','60'); large('nouvelle'); act('potSave'); r1=lu(); act('potEdit',pg.evaluate("()=>JSON.parse(localStorage.getItem('solde.v2')).pots.pop().id")); tape('#pn-i','90'); act('potSave'); r2=lu(); act('potDrop'); r3=lu()
+    if not (r1['p'].get('Un nom de poche bien trop long')==6000 and r2['p'].get('Un nom de poche bien trop long')==9000 and r3['p']==r0['p'] and all(x['rav']==r0['rav'] and x['sav']==r0['sav'] for x in (r1,r2,r3))): dit('créer, corriger, supprimer : '+str([r0,r1,r2,r3]))
+    act('potPay','k4'); tape('#mv-amt','150'); large('virement'); act('moveSave'); r4=lu(); print('poches : 150 € virés vers une poche de 180 € qui en avait 40,', r0['p'], '->', r4['p'], ', reste à vivre', r0['rav'], '->', r4['rav'])
+    if not (r4['p']['Écran']==18000 and r4['sav'][0]==r0['sav'][0]+15000 and r4['rav']==r0['rav']-15000 and pg.locator('.sheet .lvp-top').count()): dit('le versement : '+str([r0,r4]))
+    # le choix d'une poche dans un virement : son émoji seul, son nom une fois touchée, ou si deux poches ont le même
+    act('moveNew'); pg.select_option('#mv-to','s:l1'); pg.wait_for_timeout(60); T=lambda: pg.evaluate("()=>[...document.querySelectorAll('.sheet .lvp-c .hf')].map(e=>e.textContent)"); a0=T(); pg.locator('.sheet [aria-label=Aspirateur]').click(); pg.wait_for_timeout(60); a1=T()
+    if a0!=['Juste le livret','💻 PC portable','🧳','💻 Écran','🧹','+ Poche'] or a1[4]!='🧹 Aspirateur': dit('les pastilles du virement : '+str([a0,a1]))
+    ctx.close()
+
+def premiere(b):
+    global errs
+    # la première poche (4.4.5), avec un vrai doigt et le clavier posé sur la page : le guide s'ouvre seul, chaque champ montré reste visible et se remplit, le reste de la page ne répond pas, et il ne revient pas
+    ctx=b.new_context(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('guide: '+str(e))); act=lambda a,v='':ACT(pg,a,v); dit=lambda x: errs.append('guide : '+x)
+    def pose(f): st=json.loads(G.STATE); f(st); st['settings'].pop('gd',None); pg.goto(url); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(400)
+    clavier=lambda h: (pg.evaluate("h=>window.soldeInsets(24,0,h)",h), pg.wait_for_timeout(320)); lit=lambda k: json.loads(pg.evaluate("()=>localStorage.getItem('solde.v2')")).get(k); suite=lambda: (pg.locator('#gcoach [data-a=guideNext]').tap(), pg.wait_for_timeout(320))
+    def champ(q,v,h=300):  # le champ montré a la main, il est au-dessus du clavier, la bulle ne le couvre pas, et on y écrit
+        clavier(h); r=pg.evaluate("([q,h])=>{const e=document.querySelector(q),b=e&&e.getBoundingClientRect(),c=document.querySelector('#gcoach .gc-b, #gcoach .coach, #gcoach [role=dialog]'),g=c&&c.getBoundingClientRect();return e?{main:document.activeElement===e,vu:b.top>=0&&b.bottom<=innerHeight-h,libre:document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)===e,bulle:!g||(g.top>=0&&g.bottom<=innerHeight-h+1)}:null}",[q,h])
+        if not r or not all(r.values()): dit('%s : %s'%(q,r))
+        pg.keyboard.type(v)
+    pose(G.SANS); act('tab','savings'); pg.locator('main button.row[data-a=openSaving]').first.tap(); pg.wait_for_timeout(250); pg.locator('.sheet [data-a=potNew]').first.tap(); pg.wait_for_timeout(500)
+    if not pg.locator('#gcoach').count(): dit('la première poche ne l\'ouvre pas')
+    champ('#pn-n','PC portable'); q=pg.locator('.sheet .link').first.bounding_box(); pg.touchscreen.tap(q['x']+q['width']/2,q['y']+q['height']/2); pg.wait_for_timeout(120)
+    if not pg.locator('#pn-n').count(): dit('le reste de la page répond encore')
+    suite(); champ('#pn-a','800'); suite(); clavier(0); suite(); champ('#pn-i','300'); suite(); clavier(0); pg.locator('.sheet [data-a=potSave]').tap(); pg.wait_for_timeout(500)
+    P=lit('pots') or []; print('première poche guidée :', [(p['name'],p['a']) for p in P], lit('settings').get('gd'))
+    if len(P)!=1 or (P[0]['name'],P[0]['a'])!=('PC portable',80000): dit('la poche n\'est pas celle qu\'on a tapée : '+str(P))
+    for _ in range(3): suite() if pg.locator('#gcoach [data-a=guideNext]').count() else dit('il s\'arrête avant la fin')
+    if pg.locator('#gcoach').count(): dit('il ne se ferme pas à la fin')
+    act('close'); act('potNew'); pg.wait_for_timeout(400)
+    if pg.locator('#gcoach').count(): dit('il revient à la seconde poche')
+    # passé d'un toucher, ou par le bouton retour : la feuille reste, et il ne revient pas ; pareil pour un projet
+    pose(G.SANS); act('tab','savings'); act('potNew'); pg.wait_for_timeout(400); pg.evaluate("()=>window.soldeBack()"); pg.wait_for_timeout(200); a=[pg.locator('#gcoach').count(),pg.locator('#pn-n').count()]; act('close'); act('potNew'); pg.wait_for_timeout(300); a+=[pg.locator('#gcoach').count()]
+    pose(lambda s:(G.SANS(s),s.update(projects=[]))); act('tab','savings'); act('projNew'); pg.wait_for_timeout(400); a+=[pg.locator('#gcoach').count()]; pg.locator('#gcoach [data-a=guideEnd]').first.tap(); pg.wait_for_timeout(200); a+=[pg.locator('#gcoach').count(),pg.locator('#pj-name').count()]
+    if a!=[0,1,0,1,0,1]: dit('le passer : '+str(a))
     ctx.close()
 
 def raccourcis(b):
@@ -117,7 +150,7 @@ def raccourcis(b):
         const page=document.querySelector('main').outerHTML!==av,par=!!document.querySelector('.sheet,#wrap');if(!page&&!par)out.push(nom+' ne mène nulle part');if(c.dataset.a==='filmOpen'&&!document.querySelector('.page.vg.play'))out.push(nom+' : le film ne se joue pas');
         const l=document.querySelector('main [data-a=navBack]');if(page&&!/Budget/.test((l||{}).textContent))out.push(nom+' : le retour ne dit pas Budget');if(page&&l&&k%2)l.click();else window.soldeBack();await new Promise(r=>setTimeout(r,40));
         if((document.querySelector('main h1')||{}).textContent!=='Budget'||document.querySelector('.sheet,#wrap')||Math.abs(scrollY-y)>2)out.push(nom+' : le retour ne ramène pas à Budget ('+scrollY+', '+y+')')}
-      go('tab','budget');if(document.querySelector('.ra-m,.lk'))out.push('plus rien à activer, et la page le propose encore');return {noms,out}}"""); print('raccourcis de Budget :', ', '.join(r['noms'])); errs+=['raccourcis : '+x for x in r['out']]
+      go('tab','budget');return {noms,out}}"""); print('raccourcis de Budget :', ', '.join(r['noms'])); errs+=['raccourcis : '+x for x in r['out']]
     if len(r['noms'])!=23: errs.append('raccourcis : 23 attendus, '+str(len(r['noms'])))
     # presque rien d'enregistré (4.4.1.3) : chaque carte est encore là, vide, dit ce qui la remplira, ouvre quelque chose et ramène à Budget ; aucun montant, aucun mot coupé ; coupée, elle est vide sous son cadenas
     st=json.loads(G.STATE); G.NEUF(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300)
@@ -135,49 +168,24 @@ def raccourcis(b):
     if not (a0[1:]==[1,'',True] and 'hors projets' in a0[0] and a1[0]==a0[0] and a1[1]==2 and 'Lille' in a1[2] and a1[3] and abs(y1-y0)<3 and a2==a0 and a3==a0): errs.append('accueil, dépense par jour avec les projets : '+str([a0,a1,a2,a3,y0,y1]))
     ctx.close()
 
-def grises(b):
+def coupees(b):
     global errs
-    act=lambda a,v='':ACT(pg,a,v)
-    ctx=b.new_context(viewport={'width':320,'height':640},locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('cartes grises: '+str(e))); pg.goto(url)
-    # les cartes grises (4.4.1.2) : un toucher propose l'appui ou le réglage, un appui long active et rien d'autre, glisser annule, un appui long sur la couleur recoupe ; ni montant, ni trace de l'animation
-    st=json.loads(G.STATE); G.RACO(st); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab','invest'); pg.wait_for_timeout(500); act('tab','budget')
-    KEYS=pg.evaluate("()=>[...document.querySelectorAll('.bu-c.lk')].map(c=>c.dataset.lk)"); print('cartes grises :', ', '.join(KEYS)); dit=lambda x: errs.append('carte grise '+x)
-    if len(KEYS)!=17 or pg.locator('.ra-m').count(): dit(': 17 attendues et aucune ligne « à activer », '+str(len(KEYS)))
-    r=pg.evaluate("()=>{const h=document.documentElement,c=document.querySelector('.bu-c.hi.lk'),l=()=>getComputedStyle(c).backgroundColor.match(/\\d+/g).slice(0,3).reduce((a,x)=>a+Number(x),0)/3,o=[l()];h.classList.add('oled');o.push(l());h.classList.remove('oled');return o}")  # la grande carte garde ses vraies couleurs sur fond noir : son gris doit y être sombre
-    if not (r[0]>200 and r[1]<40): dit(' en tête : son gris sur fond noir, '+str(r))
-    reg=lambda k: json.loads(pg.evaluate("()=>localStorage.getItem('solde.v2')"))['settings'].get(k)
-    def glisse(k):  # le doigt se pose puis glisse aussitôt, dans la même tâche : la charge de la machine n'y change rien ; il reste posé, bien plus que la durée d'un appui
-        pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');c.scrollIntoView({block:'center'});const q=c.getBoundingClientRect(),f=(t,y)=>(document.elementFromPoint(q.left+30,q.top+24)||c).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,isPrimary:true,pointerType:'touch',button:0,clientX:q.left+30,clientY:q.top+24+y}));f('pointerdown',0);f('pointermove',30)}",k); pg.wait_for_timeout(90); pg.evaluate("()=>document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,isPrimary:true}))"); pg.wait_for_timeout(110)
-    def appui(k,ms):  # le doigt (ici la souris) reste posé ms millisecondes sur la carte (minuteurs accélérés 20 fois par le faux pont)
-        c=pg.locator('.bu-c[data-lk=%s]'%k); c.evaluate("e=>e.scrollIntoView({block:'center'})"); q=c.bounding_box(); pg.mouse.move(q['x']+30,q['y']+24); y=pg.evaluate('()=>scrollY'); pg.mouse.down()
-        pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(110); pg.evaluate("()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))"); return y
-    def touche(k):  # un toucher bref : le doigt se pose, se lève et le bouton reçoit son clic, dans la même tâche, pour la même raison
-        return pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');c.scrollIntoView({block:'center'});const q=c.getBoundingClientRect(),e=document.elementFromPoint(q.left+30,q.top+24)||c,y=scrollY,f=t=>e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,isPrimary:true,pointerType:'touch',button:0,clientX:q.left+30,clientY:q.top+24}));f('pointerdown');f('pointerup');e.click();return y}",k)
-    for k in KEYS:
-        t=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');return c.textContent+(/NaN|undefined|null/.test(c.outerHTML)?' FAUX':'')+([...c.querySelectorAll('b,.sub')].some(e=>e.scrollWidth>e.clientWidth+1)?' DÉBORDE':'')}",k)
-        if any(x in t for x in ['€','%','FAUX','DÉBORDE']): dit(k+' : '+t)
-        y=touche(k); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']'),h=c&&c.querySelector('.lk-h'),b=h&&h.querySelector('button');return h?[document.querySelectorAll('.lk-h').length,h.getBoundingClientRect().top>=c.querySelector('b').getBoundingClientRect().bottom-1||h.getBoundingClientRect().left>=c.querySelector('b').getBoundingClientRect().right-1]:null}",k)
-        if e!=[1,True] or reg(k): dit(k+' : le toucher ne propose pas les deux choix, '+str(e))
-        e=pg.evaluate("()=>{document.querySelector('.lk-h button').click();const r=document.querySelector('.ft-hi'),b=r&&r.getBoundingClientRect();return [document.querySelector('main h1').textContent,!!b&&b.top>0&&b.bottom<innerHeight]}")
-        if e!=['Fonctions optionnelles',True]: dit(k+' : son réglage n\'est pas montré, '+str(e))
-        pg.evaluate('()=>window.soldeBack()'); pg.wait_for_timeout(40)
-        if pg.evaluate("()=>document.querySelector('main h1').textContent")!='Budget' or abs(pg.evaluate('()=>scrollY')-y)>2: dit(k+' : le retour ne ramène pas à la carte')
-        glisse(k)
-        if reg(k): dit(k+' : activée en faisant défiler')
-        y=appui(k,90); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');return [!!c&&!c.matches('.lk'),document.querySelectorAll('.lk-z,.lk-on,.hold,.lk-h,.bu-c:not(.lk) .lk-i').length,document.querySelector('main h1').textContent,!!document.querySelector('.sheet,#wrap')]}",k)
-        if e!=[True,0,'Budget',False] or reg(k) is not True: dit(k+' : l\'appui long n\'active pas proprement, '+str(e))
-        if abs(pg.evaluate('()=>scrollY')-y)>2: dit(k+' : la page a bougé en activant')
-        appui(k,120); e=pg.evaluate("k=>{const c=document.querySelector('.bu-c[data-lk='+k+']');return [!!c&&c.matches('.lk'),document.querySelectorAll('.lk-z,.lk-off,.hold,.lk-h,.bu-c:not(.lk) .lk-i').length,document.querySelector('main h1').textContent,!!document.querySelector('.sheet,#wrap')]}",k)
-        if e!=[True,0,'Budget',False] or reg(k): dit(k+' : l\'appui long ne la recoupe pas proprement, '+str(e))
-    act('tab','settings'); act('sub','options'); act('featModel','simple'); act('tab','budget')
-    if pg.locator('.lk').count() or not pg.locator('.ra-m').count(): dit(': Simplifié montre des cartes grises, ou ne dit pas ce qui est coupé')
-    ctx.close()
-    # la même carte avec un vrai doigt et les vraies durées : un toucher propose les deux choix, rester appuyé active, et le doigt qui se lève n'ouvre rien
-    ctx=b.new_context(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('cartes grises: '+str(e))); pg.goto(url)
-    pg.evaluate("s=>{localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(300); act('tab','budget'); cdp=ctx.new_cdp_session(pg); T=lambda t,*p:DOIGT(pg,cdp,t,*p)
-    c=pg.locator('.bu-c[data-lk=loc]'); c.evaluate("e=>e.scrollIntoView({block:'center'})"); pg.wait_for_timeout(80); q=c.bounding_box(); P=(q['x']+30,q['y']+24)
-    pg.touchscreen.tap(*P); pg.wait_for_timeout(120); a=[pg.locator('.lk-h').count(),bool(reg('loc'))]; T('touchStart',P); pg.wait_for_timeout(1500); T('touchEnd'); pg.wait_for_timeout(1200); a+=[bool(reg('loc')),pg.locator('.bu-c.lk[data-lk=loc]').count(),pg.inner_text('main h1'),pg.locator('.sheet,#wrap,.bw').count()]
-    if a!=[1,False,True,0,'Budget',0]: dit('au vrai doigt : '+str(a))
+    # Budget sans les fonctions coupées (4.4.5) : aucune trace d'elles, une ligne mène au réglage, et chacune revient dès qu'on l'active ; Simplifié ; les cours coupés (accès à Internet) retirent les cartes de la Bourse
+    ctx=b.new_context(viewport={'width':320,'height':640},locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('fonctions coupées: '+str(e))); act=lambda a,v='':ACT(pg,a,v); dit=lambda x: errs.append('fonctions coupées : '+x)
+    noms=lambda: pg.evaluate("()=>[...document.querySelectorAll('.bu-cs .bu-c b')].map(e=>e.textContent)")
+    def pose(f,net=''): st=json.loads(G.STATE); f(st); pg.goto(url); pg.evaluate("([s,n])=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('solde.news','999');if(n)sessionStorage.setItem('net',JSON.stringify({set:true,etat:n}));localStorage.setItem('solde.v2',s)}",[json.dumps(st),net]); pg.goto(url); pg.wait_for_timeout(300); act('tab','invest'); pg.wait_for_timeout(400); act('tab','budget')
+    pose(G.RACC); tout=noms(); pose(G.RACO); peu=noms(); print('Budget :', len(tout), 'cartes,', len(peu), 'sans les fonctions coupées :', ', '.join(peu))
+    if len(peu)>=len(tout) or set(peu)-set(tout) or pg.locator('.lk,.lk-i,.lk-h').count() or pg.evaluate("()=>document.documentElement.scrollWidth>innerWidth"): dit('des cartes coupées restent : '+str(peu))
+    y=pg.evaluate("()=>{document.querySelector('main [data-v=options]').scrollIntoView({block:'center'});return scrollY}"); pg.locator('main [data-v=options]').click(); pg.wait_for_timeout(80); h=pg.inner_text('main h1'); pg.evaluate('()=>window.soldeBack()'); pg.wait_for_timeout(80)
+    if h!='Fonctions optionnelles' or pg.inner_text('main h1')!='Budget' or abs(pg.evaluate('()=>scrollY')-y)>2: dit('la ligne du bas : '+h)
+    act('tab','settings'); act('sub','options'); avant=len(peu)
+    for k in ['xray','age','cible','dort','chute','biens','loc','car','flux','abos','compare','bilan','cascade','envies','wrap','annee']: pg.evaluate("k=>{const e=document.createElement('input');e.type='checkbox';e.checked=true;e.dataset.ch=k;document.querySelector('main').appendChild(e);e.dispatchEvent(new Event('change',{bubbles:true}));e.remove()}",k); pg.wait_for_timeout(20)
+    act('tab','budget'); plus=noms()
+    if sorted(plus)!=sorted(x for x in tout if x in plus) or len(plus)<len(tout)-1: dit('réactivées, il en manque : '+str(sorted(set(tout)-set(plus))))
+    act('tab','settings'); act('sub','options'); act('featModel','simple'); act('tab','budget'); simple=noms()
+    if len(simple)>=len(tout) or pg.locator('.lk').count(): dit('Simplifié : '+str(simple))
+    pose(G.RACC,'cours'); L=noms(); print('cours coupés, il manque :', ', '.join(sorted(set(tout)-set(L))))
+    if any(x in L for x in ['La Bourse en chiffres','Votre semaine en Bourse']): dit('les cartes de la Bourse sont là sans les cours')
     ctx.close()
 
 def mesure(b):
@@ -409,7 +417,7 @@ def aide(b):
         act('navBack'); va('le retour perd la recherche',pg.input_value('#hq')=='annulée puis rendue' and pg.locator('#hq-r mark').count()>0); pg.click('[data-a=hqClear]'); va('« × » ne vide pas',pg.input_value('#hq')=='' and pg.evaluate("document.activeElement.id")=='hq' and 'Toute l\'aide' in pg.inner_text('#hq-r'))
         ctx.close()
 
-PARTIES=[depart,acces,blocs,envies,raccourcis,grises,mesure,selon,recap,annee,etaler,semaine,aide]; LONGUES=['recap','grises','aide','etaler','annee','depart']
+PARTIES=[depart,acces,blocs,poches,premiere,raccourcis,coupees,mesure,selon,recap,annee,etaler,semaine,aide]; LONGUES=['recap','premiere','aide','etaler','annee','depart']
 def partie(n):
     errs.clear(); dit=io.StringIO(); t=time.time()
     with contextlib.redirect_stdout(dit), sync_playwright() as p:
