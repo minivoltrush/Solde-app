@@ -1,30 +1,122 @@
 <div id="app">
-<main class="page" style="min-height:100dvh;justify-content:center;gap:18px">
-<h1 style="font-size:64px">Solde</h1>
-<div style="font-size:19px;line-height:1.35;font-weight:650">Ce que vous pouvez dépenser par jour, jusqu'à la paie.</div>
+<main class="page ob">
 <div>
-<div class="row" style="border:0;align-items:flex-start">
-<span class="num pos" style="font-size:26px;width:24px">1</span>
-<span class="grow" style="font-size:15px;line-height:1.4">Vous donnez vos soldes et ce qui revient chaque mois.</span>
+<h1 class="ob-t">Solde</h1>
+<p class="ob-p">Ce que vous pouvez dépenser par jour, jusqu'à la paie.</p>
 </div>
-<div class="row" style="border:0;align-items:flex-start">
-<span class="num pos" style="font-size:26px;width:24px">2</span>
-<span class="grow" style="font-size:15px;line-height:1.4">L'app calcule votre reste à vivre, jour après jour.</span>
+<div class="fm" id="fm" data-k="0">
+<div class="fm-n">
+<b class="num" id="fm-b">1 980&nbsp;€</b>
+<span id="fm-w">sur le compte</span>
 </div>
-<div class="row" style="border:0;align-items:flex-start">
-<span class="num pos" style="font-size:26px;width:24px">3</span>
-<span class="grow" style="font-size:15px;line-height:1.4">Une notification vous prévient le soir de ce qui arrive.</span>
+<div class="fm-g" aria-hidden="true">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none">
+<path id="fm-a" fill="#2236D9" d="M0 7.41H3.57V7.41H7.14V7.41H10.71V7.41H14.29V7.41H17.86V7.41H21.43V7.41H25.00V7.41H28.57V7.41H32.14V7.41H35.71V7.41H39.29V7.41H42.86V7.41H46.43V7.41H50.00V7.41H53.57V7.41H57.14V7.41H60.71V7.41H64.29V7.41H67.86V7.41H71.43V7.41H75.00V7.41H78.57V7.41H82.14V7.41H85.71V7.41H89.29V7.41H92.86V7.41H96.43V7.41H100.00V100H0Z">
+</path>
+<path id="fm-l" fill="none" stroke="#101114" stroke-width="2" vector-effect="non-scaling-stroke" d="M0 7.41H3.57V7.41H7.14V7.41H10.71V7.41H14.29V7.41H17.86V7.41H21.43V7.41H25.00V7.41H28.57V7.41H32.14V7.41H35.71V7.41H39.29V7.41H42.86V7.41H46.43V7.41H50.00V7.41H53.57V7.41H57.14V7.41H60.71V7.41H64.29V7.41H67.86V7.41H71.43V7.41H75.00V7.41H78.57V7.41H82.14V7.41H85.71V7.41H89.29V7.41H92.86V7.41H96.43V7.41H100.00">
+</path>
+</svg>
+<div class="fm-d" id="fm-d" style="opacity: 0;">
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
 </div>
+<div class="fm-h" id="fm-h" style="left: 42.86%; opacity: 0;">
 </div>
-<div class="mut">Deux minutes suffisent. Tout reste sur ce téléphone.</div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
-<span>
+<span id="fm-o0" style="left: 17.86%; opacity: 0; top: 7.40741%;">Loyer<b>−740&nbsp;€</b>
 </span>
-<button class="btn pri big" data-a="obNext">Commencer</button>
+<span id="fm-o2" style="left: 50%; opacity: 0; top: 7.40741%;">Assurance<b>−38&nbsp;€</b>
+</span>
+<span id="fm-o3" style="left: 71.43%; opacity: 0; top: 7.40741%;">Abonnements<b>−45&nbsp;€</b>
+</span>
+<em id="fm-m" style="left: 42.86%; opacity: 0; top: 7.40741%;">
+</em>
+<span class="t" id="fm-t" style="left: 42.86%; opacity: 0; top: 7.40741%;">Votre solde<b>640&nbsp;€</b>
+</span>
 </div>
-<label class="link" style="display:inline-flex;align-items:center;align-self:flex-start">J'ai déjà une sauvegarde<input class="vh" type="file" accept=".json,.solde,application/json" data-ch="file">
+<div class="fm-c" id="fm-c">
+<b>Votre paie arrive.</b>
+<div>Solde part de ce qu'il y a sur votre compte.</div>
+</div>
+<div class="fm-p">
+<button data-a="filmTo" data-v="0" aria-label="1 sur 4 : Votre paie arrive.">
+<i style="--w: 100.0%;">
+</i>
+</button>
+<button data-a="filmTo" data-v="1" aria-label="2 sur 4 : Vos échéances sont déjà retirées.">
+<i style="--w: 0.0%;">
+</i>
+</button>
+<button data-a="filmTo" data-v="2" aria-label="3 sur 4 : Le reste se partage entre les jours.">
+<i style="--w: 0.0%;">
+</i>
+</button>
+<button data-a="filmTo" data-v="3" aria-label="4 sur 4 : Vous recopiez votre solde.">
+<i style="--w: 0.0%;">
+</i>
+</button>
+</div>
+</div>
+<div class="ob-end">
+<button class="btn pri big" data-a="obNext">Commencer</button>
+<div class="mut">4 questions, puis on ajoute une échéance ensemble.</div>
+<label class="link">J'ai déjà une sauvegarde<input class="vh" type="file" accept=".json,.solde,application/json" data-ch="file">
 </label>
-<button class="link" data-a="demoStart" style="align-self:flex-start">Tester d'abord, avec des données fictives</button>
+<button class="link" data-a="demoStart">Tester d'abord, avec des données fictives</button>
+</div>
 </main>
 <div class="scrim" data-a="close">
 </div>
