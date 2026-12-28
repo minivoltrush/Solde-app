@@ -70,6 +70,22 @@ def acces(b):
         ctx.close()
     print('accès à Internet : vérifié')
 
+def play(b):
+    global errs
+    # la copie du Play Store (4.4.6) : lui seul la met à jour (rien n'est demandé à GitHub, aucun lien vers ses versions), pas de collections, même avec des données qui en ont ; la copie ordinaire, elle, garde tout
+    ctx=b.new_context(viewport={'width':320,'height':760},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('play: '+str(e)))
+    U=lambda: pg.evaluate("window.__out.urls.splice(0).filter(u=>typeof u==='string')"); act=lambda a,v='':ACT(pg,a,v); st=json.loads(G.STATE); st['settings'].update(featCol=True,lastCheck=0); st['collect']={'v':125000,'t':1796115600000,'hist':[{'i':20788,'v':125000}],'on':True,'src':'manuel','cat':''}
+    for canal in ('play',''):
+        P=canal=='play'; vf=lambda n,c:None if c else errs.append('Play Store ('+(canal or 'copie ordinaire')+') : '+n)
+        pg.goto(url); pg.evaluate("([s,c])=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s);sessionStorage.setItem('canal',c);sessionStorage.setItem('net',JSON.stringify({set:true,at:1,etat:''}))}",[json.dumps(st),canal]); pg.goto(url); pg.wait_for_timeout(400); act('checkUpd'); pg.wait_for_timeout(150)
+        vf('GitHub '+('est' if P else 'n\'est pas')+' interrogé',any('github' in u for u in U())!=P); vu={}
+        for nom,go in [('accueil',[('tab','home')]),('épargne',[('tab','savings')]),('bourse',[('tab','invest')]),('patrimoine',[('tab','home'),('view','patri')]),('réglages',[('tab','settings')]),('accès',[('sub','net')]),('options',[('sub','options')]),('journal',[('sub','log')]),('aide',[('sub','help'),('helpOpen','f:auth')])]:
+            for a,v in go: act(a,v)
+            vu[nom]=pg.inner_text('#app')+' '+' '.join(pg.evaluate("[...document.querySelectorAll('#app a[href]')].map(e=>e.getAttribute('href'))")); vf(nom+' déborde',pg.evaluate('document.documentElement.scrollWidth')<=320)
+        T=' '.join(vu.values()); vf('collections '+('visibles' if P else 'absentes'),bool(re.search('Pokémon|ZebraDex|Collection de cartes',T))!=P); vf('un lien vers les versions de GitHub' if P else 'plus de lien vers GitHub',('/releases' in T or 'APK' in T)!=P)
+        vf('le journal dit mal d\'où viennent les versions',('Play Store' in vu['journal'].split('4.4')[0])==P); vf('l\'aide aussi',('vient du Play Store' in vu['aide'])==P); vf('politique de confidentialité introuvable','CONFIDENTIALITE.md' in vu['accès']); vf('« Nouvelles versions » dans les accès',('Nouvelles versions' in vu['accès'])!=P)
+    ctx.close(); print('copie du Play Store : vérifiée')
+
 def blocs(b):
     global errs
     # mosaïque du patrimoine : de très petits montants à côté de gros, aucun bloc ne déborde ni n'en couvre un autre (4.3.9)
@@ -133,9 +149,33 @@ def premiere(b):
     if pg.locator('#gcoach').count(): dit('il revient à la seconde poche')
     # passé d'un toucher, ou par le bouton retour : la feuille reste, et il ne revient pas ; pareil pour un projet
     pose(G.SANS); act('tab','savings'); act('potNew'); pg.wait_for_timeout(400); pg.evaluate("()=>window.soldeBack()"); pg.wait_for_timeout(200); a=[pg.locator('#gcoach').count(),pg.locator('#pn-n').count()]; act('close'); act('potNew'); pg.wait_for_timeout(300); a+=[pg.locator('#gcoach').count()]
-    pose(lambda s:(G.SANS(s),s.update(projects=[]))); act('tab','savings'); act('projNew'); pg.wait_for_timeout(400); a+=[pg.locator('#gcoach').count()]; pg.locator('#gcoach [data-a=guideEnd]').first.tap(); pg.wait_for_timeout(200); a+=[pg.locator('#gcoach').count(),pg.locator('#pj-name').count()]
-    if a!=[0,1,0,1,0,1]: dit('le passer : '+str(a))
+    pose(lambda s:(G.SANS(s),s.update(projects=[]))); act('tab','savings'); act('projNew'); pg.wait_for_timeout(200); a+=[pg.locator('#gcoach').count()]; pg.locator('.sheet .pk-c[data-v=sav]').tap(); pg.wait_for_timeout(400); a+=[pg.locator('#gcoach').count()]; pg.locator('#gcoach [data-a=guideEnd]').first.tap(); pg.wait_for_timeout(200); a+=[pg.locator('#gcoach').count(),pg.locator('#pj-name').count()]
+    if a!=[0,1,0,0,1,0,1]: dit('le passer : '+str(a))
+    # basculer pendant un guide ouvre celui de l'autre, au premier champ ; et le guide d'un objectif passe par la carte du choix
+    ou=lambda: pg.evaluate("()=>{const e=document.querySelector('#gcoach .tip');return e?e.textContent.slice(0,40):''}"); pose(lambda s:(G.SANS(s),s.update(projects=[]))); act('guideStart','poche'); pg.wait_for_timeout(500); suite(); suite(); b0=ou(); pg.locator('.sheet .pk-s [data-v=sav]').tap(); pg.wait_for_timeout(500); b1=ou(); act('guideEnd'); act('close')
+    act('guideStart','projet'); pg.wait_for_timeout(400); pg.locator('main [data-a=projNew]').tap(); pg.wait_for_timeout(700); b2=ou(); pg.locator('.sheet .pk-c[data-v=sav]').tap(); pg.wait_for_timeout(700); b3=ou()
+    if not (b0.startswith('Une poche · 3 sur 11') and b1.startswith('Un projet d\'épargne · 1 sur') and b2.startswith('Un projet d\'épargne · 2 sur 8') and b3.startswith('Un projet d\'épargne · 3 sur 8')): dit('objectif ou achat : '+str([b0,b1,b2,b3]))
     ctx.close()
+
+def objectif(b):
+    global errs
+    # objectif ou achat (4.4.6), à 320 px : le choix, la bascule qui garde ce qui est écrit, un projet devenu poche et l'inverse ; ni livret, ni reste à vivre ne bougent, et rien ne change sans « Enregistrer »
+    ctx=b.new_context(viewport={'width':320,'height':640},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('objectif: '+str(e))); act=lambda a,v='':ACT(pg,a,v); dit=lambda x: errs.append('objectif : '+x)
+    def pose(f): st=json.loads(G.STATE); f(st); st['settings']['gd']={'poche':1,'projet':1}; pg.goto(url); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(350)
+    lu=lambda: pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('solde.v2')),t=Engine.toDay('2026-12-08');return {rav:Engine.summary(s,t).rav,sav:s.savings.map(a=>Engine.savingAt(a,t,Engine.savingOps(s,a,t))),pots:(s.pots||[]).filter(p=>!p.done).map(p=>[p.name,p.a,p.sav]),proj:(s.projects||[]).map(p=>[p.name,p.goal,p.accts])}}")
+    large=lambda n:(lambda w:dit('%s déborde (%d px)'%(n,w)) if w>320 else None)(pg.evaluate("()=>Math.max(...[...document.querySelectorAll('.sheet *')].filter(e=>!e.closest('.hy')).map(e=>Math.ceil(e.getBoundingClientRect().right)))"))
+    champs=lambda: pg.evaluate("()=>['pj-name','pj-goal','pn-n','pn-a'].map(i=>(document.getElementById(i)||{}).value||'').join('|')"); tap=lambda q:(pg.locator(q).first.tap(),pg.wait_for_timeout(80)); meme=lambda a,b:a['rav']==b['rav'] and a['sav']==b['sav']
+    pose(G.TROIS); r0=lu(); act('tab','savings'); act('projNew'); large('le choix'); tap('.sheet .pk-c[data-v=sav]'); pg.fill('#pj-name','PC de bureau'); pg.fill('#pj-goal','900,50'); large('objectif'); c=[champs()]; tap('.sheet .pk-s [data-v=buy]'); large('achat'); c+=[champs()]; pg.fill('#pn-a','950'); tap('[data-a=pjWhat]'); large('la différence'); tap('.sheet .pk-c[data-v=sav]'); c+=[champs()]; tap('.sheet .pk-s [data-v=buy]'); r1=lu(); act('potSave'); r2=lu()
+    if c!=['PC de bureau|900,50||','||PC de bureau|900,50','PC de bureau|950||']: dit('ce qui est écrit ne suit pas : '+str(c))
+    if r1!=r0 or not meme(r0,r2) or r2['pots'][-1][:2]!=['PC de bureau',95000] or r2['proj']!=r0['proj']: dit('créer un achat depuis « Nouveau projet » : '+str([r0,r1,r2]))
+    act('close'); act('projEdit','0'); n=r0['proj'][0]; tap('.sheet .pk-s [data-v=buy]'); large('projet en poche'); say=pg.inner_text('.sheet .pk-w'); act('close'); r3=lu(); act('projEdit','0'); tap('.sheet .pk-s [data-v=buy]'); act('potSave'); r4=lu()
+    if r3!=r2 or not meme(r0,r4) or r4['proj']!=r2['proj'][1:] or r4['pots'][-1][:2]!=n[:2] or n[0] not in say: dit('un projet devenu poche : '+str([say,r2,r3,r4]))
+    act('close'); act('potEdit','k1'); p=[x for x in r0['pots'] if x[0]=='PC portable'][0]; tap('.sheet .pk-s [data-v=sav]'); large('poche en projet'); say=pg.inner_text('.sheet .pk-w'); act('projSave'); r5=lu()
+    if not meme(r0,r5) or r5['proj'][-1]!=[p[0],p[1],[p[2]]] or p in r5['pots'] or 'restent sur le livret' not in say: dit('une poche devenue projet : '+str([say,r5]))
+    act('moveNew'); pg.select_option('#mv-to','s:l1'); pg.wait_for_timeout(60); tap('[data-a=potFrom]'); a=[pg.locator('#pn-n').count(),pg.locator('.pk-s').count()]
+    pose(lambda s:(G.TROIS(s),s['settings'].update(envies=False))); act('tab','savings'); act('projNew'); a+=[pg.locator('#pj-name').count(),pg.locator('.pk-s').count(),pg.locator('.pk-c').count()]
+    if a!=[1,0,1,0,0]: dit('depuis un virement, ou sans les poches : '+str(a))
+    print('objectif ou achat : un projet et une poche échangés, reste à vivre',r0['rav'],'->',r5['rav']); ctx.close()
 
 def raccourcis(b):
     global errs
@@ -417,7 +457,7 @@ def aide(b):
         act('navBack'); va('le retour perd la recherche',pg.input_value('#hq')=='annulée puis rendue' and pg.locator('#hq-r mark').count()>0); pg.click('[data-a=hqClear]'); va('« × » ne vide pas',pg.input_value('#hq')=='' and pg.evaluate("document.activeElement.id")=='hq' and 'Toute l\'aide' in pg.inner_text('#hq-r'))
         ctx.close()
 
-PARTIES=[depart,acces,blocs,poches,premiere,raccourcis,coupees,mesure,selon,recap,annee,etaler,semaine,aide]; LONGUES=['recap','premiere','aide','etaler','annee','depart']
+PARTIES=[depart,acces,play,blocs,poches,objectif,premiere,raccourcis,coupees,mesure,selon,recap,annee,etaler,semaine,aide]; LONGUES=['recap','premiere','aide','etaler','annee','depart']
 def partie(n):
     errs.clear(); dit=io.StringIO(); t=time.time()
     with contextlib.redirect_stdout(dit), sync_playwright() as p:

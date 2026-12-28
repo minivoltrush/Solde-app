@@ -25,7 +25,7 @@ const monthYear = i => MOIS_L[E.parts(i).m] + ' ' + E.parts(i).y;
 function projSection() {
   const P = S.projects || [];
   if (!(S.savings || []).length && !projBourse().length) return '';
-  if (!P.length) return `<button class="row" data-a="projNew" style="min-height:52px"><span class="grow">Créer un projet d'épargne<span class="sub">Un objectif, des livrets${projBourse().length ? ' ou des comptes de Bourse' : ''}, une date si vous voulez</span></span><span class="mut">›</span></button>`;
+  if (!P.length) return `<button class="row" data-a="projNew" style="min-height:52px"><span class="grow">${potOn() ? 'Nouveau projet' : 'Créer un projet d\'épargne'}<span class="sub">${potOn() ? 'Un objectif d\'épargne, ou un achat à préparer' : `Un objectif, des livrets${projBourse().length ? ' ou des comptes de Bourse' : ''}, une date si vous voulez`}</span></span><span class="mut">›</span></button>`;
   const card = (p, k) => { const x = projInfo(p), ok = x.cur >= p.goal, late = p.date && x.reach && x.reach > p.date;
     const line = ok ? 'Objectif atteint' + (x.drop != null && x.drop < 100 ? ' · tient jusqu\'à −' + num(Math.floor(x.drop), 0) + ' % en Bourse' : p.hit ? ' le ' + dm(p.hit) + ' ' + E.parts(p.hit).y : '') : p.date ? (x.reach && !late ? '' : 'Pour le ' + dm(p.date) + ' ' + E.parts(p.date).y + ' : environ ' + money(x.need) + ' par mois, intérêts compris') : x.reach ? '' : 'Aucun versement prévu vers ' + (x.L.length + x.B.length > 1 ? 'ces comptes' : x.B.length ? 'ce compte' : 'ce livret');
     /* ce qui reste, un segment par versement prévu, et le jour où l'objectif tombe */
@@ -42,7 +42,7 @@ function projPots(f) {
 }
 function projSheet() {
   const f = ui.form, L = S.savings || [], isNew = f.k === undefined;
-  return head(isNew ? 'Nouveau projet' : 'Projet') + field('Nom', 'pj-name', 'name', 'text', 'maxlength="40" placeholder="ex. Voiture, apport, voyage"') +
+  return head(isNew ? 'Nouveau projet' : 'Projet') + pjSwitch() + field('Nom', 'pj-name', 'name', 'text', 'maxlength="40" placeholder="ex. Voiture, apport, voyage"') +
     `<div><div class="mut">Objectif</div>${amountBox('pj-goal', f.goal, 'data-in="form" data-v="goal" aria-label="Objectif"', 'slim')}</div>
 ${(() => { const chip = (id, n, v) => { const on = (f.accts || []).includes(id); return `<button class="btn" style="min-height:32px;font-size:12.5px;${on ? 'background:#101114;color:#fff' : ''}" data-a="projAcc" data-v="${esc(id)}" aria-pressed="${on}">${esc(n)} · ${money(v)}</button>`; }, B = projBourse();
   return (L.length ? `<div class="mut">Livrets comptés</div><div style="display:flex;flex-wrap:wrap;gap:6px">${L.map(a => chip(a.id, a.name || (E.SAVING_TYPES[a.type] || {}).label || 'Livret', f.noPots && potOn() ? E.potRun(S, a, T()).rest : accInfo(a).v)).join('')}</div>${projPots(f)}` : '') +
@@ -60,13 +60,15 @@ function checkProjects() {
 function bestLivret(m) { const t = T(), L = (S.savings || []).filter(a => !['pel', 'cat', 'parts', 'av'].includes(a.type)).map(a => { const x = accInfo(a), ty = E.SAVING_TYPES[a.type] || {}; return { id: a.id, r: x.r, room: ty.cap ? ty.cap - x.v : Infinity }; }).filter(x => x.room > 0).sort((a, b) => (b.room >= m) - (a.room >= m) || b.r - a.r); return L[0] || null; }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  projNew: () => { const L = S.savings || []; ui.form = Object.assign(nf(), { name: '', goal: '', accts: L.length === 1 ? [L[0].id] : [], date: '' }); ui.projArm = false; ui.sheet = 'proj'; ui.flash = ''; if (L.length && !(S.projects || []).length) guideFirst('projet'); },
-  projEdit: v => { const p = (S.projects || [])[+v]; if (!p) return; ui.form = Object.assign(nf(), { k: +v, name: p.name || '', goal: plain(p.goal), accts: (p.accts || []).slice(), date: p.date ? E.iso(p.date) : '', noPots: !!p.noPots }); ui.projArm = false; ui.sheet = 'proj'; ui.flash = ''; },
+  /* objectif ou achat : la question d'abord (nouveau-projet.js) ; sans les poches, il n'y a que des objectifs */
+  projNew: () => { const L = S.savings || []; ui.form = pjForm({ accts: L.length === 1 ? [L[0].id] : [] }); ui.projArm = false; ui.flash = ''; if (potOn()) ui.sheet = 'pjkind'; else A.pjTo('sav'); },
+  projEdit: v => { const p = (S.projects || [])[+v]; if (!p) return; ui.form = pjForm({ kind: 'sav', k: +v, name: p.name || '', goal: plain(p.goal), accts: (p.accts || []).slice(), date: p.date ? E.iso(p.date) : '', noPots: !!p.noPots }); ui.projArm = false; ui.sheet = 'proj'; ui.flash = ''; },
   projAcc: v => { const f = ui.form, A = f.accts || (f.accts = []), k = A.indexOf(v); if (k >= 0) A.splice(k, 1); else A.push(v); },
   projSave: () => { const f = ui.form, g = parse(f.goal || ''); f.error = ''; if (!(g > 0)) { if (!guideMiss('pj-goal', 'Il manque la somme à atteindre.')) f.error = 'Indiquez un objectif.'; return; } if (!(f.accts || []).length) { if (!guideMiss('pj-accts', 'Choisissez au moins un livret.')) f.error = 'Choisissez au moins un livret ou un compte.'; return; } const d = f.date ? E.toDay(f.date) : null; if (d != null && !(d > T())) { if (!guideMiss('pj-date', 'La date doit être à venir.')) f.error = 'La date cible doit être à venir.'; return; }
     const n = E.copy(S); n.projects = n.projects || []; const p = { id: f.k !== undefined ? n.projects[f.k].id : 'p' + Date.now(), name: (f.name || '').trim() || 'Projet', goal: g, accts: f.accts.slice(), date: d }; if (f.noPots) p.noPots = true;
     if (f.k !== undefined) { const o = n.projects[f.k]; if (o.hit && o.goal === g && !o.noPots === !p.noPots) p.hit = o.hit; n.projects[f.k] = p; } else n.projects.push(p);
-    commit(n, f.k !== undefined ? 'Projet modifié' : 'Projet créé'); return true; },
+    if (f.id) E.potDrop(n, f.id); /* une poche devenue projet : il la remplace */
+    commit(n, f.k !== undefined ? 'Projet modifié' : f.id ? 'La poche est devenue un projet' : 'Projet créé'); return true; },
   projDel: () => { if (!ui.projArm) { ui.projArm = true; return; } ui.projArm = false; const n = E.copy(S); n.projects.splice(ui.form.k, 1); commit(n, 'Projet supprimé'); return true; }
 });
 Object.assign(CHG, { pjPots: el => { ui.form.noPots = el.checked; return render(); } });

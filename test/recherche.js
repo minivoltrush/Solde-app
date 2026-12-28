@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), DIR = path.join(__dirname, '..', 'src/ui/aide'), rd = f => fs.readFileSync(path.join(DIR, f), 'utf8');
 module.exports = function (E, eq) {
   const src = rd('aide.js'), a = src.indexOf('function rateNow'), z = src.indexOf('/* un texte de l\'Aide ;'); eq('aide : le début du fichier se lit', a > 0 && z > a, true);
-  const load = cd => new Function('E', 'cd', `const cdOn = () => cd, SY_ON = false, RB_ON = false, syPre = () => false, T = () => E.toDay('2026-12-24'), fmt = c => (c / 100).toFixed(2), num = x => String(x), colOn = () => false,
+  const load = cd => new Function('E', 'cd', `const cdOn = () => cd, SY_ON = false, RB_ON = false, syPre = () => false, T = () => E.toDay('2026-12-24'), fmt = c => (c / 100).toFixed(2), num = x => String(x), colOn = () => false, plOn = () => false,
     PEA_CAP = 15000000, TOUR = [1], ui = {}, A = {}, document = { querySelectorAll: () => [] }, window = { addEventListener() {} };
     ${rd('guides.js').replace(/^\(window\.visualViewport.*$/m, '')}\n${rd('gestes.js')}\n${rd('fonctions.js')}\n${src.slice(a, z)}\nreturn { pages: helpPages(), themes: HELP_TH };`)(E, cd);
   const N = load(false), C = load(true), F = E.finder(N.pages), G = E.finder(C.pages), tops = (f, q, n) => f.find(q, n).map(r => r.p.id);

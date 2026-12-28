@@ -14,8 +14,10 @@ function netRead() {
   if (NET) return NET; let j = {}; try { j = JSON.parse((BR ? BR.netState && BR.netState() : localStorage.getItem(NET_KEY)) || '{}') || {}; } catch (e) {}
   return NET = { set: !!j.set, at: j.at || 0, vu: j.vu || {}, L: String(j.etat || '').split(',').filter(Boolean) };
 }
+/* la copie du Play Store (canal « play ») : lui seul la met à jour, et les collections n'y sont pas. Comme HORS_PLAY d'Acces.java */
+const PL_OFF = ['maj', 'zebra'], plOn = () => { try { return !!(BR && BR.canal && BR.canal() === 'play'); } catch (e) { return false; } };
 const netHas = m => netRead().L.includes(m), netAll = () => netHas('tout'), netAsk = () => netHas('attend');
-const netOk = s => !netAll() && !netAsk() && !netHas(s);
+const netOk = s => !(PL_OFF.includes(s) && plOn()) && !netAll() && !netAsk() && !netHas(s);
 const netOf = url => (NET_URL.find(x => String(url).startsWith(x[0])) || [])[1];
 const netUrl = url => { const s = netOf(url); return !s || netOk(s); };
 function netWrite(L) {

@@ -30,7 +30,7 @@ src/
     budget/       budget.js (l'onglet Budget) · apercus.js (ses lignes et ses vignettes) · raccourcis.js (« Fonctionnalités », en bas) · chaque-mois.js
     historique/   historique.js · entre-deux.js · detail.js · stats.js · inspection.js · reconstitution.js
     previsionnel/ recevoir.js · debiter.js · voyages.js · projet-jours.js · sur-mesure.js · courbe.js · page.js (Budget › Prévisionnel)
-    epargne/      epargne.js · graphiques.js · livret.js · poches.js · projets.js · rendement-reel.js · reprise.js · parts-sociales.js · assurance-vie.js
+    epargne/      epargne.js · graphiques.js · livret.js · poches.js · projets.js · nouveau-projet.js · rendement-reel.js · reprise.js · parts-sociales.js · assurance-vie.js
     bourse/       bourse.js · cours.js · lignes.js · fiche.js · prevenir.js · ordres.js · comptes.js · guide-enveloppes.js · chiffres.js · frais.js
     patrimoine/   patrimoine.js · virements.js · paliers.js · collections-marche.js · collections-zebradex.js · collections-ecran.js
     reglages/     reglages.js · comptes.js · paies.js · notifications.js · donnees.js · premier-lancement.js · mise-a-jour-app.js · journal-des-versions.js (LOG)

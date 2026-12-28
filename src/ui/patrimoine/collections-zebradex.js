@@ -1,7 +1,7 @@
 /* Patrimoine · collections Pokémon (option cachée) : lecture de la page ZebraDex, historique de la valeur.
    Dépend de : BR.zbOpen, BR.zbRefresh, window.soldeZb (appelé par Java). */
 function amountCents(raw) { let t = String(raw).replace(/[\s\u00a0\u202f]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(t)) t = t.replace(/\./g, ''); const n = Number(t); return isFinite(n) ? Math.round(n * 100) : NaN; }
-const colOn = () => !!(S && S.settings && S.settings.featCol);
+const colOn = () => !!(S && S.settings && S.settings.featCol) && !plOn();
 const colOf = () => (S.collect = S.collect || { v: 0, t: 0, hist: [], ctx: '', on: true, src: '' });
 /* Historique de la collection : un point par jour, chacun avec sa source.
    Priorité le même jour : saisie à la main (m) > lecture du jour par Solde (i) > courbe de ZebraDex (z).

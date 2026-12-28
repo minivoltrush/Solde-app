@@ -11,7 +11,7 @@ UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('budget', ['budget', 'apercus', 'raccourcis', 'chaque-mois']),
   ('historique', ['stats', 'detail', 'historique', 'entre-deux', 'banque', 'comparer', 'age', 'reconstitution', 'inspection']),
   ('previsionnel', ['recevoir', 'debiter', 'voyages', 'projet-jours', 'sur-mesure', 'recap', 'recap-film', 'recap-partage', 'courbe', 'page']),
-  ('epargne', ['epargne', 'graphiques', 'livret', 'poches', 'interets', 'projets', 'reprise', 'parts-sociales', 'assurance-vie', 'rendement-reel', 'dort', 'programme', 'synchro', 'biens', 'guide-biens']),
+  ('epargne', ['epargne', 'graphiques', 'livret', 'poches', 'interets', 'projets', 'nouveau-projet', 'reprise', 'parts-sociales', 'assurance-vie', 'rendement-reel', 'dort', 'programme', 'synchro', 'biens', 'guide-biens']),
   ('locations', ['guide-locations', 'locations', 'logement', 'prets', 'impot', 'reglages']),
   ('voiture', ['guide-voiture', 'voiture', 'comparaison', 'contrat']),
   ('bourse', ['fiche', 'racheter', 'prevenir', 'bourse', 'cours', 'clotures', 'lignes', 'dividendes', 'chiffres', 'xray', 'frais', 'comptes', 'guide-enveloppes', 'ordres', 'ordre-programme', 'cible', 'chute', 'semaine']),

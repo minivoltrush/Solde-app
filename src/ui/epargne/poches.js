@@ -30,9 +30,9 @@ const potRow = (a, list) => E.potRun(S, a, T(), list).L.filter(x => !x.p.done), 
 const potRav = st => E.ravMix(st, E.summary(st, T()), mixO()).v;
 
 /* ---------- Dans Épargne ---------- */
-/* sous un livret, une seule ligne : ce que contiennent ses poches, trois au plus */
+/* sous un livret, une seule ligne : ce que contiennent ses poches, trois au plus, les vides en dernier */
 function potLine(a, list) {
-  if (!potOn() || !(S.pots || []).some(p => p.sav === a.id && !p.done)) return ''; const L = potRow(a, list).filter(x => x.v > 0); if (!L.length) return '';
+  if (!potOn() || !(S.pots || []).some(p => p.sav === a.id && !p.done)) return ''; const L = potRow(a, list).sort((x, y) => (y.v > 0) - (x.v > 0)); if (!L.length) return '';
   return `<span class="lvp-l">${L.slice(0, 3).map(({ p, v }) => `<span class="lvp-g"><i style="width:${(v / p.a * 100).toFixed(1)}%"></i><b>${potIco(p)} ${blE(v)}</b></span>`).join('')}${L.length > 3 ? `<span class="lvp-m">+${L.length - 3}</span>` : ''}</span>`;
 }
 /* des poches sans livret (il a été supprimé, ou n'existe pas encore) : elles prendront le prochain ajouté (E.potHost) */
@@ -106,8 +106,8 @@ function potTry(id) {
 const potBank = (a, z) => bankBadge(a.bank, z || 20);
 function potNewSheet() {
   const f = ui.form, L = (S.savings || []).filter(E.potCan), own = f.ico && !POT_ICOS.includes(f.ico);
-  if (!L.length) return head('Nouvelle poche') + `<p class="mut lvp-p">Une poche garde une part d'un livret pour un achat. Ajoutez d'abord votre livret : son solde suffit.</p><button class="btn pri wi-go" data-a="newSaving">Ajouter un livret</button>`;
-  return head(f.id ? 'Modifier la poche' : 'Nouvelle poche') + `<div class="wi-top"><button class="wi-ico" id="pn-e" data-a="potGrid" aria-label="Changer l'émoji" aria-expanded="${!!f.grid}"><span>${potIco(f)}</span></button><input id="pn-n" class="wi-n grow" type="text" maxlength="40" autocomplete="off" placeholder="PC portable" aria-label="Nom" value="${esc(f.name || '')}" data-in="form" data-v="name"${f.id ? '' : ' data-auto'}><label class="wi-pr"><input id="pn-a" class="num${potBig(f.a)}" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Prix" size="1" style="width:${potCh(f.a)}ch" value="${esc(f.a || '')}" data-in="form" data-v="a"><span class="num" aria-hidden="true">€</span></label></div>
+  if (!L.length) return head('Nouvelle poche') + pjSwitch() + `<p class="mut lvp-p">Une poche garde une part d'un livret pour un achat. Ajoutez d'abord votre livret : son solde suffit.</p><button class="btn pri wi-go" data-a="newSaving">Ajouter un livret</button>`;
+  return head(f.id ? 'Modifier la poche' : 'Nouvelle poche') + pjSwitch() + `<div class="wi-top"><button class="wi-ico" id="pn-e" data-a="potGrid" aria-label="Changer l'émoji" aria-expanded="${!!f.grid}"><span>${potIco(f)}</span></button><input id="pn-n" class="wi-n grow" type="text" maxlength="40" autocomplete="off" placeholder="PC portable" aria-label="Nom" value="${esc(f.name || '')}" data-in="form" data-v="name"${f.id ? '' : ' data-auto'}><label class="wi-pr"><input id="pn-a" class="num${potBig(f.a)}" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Prix" size="1" style="width:${potCh(f.a)}ch" value="${esc(f.a || '')}" data-in="form" data-v="a"><span class="num" aria-hidden="true">€</span></label></div>
 ${f.grid ? `<div class="ic-g" role="group" aria-label="Émoji">${POT_ICOS.map(e => `<button class="ic-b${e === f.ico ? ' on' : ''}" data-a="potIcon" data-v="${e}" aria-pressed="${e === f.ico}">${e}</button>`).join('')}<input class="ic-b ic-in${own ? ' on' : ''}" aria-label="Un autre émoji" placeholder="autre" value="${own ? esc(f.ico) : ''}" data-ch="potIco"></div>` : ''}
 <div class="lvp-q"><div class="lvp-d" id="pn-l"><span>Dans</span>${L.length > 1 ? `<div class="hy" role="group" aria-label="Livret">${L.map(a => `<button class="hf${f.sav === a.id ? ' on' : ''}" data-a="potAcc" data-v="${esc(a.id)}" aria-pressed="${f.sav === a.id}">${potBank(a, 18)}${esc(potLab(a))}</button>`).join('')}</div>` : `<b>${potBank(L[0])}${esc(potLab(L[0]))}</b>`}</div>
 <label class="lvp-d" for="pn-i"><span>Déjà de côté</span><span class="lvp-am"><input id="pn-i" class="in" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Déjà de côté" value="${esc(f.in || '')}" data-in="form" data-v="in"><span>€</span></span></label></div>
@@ -206,17 +206,17 @@ Object.assign(A, {
   /* depuis Budget ou l'Aide : le livret qui a des poches, sinon la première à créer ; la feuille s'ouvre sur place, la fermer ramène où l'on était */
   potGo: () => { const id = E.potHome(S, T()), k = id && (S.pots || []).some(p => !p.done && p.sav === id) ? S.savings.findIndex(a => a.id === id) : -1; if (k >= 0) A.openSaving(String(k)); else A.potNew(''); },
   /* v : le livret d'où l'on vient ; depuis une nouvelle opération : son nom et son montant */
-  potNew: v => { const f = ui.sheet === 'op' && ui.form.mode === 'extra' ? ui.form : {}; ui.form = Object.assign(nf(), { id: null, name: f.label || '', ico: '', a: f.amount || '', sav: potSav(v) ? v : E.potHome(S, T()) || '', in: '', back: null }); ui.sheet = 'potnew'; ui.flash = ''; if (ui.form.sav) guideFirst('poche'); },
+  potNew: v => { const f = ui.sheet === 'op' && ui.form.mode === 'extra' ? ui.form : {}; ui.form = pjForm({ kind: 'buy', name: f.label || '', a: f.amount || '', sav: potSav(v) ? v : E.potHome(S, T()) || '' }); ui.sheet = 'potnew'; ui.flash = ''; if (ui.form.sav) guideFirst('poche'); },
   /* « + Poche », dans un virement ou une échéance : on y revient avec la poche créée */
   potFrom: (v, el) => { const b = { sheet: ui.sheet, form: ui.form, k: el.dataset.k }; ui.sheet = null; A.potNew(v); ui.form.back = b; },
-  potEdit: v => { const p = E.potFind(S, v); if (!p) return; const c = E.potIn(S, v, T()); ui.form = Object.assign(nf(), { id: p.id, name: p.name, ico: p.ico || '', a: plain(p.a).replace(',00', ''), sav: p.sav || E.potHome(S, T()) || '', in: c ? plain(c).replace(',00', '') : '', back: null }); ui.sheet = 'potnew'; },
+  potEdit: v => { const p = E.potFind(S, v); if (!p) return; const c = E.potIn(S, v, T()); ui.form = pjForm({ kind: 'buy', id: p.id, name: p.name, ico: p.ico || '', a: plain(p.a).replace(',00', ''), sav: p.sav || E.potHome(S, T()) || '', in: c ? plain(c).replace(',00', '') : '' }); ui.sheet = 'potnew'; },
   potGrid: () => { ui.form.grid = !ui.form.grid; },
   potIcon: v => { ui.form.ico = ui.form.ico === v ? '' : v; ui.form.grid = false; },
   potAcc: v => { const f = ui.form; if (f.sav === v) return; f.sav = v; f.tie = false; if (!f.id && !f.own) f.in = ''; },
   potTie: () => { const f = ui.form; f.tie = !f.tie; if (!f.own) potFill(); },
   potSave: () => {
     const f = ui.form, name = String(f.name || '').trim(), a = parse(f.a), miss = !name ? 'pn-n' : !(a > 0) ? 'pn-a' : ''; if (miss) { if (guideMiss(miss, miss === 'pn-n' ? 'Il manque son nom.' : 'Il manque son prix.')) return; const el = document.getElementById(miss); if (el) { el.focus(); el.classList.add('miss'); } return true; }
-    if (!potSav(f.sav)) return; const id = f.id || potNewId(), D = potTry(id), b = f.back; prev = S; S = D.n; save(); ui.flash = '';
+    if (!potSav(f.sav)) return; const id = f.id || potNewId(), D = potTry(id), b = f.back; if (f.k !== undefined) D.n.projects.splice(f.k, 1); /* un projet devenu poche : elle le remplace */ prev = S; S = D.n; save(); ui.flash = '';
     if (b) { ui.form = b.form; ui.form[b.k] = id; ui.sheet = b.sheet; } else { ui.pot = id; ui.potAll = ''; ui.sheet = 'pot'; }
   },
   potDrop: () => { const id = ui.sheet === 'pot' ? ui.pot : ui.form.id, p = E.potFind(S, id); if (!p) return; const v = p.done ? 0 : E.potIn(S, id, T()), a = E.potAcc(S, p), n = E.copy(S); E.potDrop(n, id); commit(n, p.done ? p.name + ' : retirée de la liste' : 'Poche supprimée' + (v > 0 && a ? ` : ses ${potE(v)} restent sur le livret` : '')); return true; },

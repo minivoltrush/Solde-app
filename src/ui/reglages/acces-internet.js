@@ -12,6 +12,7 @@ function netRows() {
     ['maj', 'Nouvelles versions', 'GitHub, toutes les 6 heures au plus. Rien n\'est envoyé.', netOk('maj')],
     ['insee', 'Inflation et prix des logements', 'Insee, une fois par semaine au plus. Rien n\'est envoyé.', netOk('insee')],
     ['logos', 'Logos des banques', 'Le site de la banque, sinon Google ou DuckDuckGo : ils voient quelle banque est cherchée.', netOk('logos') && !!S.settings.logos]];
+  if (plOn()) L.splice(2, 1);
   if (aiAvail()) L.push(['claude', 'Claude', aiHint() ? 'Anthropic reçoit ce que l\'app lui donne à lire, fonction par fonction.' : 'Il faut d\'abord votre clé.', netOk('claude') && S.settings.ai !== false && !!aiHint()]);
   if (colOn()) L.push(['zebra', 'Collections', 'ZebraDex, avec votre compte.', netOk('zebra')]);
   if (syOn()) L.push(['banque', 'Synchro bancaire', 'Enable Banking, puis votre banque.', netOk('banque')]);
@@ -37,13 +38,13 @@ function pageNet() {
 ${all ? '<div class="na-say">Rien ne sort sur Internet. Seul votre PC, si vous l\'avez relié, reçoit vos données, par votre réseau local.</div>' : ''}${ui.netWarn && !netSafe() ? '<div class="warn">Plus aucune copie de vos données hors de ce téléphone : s\'il est perdu, elles le sont aussi. <button class="link" data-a="sub" data-v="data" style="font-size:inherit;min-height:0">Garder un fichier</button></div>' : ''}
 <section class="na-l${all ? ' off' : ''}"><h2>Ce que l'app contacte</h2>${netRows().map(sw).join('')}</section>
 <section><div class="dt-k">Dernier contact</div><div class="mut" style="font-size:13.5px;line-height:1.45;margin-top:4px">${netLast()}</div></section>
-<div class="mut" style="font-size:12.5px;line-height:1.45">Un lien que vous touchez s'ouvre dans votre navigateur, avec sa propre connexion.${all ? '' : ' Votre PC, s\'il est relié, passe par votre réseau local, pas par Internet.'}</div>`;
+<div class="mut" style="font-size:12.5px;line-height:1.45">Un lien que vous touchez s'ouvre dans votre navigateur, avec sa propre connexion.${all ? '' : ' Votre PC, s\'il est relié, passe par votre réseau local, pas par Internet.'} <a href="${REPO_URL}/blob/main/CONFIDENTIALITE.md" rel="noopener" style="color:inherit">Politique de confidentialité</a></div>`;
 }
 /* ---------- premier lancement ---------- */
 function netChoice() {
   const c = (k, t, s) => `<button class="na-c${ui.netPick === k ? ' on' : ''}" data-a="netPick" data-v="${k}" aria-pressed="${ui.netPick === k}"><b>${t}</b><span>${s}</span></button>`;
   return `<h1>Accès à Internet</h1><div class="mut" style="font-size:15px;line-height:1.45">L'app n'a ni compte ni serveur : vos données restent sur ce téléphone. Quelques fonctions ont quand même besoin d'Internet.</div>
-${c('use', 'Autoriser ce que j\'utilise', 'Cours de Bourse, nouvelles versions, inflation, copie d\'Android. Chaque accès se coupe ensuite, un par un.')}${c('cut', 'Tout couper', 'L\'app ne contacte personne. Pas de cours de Bourse, pas de logos, pas d\'IA, pas de copie en ligne. Le reste marche pareil.')}
+${c('use', 'Autoriser ce que j\'utilise', 'Cours de Bourse, ' + (plOn() ? '' : 'nouvelles versions, ') + 'inflation, copie d\'Android. Chaque accès se coupe ensuite, un par un.')}${c('cut', 'Tout couper', 'L\'app ne contacte personne. Pas de cours de Bourse, pas de logos, pas d\'IA, pas de copie en ligne. Le reste marche pareil.')}
 <div class="mut" style="font-size:13px">Vous pourrez changer d'avis dans Réglages.</div>`;
 }
 /* le choix fait : « ce que j'utilise » laisse fermés les accès des options coupées, qui s'ouvriront avec elles */

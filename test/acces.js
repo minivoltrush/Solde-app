@@ -7,12 +7,16 @@ const ROOT = path.join(__dirname, '..'), J = path.join(ROOT, 'android/app/src/ma
 const ok = (a, b, m) => { n++; if (a === b) return; bad++; if (bad < 9) console.log('ÉCHEC : ' + m + ' : ' + a + ' au lieu de ' + b); };
 /* la page, sur un faux pont qui rend l'état donné */
 const src = fs.readFileSync(path.join(ROOT, 'src/ui/socle/acces.js'), 'utf8');
-const page = etat => new Function('BR', 'S', 'demo', src + '\nreturn { ids: NET_IDS, url: NET_URL, ok: netOk, of: netOf, can: netUrl };')({ netState: () => JSON.stringify({ set: true, etat }) }, null, false);
+const page = (etat, canal) => new Function('BR', 'S', 'demo', src + '\nreturn { ids: NET_IDS, url: NET_URL, ok: netOk, of: netOf, can: netUrl, off: PL_OFF };')({ netState: () => JSON.stringify({ set: true, etat }), canal: () => canal || '' }, null, false);
 const P0 = page(''), ETATS = ['', 'tout', 'attend', 'tout,cours', 'cours', 'cours,change,maj', 'logos,claude,zebra', 'inconnu', P0.ids.join()];
 const URLS = ['https://query1.finance.yahoo.com/v8/finance/chart/X', 'https://query2.finance.yahoo.com/a', 'https://api.frankfurter.dev/v1/latest', 'https://api.openfigi.com/v3/mapping', 'https://api.github.com/repos/minivoltrush/Solde-app/releases/latest', 'https://bdm.insee.fr/series/x', 'https://api.anthropic.com/v1/messages',
   'https://api.github.com/repos/autre/depot', 'https://example.com/', 'http://query1.finance.yahoo.com/', 'https://query1.finance.yahoo.com.example.com/', 'https://api.github.com/user'];
 ok(P0.of(URLS[7]), undefined, 'un autre dépôt n\'est pas permis'); ok(P0.of(URLS[10]), undefined, 'une adresse qui imite Yahoo n\'est pas permise');
 P0.ids.forEach(s => { ok(page('tout').ok(s), false, 'tout coupé : ' + s); ok(page('attend').ok(s), false, 'avant le choix : ' + s); ok(P0.ok(s), true, 'sans choix : ' + s); ok(page(s).ok(s), false, 'coupé seul : ' + s); });
+/* la copie du Play Store : ni recherche de versions, ni collections ; la page et le téléphone refusent les mêmes services */
+P0.ids.forEach(s => ok(page('', 'play').ok(s), !P0.off.includes(s), 'Play Store : ' + s)); ok(page('tout', 'play').ok('cours'), false, 'Play Store, tout coupé');
+ok((fs.readFileSync(path.join(J, 'Acces.java'), 'utf8').match(/HORS_PLAY = Arrays\.asList\(([^)]*)\)/) || [])[1].replace(/[" ]/g, ''), P0.off.join(), 'mêmes services hors du Play Store');
+ok(/static boolean ok\([^)]*\) \{ return !\(BuildConfig\.PLAY && Acces\.HORS_PLAY\.contains\(service\)\) && Acces\.permis\(/.test(fs.readFileSync(path.join(J, 'Net.java'), 'utf8')), true, 'refusés par le téléphone aussi');
 /* le barrage unique : une connexion s'ouvre dans Net.java, sinon dans le client de la banque, dont le seul appel est gardé */
 const files = fs.readdirSync(J).filter(f => f.endsWith('.java')), read = f => fs.readFileSync(path.join(J, f), 'utf8');
 ok(files.filter(f => /openConnection\(|new Socket\(|openStream\(|DownloadManager/.test(read(f))).join(), 'EnableBanking.java,Net.java', 'fichiers qui ouvrent une connexion');

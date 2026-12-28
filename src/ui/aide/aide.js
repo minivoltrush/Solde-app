@@ -27,7 +27,7 @@ const fine = s => String(s == null ? '' : s).replace(/« /g, '«\u00a0').replace
 /* toutes les pages, chacune sous sa clé (id) ; un écran guidé qui n'a pas sa page en a une, tirée de son guide */
 function helpPages() {
   const cd = cdOn(), as = (g, L, o) => L.map(x => Object.assign({ id: g + x.k }, x, o)), G = [['hist', 'solde', 'écart dépassement marge journal courbe réel attendu précision'], ['savings', 'epargne', 'livret taux total rendement inflation']];
-  return as('d:', HELP_DO.filter(x => cd ? !x.sans : !x.cd), { w: 1.3 }).concat(as('f:', HELP_FEATS.filter(x => (!x.pre || (SY_ON && syPre())) && (!x.rb || RB_ON))),
+  return as('d:', HELP_DO.filter(x => cd ? !x.sans : !x.cd), { w: 1.3 }).concat(as('f:', HELP_FEATS.filter(x => (!x.pre || (SY_ON && syPre())) && (!x.rb || RB_ON) && (!x.sur || x.sur === (plOn() ? 'play' : 'apk')))),
     G.filter(([k]) => GUIDES[k]).map(([k, th, kw]) => ({ id: 'g:' + k, k, t: GUIDES[k].t, s: GUIDES[k].d, th, kw, gd: k, p: GUIDES[k].steps.map(x => [x.t, x.x]) })), as('a:', helpAssets()));
 }
 const helpOf = id => helpPages().find(p => p.id === id);

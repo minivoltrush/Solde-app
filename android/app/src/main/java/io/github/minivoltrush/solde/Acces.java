@@ -19,6 +19,9 @@ final class Acces {
     { "https://api.frankfurter.dev/", "change" }, { "https://api.openfigi.com/", "change" },
     { "https://api.github.com/repos/minivoltrush/", "maj" }, { "https://bdm.insee.fr/", "insee" }, { "https://api.anthropic.com/", "claude" } };
 
+  /** absents de la copie du Play Store : lui seul met l'app à jour, et les collections viennent d'un autre site (BuildConfig.PLAY ; PL_OFF, socle/acces.js) */
+  static final List<String> HORS_PLAY = Arrays.asList("maj", "zebra");
+
   /** le service d'une adresse demandée par la page, ou null si elle n'est pas dans la liste (jamais permise) */
   static String service(String url) { if (url != null) for (String[] a : ADRESSES) if (url.startsWith(a[0])) return a[1]; return null; }
 

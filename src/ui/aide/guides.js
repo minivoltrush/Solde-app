@@ -49,6 +49,7 @@ const GUIDES = {
     steps: [
       { s: () => document.querySelector(`button.row[data-a=openSaving][data-v="${gdPot()}"]`), use: 1, prep: () => { ui.sheet = null; }, done: () => ui.sheet === 'sdetail', t: 'Tout part d\'un livret', x: 'Une poche est une part de ce livret, gardée pour un achat. Touchez votre livret.' },
       { s: '.sheet [data-a=potNew]', use: 1, prep: () => { if (ui.sheet !== 'sdetail') A.openSaving(gdPot()); }, done: () => ui.sheet === 'potnew', t: 'Créer une poche', x: 'Touchez ici. Un livret peut en avoir plusieurs, une par achat.' },
+      { s: '.sheet .pk-s', use: 1, prep: () => { if (ui.sheet !== 'potnew') A.potNew(''); }, t: 'Un achat, ou un objectif ?', x: 'Une poche ne garde qu\'une part du livret, pour une chose à acheter. Pour faire grandir toute une somme, touchez « Objectif d\'épargne ».' },
       { s: '#pn-n', f: '#pn-n', use: 1, first: 1, prep: () => { if (ui.sheet !== 'potnew') A.potNew(''); }, t: 'Son nom', x: 'Écrivez ce que vous voulez acheter, par exemple « PC » ou « Vélo ». L\'émoji suit le nom ; touchez-le ensuite pour en changer.' },
       { s: '.sheet .wi-pr', f: '#pn-a', use: 1, t: 'Son prix', x: 'Même approximatif : la poche est pleine quand elle y arrive. Il se corrige plus tard.' },
       { s: '#pn-l', use: 1, t: 'Son livret', x: 'L\'argent reste sur ce livret, avec ses intérêts. La poche dit seulement à quoi il servira.' },
@@ -59,8 +60,9 @@ const GUIDES = {
       { s: '.sheet [data-a=potBuy]', t: 'Le jour de l\'achat', x: '« C\'est acheté » ferme la poche et note le retour de l\'argent sur votre compte.' }] },
   projet: { t: 'Un projet d\'épargne', d: 'Un objectif, suivi sur vos livrets', first: 1, on: () => (S.savings || []).length > 0, go: () => { ui.tab = 'savings'; ui.view = null; ui.sub = ''; ui.bd = null; ui.sheet = null; window.scrollTo(0, 0); },
     steps: [
-      { s: 'main [data-a=projNew]', use: 1, prep: () => { ui.sheet = null; }, done: () => ui.sheet === 'proj', t: 'Un objectif d\'épargne', x: 'Un apport, une voiture, une réserve : une somme à atteindre, suivie sur un ou plusieurs livrets. Touchez ici.' },
-      { s: () => gLab('pj-name'), f: '#pj-name', use: 1, first: 1, prep: () => { if (ui.sheet !== 'proj') A.projNew(); }, t: 'Son nom', x: 'Écrivez à quoi servira cet argent.' },
+      { s: 'main [data-a=projNew]', use: 1, prep: () => { ui.sheet = null; }, done: () => ui.sheet === 'pjkind' || ui.sheet === 'proj', t: 'Tout projet commence ici', x: 'Une somme à faire grandir, ou une chose à acheter. Touchez ici.' },
+      { s: '.sheet .pk-c[data-v=sav]', use: 1, prep: () => { if (ui.sheet === 'proj') ui.sheet = 'pjkind'; else if (ui.sheet !== 'pjkind') A.projNew(); }, done: () => ui.sheet === 'proj', t: 'Un objectif d\'épargne', x: 'Il compte tout l\'argent des livrets choisis ; un achat n\'en garde qu\'une part. Touchez cette carte.' },
+      { s: () => gLab('pj-name'), f: '#pj-name', use: 1, first: 1, prep: () => { if (ui.sheet === 'proj') return; if (ui.sheet !== 'pjkind') A.projNew(); A.pjTo('sav'); }, t: 'Son nom', x: 'Écrivez à quoi servira cet argent.' },
       { s: () => { const i = document.getElementById('pj-goal'); return i && i.closest('.amount'); }, f: '#pj-goal', use: 1, t: 'L\'objectif', x: 'La somme à atteindre.' },
       { s: () => { const b = document.querySelector('.sheet [data-a=projAcc]'); return b && b.parentElement; }, id: 'pj-accts', use: 1, t: 'Les livrets comptés', x: 'Touchez ceux dont l\'argent compte pour ce projet. Un livret compte en entier, et peut servir à plusieurs projets.' },
       { s: () => gLab('pj-date'), id: 'pj-date', use: 1, t: 'Une date, si vous en avez une', x: 'Avec une date, l\'app calcule ce qu\'il faut verser chaque mois. Sans date, elle dit quand vos versements prévus l\'atteindront.' },

@@ -1,13 +1,15 @@
 plugins { id 'com.android.application' }
 android {
   namespace 'io.github.minivoltrush.solde'
-  compileSdk 35
+  compileSdk 36
   defaultConfig {
-    applicationId 'io.github.minivoltrush.solde'; minSdk 26; targetSdk 35; versionCode 258; versionName '4.4.5'
+    applicationId 'io.github.minivoltrush.solde'; minSdk 26; targetSdk 36; versionCode 259; versionName '4.4.6'
     // Version de test : compilée par la CI depuis une autre branche que main (release de test). Lue par le pont canal() ;
     // ouvre les fonctions réservées aux pré-releases (synchro bancaire). Hors CI : version normale.
     def ref = System.getenv('GITHUB_REF_NAME')
     buildConfigField 'boolean', 'PRE', (ref && ref != 'main') ? 'true' : 'false'
+    // Copie destinée au Play Store (SOLDE_PLAY=1, tâche bundleRelease) : le Play Store seul la met à jour, sans les collections. Lue par canal() et Net.ok.
+    buildConfigField 'boolean', 'PLAY', System.getenv('SOLDE_PLAY') == '1' ? 'true' : 'false'
   }
   buildFeatures { buildConfig true }
   // La clé de signature n'est jamais dans le dépôt : la CI la pose depuis ses secrets (fichier SOLDE_KS, mot de passe

@@ -127,7 +127,7 @@ const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.se
    pas viennent de la page d'Aide de la fonction (HELP_FEATS, kw), sinon d'ici. */
 const FEAT_KW = { cascade: 'détail explication pourquoi addition point d\'interrogation', compare: 'comparer superposer mois précédent', frise: 'futur chronologie dates calendrier', vgPop: 'vacances résumé film', wkAmt: 'hebdomadaire montant', wkSep: 'trait ligne', ghost: 'retard comparaison', cone: 'incertitude probabilité',
   dort: 'livret placer réveiller inutilisé', surplus: 'excédent reste', wrapPop: 'popup fenêtre', names: 'étiquette libellé', crop: 'agrandir échelle', frais: 'ancien vieux flou', oled: 'dark nuit thème écran', live: 'animation couleur épaisseur', calcBar: 'calculatrice addition soustraction signe', featCol: 'pokemon carte booster display jeu', age: 'ancienneté durée' };
-const featTxt = l => l.replace(/ <.*/, ''), featHere = g => g[2][0][0] !== 'share' || !!(BR && BR.setShareIn);
+const featTxt = l => l.replace(/ <.*/, ''), featHere = g => g[2][0][0] === 'share' ? !!(BR && BR.setShareIn) : g[2][0][0] !== 'featCol' || !plOn();
 let featIx = null; /* l'index, fait une fois : les lignes ne changent pas en cours de route */
 function featFind(q) {
   if (!featIx) featIx = E.finder([].concat(...FEATS.map(([, L], a) => L.map((g, b) => ({ g, gi: a + '.' + b, t: featTxt(g[0]), s: g[1], kw: g[2].map(([k]) => FEAT_KW[k] || (HELP_FEATS.find(x => x.k === k) || {}).kw || '').join(' '), p: g[2].map(([, n, d]) => n ? [featTxt(n), d] : d) })))).concat({ sync: 1, t: 'Synchro bancaire', s: 'En pause', kw: 'banque connexion automatique relevé' }));

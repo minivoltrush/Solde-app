@@ -580,8 +580,8 @@ public class MainActivity extends Activity {
         return new String[] { o.getString("a"), o.getString("k") };
       } catch (Exception e) { return null; }
     }
-    /** canal de cette copie : "pre" pour une version de test (branche autre que main, BuildConfig.PRE posé par build.gradle), sinon "". */
-    @JavascriptInterface public String canal() { return BuildConfig.PRE ? "pre" : ""; }
+    /** canal de cette copie : "play" pour celle du Play Store (BuildConfig.PLAY), "pre" pour une version de test (branche autre que main, BuildConfig.PRE posé par build.gradle), sinon "". */
+    @JavascriptInterface public String canal() { return BuildConfig.PLAY ? "play" : BuildConfig.PRE ? "pre" : ""; }
     @JavascriptInterface public String ebHint() { String[] c = ebCreds(); return c == null ? "" : hint(c[0]); }
     /** enregistre l'identifiant et la clé ; rend l'indice (…abcd), ou "id" / "key" si l'un est refusé */
     @JavascriptInterface public String ebSet(String appId, String pem) {
