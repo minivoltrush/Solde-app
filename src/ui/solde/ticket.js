@@ -1,4 +1,4 @@
-/* Solde · ticket du dimanche : la semaine résumée façon ticket de caisse.
+/* Solde · ticket du dimanche : la semaine résumée façon ticket de caisse (option settings.ticket, coupée au départ).
    Dépend de : E.ops, weekStat, E.summary ; avec la carte à débit différé, les achats notés à la place des soldes saisis (carte/carte.js). */
 function isoWeek(i) { const d = new Date(i * 864e5), w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w + 3); const f = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return 1 + Math.round(((d - f) / 864e5 - 3 + (f.getUTCDay() + 6) % 7) / 7); }
 function recap() {

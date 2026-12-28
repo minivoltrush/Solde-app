@@ -6,7 +6,7 @@ const setSw = (label, a, on, sub, extra) => `<label class="row"><span class="gro
 function settings() {
   /* la liste : ce qui parle de l'app ; ce qui parle de votre argent est dans l'onglet Budget (BUDGET_SUBS, socle/navigation.js) */
   if (!ui.sub) {
-    const n = S.notif, kinds = Object.keys(E.KINDS).filter(k => Object.assign({}, E.KINDS, n.kinds)[k] && (k !== 'car' || caRun().length)).length;
+    const n = S.notif, kinds = Object.keys(E.KINDS).filter(k => Object.assign({}, E.KINDS, n.kinds)[k] && (k !== 'car' || caRun().length) && (k !== 'recap' || S.settings.ticket)).length;
     const sub = {
       banks: S.banks.length + (S.banks.length > 1 ? ' banques · ' : ' banque · ') + money(E.total(S)),
       sync: () => { const L = syLinked(), ko = L.filter(({ a }) => (syStatus(a) || {}).c === 'ko').length; return !ebHint() ? 'Vos livrets mis à jour depuis la banque' : L.length ? L.length + ' livret' + (L.length > 1 ? 's' : '') + (ko ? ' · ' + ko + ' en échec' : ' · à jour') : 'Application enregistrée · aucun livret'; },
@@ -36,7 +36,7 @@ function pageDisplay() {
 /* sous-page Réglages › Fonctions optionnelles */
 /* Modèles de fonctions : Simplifié (l'essentiel), Standard (les réglages d'origine), Avancé (toutes les grandes fonctions de l'app).
    Avancé contient tout, sauf ce qui se choisit une par une (FEAT_HORS) : l'apparence, les BETA, et ce qui est très particulier (carte à débit
-   différé, collections). Toute nouvelle fonction se range dans l'une des trois listes ; test/browser.py (modeles) le vérifie.
+   différé, collections, ticket de la semaine). Toute nouvelle fonction se range dans l'une des trois listes ; test/browser.py (modeles) le vérifie.
    Un modèle ne fait jamais disparaître ce qui est rempli (FEAT_KEEP) : une voiture suivie ou un logement loué restent en Standard et en Simplifié. */
 const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc', 'wrap', 'annee', 'chute', 'vgPop', 'wkAmt'],
   FEAT_ADV = ['loc', 'car', 'cible', 'marks', 'ghost', 'cone', 'wkSep', 'calcBar', 'inspect'];
@@ -58,7 +58,7 @@ function featKept(m) {
 function featModelsHTML() {
   const cur = featModel(), M = FEAT_MODELS.find(([m]) => m === cur);
   const d = M ? M[2] + (cur === 'adv' ? '' : featKept(cur)) : 'Personnalisé, d\'après vos choix ci-dessous.';
-  return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les fonctions en test, les collections et la carte à débit différé se choisissent une par une : aucun modèle n\'y touche. Ce que vous avez déjà rempli ne disparaît jamais. Une fonction coupée disparaît de l\'app, sa carte en bas de Budget comprise ; elle se rallume ici.')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
+  return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les fonctions en test, les collections, le ticket de la semaine et la carte à débit différé se choisissent une par une : aucun modèle n\'y touche. Ce que vous avez déjà rempli ne disparaît jamais. Une fonction coupée disparaît de l\'app, sa carte en bas de Budget comprise ; elle se rallume ici.')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
 }
 Object.assign(A, {
   /* applique un modèle : chaque fonction d'usage allumée ou coupée, d'un seul geste (Annuler dans le bandeau) */
@@ -118,6 +118,7 @@ const FEATS = [
     ['Chiffre vivant', 'Il s\'affine au fil du cycle', [['live', '', 'Le reste à vivre est large après la paie, puis s\'affine jusqu\'à la suivante ; le bleu de l\'app se ternit et vire à l\'orage au point bas.']]],
     ['Calculer dans un montant', 'Les touches + − × ÷ au-dessus du clavier', [['calcBar', '', 'Quand vous remplissez un montant : tapez 100 + 49,90, le résultat s\'affiche à côté et prend la place du calcul.']]],
     ['Mode inspection', 'Pour comprendre un écart', [['inspect', '', 'Écart par compte dans chaque saisie, journal des modifications de soldes, vérification de cohérence et rapprochement avec les opérations de la banque.']]],
+    ['Ticket de la semaine', 'Votre semaine façon ticket de caisse', [['ticket', '', 'Ce qui est passé, vos soldes, et ce qui arrive la semaine suivante. Sur l\'accueil le dimanche et le lundi, dans la notification du dimanche, et en bas de Budget.']]],
     ['Collections Pokémon', 'Cartes et scellés, depuis ZebraDex', [['featCol', '', 'La valeur de vos cartes et scellés, importée de ZebraDex. Les versions propres aux collections finissent par P dans le journal.']]]]],
   ['En test', [
     ['Âge de votre argent <span class="beta">BETA</span>', 'Combien de jours il reste avant d\'être dépensé', [['age', '', 'D\'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l\'historique des soldes.']]],
@@ -127,7 +128,7 @@ const FEATS = [
   ['Cas particulier', [
     ['Carte à débit différé', 'Vos achats prélevés en une fois, chaque mois', [['carte', '', 'Vous notez vos achats au fil des jours. Leur total devient un seul prélèvement, à sa date, et le reste à vivre en tient compte tout de suite. Aucun solde à saisir.\nFins de cycle, poches des livrets et conseils d\'épargne se mettent en veille tant qu\'elle est active : ils comparent des soldes, qui ne suivent plus vos achats.']]]]]
 ];
-const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'etale', 'sync', 'share', 'marks', 'cible', 'calcBar', 'loc', 'car'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
+const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'etale', 'sync', 'share', 'marks', 'cible', 'calcBar', 'loc', 'car', 'ticket'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : S.settings[k] !== false;
 /* Chercher une fonction : le moteur de l'Aide (calc/recherche.js) sur les lignes ci-dessus. Les mots que l'on taperait et que la ligne n'emploie
    pas viennent de la page d'Aide de la fonction (HELP_FEATS, kw), sinon d'ici. */
@@ -204,6 +205,7 @@ Object.assign(CHG, {
   envies: (el, k) => { S.settings[k] = el.checked; save(); return render(); },
   /* les locations sont des biens : les allumer remet Biens et dettes, couper celui-ci les coupe */
   loc: (el, k) => { S.settings[k] = el.checked; if (el.checked) S.settings.biens = true; else if (ui.view === 'loc') ui.view = null; save(); syncWidgets(); return render(); },
+  ticket: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'recap') ui.view = null; save(); return render(); },
   car: (el, k) => { S.settings[k] = el.checked; if (!el.checked && ui.view === 'car') ui.view = null; save(); syncWidgets(); return render(); },
   biens: (el, k) => { S.settings[k] = el.checked; if (!el.checked) { ui.bd = null; if (S.settings.loc) S.settings.loc = false; if (ui.view === 'loc') ui.view = null; } save(); syncWidgets(); return render(); },
   abos: (el, k) => { S.settings[k] = el.checked; save(); return render(); },

@@ -31,6 +31,8 @@ function helpPages() {
     G.filter(([k]) => GUIDES[k]).map(([k, th, kw]) => ({ id: 'g:' + k, k, t: GUIDES[k].t, s: GUIDES[k].d, th, kw, gd: k, p: GUIDES[k].steps.map(x => [x.t, x.x]) })), as('a:', helpAssets()));
 }
 const helpOf = id => helpPages().find(p => p.id === id);
+/* l'Aide a été ouverte au moins une fois : le premier pas de « Pour bien démarrer » est fait */
+function helpSeen() { if (S && !S.settings.helped) { S.settings.helped = true; save(); } }
 /* le guide interactif d'une page, s'il existe avec les réglages d'aujourd'hui : [titre, étapes, action, valeur] */
 const helpGuide = k => k === 'tour' ? cdOn() ? null : ['La visite de l\'accueil', TOUR.length, 'replayTour', ''] : GUIDES[k] && !(cdOn() ? GUIDES[k].sans : GUIDES[k].cd) && (!GUIDES[k].on || GUIDES[k].on()) ? ['Montrez-moi sur l\'écran', GUIDES[k].steps.length, 'guideStart', k] : null;
 const HQ_I = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6 20 20"/></svg>', HP_P = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8.2 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4a.8.8 0 0 0-1.2.7z"/></svg>';
@@ -77,7 +79,7 @@ const helpName = k => k === '*' ? 'Toute l\'aide' : (helpOf(k) || {}).t || PAGES
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   /* depuis un résultat, la page s'ouvre au paragraphe qui répond */
-  helpOpen: (v, el) => { const k = el && el.dataset.at; ui.tab = 'settings'; ui.view = null; ui.sheet = null; ui.sub = 'help'; ui.hp = v; ui.hpAt = k ? { k: Number(k), q: ui.hq } : null; render(); const t = document.getElementById('hp-at'); if (t) t.scrollIntoView(); else window.scrollTo(0, 0); return true; },
+  helpOpen: (v, el) => { const k = el && el.dataset.at; ui.tab = 'settings'; ui.view = null; ui.sheet = null; ui.sub = 'help'; ui.hp = v; helpSeen(); ui.hpAt = k ? { k: Number(k), q: ui.hq } : null; render(); const t = document.getElementById('hp-at'); if (t) t.scrollIntoView(); else window.scrollTo(0, 0); return true; },
   helpTh: v => { ui.hth = ui.hth === v ? '' : v; },
   hqClear: () => { ui.hq = ''; render(); const el = document.getElementById('hq'); if (el) el.focus(); return true; },
   helpGo: v => { const [k, x] = v.split(':'), y = v.slice(k.length + 1);

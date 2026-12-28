@@ -587,7 +587,7 @@ function cycleEnd(st, payI) {
 
 /* La notification du jour et les widgets, préparés pour les 60 prochains jours.
    Contenus (S.notif.kinds) : rav (montant par jour, reste à vivre), soon (opérations du lendemain), low (point bas, passage sous zéro), cycle (paie,
-   fin de cycle), stale (soldes anciens), recap (ticket du dimanche), prog (virement à faire), env (poche pleine) ici ; pk (budget de la semaine),
+   fin de cycle), stale (soldes anciens), recap (ticket du dimanche, option settings.ticket), prog (virement à faire), env (poche pleine) ici ; pk (budget de la semaine),
    wk (semaine à fixer), recv (relance à recevoir) et car sont ajoutés par l'interface (fullPlan).
    Chaque contenu est un sujet (G) ; l'ordre, le titre et ce qui tient sont l'affaire de E.notifLay (notification.js), rejouée par fullPlan.
    Le soir (heure de notification après 15 h), le montant par jour est celui du lendemain.
@@ -634,7 +634,7 @@ function plan(st, today, money, dm, o) {
       if (T.length) G.push({ o: 4, l: 'Demain', list: T.map(y => ({ w: real(y), a: s1(y.amount), v: y.amount, c: y.amount > 0 ? '+' : '' })), f: s1, say: 'Demain : ' + (T.length > 2 ? T.length + ' opérations, ' + s1(sum) : T.map(y => real(y) + ' ' + s1(y.amount)).join(', ')) });
       else if (H && !c) G.push({ o: 4, l: 'Demain', w: 'Rien de prévu', say: 'Rien de prévu demain', weak: 2 });
     }
-    if (k.recap && (d + 4) % 7 === 0) {
+    if (k.recap && (st.settings || {}).ticket && (d + 4) % 7 === 0) {
       const wk = ops(st, d - 7, d, true).filter(y => y.kind !== 'exceptionnel' && y.amount < 0).length; x = 'recap';
       G.push({ o: 6, l: 'Semaine', w: wk ? wk + ' prélèvement' + (wk > 1 ? 's' : '') + ' passé' + (wk > 1 ? 's' : '') : 'Aucun prélèvement', n: 'ticket prêt', say: 'Votre ticket de la semaine est prêt', recap: 1 });
     }

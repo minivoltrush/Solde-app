@@ -8,6 +8,7 @@
    (buOpt). */
 /* le nom et la phrase des cartes dont la fonction a un interrupteur dans Fonctions optionnelles */
 const BU_N = {
+  ticket: ['Ticket de la semaine', 'ce que chaque jour a coûté'],
   flux: ['Cash flow', 'où part la paie'], abos: ['Abonnements', 'ce qu\'ils coûtent sur un an'], compare: ['Comparer les cycles', 'celui-ci et ceux d\'avant'],
   annee: ['Votre année', 'le récap, carte par carte'], wrap: ['Votre semaine en Bourse', 'le récap du vendredi soir'], bilan: ['Bilan du dernier cycle', 'ce que le mois a laissé'],
   biens: ['Biens et dettes', 'ce qui est vraiment à vous'], loc: ['Vos locations', 'loyers, prêts et impôt'], car: ['Voiture et leasing', 'LOA, LLD, crédit ou comptant'], cascade: ['D\'où vient ce chiffre\u00a0?', 'le reste à vivre, pas à pas'], xray: ['Contenu de vos ETF', 'les entreprises derrière'],

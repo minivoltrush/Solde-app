@@ -18,6 +18,12 @@ function gdEffet() {
   return a === b ? r.label + ' tombe après votre paie\u00a0: cette échéance comptera à ce moment-là.' : 'Avant\u00a0: ' + money(a) + '. Avec cette échéance\u00a0: ' + money(b) + '. Chacune que vous ajoutez rend ce chiffre plus juste.';
 }
 const GUIDES = {
+  /* premier pas de « Pour bien démarrer » (accueil) : le chemin vers l'Aide, montré plutôt que dit */
+  aide: { t: 'Où est l\'aide', d: 'La roue, puis « Aide »', doux: 1, go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; ui.flash = ''; window.scrollTo(0, 0); },
+    steps: [
+      { s: '.tb-set', use: 1, prep: () => { GUIDES.aide.go(); }, done: () => ui.tab === 'settings', t: 'La roue ouvre les réglages', x: 'Elle est en haut à droite, dans chaque onglet. Touchez-la.' },
+      { s: 'main [data-a=sub][data-v=help]', use: 1, prep: () => { if (ui.tab !== 'settings' || ui.sub) A.tab('settings'); }, done: () => ui.sub === 'help', t: 'L\'aide est ici', x: 'En bas de cette page. Touchez-la.' },
+      { s: '.hq', prep: () => { if (ui.sub !== 'help' || ui.hp) A.sub('help'); }, ok: 'Compris', t: 'Tapez un mot, elle répond', x: '« livret », « voyage », « loyer »… Plus bas, tous les sujets\u00a0; beaucoup vous montrent le geste sur l\'écran.' }] },
   /* part à la fin du premier lancement (premier-lancement.js), et reste dans l'Aide : ajouter une échéance à sa vraie place, voir ce qu'elle change, savoir où elle est.
      « Suivant » est à chaque étape, remplie ou non : on peut le parcourir juste pour voir */
   echeance: { t: 'Ajouter une échéance', d: 'Loyer, abonnement : où, comment, et ce que ça change', sans: 1, doux: 1, later: 'Plus tard', ph: ['Où l\'ajouter', 'La remplir', 'Ce que ça change'], go: () => { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.sheet = null; ui.flash = ''; window.scrollTo(0, 0); }, end: () => { if (ui.sheet === 'op') ui.sheet = null; /* « Plus tard », en route : retour à l'écran, la feuille ne reste pas à moitié remplie */ },
