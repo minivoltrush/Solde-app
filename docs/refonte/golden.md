@@ -1,6 +1,6 @@
 # Le golden (étape 3)
 
-`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (1347 fichiers) » ou les différences. Environ 9 min, en quatre parts parallèles.
+`python3 build.py && python3 test/golden.py --check` : « GOLDEN : identique (1374 fichiers) » ou les différences. Environ 9 min, en quatre parts parallèles.
 Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement voulu, expliqué dans le commit).
 `--only=<motif>` : quelques scènes seulement, dans un dossier temporaire (mise au point).
 
@@ -13,12 +13,13 @@ Sans `--check`, réécrit `test/golden/ref/` (à ne faire que pour un changement
 - **Ordre programmé** (`INV(jour, titre)`, `ORD`) : un versement de 150 € vers la Bourse le 8 (le jour même), le 12 (Bourse fermée) ou le 15 ; un titre à 25 € (5 parts), un à 612 € (pas encore une part), ou aucun choisi.
 - **Synchro bancaire** (`SYNCHRO`, après l'étape `PRE` qui fait passer la page pour une version de test) : une banque reliée, le livret boosté synchronisé il y a 2 h, une opération importée et une saisie vue à la banque ; Enable Banking répond par `ebAns` (banques, accord, session à trois comptes, solde, opérations fictives).
 - **« Votre année »** (`ANNEE(f, **o)`, `YA(n, f, **o)`) : une année entière fictive (`test/annee-etat.js` : 158 saisies dans l'année, dix cycles, sept voyages et projets dont un en cours et un à venir, deux livrets, deux lignes de Bourse), les treize cartes une à une, montants visibles puis masqués ; `f` modifie l'état (`SANS_EPARGNE`, `RIEN`, `CACHE`, `INVITE`), `o` choisit les projets (`trips`) ou le premier jour suivi (`from`).
+- **Accès à Internet** (`NT(état, f)`) : le choix posé (« tout », « attend », ou les services coupés), puis l'app relancée : la page, le premier choix, la Bourse, le Patrimoine et les réglages quand c'est coupé.
 - **Date et heure** : mardi 8 décembre 2026, 14 h 30, heure de Paris. `Math.random` tiré d'une suite fixe ; minuteries accélérées 20 fois (ordre gardé).
 - **Réseau** : cours Yahoo, change, recherche, inflation et réponse de Claude fictifs et constants ; GitHub répond 404.
 - **Biens et dettes** (`BIENS(…)`, `BD`, `BW`) : un appartement et son prêt relié à Chaque mois, une voiture et son crédit, un prêt de famille ; variantes `sous` (la voiture vaut moins que son crédit), `fini`, `montre`, `etud` (différé total), `ev` (remboursement en avance, estimation). L'Insee répond un indice trimestriel fictif.
 - **Vos locations** (`LOUE(…)`) : trois appartements au plus, loués vides ou meublés, à son nom, à deux ou par une société, loyer sur le compte courant ou à part.
 - **Voiture** (`AUTO(…)`, `AU`, `CG`) : une comparaison (LOA, LLD, crédit, comptant) et une location suivie ; variantes `lie` (loyer relié à Chaque mois), `sous` (moins de kilomètres que le forfait), `tard` (livrée plus tard), `lld`, `nu` (contrat incomplet), `fini`, `rendue`, `achetee`, `signe`, `louer` et `payer` (deux façons seulement), `basse` et `cote` (revente choisie).
-- **Sorties** (1347 fichiers) :
+- **Sorties** (1374 fichiers) :
   - HTML normalisé (une balise par ligne) de 4 onglets et des Réglages, de l'onglet Budget dans dix états (`BU`, `PLUS` : dépassé, compte neuf, vide, masqué…), 10 vues de l'accueil (dont « Mettre de côté » : ambitieux au-delà de la marge, prudent, rien en prudent, masqué, ramené), 17 sous-pages de Budget et de Réglages et leurs variantes, les retours en arrière, 51 feuilles, 6 guides, la visite, le premier lancement et l'import ;
   - vers Android : le plan des notifications (`android-plan.json`, et masqué), le résumé des widgets (`soldeSnap`), les alertes de cours, le nombre d'appels et les adresses demandées ;
   - l'export Markdown pour une IA ;

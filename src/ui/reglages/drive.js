@@ -5,13 +5,15 @@
 const dvAvail = () => !!(BR && BR.bkState) && !demo;
 const dvSt = () => { try { return JSON.parse(BR.bkState()) || {}; } catch (e) { return {}; } };
 const dvWord = { drive: 'Google Drive', tel: 'Ce téléphone', autre: 'L\'emplacement choisi' };
-const BK_ERR = { annule: '', relance: 'Le choix n\'a pas abouti. Recommencez.', durable: 'Cet emplacement ne laisse pas l\'app y revenir seule. Choisissez Drive.', echec: 'La copie n\'a pas pu être faite. Nouvel essai à la prochaine ouverture.', acces: 'L\'app n\'a plus accès au fichier. Choisissez à nouveau l\'emplacement.', absent: 'Le fichier est introuvable. Choisissez à nouveau l\'emplacement.' };
+const BK_ERR = { annule: '', relance: 'Le choix n\'a pas abouti. Recommencez.', durable: 'Cet emplacement ne laisse pas l\'app y revenir seule. Choisissez Drive.', echec: 'La copie n\'a pas pu être faite. Nouvel essai à la prochaine ouverture.', acces: 'L\'app n\'a plus accès au fichier. Choisissez à nouveau l\'emplacement.', coupe: 'Vous avez coupé cet accès dans Accès à Internet.', absent: 'Le fichier est introuvable. Choisissez à nouveau l\'emplacement.' };
 const dvDay = ms => E.toDay(isoDate(ms));
 const isoDate = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const dvWhen = ms => { const n = T() - dvDay(ms); return (n <= 0 ? 'aujourd\'hui' : n === 1 ? 'hier' : 'le ' + dm(dvDay(ms))) + ' à ' + mirClock(ms).replace(/ /g, '\u00a0'); };
+/* copies hors du téléphone, et l'accès à Drive coupé : rien ne part */
+const dvCut = x => x.where !== 'tel' && !netOk('drive');
 function dvCopy() { ui.dvBusy = true; BR.bkWrite(E.iso(T()), JSON.stringify(S)); }
 /* à l'ouverture : la copie du jour, si elle n'est pas faite ; après un échec, pas avant dix minutes */
-function dvAuto() { if (!S || !dvAvail() || ui.dvBusy) return; const x = dvSt(); if (!x.on || x.err === 'acces' || x.err === 'absent' || (x.last && dvDay(x.last) >= T()) || (x.errAt && Date.now() - x.errAt < 6e5)) return; dvCopy(); }
+function dvAuto() { if (!S || !dvAvail() || ui.dvBusy) return; const x = dvSt(); if (!x.on || dvCut(x) || x.err === 'acces' || x.err === 'absent' || (x.last && dvDay(x.last) >= T()) || (x.errAt && Date.now() - x.errAt < 6e5)) return; dvCopy(); }
 /* Android a répondu : emplacement choisi, copie faite, fichier relu */
 window.soldeBk = r => {
   if (!r || (demo && r.op !== 'open')) return;
@@ -24,6 +26,7 @@ window.soldeBk = r => {
 function dvBlock() {
   if (!dvAvail()) return '';
   const x = dvSt(), hd = (k, r) => `<div class="dt-k gdv-k"><span>${k}</span>${r || ''}</div>`;
+  if (dvCut(x) && (x.on || netAll())) return `<section class="gdv">${hd('Google Drive')}<div class="gdv-t">${x.on ? 'Copies arrêtées' : 'Pas de copie en ligne'}</div><p class="mut">Vous avez coupé cet accès.${x.last ? ' Dernière copie ' + dvWhen(x.last) + ' : elle reste dans votre Drive.' : ''} Un téléphone perdu, ce sont des données perdues : gardez un fichier de temps en temps.</p><button class="btn" data-a="netOpen">Accès à Internet</button></section>`;
   if (!x.on) return `<section class="gdv">${hd('Google Drive')}<div class="gdv-t">Vos sauvegardes, même sans ce téléphone</div><p class="mut">Un fichier dans votre Drive, dans le dossier que vous voulez. L'app y range une copie par jour où vous l'ouvrez. Elle ne voit rien d'autre de votre Drive.</p><button class="btn pri" data-a="dvNew">Choisir l'emplacement</button></section>`;
   const late = x.err && BK_ERR[x.err];
   return `<section class="gdv">${hd(dvWord[x.where] || dvWord.autre, `<span>${x.code ? 'Protégé par un code' : 'Sans code'}</span>`)}<div class="gdv-t">${ui.dvBusy ? 'Copie en cours…' : x.last ? 'Dernière copie ' + dvWhen(x.last) : 'Pas encore de copie'}</div>
@@ -50,14 +53,14 @@ function dvOpenSheet() {
 }
 /* accueil : reliées, mais plus de copie depuis deux semaines */
 function dvAlert() {
-  if (!S || !dvAvail()) return ''; const x = dvSt(); if (!x.on || !x.err || !x.last || Date.now() - x.last < 14 * 864e5) return '';
+  if (!S || !dvAvail()) return ''; const x = dvSt(); if (!x.on || dvCut(x) || !x.err || !x.last || Date.now() - x.last < 14 * 864e5) return '';
   return `<section class="al old" role="status"><div class="al-k">Sauvegarde dans ${x.where === 'drive' ? 'Drive' : 'le fichier choisi'}</div><p class="al-t" style="margin-top:4px">Dernière copie le ${dm(dvDay(x.last)).replace(/\.$/, '')}. ${BK_ERR[x.err] || BK_ERR.echec}</p><div class="al-b"><button class="btn" data-a="dvSee">Voir</button></div></section>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   dvNew: () => { if (!dvAvail()) return; ui.form = { error: '', code: '' }; ui.sheet = 'bk'; },
-  dvGo: () => { if (!dvAvail()) return; const f = ui.form, c = (f.code || '').trim(); if (c && c.length < 4) { f.error = 'Quatre signes au moins, ou rien.'; return; } f.error = ''; BR.bkLink(c); return true; },
-  dvNow: () => { if (!dvAvail() || ui.dvBusy) return; ui.dvTap = true; dvCopy(); },
+  dvGo: () => { if (!dvAvail()) return; const f = ui.form, c = (f.code || '').trim(); if (c && c.length < 4) { f.error = 'Quatre signes au moins, ou rien.'; return; } if (!netJoin('drive', true)) { f.error = 'Tout est coupé dans Accès à Internet.'; return; } f.error = ''; BR.bkLink(c); return true; },
+  dvNow: () => { if (!dvAvail() || ui.dvBusy || dvCut(dvSt())) return; ui.dvTap = true; dvCopy(); },
   dvStop: () => { if (!dvAvail()) return; if (!ui.dvArm) { ui.dvArm = true; return; } ui.dvArm = false; BR.bkForget(); ui.flash = 'Arrêté. Le fichier reste où il est.'; },
   dvSee: () => { ui.tab = 'settings'; ui.sub = 'data'; window.scrollTo(0, 0); },
   dvUnlock: () => { const f = ui.form; f.error = ''; f.busy = true; BR.bkOpen(f.text, (f.code || '').trim()); },

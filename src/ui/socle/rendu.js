@@ -11,18 +11,19 @@ function segsFix() {
     if (!x._init) { x._init = true; x.addEventListener('scroll', upd, { passive: true }); } upd(); });
 }
 function render() {
-  HX.clear(); wiMm = null;
+  HX.clear(); wiMm = null; if (S) netClean();
   if (S && !auditBal) auditBal = audSnap();
   document.documentElement.classList.toggle('oled', !!(S && S.settings && S.settings.oled)); document.documentElement.classList.toggle('demo', demo);
   { const L = (() => { try { return liveState(); } catch (e) { return null; } })(), R = document.documentElement.style; ui.live = L; if (L) { R.setProperty('--cyc', L.col); R.setProperty('--cyc2', L.col2); } else { R.removeProperty('--cyc'); R.removeProperty('--cyc2'); } }
   const app = $('#app'), f = document.activeElement, fid = f && f !== document.body && app.contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) ? (f.id ? '#' + CSS.escape(f.id) : f.dataset.in ? `[data-in="${CSS.escape(f.dataset.in)}"][data-v="${CSS.escape(f.dataset.v || '')}"]${f.dataset.k ? `[data-k="${CSS.escape(f.dataset.k)}"]` : ''}` : '') : f && f.id ? '#' + CSS.escape(f.id) : '', pos = f && f.selectionStart, pos2 = f && f.selectionEnd; /* le champ en cours de saisie garde le curseur et la sélection, avec ou sans id */
   const sh = document.querySelector('.sheet'), top = sh ? sh.scrollTop : 0;
   if (!S) app.innerHTML = onboarding() + sheetHTML();
+  else if (netAsk()) { app.innerHTML = netGate() + (demo ? demoBand() : ''); return; } /* rien ne part, et rien ne s'ouvre, avant le choix (acces-internet.js) */
   else {
     navSee(); const page = { home, budget, savings, invest, settings }[ui.tab](), tabs = Object.entries(TABS), on = navTab(), k = tabs.findIndex(t => t[0] === on);
     app.innerHTML = page +
       (ui.flash && !ui.sheet ? `<div class="flash glass" role="status"><span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">${ui.flash.startsWith('AI:') ? aiIco(18).replace('currentColor', '#C96442') + esc(ui.flash.slice(3)) : esc(ui.flash)}</span>${prev ? '<button class="btn pri" data-a="undo">Annuler</button>' : ''}<button class="btn" data-a="noflash" aria-label="Fermer">×</button></div>` : '') +
-      `<nav class="tabs" aria-label="Navigation"><div class="bar glass"><div class="pill" style="transform:translateX(${k * 100}%)"></div>${tabs.map(([id, l]) => `<button class="tab" data-a="tab" data-v="${id}" aria-current="${on === id ? 'page' : 'false'}">${l}</button>`).join('')}</div>${ui.tab === 'budget' || (ui.tab === 'home' && (!ui.view || ui.view === 'carte')) ? cdW('<button class="fab glass" data-a="newExtra" aria-label="Ajouter une opération exceptionnelle">+</button>', '<button class="fab glass" data-a="buyNew" aria-label="Noter un achat">+</button>') : ui.tab === 'invest' ? '<button class="fab glass" data-a="bourseAdd" aria-label="Ajouter un ordre, une ligne ou un compte">+</button>' : ui.tab === 'savings' && !ui.bd && !ui.view ? '<button class="fab glass" data-a="newSaving" aria-label="Ajouter un livret">+</button>' : ''}</nav>` + sheetHTML();
+      `<nav class="tabs" aria-label="Navigation"><div class="bar glass"><div class="pill" style="transform:translateX(${k * 100}%)"></div>${tabs.map(([id, l]) => `<button class="tab" data-a="tab" data-v="${id}" aria-current="${on === id ? 'page' : 'false'}">${l}</button>`).join('')}</div>${ui.tab === 'budget' || (ui.tab === 'home' && (!ui.view || ui.view === 'carte')) ? cdW('<button class="fab glass" data-a="newExtra" aria-label="Ajouter une opération exceptionnelle">+</button>', '<button class="fab glass" data-a="buyNew" aria-label="Noter un achat">+</button>') : ui.tab === 'invest' ? !netOk('cours') ? '' : '<button class="fab glass" data-a="bourseAdd" aria-label="Ajouter un ordre, une ligne ou un compte">+</button>' : ui.tab === 'savings' && !ui.bd && !ui.view ? '<button class="fab glass" data-a="newSaving" aria-label="Ajouter un livret">+</button>' : ''}</nav>` + sheetHTML();
   }
   if (S) { app.insertAdjacentHTML('beforeend', (demo ? demoBand() : '') + wizHTML() + pwHTML() + avHTML() + bgHTML() + bwHTML() + pickerHTML()); ui.wizSeen = !!(ui.wiz || ui.pw || ui.av || ui.bg || ui.bw); if (ui.picker) pickFilter(); }
   const s2 = document.querySelector('.sheet'); if (s2 && top) s2.scrollTop = top;

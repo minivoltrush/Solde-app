@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
     s.setAllowFileAccess(true);
+    s.setBlockNetworkLoads(true); /* la page elle-même ne charge rien d'Internet : tout passe par le pont, donc par Net */
     web.setWebViewClient(new WebViewClient() {
       @Override public void onPageFinished(WebView v, String url) { if (insetJs != null) v.evaluateJavascript(insetJs, null); giveShare(); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
@@ -253,8 +254,10 @@ public class MainActivity extends Activity {
   }
   private void bkDo(String day, String json) {
     android.content.SharedPreferences p = bkPrefs(); String us = p.getString("uri", null), err = null; if (us == null) { bkSay("write", "absent", null); return; }
+    boolean dehors = !"tel".equals(p.getString("where", "")); /* un fichier gardé dans le téléphone n'en sort pas */
+    if (dehors && !Net.ok(this, "drive")) { bkSay("write", "coupe", null); return; }
     try {
-      Uri u = Uri.parse(us); if (!bkPermis(u)) throw new SecurityException();
+      Uri u = Uri.parse(us); if (!bkPermis(u)) throw new SecurityException(); if (dehors) Net.note(this, "drive");
       byte[] k = null, sel = null; String v = p.getString("k", null);
       if (v != null) try {
         String[] x = v.split(":"); javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding"); c.init(javax.crypto.Cipher.DECRYPT_MODE, ksKey(BK_ALIAS), new javax.crypto.spec.GCMParameterSpec(128, android.util.Base64.decode(x[0], android.util.Base64.NO_WRAP)));
@@ -303,12 +306,12 @@ public class MainActivity extends Activity {
   private void mirSync() { if ((mirOn() || mir().ouvert()) && devant && !locked && !authing) mir().demarrer(); else if (miroir != null) miroir.arreter(); }
 
   class Bridge {
-    @JavascriptInterface public void zbOpen() { runOnUiThread(() -> startActivity(new Intent(MainActivity.this, ZebraActivity.class))); }
+    @JavascriptInterface public void zbOpen() { if (Net.ok(MainActivity.this, "zebra")) runOnUiThread(() -> startActivity(new Intent(MainActivity.this, ZebraActivity.class))); }
     /* Actualisation sans ouvrir ZebraDex : une WebView invisible, attachée à la fenêtre (sinon Android ne lance ni ses minuteries ni le rendu des pages),
        lit les 4 pages l'une après l'autre. Chaque page est lue 3,5 s après son chargement, ou au plus tard 15 s après son ouverture. */
     @JavascriptInterface public void zbRefresh() {
       runOnUiThread(() -> {
-        zbStop();
+        zbStop(); if (!Net.ok(MainActivity.this, "zebra")) { zbResult("null"); return; } Net.note(MainActivity.this, "zebra");
         final android.os.Handler hd = new android.os.Handler(android.os.Looper.getMainLooper());
         final WebView h = new WebView(MainActivity.this); zbHidden = h;
         h.getSettings().setJavaScriptEnabled(true); h.getSettings().setDomStorageEnabled(true);
@@ -474,13 +477,13 @@ public class MainActivity extends Activity {
     /* GET pour les cours : réponse rendue à window.__httpDone(id, code, texte) */
     /* Logo d'une banque : icône du site (apple-touch-icon), sinon Google puis DuckDuckGo. Renvoyé en PNG base64, refusé s'il fait moins de 32 px. */
     @JavascriptInterface public void logo(String domain) {
-      if (domain == null || !domain.matches("[a-z0-9.-]{3,60}")) return;
+      if (domain == null || !domain.matches("[a-z0-9.-]{3,60}") || !Net.ok(MainActivity.this, "logos")) return;
       new Thread(() -> {
         String[] urls = { "https://" + domain + "/apple-touch-icon.png", "https://www." + domain + "/apple-touch-icon.png", "https://www." + domain + "/apple-touch-icon-precomposed.png", "https://www.google.com/s2/favicons?domain=" + domain + "&sz=128", "https://www.google.com/s2/favicons?domain=www." + domain + "&sz=128", "https://icon.horse/icon/" + domain, "https://icons.duckduckgo.com/ip3/" + domain + ".ico", "https://icons.duckduckgo.com/ip3/www." + domain + ".ico" };
         String out = "";
         for (String u : urls) {
           try {
-            HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+            HttpURLConnection c = Net.ouvrir(MainActivity.this, u, "logos");
             c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setInstanceFollowRedirects(true);
             c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36");
             if (c.getResponseCode() != 200) continue;
@@ -497,17 +500,15 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> web.evaluateJavascript(js, null));
       }).start();
     }
-    /* Adresses autorisées : cours (Yahoo), mises à jour (GitHub), change (BCE via Frankfurter), ISIN (OpenFIGI), inflation (Insee) */
-    private boolean allowed(String url) {
-      String[] ok = { "https://query1.finance.yahoo.com/", "https://query2.finance.yahoo.com/", "https://api.github.com/repos/minivoltrush/", "https://api.frankfurter.dev/", "https://api.openfigi.com/", "https://bdm.insee.fr/" };
-      for (String p : ok) if (url.startsWith(p)) return true; return false;
-    }
+    /* Adresses autorisées (Acces.ADRESSES) : cours (Yahoo), mises à jour (GitHub), change (BCE via Frankfurter), ISIN (OpenFIGI), inflation (Insee).
+       Anthropic n'en est pas : la page n'y va que par aiAsk, qui ajoute la clé. */
+    private boolean allowed(String url) { String s = Acces.service(url); return s != null && !"claude".equals(s); }
     private void http(String url, String body, int id) {
       new Thread(() -> {
         int code = 0; String out = "";
         try {
           if (!allowed(url)) throw new SecurityException("hôte refusé");
-          HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+          HttpURLConnection c = Net.ouvrir(MainActivity.this, url, Acces.service(url));
           c.setConnectTimeout(10000); c.setReadTimeout(12000);
           c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36");
           c.setRequestProperty("Accept", "application/json, application/xml");
@@ -550,7 +551,7 @@ public class MainActivity extends Activity {
         int code = 0; String out = "";
         try {
           String k = aiKey(); if (k == null) throw new IllegalStateException("aucune clé");
-          HttpURLConnection c = (HttpURLConnection) new URL(AI_URL).openConnection();
+          HttpURLConnection c = Net.ouvrir(MainActivity.this, AI_URL, "claude");
           c.setConnectTimeout(10000); c.setReadTimeout(170000); /* une lecture de relevés écrit longtemps */ c.setRequestMethod("POST"); c.setDoOutput(true);
           c.setRequestProperty("content-type", "application/json"); c.setRequestProperty("x-api-key", k); c.setRequestProperty("anthropic-version", "2023-06-01");
           try (OutputStream o = c.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
@@ -598,6 +599,7 @@ public class MainActivity extends Activity {
       new Thread(() -> {
         int code = 0; String out = "";
         try {
+          if (!Net.ok(MainActivity.this, "banque")) throw new SecurityException("accès coupé"); Net.note(MainActivity.this, "banque");
           String[] c = ebCreds(); if (c == null) throw new IllegalStateException("aucune clé");
           String[] r = EnableBanking.call(c[0], EnableBanking.key(c[1]), method, path, body); code = Integer.parseInt(r[0]); out = r[1];
         } catch (Exception e) { code = 0; out = String.valueOf(e.getMessage()); }
@@ -623,6 +625,9 @@ public class MainActivity extends Activity {
       try { String h = signerOf(MainActivity.this); JSONObject o = new JSONObject(); o.put("sha", h); o.put("ok", h.equals(SIGNER)); return o.toString(); }
       catch (Exception e) { return "{}"; }
     }
+    /* Accès à Internet (Acces.java, Net.java, reglages/acces-internet.js) : l'état choisi, et le changer. Les widgets et leur alarme suivent. */
+    @JavascriptInterface public String netState() { return Net.lire(MainActivity.this); }
+    @JavascriptInterface public void netSet(String etat) { Net.ecrire(MainActivity.this, etat); WidgetKit.schedule(MainActivity.this, false); WidgetKit.updateAll(MainActivity.this); }
     @JavascriptInterface public void get(String url, int id) { http(url, null, id); }
     @JavascriptInterface public void post(String url, String body, int id) { http(url, body, id); }
   }

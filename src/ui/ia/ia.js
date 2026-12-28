@@ -8,17 +8,18 @@ const AI_MODEL = 'claude-haiku-5-5', AI_NAME = 'Claude Haiku';
 let aiHintC = null;
 function aiHint() { if (aiHintC == null) { try { aiHintC = BR && BR.aiKeyHint ? String(BR.aiKeyHint() || '') : ''; } catch (e) { aiHintC = ''; } } return aiHintC; }
 const aiAvail = () => !!(BR && BR.aiAsk);
-const aiReady = () => aiAvail() && S.settings.ai !== false && !!aiHint();
+const aiReady = () => aiAvail() && S.settings.ai !== false && netOk('claude') && !!aiHint();
 /* Marque IA de Solde : une étincelle à quatre branches, dans les couleurs de l'app */
 function aiMark(sz, col) { return `<svg class="ai-mark" width="${sz || 16}" height="${sz || 16}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${col || 'currentColor'}" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z"/><path fill="${col || 'currentColor'}" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55"/></svg>`; }
 /* Chargement : l'étincelle pivote d'un quart de tour en respirant, le texte se lit en balayage. Se pose n'importe où. */
 /* Logo Claude : récupéré sur le site claude.ai par le téléphone, comme les logos des banques (rien d'intégré à l'app) ; étincelle de Solde en attendant */
-const claudeLogo = () => { try { return logoOf({ domain: 'claude.ai' }); } catch (e) { return null; } };
+/* sans l'option Logos des banques, il n'est jamais demandé : seule une icône déjà gardée se montre */
+const claudeLogo = () => { try { return !(S && S.settings.logos) ? (LOGOS['claude.ai'] || {}).d || null : logoOf({ domain: 'claude.ai' }); } catch (e) { return null; } };
 function aiIco(sz, onBlue) { const d = claudeLogo(); return d ? `<img src="${d}" alt="Claude" style="flex:none;width:${sz}px;height:${sz}px;border-radius:${Math.round(sz * .24)}px;object-fit:contain;background:#fff${onBlue ? '' : ';box-shadow:0 0 0 1px #E3E4E8'}">` : aiMark(sz, onBlue ? '#fff' : null); }
 const aiLoading = txt => `<span class="ai-load" role="status">${aiMark(18)}<span class="ai-shim">${esc(txt || AI_NAME + ' réfléchit…')}</span></span>`;
 const aiTag = (txt) => `<span class="ai-tag">${aiIco(16)}${esc(txt || AI_NAME)}</span>`;
 function aiAsk(system, user, max, model) {
-  if (!aiAvail()) return Promise.reject(new Error('Disponible dans l\'app Android.'));
+  if (!aiAvail()) return Promise.reject(new Error('Disponible dans l\'app Android.')); if (!netOk('claude')) return netNo();
   const body = JSON.stringify({ model: model || AI_MODEL, max_tokens: max || 400, system, messages: [{ role: 'user', content: user }] });
   return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.aiAsk(body, id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai dépassé')); } }, 90000); })
     .then(t => { const j = JSON.parse(t); return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); });
@@ -27,6 +28,7 @@ function aiAsk(system, user, max, model) {
 /* Appel brut : renvoie la réponse JSON de l'API, ou une erreur avec code et corps */
 let aiUse = null; /* jetons du dernier appel : { in, out } */
 function aiRaw(obj) {
+  if (!netOk('claude')) return netNo();
   return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.aiAsk(JSON.stringify(obj), id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai dépassé')); } }, 180000); }).then(t => { ui.aiRaw = t.slice(0, 3000); const j = JSON.parse(t), u = j.usage; aiUse = u ? { in: u.input_tokens || 0, out: u.output_tokens || 0 } : null; return j; });
 }
 /* Les modèles récents réfléchissent avant de répondre : cette réflexion consomme le budget de jetons et interdit l'outil imposé.
@@ -53,6 +55,7 @@ const aiDetails = () => ui.aiRaw ? `<details style="font-size:12px"><summary cla
 const AI_FEATS = [['daily', 'Dépenses du quotidien', 'Claude Haiku'], ['news', 'Bourse · Évolution expliquée', 'Claude Sonnet'], ['mix', 'Bourse · Avis sur la répartition', 'Claude Sonnet'], ['wrap', 'Bourse · Le pourquoi de la semaine', 'Claude Sonnet'], ['wrapNum', 'Bourse · Chiffre marquant de la semaine', 'Claude Sonnet'], ['abos', 'Abonnements · Avis', 'Claude Sonnet'], ['repr', 'Reprendre le passé', 'Claude Sonnet']];
 const aiF = k => aiReady() && (S.settings.aiF || {})[k] !== false;
 function aiErrText(e) {
+  if (e && e.cut) return 'Vous avez coupé l\'accès à Claude (Réglages › Accès à Internet).';
   const c = e && e.code, b = String(e && e.body || ''); let m = ''; try { m = JSON.parse(b).error.message || ''; } catch (x) {}
   if (c === 401) return 'Clé refusée par Anthropic. Vérifiez-la ou créez-en une nouvelle.';
   if (c === 403) return 'Cette clé n\'a pas accès au modèle ' + AI_NAME + '.';

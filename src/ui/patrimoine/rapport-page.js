@@ -7,14 +7,14 @@ function rapportView() {
   const o = rpOpts(); rpLoad(o);
   let doc = null, err = ''; try { doc = rpDoc(o); } catch (e) { err = e.message; }
   const n = doc ? doc.pages.length : 0, busy = rpBusy(o);
-  const chip = ([k, l]) => { const on = !!o.sec[k], dis = (k === 'lines' || k === 'risk') && !o.sec.inv || k === 'col' && !(colOn() && S.collect && S.collect.v) || k === 'bd' && !bdHas() || k === 'cpt' && !S.banks.length || k === 'inv' && !S.invest.holdings.length || k === 'liv' && !(S.savings || []).length;
+  const chip = ([k, l]) => { const on = !!o.sec[k], dis = (k === 'lines' || k === 'risk') && (!o.sec.inv || qtCut()) || k === 'col' && !(colOn() && S.collect && S.collect.v) || k === 'bd' && !bdHas() || k === 'cpt' && !S.banks.length || k === 'inv' && (!S.invest.holdings.length || qtCut()) || k === 'liv' && !(S.savings || []).length;
     return dis ? '' : `<button class="rp-chip${on ? ' on' : ''}" data-a="rpSec" data-v="${k}" aria-pressed="${on}"><span aria-hidden="true">${on ? '✓' : '+'}</span>${l}</button>`; };
   return `<main class="page rp" style="gap:0">
 ${backLink()}
 <h1 class="rp-t">Bilan de patrimoine</h1>
 <p class="mut rp-lede">Un PDF à envoyer : ce que vous possédez au ${dLong(T())}.</p>
 <div class="rp-prev" aria-label="Aperçu du document">${doc ? doc.pages.map((_, k) => `<div class="rp-pg" role="img" aria-label="Page ${k + 1} sur ${n}">${doc.toSVG(k)}</div>`).join('') : `<div class="warn">Aperçu impossible : ${esc(err)}</div>`}</div>
-<div class="mut rp-n">${n} page${n > 1 ? 's' : ''} · A4${busy ? ' · lecture des cours…' : ' · glissez pour feuilleter'}</div>
+<div class="mut rp-n">${n} page${n > 1 ? 's' : ''} · A4${qtCut() ? ' · sans la Bourse, cours coupés' : busy ? ' · lecture des cours…' : ' · glissez pour feuilleter'}</div>
 <div class="rp-go"><button class="btn pri" data-a="rpShare"${ui.rpBusy ? ' disabled' : ''}>${ui.rpBusy ? 'Préparation…' : BR ? 'Partager le PDF' : 'Télécharger le PDF'}</button></div>
 <div class="mut rp-foot">Enregistré aussi dans Téléchargements. Rien ne quitte le téléphone tant que vous ne le partagez pas.</div>
 <h2 class="rp-h">Modèle</h2>

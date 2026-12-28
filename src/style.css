@@ -1591,3 +1591,9 @@ i.xc{background:#2236D9}i.xi{background:#101114}i.xh{background:#8A8D96}i.xt{bac
 .page.bd.ca .dt-k .link{color:#101114}
 .ca-a{display:flex;flex-wrap:wrap;gap:10px}.ca-del{align-self:flex-start}.ca-f{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.ca-n{margin-top:12px}.page.bd .ca-del.down{color:#C8261B}
 .ca-hi>div{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;font-size:13px}.ca-hi .tk{height:12px;margin:5px 0}
+/* Accès à Internet (reglages/acces-internet.js) : la carte noire qui coupe tout, les services, le choix du premier lancement, la Bourse sans cours */
+.na-all{background:#101114;color:#fff;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer}.na-all b{font-size:17px}.na-all .grow>span{display:block;font-size:13px;color:#C9CBD2;margin-top:3px;line-height:1.35}
+.oled .na-all{border:1px solid #3A3C45}.na-say{font-size:14.5px;line-height:1.45;font-weight:600;margin-top:-6px}
+.na-l .row{min-height:60px;padding:8px 0}.na-l .row:last-child{border-bottom:0}.na-l .grow{font-weight:600}.na-l .sub{font-weight:400;line-height:1.35;margin-top:2px}.na-l.off .row{opacity:.5}
+.na-c{display:block;width:100%;text-align:left;border:1px solid #D9DBE1;border-radius:20px;padding:18px;background:none;font:inherit;color:inherit;cursor:pointer}.na-c b{display:block;font-size:18px}.na-c span{display:block;font-size:14px;line-height:1.42;color:#575A63;margin-top:5px}.na-c.on{border:2px solid #2236D9;padding:17px}
+.na-cut{background:#F4F5F7;border-radius:20px;padding:20px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.na-cut h2{margin:0;font-size:20px}.na-cut p{margin:0;font-size:15px;line-height:1.45;color:#575A63}.na-cut .btn{margin-top:4px}

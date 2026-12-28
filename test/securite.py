@@ -196,6 +196,30 @@ def mode_test(b, err):
     return n
 
 
+# tout est coupé (Réglages › Accès à Internet) : aucun écran ne demande quoi que ce soit dehors. SORTIES : les appels du pont qui mènent à Internet
+BRIDGE_COUPE = BRIDGE_LOG.replace("const base = { bkState", "const base = { netState: () => JSON.stringify({ set: true, at: 1, etat: 'tout' }), bkState")
+GESTES = [('invest', 'refresh', ''), ('invest', 'clForce', ''), ('invest', 'aiBRefresh', ''), ('invest', 'wrapOpen', ''), ('invest', 'rdOpen', ''), ('invest', 'chOpen', ''), ('invest', 'xrOpen', ''), ('invest', 'netOpen', ''), ('settings', 'checkUpd', ''),
+          ('settings', 'aiTest', ''), ('budget', 'aiDaily', ''), ('settings', 'zbOpen', ''), ('settings', 'zbRefresh', ''), ('settings', 'dvNow', ''), ('settings', 'dvNew', ''), ('settings', 'dvGo', ''), ('savings', 'yrOpen', ''), ('home', 'rpOpen', '')]
+SORTIES = ['get', 'post', 'logo', 'aiAsk', 'zbOpen', 'zbRefresh', 'ebCall', 'bkLink', 'bkWrite']
+
+
+def coupe(b, err, m):
+    """Visite un quart des écrans avec tout coupé, puis les gestes qui demandent quelque chose dehors. Rend le nombre d'écrans vus."""
+    pg = b.new_page(viewport={'width': 412, 'height': 900}); pg.add_init_script(BRIDGE_COUPE)
+    pg.on('pageerror', lambda e: err.append('page (tout coupé), ' + OU[0] + ' : ' + str(e)))
+    def rien(nom):
+        L = [x for x in pg.evaluate('() => window.__calls.splice(0)') if x in SORTIES]
+        if L: err.append('tout coupé, ' + nom + ' : ' + ', '.join(sorted(set(L))))
+    n = visite(pg, 'file://' + os.path.join(ROOT, 'web', 'index.html'), ETAT, rien, m)
+    if m == 0:
+        for tab, a, v in GESTES:
+            OU[0] = 'geste ' + a; pg.evaluate("""([t, a, v]) => { const go = (a, v) => { const b = document.createElement('button'); b.dataset.a = a; if (v) b.dataset.v = v;
+              (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }; go('tab', t); go(a, v); }""", [tab, a, v]); pg.wait_for_timeout(150); rien(OU[0]); n += 1
+        pg.wait_for_timeout(2500); rien('au repos')
+        if pg.evaluate("() => localStorage.getItem('solde.cours')"): err.append('tout coupé : des clôtures gardées')
+    pg.close(); return n
+
+
 def reprise(b, err):
     """Reprise par IA (ui/ia/reprise.js) : un document piégé fait rendre du HTML actif à Claude ; rien ne s'exécute, à la relecture comme une fois enregistré."""
     P = PIEGE
@@ -634,6 +658,9 @@ def partie(km):
     k, m = km; err = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        sys.path.insert(0, os.path.join(ROOT, 'test'))
+        import golden as G
+        G.permis(b)
         if k == 1:  # la CSP ne casse rien
             pg = b.new_page(viewport={'width': 412, 'height': 900})
             pg.add_init_script(BRIDGE)
@@ -659,6 +686,7 @@ def partie(km):
                 if r['x'] or r['img']: err.append('injection exécutée ou insérée : ' + nom + ' ' + json.dumps(r))
             n = visite(pg, 'file://' + os.path.join(ROOT, 'dist', 'solde.html'), etat, inj, m)
         elif k == 3: n = mode_test(b, err)  # les vraies données restent à l'écart
+        elif k == 14: n = coupe(b, err, m)  # tout coupé : rien ne part
         elif k == 4: n = reprise(b, err)
         elif k == 5: n = envies(b, err)
         elif k == 10: n = divers(b, err)
@@ -674,10 +702,10 @@ def partie(km):
 
 def main():
     # les parties attendent bien plus qu'elles ne calculent (≈ 1 min de processeur en tout) : douze à la fois, les plus longues d'abord
-    with ProcessPoolExecutor(12) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9)] + [(10, 0), (12, 0), (12, 1), (12, 2), (13, 0), (13, 1), (13, 2), (6, 0), (3, 0), (8, 0), (8, 1), (11, 0), (11, 1), (4, 0), (5, 0), (7, 0)]))
+    with ProcessPoolExecutor(12) as ex: R = list(ex.map(partie, [(k, m) for m in range(4) for k in (1, 2, 9, 14)] + [(10, 0), (12, 0), (12, 1), (12, 2), (13, 0), (13, 1), (13, 2), (6, 0), (3, 0), (8, 0), (8, 1), (11, 0), (11, 1), (4, 0), (5, 0), (7, 0)]))
     err = [e for _, _, L in R for e in L]; n = lambda k: sum(x for j, x, _ in R if j == k)
     for e in err: print('ÉCHEC', e)
-    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(11)} de « Votre année » piégée, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(12)} de locations piégées, {n(13)} de voitures piégées, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
+    print(f'{n(1)} écrans sous CSP, {n(2)} écrans avec {pieger(ETAT)[1]} textes piégés, {n(3)} écrans en mode test, {n(14)} écrans avec tout coupé, {n(4)} écrans de reprise et de capture avec un document piégé, {n(10)} de dates, de gestes et de calculs piégés, {n(11)} de « Votre année » piégée, {n(5)} écrans d\'envies piégées, {n(6)} de biens et dettes piégés, {n(12)} de locations piégées, {n(13)} de voitures piégées, {n(7)} de sauvegardes et de situation piégées, {n(8)} de projets piégés, {n(9)} avec la carte à débit différé piégée')
     print('SÉCURITÉ : tout va bien' if not err else f'SÉCURITÉ : {len(err)} échec(s)')
     sys.exit(1 if err else 0)
 

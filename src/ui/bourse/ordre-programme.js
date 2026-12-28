@@ -13,7 +13,7 @@ function ordQuote(h) {
   const q = S.invest.cache[h.sym], s = isUnlisted(h) ? null : clOf(h.sym), px = q && q.price > 0 ? q.price : s ? s.c[s.c.length - 1] : 0, cur = q && q.cur || s && s.cur || 'EUR', k = fx(cur);
   return px > 0 && k ? { p: px * k, k, px, cur } : null;
 }
-const ordList = to => featOn('prog') ? E.progOrders(S, T(), { q: ordQuote, cash: id => { const a = (S.invest.accounts || []).find(x => x.id === id); return a ? acctCashC(a) : null; } }, to) : [];
+const ordList = to => featOn('prog') && !qtCut() ? E.progOrders(S, T(), { q: ordQuote, cash: id => { const a = (S.invest.accounts || []).find(x => x.id === id); return a ? acctCashC(a) : null; } }, to) : [];
 const ordOf = id => ordList().find(x => x.id === id) || null;
 const ordH = x => S.invest.holdings[x.k];
 const ordN = (n, frac) => frac ? num(n, 3).replace(/,?0+$/, '') : String(n);

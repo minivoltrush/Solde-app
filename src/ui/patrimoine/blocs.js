@@ -9,7 +9,7 @@ function bkItems(D, by) {
   const L = []; if (!D.p.noCpt) { const sent = E.sentOut(S, T()); S.banks.filter(E.counted).forEach((b, k) => L.push({ id: 'c' + k, g: 'cpt', l: b.name, sub: isWallet(b) ? 'carte prépayée' : 'compte courant', v: (b.balance || 0) - (k ? 0 : sent), a: 'histBank', k: b.name })); }
   D.liv.forEach(x => L.push({ id: 's' + x.a.id, g: 'liv', l: x.label, sub: (x.a.bank ? x.a.bank + ' · ' : '') + num(x.r) + ' %', v: x.v, a: 'openSaving', k: S.savings.indexOf(x.a) }));
   if (by === 'line') {
-    S.invest.holdings.forEach((h, k) => { if (h.avId) return; const q = lineEur(h, S.invest.cache[h.sym]); if (q) L.push({ id: 'h' + k, g: 'inv', l: shortName(h), sub: envName(envOf(h)) || 'Bourse', v: Math.round(q.ve * 100), a: 'openDetail', k }); });
+    S.invest.holdings.forEach((h, k) => { if (h.avId || qtCut()) return; const q = lineEur(h, S.invest.cache[h.sym]); if (q) L.push({ id: 'h' + k, g: 'inv', l: shortName(h), sub: envName(envOf(h)) || 'Bourse', v: Math.round(q.ve * 100), a: 'openDetail', k }); });
     (S.invest.accounts || []).forEach(a => { const c = acctCash(a); if (c) L.push({ id: 'e' + a.id, g: 'inv', l: 'Espèces ' + envName(a.env), sub: a.bank || '', v: Math.round(c * 100), a: 'openAcct', k: a.id }); });
   } else D.pea.envs.forEach(x => { const A2 = (S.invest.accounts || []).filter(a => a.env === x.env); L.push({ id: 'i' + x.env, g: 'inv', l: envName(x.env) || 'Bourse', sub: x.n + ' ligne' + (x.n > 1 ? 's' : ''), v: x.v, a: A2.length === 1 ? 'openAcct' : 'tab', k: A2.length === 1 ? A2[0].id : 'invest' }); });
   if (D.col) L.push({ id: 'col', g: 'col', l: 'Collection', sub: S.collect.src || 'valeur saisie', v: D.col, a: 'openCollect', k: '' });
@@ -40,8 +40,8 @@ function blocsView() {
   if (!B.rects.length) return `<main class="page">${back}<h1>En blocs</h1><div class="mut">Rien à montrer pour l'instant : ajoutez un compte, un livret ou une ligne de Bourse.</div></main>`;
   const read = o ? `<div class="bk-rd"><i style="background:${BK_G[sel.g][1]}"></i><span class="grow"><b>${esc(o.l)}</b><span class="sub">${esc(o.sub)}</span></span><span class="bk-am"><b>${blE(o.v)}</b><span class="sub">${bkPct(sel.p)}</span></span><button class="btn" data-a="${o.a}" data-v="${esc(o.k)}">Ouvrir</button></div>`
     : `<div class="bk-rd"><span class="grow mut">Touchez un bloc pour le lire.</span></div>`;
-  return `<main class="page bk">${back}<div><div class="dt-k">En blocs, au ${dm(T())}</div><div class="num" style="font-size:52px;line-height:1.05">${blE(B.tot)}</div></div>
-${S.invest.holdings.some(h => !h.avId) ? `<div class="segs">${[['acct', 'Par compte'], ['line', 'Bourse par ligne']].map(([k, l]) => `<button class="seg${by === k ? ' on' : ''}" data-a="bkBy" data-v="${k}" aria-pressed="${by === k}">${l}</button>`).join('')}</div>` : ''}
+  return `<main class="page bk">${back}<div><div class="dt-k">En blocs, au ${dm(T())}</div><div class="num" style="font-size:52px;line-height:1.05">${blE(B.tot)}</div>${qtCut() ? qtMiss() : ''}</div>
+${!qtCut() && S.invest.holdings.some(h => !h.avId) ? `<div class="segs">${[['acct', 'Par compte'], ['line', 'Bourse par ligne']].map(([k, l]) => `<button class="seg${by === k ? ' on' : ''}" data-a="bkBy" data-v="${k}" aria-pressed="${by === k}">${l}</button>`).join('')}</div>` : ''}
 ${bkMosaic(B, ix, W, H, sel && sel.id)}${read}
 <div class="bk-lg">${B.groups.map(g => `<div><i style="background:${BK_G[g.id][1]}"></i><span class="grow">${BK_G[g.id][0]}</span><b>${blE(g.v)}</b><span>${bkPct(g.v / B.tot * 100)}</span></div>`).join('')}</div>${bkSmall(B, ix, neg)}</main>`;
 }

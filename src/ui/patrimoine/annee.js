@@ -14,6 +14,7 @@ const YR_M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 
 const YR_W = 340, YR_H = 284, YR_AR = YR_W / YR_H;
 const yrOn = () => featOn('annee');
 const yrE = c => wrE0(c / 100).replace(/ /g, '\u00a0'), yrA = c => yrE(c).replace(/^\+/, '');
+const yrWait = () => qtCut() ? 'Bourse non comptée : accès aux cours coupé.' : 'Bourse : cours en chargement.';
 const yrFam = g => ({ liv: ['Épargne', '#0F7A36'], inv: ['Bourse', PAMBER], col: ['Collection', '#C2428A'] })[g];
 /* encre lisible sur la couleur d'un bloc */
 const yrInk = c => { const n = parseInt(String(c).slice(1), 16); if (!(n >= 0)) return '#fff'; const L = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; return L > 0.62 ? '#101114' : '#fff'; };
@@ -35,9 +36,9 @@ function yrData(y) {
   const col = D.col ? [{ id: 'col', g: 'col', l: 'Collection', col: '#C2428A', v: days.map(d => d >= t || !CH.length ? D.col : Math.max(0, E.yearStepAt(CH, Math.max(d, CH[0].i)))) }] : [];
   /* clôtures manquantes (premier lancement, hors ligne) : la Bourse d'avant aujourd'hui n'est pas connue ; elle attend, plutôt qu'un faux
      chiffre (sa valeur entière comptée comme gain de l'année) */
-  const invOk = clSyms().every(s => clOf(s)), wait = !invOk && IV.items.some(x => x.v.some(v => v > 0));
+  const invOk = clSyms().every(s => clOf(s)), cut = qtCut(), wait = !cut && !invOk && IV.items.some(x => x.v.some(v => v > 0));
   const items = liv.concat(invOk ? IV.items : [], col), B = E.yearBook(items, days);
-  return { y, t, days, last, today, items, B, IV, wait, on: B.order.length > 0 };
+  return { y, t, days, last, today, items, B, IV, wait, cut, on: B.order.length > 0 };
 }
 /* ce qui ne sert qu'aux cartes : d'où vient la hausse (R), le rendement de la Bourse hors versements, dividendes compris (pct), les intérêts de l'année pas
    encore comptés dans les livrets (due) */
@@ -126,7 +127,7 @@ function yrRiseCard(Y) {
     : put < 0 ? (own < 0 ? 'Vous avez retiré, et vos placements ont reculé.' : hid ? 'Vous avez retiré plus que versé.' : `Vous avez retiré ${min(put)} de plus que versé.`) : own < 0 ? 'Vos placements ont reculé.' : 'Rien n\'a encore bougé.';
   const due = !M.due || hid ? '' : Y.today && Y.t < E.monthDay(Y.y, 11, 31) ? `Et vers le 31 décembre, environ ${yrA(M.due)} d'intérêts.` : `Intérêts de ${Y.y} pas encore comptés dans vos livrets : environ ${yrA(M.due)}.`;
   return [{ th: 'white', id: 'rise', html: `<div class="wr-k wr-in">D'où vient la ${B.delta < 0 ? 'baisse' : 'hausse'}</div><div class="wr-h wr-in" style="--d:60ms">${h}</div>${yrShare(R)}<div>${wrBars(F, 'wr-pod')}</div>
-${due || Y.wait ? `<div class="wr-note">${[due, Y.wait ? 'Bourse : cours en chargement.' : ''].filter(Boolean).join(' ')}</div>` : ''}` }];
+${due || Y.wait || Y.cut ? `<div class="wr-note">${[due, Y.wait || Y.cut ? yrWait() : ''].filter(Boolean).join(' ')}</div>` : ''}` }];
 }
 function yrCards(Y) {
   const life = ylCards(Y); if (!Y.on && !life.length) return yrEmpty(Y.y);
@@ -140,7 +141,7 @@ function yrCards(Y) {
 <div class="yr-big num wr-in" style="--d:60ms" ${hid ? `data-cu="${B.pct || 0}" data-f="pct"` : `data-cu="${B.delta / 100}" data-f="eur0"`}>${hid ? (B.pct != null ? wrPc(B.pct) : '—') : yrE(B.delta)}</div>
 ${!hid && B.pct != null ? `<div class="wr-eur wr-in" style="--d:120ms">${wrPc(B.pct)}</div>` : ''}${yrCurve(Y)}
 <div class="wr-h wr-in" style="--d:500ms">${h1}</div>${ylCount(ylCounts(V), 560)}
-<div class="wr-note wr-in" style="--d:640ms">${wrDot(scope[0].toUpperCase() + scope.slice(1) + ', du ' + day0 + ' ' + (Y.today ? 'au ' + dm(Y.t) : 'au 31 décembre'))} Hors comptes courants.${Y.wait ? ' Bourse : cours en chargement.' : ''}</div>` });
+<div class="wr-note wr-in" style="--d:640ms">${wrDot(scope[0].toUpperCase() + scope.slice(1) + ', du ' + day0 + ' ' + (Y.today ? 'au ' + dm(Y.t) : 'au 31 décembre'))} Hors comptes courants.${Y.wait || Y.cut ? ' ' + yrWait() : ''}</div>` });
     /* 2. l'année rejouée */
     C.push({ th: 'dark', id: 'mo', html: `<div class="wr-k">Rejouer l'année</div>
 <div class="yr-hd"><span id="yr-when">${yrWhen(Y, k)}</span><strong id="yr-tot" class="num">${hid ? (B.tot[0] > 0 ? wrPc((B.tot[k] / B.tot[0] - 1) * 100) : '') : yrA(B.tot[k])}</strong></div>

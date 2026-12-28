@@ -104,16 +104,61 @@ const num = (v, d) => v.toFixed(d === undefined ? 2 : d).replace('.', ',');
 /* Bourse « en chiffres » : frais, plus-values réalisées, argent investi, rythme mensuel (tout en euros) */
 const MOIS_C = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+/* Socle · accès à Internet : ce que l'app a le droit de contacter. La décision est tenue par Android (Acces.java, Net.java : mêmes services,
+   mêmes adresses, à changer ensemble) ; ici, on la lit pour ne rien demander en vain et pour le dire à l'écran.
+   Dépend de : BR.netState, BR.netSet (sinon localStorage, dans un navigateur) ; qtSyms, isUnlisted, CL_KEY (bourse/).
+   Règle : le choix appartient au téléphone, jamais à S (une sauvegarde ou le PC ne rouvre rien). Sans choix et avec des données (app d'avant
+   la 4.4.4) : tout est permis. Première installation : « attend », rien ne part avant le choix. */
+const NET_KEY = 'solde.net', NET_IDS = ['cours', 'change', 'maj', 'insee', 'logos', 'claude', 'zebra', 'banque', 'drive', 'copie'];
+/* à garder comme ADRESSES d'Acces.java */
+const NET_URL = [['https://query1.finance.yahoo.com/', 'cours'], ['https://query2.finance.yahoo.com/', 'cours'], ['https://api.frankfurter.dev/', 'change'], ['https://api.openfigi.com/', 'change'],
+  ['https://api.github.com/repos/minivoltrush/', 'maj'], ['https://bdm.insee.fr/', 'insee'], ['https://api.anthropic.com/', 'claude']];
+/* « Autoriser ce que j'utilise » : ces accès-là s'ouvrent avec leur option, quand on l'allume */
+const NET_LATER = ['logos', 'claude', 'zebra'];
+let NET = null;
+function netRead() {
+  if (NET) return NET; let j = {}; try { j = JSON.parse((BR ? BR.netState && BR.netState() : localStorage.getItem(NET_KEY)) || '{}') || {}; } catch (e) {}
+  return NET = { set: !!j.set, at: j.at || 0, vu: j.vu || {}, L: String(j.etat || '').split(',').filter(Boolean) };
+}
+const netHas = m => netRead().L.includes(m), netAll = () => netHas('tout'), netAsk = () => netHas('attend');
+const netOk = s => !netAll() && !netAsk() && !netHas(s);
+const netOf = url => (NET_URL.find(x => String(url).startsWith(x[0])) || [])[1];
+const netUrl = url => { const s = netOf(url); return !s || netOk(s); };
+function netWrite(L) {
+  const etat = [...new Set(L)].join(); try { if (BR) { if (BR.netSet) BR.netSet(etat); } else localStorage.setItem(NET_KEY, JSON.stringify({ set: true, at: Date.now(), etat })); } catch (e) {}
+  const vu = netRead().vu; NET = { set: true, at: Date.now(), vu, L: L.slice() };
+  if (S && !netAsk()) { netClean(); syncWidgets(); syncNotif(); }
+}
+/* un accès ouvert ou coupé ; « Tout couper » garde le détail pour le jour où on le lève */
+const netPut = (s, on) => netWrite(netRead().L.filter(m => m !== s).concat(on ? [] : [s]));
+const netMaster = cut => netWrite(netRead().L.filter(m => m !== 'tout' && m !== 'attend').concat(cut ? ['tout'] : []));
+/* première installation : rien n'a encore été choisi ni enregistré */
+function netFirst() { if (!S && !demo && !netRead().set && !netRead().L.length) netWrite(['attend']); }
+/* l'option d'une fonction et son accès vont ensemble : l'allumer l'autorise, sauf si tout est coupé */
+const netJoin = (s, on) => { if (netAll()) return false; if (netOk(s) !== !!on) netPut(s, on); return true; };
+/* la Bourse sans cours : ses titres cotés ne se chiffrent plus, et l'app le dit au lieu de compter une partie. Rien d'autre à vérifier ailleurs :
+   les cours gardés sont effacés, et un titre sans cours n'est jamais chiffré (lineEur) */
+const qtCut = () => !!S && !netOk('cours') && qtSyms().length > 0;
+const QT_CUT = 'La Bourse n\'est pas comptée : vous avez coupé l\'accès aux cours.';
+function netClean() {
+  if (!S || netAsk() || netOk('cours') || !S.invest) return; const C = S.invest.cache || {}, own = new Set(S.invest.holdings.filter(isUnlisted).map(h => h.sym)), gone = Object.keys(C).filter(k => !own.has(k)), had = CL ? Object.keys(CL).length : !!localStorage.getItem(CL_KEY());
+  gone.forEach(k => { delete C[k]; }); ui.invError = ''; ui.invOff = false; ui.clFail = []; if (!gone.length && !had) return;
+  CL = {}; try { localStorage.removeItem(CL_KEY()); } catch (e) {} ui.pfs = {}; if (gone.length) try { keep(); } catch (e) {}
+}
 /* Socle · réseau : GET et POST via Android (sinon fetch), sources ouvertes (change BCE, ISIN OpenFIGI, inflation Insee).
-   Dépend de : BR (pont Android). Java : MainActivity.allowed() fixe la liste des hôtes permis.
+   Dépend de : BR (pont Android), netUrl (acces.js). Java : Acces.java fixe la liste des adresses permises et les accès coupés.
    Règle : chaque requête répond par window.__httpDone(id, code, texte) ou expire. */
 const waiting = {}; let reqId = 0;
 window.__httpDone = (id, code, body) => { const w = waiting[id]; delete waiting[id]; if (!w) return; if (code >= 200 && code < 300) return w.ok(body); const er = new Error('HTTP ' + code); er.code = code; er.body = body; w.ko(er); };
+/* un accès coupé : refusé ici, avant même Android */
+const netNo = () => Promise.reject(Object.assign(new Error('accès coupé'), { cut: true }));
 function get(url) {
+  if (!netUrl(url)) return netNo();
   if (BR && BR.get) return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.get(url, id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai')); } }, 15000); });
   return fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
 }
 function post(url, body) {
+  if (!netUrl(url)) return netNo();
   if (BR && BR.post) return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.post(url, body, id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai')); } }, 15000); });
   return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
 }
@@ -138,7 +183,7 @@ const inflNow = () => S.settings.infl != null ? S.settings.infl : S.settings.inf
 const inflSrc = () => S.settings.infl != null ? 'saisie par vous' : S.settings.inflAuto ? 'Insee, ' + MOIS_L[S.settings.inflAuto.m] + ' ' + S.settings.inflAuto.y : 'Insee, octobre 2026';
 /* Socle · icônes des réglages (Tabler Icons, licence MIT) et leurs couleurs. Données seulement. */
 /* Icônes des réglages (Tabler Icons, licence MIT) */
-const ICONS = {"carte": "<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /><path d=\"M3 10l18 0\" /><path d=\"M7 15l.01 0\" /><path d=\"M11 15l2 0\" />", "sit": "<path d=\"M21 17l-18 0\" /><path d=\"M6 10l-3 -3l3 -3\" /><path d=\"M3 7l18 0\" /><path d=\"M18 20l3 -3l-3 -3\" />", "sync": "<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />", "pc": "<path d=\"M3 19h18\" /><path d=\"M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z\" />", "prog": "<path d=\"M12 3v10\" /><path d=\"M8 9l4 4l4 -4\" /><path d=\"M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-4\" />", "calc": "<path d=\"M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /><path d=\"M8 7h8v3h-8z\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />", "help": "<path d=\"M12 21a9 9 0 1 0 0 -18a9 9 0 0 0 0 18\" /><path d=\"M12 17v.01\" /><path d=\"M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4\" />", "ai": "<path d=\"M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z\" /><path d=\"M19 16v4\" /><path d=\"M17 18h4\" />", "options": "<path d=\"M8 9a3 3 0 1 0 0 -6a3 3 0 0 0 0 6\" /><path d=\"M11 6h9\" /><path d=\"M16 21a3 3 0 1 0 0 -6a3 3 0 0 0 0 6\" /><path d=\"M4 18h9\" />", "banks": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M3 21l18 0\" /> <path d=\"M3 10l18 0\" /> <path d=\"M5 6l7 -3l7 3\" /> <path d=\"M4 10l0 11\" /> <path d=\"M20 10l0 11\" /> <path d=\"M8 14l0 3\" /> <path d=\"M12 14l0 3\" /> <path d=\"M16 14l0 3\" />", "monthly": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\" /> <path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\" />", "pay": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8\" /> <path d=\"M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" />", "daily": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17h-11v-14h-2\" /> <path d=\"M6 5l14 1l-1 7h-13\" />", "notif": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\" /> <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\" />", "display": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6\" />", "data": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1\" /> <path d=\"M9 15l3 -3l3 3\" /> <path d=\"M12 12l0 9\" />", "hist": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M12 8l0 4l2 2\" /> <path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\" />", "trips": "<path d=\"M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7\" />", "collect": "<path d=\"M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z\" /><path d=\"M15 4h1a1 1 0 0 1 1 1v3.5\" /><path d=\"M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374\" />", "log": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M13 5h8\" /> <path d=\"M13 9h5\" /> <path d=\"M13 15h8\" /> <path d=\"M13 19h5\" /> <path d=\"M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /> <path d=\"M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />"}, ICOL = {"carte": "#101114", "sit": "#575A63", "sync": "#2236D9", "pc": "#575A63", "prog": "#12907A", "help": "#7B3FB8", "ai": "#C96442", "collect": "#C2428A", "trips": "#0E8A9A", "banks": "#2236D9", "monthly": "#2236D9", "pay": "#0F7A36", "daily": "#0F7A36", "calc": "#2236D9", "notif": "#C8261B", "options": "#101114", "display": "#575A63", "data": "#575A63", "hist": "#575A63", "log": "#575A63"};
+const ICONS = {"net": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M3.6 9h16.8\" /><path d=\"M3.6 15h16.8\" /><path d=\"M11.5 3a17 17 0 0 0 0 18\" /><path d=\"M12.5 3a17 17 0 0 1 0 18\" />", "carte": "<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /><path d=\"M3 10l18 0\" /><path d=\"M7 15l.01 0\" /><path d=\"M11 15l2 0\" />", "sit": "<path d=\"M21 17l-18 0\" /><path d=\"M6 10l-3 -3l3 -3\" /><path d=\"M3 7l18 0\" /><path d=\"M18 20l3 -3l-3 -3\" />", "sync": "<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />", "pc": "<path d=\"M3 19h18\" /><path d=\"M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z\" />", "prog": "<path d=\"M12 3v10\" /><path d=\"M8 9l4 4l4 -4\" /><path d=\"M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-4\" />", "calc": "<path d=\"M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /><path d=\"M8 7h8v3h-8z\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />", "help": "<path d=\"M12 21a9 9 0 1 0 0 -18a9 9 0 0 0 0 18\" /><path d=\"M12 17v.01\" /><path d=\"M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4\" />", "ai": "<path d=\"M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z\" /><path d=\"M19 16v4\" /><path d=\"M17 18h4\" />", "options": "<path d=\"M8 9a3 3 0 1 0 0 -6a3 3 0 0 0 0 6\" /><path d=\"M11 6h9\" /><path d=\"M16 21a3 3 0 1 0 0 -6a3 3 0 0 0 0 6\" /><path d=\"M4 18h9\" />", "banks": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M3 21l18 0\" /> <path d=\"M3 10l18 0\" /> <path d=\"M5 6l7 -3l7 3\" /> <path d=\"M4 10l0 11\" /> <path d=\"M20 10l0 11\" /> <path d=\"M8 14l0 3\" /> <path d=\"M12 14l0 3\" /> <path d=\"M16 14l0 3\" />", "monthly": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\" /> <path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\" />", "pay": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8\" /> <path d=\"M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" />", "daily": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17h-11v-14h-2\" /> <path d=\"M6 5l14 1l-1 7h-13\" />", "notif": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\" /> <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\" />", "display": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6\" />", "data": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1\" /> <path d=\"M9 15l3 -3l3 3\" /> <path d=\"M12 12l0 9\" />", "hist": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M12 8l0 4l2 2\" /> <path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\" />", "trips": "<path d=\"M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7\" />", "collect": "<path d=\"M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z\" /><path d=\"M15 4h1a1 1 0 0 1 1 1v3.5\" /><path d=\"M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374\" />", "log": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M13 5h8\" /> <path d=\"M13 9h5\" /> <path d=\"M13 15h8\" /> <path d=\"M13 19h5\" /> <path d=\"M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /> <path d=\"M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />"}, ICOL = {"carte": "#101114", "sit": "#575A63", "sync": "#2236D9", "pc": "#575A63", "prog": "#12907A", "help": "#7B3FB8", "ai": "#C96442", "collect": "#C2428A", "trips": "#0E8A9A", "banks": "#2236D9", "monthly": "#2236D9", "pay": "#0F7A36", "daily": "#0F7A36", "calc": "#2236D9", "notif": "#C8261B", "options": "#101114", "net": "#101114", "display": "#575A63", "data": "#575A63", "hist": "#575A63", "log": "#575A63"};
 /* la roue des Réglages (tabTop, socle/navigation.js) */
 const GEAR = '<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"/><circle cx="12" cy="12" r="3"/>';
 /* Socle · rendu : render() redessine tout l'écran depuis S et ui, rangées défilantes, icônes des réglages.
@@ -154,18 +199,19 @@ function segsFix() {
     if (!x._init) { x._init = true; x.addEventListener('scroll', upd, { passive: true }); } upd(); });
 }
 function render() {
-  HX.clear(); wiMm = null;
+  HX.clear(); wiMm = null; if (S) netClean();
   if (S && !auditBal) auditBal = audSnap();
   document.documentElement.classList.toggle('oled', !!(S && S.settings && S.settings.oled)); document.documentElement.classList.toggle('demo', demo);
   { const L = (() => { try { return liveState(); } catch (e) { return null; } })(), R = document.documentElement.style; ui.live = L; if (L) { R.setProperty('--cyc', L.col); R.setProperty('--cyc2', L.col2); } else { R.removeProperty('--cyc'); R.removeProperty('--cyc2'); } }
   const app = $('#app'), f = document.activeElement, fid = f && f !== document.body && app.contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) ? (f.id ? '#' + CSS.escape(f.id) : f.dataset.in ? `[data-in="${CSS.escape(f.dataset.in)}"][data-v="${CSS.escape(f.dataset.v || '')}"]${f.dataset.k ? `[data-k="${CSS.escape(f.dataset.k)}"]` : ''}` : '') : f && f.id ? '#' + CSS.escape(f.id) : '', pos = f && f.selectionStart, pos2 = f && f.selectionEnd; /* le champ en cours de saisie garde le curseur et la sélection, avec ou sans id */
   const sh = document.querySelector('.sheet'), top = sh ? sh.scrollTop : 0;
   if (!S) app.innerHTML = onboarding() + sheetHTML();
+  else if (netAsk()) { app.innerHTML = netGate() + (demo ? demoBand() : ''); return; } /* rien ne part, et rien ne s'ouvre, avant le choix (acces-internet.js) */
   else {
     navSee(); const page = { home, budget, savings, invest, settings }[ui.tab](), tabs = Object.entries(TABS), on = navTab(), k = tabs.findIndex(t => t[0] === on);
     app.innerHTML = page +
       (ui.flash && !ui.sheet ? `<div class="flash glass" role="status"><span class="grow" style="font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center">${ui.flash.startsWith('AI:') ? aiIco(18).replace('currentColor', '#C96442') + esc(ui.flash.slice(3)) : esc(ui.flash)}</span>${prev ? '<button class="btn pri" data-a="undo">Annuler</button>' : ''}<button class="btn" data-a="noflash" aria-label="Fermer">×</button></div>` : '') +
-      `<nav class="tabs" aria-label="Navigation"><div class="bar glass"><div class="pill" style="transform:translateX(${k * 100}%)"></div>${tabs.map(([id, l]) => `<button class="tab" data-a="tab" data-v="${id}" aria-current="${on === id ? 'page' : 'false'}">${l}</button>`).join('')}</div>${ui.tab === 'budget' || (ui.tab === 'home' && (!ui.view || ui.view === 'carte')) ? cdW('<button class="fab glass" data-a="newExtra" aria-label="Ajouter une opération exceptionnelle">+</button>', '<button class="fab glass" data-a="buyNew" aria-label="Noter un achat">+</button>') : ui.tab === 'invest' ? '<button class="fab glass" data-a="bourseAdd" aria-label="Ajouter un ordre, une ligne ou un compte">+</button>' : ui.tab === 'savings' && !ui.bd && !ui.view ? '<button class="fab glass" data-a="newSaving" aria-label="Ajouter un livret">+</button>' : ''}</nav>` + sheetHTML();
+      `<nav class="tabs" aria-label="Navigation"><div class="bar glass"><div class="pill" style="transform:translateX(${k * 100}%)"></div>${tabs.map(([id, l]) => `<button class="tab" data-a="tab" data-v="${id}" aria-current="${on === id ? 'page' : 'false'}">${l}</button>`).join('')}</div>${ui.tab === 'budget' || (ui.tab === 'home' && (!ui.view || ui.view === 'carte')) ? cdW('<button class="fab glass" data-a="newExtra" aria-label="Ajouter une opération exceptionnelle">+</button>', '<button class="fab glass" data-a="buyNew" aria-label="Noter un achat">+</button>') : ui.tab === 'invest' ? !netOk('cours') ? '' : '<button class="fab glass" data-a="bourseAdd" aria-label="Ajouter un ordre, une ligne ou un compte">+</button>' : ui.tab === 'savings' && !ui.bd && !ui.view ? '<button class="fab glass" data-a="newSaving" aria-label="Ajouter un livret">+</button>' : ''}</nav>` + sheetHTML();
   }
   if (S) { app.insertAdjacentHTML('beforeend', (demo ? demoBand() : '') + wizHTML() + pwHTML() + avHTML() + bgHTML() + bwHTML() + pickerHTML()); ui.wizSeen = !!(ui.wiz || ui.pw || ui.av || ui.bg || ui.bw); if (ui.picker) pickFilter(); }
   const s2 = document.querySelector('.sheet'); if (s2 && top) s2.scrollTop = top;
@@ -368,6 +414,7 @@ window.soldeLogoDone = (domain, data) => { LOGOS[domain] = { d: data, t: Date.no
 function logoOf(b) {
   const c = LOGOS[b.domain];
   if (c && (c.d || Date.now() - c.t < 3 * 864e5)) return c.d || null;
+  if (!netOk('logos')) return null;
   if (!logoAsk[b.domain]) { logoAsk[b.domain] = 1; if (BR && BR.logo) BR.logo(b.domain); else { const im = new Image(); im.onload = () => window.soldeLogoDone(b.domain, im.naturalWidth >= 32 ? im.src : ''); im.onerror = () => window.soldeLogoDone(b.domain, ''); im.src = 'https://www.google.com/s2/favicons?domain=' + b.domain + '&sz=128'; } }
   return null;
 }
@@ -435,14 +482,14 @@ const CHG = {};
    Règle : une action change ui.tab, ui.sub ou ui.view, rien d'autre à faire. Sans chemin (page ouverte par Android), le retour mène à la page
    au-dessus (navUp). Le nom d'une page est écrit ici, une seule fois. */
 const PAGES = { monthly: 'Chaque mois', pay: 'Paies', daily: 'Dépenses du quotidien', hist: 'Historique des soldes', trips: 'Prévisionnel', prog: 'Épargne programmée', sit: 'Changer de situation',
-  banks: 'Comptes', sync: 'Synchro bancaire', calc: 'Calculs et budgets', notif: 'Notifications', hour: 'Au bon moment', display: 'Affichage', ai: 'Intelligence artificielle', collect: 'Collections', options: 'Fonctions optionnelles', data: 'Sauvegarde et export', pc: 'PC', help: 'Aide', log: 'Journal des versions' };
+  banks: 'Comptes', sync: 'Synchro bancaire', calc: 'Calculs et budgets', notif: 'Notifications', hour: 'Au bon moment', display: 'Affichage', ai: 'Intelligence artificielle', collect: 'Collections', options: 'Fonctions optionnelles', data: 'Sauvegarde et export', net: 'Accès à Internet', pc: 'PC', help: 'Aide', log: 'Journal des versions' };
 /* celles de l'onglet Budget (elles parlent de votre argent) ; les autres sont dans Réglages, ceux de toute l'app */
 const BUDGET_SUBS = ['monthly', 'pay', 'daily', 'hist', 'trips', 'prog', 'sit'];
 const TABS = { home: 'Solde', budget: 'Budget', savings: 'Épargne', invest: 'Bourse' };
 const VIEWS = { carte: 'Votre carte', flux: 'Cash flow', abos: 'Vos abonnements', cmp: 'Comparer les cycles', cycles: 'Fins de cycle', bilan: 'Le bilan', trip: 'Le projet', trecap: 'Récap provisoire', age: 'L\'âge de votre argent', patri: 'Patrimoine', blocs: 'Les blocs', dort: 'L\'argent qui dort', fisc: 'Fiscalité', rapport: 'Bilan de patrimoine', recap: 'Ticket de la semaine', collect: 'Collections', stats: 'En chiffres', xray: 'Contenu de vos ETF', cible: 'Votre cible', chute: 'Et si le marché chutait ?', loc: 'Vos locations', car: 'Voiture' };
 /* une fiche qui s'ouvre d'elle-même (nouveautés, votre année, récap d'un projet, votre semaine en Bourse) : seulement sur l'accueil (ou l'onglet donné), sans page, feuille, assistant ni
    guide ouvert. Jamais par-dessus ce que la personne a commencé : elle n'est alors pas comptée comme vue, et revient à la prochaine ouverture */
-const navCalme = (...T) => ['home', ...T].includes(ui.tab) && !(ui.view || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.bw || ui.av || ui.pw || ui.picker || ui.guide || ui.coach != null);
+const navCalme = (...T) => ['home', ...T].includes(ui.tab) && !(ui.view || ui.sheet || ui.wrap || ui.wiz || ui.bg || ui.bw || ui.av || ui.pw || ui.picker || ui.guide || ui.coach != null || netAsk());
 const navKey = () => ui.tab === 'settings' ? 's:' + (ui.sub || '') + (ui.sub === 'help' && ui.hp ? ':' + ui.hp : '') : ui.tab === 'savings' && ui.bd ? 'bd' : !ui.view ? ui.tab : 'v:' + ui.view + (ui.view === 'flux' ? ui.fxPast ? ':' + ui.fxPast : '' : ui.view === 'trip' || ui.view === 'trecap' ? ':' + ui.tripId : ui.view === 'bilan' ? ':' + ui.bilan : ui.view === 'loc' && ui.loc ? ':' + ui.loc : ui.view === 'car' && ui.car ? ':' + ui.car : '');
 /* la page au-dessus d'une autre, quand on n'est passé par nulle part */
 const navUp = k => k === 's:' ? 'budget' : /^s:help:/.test(k) ? 's:help' : k === 's:hour' ? 's:notif' : /^s:/.test(k) ? BUDGET_SUBS.includes(k.slice(2)) ? 'budget' : 's:' : /^v:(flux|bilan):/.test(k) ? 'v:cycles' : /^v:trecap:/.test(k) ? 'v:trip:' + k.slice(9) : /^v:loc:/.test(k) ? 'v:loc' : /^v:car:/.test(k) ? 'v:car' : { 'v:loc': 'savings', 'v:car': 'savings', 'v:flux': 'budget', 'v:abos': 'budget', 'v:cmp': 's:hist', 'v:cycles': 's:hist', 'v:age': 's:hist', 'v:dort': 'savings', bd: 'savings', 'v:blocs': 'v:patri', 'v:rapport': 'v:patri', 'v:stats': 'invest', 'v:xray': 'invest', 'v:cible': 'invest', 'v:chute': 'invest' }[k] || 'home';
@@ -777,7 +824,7 @@ function liveState() {
 }
 function homeLinks() {
   const out = [], dw = (T() + 4) % 7, fi = fiscHome(), spring = E.fiscSpring(T()); if (fi && spring) out.push(fi);
-  if ((S.savings || []).length || S.invest.holdings.length || (colOn() && S.collect && S.collect.v) || bdHas()) { const D = patriData(), tot = ntTotal(D); out.push(`<button class="row" data-a="view" data-v="patri" style="min-height:52px"><span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">${ui.invOff && D.pea.v ? 'Bourse : ' + qtAge() : ntOn() ? 'ce que vous avez, moins ce que vous devez' : 'comptes, livrets et Bourse'}</span></span><strong>${money(tot)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); }
+  if ((S.savings || []).length || S.invest.holdings.length || (colOn() && S.collect && S.collect.v) || bdHas()) { const D = patriData(), tot = ntTotal(D); out.push(`<button class="row" data-a="view" data-v="patri" style="min-height:52px"><span class="grow" style="font-weight:650">Patrimoine<span class="sub" style="font-weight:400">${qtCut() ? 'sans la Bourse, cours coupés' : ui.invOff && D.pea.v ? 'Bourse : ' + qtAge() : ntOn() ? 'ce que vous avez, moins ce que vous devez' : 'comptes, livrets et Bourse'}</span></span><strong>${money(tot)}</strong><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`); }
   { const r = rvTot(), dn = pdPend().length, dv = pdTot(), inV = (r.approx ? '≈ ' : '') + (dn ? '+' : '') + money(r.v), outV = '−' + money(dv);
     if (r.n || dn) out.push(`<button class="row" data-a="goRecv" style="min-height:56px"><span class="grow" style="font-weight:650">En attente<span class="sub" style="font-weight:400">${[r.n ? r.n + ' à recevoir' : '', r.late ? '<span class="rv-late">' + r.late + ' en retard</span>' : '', dn ? dn + ' à débiter' + ((S.settings.mix || {}).pd ? ' (déduit)' : '') : ''].filter(Boolean).join(' · ')}${(S.settings.mix || {}).pd && dn ? '' : ' · hors reste à vivre'}</span></span><span style="font-weight:650;text-align:right">${r.n ? inV : outV}${r.n && dn ? `<span class="sub" style="font-weight:400">${outV}</span>` : ''}</span><span class="mut" aria-hidden="true" style="font-size:18px;margin-left:6px">›</span></button>`); }
   (S.trips || []).forEach(tr => { const t = T(); if (t < tr.start - 14 || t > tr.end + 60) return; const R = E.tripRun(S, tr, t), put = tripLeft(tr, R, t), over = t > tr.end, spent = E.tripCost(R); if (over && !put && (t > tr.end + 7 || spent <= 0)) return;
@@ -1300,7 +1347,7 @@ function sharePull() {
   if (!shareOn()) return syncShare();
   ui.tab = 'home'; ui.sub = ''; ui.view = null; ui.wrap = null; A.openUpdate(); const f = ui.form;
   f.cap = { img: 'data:image/jpeg;base64,' + b64, L: [], err: '', busy: false, big: false, shown: !S.settings.hidden };
-  if (aiReady()) capRead(f, b64); else f.cap.err = 'Pour lire la capture, il faut votre clé Claude : Réglages › Intelligence artificielle.';
+  if (aiReady()) capRead(f, b64); else f.cap.err = aiHint() && !netOk('claude') ? 'Vous avez coupé l\'accès à Claude (Réglages › Accès à Internet).' : 'Pour lire la capture, il faut votre clé Claude : Réglages › Intelligence artificielle.';
   render();
 }
 async function capRead(f, b64) {
@@ -3306,7 +3353,7 @@ function raGood() {
 }
 function budShort() {
   if (!S.banks.length || !hasLog()) return ''; const t = T(), D = patriData(), H = S.invest.holdings.filter(h => !h.avId), inv = H.length > 0, G = [], off = [], tile = (L, a, v, n, s, g, vd) => buAdd(L, buTile(a, v, n, s, g, '', vd), vd), opt = (L, k, f) => lkAdd(L, k, f, off); let hero = '';
-  const next = (S.trips || []).filter(x => x.end >= t).sort((a, b) => a.start - b.start)[0], line = '+ ajouter un titre', soon = 'dès que les cours seront là', liv = '+ ajouter un livret', sans = { wrap: ['helpOpen', 'wrap'], xray: ['xrOpen', ''], chute: ['chOpen', ''], cible: ['helpOpen', 'cible'] }, bou = k => inv ? [...sans[k], LK[k][0], LK[k][1], AP_VD[k](), soon] : ['newHolding', '', LK[k][0], LK[k][1], AP_VD[k](), line];
+  const next = (S.trips || []).filter(x => x.end >= t).sort((a, b) => a.start - b.start)[0], line = '+ ajouter un titre', soon = 'dès que les cours seront là', liv = '+ ajouter un livret', sans = { wrap: ['helpOpen', 'wrap'], xray: ['xrOpen', ''], chute: ['chOpen', ''], cible: ['helpOpen', 'cible'] }, bou = k => !netOk('cours') ? ['tab', 'invest', LK[k][0], LK[k][1], AP_VD[k](), 'accès aux cours coupé'] : inv ? [...sans[k], LK[k][0], LK[k][1], AP_VD[k](), soon] : ['newHolding', '', LK[k][0], LK[k][1], AP_VD[k](), line];
   /* Récaps : ce qui est passé, à revoir */
   { const L = buList(), big = (a, v, n, s, g, k) => { hero = `<button class="bu-c hi"${k ? ` data-lk="${k}"` : ''} data-a="${a}" data-v="${v}"><span class="bu-ct"><b>${n}</b><span class="sub">${s}</span></span>${k ? `<span class="lk-d">${g}</span>` : g}</button>`; };
     if (E.yearFresh(t)) { const on = yrOn(); if (!on && lkQuiet()) off.push('annee'); else { let Y = null; try { Y = yrData(E.yearOf(t)); } catch (e) {} if (Y && (Y.on || ylAny(Y.y))) { if (on) big('yrOpen', Y.y, 'Votre année ' + Y.y, LK.annee[1], raYear(Y, t, true), 'annee'); else hero = lkTile('annee', 'Votre année ' + Y.y, raYear(Y, t), true); } } }
@@ -3322,17 +3369,17 @@ function budShort() {
     opt(L, 'loc', () => { const N = E.rentals(S).length && featOn('biens') ? loNow() : null; return N && N.A.length ? ['locOpen', '', LK.loc[0], `<span class="${tone(N.tot.left)}">${loS(N.tot.left)}</span> par mois`, raLoc(N)] : N ? ['locOpen', '', LK.loc[0], LK.loc[1], raLoc(null), 'aucune en ce moment'] : ['lwOpen', '', LK.loc[0], LK.loc[1], raLoc(null), '+ ajouter un logement loué']; });
     opt(L, 'car', caTile);
     opt(L, 'cascade', () => { const X = ravNow(); return ['ravOpen', '', LK.cascade[0], 'le reste à vivre, ' + blE(X.v), raCas(X)]; });
-    { const O = H.flatMap(h => (h.orders || []).map(o => o.i)).filter(Boolean), a = O.length ? Math.min(...O) : 0; if (a) { const r = t - a >= 365 ? E.xirr(flowsOf(H).F) : null; tile(L, 'openStats', '', 'La Bourse en chiffres', r == null ? 'gains, frais et habitudes' : `<span class="${tone(r)}">${wrPc(r * 100)}</span> par an`, raStat(H, a)); } else tile(L, 'bourseAdd', '', 'La Bourse en chiffres', 'gains, frais et habitudes', AP_VD.stats(), '+ ajouter un achat'); }
-    opt(L, 'xray', () => { const X = inv && xrData(); return X && X.cos.length ? ['xrOpen', '', LK.xray[0], X.cos.slice(0, 2).map(c => esc(c.l)).join(', ') + '…', raEtf(X)] : X && X.tot ? ['xrOpen', '', LK.xray[0], LK.xray[1], AP_VD.xray(), 'aucun fonds reconnu'] : bou('xray'); });
+    { const O = H.flatMap(h => (h.orders || []).map(o => o.i)).filter(Boolean), a = O.length ? Math.min(...O) : 0; if (inv && !netOk('cours')) tile(L, 'tab', 'invest', 'La Bourse en chiffres', 'gains, frais et habitudes', AP_VD.stats(), 'accès aux cours coupé'); else if (a) { const r = !netOk('cours') ? null : t - a >= 365 ? E.xirr(flowsOf(H).F) : null; tile(L, 'openStats', '', 'La Bourse en chiffres', r == null ? 'gains, frais et habitudes' : `<span class="${tone(r)}">${wrPc(r * 100)}</span> par an`, raStat(H, a)); } else tile(L, 'bourseAdd', '', 'La Bourse en chiffres', 'gains, frais et habitudes', AP_VD.stats(), '+ ajouter un achat'); }
+    opt(L, 'xray', () => { const X = inv && xrData(); return !netOk('cours') ? bou('xray') : X && X.cos.length ? ['xrOpen', '', LK.xray[0], X.cos.slice(0, 2).map(c => esc(c.l)).join(', ') + '…', raEtf(X)] : X && X.tot ? ['xrOpen', '', LK.xray[0], LK.xray[1], AP_VD.xray(), 'aucun fonds reconnu'] : bou('xray'); });
     opt(L, 'age', () => { const M = ageData(); return M ? ['ageOpen', '', LK.age[0], esc(ageWord(M)) + ' avant d\'être dépensé', raAge(M)] : ['ageOpen', '', LK.age[0], LK.age[1], AP_VD.age(), 'après quelques mises à jour']; });
     opt(L, 'dort', () => { const X = dortData(); return X ? ['dortOpen', '', LK.dort[0], X.dz ? blE(X.dz) + ' sur votre compte' : 'rien de trop sur le compte', raDort(X)] : ['dortOpen', '', LK.dort[0], LK.dort[1], AP_VD.dort(), 'après deux cycles suivis']; });
     if (D.liv.length || S.invest.holdings.length || D.col || bdHas()) tile(L, 'view', 'patri', 'Patrimoine', money(ntTotal(D)), raPatri(D)); else tile(L, 'newSaving', '', 'Patrimoine', 'tout ce que vous avez', AP_VD.patri(), liv);
     G.push(['Voir autrement', L]); }
   /* Essayer, préparer : ce qui vient */
   { const L = buList(); tile(L, 'wifOpen', '', 'Et si…\u00a0?', 'essayer une dépense', raWif());
-    opt(L, 'chute', () => { const X = chSum(true); return X ? ['chOpen', '', LK.chute[0], raLow(X.txt), raChute(X)] : bou('chute'); });
+    opt(L, 'chute', () => { const X = netOk('cours') && chSum(true); return X ? ['chOpen', '', LK.chute[0], raLow(X.txt), raChute(X)] : bou('chute'); });
     { const tr = next; if (tr) tile(L, 'openTrip', esc(tr.id), tripIco(tr) + ' ' + raCut(tr.name, 26), tr.start > t ? (tr.start === t + 1 ? 'demain' : 'dans ' + days(tr.start - t)) + ', ' + blE(tr.budget) : tr.end === t ? 'dernier jour' : 'jour ' + (t - tr.start + 1) + ' sur ' + (tr.end - tr.start + 1), raVoy(tr, t)); else tile(L, 'newTrip', '', 'Un voyage, un projet', 'un budget rien que pour lui', raVoy(null, t), '+ en prévoir un'); }
-    opt(L, 'cible', () => { const A = tgAccts(), a = A.find(x => x.set) || A[0]; return a && a.v > 0 ? ['tgOpen', '', LK.cible[0], a.set ? 'la part voulue de chaque titre' : 'à fixer, titre par titre', raBut(a)] : inv && !a ? ['newHolding', '', LK.cible[0], LK.cible[1], AP_VD.cible(), '+ ajouter un deuxième titre'] : bou('cible'); });
+    opt(L, 'cible', () => { const A = tgAccts(), a = A.find(x => x.set) || A[0]; return !netOk('cours') ? bou('cible') : a && a.v > 0 ? ['tgOpen', '', LK.cible[0], a.set ? 'la part voulue de chaque titre' : 'à fixer, titre par titre', raBut(a)] : inv && !a ? ['newHolding', '', LK.cible[0], LK.cible[1], AP_VD.cible(), '+ ajouter un deuxième titre'] : bou('cible'); });
     opt(L, 'envies', () => { const W = wiNow(), x = W[0]; return [...(x ? ['sub', 'trips'] : ['wiNew', '']), LK.envies[0], x ? raCut(x.e.name, 22) + (x.due == null ? '' : x.due <= t ? ', dès maintenant' : ', le\u00a0' + dm(x.due)) : LK.envies[1], raWi(W), x ? '' : '+ en noter une']; });
     { const ok = D.liv.length || projBourse().length, P = !ok ? null : (S.projects || []).map((p, k) => ({ p, k, f: p.goal > 0 ? projInfo(p, true).cur / p.goal : 0 })).sort((a, b) => (a.f >= 1) - (b.f >= 1) || b.f - a.f)[0]; if (P) tile(L, 'projEdit', P.k, raCut(P.p.name || 'Projet', 26), P.f >= 1 ? 'objectif atteint' : Math.floor(P.f * 100) + ' % de ' + blE(P.p.goal), raProj(Math.max(0, Math.min(1, P.f)))); else tile(L, ok ? 'projNew' : 'newSaving', '', 'Un projet d\'épargne', 'un objectif, et sa date', apSvg(raDash(0, 14, 144, 16, 7), 146, 44), ok ? '+ en créer un' : liv); }
     opt(L, 'etale', () => { const on = S.daily && S.daily.on; return [...(on ? ['etNew', ''] : ['sub', 'daily']), LK.etale[0], LK.etale[1], raEt(), !on ? '+ régler le quotidien' : (S.spr || []).length ? '' : '+ en étaler une']; });
@@ -5564,7 +5611,7 @@ Object.assign(A, {
 const projBourse = () => (S.invest.accounts || []).filter(a => a.env !== 'Assurance vie');
 const projBName = a => envName(a.env) + (a.bank ? ' ' + a.bank : '');
 /* valeur d'un compte de Bourse, en centimes : ses lignes au dernier cours (rattachées, sinon même enveloppe et même banque) et ses espèces */
-function projBVal(a) { const t = T(); return Math.round(((S.invest.holdings || []).filter(h => (h.acc ? h.acc === a.id : envOf(h) === a.env && (h.bank || '') === (a.bank || '')) && !h.avId && E.position(h, t).qty > 0).reduce((v, h) => { const L = lineEur(h, S.invest.cache[h.sym]); return v + (L ? L.ve : 0); }, 0) + acctCash(a)) * 100); }
+function projBVal(a) { if (qtCut()) return 0; const t = T(); return Math.round(((S.invest.holdings || []).filter(h => (h.acc ? h.acc === a.id : envOf(h) === a.env && (h.bank || '') === (a.bank || '')) && !h.avId && E.position(h, t).qty > 0).reduce((v, h) => { const L = lineEur(h, S.invest.cache[h.sym]); return v + (L ? L.ve : 0); }, 0) + acctCash(a)) * 100); }
 function projInfo(p, quick) {
   const t = T(), ids = p.accts || [], L = (S.savings || []).filter(a => ids.includes(a.id)), B = projBourse().filter(a => ids.includes('i:' + a.id)), H = quick ? t : t + 1826; /* quick : la valeur d'aujourd'hui seule */
   const lists = L.map(a => E.savingOps(S, a, H)), bv = B.reduce((s, a) => s + projBVal(a), 0);
@@ -5592,7 +5639,7 @@ function projSection() {
     const N = x.steps.length, same = N && x.steps.every(s => s.a === x.steps[0].a), dd = p.date && x.reach ? p.date - x.reach : 0, lag = n => n < 60 ? n + ' jour' + (n > 1 ? 's' : '') : Math.round(n / 30.4) + ' mois';
     const when = !ok && x.reach ? `<span class="prj-w">Atteint le ${dm(x.reach)} ${E.parts(x.reach).y}${p.date ? ` <span class="${dd < 0 ? 'warn-t' : 'up'}">${dd ? lag(Math.abs(dd)) + (dd > 0 ? ' d\'avance' : ' de retard') : 'à la date visée'}</span>` : ''}</span>` : '';
     const rest = ok ? '' : ' · reste ' + money(x.left) + (N ? ', ' + N + ' versement' + (N > 1 ? 's' : '') + (same ? ' de ' + money(x.steps[0].a) : ' prévus') : '');
-    return `<button class="row prj" data-a="projEdit" data-v="${k}"><span class="grow"><span style="display:flex;justify-content:space-between;gap:8px"><span>${esc(p.name || 'Projet')}</span><strong>${money(x.cur)}<span class="mut" style="font-weight:400"> / ${money(p.goal)}</span></strong></span><span class="prj-bar">${(() => { const c = ok ? '#0F7A36' : '#2236D9', lw = p.goal ? Math.max(0, Math.min(100, x.lv / p.goal * 100)) : 0, bw = p.goal ? Math.max(0, Math.min(100 - lw, x.bv / p.goal * 100)) : 0; return `<span style="width:${lw.toFixed(1)}%;background:${c}"></span>${bw ? `<span class="prj-bv" style="width:${bw.toFixed(1)}%;background:${c}"></span>` : ''}${N ? `<span class="prj-n">${N > 24 ? '<i style="flex:1"></i>' : x.steps.map(s => `<i style="flex:${s.part.toFixed(4)}"></i>`).join('')}</span>` : ''}`; })()}</span>${when}${line ? `<span class="sub">${esc(line)}</span>` : ''}<span class="sub">${esc(projAccts(p).join(' + ') || 'Aucun compte')}${x.bv && x.L.length ? ' · dont ' + money(x.bv) + ' en Bourse' : ''}${rest}</span></span></button>`; };
+    return `<button class="row prj" data-a="projEdit" data-v="${k}"><span class="grow"><span style="display:flex;justify-content:space-between;gap:8px"><span>${esc(p.name || 'Projet')}</span><strong>${money(x.cur)}<span class="mut" style="font-weight:400"> / ${money(p.goal)}</span></strong></span><span class="prj-bar">${(() => { const c = ok ? '#0F7A36' : '#2236D9', lw = p.goal ? Math.max(0, Math.min(100, x.lv / p.goal * 100)) : 0, bw = p.goal ? Math.max(0, Math.min(100 - lw, x.bv / p.goal * 100)) : 0; return `<span style="width:${lw.toFixed(1)}%;background:${c}"></span>${bw ? `<span class="prj-bv" style="width:${bw.toFixed(1)}%;background:${c}"></span>` : ''}${N ? `<span class="prj-n">${N > 24 ? '<i style="flex:1"></i>' : x.steps.map(s => `<i style="flex:${s.part.toFixed(4)}"></i>`).join('')}</span>` : ''}`; })()}</span>${when}${line ? `<span class="sub">${esc(line)}</span>` : ''}${x.B.length && qtCut() ? '<span class="sub">Bourse pas comptée : accès aux cours coupé</span>' : ''}<span class="sub">${esc(projAccts(p).join(' + ') || 'Aucun compte')}${x.bv && x.L.length ? ' · dont ' + money(x.bv) + ' en Bourse' : ''}${rest}</span></span></button>`; };
   return `<section><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Projets</h2><button class="link" data-a="projNew" style="font-size:13px">Nouveau projet</button></div>${P.map(card).join('')}<div class="mut" style="font-size:12px">Chaque projet suit la somme des livrets et comptes de Bourse choisis (Bourse au dernier cours, en clair dans la barre). Un compte peut servir à plusieurs projets : il compte alors dans chacun.</div></section>`;
 }
 function projSheet() {
@@ -5601,7 +5648,7 @@ function projSheet() {
     `<div><div class="mut">Objectif</div>${amountBox('pj-goal', f.goal, 'data-in="form" data-v="goal" aria-label="Objectif"', 'slim')}</div>
 ${(() => { const chip = (id, n, v) => { const on = (f.accts || []).includes(id); return `<button class="btn" style="min-height:32px;font-size:12.5px;${on ? 'background:#101114;color:#fff' : ''}" data-a="projAcc" data-v="${esc(id)}" aria-pressed="${on}">${esc(n)} · ${money(v)}</button>`; }, B = projBourse();
   return (L.length ? `<div class="mut">Livrets comptés</div><div style="display:flex;flex-wrap:wrap;gap:6px">${L.map(a => chip(a.id, a.name || (E.SAVING_TYPES[a.type] || {}).label || 'Livret', accInfo(a).v)).join('')}</div>` : '') +
-    (B.length ? `<div class="mut">Comptes de Bourse comptés</div><div style="display:flex;flex-wrap:wrap;gap:6px">${B.map(a => chip('i:' + a.id, projBName(a), projBVal(a))).join('')}</div><div class="mut" style="font-size:12px">Comptés au dernier cours, espèces comprises : leur part peut baisser.</div>` : ''); })()}
+    (B.length ? `<div class="mut">Comptes de Bourse comptés</div><div style="display:flex;flex-wrap:wrap;gap:6px">${B.map(a => chip('i:' + a.id, projBName(a), projBVal(a))).join('')}</div><div class="mut" style="font-size:12px">${qtCut() ? 'Pas comptés tant que l\'accès aux cours est coupé.' : 'Comptés au dernier cours, espèces comprises : leur part peut baisser.'}</div>` : ''); })()}
 ${field('Date cible (facultatif)', 'pj-date', 'date', 'date', `min="${E.iso(T() + 1)}"`)}<div class="mut" style="font-size:12px">Avec une date, l'app calcule ce qu'il faut verser chaque mois. Sans date, elle dit quand vos versements prévus l'atteindront.</div>
 ${f.error ? `<div class="warn">${esc(f.error)}</div>` : ''}<div style="display:flex;justify-content:space-between;align-items:center">${isNew ? '<span></span>' : `<button class="btn danger" data-a="projDel">${ui.projArm ? 'Confirmer' : 'Supprimer'}</button>`}<button class="btn pri" data-a="projSave">Enregistrer</button></div>`;
 }
@@ -5766,7 +5813,8 @@ Object.assign(CHG, {
 const AV_INS = ['Linxea', 'Lucya Cardif', 'Boursorama Vie', 'Fortuneo Vie', 'Placement-direct', 'Yomoni', 'Nalo', 'Ramify', 'Crédit Agricole', 'BNP Paribas', 'Société Générale', 'LCL', "Caisse d'Épargne", 'Crédit Mutuel'];
 const AV_GOLD = '#E0A100', AV_UC = '#2236D9';
 function avUcOf(id) { return S.invest.holdings.map((h, k) => ({ h, k })).filter(x => x.h.avId === id); }
-function ucVal(h) { return Math.round(E.position(h, T()).qty * (h.unlisted ? h.unlisted.price : 0) * 100); }
+/* une unité de compte vaut son prix saisi, ou son dernier cours si elle est cotée (comme avUcAt) */
+function ucVal(h) { const q = (S.invest.cache || {})[h.sym]; return Math.round(E.position(h, T()).qty * (h.unlisted ? h.unlisted.price : q ? q.price * (fx(q.cur) || 1) : 0) * 100); }
 /* unités de compte d'un contrat au jour d, au prix d'aujourd'hui (centimes) ; 0 pour un autre livret */
 const avUcAt = (a, d) => a.type !== 'av' ? 0 : avUcOf(a.id).reduce((s, z) => { const q = (S.invest.cache || {})[z.h.sym], fk = q ? fx(q.cur) || 1 : 1, pr = z.h.unlisted ? z.h.unlisted.price : q ? q.price : 0; return s + Math.round(E.position(z.h, d).qty * pr * fk * 100); }, 0);
 function openAv(k) {
@@ -7997,6 +8045,7 @@ function lineSpark(h, q, k) {
   return sparkline(V, V && q.price >= V[0], fk ? (h.pru || E.position(h).pru) / fk : 0, k);
 }
 function invest() {
+  if (!netOk('cours') && !(S.invest.holdings.length && !qtSyms().length)) return investCut();
   if (ui.view === 'stats') return statsView();
   if (ui.view === 'xray') { if (!xrOn()) ui.view = null; else return xrView(); }
   if (ui.view === 'cible') { if (!tgOn() || !tgAccts().length) ui.view = null; else return tgView(); }
@@ -8068,6 +8117,7 @@ function pfMs(P) {
    refaite quand elles se complètent (clSync vide ui.pfs). Sans série pour un titre, la synchronisation est lancée et la courbe attend. */
 function loadPf(range) {
   ui.pfs = ui.pfs || {}; if (ui.pfs[range]) return ui.pfs[range];
+  if (qtCut()) return { range, busy: false, pts: [], failed: [] };
   const syms = clSyms(), miss = syms.filter(s => !clOf(s) && !(ui.clFail || []).includes(s));
   if (miss.length) { clSync(false); return ui.pfs[range] = { range, busy: true }; }
   if (!clRun && syms.some(s => clOf(s) && Date.now() - clOf(s).t > 3600000 && !(ui.clFail || []).includes(s))) setTimeout(() => clSync(false), 0);
@@ -8131,9 +8181,9 @@ const QT_GAP = 60000, QT_OLD = 600000;
 /* des cours manquent ou ont plus de dix minutes : à relire pour l'accueil et Patrimoine, qui comptent la Bourse sans qu'on l'ouvre */
 const qtOld = () => !!S && qtSyms().some(s => !S.invest.cache[s] || Date.now() - S.invest.cache[s].t > QT_OLD);
 /* appelé par le dessin de Patrimoine : un essai par minute au plus (hors connexion, chaque essai redessine la page) */
-function qtFresh() { if (!ui.invBusy && qtOld() && Date.now() - (ui.qtTry || 0) >= QT_GAP) { ui.qtTry = Date.now(); setTimeout(() => refresh(false), 0); } }
+function qtFresh() { if (netOk('cours') && !ui.invBusy && qtOld() && Date.now() - (ui.qtTry || 0) >= QT_GAP) { ui.qtTry = Date.now(); setTimeout(() => refresh(false), 0); } }
 async function refresh(force, full, calm) {
-  if (!S || ui.invBusy || !S.invest.holdings.length) return;
+  if (!S || ui.invBusy || !S.invest.holdings.length || !netOk('cours')) return;
   const C0 = S.invest.cache; S.invest.holdings.filter(isUnlisted).forEach(h => { C0[h.sym] = manualQuote(h); });
   const stale = qtSyms().filter(s => force || !C0[s] || Date.now() - C0[s].t > QT_GAP);
   if (stale.length) {
@@ -8154,11 +8204,11 @@ async function refresh(force, full, calm) {
 const qtWhen = ms => { const d = new Date(ms), h = d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0'); return d.toDateString() === new Date().toDateString() ? 'de ' + h : 'du ' + d.getDate() + ' ' + MOIS[d.getMonth()] + ' à ' + h; };
 /* l'âge des cours, à droite du titre (Bourse, Patrimoine) ; '' sans titre coté */
 function qtAge() {
-  if (!qtSyms().length) return ''; if (ui.invBusy) return 'mise à jour…'; const o = qtOldest(); if (o == null) return 'cours non chargés';
+  if (!qtSyms().length || qtCut()) return ''; if (ui.invBusy) return 'mise à jour…'; const o = qtOldest(); if (o == null) return 'cours non chargés';
   const m = Math.max(0, Math.round((Date.now() - o) / 60000)); return ui.invOff || m >= 1440 ? 'cours ' + qtWhen(o) : 'cours d\'il y a ' + (m < 60 ? Math.max(1, m) + ' min' : Math.round(m / 60) + ' h');
 }
 /* Patrimoine : un titre sans aucun cours n'est pas compté dans le total, on le dit */
-const qtMiss = () => ui.invError ? `<div class="warn" style="margin-top:10px">${esc(ui.invError)}</div>` : '';
+const qtMiss = () => qtCut() ? `<div class="warn" style="margin-top:10px">${QT_CUT} <button class="link" data-a="sub" data-v="net" style="font-size:inherit;min-height:0">Changer</button></div>` : ui.invError ? `<div class="warn" style="margin-top:10px">${esc(ui.invError)}</div>` : '';
 /* titres trouvés pour un nom, un symbole ou un ISIN : [{ sym, name, ex, type }] */
 async function findTitles(q) {
   const isin = /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(q.toUpperCase()); let j = { quotes: [] };
@@ -8172,7 +8222,7 @@ async function search() {
   try {
     ui.search.results = await findTitles(q);
     if (!ui.search.results.length) ui.search.error = 'Aucun résultat.';
-  } catch (e) { ui.search.error = BR ? 'Recherche impossible : vérifiez la connexion.' : 'La recherche fonctionne dans l\'app Android. Ici, saisissez le symbole (ex. CW8.PA).'; }
+  } catch (e) { ui.search.error = e && e.cut ? 'Recherche impossible : vous avez coupé l\'accès aux cours (Réglages › Accès à Internet).' : BR ? 'Recherche impossible : vérifiez la connexion.' : 'La recherche fonctionne dans l\'app Android. Ici, saisissez le symbole (ex. CW8.PA).'; }
   ui.search.busy = false; render();
 }
 /* Bourse · clôtures gardées sur le téléphone : la série jour par jour de chaque titre (5 ans), lue par les courbes du portefeuille,
@@ -8207,7 +8257,7 @@ async function clFetch(sym, full) {
 /* met les séries à jour (une synchronisation à la fois ; un titre ajouté pendant ce temps est pris au passage) ; force : tout retélécharger.
    Ensuite, courbes et fiche se relisent ; rien n'est redessiné si rien n'a changé. */
 function clSync(force) {
-  if (clRun) return clRun;
+  if (clRun) return clRun; if (!netOk('cours')) return Promise.resolve();
   clRun = (async () => {
     const fail = [], done = new Set(); let got = 0;
     for (;;) {
@@ -8878,7 +8928,7 @@ function ordQuote(h) {
   const q = S.invest.cache[h.sym], s = isUnlisted(h) ? null : clOf(h.sym), px = q && q.price > 0 ? q.price : s ? s.c[s.c.length - 1] : 0, cur = q && q.cur || s && s.cur || 'EUR', k = fx(cur);
   return px > 0 && k ? { p: px * k, k, px, cur } : null;
 }
-const ordList = to => featOn('prog') ? E.progOrders(S, T(), { q: ordQuote, cash: id => { const a = (S.invest.accounts || []).find(x => x.id === id); return a ? acctCashC(a) : null; } }, to) : [];
+const ordList = to => featOn('prog') && !qtCut() ? E.progOrders(S, T(), { q: ordQuote, cash: id => { const a = (S.invest.accounts || []).find(x => x.id === id); return a ? acctCashC(a) : null; } }, to) : [];
 const ordOf = id => ordList().find(x => x.id === id) || null;
 const ordH = x => S.invest.holdings[x.k];
 const ordN = (n, frac) => frac ? num(n, 3).replace(/,?0+$/, '') : String(n);
@@ -9535,7 +9585,7 @@ function wrapCount(root) {
 }
 /* ouvrir : la semaine du récap (ou celle demandée) ; les clôtures se complètent en arrière-plan, Claude est appelé s'il est activé */
 function wrapOpen(mon) {
-  if (!S || !featOn('wrap')) return;
+  if (!S || !featOn('wrap') || !netOk('cours')) return;
   const m = mon != null && isFinite(mon) ? Number(mon) : wrapMonNow();
   ui.wrap = { mon: m, k: 0, amt: false };
   if (m === wrapMonNow() && (S.invest.wrapSeen || 0) < m) { S.invest.wrapSeen = m; save(); }
@@ -9546,7 +9596,7 @@ function wrapAI() { if (!ui.wrap || typeof aiWrap !== 'function') return; const 
 /* la feuille du vendredi : une fois par semaine, du vendredi 17 h 35 au lundi, cours à jour (après la synchronisation des clôtures) */
 let wrapChecking = false;
 async function wrapCheck() {
-  if (!S || !featOn('wrap') || S.settings.wrapPop === false || ui.wrap || wrapChecking || !clSyms().length) return;
+  if (!S || !netOk('cours') || !featOn('wrap') || S.settings.wrapPop === false || ui.wrap || wrapChecking || !clSyms().length) return;
   const t = T(), mon = wrapMonNow(); if (t - mon > 7 || (S.invest.wrapSeen || 0) >= mon) return;
   wrapChecking = true; try { await clSync(false); } catch (e) {} wrapChecking = false;
   if ((ui.clFail || []).some(s => clSyms().includes(s)) || !navCalme('invest')) return;
@@ -9577,7 +9627,7 @@ function wrapCard() {
    leur quantité et leur paire de change ; last : jour du dernier ordre (un ordre depuis lundi : notification sans chiffre) ; seen : lundi
    du dernier récap ouvert (déjà vu : pas de notification). */
 function wrapSnap() {
-  if (!featOn('wrap') || S.settings.wrapN === false) return { on: false };
+  if (!featOn('wrap') || S.settings.wrapN === false || !netOk('cours')) return { on: false };
   const t = T(), L = {}, CL = clLoad(); let last = -1;
   (S.invest.holdings || []).forEach(h => {
     (h.orders || []).forEach(o => { last = Math.max(last, o.i); });
@@ -9866,10 +9916,12 @@ function zbParse(d) {
   return { total, t7: T7, cards: tv(cardsT), sealed: tv(tile(/collection_sealed|scell/i)), graded: tv(tile(/scope=graded|grad/i)), wish: tv(tile(/wishlist/i)), trade: tv(tile(/tradelist|propose/i)),
     series: (d.series || []).map(x => ({ name: x.name, code: x.code, lang: x.lang, block: x.block, prog: (x.prog || []).map(g => { const m = String(g.txt || '').match(/(\d+)\s*\/\s*(\d+)/); return { label: g.label, owned: m ? Number(m[1]) : null, of: m ? Number(m[2]) : null, hint: g.hint }; }) })) };
 }
+/* ouvrir ZebraDex autorise son accès ; rien ne s'ouvre quand tout est coupé */
+const zbNet = () => netJoin('zebra', true) || (ui.flash = 'Tout est coupé dans Réglages › Accès à Internet.', false);
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  zbOpen: () => { BR.zbOpen(); return true; },
-  zbRefresh: () => { if (ui.zbBusy) return; ui.zbBusy = true; ui.zbStep = 0; BR.zbRefresh(); setTimeout(() => { if (ui.zbBusy) { ui.zbBusy = false; ui.zbStep = 0; ui.flash = 'ZebraDex ne répond pas : réessayez ou ouvrez ZebraDex.'; render(); } }, 80000); },
+  zbOpen: () => { if (!zbNet()) return; BR.zbOpen(); return true; },
+  zbRefresh: () => { if (ui.zbBusy || !zbNet()) return; ui.zbBusy = true; ui.zbStep = 0; BR.zbRefresh(); setTimeout(() => { if (ui.zbBusy) { ui.zbBusy = false; ui.zbStep = 0; ui.flash = 'ZebraDex ne répond pas : réessayez ou ouvrez ZebraDex.'; render(); } }, 80000); },
   zbReset: () => { colOf().ctx = ''; save(); ui.flash = 'Le prochain import demandera le montant total'; },
   zbPick: v => { const a = ui.zb[Number(v)], c = colOf(); c.ctx = a.ctx; colSnap(ui.zb, a); colSet(a.v, 'ZebraDex'); ui.sheet = null; ui.flash = 'Collection : ' + fmt(a.v); }
 });
@@ -9940,7 +9992,7 @@ const PGREEN = ['#0F7A36', '#5DAE70', '#A3D3AE', '#1F5E35', '#7DBE8C'], PCOL = [
 const SWATCH = ['#7B4FD6', '#C2428A', '#E0602B', '#C8261B', '#12907A', '#0F7A36', '#4A8FD9', '#575A63'];
 const PBLUE = '#2236D9', PAMBER = '#E0A100', LETTER = { livretA: 'A', ldds: 'D', lep: 'E', jeune: 'J' };
 const pset = () => Object.assign({ mode: 'nuances', mark: 'pastille', borders: false, colors: {}, noCpt: false }, S.settings.patri);
-function peaNow() { let v = 0, c = 0; const e = {}; S.invest.holdings.forEach(h => { if (h.avId) return; const q = S.invest.cache[h.sym], L = lineEur(h, q); if (!L) return; const env = envOf(h), x = e[env] = e[env] || { v: 0, c: 0, n: 0 }; v += L.ve; x.v += L.ve; x.n++; if (L.ce != null) { c += L.ce; x.c += L.ce; } }); (S.invest.accounts || []).forEach(a => { const cs = acctCash(a); if (!cs) return; const x = e[a.env] = e[a.env] || { v: 0, c: 0, n: 0 }; x.v += cs; v += cs; if (x.c) x.c += cs; if (c) c += cs; }); const envs = ENVS.concat('').filter(k => e[k]).map(k => ({ env: k, v: Math.round(e[k].v * 100), g: e[k].c ? Math.round((e[k].v - e[k].c) * 100) : null, n: e[k].n })); return { v: Math.round(v * 100), g: c ? Math.round((v - c) * 100) : null, envs }; }
+function peaNow() { if (qtCut()) return { v: 0, g: null, envs: [] }; /* sans cours, pas de total à moitié : la page dit pourquoi (qtMiss) */ let v = 0, c = 0; const e = {}; S.invest.holdings.forEach(h => { if (h.avId) return; const q = S.invest.cache[h.sym], L = lineEur(h, q); if (!L) return; const env = envOf(h), x = e[env] = e[env] || { v: 0, c: 0, n: 0 }; v += L.ve; x.v += L.ve; x.n++; if (L.ce != null) { c += L.ce; x.c += L.ce; } }); (S.invest.accounts || []).forEach(a => { const cs = acctCash(a); if (!cs) return; const x = e[a.env] = e[a.env] || { v: 0, c: 0, n: 0 }; x.v += cs; v += cs; if (x.c) x.c += cs; if (c) c += cs; }); const envs = ENVS.concat('').filter(k => e[k]).map(k => ({ env: k, v: Math.round(e[k].v * 100), g: e[k].c ? Math.round((e[k].v - e[k].c) * 100) : null, n: e[k].n })); return { v: Math.round(v * 100), g: c ? Math.round((v - c) * 100) : null, envs }; }
 function patriData() {
   const p = pset(), liv = (S.savings || []).map(a => Object.assign(accInfo(a), { a })).sort((x, y) => y.v - x.v);
   liv.forEach((x, n) => { x.n = n; x.col = p.mode === 'couleurs' ? (p.colors[x.a.id] || PCOL[n % 5]) : PGREEN[n % 5]; x.letter = (LETTER[x.a.type] || (x.label.replace(/^livret\s+/i, '')[0] || 'L')).toUpperCase(); });
@@ -10050,13 +10102,13 @@ function patri() {
   const grp = (col, body) => p.borders ? `<div style="border:1px solid #D9DBE1;border-left:4px solid ${col};border-radius:14px;padding:0 12px;margin-top:10px">${body}</div>` : body;
   const banks = S.banks.map(b => b.name).join(', ');
   const livRows = D.liv.map((x, i) => line(pmark(x.col, x, p), x.col, x.label, esc(x.a.bank || x.ty.label) + ' · ' + num(x.r) + ' %' + (x.ty.cap ? ' · ' + (x.v >= x.ty.cap ? 'plafond atteint' : Math.round(x.v / x.ty.cap * 100) + ' % du plafond') : ''), x.v, '', true, 'liv:' + i)).join('');
-  const legend = (p.noCpt ? [] : [['Comptes', PBLUE]]).concat(p.mode === 'bloc' ? [['Livrets', '#0F7A36']] : D.liv.map(x => [x.label, p.mark === 'motif' ? cssPat(x.col, x.n) : x.col]), p.mode === 'bloc' || D.pea.envs.length < 2 ? [['Bourse', PAMBER]] : D.pea.envs.map(x => [x.env === 'Compte-titres' ? 'CTO' : envName(x.env), ENVCOL[x.env] || '#9A9CA3']), D.col ? [['Collection', '#C2428A']] : []);
+  const legend = (p.noCpt ? [] : [['Comptes', PBLUE]]).concat(p.mode === 'bloc' ? [['Livrets', '#0F7A36']] : D.liv.map(x => [x.label, p.mark === 'motif' ? cssPat(x.col, x.n) : x.col]), qtCut() ? [] : p.mode === 'bloc' || D.pea.envs.length < 2 ? [['Bourse', PAMBER]] : D.pea.envs.map(x => [x.env === 'Compte-titres' ? 'CTO' : envName(x.env), ENVCOL[x.env] || '#9A9CA3']), D.col ? [['Collection', '#C2428A']] : []);
   const IS = ptSeries(D, Z, ui.ptIso), isoK = IS ? ui.ptIso : null;
   const pill = (v, l) => `<span class="badge ${v >= 0 ? 'up' : 'down'}">${signed(v)} ${l}</span>`, last = IS ? IS.v[Z.days.length - 1] : tot;
   /* le gain part du premier jour où tout ce qui compte aujourd'hui était déjà suivi (E.baseDay, comme le bilan PDF) ; jamais avec des cours manquants */
   const livB = D.liv.map((x, i) => ({ v: x.v, V: Z.liv[i] })), BK = isoK === 'liv' ? livB : IS ? [{ v: last, V: IS.v }] : [{ v: D.cpt, V: Z.cpt }, ...livB, { v: D.pea.v, V: Z.pea }, { v: D.col, V: Z.col }], sum = k => BK.reduce((t, b) => t + b.V[k], 0);
-  const wait = (!IS || /^(pea|env)/.test(isoK)) && D.pea.v > 0 && (!Z.loaded || Z.part), kb = wait ? null : E.baseDay(BK), k30 = Z.days.findIndex(d => d >= T() - 30), since = i => 'depuis le ' + dm(i) + (E.parts(i).y === E.parts(T()).y ? '' : ' ' + E.parts(i).y);
-  const gains = kb == null ? (wait ? '<span class="mut" style="font-size:12px">Évolution affichée une fois tous les cours chargés.</span>' : '') : pill(last - sum(kb), kb ? since(Z.days[kb]) : { '1mo': 'sur 1 mois', '3mo': 'sur 3 mois', '6mo': 'sur 6 mois', '1y': 'sur 1 an', '3y': 'sur 3 ans', '5y': 'sur 5 ans', ytd: 'depuis le 1er janvier' }[r] || since(Z.days[0])) + (r === '1mo' || k30 <= kb ? '' : pill(last - sum(k30), 'sur 30 jours'));
+  const wait = (!IS || /^(pea|env)/.test(isoK)) && (D.pea.v > 0 || qtCut()) && (!Z.loaded || Z.part), kb = wait ? null : E.baseDay(BK), k30 = Z.days.findIndex(d => d >= T() - 30), since = i => 'depuis le ' + dm(i) + (E.parts(i).y === E.parts(T()).y ? '' : ' ' + E.parts(i).y);
+  const gains = kb == null ? (wait && !qtCut() ? '<span class="mut" style="font-size:12px">Évolution affichée une fois tous les cours chargés.</span>' : '') : pill(last - sum(kb), kb ? since(Z.days[kb]) : { '1mo': 'sur 1 mois', '3mo': 'sur 3 mois', '6mo': 'sur 6 mois', '1y': 'sur 1 an', '3y': 'sur 3 ans', '5y': 'sur 5 ans', ytd: 'depuis le 1er janvier' }[r] || since(Z.days[0])) + (r === '1mo' || k30 <= kb ? '' : pill(last - sum(k30), 'sur 30 jours'));
   /* début du suivi (E.trackDay) : comptes et livrets seulement, la Bourse est exacte d'après les ordres */
   const TB = [p.noCpt ? null : { l: 'cpt', from: S.history.length ? S.history[0].i : T(), V: Z.cpt, sure: true }].concat(D.liv.map((x, i) => ({ l: 'liv:' + i, from: x.a.start ? x.a.start.i : null, V: Z.liv[i] }))).filter(Boolean), one = isoK && isoK !== 'liv' ? TB.filter(b => b.l === isoK).map(b => Object.assign({}, b, { sure: true })) : isoK ? TB.filter(b => b.l !== 'cpt') : TB;
   const K = E.trackDay(Z.days, Z.days.map((_, k) => IS ? IS.v[k] : sum(k)), one), nL = K.who.filter(w => w !== 'cpt'); K.cpt = K.who.includes('cpt'); K.liv = nL.length > 0;
@@ -10076,14 +10128,14 @@ ${featOn('fisc') && fiHas() ? '<button class="row" data-a="fiscOpen" data-v="pat
 ${p.noCpt ? '' : grp(PBLUE, line(pmark(PBLUE, null, p), PBLUE, 'Comptes courants', esc(banks || 'Aucune banque') + (cdDue() ? ' · dont ' + money(cdDue()) + ' à débiter, carte' : ' · disponible'), D.cpt, '', false, 'cpt'))}
 ${D.liv.length ? grp('#0F7A36', `${hdr('Épargne réglementée', livT, 'liv')}${livRows}`) : ''}
 ${D.col && D.colCat === 'savings' ? line(pmark('#C2428A', null, p), '#C2428A', 'Collection', 'classée en épargne · ' + esc(S.collect.src || 'valeur saisie'), D.col, (() => { const G = colGain(S.collect); return G ? `<span class="sub ${tone(G.g)}" style="font-weight:650">${signed(G.g)} de plus-value</span>` : ''; })(), true) : ''}
-${S.invest.holdings.length ? grp(PAMBER, D.pea.envs.length < 2 ? line(pmark(PAMBER, null, p), PAMBER, 'Bourse', (D.pea.envs[0] ? esc(envName(D.pea.envs[0].env)) + ' · ' : '') + S.invest.holdings.length + ' ligne' + (S.invest.holdings.length > 1 ? 's' : ''), D.pea.v, D.pea.g !== null ? `<span class="sub ${tone(D.pea.g)}" style="font-weight:650">${signed(D.pea.g)} latents</span>` : '', false, 'pea')
+${qtCut() ? '<div class="row" style="min-height:54px"><span class="grow" style="font-weight:650">Bourse<span class="sub" style="font-weight:400">pas comptée, accès aux cours coupé</span></span></div>' : S.invest.holdings.length ? grp(PAMBER, D.pea.envs.length < 2 ? line(pmark(PAMBER, null, p), PAMBER, 'Bourse', (D.pea.envs[0] ? esc(envName(D.pea.envs[0].env)) + ' · ' : '') + S.invest.holdings.length + ' ligne' + (S.invest.holdings.length > 1 ? 's' : ''), D.pea.v, D.pea.g !== null ? `<span class="sub ${tone(D.pea.g)}" style="font-weight:650">${signed(D.pea.g)} latents</span>` : '', false, 'pea')
   : hdr('Bourse', D.pea.v, 'pea') + D.pea.envs.map((x, i) => line(pmark(ENVCOL[x.env] || '#9A9CA3', null, p), ENVCOL[x.env] || '#9A9CA3', envName(x.env), x.n + ' ligne' + (x.n > 1 ? 's' : ''), x.v, x.g !== null ? `<span class="sub ${tone(x.g)}" style="font-weight:650">${signed(x.g)} latents</span>` : '', true, 'env:' + i)).join('')) : ''}
 ${D.col && !D.colCat ? grp('#C2428A', line(pmark('#C2428A', null, p), '#C2428A', 'Collection', esc(S.collect.src || 'valeur saisie') + ' · ' + (S.collect.t ? 'mise à jour le ' + dm(E.toDay(new Date(S.collect.t).toISOString().slice(0, 10))) : ''), D.col, (() => { const G = colGain(S.collect); return G ? `<span class="sub ${tone(G.g)}" style="font-weight:650">${signed(G.g)} de plus-value</span>` : ''; })(), false, 'col')) : ''}
 ${D.col && D.colCat === 'invest' ? line(pmark('#C2428A', null, p), '#C2428A', 'Collection', 'classée en Bourse · ' + esc(S.collect.src || 'valeur saisie'), D.col, (() => { const G = colGain(S.collect); return G ? `<span class="sub ${tone(G.g)}" style="font-weight:650">${signed(G.g)} de plus-value</span>` : ''; })(), true) : ''}
 <h2 style="margin-top:20px">Disponibilité</h2>
-<div class="two"><div><div class="mut">Mobilisable tout de suite</div><div class="num" style="font-size:30px">${money(D.cpt + livT)}</div><div class="sub">${p.noCpt ? 'livrets' : 'comptes et livrets'}</div></div><div><div class="mut">Investi</div><div class="num" style="font-size:30px">${money(D.pea.v + (D.colCat === 'invest' ? D.col : 0))}</div><div class="sub">varie avec les marchés</div></div></div>
+<div class="two"><div><div class="mut">Mobilisable tout de suite</div><div class="num" style="font-size:30px">${money(D.cpt + livT)}</div><div class="sub">${p.noCpt ? 'livrets' : 'comptes et livrets'}</div></div><div><div class="mut">Investi</div><div class="num" style="font-size:30px">${qtCut() ? '–' : money(D.pea.v + (D.colCat === 'invest' ? D.col : 0))}</div><div class="sub">${qtCut() ? 'cours coupés' : 'varie avec les marchés'}</div></div></div>
 ${(() => { const G = D.col ? colGain(S.collect) : null, B = D.pea.g; if (G == null && B == null) return ''; const tot2 = (G ? G.g : 0) + (B || 0); return `<div style="border:1.5px solid #E3E4E8;border-radius:14px;padding:10px 12px;margin-top:12px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span class="mut">Plus-values latentes</span><strong class="${tone(tot2)}" style="font-size:20px">${signed(tot2)}</strong></div><div class="sub" style="margin-top:2px">${[B != null ? 'Bourse ' + signed(B) : '', G ? 'Collection ' + signed(G.g) + ' (' + (G.p >= 0 ? '+' : '−') + num(Math.abs(G.p), 0) + ' % sur ' + money(G.cost) + ' d\'achat)' : ''].filter(Boolean).join(' · ')}. Comprises dans le patrimoine ; gagnées seulement à la vente.</div></div>`; })()}
-<div class="mut" style="font-size:12px;margin-top:16px">${p.noCpt ? 'Comptes courants masqués.' : cdW('Comptes : soldes saisis', 'Comptes : soldes saisis puis calculés') + (S.history.length ? ', suivis depuis le ' + dm(S.history[0].i) + ' ' + E.parts(S.history[0].i).y + '.' : '.')} Bourse : ${S.invest.holdings.some(h => h.orders && h.orders.length) ? 'd\'après vos ordres' : 'quantités actuelles'}${Z.loaded ? '' : ', courbe en chargement'}.</div></main>`;
+<div class="mut" style="font-size:12px;margin-top:16px">${p.noCpt ? 'Comptes courants masqués.' : cdW('Comptes : soldes saisis', 'Comptes : soldes saisis puis calculés') + (S.history.length ? ', suivis depuis le ' + dm(S.history[0].i) + ' ' + E.parts(S.history[0].i).y + '.' : '.')} ${qtCut() ? 'Bourse : pas comptée' : `Bourse : ${S.invest.holdings.some(h => h.orders && h.orders.length) ? 'd\'après vos ordres' : 'quantités actuelles'}${Z.loaded ? '' : ', courbe en chargement'}`}.</div></main>`;
 }
 function patriSheet() {
   const D = patriData(), p = D.p;
@@ -10218,7 +10270,7 @@ function bkItems(D, by) {
   const L = []; if (!D.p.noCpt) { const sent = E.sentOut(S, T()); S.banks.filter(E.counted).forEach((b, k) => L.push({ id: 'c' + k, g: 'cpt', l: b.name, sub: isWallet(b) ? 'carte prépayée' : 'compte courant', v: (b.balance || 0) - (k ? 0 : sent), a: 'histBank', k: b.name })); }
   D.liv.forEach(x => L.push({ id: 's' + x.a.id, g: 'liv', l: x.label, sub: (x.a.bank ? x.a.bank + ' · ' : '') + num(x.r) + ' %', v: x.v, a: 'openSaving', k: S.savings.indexOf(x.a) }));
   if (by === 'line') {
-    S.invest.holdings.forEach((h, k) => { if (h.avId) return; const q = lineEur(h, S.invest.cache[h.sym]); if (q) L.push({ id: 'h' + k, g: 'inv', l: shortName(h), sub: envName(envOf(h)) || 'Bourse', v: Math.round(q.ve * 100), a: 'openDetail', k }); });
+    S.invest.holdings.forEach((h, k) => { if (h.avId || qtCut()) return; const q = lineEur(h, S.invest.cache[h.sym]); if (q) L.push({ id: 'h' + k, g: 'inv', l: shortName(h), sub: envName(envOf(h)) || 'Bourse', v: Math.round(q.ve * 100), a: 'openDetail', k }); });
     (S.invest.accounts || []).forEach(a => { const c = acctCash(a); if (c) L.push({ id: 'e' + a.id, g: 'inv', l: 'Espèces ' + envName(a.env), sub: a.bank || '', v: Math.round(c * 100), a: 'openAcct', k: a.id }); });
   } else D.pea.envs.forEach(x => { const A2 = (S.invest.accounts || []).filter(a => a.env === x.env); L.push({ id: 'i' + x.env, g: 'inv', l: envName(x.env) || 'Bourse', sub: x.n + ' ligne' + (x.n > 1 ? 's' : ''), v: x.v, a: A2.length === 1 ? 'openAcct' : 'tab', k: A2.length === 1 ? A2[0].id : 'invest' }); });
   if (D.col) L.push({ id: 'col', g: 'col', l: 'Collection', sub: S.collect.src || 'valeur saisie', v: D.col, a: 'openCollect', k: '' });
@@ -10249,8 +10301,8 @@ function blocsView() {
   if (!B.rects.length) return `<main class="page">${back}<h1>En blocs</h1><div class="mut">Rien à montrer pour l'instant : ajoutez un compte, un livret ou une ligne de Bourse.</div></main>`;
   const read = o ? `<div class="bk-rd"><i style="background:${BK_G[sel.g][1]}"></i><span class="grow"><b>${esc(o.l)}</b><span class="sub">${esc(o.sub)}</span></span><span class="bk-am"><b>${blE(o.v)}</b><span class="sub">${bkPct(sel.p)}</span></span><button class="btn" data-a="${o.a}" data-v="${esc(o.k)}">Ouvrir</button></div>`
     : `<div class="bk-rd"><span class="grow mut">Touchez un bloc pour le lire.</span></div>`;
-  return `<main class="page bk">${back}<div><div class="dt-k">En blocs, au ${dm(T())}</div><div class="num" style="font-size:52px;line-height:1.05">${blE(B.tot)}</div></div>
-${S.invest.holdings.some(h => !h.avId) ? `<div class="segs">${[['acct', 'Par compte'], ['line', 'Bourse par ligne']].map(([k, l]) => `<button class="seg${by === k ? ' on' : ''}" data-a="bkBy" data-v="${k}" aria-pressed="${by === k}">${l}</button>`).join('')}</div>` : ''}
+  return `<main class="page bk">${back}<div><div class="dt-k">En blocs, au ${dm(T())}</div><div class="num" style="font-size:52px;line-height:1.05">${blE(B.tot)}</div>${qtCut() ? qtMiss() : ''}</div>
+${!qtCut() && S.invest.holdings.some(h => !h.avId) ? `<div class="segs">${[['acct', 'Par compte'], ['line', 'Bourse par ligne']].map(([k, l]) => `<button class="seg${by === k ? ' on' : ''}" data-a="bkBy" data-v="${k}" aria-pressed="${by === k}">${l}</button>`).join('')}</div>` : ''}
 ${bkMosaic(B, ix, W, H, sel && sel.id)}${read}
 <div class="bk-lg">${B.groups.map(g => `<div><i style="background:${BK_G[g.id][1]}"></i><span class="grow">${BK_G[g.id][0]}</span><b>${blE(g.v)}</b><span>${bkPct(g.v / B.tot * 100)}</span></div>`).join('')}</div>${bkSmall(B, ix, neg)}</main>`;
 }
@@ -10276,6 +10328,7 @@ const YR_M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 
 const YR_W = 340, YR_H = 284, YR_AR = YR_W / YR_H;
 const yrOn = () => featOn('annee');
 const yrE = c => wrE0(c / 100).replace(/ /g, '\u00a0'), yrA = c => yrE(c).replace(/^\+/, '');
+const yrWait = () => qtCut() ? 'Bourse non comptée : accès aux cours coupé.' : 'Bourse : cours en chargement.';
 const yrFam = g => ({ liv: ['Épargne', '#0F7A36'], inv: ['Bourse', PAMBER], col: ['Collection', '#C2428A'] })[g];
 /* encre lisible sur la couleur d'un bloc */
 const yrInk = c => { const n = parseInt(String(c).slice(1), 16); if (!(n >= 0)) return '#fff'; const L = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; return L > 0.62 ? '#101114' : '#fff'; };
@@ -10297,9 +10350,9 @@ function yrData(y) {
   const col = D.col ? [{ id: 'col', g: 'col', l: 'Collection', col: '#C2428A', v: days.map(d => d >= t || !CH.length ? D.col : Math.max(0, E.yearStepAt(CH, Math.max(d, CH[0].i)))) }] : [];
   /* clôtures manquantes (premier lancement, hors ligne) : la Bourse d'avant aujourd'hui n'est pas connue ; elle attend, plutôt qu'un faux
      chiffre (sa valeur entière comptée comme gain de l'année) */
-  const invOk = clSyms().every(s => clOf(s)), wait = !invOk && IV.items.some(x => x.v.some(v => v > 0));
+  const invOk = clSyms().every(s => clOf(s)), cut = qtCut(), wait = !cut && !invOk && IV.items.some(x => x.v.some(v => v > 0));
   const items = liv.concat(invOk ? IV.items : [], col), B = E.yearBook(items, days);
-  return { y, t, days, last, today, items, B, IV, wait, on: B.order.length > 0 };
+  return { y, t, days, last, today, items, B, IV, wait, cut, on: B.order.length > 0 };
 }
 /* ce qui ne sert qu'aux cartes : d'où vient la hausse (R), le rendement de la Bourse hors versements, dividendes compris (pct), les intérêts de l'année pas
    encore comptés dans les livrets (due) */
@@ -10388,7 +10441,7 @@ function yrRiseCard(Y) {
     : put < 0 ? (own < 0 ? 'Vous avez retiré, et vos placements ont reculé.' : hid ? 'Vous avez retiré plus que versé.' : `Vous avez retiré ${min(put)} de plus que versé.`) : own < 0 ? 'Vos placements ont reculé.' : 'Rien n\'a encore bougé.';
   const due = !M.due || hid ? '' : Y.today && Y.t < E.monthDay(Y.y, 11, 31) ? `Et vers le 31 décembre, environ ${yrA(M.due)} d'intérêts.` : `Intérêts de ${Y.y} pas encore comptés dans vos livrets : environ ${yrA(M.due)}.`;
   return [{ th: 'white', id: 'rise', html: `<div class="wr-k wr-in">D'où vient la ${B.delta < 0 ? 'baisse' : 'hausse'}</div><div class="wr-h wr-in" style="--d:60ms">${h}</div>${yrShare(R)}<div>${wrBars(F, 'wr-pod')}</div>
-${due || Y.wait ? `<div class="wr-note">${[due, Y.wait ? 'Bourse : cours en chargement.' : ''].filter(Boolean).join(' ')}</div>` : ''}` }];
+${due || Y.wait || Y.cut ? `<div class="wr-note">${[due, Y.wait || Y.cut ? yrWait() : ''].filter(Boolean).join(' ')}</div>` : ''}` }];
 }
 function yrCards(Y) {
   const life = ylCards(Y); if (!Y.on && !life.length) return yrEmpty(Y.y);
@@ -10402,7 +10455,7 @@ function yrCards(Y) {
 <div class="yr-big num wr-in" style="--d:60ms" ${hid ? `data-cu="${B.pct || 0}" data-f="pct"` : `data-cu="${B.delta / 100}" data-f="eur0"`}>${hid ? (B.pct != null ? wrPc(B.pct) : '—') : yrE(B.delta)}</div>
 ${!hid && B.pct != null ? `<div class="wr-eur wr-in" style="--d:120ms">${wrPc(B.pct)}</div>` : ''}${yrCurve(Y)}
 <div class="wr-h wr-in" style="--d:500ms">${h1}</div>${ylCount(ylCounts(V), 560)}
-<div class="wr-note wr-in" style="--d:640ms">${wrDot(scope[0].toUpperCase() + scope.slice(1) + ', du ' + day0 + ' ' + (Y.today ? 'au ' + dm(Y.t) : 'au 31 décembre'))} Hors comptes courants.${Y.wait ? ' Bourse : cours en chargement.' : ''}</div>` });
+<div class="wr-note wr-in" style="--d:640ms">${wrDot(scope[0].toUpperCase() + scope.slice(1) + ', du ' + day0 + ' ' + (Y.today ? 'au ' + dm(Y.t) : 'au 31 décembre'))} Hors comptes courants.${Y.wait || Y.cut ? ' ' + yrWait() : ''}</div>` });
     /* 2. l'année rejouée */
     C.push({ th: 'dark', id: 'mo', html: `<div class="wr-k">Rejouer l'année</div>
 <div class="yr-hd"><span id="yr-when">${yrWhen(Y, k)}</span><strong id="yr-tot" class="num">${hid ? (B.tot[0] > 0 ? wrPc((B.tot[k] / B.tot[0] - 1) * 100) : '') : yrA(B.tot[k])}</strong></div>
@@ -10720,7 +10773,7 @@ const rpRanges = o => [...new Set([o.range, ptPf(o.range), '1y', '1mo'])];
 function rpLoad(o) { if (!S.invest.holdings.length) return; rpRanges(o).forEach(r => loadPf(r)); }
 /* le document du modèle choisi : « Présentation » (rpBuild) ou « Comptable » (rpCompta, rapport-compta.js) */
 const rpDoc = o => o.style === 'compta' ? rpCompta(o) : rpBuild(o);
-const rpBusy = o => S.invest.holdings.length && rpRanges(o).some(r => !(ui.pfs || {})[r] || ui.pfs[r].busy);
+const rpBusy = o => !qtCut() && S.invest.holdings.length && rpRanges(o).some(r => !(ui.pfs || {})[r] || ui.pfs[r].busy);
 
 /* ---------- données ---------- */
 function rpData(o) {
@@ -10737,9 +10790,9 @@ function rpData(o) {
   /* livrets : intérêts de l'année, plafond, mouvements */
   const y0 = E.monthDay(E.parts(t).y, 0, 1), liv = D.liv.map(x => Object.assign({}, x, { f30: E.savFlows(x.list, t - 29, t), fY: E.savFlows(x.list, y0, t), f12: E.savFlows(x.list, t - 364, t), clock: x.a.type === 'av' && x.a.av && x.a.av.open ? E.envClock('Assurance vie', x.a.av.open, t, E.parts, E.monthDay) : null }));
   /* Bourse : comptes, lignes, performance */
-  const H = S.invest.holdings.filter(h => !h.avId), live = H.filter(h => E.position(h, t).qty > 0);
+  const H = qtCut() ? [] : S.invest.holdings.filter(h => !h.avId), live = H.filter(h => E.position(h, t).qty > 0);
   const lines = live.map(h => { const q = S.invest.cache[h.sym] || {}, L = lineEur(h, q), P = E.position(h, t); return { h, q, L, qty: P.qty, ve: L ? Math.round(L.ve * 100) : 0, ge: L && L.ge != null ? Math.round(L.ge * 100) : null, gp: L ? L.gp : null, acc: (S.invest.accounts || []).find(a => a.id === h.acc) }; }).sort((a, b) => b.ve - a.ve);
-  const accts = (S.invest.accounts || []).filter(a => a.env !== 'Assurance vie').map(a => {
+  const accts = (qtCut() ? [] : S.invest.accounts || []).filter(a => a.env !== 'Assurance vie').map(a => {
     const L = lines.filter(l => l.h.acc === a.id), cash = Math.round(acctCash(a) * 100), v = L.reduce((s, l) => s + l.ve, 0) + cash, known = L.every(l => l.L && l.L.ce != null), c = L.reduce((s, l) => s + (l.L && l.L.ce != null ? Math.round(l.L.ce * 100) : 0), 0) + cash;
     let dep = null; try { dep = Math.round(netDep(a.id) * 100); } catch (e) {}
     return { a, v, cash, g: known && L.length ? v - c : null, dep, n: L.length, clock: E.envClock(a.env, a.open, t, E.parts, E.monthDay), capDep: a.env === 'PEA' ? depOf(a) : null };
@@ -10841,7 +10894,7 @@ function rpBuild(o, R) {
   newPage();
   cap(X0, 64, 'Solde · bilan de patrimoine', { c: ACC });
   pg.text(X0, 100, doc.fit(o.title || 'Bilan de patrimoine', 'num', 34, CW), { f: 'num', s: 34 });
-  pg.text(X0, 118, 'Situation au ' + dLong(R.t) + (o.sub ? ' · ' + o.sub : ''), { s: 10.5, c: G1 }); pg.mark('Synthèse', 64);
+  pg.text(X0, 118, 'Situation au ' + dLong(R.t) + (qtCut() ? ' · Bourse non comptée' : '') + (o.sub ? ' · ' + o.sub : ''), { s: 10.5, c: G1 }); pg.mark('Synthèse', 64);
   y = 132; pg.line(X0, y, X1, y, { c: INK, lw: .8 });
   /* le total et ses variations */
   y += 22; cap(X0, y, R.bd ? 'Patrimoine financier' : 'Patrimoine total'); pg.text(X0, y + 44, M(R.total), { f: 'num', s: 48 });
@@ -11006,7 +11059,7 @@ function rpCompta(o, R) {
     pg = doc.page();
     if (doc.pages.length === 1) {
       pg.text(X0, 46, 'ÉTAT DU PATRIMOINE', { f: 'sb', s: 13, ls: .6 }); pg.text(X1, 46, 'Arrêté au ' + arr, { f: 'sb', s: 9, a: 'r' });
-      pg.text(X0, 59, doc.fit(o.sub || 'Établi avec Solde à partir des données saisies', 'r', 7.5, CW * .62), { s: 7.5, c: G1 }); pg.text(X1, 59, 'Montants en euros', { s: 7.5, c: G1, a: 'r' });
+      pg.text(X0, 59, doc.fit(o.sub || 'Établi avec Solde à partir des données saisies', 'r', 7.5, CW * .62), { s: 7.5, c: G1 }); pg.text(X1, 59, 'Montants en euros' + (qtCut() ? ' · Bourse non comptée' : ''), { s: 7.5, c: G1, a: 'r' });
       pg.line(X0, 66, X1, 66, { c: INK, lw: 1.1 }); pg.line(X0, 68.2, X1, 68.2, { c: INK, lw: .4 }); y = 74;
     } else { pg.text(X0, 34, 'État du patrimoine au ' + arr, { s: 7, c: G1 }); pg.line(X0, 39, X1, 39, { c: INK, lw: .5 }); y = 46; }
   };
@@ -11182,14 +11235,14 @@ function rapportView() {
   const o = rpOpts(); rpLoad(o);
   let doc = null, err = ''; try { doc = rpDoc(o); } catch (e) { err = e.message; }
   const n = doc ? doc.pages.length : 0, busy = rpBusy(o);
-  const chip = ([k, l]) => { const on = !!o.sec[k], dis = (k === 'lines' || k === 'risk') && !o.sec.inv || k === 'col' && !(colOn() && S.collect && S.collect.v) || k === 'bd' && !bdHas() || k === 'cpt' && !S.banks.length || k === 'inv' && !S.invest.holdings.length || k === 'liv' && !(S.savings || []).length;
+  const chip = ([k, l]) => { const on = !!o.sec[k], dis = (k === 'lines' || k === 'risk') && (!o.sec.inv || qtCut()) || k === 'col' && !(colOn() && S.collect && S.collect.v) || k === 'bd' && !bdHas() || k === 'cpt' && !S.banks.length || k === 'inv' && (!S.invest.holdings.length || qtCut()) || k === 'liv' && !(S.savings || []).length;
     return dis ? '' : `<button class="rp-chip${on ? ' on' : ''}" data-a="rpSec" data-v="${k}" aria-pressed="${on}"><span aria-hidden="true">${on ? '✓' : '+'}</span>${l}</button>`; };
   return `<main class="page rp" style="gap:0">
 ${backLink()}
 <h1 class="rp-t">Bilan de patrimoine</h1>
 <p class="mut rp-lede">Un PDF à envoyer : ce que vous possédez au ${dLong(T())}.</p>
 <div class="rp-prev" aria-label="Aperçu du document">${doc ? doc.pages.map((_, k) => `<div class="rp-pg" role="img" aria-label="Page ${k + 1} sur ${n}">${doc.toSVG(k)}</div>`).join('') : `<div class="warn">Aperçu impossible : ${esc(err)}</div>`}</div>
-<div class="mut rp-n">${n} page${n > 1 ? 's' : ''} · A4${busy ? ' · lecture des cours…' : ' · glissez pour feuilleter'}</div>
+<div class="mut rp-n">${n} page${n > 1 ? 's' : ''} · A4${qtCut() ? ' · sans la Bourse, cours coupés' : busy ? ' · lecture des cours…' : ' · glissez pour feuilleter'}</div>
 <div class="rp-go"><button class="btn pri" data-a="rpShare"${ui.rpBusy ? ' disabled' : ''}>${ui.rpBusy ? 'Préparation…' : BR ? 'Partager le PDF' : 'Télécharger le PDF'}</button></div>
 <div class="mut rp-foot">Enregistré aussi dans Téléchargements. Rien ne quitte le téléphone tant que vous ne le partagez pas.</div>
 <h2 class="rp-h">Modèle</h2>
@@ -11390,6 +11443,7 @@ Object.assign(A, {
 /* Réglages · journal des versions (LOG) : une entrée par version, puces très courtes. Données seulement.
    Lu par : Réglages › Journal des versions, la vérification de mise à jour, et la CI (notes de la release : la 1re entrée). */
 const LOG = [
+  ['4.4.4', '28 déc.', ['Réglages : « Accès à Internet », ce que l\'app contacte, un interrupteur par service, et « Tout couper ».', 'Premier lancement : vous choisissez avant que quoi que ce soit ne sorte du téléphone.', 'Bourse : cours coupés, l\'onglet le dit et le Patrimoine ne la compte plus ; vos lignes sont gardées.', 'Correctif : une unité de compte cotée manquait dans le total de l\'assurance vie.']],
   ['4.4.3.1', '28 déc.', ['Fonctions optionnelles : une barre de recherche en haut de la page.', 'Mode test : les données fictives vont toujours jusqu\'à aujourd\'hui, sans effacer vos essais.']],
   ['4.4.3', '27 déc.', ['Épargne : « Voiture », en option : LOA, LLD, crédit ou comptant, ce que chaque façon vous coûte par mois.', 'Voiture : faites glisser la durée et la revente, le classement suit.', 'Voiture : une location signée se suit ensuite : loyers, kilomètres, fin du contrat, avec un rappel avant.', 'Correctif : une opération qui a une fin prévue se modifie sans attendre cette date.', 'Correctif : jusque-là, elle compte bien dans un mois ordinaire.']],
   ['4.4.2', '27 déc.', ['Épargne : « Vos locations », en option : ce qu\'un logement loué vous laisse par mois, une fois tout payé.', 'Locations : vide ou meublé, à votre nom, à plusieurs ou par une société, loyer sur votre compte ou à part.', 'Locations : un guide de démarrage, une question à la fois ; tout se complète ou se change ensuite.', 'Locations : la rentabilité, la fin de vos prêts, et l\'impôt avec les cases à recopier.', 'Correctif : dans l\'Aide, « Voir aussi » pouvait citer deux fois la même page.']],
@@ -11621,6 +11675,7 @@ const UPD_KEY = 'solde.upd', UPD_EVERY = 6 * 36e5;
    (E.updDue : deux fois au plus par version, à 3 jours d'écart ; ce qui a été proposé est gardé hors des données, sous UPD_KEY) */
 async function checkUpdate(manual) {
   if (!BR) { if (manual) { ui.upd = 'La vérification fonctionne dans l\'app Android.'; render(); } return; }
+  if (!netOk('maj')) return;
   if (!manual && S && Date.now() - (S.settings.lastCheck || 0) < UPD_EVERY) return;
   try {
     const r = UPD_SRC.read(JSON.parse(await get(UPD_SRC.url))), newer = !!r.v && E.verNewer(r.v, LOG[0][0]);
@@ -11666,7 +11721,7 @@ function newsSheet() {
 }
 /* sous-page Réglages › Journal des versions */
 function pageLog() {
-  return signHTML() + `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" data-a="checkUpd">Vérifier les mises à jour</button>${ui.upd && ui.upd.v ? `<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(ui.upd.url)}">Télécharger la ${esc(ui.upd.v)}</a>` : ''}</div>${typeof ui.upd === 'string' && ui.upd ? `<div class="mut">${esc(ui.upd)}</div>` : ''}` + logHTML();
+  return signHTML() + (!netOk('maj') ? `<div class="warn">Vous avez coupé la recherche de nouvelles versions. Elles sont sur <a href="${REPO_URL}/releases/latest" rel="noopener" style="color:inherit">la page du projet</a>, dans votre navigateur. <button class="link" data-a="netOpen" style="font-size:inherit;min-height:0">Changer</button></div>` : `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" data-a="checkUpd">Vérifier les mises à jour</button>${ui.upd && ui.upd.v ? `<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(ui.upd.url)}">Télécharger la ${esc(ui.upd.v)}</a>` : ''}</div>${typeof ui.upd === 'string' && ui.upd ? `<div class="mut">${esc(ui.upd)}</div>` : ''}`) + logHTML();
 }
 /* le journal : une ligne par x.x, ou par version avant la 4, à déplier (« Nouveautés » mène à la dernière, ouverte) ; dedans, chaque x.x.X, et sous elle ses correctifs x.x.X.Y, en retrait (E.logTree) */
 function logHTML() {
@@ -11700,25 +11755,25 @@ function settings() {
       calc: (S.settings.wkLine === 'ecart' ? 'Semaine : écart au prévu' : 'Semaine : budget disponible') + (S.daily.carry ? ' · reste gardé' : '') + ' · ' + hActW().join(' h–') + ' h',
       notif: n.on ? (n.weekly ? 'Le lundi' : 'Chaque jour') + ' à ' + n.hour + ' h' + (n.minute ? ' ' + String(n.minute).padStart(2, '0') : '') + ' · ' + kinds + ' types' : 'Désactivées',
       display: S.settings.hidden ? 'Montants masqués' : 'Montants visibles',
-      ai: aiAvail() ? (aiHint() ? (S.settings.ai !== false ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android',
+      ai: aiAvail() ? (aiHint() ? (S.settings.ai !== false && netOk('claude') ? AI_NAME + ' actif · clé sur ce téléphone' : 'Désactivée · clé sur ce téléphone') : 'Votre clé Claude, gardée sur ce téléphone') : 'Dans l\'app Android',
       options: () => { const L = [...['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc'].map(featOn), S.settings.names, S.settings.crop, S.settings.frais, S.settings.oled, S.settings.live, S.settings.ghost, S.settings.cone, S.settings.wkAmt !== false, S.settings.wkSep, S.settings.surplus, S.settings.marks, loOn(), caOn(), S.settings.inspect, colOn()].concat(BR && BR.setShareIn ? [!!S.settings.share] : []), k = L.filter(Boolean).length; return k ? k + ' activée' + (k > 1 ? 's' : '') + ' sur ' + L.length : 'À activer selon vos envies'; },
       collect: S.collect && S.collect.v ? money(S.collect.v) + (S.collect.src ? ' · ' + S.collect.src : '') : 'Cartes, objets : leur valeur dans le patrimoine',
-      data: 'Exporter, importer, export pour une IA', pc: () => mirRowSub(), help: 'Chercher, gestes courants, une page par sujet', log: 'Version ' + LOG[0][0] + ' · ' + LOG.length + ' mises à jour' };
+      data: 'Exporter, importer, export pour une IA', net: () => netSub(), pc: () => mirRowSub(), help: 'Chercher, gestes courants, une page par sujet', log: 'Version ' + LOG[0][0] + ' · ' + LOG.length + ' mises à jour' };
     const on = { sync: syOn(), collect: colOn(), pc: mirAvail() }, beta = { sync: ' · BETA', collect: ' · BETA' };
-    const GROUPS = [['Votre argent', ['banks', 'sync', 'calc']], ['L\'app', ['notif', 'display', 'ai', 'options', 'collect']], ['Données et aide', ['data', 'pc', 'help', 'log']]];
+    const GROUPS = [['Votre argent', ['banks', 'sync', 'calc']], ['L\'app', ['notif', 'display', 'ai', 'options', 'collect']], ['Données et aide', ['data', 'net', 'pc', 'help', 'log']]];
     const row = k => { const x = sub[k]; return `<button class="row" style="min-height:58px;gap:12px" data-a="sub" data-v="${k}">${icon(k)}<span class="grow" style="font-size:15px;font-weight:650">${PAGES[k]}${beta[k] || ''}<span class="sub" style="font-weight:400">${esc(typeof x === 'function' ? x() : x)}</span></span><span class="mut" aria-hidden="true" style="font-size:18px">›</span></button>`; };
     return `<main class="page"><div class="set-t">${backLink()}<button class="link" data-a="hide">${S.settings.hidden ? 'Afficher' : 'Masquer'} les montants</button></div><h1 style="margin-top:-12px">Réglages</h1>${GROUPS.map(([g, ks]) => `<section class="set-g"><h2>${g}</h2><div>${ks.filter(k => on[k] !== false).map(row).join('')}</div></section>`).join('')}<div class="mut" style="font-size:12px">Solde, version ${LOG[0][0]}.</div></main>`;
   }
   if (ui.sub === 'help') { const v = helpView(); if (v) return v; }
   const title = ui.sub === 'data' && ui.ri ? 'Reprendre le passé' : PAGES[ui.sub] + (ui.sub === 'collect' ? ' · BETA' : '');
-  const page = { banks: pageBanks, monthly: pageMonthly, pay: pagePay, daily: pageDaily, notif: pageNotif, hour: pageHour, collect: pageCollect, trips: pageTrips, display: pageDisplay, hist: histPage, calc: pageCalc, ai: aiPage, help: helpPage, options: pageOptions, prog: pageProg, sync: pageSync, log: pageLog, sit: sitPage, data: pageData, pc: pagePC }[ui.sub], body = page ? page() : '';
+  const page = { banks: pageBanks, monthly: pageMonthly, pay: pagePay, daily: pageDaily, notif: pageNotif, hour: pageHour, collect: pageCollect, trips: pageTrips, display: pageDisplay, hist: histPage, calc: pageCalc, ai: aiPage, help: helpPage, options: pageOptions, prog: pageProg, sync: pageSync, log: pageLog, net: pageNet, sit: sitPage, data: pageData, pc: pagePC }[ui.sub], body = page ? page() : '';
   const back = ui.sub === 'data' && ui.ri ? '<button class="link" data-a="riClose" style="align-self:flex-start">‹ Sauvegarde et export</button>' : ui.sub === 'monthly' && S.monthly.length ? `<div class="set-t">${backLink()}<button class="btn pri" data-a="newRule">Ajouter</button></div>` : backLink();
   return `<main class="page">${back}<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">${icon(ui.sub === 'hour' ? 'notif' : ui.sub).replace('class="ico"', 'class="ico big"')}<h1>${title}</h1></div>${ui.sub === 'hist' ? `<button class="row" data-a="view" data-v="cycles"><span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span></span><span class="mut">›</span></button>` : ''}${body}</main>`;
 }
 /* sous-page Réglages › Affichage */
 function pageDisplay() {
   const sw = setSw;
-  return `${sw('Masquer les montants', 'hidden', S.settings.hidden, 'Utile en public. Aussi en haut de la page Réglages.')}${BR && BR.lockAvailable ? sw('Verrouiller l\'app', 'lock', S.settings.lock, BR.lockAvailable() ? 'Empreinte ou code du téléphone à l\'ouverture et après 30 secondes en arrière-plan.' : 'Définissez d\'abord un verrouillage d\'écran sur le téléphone.', BR.lockAvailable() ? '' : 'disabled') : ''}${sw('Logos des banques · BETA', 'logos', S.settings.logos, 'Le téléphone télécharge l\'icône du site de chaque banque (ou via Google, DuckDuckGo), puis la garde en mémoire. Sans icône nette : pastille aux couleurs de la banque. Désactivé : aucun visuel.')}${sw('Rendement réel des livrets', 'realOn', S.settings.real, 'Vos intérêts face à l\'inflation, dans l\'onglet Épargne.')}${S.settings.real ? `<label class="lab" for="infl">Inflation sur un an (%)<input id="infl" class="in" inputmode="decimal" value="${S.settings.infl == null ? '' : num(S.settings.infl, 1)}" placeholder="${num(inflNow(), 1)} (auto)" data-ch="infl"></label><div class="mut" style="font-size:12px">Vide : chiffre officiel mis à jour chaque semaine (${inflSrc()}, ${num(S.settings.inflAuto ? S.settings.inflAuto.v : INFL, 1)} %).</div>` : ''}<button class="row" data-a="sub" data-v="help"><span class="grow">Visite guidée et aide</span><span class="mut">›</span></button>`;
+  return `${sw('Masquer les montants', 'hidden', S.settings.hidden, 'Utile en public. Aussi en haut de la page Réglages.')}${BR && BR.lockAvailable ? sw('Verrouiller l\'app', 'lock', S.settings.lock, BR.lockAvailable() ? 'Empreinte ou code du téléphone à l\'ouverture et après 30 secondes en arrière-plan.' : 'Définissez d\'abord un verrouillage d\'écran sur le téléphone.', BR.lockAvailable() ? '' : 'disabled') : ''}${sw('Logos des banques · BETA', 'logos', S.settings.logos && !netHas('logos'), (netAll() ? 'Rien de nouveau n\'est téléchargé : tout est coupé dans Accès à Internet. ' : '') + 'Le téléphone télécharge l\'icône du site de chaque banque (ou via Google, DuckDuckGo), puis la garde en mémoire. Sans icône nette : pastille aux couleurs de la banque. Désactivé : aucun visuel.', netAll() ? 'disabled' : '')}${sw('Rendement réel des livrets', 'realOn', S.settings.real, 'Vos intérêts face à l\'inflation, dans l\'onglet Épargne.')}${S.settings.real ? `<label class="lab" for="infl">Inflation sur un an (%)<input id="infl" class="in" inputmode="decimal" value="${S.settings.infl == null ? '' : num(S.settings.infl, 1)}" placeholder="${num(inflNow(), 1)} (auto)" data-ch="infl"></label><div class="mut" style="font-size:12px">Vide : chiffre officiel mis à jour chaque semaine (${inflSrc()}, ${num(S.settings.inflAuto ? S.settings.inflAuto.v : INFL, 1)} %).</div>` : ''}<button class="row" data-a="sub" data-v="help"><span class="grow">Visite guidée et aide</span><span class="mut">›</span></button>`;
 }
 /* sous-page Réglages › Fonctions optionnelles */
 /* Modèles de fonctions : Simplifié (l'essentiel), Standard (les réglages d'origine), Avancé (tout, outils compris).
@@ -11892,10 +11947,87 @@ Object.assign(CHG, {
   oled: (el, k) => { S.settings.oled = el.checked; save(); return render(); },
   featCol: (el, k) => { const n = E.copy(S); n.settings.featCol = el.checked; return commit(n, el.checked ? 'Collections activées' : 'Collections masquées'); },
   lock: (el, k) => { const n = E.copy(S); n.settings.lock = el.checked; if (BR && BR.setLock && !demo) BR.setLock(el.checked); return commit(n, el.checked ? 'Verrou activé' : 'Verrou désactivé'); },
-  logos: (el, k) => { const n = E.copy(S); n.settings.logos = el.checked; return commit(n, el.checked ? 'Logos activés' : 'Pastilles de couleur'); },
+  logos: (el, k) => { if (!netJoin('logos', el.checked)) return render(); const n = E.copy(S); n.settings.logos = el.checked; return commit(n, el.checked ? 'Logos activés' : 'Pastilles de couleur'); },
   realOn: (el, k) => { const n = E.copy(S); n.settings.real = el.checked; return commit(n, el.checked ? 'Rendement réel affiché dans Épargne' : 'Rendement réel masqué'); },
   infl: (el, k) => { const n = E.copy(S); if (!String(el.value).trim()) { delete n.settings.infl; return commit(n, 'Inflation automatique'); } const v = dec(el.value); if (v > -20 && v < 50) { n.settings.infl = v; return commit(n, 'Inflation : ' + num(v, 1) + ' %'); } return false; /* valeur refusée : on redessine seulement */ },
   hidden: (el, k) => { const n = E.copy(S); n.settings.hidden = el.checked; return commit(n); }
+});
+/* Réglages · Accès à Internet : le choix du premier lancement, la page (tout couper, ou un service à la fois) et ce que la Bourse affiche
+   quand ses cours sont coupés.
+   Dépend de : netRead, netOk, netAll, netAsk, netPut, netMaster, netJoin, netWrite, NET_LATER (socle/acces.js), setSw, tabTop, dvAvail, dvSt (drive.js),
+   aiAvail, aiHint (ia/ia.js), colOn, syOn, mirClock.
+   Règle : un interrupteur dit ce qui se passe vraiment (l'option et son accès ensemble) ; ce qu'un service reçoit est écrit sous son nom ;
+   le lien avec le PC ne passe pas par Internet : il n'est jamais coupé ici, et la page le dit. */
+const netWho = { cours: 'Yahoo Finance', change: 'Frankfurter ou OpenFIGI', maj: 'GitHub', insee: 'Insee', logos: 'logos des banques', claude: 'Anthropic', zebra: 'ZebraDex', banque: 'votre banque', drive: 'Google Drive', copie: 'copie automatique d\'Android' };
+/* les services montrés : [clé, nom, ce qu'il reçoit, allumé] ; ceux d'une fonction absente ne sont pas là */
+function netRows() {
+  const L = [['cours', 'Cours de Bourse', 'Yahoo Finance reçoit le nom de vos titres, jamais les quantités.', netOk('cours')],
+    ['change', 'Change et recherche par ISIN', 'Frankfurter (taux de la BCE) reçoit la devise, OpenFIGI le code du titre cherché.', netOk('change')],
+    ['maj', 'Nouvelles versions', 'GitHub, toutes les 6 heures au plus. Rien n\'est envoyé.', netOk('maj')],
+    ['insee', 'Inflation et prix des logements', 'Insee, une fois par semaine au plus. Rien n\'est envoyé.', netOk('insee')],
+    ['logos', 'Logos des banques', 'Le site de la banque, sinon Google ou DuckDuckGo : ils voient quelle banque est cherchée.', netOk('logos') && !!S.settings.logos]];
+  if (aiAvail()) L.push(['claude', 'Claude', aiHint() ? 'Anthropic reçoit ce que l\'app lui donne à lire, fonction par fonction.' : 'Il faut d\'abord votre clé.', netOk('claude') && S.settings.ai !== false && !!aiHint()]);
+  if (colOn()) L.push(['zebra', 'Collections', 'ZebraDex, avec votre compte.', netOk('zebra')]);
+  if (syOn()) L.push(['banque', 'Synchro bancaire', 'Enable Banking, puis votre banque.', netOk('banque')]);
+  if (netDrive()) L.push(['drive', 'Sauvegardes dans Drive', 'Une copie par jour dans le fichier que vous avez choisi.', netOk('drive')]);
+  if (BR) L.push(['copie', 'Copie automatique d\'Android', netOk('copie') ? 'Dans votre compte Google, si la sauvegarde du téléphone est activée.' : 'La dernière copie reste chez Google : elle s\'efface dans les réglages du téléphone, Google, Sauvegarde.', netOk('copie')]);
+  return L;
+}
+/* des sauvegardes reliées, ailleurs que dans le téléphone */
+const netDrive = () => { if (!dvAvail()) return false; const x = dvSt(); return !!x.on && x.where !== 'tel'; };
+const netAt = ms => { const n = T() - dvDay(ms); return (n <= 0 ? 'aujourd\'hui' : n === 1 ? 'hier' : 'le ' + dm(dvDay(ms))) + ' à ' + mirClock(ms).replace(/ /g, '\u00a0'); };
+const netUp = s => s.charAt(0).toUpperCase() + s.slice(1);
+function netLast() {
+  const N = netRead(), V = Object.entries(N.vu).filter(([k, t]) => netWho[k] && t > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (netAll()) return N.at ? 'Aucun depuis que tout est coupé, ' + netAt(N.at) + '.' : 'Aucun.';
+  return V.length ? V.map(([k, t]) => netUp(netAt(t)) + ', ' + netWho[k] + '.').join(' ') : 'Aucun pour l\'instant.';
+}
+const netSub = () => netAll() ? 'Tout est coupé' : netRows().filter(r => r[3]).length + ' accès ouverts, chacun se coupe';
+/* couper tout, ou les deux dernières copies hors du téléphone : dit une fois, au moment où ça arrive */
+const netSafe = () => netOk('copie') || (netOk('drive') && netDrive());
+function pageNet() {
+  const all = netAll(), sw = ([k, l, s, on]) => setSw(l, 'net:' + k, on && !all, s, all ? 'disabled' : '');
+  return `<label class="na-all"><span class="grow"><b>Tout couper</b><span>Aucun échange avec l'extérieur, widgets compris</span></span><input class="sw" type="checkbox" role="switch" data-ch="netAll" ${all ? 'checked' : ''}></label>
+${all ? '<div class="na-say">Rien ne sort sur Internet. Seul votre PC, si vous l\'avez relié, reçoit vos données, par votre réseau local.</div>' : ''}${ui.netWarn && !netSafe() ? '<div class="warn">Plus aucune copie de vos données hors de ce téléphone : s\'il est perdu, elles le sont aussi. <button class="link" data-a="sub" data-v="data" style="font-size:inherit;min-height:0">Garder un fichier</button></div>' : ''}
+<section class="na-l${all ? ' off' : ''}"><h2>Ce que l'app contacte</h2>${netRows().map(sw).join('')}</section>
+<section><div class="dt-k">Dernier contact</div><div class="mut" style="font-size:13.5px;line-height:1.45;margin-top:4px">${netLast()}</div></section>
+<div class="mut" style="font-size:12.5px;line-height:1.45">Un lien que vous touchez s'ouvre dans votre navigateur, avec sa propre connexion.${all ? '' : ' Votre PC, s\'il est relié, passe par votre réseau local, pas par Internet.'}</div>`;
+}
+/* ---------- premier lancement ---------- */
+function netChoice() {
+  const c = (k, t, s) => `<button class="na-c${ui.netPick === k ? ' on' : ''}" data-a="netPick" data-v="${k}" aria-pressed="${ui.netPick === k}"><b>${t}</b><span>${s}</span></button>`;
+  return `<h1>Accès à Internet</h1><div class="mut" style="font-size:15px;line-height:1.45">L'app n'a ni compte ni serveur : vos données restent sur ce téléphone. Quelques fonctions ont quand même besoin d'Internet.</div>
+${c('use', 'Autoriser ce que j\'utilise', 'Cours de Bourse, nouvelles versions, inflation, copie d\'Android. Chaque accès se coupe ensuite, un par un.')}${c('cut', 'Tout couper', 'L\'app ne contacte personne. Pas de cours de Bourse, pas de logos, pas d\'IA, pas de copie en ligne. Le reste marche pareil.')}
+<div class="mut" style="font-size:13px">Vous pourrez changer d'avis dans Réglages.</div>`;
+}
+/* le choix fait : « ce que j'utilise » laisse fermés les accès des options coupées, qui s'ouvriront avec elles */
+function netChoose() {
+  if (!ui.netPick) { ui.error = 'Choisissez l\'un des deux.'; return false; }
+  netWrite(ui.netPick === 'cut' ? ['tout'] : NET_LATER.filter(k => !(S && { logos: S.settings.logos, zebra: colOn() }[k]))); ui.error = ''; return true;
+}
+/* des données sont déjà là (sauvegarde reprise, mode test) et rien n'est choisi : le choix passe d'abord, seul à l'écran */
+const netGate = () => `<main class="page" style="min-height:100dvh;justify-content:center;gap:18px">${netChoice()}${ui.error ? `<div class="warn">${esc(ui.error)}</div>` : ''}<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn pri big" data-a="netGo">Continuer</button></div></main>`;
+/* ---------- la Bourse sans ses cours ---------- */
+function investCut() {
+  ui.view = null; const n = S.invest.holdings.filter(h => !isUnlisted(h)).length;
+  return `<main class="page">${tabTop('Investissement')}<section class="na-cut"><h2>Cours indisponibles</h2><p>Malheureusement, l'app ne peut pas se connecter à Yahoo Finance pour fournir les données : vous avez coupé cet accès.</p>${n ? '<p>Vos lignes et vos ordres sont gardés. Ils reviennent avec les cours.</p>' : ''}<button class="btn pri" data-a="netCours">Autoriser les cours</button>${netAll() ? '<span class="sub">Le reste demeure coupé.</span>' : ''}</section></main>`;
+}
+/* actions de cet écran (data-a) */
+Object.assign(A, {
+  netPick: v => { ui.netPick = v; ui.error = ''; },
+  netGo: () => { if (!netChoose()) return; ui.netPick = null; window.scrollTo(0, 0); render(); checkUpdate(false); if (qtOld()) refresh(false, false, true); return true; },
+  netOpen: () => { ui.tab = 'settings'; ui.sub = 'net'; ui.view = null; ui.sheet = null; window.scrollTo(0, 0); },
+  /* seuls les cours se rouvrent : ce que « Tout couper » coupait d'autre le reste, un par un */
+  netCours: () => { netWrite(netAll() ? NET_IDS.filter(k => k !== 'cours') : netRead().L.filter(k => k !== 'cours')); ui.flash = 'Cours autorisés'; render(); refresh(true); return true; }
+});
+/* changements de cet écran (data-ch) */
+Object.assign(CHG, {
+  netAll: el => { const safe = netSafe(); netMaster(el.checked); ui.netWarn = el.checked && safe; render(); if (!el.checked && qtOld()) refresh(false, false, true); return; },
+  'net:': (el, k) => {
+    const s = k.slice(4), on = el.checked, safe = netSafe(); if (netAll()) return render();
+    if (s === 'logos') { S.settings.logos = on; save(); } if (s === 'claude') { if (on && !aiHint()) return A.aiGoSettings(), render(); S.settings.ai = on; save(); }
+    netPut(s, on); if (!on && safe && !netSafe()) ui.netWarn = true; if (netSafe()) ui.netWarn = false; render(); if (s === 'cours' && on && qtOld()) refresh(false, false, true);
+  }
 });
 /* Réglages · notifications : réglages du contenu de la notification du jour (actions de l'aperçu).
    Dépend de : S.notif, E.KINDS ; l'aperçu lui-même est dans reglages/reglages.js. */
@@ -11984,18 +12116,19 @@ Object.assign(A, {
   hourGo: () => { const n = E.copy(S), r = E.goodHour(S, T()); Object.assign(n.notif, { hour: r.h, minute: 0, tip: -1 }); commit(n, 'Notification à ' + hrT(r.h * 60)); return true; },
   hourKeep: () => { const n = E.copy(S); n.notif.tip = -1; commit(n, 'Notification gardée à ' + hrT(E.goodHour(S, T()).cur)); return true; }
 });
-/* Réglages · premier lancement : soldes, paie, quotidien, notifications, ou import d'un fichier.
+/* Réglages · premier lancement : accès à Internet (netChoice, acces-internet.js), soldes, paie, quotidien, notifications, ou import d'un fichier.
    Dépend de : ui.ob, actions obNext/obBack/start (socle/actions.js). */
 function onboarding() {
   const o = ui.ob, st = o.step || 0;
-  const dots = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${[1, 2, 3].map(n => `<div style="height:4px;border-radius:2px;background:${n <= st ? '#2236D9' : '#D9DBE1'}"></div>`).join('')}</div>`;
+  const dots = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">${[1, 2, 3, 4].map(n => `<div style="height:4px;border-radius:2px;background:${n <= st ? '#2236D9' : '#D9DBE1'}"></div>`).join('')}</div>`;
   const nav = label => `${ui.error ? `<div class="warn">${esc(ui.error)}</div>` : ''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">${st ? '<button class="link" data-a="obBack">Retour</button>' : '<span></span>'}<button class="btn pri big" data-a="obNext">${label}</button></div>`;
   let body;
   if (st === 0) body = `<h1 style="font-size:64px">Solde</h1><div style="font-size:19px;line-height:1.35;font-weight:650">Ce que vous pouvez dépenser par jour, jusqu'à la paie.</div>
 <div>${['Vous donnez vos soldes et ce qui revient chaque mois.', 'L\'app calcule votre reste à vivre, jour après jour.', 'Une notification vous prévient le soir de ce qui arrive.'].map((t, n) => `<div class="row" style="border:0;align-items:flex-start"><span class="num pos" style="font-size:26px;width:24px">${n + 1}</span><span class="grow" style="font-size:15px;line-height:1.4">${t}</span></div>`).join('')}</div>
 <div class="mut">Deux minutes suffisent. Tout reste sur ce téléphone.</div>` + nav('Commencer') + `<label class="link" style="display:inline-flex;align-items:center;align-self:flex-start">J'ai déjà une sauvegarde<input class="vh" type="file" accept=".json,.solde,application/json" data-ch="file"></label><button class="link" data-a="demoStart" style="align-self:flex-start">Tester d'abord, avec des données fictives</button>`;
-  else if (st === 1) body = `<h1>Vos comptes</h1><div class="mut">Le solde affiché par chaque banque, maintenant.</div>${o.banks.map((b, k) => `<div><input id="obn${k}" class="in" style="border:0;font-size:14px;height:30px;color:#575A63" value="${esc(b.name)}" aria-label="Nom de la banque" data-in="obBank" data-k="${k}" data-v="name">${amountBox('obb' + k, b.balance, `data-in="obBank" data-k="${k}" data-v="balance" aria-label="Solde"`)}</div>`).join('')}<button class="link" data-a="obAddBank" style="align-self:flex-start">Ajouter une banque</button>` + nav('Continuer');
-  else if (st === 2) body = `<h1>Votre paie</h1><div class="mut">Le calcul s'arrête la veille de la prochaine paie.</div><label class="lab" for="ob-pay">Prochaine paie<input id="ob-pay" class="in" type="date" min="${E.iso(T() + 1)}" value="${esc(o.pay)}" data-in="ob" data-v="pay"></label><div><div class="mut">Salaire net</div>${amountBox('ob-sal', o.salary, 'data-in="ob" data-v="salary" aria-label="Salaire net"')}</div>` + nav('Continuer');
+  else if (st === 1) body = netChoice() + nav('Continuer');
+  else if (st === 2) body = `<h1>Vos comptes</h1><div class="mut">Le solde affiché par chaque banque, maintenant.</div>${o.banks.map((b, k) => `<div><input id="obn${k}" class="in" style="border:0;font-size:14px;height:30px;color:#575A63" value="${esc(b.name)}" aria-label="Nom de la banque" data-in="obBank" data-k="${k}" data-v="name">${amountBox('obb' + k, b.balance, `data-in="obBank" data-k="${k}" data-v="balance" aria-label="Solde"`)}</div>`).join('')}<button class="link" data-a="obAddBank" style="align-self:flex-start">Ajouter une banque</button>` + nav('Continuer');
+  else if (st === 3) body = `<h1>Votre paie</h1><div class="mut">Le calcul s'arrête la veille de la prochaine paie.</div><label class="lab" for="ob-pay">Prochaine paie<input id="ob-pay" class="in" type="date" min="${E.iso(T() + 1)}" value="${esc(o.pay)}" data-in="ob" data-v="pay"></label><div><div class="mut">Salaire net</div>${amountBox('ob-sal', o.salary, 'data-in="ob" data-v="salary" aria-label="Salaire net"')}</div>` + nav('Continuer');
   else body = `<h1>Au quotidien</h1><label class="row" style="border:0"><span class="grow">Estimer mes petites dépenses<span class="sub">Courses, repas, sorties : inutile de les saisir une à une.</span></span><input class="sw" type="checkbox" role="switch" data-ch="obDaily" ${o.daily ? 'checked' : ''}></label>${o.daily ? `<div><div class="mut">Par jour</div>${amountBox('ob-d', o.dailyAmount, 'data-in="ob" data-v="dailyAmount" aria-label="Montant par jour"')}</div>` : ''}${BR ? `<label class="row"><span class="grow">Notification chaque soir<span class="sub">À 20 h, modifiable dans Réglages.</span></span><input class="sw" type="checkbox" role="switch" data-ch="obNotif" ${o.notif ? 'checked' : ''}></label>` : ''}` + nav('Terminer');
   return `<main class="page" style="min-height:100dvh;justify-content:center;gap:18px">${st ? dots : ''}${body}</main>`;
 }
@@ -12003,10 +12136,11 @@ function onboarding() {
 Object.assign(A, {
   obNext: () => {
     const o = ui.ob; ui.error = '';
-    if (o.step === 1) for (const b of o.banks) if (!isFinite(parse(b.balance || '0'))) { ui.error = 'Solde invalide pour ' + b.name + '.'; return; }
-    if (o.step === 2) { if (!(o.pay && E.toDay(o.pay) > T())) { ui.error = 'Indiquez la date de la prochaine paie.'; return; } if (!isFinite(parse(o.salary || '0'))) { ui.error = 'Salaire invalide.'; return; } }
-    if (o.step === 3) return A.start();
-    o.step = (o.step || 0) + 1; window.scrollTo(0, 0);
+    if (o.step === 1 && !netChoose()) return;
+    if (o.step === 2) for (const b of o.banks) if (!isFinite(parse(b.balance || '0'))) { ui.error = 'Solde invalide pour ' + b.name + '.'; return; }
+    if (o.step === 3) { if (!(o.pay && E.toDay(o.pay) > T())) { ui.error = 'Indiquez la date de la prochaine paie.'; return; } if (!isFinite(parse(o.salary || '0'))) { ui.error = 'Salaire invalide.'; return; } }
+    if (o.step === 4) return A.start();
+    o.step = (o.step || 0) + 1; if (o.step === 1 && !netAsk()) ui.netPick = netAll() ? 'cut' : 'use'; /* un choix déjà fait sur ce téléphone */ window.scrollTo(0, 0);
   },
   obBack: () => { ui.ob.step--; ui.error = ''; },
   obAddBank: () => { ui.ob.banks.push({ name: 'Banque ' + (ui.ob.banks.length + 1), balance: '' }); },
@@ -12305,13 +12439,15 @@ Object.assign(CHG, {
 const dvAvail = () => !!(BR && BR.bkState) && !demo;
 const dvSt = () => { try { return JSON.parse(BR.bkState()) || {}; } catch (e) { return {}; } };
 const dvWord = { drive: 'Google Drive', tel: 'Ce téléphone', autre: 'L\'emplacement choisi' };
-const BK_ERR = { annule: '', relance: 'Le choix n\'a pas abouti. Recommencez.', durable: 'Cet emplacement ne laisse pas l\'app y revenir seule. Choisissez Drive.', echec: 'La copie n\'a pas pu être faite. Nouvel essai à la prochaine ouverture.', acces: 'L\'app n\'a plus accès au fichier. Choisissez à nouveau l\'emplacement.', absent: 'Le fichier est introuvable. Choisissez à nouveau l\'emplacement.' };
+const BK_ERR = { annule: '', relance: 'Le choix n\'a pas abouti. Recommencez.', durable: 'Cet emplacement ne laisse pas l\'app y revenir seule. Choisissez Drive.', echec: 'La copie n\'a pas pu être faite. Nouvel essai à la prochaine ouverture.', acces: 'L\'app n\'a plus accès au fichier. Choisissez à nouveau l\'emplacement.', coupe: 'Vous avez coupé cet accès dans Accès à Internet.', absent: 'Le fichier est introuvable. Choisissez à nouveau l\'emplacement.' };
 const dvDay = ms => E.toDay(isoDate(ms));
 const isoDate = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const dvWhen = ms => { const n = T() - dvDay(ms); return (n <= 0 ? 'aujourd\'hui' : n === 1 ? 'hier' : 'le ' + dm(dvDay(ms))) + ' à ' + mirClock(ms).replace(/ /g, '\u00a0'); };
+/* copies hors du téléphone, et l'accès à Drive coupé : rien ne part */
+const dvCut = x => x.where !== 'tel' && !netOk('drive');
 function dvCopy() { ui.dvBusy = true; BR.bkWrite(E.iso(T()), JSON.stringify(S)); }
 /* à l'ouverture : la copie du jour, si elle n'est pas faite ; après un échec, pas avant dix minutes */
-function dvAuto() { if (!S || !dvAvail() || ui.dvBusy) return; const x = dvSt(); if (!x.on || x.err === 'acces' || x.err === 'absent' || (x.last && dvDay(x.last) >= T()) || (x.errAt && Date.now() - x.errAt < 6e5)) return; dvCopy(); }
+function dvAuto() { if (!S || !dvAvail() || ui.dvBusy) return; const x = dvSt(); if (!x.on || dvCut(x) || x.err === 'acces' || x.err === 'absent' || (x.last && dvDay(x.last) >= T()) || (x.errAt && Date.now() - x.errAt < 6e5)) return; dvCopy(); }
 /* Android a répondu : emplacement choisi, copie faite, fichier relu */
 window.soldeBk = r => {
   if (!r || (demo && r.op !== 'open')) return;
@@ -12324,6 +12460,7 @@ window.soldeBk = r => {
 function dvBlock() {
   if (!dvAvail()) return '';
   const x = dvSt(), hd = (k, r) => `<div class="dt-k gdv-k"><span>${k}</span>${r || ''}</div>`;
+  if (dvCut(x) && (x.on || netAll())) return `<section class="gdv">${hd('Google Drive')}<div class="gdv-t">${x.on ? 'Copies arrêtées' : 'Pas de copie en ligne'}</div><p class="mut">Vous avez coupé cet accès.${x.last ? ' Dernière copie ' + dvWhen(x.last) + ' : elle reste dans votre Drive.' : ''} Un téléphone perdu, ce sont des données perdues : gardez un fichier de temps en temps.</p><button class="btn" data-a="netOpen">Accès à Internet</button></section>`;
   if (!x.on) return `<section class="gdv">${hd('Google Drive')}<div class="gdv-t">Vos sauvegardes, même sans ce téléphone</div><p class="mut">Un fichier dans votre Drive, dans le dossier que vous voulez. L'app y range une copie par jour où vous l'ouvrez. Elle ne voit rien d'autre de votre Drive.</p><button class="btn pri" data-a="dvNew">Choisir l'emplacement</button></section>`;
   const late = x.err && BK_ERR[x.err];
   return `<section class="gdv">${hd(dvWord[x.where] || dvWord.autre, `<span>${x.code ? 'Protégé par un code' : 'Sans code'}</span>`)}<div class="gdv-t">${ui.dvBusy ? 'Copie en cours…' : x.last ? 'Dernière copie ' + dvWhen(x.last) : 'Pas encore de copie'}</div>
@@ -12350,14 +12487,14 @@ function dvOpenSheet() {
 }
 /* accueil : reliées, mais plus de copie depuis deux semaines */
 function dvAlert() {
-  if (!S || !dvAvail()) return ''; const x = dvSt(); if (!x.on || !x.err || !x.last || Date.now() - x.last < 14 * 864e5) return '';
+  if (!S || !dvAvail()) return ''; const x = dvSt(); if (!x.on || dvCut(x) || !x.err || !x.last || Date.now() - x.last < 14 * 864e5) return '';
   return `<section class="al old" role="status"><div class="al-k">Sauvegarde dans ${x.where === 'drive' ? 'Drive' : 'le fichier choisi'}</div><p class="al-t" style="margin-top:4px">Dernière copie le ${dm(dvDay(x.last)).replace(/\.$/, '')}. ${BK_ERR[x.err] || BK_ERR.echec}</p><div class="al-b"><button class="btn" data-a="dvSee">Voir</button></div></section>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   dvNew: () => { if (!dvAvail()) return; ui.form = { error: '', code: '' }; ui.sheet = 'bk'; },
-  dvGo: () => { if (!dvAvail()) return; const f = ui.form, c = (f.code || '').trim(); if (c && c.length < 4) { f.error = 'Quatre signes au moins, ou rien.'; return; } f.error = ''; BR.bkLink(c); return true; },
-  dvNow: () => { if (!dvAvail() || ui.dvBusy) return; ui.dvTap = true; dvCopy(); },
+  dvGo: () => { if (!dvAvail()) return; const f = ui.form, c = (f.code || '').trim(); if (c && c.length < 4) { f.error = 'Quatre signes au moins, ou rien.'; return; } if (!netJoin('drive', true)) { f.error = 'Tout est coupé dans Accès à Internet.'; return; } f.error = ''; BR.bkLink(c); return true; },
+  dvNow: () => { if (!dvAvail() || ui.dvBusy || dvCut(dvSt())) return; ui.dvTap = true; dvCopy(); },
   dvStop: () => { if (!dvAvail()) return; if (!ui.dvArm) { ui.dvArm = true; return; } ui.dvArm = false; BR.bkForget(); ui.flash = 'Arrêté. Le fichier reste où il est.'; },
   dvSee: () => { ui.tab = 'settings'; ui.sub = 'data'; window.scrollTo(0, 0); },
   dvUnlock: () => { const f = ui.form; f.error = ''; f.busy = true; BR.bkOpen(f.text, (f.code || '').trim()); },
@@ -12777,6 +12914,7 @@ const HELP_FEATS = [
   { k: 'rapport', t: 'Bilan de patrimoine (PDF)', s: 'Un document à envoyer ou à imprimer', th: 'patri', kw: 'imprimer document envoyer banque export', p: ['Un document à envoyer, à vos parents par exemple : Patrimoine › « Bilan PDF », ou Réglages › Sauvegarde et export. Deux modèles, mêmes chiffres. « Présentation » : la synthèse (total, répartition, évolution, chiffres clés, échéances et repères), puis une partie par bloc avec ses courbes. « Comptable » : un état du patrimoine dense, en tableaux seuls, au centime et sans couleur (récapitulatif par actifs disponibles et investis, comptes, livrets, comptes-titres, positions, mouvements, évolution fin de mois, échéances, notes).', ['Ce qu\'il contient', 'Son total est celui de l\'écran Patrimoine, avec les mêmes réglages. « Essentiel » garde l\'essentiel ; « Complet » ajoute le détail ; touchez une partie pour composer le vôtre. Période de 6 mois, 1 an ou tout l\'historique, montants arrondis, noir et blanc pour l\'impression, sous-titre au choix.'], ['Les variations', 'Les variations partent du jour où tous les blocs ont une valeur : un bloc ajouté récemment ne passe pas pour un gain. Dans l\'évolution fin de mois du modèle Comptable, la variation est celle du total, apports compris. Le rendement annuel (TRI) n\'apparaît qu\'après un an de versements. La volatilité et la pire baisse se calculent sur la performance hors versements, comme dans Bourse › En chiffres.'], ['Rien n\'est envoyé', 'Le PDF est fabriqué sur le téléphone : rien n\'est envoyé ailleurs avant que vous le partagiez.']], go: [['Ouvrir le bilan', 'rapport:']] },
   { k: 'sit', t: 'Changer de situation', s: 'Votre mois avant et après un changement', th: 'mois', kw: 'déménagement salaire loyer nouveau travail simulation', p: ['En bas de Budget, dans « Regarder de plus près ». Un déménagement, un autre salaire, une voiture en plus : changez les montants qui bougeraient, et comparez ce qu\'il vous resterait de libre chaque mois.', 'Le départ est votre mois type, celui du Cash flow : la paie habituelle, chaque échéance ramenée au mois et le budget du quotidien. Une échéance de l\'année compte pour un douzième.', 'La dépense de départ (dépôt de garantie, déménagement) se paie une seule fois : Solde dit en combien de mois le libre d\'après la couvre.', 'C\'est une simulation : vos opérations et votre reste à vivre ne changent pas. Elle est gardée pour y revenir.'], go: [['Ouvrir', 'sub:sit']] },
   { k: 'data', t: 'Sauvegarde et export', s: 'Ne rien perdre, changer de téléphone', th: 'app', kw: 'sauvegarder google drive copie restaurer importer exporter transfert code', p: [['Google Drive', 'Réglages › Sauvegarde et export › « Choisir l\'emplacement ». Android ouvre ses fichiers : prenez Drive, le dossier que vous voulez, puis Enregistrer. Solde y range une copie par jour où vous l\'ouvrez, dans un seul fichier : les sept dernières, puis une par semaine sur deux mois. Aucun compte n\'est relié : l\'app ne voit que ce fichier.'], ['Le code', 'Avec un code, le fichier est chiffré avant de partir. Notez ce code : personne ne peut le retrouver. Sans code, qui a accès à votre Drive peut lire vos comptes.'], ['Changer de téléphone', 'Installez Solde, touchez « Importer », ouvrez le fichier dans Drive, donnez le code et choisissez la copie.'], ['Sans Drive', 'Sinon, tout reste sur le téléphone. Sauvegarde automatique chaque semaine dans Téléchargements, import d\'une sauvegarde, et export Markdown à envoyer à une IA.'], ['Reprendre le passé avec Claude', 'Reprendre le passé avec Claude (clé Anthropic requise, à vos frais) : donnez des captures, des relevés PDF, un CSV ou du texte collé. Claude recopie ce qu\'il lit, l\'app recoupe : les opérations doivent expliquer les soldes, au centime ; sinon seuls les soldes écrits sont gardés. Comptes : 3 mois au plus, avant votre première saisie, tous vos comptes courants (l\'historique est un total). Livrets : 3 ans au plus. Bourse : ordres ou composition, les cours passés sont retrouvés par l\'app. Rien n\'est enregistré avant votre relecture, rien n\'est doublé, et une copie de vos données est gardée avant. Le prix est sur le bouton, avant l\'envoi ; masquez votre nom et vos numéros de compte.'], ['Dix ans d\'historique', 'Vos mises à jour et le solde de chaque jour sont gardés dix ans. Au-delà de 5 000 mises à jour (plusieurs par jour pendant des années), les plus anciennes sont regroupées en une par jour : les montants ne changent pas. La version PC en garde moins : quand elle renvoie ses données, le téléphone conserve les siennes plus anciennes.']], go: [['Sauvegarde et export', 'sub:data']] },
+  { k: 'net', t: 'Accès à Internet', s: 'Ce que l\'app contacte, et comment tout couper', th: 'app', kw: 'confidentialité vie privée réseau connexion hors ligne serveur couper bloquer requête données sécurité espion google yahoo', p: ['Solde n\'a ni compte ni serveur : vos données restent sur le téléphone. Quelques fonctions ont besoin d\'Internet ; Réglages › Accès à Internet les montre une par une, avec ce que chacune reçoit et le dernier contact.', ['Tout couper', 'Un seul interrupteur : plus rien ne sort, ni de l\'app ni de ses widgets. Les sauvegardes dans Drive et la copie automatique d\'Android s\'arrêtent aussi : gardez un fichier de temps en temps (Réglages › Sauvegarde et export). La dernière copie déjà chez Google y reste, à effacer dans les réglages du téléphone.'], ['La Bourse sans ses cours', 'Sans Yahoo Finance, l\'app ne peut pas donner la valeur de vos titres : l\'onglet Bourse le dit, et le Patrimoine ne la compte plus. Vos lignes et vos ordres sont gardés ; ils reviennent quand vous autorisez les cours.'], ['Le PC', 'Le lien avec votre PC passe par votre réseau local, pas par Internet : il n\'est pas coupé. Il s\'arrête dans Réglages › PC.'], ['Les liens', 'Un lien que vous touchez s\'ouvre dans votre navigateur, avec sa propre connexion.']], go: [['Ouvrir', 'sub:net']] },
   { k: 'pc', t: 'Solde sur PC', s: 'Voir Solde sur un ordinateur', th: 'app', kw: 'ordinateur windows miroir partage connexion', p: ['Réglages › PC : la version PC de Solde affiche vos données en direct, quand le PC est connecté au partage de connexion du téléphone, en Wi-Fi ou par câble USB. Données chiffrées, réseau local seulement.', ['L\'appairer, une fois', 'On appaire le PC une fois : « Appairer un PC », puis le code à 6 chiffres tapé sur le PC. Avant, le téléphone n\'ouvre rien sur le réseau ; ensuite il répond au PC tant que Solde est ouverte et déverrouillée.'], ['Le lien', 'Le PC garde le lien ouvert et réessaie de lui-même, de plus en plus espacé. Les deux côtés disent où ils en sont : Relié (chaque modification part aussitôt), Hors de portée (avec l\'heure du dernier contact), À réappairer (le PC a un ancien appairage). « Lien actif » coupé, le téléphone ne répond plus au PC et garde l\'appairage.'], ['Du PC au téléphone', 'En retour, le PC peut vous envoyer ses données (Envoyer au téléphone, sur le PC). Une feuille dit quand elles sont arrivées et ce que ce téléphone perdrait : les saisies et les virements qu\'il a et que l\'envoi n\'a pas. Rien n\'est remplacé sans votre accord, et une copie de vos données part d\'abord dans Téléchargements. Pour ne rien perdre : sur le PC, reprenez d\'abord les données du téléphone, modifiez-les, puis envoyez-les.']], go: [['PC', 'sub:pc']] }
 ];
 /* IA · appel à Claude via la clé de l'utilisateur (gardée par Android), marque IA, erreurs.
@@ -12789,17 +12927,18 @@ const AI_MODEL = 'claude-haiku-5-5', AI_NAME = 'Claude Haiku';
 let aiHintC = null;
 function aiHint() { if (aiHintC == null) { try { aiHintC = BR && BR.aiKeyHint ? String(BR.aiKeyHint() || '') : ''; } catch (e) { aiHintC = ''; } } return aiHintC; }
 const aiAvail = () => !!(BR && BR.aiAsk);
-const aiReady = () => aiAvail() && S.settings.ai !== false && !!aiHint();
+const aiReady = () => aiAvail() && S.settings.ai !== false && netOk('claude') && !!aiHint();
 /* Marque IA de Solde : une étincelle à quatre branches, dans les couleurs de l'app */
 function aiMark(sz, col) { return `<svg class="ai-mark" width="${sz || 16}" height="${sz || 16}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${col || 'currentColor'}" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z"/><path fill="${col || 'currentColor'}" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55"/></svg>`; }
 /* Chargement : l'étincelle pivote d'un quart de tour en respirant, le texte se lit en balayage. Se pose n'importe où. */
 /* Logo Claude : récupéré sur le site claude.ai par le téléphone, comme les logos des banques (rien d'intégré à l'app) ; étincelle de Solde en attendant */
-const claudeLogo = () => { try { return logoOf({ domain: 'claude.ai' }); } catch (e) { return null; } };
+/* sans l'option Logos des banques, il n'est jamais demandé : seule une icône déjà gardée se montre */
+const claudeLogo = () => { try { return !(S && S.settings.logos) ? (LOGOS['claude.ai'] || {}).d || null : logoOf({ domain: 'claude.ai' }); } catch (e) { return null; } };
 function aiIco(sz, onBlue) { const d = claudeLogo(); return d ? `<img src="${d}" alt="Claude" style="flex:none;width:${sz}px;height:${sz}px;border-radius:${Math.round(sz * .24)}px;object-fit:contain;background:#fff${onBlue ? '' : ';box-shadow:0 0 0 1px #E3E4E8'}">` : aiMark(sz, onBlue ? '#fff' : null); }
 const aiLoading = txt => `<span class="ai-load" role="status">${aiMark(18)}<span class="ai-shim">${esc(txt || AI_NAME + ' réfléchit…')}</span></span>`;
 const aiTag = (txt) => `<span class="ai-tag">${aiIco(16)}${esc(txt || AI_NAME)}</span>`;
 function aiAsk(system, user, max, model) {
-  if (!aiAvail()) return Promise.reject(new Error('Disponible dans l\'app Android.'));
+  if (!aiAvail()) return Promise.reject(new Error('Disponible dans l\'app Android.')); if (!netOk('claude')) return netNo();
   const body = JSON.stringify({ model: model || AI_MODEL, max_tokens: max || 400, system, messages: [{ role: 'user', content: user }] });
   return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.aiAsk(body, id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai dépassé')); } }, 90000); })
     .then(t => { const j = JSON.parse(t); return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); });
@@ -12808,6 +12947,7 @@ function aiAsk(system, user, max, model) {
 /* Appel brut : renvoie la réponse JSON de l'API, ou une erreur avec code et corps */
 let aiUse = null; /* jetons du dernier appel : { in, out } */
 function aiRaw(obj) {
+  if (!netOk('claude')) return netNo();
   return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.aiAsk(JSON.stringify(obj), id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai dépassé')); } }, 180000); }).then(t => { ui.aiRaw = t.slice(0, 3000); const j = JSON.parse(t), u = j.usage; aiUse = u ? { in: u.input_tokens || 0, out: u.output_tokens || 0 } : null; return j; });
 }
 /* Les modèles récents réfléchissent avant de répondre : cette réflexion consomme le budget de jetons et interdit l'outil imposé.
@@ -12834,6 +12974,7 @@ const aiDetails = () => ui.aiRaw ? `<details style="font-size:12px"><summary cla
 const AI_FEATS = [['daily', 'Dépenses du quotidien', 'Claude Haiku'], ['news', 'Bourse · Évolution expliquée', 'Claude Sonnet'], ['mix', 'Bourse · Avis sur la répartition', 'Claude Sonnet'], ['wrap', 'Bourse · Le pourquoi de la semaine', 'Claude Sonnet'], ['wrapNum', 'Bourse · Chiffre marquant de la semaine', 'Claude Sonnet'], ['abos', 'Abonnements · Avis', 'Claude Sonnet'], ['repr', 'Reprendre le passé', 'Claude Sonnet']];
 const aiF = k => aiReady() && (S.settings.aiF || {})[k] !== false;
 function aiErrText(e) {
+  if (e && e.cut) return 'Vous avez coupé l\'accès à Claude (Réglages › Accès à Internet).';
   const c = e && e.code, b = String(e && e.body || ''); let m = ''; try { m = JSON.parse(b).error.message || ''; } catch (x) {}
   if (c === 401) return 'Clé refusée par Anthropic. Vérifiez-la ou créez-en une nouvelle.';
   if (c === 403) return 'Cette clé n\'a pas accès au modèle ' + AI_NAME + '.';
@@ -12871,7 +13012,7 @@ function dailyAfterUpdate(msg) {
 }
 function dailyAiCard(local) {
   if (!aiAvail()) return '';
-  if (!aiF('daily')) return aiHint() ? '' : `<button class="row" data-a="sub" data-v="ai" style="min-height:52px;gap:10px"><span class="ai-invite" style="display:grid">${aiIco(22)}</span><span class="grow" style="font-family:var(--cl-serif);font-size:15.5px">Confier ce calcul à ${AI_NAME}<span class="sub">Avec votre clé API, gardée sur ce téléphone</span></span><span class="mut">›</span></button>`;
+  if (!aiF('daily')) return aiHint() || netAll() ? '' : `<button class="row" data-a="sub" data-v="ai" style="min-height:52px;gap:10px"><span class="ai-invite" style="display:grid">${aiIco(22)}</span><span class="grow" style="font-family:var(--cl-serif);font-size:15.5px">Confier ce calcul à ${AI_NAME}<span class="sub">Avec votre clé API, gardée sur ce téléphone</span></span><span class="mut">›</span></button>`;
   const A = S.daily.ai, I = dailyStats();
   let inner;
   if (ui.aiBusy) inner = aiLoading(AI_NAME + ' lit vos mises à jour…');
@@ -12882,21 +13023,21 @@ function dailyAiCard(local) {
 /* IA · page Réglages › Intelligence artificielle (clé, fonctions activables). */
 function aiPage() {
   if (!aiAvail()) return `<div class="mut">L'IA fonctionne dans l'app Android, où votre clé peut être gardée chiffrée sur le téléphone.</div>`;
-  const h = aiHint(), on = S.settings.ai !== false;
-  return `<div class="ai-local"><div style="display:flex;align-items:center;gap:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5z"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="font-size:17px">Votre clé reste sur ce téléphone.</strong></div>
+  const h = aiHint(), on = S.settings.ai !== false && netOk('claude'), cut = netAll() ? '<div class="warn">Tout est coupé dans Accès à Internet : Claude ne peut rien recevoir. <button class="link" data-a="netOpen" style="font-size:inherit;min-height:0">Ouvrir</button></div>' : '';
+  return cut + `<div class="ai-local"><div style="display:flex;align-items:center;gap:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5z"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="font-size:17px">Votre clé reste sur ce téléphone.</strong></div>
 <ul><li>Chiffrée par le coffre-fort d'Android, avec une clé qui ne peut pas en sortir.</li><li>Jamais dans les sauvegardes, l'export pour une IA ni le code de l'app.</li><li>Envoyée uniquement à Anthropic (api.anthropic.com), directement depuis le téléphone. Solde n'a aucun serveur.</li></ul></div>
 ${h ? `<div class="row" style="min-height:58px;gap:10px"><span class="grow">Clé API Claude<span class="sub">Enregistrée sur ce téléphone · ${esc(h)}</span></span>${ui.aiTest === 'ok' ? '<span class="up">✓ valide</span>' : ''}</div>
 <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="link" data-a="aiTest">Tester la clé</button><button class="link" data-a="aiReplace">Remplacer</button><button class="link" data-a="aiClear" style="color:#C8261B">${ui.aiClearArm ? 'Confirmer la suppression' : 'Supprimer la clé'}</button></div>`
     : `<label class="lab" for="ai-key">Clé API Claude<input id="ai-key" class="in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"></label><div class="mut" style="font-size:12.5px">Créez-la dans la console Anthropic, rubrique API Keys. La facturation passe par votre compte Anthropic.</div><button class="btn pri" data-a="aiSave" style="align-self:flex-start">Enregistrer et tester</button>`}
 ${ui.aiTest === 'busy' ? aiLoading('Vérification de la clé…') : ui.aiTest && ui.aiTest !== 'ok' ? `<div class="warn">${esc(ui.aiTest)}</div>` : ''}
-${h ? `<label class="row" style="gap:10px;min-height:64px"><span class="grow">Utiliser l'IA<span class="sub">Désactivée, aucune donnée n'est envoyée et l'app revient aux calculs simples. La clé reste enregistrée.</span></span><input class="sw" type="checkbox" role="switch" data-ch="aiOn" ${on ? 'checked' : ''}></label>` : ''}
+${h ? `<label class="row" style="gap:10px;min-height:64px"><span class="grow">Utiliser l'IA<span class="sub">Désactivée, aucune donnée n'est envoyée et l'app revient aux calculs simples. La clé reste enregistrée.</span></span><input class="sw" type="checkbox" role="switch" data-ch="aiOn" ${on ? 'checked' : ''}${netAll() ? ' disabled' : ''}></label>` : ''}
 <section><h2>Ce que fait l'IA</h2><div class="mut" style="font-size:12.5px">Chaque fonction s'active à part. Désactivée, elle n'envoie rien et disparaît de l'app.</div>${AI_FEATS.filter(([k]) => (k !== 'abos' || featOn('abos')) && (!/^wrap/.test(k) || featOn('wrap'))).map(([k, l, m]) => `<label class="row" style="min-height:70px;gap:12px"><span class="ai-dot">${aiMark(16, '#fff')}</span><span class="grow">${l}<span class="sub">${m} · ${{ daily: 'lit les dates et montants de vos mises à jour de soldes, écarte les dépenses exceptionnelles et estime votre dépense par jour. Ni noms de banques ni libellés.', news: 'sous vos lignes, explique l\'évolution du jour ou de la semaine à partir des cours et des titres Yahoo Finance.', mix: 'sous vos lignes, donne son avis sur la concentration, les zones, les enveloppes et les frais.', wrap: 'dans le récap du vendredi, explique la semaine à partir des chiffres calculés par l\'app et des titres Yahoo Finance.', wrapNum: 'dans le récap du vendredi, propose un chiffre marquant sous forme de calcul ; l\'app le refait et ne montre que ce qu\'elle a vérifié.', abos: 'dans Vos abonnements, à la demande : repère doublons, prix élevés et hausses. Lit libellés, montants et fréquences de vos abonnements.', repr: 'dans Sauvegarde et export, à la demande : lit vos captures et relevés pour retrouver anciens soldes, livrets et ordres. Le prix est annoncé avant chaque lecture.' }[k]}</span></span><input class="sw" type="checkbox" role="switch" data-ch="aiF:${k}" ${(S.settings.aiF || {})[k] !== false ? 'checked' : ''} ${on ? '' : 'disabled'}></label>`).join('')}
 <div class="mut" style="font-size:12.5px">Coût : moins d'un centime pour les dépenses du quotidien ; quelques centimes par commentaire Bourse, au plus un toutes les 4 heures pour l'évolution et une fois par semaine pour la répartition, sauf si vous actualisez.</div></section>
 <section><h2>En test</h2><div class="row" aria-disabled="true" style="min-height:64px;gap:10px;opacity:.45"><span class="grow">Reconstituer mon historique <span class="hl-ex" style="margin-left:4px">désactivé</span><span class="sub">Ne fonctionne pas encore comme voulu : mis de côté pour l'instant.</span></span></div>${(() => { const n = (S.log || []).filter(l => l.rec).length; return n ? `<button class="link" data-a="rbRemove" style="color:#C8261B;align-self:flex-start">${ui.rbArm ? 'Confirmer : retirer ' + n + ' soldes reconstitués' : 'Retirer l\'historique reconstitué (' + n + ' soldes)'}</button>` : ''; })()}</section>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  aiSave: () => { const el = document.getElementById('ai-key'), k = el ? el.value.trim() : ''; if (!/^sk-ant-[\w-]{20,}$/.test(k)) { ui.aiTest = 'Ce n\'est pas une clé API Claude (elle commence par sk-ant-).'; return; } try { aiHintC = BR.aiSetKey(k); } catch (e) { ui.aiTest = 'Enregistrement impossible sur ce téléphone.'; return; } if (el) el.value = ''; if (S.settings.ai == null) S.settings.ai = true; save(); A.aiTest(); return true; },
+  aiSave: () => { const el = document.getElementById('ai-key'), k = el ? el.value.trim() : ''; if (!/^sk-ant-[\w-]{20,}$/.test(k)) { ui.aiTest = 'Ce n\'est pas une clé API Claude (elle commence par sk-ant-).'; return; } try { aiHintC = BR.aiSetKey(k); } catch (e) { ui.aiTest = 'Enregistrement impossible sur ce téléphone.'; return; } if (el) el.value = ''; if (S.settings.ai == null) S.settings.ai = true; save(); netJoin('claude', true); if (netAll()) { ui.aiTest = ''; return; } A.aiTest(); return true; },
   aiTest: () => { ui.aiTest = 'busy'; render(); aiAsk('Répondez uniquement : OK', 'Test', 5).then(() => { ui.aiTest = 'ok'; render(); if (S.daily.on && !S.daily.ai) aiDaily(false); }).catch(e => { ui.aiTest = aiErrText(e); render(); }); return true; },
   aiReplace: () => { try { BR.aiClear(); } catch (e) {} aiHintC = ''; ui.aiTest = ''; },
   aiClear: () => { if (!ui.aiClearArm) { ui.aiClearArm = true; setTimeout(() => { ui.aiClearArm = false; render(); }, 4000); return; } ui.aiClearArm = false; try { BR.aiClear(); } catch (e) {} aiHintC = ''; ui.aiTest = ''; ui.flash = 'Clé supprimée de ce téléphone'; },
@@ -12905,7 +13046,7 @@ Object.assign(A, {
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
-  aiOn: (el, k) => { S.settings.ai = el.checked; save(); return render(); },
+  aiOn: (el, k) => { if (!netJoin('claude', el.checked)) return render(); S.settings.ai = el.checked; save(); return render(); },
   'aiF:': (el, k) => { S.settings.aiF = Object.assign({}, S.settings.aiF, { [k.slice(4)]: el.checked }); ui.aiBErr = ''; save(); return render(); }
 });
 /* IA · commentaire de Claude Sonnet sous les lignes de Bourse (évolution du jour ou de la semaine, avis sur la répartition).
@@ -12954,7 +13095,7 @@ async function aiBourse(force) {
 }
 function aiBourseCard() {
   if (!aiAvail()) return '';
-  if (!aiReady()) return aiHint() ? '' : `<button class="row" data-a="aiGoSettings" style="min-height:52px;gap:10px"><span class="ai-invite" style="display:grid">${aiIco(22)}</span><span class="grow" style="font-family:var(--cl-serif);font-size:15.5px">L'avis de Claude sur vos lignes<span class="sub">Évolution expliquée ou avis sur la répartition, avec votre clé API</span></span><span class="mut">›</span></button>`;
+  if (!aiReady()) return aiHint() || netAll() ? '' : `<button class="row" data-a="aiGoSettings" style="min-height:52px;gap:10px"><span class="ai-invite" style="display:grid">${aiIco(22)}</span><span class="grow" style="font-family:var(--cl-serif);font-size:15.5px">L'avis de Claude sur vos lignes<span class="sub">Évolution expliquée ou avis sur la répartition, avec votre clé API</span></span><span class="mut">›</span></button>`;
   const M = BMODES(), mode = bMode(); if (!mode) return ''; const { R } = aiBLines(); if (!R.length) return '';
   const per = S.settings.aiBPer || 'week', key = mode === 'news' ? 'news-' + per : 'mix', C0 = (S.invest.ai || {})[key], C = C0 && C0.v === 2 ? C0 : null;
   if (!ui.aiBAsked) ui.aiBAsked = {}; if (!ui.aiBAsked[key] && !ui.aiB) { ui.aiBAsked[key] = 1; setTimeout(() => aiBourse(false), 400); }
@@ -13586,12 +13727,12 @@ window.soldeInsets = (top, bot, kb) => {
 };
 window.soldeAction = a => { if (demo) { ui.flash = 'Mode test : quittez-le pour retrouver vos données.'; return render(); } vgLater(); ui.nav = null; /* venu de l'extérieur : le chemin repart d'ici */ if (S && a === 'bilan') { if (featOn('bilan')) A.bilanOpen(String(E.lastPay(S, T()))); else { ui.tab = 'home'; ui.view = null; ui.sheet = null; } render(); return; } if (S && a === 'invest') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'wrap') { ui.tab = 'invest'; ui.view = null; ui.sheet = null; render(); if (featOn('wrap')) wrapOpen(null); return; } if (S && a === 'savings') { ui.tab = 'savings'; ui.view = null; ui.sheet = null; render(); return; } if (S && a === 'patri') { ui.tab = 'home'; ui.sheet = null; ui.view = 'patri'; render(); return; } if (S && a && a.startsWith('line:')) { const k = S.invest.holdings.findIndex(h => h.sym === a.slice(5)); ui.tab = 'invest'; ui.view = null; render(); if (k >= 0) { A.openDetail(String(k)); render(); } return; } if (S && a === 'achat') { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; if (cdOn()) A.buyNew(); else A.openUpdate(); render(); return; } if (S && a === 'depense') { ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; if (cdOn()) A.buyNew(); else A.newExtra(); render(); return; } if (S && a === 'update') { ui.tab = 'home'; ui.view = null; ui.coach = null; A.openUpdate(); render(); } if (S && a === 'week') { const t = T(), mon = E.weekMon(t); ui.tab = 'home'; ui.view = null; ui.sub = ''; ui.coach = null; A.weekOpen(t - mon >= 4 ? mon + 7 : mon); render(); return; } if (S && a === 'recap') { ui.tab = 'home'; ui.sheet = null; ui.coach = null; ui.view = 'recap'; render(); } };
 window.soldeBack = () => { if (ui.wrap) { A.wrapClose(); return true; } if (ui.bg) { ui.bg = null; render(); return true; } if (ui.bw) { ui.bw = null; render(); return true; } if (ui.av) { ui.av = null; render(); return true; } if (ui.pw) { ui.pw = null; render(); return true; } if (ui.picker) { ui.picker = null; render(); return true; } if (ui.wiz) { ui.wiz = null; render(); return true; } if (ui.sheet === 'prevenir') { ui.sheet = 'detail'; render(); return true; } if (ui.sheet) { ui.sheet = null; render(); return true; } if (ui.bd && ui.tab === 'savings') { A.bdBack(); render(); return true; } if (ui.ri && ui.tab === 'settings' && ui.sub === 'data') { ui.ri = null; render(); return true; } if (S && navBack()) { render(); return true; } return false; };
-window.soldeResume = () => { if (ui.picking && Date.now() - ui.picking < 300000) return; if (S) { demoTick(); S = tripLive(S); /* rouverte un autre jour : la vraie dépense des projets, relue (carte : achats prévus arrivés à leur jour) */ try { replyPull(); } catch (e) {} try { soPull(); } catch (e) {} try { dvAuto(); } catch (e) {} syncNotif(); syncShare(); try { sharePull(); } catch (e) {} if (colOn() && S.collect && S.collect.src === 'ZebraDex' && S.collect.ctx && Date.now() - (S.collect.t || 0) > 864e5 && BR && BR.zbRefresh && !ui.zbBusy) { ui.zbBusy = true; BR.zbRefresh(); } try { vgCheck(); } catch (e) {} render(); if (ui.tab === 'invest' || ordToday().length) refresh(false); else if (qtOld()) refresh(false, false, true); wrapCheck(); } };
+window.soldeResume = () => { if (ui.picking && Date.now() - ui.picking < 300000) return; if (S) { demoTick(); S = tripLive(S); /* rouverte un autre jour : la vraie dépense des projets, relue (carte : achats prévus arrivés à leur jour) */ try { replyPull(); } catch (e) {} try { soPull(); } catch (e) {} try { dvAuto(); } catch (e) {} syncNotif(); syncShare(); try { sharePull(); } catch (e) {} if (colOn() && S.collect && S.collect.src === 'ZebraDex' && S.collect.ctx && Date.now() - (S.collect.t || 0) > 864e5 && BR && BR.zbRefresh && !ui.zbBusy && netOk('zebra')) { ui.zbBusy = true; BR.zbRefresh(); } try { vgCheck(); } catch (e) {} render(); if (ui.tab === 'invest' || ordToday().length) refresh(false); else if (qtOld()) refresh(false, false, true); wrapCheck(); } };
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'wz-in' && ui.wiz) { ev.preventDefault(); A.wizNext(); render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) window.soldeResume(); });
 /* Socle · démarrage : chargement de S, premier rendu, envoi à Android, sauvegarde automatique, vérifications différées.
    Toujours le dernier fragment de build.py : il utilise tout le reste. */
-load(); if (S) { S.savings = (S.savings || []).map(E.migrateSaving); syncAccounts(S); try { if (wdTrack()) keep(); } catch (e) {} try { if (hourCheck()) keep(); } catch (e) {} try { replyPull(); } catch (e) {} try { soPull(); } catch (e) {} } try { mirInit(); } catch (e) {} try { vgCheck(); } catch (e) {} render(); syncNotif(); syncShare(); sharePull(); autoBackup(); dvAuto(); checkUpdate(false); try { syAuto().catch(() => {}); } catch (e) {}
+load(); netFirst(); if (S) { S.savings = (S.savings || []).map(E.migrateSaving); syncAccounts(S); try { if (wdTrack()) keep(); } catch (e) {} try { if (hourCheck()) keep(); } catch (e) {} try { replyPull(); } catch (e) {} try { soPull(); } catch (e) {} } try { mirInit(); } catch (e) {} try { vgCheck(); } catch (e) {} render(); syncNotif(); syncShare(); sharePull(); autoBackup(); dvAuto(); checkUpdate(false); try { syAuto().catch(() => {}); } catch (e) {}
 /* Widgets : résumé envoyé au lancement, puis à chaque sauvegarde */
 setTimeout(() => { if (S && BR) loadInflation(false); try { bdRefresh(); } catch (e) {} try { checkCaps(); } catch (e) {} try { checkProjects(); } catch (e) {} try { dailyAfterUpdate(); } catch (e) {} syncWidgets(); try { newsCheck(); } catch (e) {} try { yrCheck(); } catch (e) {} try { wrapCheck(); } catch (e) {} try { if (S && ordToday().length) refresh(false); else if (qtOld()) refresh(false, false, true); } catch (e) {} }, 1500);
 window.soldeSnap = () => JSON.stringify(widgetSnap());

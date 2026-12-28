@@ -1,7 +1,7 @@
 """L'interface dans Chrome headless : premiers pas, puis chaque écran où un défaut a déjà été vu. Doit finir par « ERREURS: aucune ».
    python3 test/browser.py               tout, les parties en parallèle (indépendantes, chacune son navigateur)
    python3 test/browser.py grises aide   ces parties seulement"""
-import contextlib, io, json, os, sys, time, traceback
+import contextlib, io, json, os, re, sys, time, traceback
 from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
 sys.path.insert(0,'test'); import golden as G
@@ -27,6 +27,8 @@ def depart(b):
         if mode=='web':
             pg.screenshot(path='shots/0-depart.png',full_page=True)
             pg.set_input_files('input[type=file]','test/fixture_full.json' if os.path.exists('test/fixture_full.json') else 'test/fixture.json'); pg.click('.sheet >> text=Commencer'); pg.wait_for_timeout(300)
+            # sauvegarde reprise sur un téléphone neuf : l'accès à Internet se choisit avant tout le reste
+            assert 'Accès à Internet' in pg.inner_text('body') and not pg.locator('nav.tabs').count(); pg.click('text=Autoriser ce que'); pg.click('[data-a=netGo]'); pg.wait_for_timeout(300)
             t=pg.inner_text('body').replace(' ',' '); print('import: rav', '1 143,08' in t, '| 45,72', '45,72' in t, '| point bas 818,08', '818,08' in t)
             pg.screenshot(path='shots/1-solde.png',full_page=True)
             pg.click('.fab'); pg.wait_for_timeout(400); pg.screenshot(path='shots/e.png'); pg.fill('#f-amount','200'); pg.click('.seg.g'); pg.fill('#f-label','Remboursement ami'); pg.fill('#f-date','2026-12-02'); pg.click('text=Enregistrer'); pg.wait_for_timeout(200)
@@ -37,7 +39,7 @@ def depart(b):
             pg.click('.tab >> text=Budget'); pg.wait_for_timeout(150); pg.click('.bu-r >> text=Paies'); pg.click('text=supposée'); pg.wait_for_timeout(300); pg.fill('#p-amt','1500'); pg.click('.sheet >> text=Enregistrer'); pg.wait_for_timeout(200); print('paie modifiée:', '1 500,00' in pg.inner_text('body').replace('\u202f',' '))
             pg.click('.tab >> text=Bourse'); pg.wait_for_timeout(150)
         else:
-            pg.screenshot(path='shots/a.png'); pg.click('text=Commencer'); pg.fill('#obb0','1000.5'); pg.screenshot(path='shots/b.png'); pg.click('text=Continuer'); pg.fill('#ob-pay',(__import__('datetime').date.today()+__import__('datetime').timedelta(days=10)).isoformat()); pg.fill('#ob-sal','1520,00'); pg.click('text=Continuer'); pg.screenshot(path='shots/c.png'); pg.click('text=Terminer'); pg.wait_for_timeout(300); pg.screenshot(path='shots/g.png'); print('visite:', pg.inner_text('#coach .tip')[:40].replace('\n',' ')); [pg.click('#coach >> text=Suivant') or pg.wait_for_timeout(120) for _ in range(7)]; pg.screenshot(path='shots/h.png'); pg.click('#coach >> text=Ajouter mon loyer'); pg.wait_for_timeout(300); print('loyer prérempli:', pg.input_value('#f-label'), '| jour choisi d\'office :', pg.locator('.dg-d.on').count()); pg.click('.dg-d >> nth=4'); pg.screenshot(path='shots/i.png'); pg.fill('#f-amount','1500'); pg.click('.sheet >> text=Enregistrer'); pg.wait_for_timeout(200); pg.screenshot(path='shots/j.png'); pg.click('text=‹ Solde'); pg.click('.tab >> text=Budget'); pg.wait_for_timeout(100); pg.screenshot(path='shots/k.png'); pg.click('.tab >> text=Solde'); pg.wait_for_timeout(100); pg.screenshot(path='shots/d.png',full_page=True); print('point->virgule:', '1 000,50' in pg.inner_text('body').replace('\u202f',' '))
+            pg.screenshot(path='shots/a.png'); pg.click('text=Commencer'); pg.click('text=Continuer'); print('sans choix, on ne passe pas :', 'Choisissez l\'un des deux' in pg.inner_text('body')); pg.click('text=Autoriser ce que'); pg.click('text=Continuer'); pg.fill('#obb0','1000.5'); pg.screenshot(path='shots/b.png'); pg.click('text=Continuer'); pg.fill('#ob-pay',(__import__('datetime').date.today()+__import__('datetime').timedelta(days=10)).isoformat()); pg.fill('#ob-sal','1520,00'); pg.click('text=Continuer'); pg.screenshot(path='shots/c.png'); pg.click('text=Terminer'); pg.wait_for_timeout(300); pg.screenshot(path='shots/g.png'); print('visite:', pg.inner_text('#coach .tip')[:40].replace('\n',' ')); [pg.click('#coach >> text=Suivant') or pg.wait_for_timeout(120) for _ in range(7)]; pg.screenshot(path='shots/h.png'); pg.click('#coach >> text=Ajouter mon loyer'); pg.wait_for_timeout(300); print('loyer prérempli:', pg.input_value('#f-label'), '| jour choisi d\'office :', pg.locator('.dg-d.on').count()); pg.click('.dg-d >> nth=4'); pg.screenshot(path='shots/i.png'); pg.fill('#f-amount','1500'); pg.click('.sheet >> text=Enregistrer'); pg.wait_for_timeout(200); pg.screenshot(path='shots/j.png'); pg.click('text=‹ Solde'); pg.click('.tab >> text=Budget'); pg.wait_for_timeout(100); pg.screenshot(path='shots/k.png'); pg.click('.tab >> text=Solde'); pg.wait_for_timeout(100); pg.screenshot(path='shots/d.png',full_page=True); print('point->virgule:', '1 000,50' in pg.inner_text('body').replace('\u202f',' '))
             t=pg.inner_text('body').replace(' ',' '); print('départ manuel: 1 000 € ->', 'Reste à vivre' in t)
             pg.click('.tab >> text=Budget'); pg.click('.tb-set'); pg.click('text=Notifications'); pg.check('[data-ch=notifOn]'); pg.wait_for_timeout(200)
             print('plan envoyé au téléphone:', pg.evaluate('window.__plans.slice(-1)[0]'))
@@ -47,6 +49,26 @@ def depart(b):
             pg.click('button.row[data-a=openDetail]:has-text("MSCI World")'); pg.wait_for_timeout(400); f=pg.inner_text('.sheet').replace('\u202f',' '); print('fiche:', 'Vos achats, aujourd\'hui' in f, '| période', 'cours, +2,9 %' in f, '| gain', '+337,20 €' in f); pg.screenshot(path='shots/l.png')
         print(mode,'scroll', pg.evaluate('document.documentElement.scrollWidth'))
         ctx.close()
+
+def acces(b):
+    global errs
+    # accès à Internet (4.4.4) : ce que chaque choix laisse partir, compté sur le pont ; la Bourse coupée le dit, ses lignes reviennent avec les cours
+    vf=lambda n,c:None if c else errs.append('accès : '+n)
+    for l in (320,412):
+        ctx=b.new_context(viewport={'width':l,'height':760},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('accès: '+str(e)))
+        U=lambda: pg.evaluate("window.__out.urls.splice(0).filter(u=>typeof u==='string')"); act=lambda a,v='':ACT(pg,a,v); C=lambda k,on: (pg.evaluate("([k,on])=>{const e=document.querySelector('[data-ch=\"'+k+'\"]');if(e.checked!==on)e.click()}",[k,on]), pg.wait_for_timeout(200))
+        def va(etat):
+            pg.goto(url); pg.evaluate("([s,e])=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s);sessionStorage.setItem('net',JSON.stringify({set:true,at:1,etat:e}))}",[G.STATE,etat]); pg.goto(url); pg.wait_for_timeout(400)
+        def large(n): vf('%s déborde à %d px'%(n,l), pg.evaluate('document.documentElement.scrollWidth')<=l)
+        va(''); act('tab','invest'); act('refresh'); vf('tout permis, aucun cours demandé', any('yahoo' in u for u in U()))
+        va('tout'); act('tab','invest'); act('refresh'); act('checkUpd'); large('Bourse coupée'); u=U(); vf('tout coupé, mais demandé : %s'%u[:3], not u); vf('la Bourse coupée ne le dit pas','Cours indisponibles' in pg.inner_text('main'))
+        vf('lignes perdues', pg.evaluate("JSON.parse(localStorage.getItem('solde.v2')).invest.holdings.length")==len(json.loads(G.STATE)['invest']['holdings']))
+        pg.click('[data-a=netCours]'); pg.wait_for_timeout(500); u=U(); vf('cours autorisés, pas relus', any('yahoo' in x for x in u)); vf('cours autorisés : autre chose est parti (%s)'%u, all('yahoo' in x for x in u)); vf('la Bourse ne revient pas','Valeur du portefeuille' in pg.inner_text('main'))
+        act('netOpen'); large('page'); C('net:cours',False); U(); act('tab','invest'); act('refresh'); vf('cours coupés seuls, mais demandés', not any('yahoo' in x for x in U()))
+        act('netOpen'); C('net:maj',True); act('sub','log'); act('checkUpd'); vf('nouvelles versions permises, pas demandées', any('github' in x for x in U()))
+        for v in ('patri','blocs','rapport'): act('tab','home'); act('view',v); large(v); vf(v+' ne dit pas que la Bourse manque', re.search('cours coupés|coupé l.accès aux cours', pg.inner_text('main')))
+        ctx.close()
+    print('accès à Internet : vérifié')
 
 def blocs(b):
     global errs
@@ -387,12 +409,12 @@ def aide(b):
         act('navBack'); va('le retour perd la recherche',pg.input_value('#hq')=='annulée puis rendue' and pg.locator('#hq-r mark').count()>0); pg.click('[data-a=hqClear]'); va('« × » ne vide pas',pg.input_value('#hq')=='' and pg.evaluate("document.activeElement.id")=='hq' and 'Toute l\'aide' in pg.inner_text('#hq-r'))
         ctx.close()
 
-PARTIES=[depart,blocs,envies,raccourcis,grises,mesure,selon,recap,annee,etaler,semaine,aide]; LONGUES=['recap','grises','aide','etaler','annee','depart']
+PARTIES=[depart,acces,blocs,envies,raccourcis,grises,mesure,selon,recap,annee,etaler,semaine,aide]; LONGUES=['recap','grises','aide','etaler','annee','depart']
 def partie(n):
     errs.clear(); dit=io.StringIO(); t=time.time()
     with contextlib.redirect_stdout(dit), sync_playwright() as p:
         b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-        try: globals()[n](b)
+        try: globals()[n](b if n=='depart' else G.permis(b))
         except Exception: errs.append(n+' : arrêtée, '+traceback.format_exc()[-900:])
         b.close()
     return n,dit.getvalue(),list(errs),time.time()-t

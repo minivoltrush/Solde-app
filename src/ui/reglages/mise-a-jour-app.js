@@ -21,6 +21,7 @@ const UPD_KEY = 'solde.upd', UPD_EVERY = 6 * 36e5;
    (E.updDue : deux fois au plus par version, à 3 jours d'écart ; ce qui a été proposé est gardé hors des données, sous UPD_KEY) */
 async function checkUpdate(manual) {
   if (!BR) { if (manual) { ui.upd = 'La vérification fonctionne dans l\'app Android.'; render(); } return; }
+  if (!netOk('maj')) return;
   if (!manual && S && Date.now() - (S.settings.lastCheck || 0) < UPD_EVERY) return;
   try {
     const r = UPD_SRC.read(JSON.parse(await get(UPD_SRC.url))), newer = !!r.v && E.verNewer(r.v, LOG[0][0]);
@@ -66,7 +67,7 @@ function newsSheet() {
 }
 /* sous-page Réglages › Journal des versions */
 function pageLog() {
-  return signHTML() + `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" data-a="checkUpd">Vérifier les mises à jour</button>${ui.upd && ui.upd.v ? `<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(ui.upd.url)}">Télécharger la ${esc(ui.upd.v)}</a>` : ''}</div>${typeof ui.upd === 'string' && ui.upd ? `<div class="mut">${esc(ui.upd)}</div>` : ''}` + logHTML();
+  return signHTML() + (!netOk('maj') ? `<div class="warn">Vous avez coupé la recherche de nouvelles versions. Elles sont sur <a href="${REPO_URL}/releases/latest" rel="noopener" style="color:inherit">la page du projet</a>, dans votre navigateur. <button class="link" data-a="netOpen" style="font-size:inherit;min-height:0">Changer</button></div>` : `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" data-a="checkUpd">Vérifier les mises à jour</button>${ui.upd && ui.upd.v ? `<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(ui.upd.url)}">Télécharger la ${esc(ui.upd.v)}</a>` : ''}</div>${typeof ui.upd === 'string' && ui.upd ? `<div class="mut">${esc(ui.upd)}</div>` : ''}`) + logHTML();
 }
 /* le journal : une ligne par x.x, ou par version avant la 4, à déplier (« Nouveautés » mène à la dernière, ouverte) ; dedans, chaque x.x.X, et sous elle ses correctifs x.x.X.Y, en retrait (E.logTree) */
 function logHTML() {

@@ -24,7 +24,7 @@ function rpCompta(o, R) {
     pg = doc.page();
     if (doc.pages.length === 1) {
       pg.text(X0, 46, 'ÉTAT DU PATRIMOINE', { f: 'sb', s: 13, ls: .6 }); pg.text(X1, 46, 'Arrêté au ' + arr, { f: 'sb', s: 9, a: 'r' });
-      pg.text(X0, 59, doc.fit(o.sub || 'Établi avec Solde à partir des données saisies', 'r', 7.5, CW * .62), { s: 7.5, c: G1 }); pg.text(X1, 59, 'Montants en euros', { s: 7.5, c: G1, a: 'r' });
+      pg.text(X0, 59, doc.fit(o.sub || 'Établi avec Solde à partir des données saisies', 'r', 7.5, CW * .62), { s: 7.5, c: G1 }); pg.text(X1, 59, 'Montants en euros' + (qtCut() ? ' · Bourse non comptée' : ''), { s: 7.5, c: G1, a: 'r' });
       pg.line(X0, 66, X1, 66, { c: INK, lw: 1.1 }); pg.line(X0, 68.2, X1, 68.2, { c: INK, lw: .4 }); y = 74;
     } else { pg.text(X0, 34, 'État du patrimoine au ' + arr, { s: 7, c: G1 }); pg.line(X0, 39, X1, 39, { c: INK, lw: .5 }); y = 46; }
   };

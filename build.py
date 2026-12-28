@@ -5,7 +5,7 @@
 import base64, os, shutil
 CALC = ['engine', 'carte', 'epargne', 'synchro', 'bourse', 'abonnements', 'flux', 'budget', 'situation', 'programme', 'voyages', 'recap-projet', 'gif', 'ordre', 'cible', 'ligne', 'biens', 'locations', 'voiture', 'selon-le-jour', 'etaler', 'envies', 'fiscal', 'bourse-semaine', 'mosaique', 'annee', 'annee-vie', 'age', 'xray', 'rapport', 'chute', 'reprise', 'recherche', 'calcul', 'echeance', 'bonne-heure', 'dates-marquantes', 'demo', 'history', 'previsionnel', 'pdf']
 UI = [  # (dossier de src/ui, fichiers dans l'ordre)
-  ('socle', ['etat', 'formats', 'reseau', 'icones', 'rendu', 'formulaires', 'calculer', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'navigation', 'replis', 'mesure', 'mode-test']),
+  ('socle', ['etat', 'formats', 'acces', 'reseau', 'icones', 'rendu', 'formulaires', 'calculer', 'carrousel', 'graphe-doigt', 'banques', 'actions', 'navigation', 'replis', 'mesure', 'mode-test']),
   ('solde', ['accueil', 'glisser', 'courbe', 'alertes', 'operations', 'mise-a-jour', 'capture', 'semaine', 'etaler', 'etsi', 'quotidien', 'selon-le-jour', 'cycles', 'bilan', 'cascade', 'composer', 'abonnements', 'flux', 'de-cote', 'ticket']),
   ('carte', ['carte', 'achat', 'reglage']),
   ('budget', ['budget', 'apercus', 'verrou', 'raccourcis', 'chaque-mois']),
@@ -18,7 +18,7 @@ UI = [  # (dossier de src/ui, fichiers dans l'ordre)
   ('bourse', ['fiche', 'racheter', 'prevenir', 'bourse', 'cours', 'clotures', 'lignes', 'dividendes', 'chiffres', 'xray', 'frais', 'comptes', 'guide-enveloppes', 'ordres', 'ordre-programme', 'cible', 'chute', 'semaine']),
   ('patrimoine', ['paliers', 'virements', 'collections-marche', 'collections-zebradex', 'collections-ecran', 'patrimoine', 'dates-marquantes', 'net', 'blocs', 'annee', 'annee-vie', 'rapport', 'rapport-compta', 'rapport-page']),
   ('fiscalite', ['fiscalite']),
-  ('reglages', ['journal-des-versions', 'mise-a-jour-app', 'reglages', 'notifications', 'bonne-heure', 'premier-lancement', 'paies', 'comptes', 'donnees', 'miroir', 'drive', 'situation']),
+  ('reglages', ['journal-des-versions', 'mise-a-jour-app', 'reglages', 'acces-internet', 'notifications', 'bonne-heure', 'premier-lancement', 'paies', 'comptes', 'donnees', 'miroir', 'drive', 'situation']),
   ('aide', ['visite', 'guides', 'guides-pas-a-pas', 'gestes', 'aide', 'fonctions']),
   ('ia', ['ia', 'quotidien', 'page', 'bourse', 'semaine', 'abonnements', 'reprise', 'export']),
   ('android', ['notifications', 'reponse', 'widgets', 'volet']),

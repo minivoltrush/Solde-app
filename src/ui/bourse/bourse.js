@@ -23,6 +23,7 @@ function lineSpark(h, q, k) {
   return sparkline(V, V && q.price >= V[0], fk ? (h.pru || E.position(h).pru) / fk : 0, k);
 }
 function invest() {
+  if (!netOk('cours') && !(S.invest.holdings.length && !qtSyms().length)) return investCut();
   if (ui.view === 'stats') return statsView();
   if (ui.view === 'xray') { if (!xrOn()) ui.view = null; else return xrView(); }
   if (ui.view === 'cible') { if (!tgOn() || !tgAccts().length) ui.view = null; else return tgView(); }
@@ -94,6 +95,7 @@ function pfMs(P) {
    refaite quand elles se complètent (clSync vide ui.pfs). Sans série pour un titre, la synchronisation est lancée et la courbe attend. */
 function loadPf(range) {
   ui.pfs = ui.pfs || {}; if (ui.pfs[range]) return ui.pfs[range];
+  if (qtCut()) return { range, busy: false, pts: [], failed: [] };
   const syms = clSyms(), miss = syms.filter(s => !clOf(s) && !(ui.clFail || []).includes(s));
   if (miss.length) { clSync(false); return ui.pfs[range] = { range, busy: true }; }
   if (!clRun && syms.some(s => clOf(s) && Date.now() - clOf(s).t > 3600000 && !(ui.clFail || []).includes(s))) setTimeout(() => clSync(false), 0);

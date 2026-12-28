@@ -48,12 +48,12 @@ final class Notifs {
   static void alerts(Context c) {
     java.util.List<String> rung = new java.util.ArrayList<>(); String title = "", body = "", x = "";
     try {
-      JSONArray a = new JSONArray(prefs(c).getString("alerts", "[]")); if (a.length() == 0) return;
+      JSONArray a = new JSONArray(prefs(c).getString("alerts", "[]")); if (a.length() == 0 || !Net.ok(c, "cours")) return;
       JSONObject st = new JSONObject(prefs(c).getString("alertsHit", "{}")); java.util.Map<String, Double> px = new java.util.HashMap<>(); long t0 = System.currentTimeMillis();
       for (int i = 0; i < a.length(); i++) for (String side : new String[]{ "below", "above" }) try {
         JSONObject o = a.getJSONObject(i); double v = !o.has("side") ? o.optDouble(side, 0) : side.equals(o.getString("side")) ? o.getDouble("v") : 0; if (!(v > 0)) continue;
         String sym = o.getString("sym"), key = o.optString("key", sym + "|" + side), u = " " + o.optString("cur", "");
-        if (!px.containsKey(sym)) { px.put(sym, null); if (System.currentTimeMillis() - t0 < 30000) { JSONObject r = WidgetKit.yahoo(sym, "?range=1d&interval=1d"); if (r != null) px.put(sym, r.getJSONObject("meta").getDouble("regularMarketPrice")); } }
+        if (!px.containsKey(sym)) { px.put(sym, null); if (System.currentTimeMillis() - t0 < 30000) { JSONObject r = WidgetKit.yahoo(c, sym, "?range=1d&interval=1d"); if (r != null) px.put(sym, r.getJSONObject("meta").getDouble("regularMarketPrice")); } }
         Double p = px.get(sym); if (p == null || !(p > 0)) continue;
         JSONObject was = st.optJSONObject(key); Alertes.Etat e = new Alertes.Etat(); if (was != null) { e.in = was.optBoolean("in"); if (was.has("d")) { e.d = was.getString("d"); e.p = was.getDouble("p"); } }
         boolean once = o.optBoolean("once"), ring = Alertes.controle(e, side, v, p, once, LocalDate.now().toString());

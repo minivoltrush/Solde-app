@@ -90,10 +90,12 @@ function zbParse(d) {
   return { total, t7: T7, cards: tv(cardsT), sealed: tv(tile(/collection_sealed|scell/i)), graded: tv(tile(/scope=graded|grad/i)), wish: tv(tile(/wishlist/i)), trade: tv(tile(/tradelist|propose/i)),
     series: (d.series || []).map(x => ({ name: x.name, code: x.code, lang: x.lang, block: x.block, prog: (x.prog || []).map(g => { const m = String(g.txt || '').match(/(\d+)\s*\/\s*(\d+)/); return { label: g.label, owned: m ? Number(m[1]) : null, of: m ? Number(m[2]) : null, hint: g.hint }; }) })) };
 }
+/* ouvrir ZebraDex autorise son accès ; rien ne s'ouvre quand tout est coupé */
+const zbNet = () => netJoin('zebra', true) || (ui.flash = 'Tout est coupé dans Réglages › Accès à Internet.', false);
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  zbOpen: () => { BR.zbOpen(); return true; },
-  zbRefresh: () => { if (ui.zbBusy) return; ui.zbBusy = true; ui.zbStep = 0; BR.zbRefresh(); setTimeout(() => { if (ui.zbBusy) { ui.zbBusy = false; ui.zbStep = 0; ui.flash = 'ZebraDex ne répond pas : réessayez ou ouvrez ZebraDex.'; render(); } }, 80000); },
+  zbOpen: () => { if (!zbNet()) return; BR.zbOpen(); return true; },
+  zbRefresh: () => { if (ui.zbBusy || !zbNet()) return; ui.zbBusy = true; ui.zbStep = 0; BR.zbRefresh(); setTimeout(() => { if (ui.zbBusy) { ui.zbBusy = false; ui.zbStep = 0; ui.flash = 'ZebraDex ne répond pas : réessayez ou ouvrez ZebraDex.'; render(); } }, 80000); },
   zbReset: () => { colOf().ctx = ''; save(); ui.flash = 'Le prochain import demandera le montant total'; },
   zbPick: v => { const a = ui.zb[Number(v)], c = colOf(); c.ctx = a.ctx; colSnap(ui.zb, a); colSet(a.v, 'ZebraDex'); ui.sheet = null; ui.flash = 'Collection : ' + fmt(a.v); }
 });

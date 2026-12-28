@@ -14,6 +14,7 @@ window.soldeLogoDone = (domain, data) => { LOGOS[domain] = { d: data, t: Date.no
 function logoOf(b) {
   const c = LOGOS[b.domain];
   if (c && (c.d || Date.now() - c.t < 3 * 864e5)) return c.d || null;
+  if (!netOk('logos')) return null;
   if (!logoAsk[b.domain]) { logoAsk[b.domain] = 1; if (BR && BR.logo) BR.logo(b.domain); else { const im = new Image(); im.onload = () => window.soldeLogoDone(b.domain, im.naturalWidth >= 32 ? im.src : ''); im.onerror = () => window.soldeLogoDone(b.domain, ''); im.src = 'https://www.google.com/s2/favicons?domain=' + b.domain + '&sz=128'; } }
   return null;
 }

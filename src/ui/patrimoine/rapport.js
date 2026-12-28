@@ -22,7 +22,7 @@ const rpRanges = o => [...new Set([o.range, ptPf(o.range), '1y', '1mo'])];
 function rpLoad(o) { if (!S.invest.holdings.length) return; rpRanges(o).forEach(r => loadPf(r)); }
 /* le document du modèle choisi : « Présentation » (rpBuild) ou « Comptable » (rpCompta, rapport-compta.js) */
 const rpDoc = o => o.style === 'compta' ? rpCompta(o) : rpBuild(o);
-const rpBusy = o => S.invest.holdings.length && rpRanges(o).some(r => !(ui.pfs || {})[r] || ui.pfs[r].busy);
+const rpBusy = o => !qtCut() && S.invest.holdings.length && rpRanges(o).some(r => !(ui.pfs || {})[r] || ui.pfs[r].busy);
 
 /* ---------- données ---------- */
 function rpData(o) {
@@ -39,9 +39,9 @@ function rpData(o) {
   /* livrets : intérêts de l'année, plafond, mouvements */
   const y0 = E.monthDay(E.parts(t).y, 0, 1), liv = D.liv.map(x => Object.assign({}, x, { f30: E.savFlows(x.list, t - 29, t), fY: E.savFlows(x.list, y0, t), f12: E.savFlows(x.list, t - 364, t), clock: x.a.type === 'av' && x.a.av && x.a.av.open ? E.envClock('Assurance vie', x.a.av.open, t, E.parts, E.monthDay) : null }));
   /* Bourse : comptes, lignes, performance */
-  const H = S.invest.holdings.filter(h => !h.avId), live = H.filter(h => E.position(h, t).qty > 0);
+  const H = qtCut() ? [] : S.invest.holdings.filter(h => !h.avId), live = H.filter(h => E.position(h, t).qty > 0);
   const lines = live.map(h => { const q = S.invest.cache[h.sym] || {}, L = lineEur(h, q), P = E.position(h, t); return { h, q, L, qty: P.qty, ve: L ? Math.round(L.ve * 100) : 0, ge: L && L.ge != null ? Math.round(L.ge * 100) : null, gp: L ? L.gp : null, acc: (S.invest.accounts || []).find(a => a.id === h.acc) }; }).sort((a, b) => b.ve - a.ve);
-  const accts = (S.invest.accounts || []).filter(a => a.env !== 'Assurance vie').map(a => {
+  const accts = (qtCut() ? [] : S.invest.accounts || []).filter(a => a.env !== 'Assurance vie').map(a => {
     const L = lines.filter(l => l.h.acc === a.id), cash = Math.round(acctCash(a) * 100), v = L.reduce((s, l) => s + l.ve, 0) + cash, known = L.every(l => l.L && l.L.ce != null), c = L.reduce((s, l) => s + (l.L && l.L.ce != null ? Math.round(l.L.ce * 100) : 0), 0) + cash;
     let dep = null; try { dep = Math.round(netDep(a.id) * 100); } catch (e) {}
     return { a, v, cash, g: known && L.length ? v - c : null, dep, n: L.length, clock: E.envClock(a.env, a.open, t, E.parts, E.monthDay), capDep: a.env === 'PEA' ? depOf(a) : null };
@@ -143,7 +143,7 @@ function rpBuild(o, R) {
   newPage();
   cap(X0, 64, 'Solde · bilan de patrimoine', { c: ACC });
   pg.text(X0, 100, doc.fit(o.title || 'Bilan de patrimoine', 'num', 34, CW), { f: 'num', s: 34 });
-  pg.text(X0, 118, 'Situation au ' + dLong(R.t) + (o.sub ? ' · ' + o.sub : ''), { s: 10.5, c: G1 }); pg.mark('Synthèse', 64);
+  pg.text(X0, 118, 'Situation au ' + dLong(R.t) + (qtCut() ? ' · Bourse non comptée' : '') + (o.sub ? ' · ' + o.sub : ''), { s: 10.5, c: G1 }); pg.mark('Synthèse', 64);
   y = 132; pg.line(X0, y, X1, y, { c: INK, lw: .8 });
   /* le total et ses variations */
   y += 22; cap(X0, y, R.bd ? 'Patrimoine financier' : 'Patrimoine total'); pg.text(X0, y + 44, M(R.total), { f: 'num', s: 48 });

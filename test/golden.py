@@ -80,6 +80,8 @@ MOCK = r"""(() => {
     notifAllowed: () => true, askNotif: () => {}, test: (t, b) => O.notifs.push([t, b]), test2: (t, b, x, bt) => O.notifs.push([t, b, x, bt]),
     saveFile: (n, t) => { O.files.push([n, t]); return 'Téléchargements'; }, shareFile: (n, t, m) => O.files.push([n, t, m]),
     signer: () => JSON.stringify({ sha: '61:EB:BE:23:87:FE:B4:22:5D:F2:07:2F:2D:E4:99:E4:62:B2:4B:C4:D5:9D:5C:2A:0D:85:A3:EA:8D:F8:8C:9A', ok: true }),
+    /* accès à Internet (Net.java) : l'état vient de sessionStorage (net) ; rien d'écrit : aucun choix fait, tout est permis */
+    netState: () => sessionStorage.getItem('net') || '{}', netSet: e => { const o = JSON.parse(sessionStorage.getItem('net') || '{}'); sessionStorage.setItem('net', JSON.stringify(Object.assign(o, { set: true, etat: e, at: Date.now() }))); },
     setLock: () => {}, lockAvailable: () => true, logo: () => {}, zbOpen: () => {}, zbRefresh: () => {},
     aiSetKey: k => '…abcd', aiKeyHint: () => '…abcd', aiClear: () => {}, aiAsk: (b, id) => st(() => window.__httpDone(id, 200, b.indexOf('"name":"reprise"') >= 0 ? rep(b) : b.indexOf('"name":"capture"') >= 0 ? CAPR : b.indexOf('"name":"recap"') >= 0 ? AIW : AI), 1),
     /* sauvegardes dans Drive : l'état du lien vient de sessionStorage (BK) ; un fichier relu demande le code « bon » */
@@ -94,6 +96,14 @@ MOCK = r"""(() => {
     mirrorForget: () => { Object.assign(M, { paired: false, on: false, wait: false, seen: 0, last: 0 }); return mir(); },
     get: (u, id) => reply(id, u), post: (u, b, id) => reply(id, u) };
 })();"""
+
+# Une app où l'accès à Internet est déjà choisi (tout permis), pour les tests qui posent leurs données sur un téléphone neuf : sans choix, l'app le demande d'abord
+# (lu, jamais écrit : une écriture au chargement écrase parfois l'état posé juste avant)
+NET_FAIT = "(() => { const g = Storage.prototype.getItem, v = JSON.stringify({ set: true, at: 1, etat: '' }); Storage.prototype.getItem = function (k) { const r = g.call(this, k); return r == null && (k === 'solde.net' || k === 'net') ? v : r; }; })();"
+def permis(b):
+    nc, np = b.new_context, b.new_page
+    def pose(x): x.add_init_script(NET_FAIT); return x
+    b.new_context = lambda **k: pose(nc(**k)); b.new_page = lambda **k: pose(np(**k)); return b
 
 # Une scène part de l'état fixe rechargé, déroule ses gestes, puis fige l'écran (et, si demandé, l'état S et l'audit).
 # Gestes : ('a', action, v, {data-*}) bouton data-a touché ; ('c', sélecteur) premier élément touché ; ('f', sélecteur, valeur) saisie ;
@@ -463,6 +473,9 @@ def RI(k, lu=0):  # reprendre le passé : écran de choix, puis (lu) ce que le f
 def BK(last=0, **k):  # Drive relié ; last : jours depuis la dernière copie
   x = dict(on=True, name='solde-sauvegardes.solde', where='drive', code=True, last=int(NOW.timestamp() * 1000) - last * 86400000 - 19000000, n=12, **{'from': '2026-10-18'}, err='', errAt=int(NOW.timestamp() * 1000)); x.update(k)
   return [('js', "sessionStorage.setItem('bk', " + json.dumps(json.dumps(x)) + ")")]
+# accès à Internet : l'état du choix (NT : « tout », « attend », ou les services coupés), puis l'app relancée
+NT = lambda etat, f=lambda s: None: [('js', "sessionStorage.setItem('net', '" + json.dumps({'set': True, 'at': int(NOW.timestamp() * 1000), 'etat': etat, 'vu': {'cours': int(NOW.timestamp() * 1000) - 240000, 'drive': int(NOW.timestamp() * 1000) - 9e7}}) + "')"), ('etat', f)]
+AIK = lambda s: s['settings'].update(ai=True, aiBourse=True)
 BKF = SET('data') + [('fichier', '[data-ch=file]', 'test/sauvegarde/exemple.solde'), ('w', '#bk-o')]
 SIT = [('etat', lambda s: s.update(sit={'ch': {'vie': 1200, 'pay': 210000}, 'add': [{'id': 'n1', 'l': 'Assurance habitation', 'a': -1800}, {'id': 'n2', 'l': 'Loyer en plus', 'a': -23000}], 'cost': 160000}))]
 # mesurer entre deux jours : appui long sur une courbe à f0 de sa largeur, puis glisser jusqu'à f1 ; levé : le doigt se relève
@@ -489,6 +502,11 @@ SCENES = [
   ('mesure-en-cours', [A('tab', 'invest'), A('openDetail', '0'), MES2('ln', .2, .6, False)]), ('mesure-ligne', [A('tab', 'invest'), A('openDetail', '0'), MES2('ln', .2, .9)]), ('mesure-portefeuille', [A('tab', 'invest'), MES2('pf', .2, .9)]), ('mesure-compte', [A('tab', 'invest'), ('c', '[data-a=openAcct]'), MES2('ac', .2, .9)]),
   ('mesure-patrimoine', [A('view', 'patri'), MES2('pt', .3, .95)]), ('mesure-patrimoine-part', [A('view', 'patri'), A('ptIso', 'liv'), MES2('pti', .2, .9)]), ('mesure-epargne', [A('tab', 'savings'), MES2('sv', .3, .7)]), ('mesure-livret', [A('tab', 'savings'), A('openSaving', '0'), MES2('sv', .3, .95)]),
   ('mesure-cycles', [('etat', RICHE), A('view', 'cmp'), MES2('cmp', .1, .5)]), ('mesure-banque', SET('hist') + [A('histBank', 'LCL'), MES2('hbank', .2, .9)]),
+  ('acces-page', NT('') + BK(1) + SET('net')), ('acces-un-coupe', NT('change,insee') + SET('net')), ('acces-tout-coupe', NT('tout') + SET('net')), ('acces-prevenu', NT('') + SET('net') + [CH('netAll', chk=True)]), ('acces-choix', NT('attend')),
+  ('acces-choix-utile', NT('attend') + [A('netPick', 'use'), A('netGo')]), ('acces-choix-vide', NT('attend') + [A('netGo')]), ('acces-reglages', NT('tout') + [A('tab', 'settings')]), ('acces-bourse', NT('cours') + [A('tab', 'invest')]),
+  ('acces-bourse-permis', NT('tout') + [A('tab', 'invest'), A('netCours')]), ('acces-patrimoine', NT('cours') + [A('view', 'patri')]), ('acces-blocs', NT('cours') + [A('view', 'blocs')]), ('acces-epargne', NT('cours') + [A('tab', 'savings')]),
+  ('acces-bilan', NT('cours') + [A('view', 'rapport')]), ('acces-budget', NT('cours') + [A('tab', 'budget')]), ('acces-ia', NT('tout', AIK) + SET('ai')), ('acces-donnees', NT('tout') + SET('data')), ('acces-journal', NT('tout') + SET('log')),
+  ('acces-options', NT('tout') + SET('options')), ('acces-notif', NT('cours') + SET('notif')),
   ('drive-relier', SET('data') + [A('dvNew')]), ('drive-relie', SET('data') + [A('dvNew'), ('f', '#bk-c', 'bon code'), A('dvGo'), ('js', 'new Promise(r => setTimeout(r, 300))')]), ('drive-code-court', SET('data') + [A('dvNew'), ('f', '#bk-c', 'abc'), A('dvGo')]), ('drive-copies', BK(0) + SET('data')), ('drive-arreter', BK(0) + SET('data') + [A('dvStop')]), ('drive-telephone', BK(1, where='tel', code=False) + SET('data')), ('drive-perdu', BK(20, err='acces') + SET('data')), ('accueil-drive-ancien', BK(20, err='acces') + [A('tab', 'home')]),
   ('drive-code', BKF), ('drive-mauvais-code', BKF + [('f', '#bk-o', 'non'), A('dvUnlock'), ('w', '.warn')]), ('drive-choisir', BKF + [('f', '#bk-o', 'bon'), A('dvUnlock'), ('w', '[data-a=dvPick]')]), ('drive-reprendre', BKF + [('f', '#bk-o', 'bon'), A('dvUnlock'), ('w', '[data-a=dvPick]'), A('dvPick', '2026-12-07')]),
   ('situation', SET('sit')), ('situation-change', SIT + SET('sit')), ('situation-manque', [('etat', lambda s: s.update(sit={'ch': {'pay': 60000}, 'add': [], 'cost': 90000}))] + SET('sit')), ('situation-masque', SIT + SET('sit') + [A('hide')]), ('situation-ligne', SIT + SET('sit') + [A('sitEdit', 'pay')]), ('situation-quotidien', SIT + SET('sit') + [A('sitEdit', 'vie')]), ('situation-charge', SET('sit') + [A('sitAdd', 'out'), ('f', '#si-l', 'Assurance auto'), ('f', '#si-a', '45')]), ('situation-charge-faite', SET('sit') + [A('sitAdd', 'out'), ('f', '#si-l', 'Assurance auto'), ('f', '#si-a', '45'), A('sitSave')]), ('situation-depart', SIT + SET('sit') + [A('sitEdit', '$cost')]), ('situation-reglages', SIT + [A('tab', 'settings')]),
@@ -660,7 +678,8 @@ CHANGES = [
   ('featCol', [CH('featCol', chk=False)]), ('colOn', [CH('colOn', chk=False)]), ('patriCpt', [CH('patriCpt', chk=False)]), ('patriBorders', [CH('patriBorders', chk=True)]),
   ('etJour', [('etat', ETAL()), A('etNew'), CH('etJour', val='2026-12-14')]), ('etale', SET('options') + [CH('etale', chk=True)]), ('age', SET('hist') + [CH('age', chk=True)]), ('xray', [A('tab', 'invest'), CH('xray', chk=True)]), ('cible', [A('tab', 'invest'), CH('cible', chk=True)]), ('calcBar', SET('options') + [CH('calcBar', chk=True)]), ('chute', [A('tab', 'invest'), A('chOpen'), CH('chute', chk=False)]), ('wrap', [A('tab', 'invest'), CH('wrap', chk=False)]), ('annee', [A('view', 'patri'), CH('annee', chk=False)]), ('wrapPop', [CH('wrapPop', chk=False)]), ('wrapN', SET('notif') + [CH('wrapN', chk=False)]),
   ('capsOn', [CH('capsOn', chk=True)]), ('wHide', [CH('wHide', chk=True)]), ('recapSpend', [CH('recapSpend', chk=True)]), ('lock', [CH('lock', chk=True)]),
-  ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
+  ('netAll', SET('net') + [CH('netAll', chk=True)]), ('netAll-lever', NT('tout,insee') + SET('net') + [CH('netAll', chk=False)]), ('net-cours', SET('net') + [CH('net:cours', chk=False)]), ('net-logos', NT('logos') + SET('net') + [CH('net:logos', chk=True)]),
+  ('net-claude', SET('net') + [CH('net:claude', chk=False)]), ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
   ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
   ('dailyAuto', [CH('dailyAuto', chk=True)]), ('dailyOn', [CH('dailyOn', chk=False)]), ('dailyAmt', [CH('dailyAmt', val='15,50')]), ('saving', [CH('saving', val='20')]),
   ('remindDay', [CH('remindDay', val='5')]), ('autoBackup', [CH('autoBackup', chk=False)]), ('hidden', [CH('hidden', chk=True)]), ('notifOn', [CH('notifOn', chk=False)]),
@@ -787,9 +806,12 @@ def run(out):
 
         VIDE = 'file://' + os.path.join(ROOT, 'test', 'vide.html')
 
+        def coupe():  # l'inflation est coupée (accès à Internet) : rien n'est demandé, rien à attendre
+            return pg.evaluate("() => /tout|attend|insee/.test((JSON.parse(sessionStorage.getItem('net') || '{}')).etat || '')")
+
         def ready():  # travail de démarrage de l'app fini (inflation, projets, récaps : demarrage.js) : toujours avant le premier geste
             pg.wait_for_load_state('load')
-            try: pg.wait_for_function("() => Object.keys(localStorage).some(k => { try { return JSON.parse(localStorage[k]).settings.inflAuto } catch (e) { return false } })", timeout=3000)
+            try: coupe() or pg.wait_for_function("() => Object.keys(localStorage).some(k => { try { return JSON.parse(localStorage[k]).settings.inflAuto } catch (e) { return false } })", timeout=3000)
             except Exception: errs.append(cur[0] + ' : démarrage inachevé')
             settle()
 
@@ -892,7 +914,8 @@ def run(out):
         if not PART:
             # premier lancement : visite d'accueil, puis import d'un fichier
             load(None); cur[0] = 'premier lancement'; write('ecran-premier-lancement.html', html())
-            step(A('start')); write('ecran-premier-lancement-2.html', html())
+            step(A('obNext')); step(A('obNext')); write('ecran-premier-lancement-choix.html', html()); step(A('netPick', 'use')); step(A('obNext')); write('ecran-premier-lancement-2.html', html())
+            load(None); step(A('obNext')); step(A('netPick', 'cut')); step(A('obNext')); step(A('obBack')); write('ecran-premier-lancement-coupe.html', html())
             load(None); step(('fichier', 'input[type=file]', os.path.join(ROOT, 'test', 'fixture.json'))); pg.wait_for_timeout(200); write('ecran-import.html', html())
         b.close()
     write('erreurs.txt' if PART is None else 'erreurs-%d.txt' % PART, '\n'.join(errs) + ('\n' if errs else ''))

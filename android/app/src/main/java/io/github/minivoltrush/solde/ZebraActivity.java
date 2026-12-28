@@ -22,7 +22,7 @@ public class ZebraActivity extends Activity {
   private WebView w;
 
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b);
+    super.onCreate(b); if (!Net.ok(this, "zebra")) { finish(); return; } Net.note(this, "zebra");
     float d = getResources().getDisplayMetrics().density;
     LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.parseColor("#FDFDFC"));
     root.setFitsSystemWindows(true);

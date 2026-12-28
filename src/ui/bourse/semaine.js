@@ -161,7 +161,7 @@ function wrapCount(root) {
 }
 /* ouvrir : la semaine du récap (ou celle demandée) ; les clôtures se complètent en arrière-plan, Claude est appelé s'il est activé */
 function wrapOpen(mon) {
-  if (!S || !featOn('wrap')) return;
+  if (!S || !featOn('wrap') || !netOk('cours')) return;
   const m = mon != null && isFinite(mon) ? Number(mon) : wrapMonNow();
   ui.wrap = { mon: m, k: 0, amt: false };
   if (m === wrapMonNow() && (S.invest.wrapSeen || 0) < m) { S.invest.wrapSeen = m; save(); }
@@ -172,7 +172,7 @@ function wrapAI() { if (!ui.wrap || typeof aiWrap !== 'function') return; const 
 /* la feuille du vendredi : une fois par semaine, du vendredi 17 h 35 au lundi, cours à jour (après la synchronisation des clôtures) */
 let wrapChecking = false;
 async function wrapCheck() {
-  if (!S || !featOn('wrap') || S.settings.wrapPop === false || ui.wrap || wrapChecking || !clSyms().length) return;
+  if (!S || !netOk('cours') || !featOn('wrap') || S.settings.wrapPop === false || ui.wrap || wrapChecking || !clSyms().length) return;
   const t = T(), mon = wrapMonNow(); if (t - mon > 7 || (S.invest.wrapSeen || 0) >= mon) return;
   wrapChecking = true; try { await clSync(false); } catch (e) {} wrapChecking = false;
   if ((ui.clFail || []).some(s => clSyms().includes(s)) || !navCalme('invest')) return;
@@ -203,7 +203,7 @@ function wrapCard() {
    leur quantité et leur paire de change ; last : jour du dernier ordre (un ordre depuis lundi : notification sans chiffre) ; seen : lundi
    du dernier récap ouvert (déjà vu : pas de notification). */
 function wrapSnap() {
-  if (!featOn('wrap') || S.settings.wrapN === false) return { on: false };
+  if (!featOn('wrap') || S.settings.wrapN === false || !netOk('cours')) return { on: false };
   const t = T(), L = {}, CL = clLoad(); let last = -1;
   (S.invest.holdings || []).forEach(h => {
     (h.orders || []).forEach(o => { last = Math.max(last, o.i); });

@@ -62,6 +62,7 @@ Empreinte SHA-256 du certificat de signature de l'auteur :
 
 - Tout reste sur le téléphone : pas de compte, pas de serveur, aucune donnée envoyée à l'auteur. Si vous le choisissez, une copie de vos sauvegardes va dans votre propre Google Drive, chiffrée si vous lui donnez un code.
 - La page de l'app n'a aucun accès au réseau (Content-Security-Policy). Les cours de Bourse et Claude passent par le code Android, limité à quelques adresses.
+- **Vous choisissez ce que l'app contacte** : au premier lancement, puis dans Réglages › Accès à Internet, service par service, avec un interrupteur « Tout couper » qui vaut aussi pour les widgets et les copies en ligne.
 - La clé API Claude, si vous en mettez une, est chiffrée par le Keystore Android et ne revient jamais à la page.
 - Aucune permission sensible : pas d'accès aux notifications, aux SMS ni aux autres apps.
 - Une faille ? Signalez-la en privé : onglet **Security › Report a vulnerability** du dépôt, pas dans une issue publique.

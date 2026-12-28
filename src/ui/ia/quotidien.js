@@ -26,7 +26,7 @@ function dailyAfterUpdate(msg) {
 }
 function dailyAiCard(local) {
   if (!aiAvail()) return '';
-  if (!aiF('daily')) return aiHint() ? '' : `<button class="row" data-a="sub" data-v="ai" style="min-height:52px;gap:10px"><span class="ai-invite" style="display:grid">${aiIco(22)}</span><span class="grow" style="font-family:var(--cl-serif);font-size:15.5px">Confier ce calcul à ${AI_NAME}<span class="sub">Avec votre clé API, gardée sur ce téléphone</span></span><span class="mut">›</span></button>`;
+  if (!aiF('daily')) return aiHint() || netAll() ? '' : `<button class="row" data-a="sub" data-v="ai" style="min-height:52px;gap:10px"><span class="ai-invite" style="display:grid">${aiIco(22)}</span><span class="grow" style="font-family:var(--cl-serif);font-size:15.5px">Confier ce calcul à ${AI_NAME}<span class="sub">Avec votre clé API, gardée sur ce téléphone</span></span><span class="mut">›</span></button>`;
   const A = S.daily.ai, I = dailyStats();
   let inner;
   if (ui.aiBusy) inner = aiLoading(AI_NAME + ' lit vos mises à jour…');

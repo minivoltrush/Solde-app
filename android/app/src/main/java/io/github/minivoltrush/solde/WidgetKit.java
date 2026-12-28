@@ -57,7 +57,7 @@ public final class WidgetKit {
   static final Object LOCK = new Object(); static boolean busy;
   static void refreshQuotes(Context c, boolean force) {
     final Context ac = c.getApplicationContext();
-    if (!force && !due(ac)) return;
+    if (!Net.ok(ac, "cours") || (!force && !due(ac))) return;
     new Thread(() -> { if (fetchQuotes(ac, 60000L)) new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> updateAll(ac)); }).start();
   }
   /* en séance (lundi au vendredi, 8 h 45 à 22 h 15, heure du téléphone : Paris puis New York jusqu'à sa clôture) : 10 minutes depuis la
@@ -76,7 +76,7 @@ public final class WidgetKit {
   static void schedule(Context c, boolean fresh) {
     Context ac = c.getApplicationContext(); android.app.AlarmManager am = (android.app.AlarmManager) ac.getSystemService(Context.ALARM_SERVICE); if (am == null) return;
     Intent it = new Intent(ac, WidgetTick.class); PendingIntent was = PendingIntent.getBroadcast(ac, 7, it, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
-    if (!hasQuoteWidgets(ac)) { if (was != null) { am.cancel(was); was.cancel(); } return; }
+    if (!hasQuoteWidgets(ac) || !Net.ok(ac, "cours")) { if (was != null) { am.cancel(was); was.cancel(); } return; }
     if (was != null && !fresh) return;
     PendingIntent p = PendingIntent.getBroadcast(ac, 7, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     am.setInexactRepeating(android.app.AlarmManager.RTC, System.currentTimeMillis() + android.app.AlarmManager.INTERVAL_FIFTEEN_MINUTES, android.app.AlarmManager.INTERVAL_FIFTEEN_MINUTES, p);
@@ -91,10 +91,10 @@ public final class WidgetKit {
       for (int i = 0; i < L.length(); i++) {
         if (System.currentTimeMillis() - t0 > budget) break;
         JSONObject l = L.getJSONObject(i); if (l.optBoolean("manual")) continue;
-        JSONObject q = chart(l.getString("id")); if (q == null) continue;
+        JSONObject q = chart(ac, l.getString("id")); if (q == null) continue;
         l.put("price", q.getDouble("price")); l.put("prev", q.getDouble("prev")); l.put("series", q.getJSONArray("series")); l.put("t", System.currentTimeMillis());
         String cur = l.optString("cur", "EUR");
-        if (!"EUR".equals(cur)) { if (!fx.has(cur)) { JSONObject f = chart(cur + "EUR=X"); if (f != null) fx.put(cur, f.getDouble("price")); } if (fx.has(cur)) l.put("fx", fx.getDouble(cur)); }
+        if (!"EUR".equals(cur)) { if (!fx.has(cur)) { JSONObject f = chart(ac, cur + "EUR=X"); if (f != null) fx.put(cur, f.getDouble("price")); } if (fx.has(cur)) l.put("fx", fx.getDouble(cur)); }
         l.put("ve", l.getDouble("price") * l.getDouble("qty") * l.optDouble("fx", 1));
       }
       /* valeur des comptes boursiers recalculée avec les nouveaux cours */
@@ -111,16 +111,16 @@ public final class WidgetKit {
     return true;
   }
   static JSONObject findLine(JSONArray L, String id) { for (int i = 0; L != null && i < L.length(); i++) { JSONObject l = L.optJSONObject(i); if (l != null && id.equals(l.optString("id"))) return l; } return null; }
-  static JSONObject yahoo(String sym, String q) throws Exception {
-    HttpURLConnection h = (HttpURLConnection) new URL("https://query1.finance.yahoo.com/v8/finance/chart/" + Uri.encode(sym) + q).openConnection();
+  static JSONObject yahoo(Context c, String sym, String q) throws Exception {
+    HttpURLConnection h = Net.ouvrir(c, "https://query1.finance.yahoo.com/v8/finance/chart/" + Uri.encode(sym) + q, "cours");
     h.setConnectTimeout(9000); h.setReadTimeout(9000); h.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36");
     if (h.getResponseCode() != 200) return null;
     InputStream in = h.getInputStream(); ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) bo.write(b, 0, n); in.close();
     return new JSONObject(bo.toString("UTF-8")).getJSONObject("chart").getJSONArray("result").getJSONObject(0);
   }
-  static JSONObject chart(String sym) {
+  static JSONObject chart(Context c, String sym) {
     try {
-      JSONObject r = yahoo(sym, "?range=1mo&interval=1d"); if (r == null) return null;
+      JSONObject r = yahoo(c, sym, "?range=1mo&interval=1d"); if (r == null) return null;
       JSONArray cl = r.getJSONObject("indicators").getJSONArray("quote").getJSONObject(0).getJSONArray("close"); JSONArray ser = new JSONArray();
       for (int i = 0; i < cl.length(); i++) if (!cl.isNull(i)) ser.put(cl.getDouble(i));
       JSONObject meta = r.getJSONObject("meta");
@@ -133,7 +133,7 @@ public final class WidgetKit {
       double prev = Double.NaN;
       if (ts != null) for (int k = Math.min(ts.length(), cl.length()) - 1; k >= 0; k--) if (!cl.isNull(k) && Math.floorDiv(ts.getLong(k) + off, 86400L) < rd) { prev = cl.getDouble(k); break; }
       if (Double.isNaN(prev)) prev = meta.optDouble("previousClose", meta.optDouble("chartPreviousClose", price));
-      try { JSONObject d = yahoo(sym, "?range=1d&interval=1d"); if (d != null) { JSONObject m = d.getJSONObject("meta"); double pc = m.optDouble("previousClose", m.optDouble("chartPreviousClose", Double.NaN)); if (!Double.isNaN(pc) && pc > 0) { prev = pc; price = m.optDouble("regularMarketPrice", price); } } } catch (Exception e) {}
+      try { JSONObject d = yahoo(c, sym, "?range=1d&interval=1d"); if (d != null) { JSONObject m = d.getJSONObject("meta"); double pc = m.optDouble("previousClose", m.optDouble("chartPreviousClose", Double.NaN)); if (!Double.isNaN(pc) && pc > 0) { prev = pc; price = m.optDouble("regularMarketPrice", price); } } } catch (Exception e) {}
       return new JSONObject().put("price", price).put("prev", prev).put("series", ser);
     } catch (Exception e) { return null; }
   }
@@ -193,6 +193,7 @@ public final class WidgetKit {
     } catch (Exception e) { }
   }
 
+  static final String CUT = "Cours de Bourse coupés"; /* l'accès à Internet est coupé (Net) : aucun cours, plutôt qu'un ancien */
   static void empty(Canvas cv, float w, float h, String msg) { card(cv, w, h, BG, true); TextPaint t = tp(13, MUT, BODY); cv.drawText(fit(msg, t, w - 28 * D), 14 * D, h / 2 + 5 * D, t); }
 
   /* « Reste à vivre » : le montant prend la hauteur qu'il a ; très bas, il est seul ; haut, chaque jour du cycle a sa case, pleine une fois passée */
@@ -268,6 +269,7 @@ public final class WidgetKit {
   }
 
   static String drawLine(Context ctx, Canvas cv, int W, int H, JSONObject s, boolean hide, int id) {
+    if (!Net.ok(ctx, "cours")) { empty(cv, W, H, CUT); return "invest"; }
     JSONObject l = pick(ctx, s.optJSONArray("lines"), id); if (l == null) { empty(cv, W, H, "Aucun titre dans Solde"); return "invest"; }
     card(cv, W, H, BG, true); float pad = 14 * D; int ec = col(l.optString("col"), MUT);
     Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG); dot.setColor(ec); cv.drawRoundRect(new RectF(pad, pad, pad + 4 * D, pad + 14 * D), 2 * D, 2 * D, dot);
@@ -286,6 +288,7 @@ public final class WidgetKit {
 
   /* un compte : son nom, sa valeur, son gain, la courbe du mois. Sans courbe (un livret), la valeur prend la place, posée en bas, avec la part du plafond déjà remplie. */
   static String drawAcct(Context ctx, Canvas cv, int W, int H, JSONObject s, boolean hide, int id) {
+    if (prefs(ctx).getString("w" + id, "").startsWith("b:") && !Net.ok(ctx, "cours")) { empty(cv, W, H, CUT); return "invest"; } /* un compte de Bourse */
     JSONObject a = pick(ctx, s.optJSONArray("accts"), id); if (a == null) { empty(cv, W, H, "Aucun compte dans Solde"); return ""; }
     card(cv, W, H, BG, true); float pad = 14 * D; int ec = col(a.optString("col"), MUT); String extra = a.optString("extra"); float head = (extra.isEmpty() ? 16 : 30) * D;
     Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG); bar.setColor(ec); cv.drawRoundRect(new RectF(pad, pad, pad + 4 * D, pad + head), 2 * D, 2 * D, bar);

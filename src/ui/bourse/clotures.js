@@ -30,7 +30,7 @@ async function clFetch(sym, full) {
 /* met les séries à jour (une synchronisation à la fois ; un titre ajouté pendant ce temps est pris au passage) ; force : tout retélécharger.
    Ensuite, courbes et fiche se relisent ; rien n'est redessiné si rien n'a changé. */
 function clSync(force) {
-  if (clRun) return clRun;
+  if (clRun) return clRun; if (!netOk('cours')) return Promise.resolve();
   clRun = (async () => {
     const fail = [], done = new Set(); let got = 0;
     for (;;) {

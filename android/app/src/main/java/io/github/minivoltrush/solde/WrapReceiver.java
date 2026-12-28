@@ -43,7 +43,7 @@ public class WrapReceiver extends BroadcastReceiver {
   }
 
   static void fire(Context c) throws Exception {
-    JSONObject wk = WidgetKit.snap(c).optJSONObject("wk"); if (wk == null || !wk.optBoolean("on")) return;
+    JSONObject wk = WidgetKit.snap(c).optJSONObject("wk"); if (wk == null || !wk.optBoolean("on") || !Net.ok(c, "cours")) return;
     DayOfWeek dw = LocalDate.now(clock).getDayOfWeek(); long mon = monday(); if ((dw != DayOfWeek.FRIDAY && dw != DayOfWeek.SATURDAY) || Notifs.prefs(c).getLong("wrapMon", -1) >= mon) return;
     Notifs.prefs(c).edit().putLong("wrapMon", mon).apply();
     if (wk.optLong("seen", -1) >= mon) return;
@@ -52,9 +52,9 @@ public class WrapReceiver extends BroadcastReceiver {
     if (wk.optLong("last", -1) < mon) {
       double g = 0, base = 0, best = 0; String lead = ""; boolean ok = true; Map<String, double[]> fx = new HashMap<>();
       for (int k = 0; k < L.length(); k++) {
-        JSONObject l = L.getJSONObject(k); double[] p = closes(l.getString("id"), mon); if (p == null) { ok = false; break; }
+        JSONObject l = L.getJSONObject(k); double[] p = closes(c, l.getString("id"), mon); if (p == null) { ok = false; break; }
         double f0 = 1, f1 = 1; String fp = l.optString("fp", "");
-        if (!fp.isEmpty()) { double[] f = fx.get(fp); if (f == null) { f = closes(fp, mon); if (f == null) { ok = false; break; } fx.put(fp, f); } double fk = l.optDouble("fk", 1); f0 = f[0] * fk; f1 = f[1] * fk; }
+        if (!fp.isEmpty()) { double[] f = fx.get(fp); if (f == null) { f = closes(c, fp, mon); if (f == null) { ok = false; break; } fx.put(fp, f); } double fk = l.optDouble("fk", 1); f0 = f[0] * fk; f1 = f[1] * fk; }
         double q = l.getDouble("q"), d = q * (p[1] * f1 - p[0] * f0);
         g += d; base += q * p[0] * f0;
         if (lead.isEmpty() || Math.abs(d) > Math.abs(best)) { best = d; lead = l.optString("name", l.getString("id")); }
@@ -71,9 +71,9 @@ public class WrapReceiver extends BroadcastReceiver {
   }
 
   /* la clôture du dernier jour de cotation avant lundi (jour de la place) et le dernier cours ; null si illisible */
-  static double[] closes(String sym, long mon) {
+  static double[] closes(Context c, String sym, long mon) {
     try {
-      JSONObject r = WidgetKit.yahoo(sym, "?range=1mo&interval=1d"); if (r == null) return null;
+      JSONObject r = WidgetKit.yahoo(c, sym, "?range=1mo&interval=1d"); if (r == null) return null;
       JSONArray ts = r.getJSONArray("timestamp"), cl = r.getJSONObject("indicators").getJSONArray("quote").getJSONObject(0).getJSONArray("close");
       JSONObject meta = r.getJSONObject("meta"); long off = meta.optLong("gmtoffset", 0);
       double ref = Double.NaN, last = Double.NaN;

@@ -23,7 +23,7 @@ function sharePull() {
   if (!shareOn()) return syncShare();
   ui.tab = 'home'; ui.sub = ''; ui.view = null; ui.wrap = null; A.openUpdate(); const f = ui.form;
   f.cap = { img: 'data:image/jpeg;base64,' + b64, L: [], err: '', busy: false, big: false, shown: !S.settings.hidden };
-  if (aiReady()) capRead(f, b64); else f.cap.err = 'Pour lire la capture, il faut votre clé Claude : Réglages › Intelligence artificielle.';
+  if (aiReady()) capRead(f, b64); else f.cap.err = aiHint() && !netOk('claude') ? 'Vous avez coupé l\'accès à Claude (Réglages › Accès à Internet).' : 'Pour lire la capture, il faut votre clé Claude : Réglages › Intelligence artificielle.';
   render();
 }
 async function capRead(f, b64) {

@@ -1,13 +1,17 @@
 /* Socle · réseau : GET et POST via Android (sinon fetch), sources ouvertes (change BCE, ISIN OpenFIGI, inflation Insee).
-   Dépend de : BR (pont Android). Java : MainActivity.allowed() fixe la liste des hôtes permis.
+   Dépend de : BR (pont Android), netUrl (acces.js). Java : Acces.java fixe la liste des adresses permises et les accès coupés.
    Règle : chaque requête répond par window.__httpDone(id, code, texte) ou expire. */
 const waiting = {}; let reqId = 0;
 window.__httpDone = (id, code, body) => { const w = waiting[id]; delete waiting[id]; if (!w) return; if (code >= 200 && code < 300) return w.ok(body); const er = new Error('HTTP ' + code); er.code = code; er.body = body; w.ko(er); };
+/* un accès coupé : refusé ici, avant même Android */
+const netNo = () => Promise.reject(Object.assign(new Error('accès coupé'), { cut: true }));
 function get(url) {
+  if (!netUrl(url)) return netNo();
   if (BR && BR.get) return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.get(url, id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai')); } }, 15000); });
   return fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
 }
 function post(url, body) {
+  if (!netUrl(url)) return netNo();
   if (BR && BR.post) return new Promise((ok, ko) => { const id = ++reqId; waiting[id] = { ok, ko }; BR.post(url, body, id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ko(new Error('délai')); } }, 15000); });
   return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
 }

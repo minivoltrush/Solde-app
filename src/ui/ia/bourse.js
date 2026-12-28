@@ -44,7 +44,7 @@ async function aiBourse(force) {
 }
 function aiBourseCard() {
   if (!aiAvail()) return '';
-  if (!aiReady()) return aiHint() ? '' : `<button class="row" data-a="aiGoSettings" style="min-height:52px;gap:10px"><span class="ai-invite" style="display:grid">${aiIco(22)}</span><span class="grow" style="font-family:var(--cl-serif);font-size:15.5px">L'avis de Claude sur vos lignes<span class="sub">Évolution expliquée ou avis sur la répartition, avec votre clé API</span></span><span class="mut">›</span></button>`;
+  if (!aiReady()) return aiHint() || netAll() ? '' : `<button class="row" data-a="aiGoSettings" style="min-height:52px;gap:10px"><span class="ai-invite" style="display:grid">${aiIco(22)}</span><span class="grow" style="font-family:var(--cl-serif);font-size:15.5px">L'avis de Claude sur vos lignes<span class="sub">Évolution expliquée ou avis sur la répartition, avec votre clé API</span></span><span class="mut">›</span></button>`;
   const M = BMODES(), mode = bMode(); if (!mode) return ''; const { R } = aiBLines(); if (!R.length) return '';
   const per = S.settings.aiBPer || 'week', key = mode === 'news' ? 'news-' + per : 'mix', C0 = (S.invest.ai || {})[key], C = C0 && C0.v === 2 ? C0 : null;
   if (!ui.aiBAsked) ui.aiBAsked = {}; if (!ui.aiBAsked[key] && !ui.aiB) { ui.aiBAsked[key] = 1; setTimeout(() => aiBourse(false), 400); }
