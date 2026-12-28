@@ -448,7 +448,7 @@
   {
    "d": "2026-12-13",
    "t": "445 € par jour",
-   "b": "Votre ticket de la semaine est prêt",
+   "b": "À faire : mettre vos soldes à jour",
    "g": {
     "a": "445 €",
     "m": "par jour",
@@ -467,14 +467,9 @@
     {
      "w": "Rien de prévu",
      "l": "Demain"
-    },
-    {
-     "w": "2 prélèvements passés",
-     "l": "Semaine",
-     "n": "ticket prêt"
     }
    ],
-   "x": "recap",
+   "x": "",
    "s": "soldes du 5 déc.",
    "w": "Touchez pour voir",
    "p": "paie le 22 déc.",
@@ -1102,7 +1097,7 @@
   {
    "d": "2026-12-20",
    "t": "1 725 € par jour",
-   "b": "Votre ticket de la semaine est prêt",
+   "b": "À faire : mettre vos soldes à jour",
    "g": {
     "a": "1 725 €",
     "m": "par jour",
@@ -1121,14 +1116,9 @@
     {
      "w": "Rien de prévu",
      "l": "Demain"
-    },
-    {
-     "w": "5 prélèvements passés",
-     "l": "Semaine",
-     "n": "ticket prêt"
     }
    ],
-   "x": "recap",
+   "x": "",
    "s": "soldes du 5 déc.",
    "w": "Touchez pour voir",
    "p": "paie le 22 déc.",
@@ -1751,7 +1741,7 @@
   {
    "d": "2026-12-27",
    "t": "86 € par jour",
-   "b": "Votre ticket de la semaine est prêt",
+   "b": "À faire : mettre vos soldes à jour",
    "g": {
     "a": "86 €",
     "m": "par jour",
@@ -1770,14 +1760,9 @@
     {
      "w": "Rien de prévu",
      "l": "Demain"
-    },
-    {
-     "w": "1 prélèvement passé",
-     "l": "Semaine",
-     "n": "ticket prêt"
     }
    ],
-   "x": "recap",
+   "x": "",
    "s": "soldes du 5 déc.",
    "w": "Touchez pour voir",
    "p": "paie le 27 janv.",
@@ -2432,14 +2417,9 @@
     {
      "w": "Assurance habitation",
      "a": "−9,60 €"
-    },
-    {
-     "w": "3 prélèvements passés",
-     "l": "Semaine",
-     "n": "ticket prêt"
     }
    ],
-   "x": "recap",
+   "x": "",
    "s": "soldes du 5 déc.",
    "w": "Touchez pour voir",
    "p": "paie le 27 janv.",
@@ -3090,14 +3070,9 @@
      "w": "Stockage en ligne",
      "l": "Demain",
      "a": "−1,99 €"
-    },
-    {
-     "w": "3 prélèvements passés",
-     "l": "Semaine",
-     "n": "ticket prêt"
     }
    ],
-   "x": "recap",
+   "x": "",
    "s": "soldes du 5 déc.",
    "w": "Touchez pour voir",
    "p": "paie le 27 janv.",
@@ -3725,7 +3700,7 @@
   {
    "d": "2027-01-17",
    "t": "255 € par jour",
-   "b": "Votre ticket de la semaine est prêt",
+   "b": "À faire : mettre vos soldes à jour",
    "g": {
     "a": "255 €",
     "m": "par jour",
@@ -3744,14 +3719,9 @@
     {
      "w": "Rien de prévu",
      "l": "Demain"
-    },
-    {
-     "w": "2 prélèvements passés",
-     "l": "Semaine",
-     "n": "ticket prêt"
     }
    ],
-   "x": "recap",
+   "x": "",
    "s": "soldes du 5 déc.",
    "w": "Touchez pour voir",
    "p": "paie le 27 janv.",
@@ -4363,7 +4333,7 @@
   {
    "d": "2027-01-24",
    "t": "1 097 € par jour",
-   "b": "Votre ticket de la semaine est prêt",
+   "b": "À faire : mettre vos soldes à jour",
    "g": {
     "a": "1 097 €",
     "m": "par jour",
@@ -4382,14 +4352,9 @@
     {
      "w": "Rien de prévu",
      "l": "Demain"
-    },
-    {
-     "w": "2 prélèvements passés",
-     "l": "Semaine",
-     "n": "ticket prêt"
     }
    ],
-   "x": "recap",
+   "x": "",
    "s": "soldes du 5 déc.",
    "w": "Touchez pour voir",
    "p": "paie le 27 janv.",
@@ -5043,14 +5008,9 @@
      "w": "Électricité",
      "l": "Demain",
      "a": "−146 €"
-    },
-    {
-     "w": "1 prélèvement passé",
-     "l": "Semaine",
-     "n": "ticket prêt"
     }
    ],
-   "x": "recap",
+   "x": "",
    "s": "soldes du 5 déc.",
    "w": "Touchez pour voir",
    "p": "paie le 27 févr.",

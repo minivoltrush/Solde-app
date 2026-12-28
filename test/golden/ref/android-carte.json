@@ -443,7 +443,7 @@
    {
     "d": "2026-12-13",
     "t": "179 € par jour",
-    "b": "Votre ticket de la semaine est prêt",
+    "b": "Budget de la semaine prochaine à fixer",
     "g": {
      "a": "179 €",
      "m": "par jour",
@@ -456,14 +456,9 @@
      {
       "w": "Rien de prévu",
       "l": "Demain"
-     },
-     {
-      "w": "2 prélèvements passés",
-      "l": "Semaine",
-      "n": "ticket prêt"
      }
     ],
-    "x": "recap",
+    "x": "",
     "s": "dernier achat le 8 déc.",
     "w": "167,68 € / jour",
     "p": "débit le 31 déc.",
@@ -1101,7 +1096,7 @@
    {
     "d": "2026-12-20",
     "t": "244 € par jour",
-    "b": "Votre ticket de la semaine est prêt",
+    "b": "Aucun achat noté depuis 12 jours",
     "g": {
      "a": "244 €",
      "m": "par jour",
@@ -1124,14 +1119,9 @@
      {
       "w": "Rien de prévu",
       "l": "Demain"
-     },
-     {
-      "w": "4 prélèvements passés",
-      "l": "Semaine",
-      "n": "ticket prêt"
      }
     ],
-    "x": "recap",
+    "x": "",
     "s": "dernier achat le 8 déc.",
     "w": "244,42 € / jour",
     "p": "débit le 31 déc.",
@@ -1768,7 +1758,7 @@
    {
     "d": "2026-12-27",
     "t": "590 € par jour",
-    "b": "Votre ticket de la semaine est prêt",
+    "b": "Aucun achat noté depuis 19 jours",
     "g": {
      "a": "590 €",
      "m": "par jour",
@@ -1791,14 +1781,9 @@
      {
       "w": "Rien de prévu",
       "l": "Demain"
-     },
-     {
-      "w": "1 prélèvement passé",
-      "l": "Semaine",
-      "n": "ticket prêt"
      }
     ],
-    "x": "recap",
+    "x": "",
     "s": "dernier achat le 8 déc.",
     "w": "474,83 € / jour",
     "p": "débit le 31 déc.",
@@ -2482,14 +2467,9 @@
      {
       "w": "Assurance habitation",
       "a": "−9,60 €"
-     },
-     {
-      "w": "5 prélèvements passés",
-      "l": "Semaine",
-      "n": "ticket prêt"
      }
     ],
-    "x": "recap",
+    "x": "",
     "s": "dernier achat le 8 déc.",
     "w": "112,76 € / jour",
     "p": "débit le 31 janv.",
@@ -3157,6 +3137,10 @@
       "c": "F"
      },
      {
+      "w": "aucun depuis le 8 déc.",
+      "s": 1
+     },
+     {
       "w": "Investissement du mois",
       "c": "F"
      },
@@ -3164,14 +3148,9 @@
       "w": "Stockage en ligne",
       "l": "Demain",
       "a": "−1,99 €"
-     },
-     {
-      "w": "3 prélèvements passés",
-      "l": "Semaine",
-      "n": "ticket prêt"
      }
     ],
-    "x": "recap",
+    "x": "",
     "s": "dernier achat le 8 déc.",
     "w": "144,18 € / jour",
     "p": "débit le 31 janv.",
@@ -3823,7 +3802,7 @@
    {
     "d": "2027-01-17",
     "t": "219 € par jour",
-    "b": "Votre ticket de la semaine est prêt",
+    "b": "Aucun achat noté depuis 40 jours",
     "g": {
      "a": "219 €",
      "m": "par jour",
@@ -3846,14 +3825,9 @@
      {
       "w": "Rien de prévu",
       "l": "Demain"
-     },
-     {
-      "w": "2 prélèvements passés",
-      "l": "Semaine",
-      "n": "ticket prêt"
      }
     ],
-    "x": "recap",
+    "x": "",
     "s": "dernier achat le 8 déc.",
     "w": "204,93 € / jour",
     "p": "débit le 31 janv.",
@@ -4489,7 +4463,7 @@
    {
     "d": "2027-01-24",
     "t": "423 € par jour",
-    "b": "Votre ticket de la semaine est prêt",
+    "b": "Aucun achat noté depuis 47 jours",
     "g": {
      "a": "423 €",
      "m": "par jour",
@@ -4512,14 +4486,9 @@
      {
       "w": "Rien de prévu",
       "l": "Demain"
-     },
-     {
-      "w": "2 prélèvements passés",
-      "l": "Semaine",
-      "n": "ticket prêt"
      }
     ],
-    "x": "recap",
+    "x": "",
     "s": "dernier achat le 8 déc.",
     "w": "371,99 € / jour",
     "p": "débit le 31 janv.",
@@ -5197,14 +5166,9 @@
       "w": "Électricité",
       "l": "Demain",
       "a": "−146 €"
-     },
-     {
-      "w": "1 prélèvement passé",
-      "l": "Semaine",
-      "n": "ticket prêt"
      }
     ],
-    "x": "recap",
+    "x": "",
     "s": "dernier achat le 8 déc.",
     "w": "2 877,91 € / jour",
     "p": "débit le 31 janv.",
