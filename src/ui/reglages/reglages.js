@@ -34,25 +34,31 @@ function pageDisplay() {
   return `${sw('Masquer les montants', 'hidden', S.settings.hidden, 'Utile en public. Aussi en haut de la page Réglages.')}${BR && BR.lockAvailable ? sw('Verrouiller l\'app', 'lock', S.settings.lock, BR.lockAvailable() ? 'Empreinte ou code du téléphone à l\'ouverture et après 30 secondes en arrière-plan.' : 'Définissez d\'abord un verrouillage d\'écran sur le téléphone.', BR.lockAvailable() ? '' : 'disabled') : ''}${sw('Logos des banques · BETA', 'logos', S.settings.logos && !netHas('logos'), (netAll() ? 'Rien de nouveau n\'est téléchargé : tout est coupé dans Accès à Internet. ' : '') + 'Le téléphone télécharge l\'icône du site de chaque banque (ou via Google, DuckDuckGo), puis la garde en mémoire. Sans icône nette : pastille aux couleurs de la banque. Désactivé : aucun visuel.', netAll() ? 'disabled' : '')}${sw('Rendement réel des livrets', 'realOn', S.settings.real, 'Vos intérêts face à l\'inflation, dans l\'onglet Épargne.')}${S.settings.real ? `<label class="lab" for="infl">Inflation sur un an (%)<input id="infl" class="in" inputmode="decimal" value="${S.settings.infl == null ? '' : num(S.settings.infl, 1)}" placeholder="${num(inflNow(), 1)} (auto)" data-ch="infl"></label><div class="mut" style="font-size:12px">Vide : chiffre officiel mis à jour chaque semaine (${inflSrc()}, ${num(S.settings.inflAuto ? S.settings.inflAuto.v : INFL, 1)} %).</div>` : ''}<button class="row" data-a="sub" data-v="help"><span class="grow">Visite guidée et aide</span><span class="mut">›</span></button>`;
 }
 /* sous-page Réglages › Fonctions optionnelles */
-/* Modèles de fonctions : Simplifié (l'essentiel), Standard (les réglages d'origine), Avancé (tout, outils compris).
-   Ils ne règlent que les fonctions d'usage : ni l'apparence (OLED, chiffre vivant), ni les collections, ni le miroir,
-   ni ce qui est en test (BETA). Simplifié garde l'épargne programmée si un versement est en cours, pour que son réglage reste visible,
-   les biens et dettes et les poches s'il y en a : elles ne disparaissent pas d'un changement de modèle. */
-const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc', 'wrap', 'annee', 'chute', 'vgPop', 'wkAmt'], FEAT_ADV = ['ghost', 'cone', 'wkSep', 'inspect'];
+/* Modèles de fonctions : Simplifié (l'essentiel), Standard (les réglages d'origine), Avancé (toutes les grandes fonctions de l'app).
+   Avancé contient tout, sauf ce qui se choisit une par une (FEAT_HORS) : l'apparence, les BETA, et ce qui est très particulier (carte à débit
+   différé, collections). Toute nouvelle fonction se range dans l'une des trois listes ; test/browser.py (modeles) le vérifie.
+   Un modèle ne fait jamais disparaître ce qui est rempli (FEAT_KEEP) : une voiture suivie ou un logement loué restent en Standard et en Simplifié. */
+const FEAT_STD = ['cascade', 'abos', 'flux', 'frise', 'bilan', 'compare', 'dort', 'aside', 'prog', 'envies', 'biens', 'fisc', 'wrap', 'annee', 'chute', 'vgPop', 'wkAmt'],
+  FEAT_ADV = ['loc', 'car', 'cible', 'marks', 'ghost', 'cone', 'wkSep', 'calcBar', 'inspect'];
+const FEAT_KEEP = [['prog', 'votre épargne programmée', () => E.progPlans(S, T()).length > 0], ['biens', 'vos biens et dettes', () => bdHas()], ['envies', 'vos poches', () => featIsOn('envies') && (S.pots || []).some(p => !p.done)],
+  ['loc', 'vos locations', () => loHas()], ['car', 'votre voiture', () => caHas()], ['cible', 'votre cible en Bourse', () => tgOn() && S.invest.holdings.some(h => h.tgt > 0)], ['marks', 'vos dates marquantes', () => dqOn() && dqList().length > 0]];
 const FEAT_MODELS = [
   ['simple', 'Simplifié', 'L\'essentiel, sans analyses ni conseils.'],
   ['std', 'Standard', 'Analyses et conseils compris.'],
-  ['adv', 'Avancé', 'Tout, avec les repères de la courbe et l\'inspection.']];
-const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : m === 'std' ? FEAT_STD : ['cascade'].concat(E.progPlans(S, T()).length ? ['prog'] : [], featIsOn('envies') && (S.pots || []).some(p => !p.done) ? ['envies'] : [], bdHas() ? ['biens'] : []);
+  ['adv', 'Avancé', 'Toutes les grandes fonctions. En plus de Standard : locations, voiture et leasing, quoi acheter ce mois-ci, dates marquantes, repères de la courbe, calcul dans un montant et inspection.']];
+const featModelOn = m => m === 'adv' ? FEAT_STD.concat(FEAT_ADV) : [...new Set((m === 'std' ? FEAT_STD : ['cascade']).concat(FEAT_KEEP.filter(([, , has]) => has()).map(([k]) => k)))];
 /* le réglage lui-même, pas featOn : la carte à débit différé met des fonctions en veille sans y toucher */
 const featIsOn = k => FEAT_STD.includes(k) ? S.settings[k] !== false : !!S.settings[k];
 const featModel = () => (FEAT_MODELS.find(([m]) => { const on = featModelOn(m); return FEAT_STD.concat(FEAT_ADV).every(k => featIsOn(k) === on.includes(k)); }) || [null])[0];
-/* ce que Simplifié garde, parce que c'est rempli */
-function featKept() { const K = [['prog', 'votre épargne programmée'], ['biens', 'vos biens et dettes'], ['envies', 'vos poches']].filter(([k]) => featIsOn(k)).map(x => x[1]); if (!K.length) return ''; const s = K.length > 1 ? K.slice(0, -1).join(', ') + ' et ' + K[K.length - 1] : K[0]; return ' ' + s[0].toUpperCase() + s.slice(1) + (K.length > 1 || !featIsOn('prog') ? ' restent.' : ' reste.'); }
+/* ce que Simplifié et Standard gardent en plus, parce que c'est rempli */
+function featKept(m) {
+  const K = FEAT_KEEP.filter(([k]) => featIsOn(k) && (m === 'simple' || !FEAT_STD.includes(k))).map(x => x[1]); if (!K.length) return '';
+  const s = K.length > 1 ? K.slice(0, -1).join(', ') + ' et ' + K[K.length - 1] : K[0]; return ' ' + s[0].toUpperCase() + s.slice(1) + (K.length > 1 || !/^votre/.test(s) ? ' restent.' : ' reste.');
+}
 function featModelsHTML() {
   const cur = featModel(), M = FEAT_MODELS.find(([m]) => m === cur);
-  const d = M ? M[2] + (cur !== 'simple' ? '' : featKept()) : 'Personnalisé, d\'après vos choix ci-dessous.';
-  return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les collections et les fonctions en test ne changent pas. Une fonction coupée disparaît de l\'app, sa carte en bas de Budget comprise ; elle se rallume ici.')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
+  const d = M ? M[2] + (cur === 'adv' ? '' : featKept(cur)) : 'Personnalisé, d\'après vos choix ci-dessous.';
+  return `<section><h2>Modèle${info('Un modèle allume ou coupe les fonctions d\'un seul geste ; chacune se règle ensuite ci-dessous. L\'apparence, les fonctions en test, les collections et la carte à débit différé se choisissent une par une : aucun modèle n\'y touche. Ce que vous avez déjà rempli ne disparaît jamais. Une fonction coupée disparaît de l\'app, sa carte en bas de Budget comprise ; elle se rallume ici.')}</h2><div class="segs" role="group" aria-label="Modèle de fonctions">${FEAT_MODELS.map(([m, l]) => `<button class="seg${cur === m ? ' on' : ''}" data-a="featModel" data-v="${m}" aria-pressed="${cur === m}">${l}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:8px">${esc(d)}</div></section>`;
 }
 Object.assign(A, {
   /* applique un modèle : chaque fonction d'usage allumée ou coupée, d'un seul geste (Annuler dans le bandeau) */
@@ -62,14 +68,12 @@ Object.assign(A, {
     FEAT_STD.concat(FEAT_ADV).forEach(k => { if (featIsOn(k) !== on.includes(k)) c++; n.settings[k] = on.includes(k); });
     if (!c) return true;
     if (!on.includes('flux') && ui.view === 'flux') ui.view = null;
-    commit(n, `Modèle ${M[1]} : ${c} fonction${c > 1 ? 's' : ''} changée${c > 1 ? 's' : ''}`); return true;
+    commit(n, `Modèle ${M[1]} : ${c} fonction${c > 1 ? 's' : ''} changée${c > 1 ? 's' : ''}`); syncWidgets(); return true;
   }
 });
 /* Les fonctions, réunies quand elles vont ensemble : une ligne, une phrase, le détail dans l'info-bulle ; p : [clé, nom court, détail].
    Plusieurs clés : l'interrupteur coupe ou remet le groupe (CHG.featGrp), les pastilles règlent chacune. */
 const FEATS = [
-  ['Votre carte', [
-    ['Carte à débit différé', 'Vos achats prélevés en une fois, chaque mois', [['carte', '', 'Vous notez vos achats au fil des jours. Leur total devient un seul prélèvement, à sa date, et le reste à vivre en tient compte tout de suite. Aucun solde à saisir.\nFins de cycle, poches des livrets et conseils d\'épargne se mettent en veille tant qu\'elle est active : ils comparent des soldes, qui ne suivent plus vos achats.']]]]],
   ['Analyses', [
     ['Calcul du reste à vivre', 'Le « ? » de l\'accueil, pas à pas', [['cascade', '', 'Le « ? » à côté du reste à vivre ouvre le calcul en cascade, puis une case par jour jusqu\'à la paie.']]],
     ['Dépenses fixes', 'Vos abonnements et où va l\'argent', [
@@ -119,7 +123,9 @@ const FEATS = [
     ['Âge de votre argent <span class="beta">BETA</span>', 'Combien de jours il reste avant d\'être dépensé', [['age', '', 'D\'après vos mises à jour : à 30 jours, vous dépensez la paie précédente. Dans l\'historique des soldes.']]],
     ['Contenu de vos ETF <span class="beta">BETA</span>', 'Entreprises, pays et secteurs, en euros', [['xray', '', 'D\'après une table des grands indices embarquée dans l\'app : des ordres de grandeur. Sur la page Bourse.']]],
     ['Étaler une dépense <span class="beta">BETA</span>', 'Payée un jour, comptée sur plusieurs', [['etale', '', 'Grosses courses, plein, coiffeur : la dépense compte un peu chaque jour, sur une semaine, jusqu\'à deux. Depuis le bouton +, ou sous le budget de la semaine après une mise à jour qui dépasse. Vos soldes et le reste à vivre ne changent pas.']]],
-    ['Capture de votre banque <span class="beta">BETA</span>', 'Partagée à Solde, elle prépare la mise à jour', [['share', '', 'Dans l\'app de votre banque, faites une capture d\'écran, puis « Partager » › Solde : Claude y lit le solde avec votre clé (l\'image part chez Anthropic) et la mise à jour s\'ouvre préremplie. Certaines banques interdisent les captures.']]]]]
+    ['Capture de votre banque <span class="beta">BETA</span>', 'Partagée à Solde, elle prépare la mise à jour', [['share', '', 'Dans l\'app de votre banque, faites une capture d\'écran, puis « Partager » › Solde : Claude y lit le solde avec votre clé (l\'image part chez Anthropic) et la mise à jour s\'ouvre préremplie. Certaines banques interdisent les captures.']]]]],
+  ['Cas particulier', [
+    ['Carte à débit différé', 'Vos achats prélevés en une fois, chaque mois', [['carte', '', 'Vous notez vos achats au fil des jours. Leur total devient un seul prélèvement, à sa date, et le reste à vivre en tient compte tout de suite. Aucun solde à saisir.\nFins de cycle, poches des livrets et conseils d\'épargne se mettent en veille tant qu\'elle est active : ils comparent des soldes, qui ne suivent plus vos achats.']]]]]
 ];
 const FEAT_OFF = ['carte', 'names', 'crop', 'frais', 'wkSep', 'ghost', 'cone', 'surplus', 'oled', 'live', 'inspect', 'age', 'xray', 'etale', 'sync', 'share', 'marks', 'cible', 'calcBar', 'loc', 'car'];   /* coupées tant qu'on ne les allume pas ; les autres : allumées sauf false */
 const featVal = k => k === 'featCol' ? !!colOn() : FEAT_OFF.includes(k) ? !!S.settings[k] : S.settings[k] !== false;

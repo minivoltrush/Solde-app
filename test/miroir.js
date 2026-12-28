@@ -126,6 +126,7 @@ async function joignable() { for (let k = 0; k < 50; k++) { const r = await req(
     const c1 = corpsEnvoi(k1, P1, { t: 1765912345678 });
     r = await req('POST', '/solde/envoi', c1);
     ok(r.code === 200 && JSON.parse(r.body).ok === 1, 'envoi du PC : 200 (' + r.code + ')');
+    for (let k = 0; k < 40 && await tel('recus') !== '1'; k++) await sleep(50); /* la réponse part vers le PC avant que l'app soit prévenue */
     ok(await tel('recus') === '1' && (await etat('state')).in === true, 'envoi du PC : l\'app prévenue, données en attente');
     let e1 = await recu();
     ok(e1 && JSON.stringify(e1.s) === P1 && e1.t === 1765912345678 && e1.pc === '127.0.0.1' && Math.abs(e1.at - Date.now()) < 5000, 'envoi du PC : données intactes (400 Ko, accents), heure du PC, adresse');

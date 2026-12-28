@@ -3,8 +3,9 @@
    ce qui manque, dit en rouge dans la bulle }.
    Une étape « use » laisse sa zone utilisable : on y écrit, on y touche ; tout le reste de l'écran attend. f : le champ qui prend le clavier ; done() : vrai
    quand le geste est fait, l'étape suivante s'ouvre d'elle-même ; tap : seul ce geste fait avancer (pas de « Suivant ») ; pick : choisir ceci d'un toucher fait
-   avancer aussi (guidePick) ; need() : ce qui manque encore pour passer à la suite ; y() : le texte de la bulle quand il dépend de vos chiffres ; ok : le mot
-   du dernier bouton. ph : un long guide se compte en parties (st.p), pas en étapes ; later : le mot pour en sortir, au début.
+   avancer aussi (guidePick) ; nx() : ce que « Suivant » fait avant de passer à la suite ; y() : le texte de la bulle quand il dépend de vos chiffres ; ok : le mot
+   du dernier bouton. ph : un long guide se compte en parties (st.p), pas en étapes ; later : le mot pour en sortir, au début ;
+   doux : l'écran reste bien visible derrière.
    Dépend de : GUIDES (aide/guides.js), render. */
 const guideSt = () => ui.guide && GUIDES[ui.guide.id].steps[ui.guide.k];
 function guideEnter(k) { const G = GUIDES[ui.guide.id], st = G.steps[k]; ui.guide.k = k; ui.guide.say = ''; if (st && st.prep) st.prep(); }
@@ -27,7 +28,7 @@ function guideShow() {
   ui.guide.seen = true;
   const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && !(st.use && target.contains(a))) a.blur();
   if (!el) { el = document.createElement('div'); el.id = 'gcoach'; document.body.appendChild(el); }
-  el.className = st.use ? 'use' : '';
+  el.className = [st.use && 'use', G.doux && 'doux'].filter(Boolean).join(' ');
   const tall = target.getBoundingClientRect().height > innerHeight * 0.42;
   target.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'instant' });
   const n = G.steps.length, k = ui.guide.k, o = ui.guide.from, last = k === n - 1, anim = !!document.querySelector('.sheet.enter');
@@ -63,7 +64,7 @@ document.addEventListener('keydown', ev => { const st = ev.key === 'Enter' && gu
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   guideStart: v => { if (!GUIDES[v]) return; guideOpen(v, 0); GUIDES[v].go(); guideEnter(0); },
-  guideNext: () => { const G = GUIDES[ui.guide.id], st = guideSt(), no = st && st.need ? st.need() : ''; if (no) { ui.guide.say = no; ui.guide.at = -1; return; } if (ui.guide.k + 1 >= G.steps.length) return A.guideEnd(); guideEnter(ui.guide.k + 1); },
+  guideNext: () => { const G = GUIDES[ui.guide.id], st = guideSt(); if (st && st.nx) st.nx(); if (ui.guide.k + 1 >= G.steps.length) return A.guideEnd(); guideEnter(ui.guide.k + 1); },
   guidePrev: () => { let k = ui.guide.k - 1; const G = GUIDES[ui.guide.id], lo = ui.guide.lo; while (k > lo && !gq(G.steps[k].s) && !G.steps[k].prep) k--; guideEnter(Math.max(lo, k)); },
   guideEnd: () => { const G = ui.guide && GUIDES[ui.guide.id]; if (G && G.end) G.end(); ui.guide = null; }
 });

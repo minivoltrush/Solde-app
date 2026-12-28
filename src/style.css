@@ -238,7 +238,7 @@ button.hc-cell.on{outline:2px solid #101114;outline-offset:1px}
 .pace{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;color:#fff;text-align:left;font:inherit;font-size:14px}.pace .neg{color:#FFC2BA}
 .dr-t{margin-top:16px;font-size:13px;font-weight:650}.dr{position:relative;height:60px;margin:8px 0 0;font-size:12.5px}.dr-b{position:absolute;left:0;right:0;top:21px;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.1)}.dr-b i{position:absolute;top:0;bottom:0;left:0}
 .dr-b .can{background:rgba(255,255,255,.26)}.dr-b .ok{background:#fff}.dr-b .over{background:repeating-linear-gradient(135deg,#FFC2BA 0 2px,transparent 2px 5px)}
-.dr-l,.dr-r{position:absolute;white-space:nowrap;line-height:15px}.dr-l{top:0}.dr-r{top:43px;transform:translateX(-50%)}.dr-p{position:absolute;top:16px;height:22px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #2236D9}
+.dr-l,.dr-r{position:absolute;white-space:nowrap;line-height:15px}.dr-l{top:0}.dr-r{top:43px;transform:translateX(-50%)}.dr-i{position:absolute;top:41px;left:0;right:0;line-height:16px;opacity:.92}.dr-p{position:absolute;top:16px;height:22px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #2236D9}
 /* la règle se touche quand des projets ont coûté quelque chose : un second repère, creux (tr), glisse depuis le premier ; go : l'échelle change en douceur, de --o à sa nouvelle valeur */
 button.dr{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font-family:inherit;font-size:12.5px;text-align:left}button.dr:active{transform:none}button.dr:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:6px}.dr-r u{margin-left:5px;opacity:.8;text-decoration:underline dotted;text-underline-offset:3px}
 .dr-p.tr{background:#2236D9;box-shadow:0 0 0 1.6px #fff}.dr-x{display:flex;align-items:baseline;gap:10px;margin:10px 0 4px;font-size:14px;line-height:1.4}.dr-x>i{flex:none;width:3px;height:14px;margin-left:2px;border-radius:2px;box-shadow:0 0 0 1.6px #fff;align-self:flex-start;transform:translateY(3px)}.dr-x .sub{display:block;margin:0;font-size:12.5px;color:#C9D0FA}
@@ -258,7 +258,7 @@ button.dr{display:block;width:100%;padding:0;border:0;background:none;color:inhe
 #gcoach .hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(9,14,40,.62);transition:all .3s ease;pointer-events:none}
 #gcoach .tip{position:fixed;left:14px;right:14px;max-width:452px;margin:0 auto;border-radius:22px;padding:14px 16px;background:rgba(255,255,255,.95);animation:fade .3s}
 /* étape utilisable : seule la zone éclairée se touche ; gb, ce qui arrête les touchers autour */
-#gcoach.use{pointer-events:none}#gcoach.use .tip,#gcoach .gb{pointer-events:auto}#gcoach .gb{position:fixed}#gcoach .still{animation:none}
+#gcoach.doux .hole{box-shadow:0 0 0 2px #fff,0 0 0 9999px rgba(9,14,40,.4)}#gcoach.use{pointer-events:none}#gcoach.use .tip,#gcoach .gb{pointer-events:auto}#gcoach .gb{position:fixed}#gcoach .still{animation:none}
 .g-dots{display:flex;gap:4px}.g-dots i{width:6px;height:6px;border-radius:3px;background:#D9DBE1}.g-dots i.on{background:#101114;width:14px}
 .g-ico{width:30px;height:30px;border-radius:9px;background:#101114;color:#fff;display:grid;place-items:center;font-size:11px;flex:none}
 .sy-row{display:grid;grid-template-columns:.8fr 1.25fr 1fr 1fr .8fr;gap:6px;padding:8px 0;border-bottom:1px solid #EEEFF2;font-size:13px;align-items:baseline}
@@ -1610,6 +1610,7 @@ i.xc{background:#2236D9}i.xi{background:#101114}i.xh{background:#8A8D96}i.xt{bac
 .ob-dots{flex:1;display:grid;grid-auto-flow:column;gap:5px}.ob-dots i{height:4px;border-radius:2px;background:#D9DBE1}.ob-dots .ok{background:#101114}.ob-dots .on{background:#2236D9}
 .ob-end{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}.ob-end .btn{width:100%}.ob-end .mut{font-size:13px;margin-bottom:2px}.ob-end .warn{align-self:stretch}.ob-end .link{display:inline-flex;align-items:center;min-height:40px}
 .in.ob-b{border:0;font-size:14px;height:32px;color:#575A63}.ob-w{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:visible;margin:0;padding:0}.ob-w .tr-ch{min-height:44px;border-radius:22px;padding:0;font-size:15px}
+.ob-i{border-left:3px solid #2236D9;padding:2px 0 2px 12px;margin-top:6px;font-size:14px;line-height:1.45;color:#575A63}.ob-i b{display:block;font-size:16px;color:#101114}
 .ob-r{border:0;padding:0}.ob-h{margin:6px 0 -8px;font-size:18px}
 /* L'explication animée (aide/film.js) */
 .fm{border:1px solid #E3E4E8;border-radius:20px;background:#fff;overflow:hidden}.fm-n{display:flex;align-items:baseline;gap:8px;padding:14px 14px 0}.fm-n b{font-size:44px;line-height:1}.fm-n span{font-size:14px;color:#575A63}
