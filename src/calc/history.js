@@ -481,24 +481,25 @@ const hOwn = CH => (CH || hChain()).filter(c => c.prev && !hTrip(c));
 const ownDays = (a, n, CH, cash) => { CH = CH || hChain(); const O = weekDays(a, n, hOwn(CH.filter(c => c.prev && c.l.i >= a && c.prev.l.i <= a + n)), cash); return weekDays(a, n, CH, cash).map((d, k) => E.tripAt(S, d.i) ? d : O[k]); };
 /* own : le quotidien habituel, sans les projets. n : les jours vraiment comptés, à afficher à côté du montant. v : par journée active ; a : pour une journée moyenne, le même chiffre sauf selon le jour (E.wdShare) : trois samedis et deux lundis ne le gonflent pas */
 function hRate(L, from, to, own) { const len = hActLen(); let sp = 0, H = 0, G = 0; (own ? hOwn(L) : L).filter(c => !hRise(c)).forEach(c => hDays(c).forEach(x => { if (x.i >= from && x.i <= to) { sp += x.a; H += x.h; if (x.h) G += x.g; } })); return H >= len ? { v: sp / H * len, a: sp / G * len, H, n: Math.round(H / len) } : null; }
-/* À votre rythme réel : ce qu'il resterait à la paie en dépensant comme ces 21 derniers jours (PACE, la fenêtre de dailyEstimate aussi : l'accueil,
-   Budget et l'estimation de la page du quotidien lisent les mêmes jours) */
-const PACE = 21;
-function realPace() {
-  if (!S || !S.daily.on) return null; const t = T(), I = hChain().filter(c => c.tot != null && c.l.i >= t - 40); if (I.filter(c => c.H > 0).length < 3) return null;
-  const r = hRate(I, t - PACE + 1, t, true); if (!r || r.H < hActLen() * 2) return null; const s = E.summary(S, t); if (!(s.days > 0)) return null;
+/* La période de la dépense réelle, choisie sur la page du quotidien (settings.paceD) : 7, 14, 21 (PACE, au départ) ou 30 jours, ou 'pay', depuis la
+   dernière paie. L'accueil, Budget et cette page lisent la même. dailyEstimate et « Mettre de côté » restent sur 21 jours. */
+const PACE = 21, PACES = [7, 14, PACE, 30, 'pay'], paceWin = () => PACES.includes(S.settings.paceD) ? S.settings.paceD : PACE;
+/* À votre rythme réel : ce qu'il resterait à la paie en dépensant comme sur cette période (win, celle qui est choisie si rien n'est dit) */
+function realPace(win) {
+  if (!S || !S.daily.on) return null; win = win || paceWin(); const t = T(), from = win === 'pay' ? E.lastPay(S, t) : t - win + 1, I = hChain().filter(c => c.tot != null && c.l.i >= Math.min(from, t - 40)); if (I.filter(c => c.H > 0).length < 3) return null;
+  const r = hRate(I, from, t, true); if (!r || r.H < hActLen() * 2) return null; const s = E.summary(S, t); if (!(s.days > 0)) return null;
   const m = E.dayMean(S, s), v = Math.max(0, Math.round(r.a)), dly = S.daily.amount, eve = s.eve.v, proj = Math.round(eve - (v - dly) * m.sh), sug = Math.round(v / 50) * 50;
   /* solde la veille de la paie : prévu (quotidien prévu) contre au rythme réel ; d'ici là, vd : ce rythme sur les jours qui restent (selon le jour) */
-  return { v, vd: Math.round(v * m.k), dly, proj, rav: eve, pay: s.pay.i, days: s.days, sug, d: proj - eve, H: r.H, n: r.n, trip: (L => hOwn(L).length < L.length)(I.filter(c => c.l.i > t - PACE)) };
+  return { v, vd: Math.round(v * m.k), dly, proj, rav: eve, pay: s.pay.i, days: s.days, sug, d: proj - eve, H: r.H, n: r.n, win, from, trip: (L => hOwn(L).length < L.length)(I.filter(c => c.l.i >= from)) };
 }
 /* Le même rythme en comptant aussi les voyages et les projets, pour information (l'accueil ne le montre qu'au toucher) : les jours ordinaires couverts,
-   à leur rythme (P, realPace), et ce que les projets ont coûté sur ces 21 jours, répartis sur tous les jours couverts. Un projet coûte ce qui est
+   à leur rythme (P, realPace), et ce que les projets ont coûté sur ces mêmes jours, répartis sur tous les jours couverts. Un projet coûte ce qui est
    noté et la vraie dépense de ses jours, les mêmes chiffres que sa page et son récap ; un projet où le quotidien continue, ce qui est noté seulement.
    { v : par jour, a : le total des projets, n : les jours comptés, L : [{ id, a }], le plus cher d'abord } ; null si rien n'a été dépensé pour un projet */
 function paceTrips(P) {
-  if (!P || !(S.trips || []).length) return null; const t = T(), from = t - PACE + 1, C = {}, len = hActLen(); let own = 0, all = 0;
+  if (!P || !(S.trips || []).length) return null; const t = T(), from = P.from, C = {}, len = hActLen(); let own = 0, all = 0;
   const add = (id, a) => { C[id] = (C[id] || 0) + a; };
-  hChain().filter(c => c.tot != null && c.l.i >= t - 40).forEach(c => { const rise = hRise(c); hDays(c).forEach(x => {
+  hChain().filter(c => c.tot != null && c.l.i >= from).forEach(c => { const rise = hRise(c); hDays(c).forEach(x => {
     if (x.i < from || x.i > t) return; const tr = E.tripAt(S, x.i), real = !!tr && E.tripReal(tr); if (rise && !real) return;
     all += x.h; if (!tr) own += x.h; else if (!real) add(tr.id, x.a);
   }); });
@@ -616,9 +617,9 @@ function dailyStats() {
   }
   /* semaines d'affilée avec une mise à jour, jusqu'à celle du jour t (ou la précédente, si celle-ci n'en a pas encore) */
   function hStreak(CH, t) { const wk = i => Math.floor((i + 3) / 7), W = new Set(CH.filter(c => !c.err && !c.l.rec).map(c => wk(c.l.i))); let n = 0, w = wk(t); if (!W.has(w)) w--; while (W.has(w)) { n++; w--; } return n; }
-  const api = { hOwn, ownDays, hByPay, hGap, hByDay, hScore, hStreak, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, dailyEstimate, hReal, dailyDays, dailyStats, hShare, hSprCash, hSprSee, hPassed, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
+  const api = { hOwn, ownDays, hByPay, hGap, hByDay, hScore, hStreak, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, paceWin, dailyEstimate, hReal, dailyDays, dailyStats, hShare, hSprCash, hSprSee, hPassed, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
   const out = { clear: () => { memo = null; seen = null; } };
-  Object.keys(api).forEach(n => { out[n] = function () { S = view(getS()); plans = new Map(); return api[n].apply(null, arguments); }; });
+  Object.keys(api).forEach(n => { out[n] = function () { S = view(getS()); plans = new Map(); return api[n].apply(null, arguments); }; }); out.PACE = PACE; out.PACES = PACES;
   return out;
 }
 if (typeof module !== 'undefined') module.exports = makeHistory; else root.makeHistory = makeHistory;

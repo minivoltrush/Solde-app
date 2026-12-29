@@ -41,8 +41,12 @@ module.exports = function (E, eq) {
   { const s = cas(); s.trips[0].start = D(21); s.trips[0].end = D(30); const z = see(s, D(29), 22); eq('réel : tout en projet', [say(z.all), z.own, z.trip].join('|'), '9640,8,1205,680,1290||true'); }
   { const s = cas(); const L = [...Array(16)].map((_, k) => ({ i: D(14) + k, at: ts(D(14) + k, 22), after: 400000 - k * 1000, banks: [], done: [], pass: [] })); s.log = L; s.trips = []; s.pay.list = [{ i: D(15), amount: 0 }]; s.pay.day = 15; s.pay.salary = 0; const z = see(s, D(29), 22); eq('réel : fiable à partir de 14 jours', [z.all.d, z.all.v, z.all.ok].join(), '15,1000,true'); }
   /* l'accueil et l'estimation lisent les mêmes 21 jours, et disent combien ils en comptent */
-  { const L = [...Array(40)].map((_, k) => ({ i: D(29) - 39 + k, at: ts(D(29) - 39 + k, 22), after: 400000 - k * 1000 - Math.max(0, 18 - k) * 5000, banks: [], done: [], pass: [] })), s = cas({ nu: 1 }); s.log = L; s.extras = []; s.pay.list = []; s.pay.salary = 0; see(s, D(29), 22);
+  { const L = [...Array(40)].map((_, k) => ({ i: D(29) - 39 + k, at: ts(D(29) - 39 + k, 22), after: 400000 - k * 1000 + Math.max(0, 18 - k) * 5000, banks: [], done: [], pass: [] })), s = cas({ nu: 1 }); s.log = L; s.extras = []; s.pay.list = []; s.pay.salary = 0; see(s, D(29), 22);
     const p = H.realPace(), e = H.dailyEstimate(); eq('accueil : 21 jours, les plus anciens oubliés', [p.v, p.n, e.v, e.days].join(), '1000,21,1000,21');
+    /* la période choisie (settings.paceD) ; l'estimation du montant prévu et « Mettre de côté » (realPace(21)) n'en dépendent pas ; une valeur inconnue : 21 */
+    const par = k => { s.settings.paceD = k; H.clear(); const r = H.realPace(); return [r.v, r.n, r.win].join(); };
+    eq('période : 7, 14, 30 jours', [7, 14, 30].map(par).join(' '), '1000,7,7 1000,14,14 2500,30,30'); eq('période : l\'estimation reste sur 21 jours', [H.dailyEstimate().v, H.realPace(21).v].join(), '1000,1000');
+    eq('période : depuis la paie', par('pay'), [1000, D(29) - E.lastPay(s, D(29)) + 1, 'pay'].join()); eq('période : valeur inconnue', [par(3), par('21'), par('x')].join(' '), '1000,21,21 1000,21,21 1000,21,21'); delete s.settings.paceD;
     s.trips = [{ id: 'fe', name: 'Fêtes', start: D(24), end: D(26), budget: 18000 }]; see(s, D(29), 22); const q = H.realPace(); eq('accueil : hors projets, les jours vraiment comptés', [q.v, q.n].join(), '1000,18'); eq('accueil : avec les projets, tous les jours', H.paceTrips(q).n, 21); }
   if (TZ === undefined) delete process.env.TZ; else process.env.TZ = TZ;
 };

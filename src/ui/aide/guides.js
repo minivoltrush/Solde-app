@@ -61,7 +61,7 @@ const GUIDES = {
       { s: '[data-a=histTri]', t: 'Filtrer', x: 'Une année, les écarts inhabituels ou de plus de 20 €, les notes, et l\'export vers un tableur.', prep: () => { ui.hsel = null; } },
       { s: '[data-a=histView][data-v=stats]', t: 'Statistiques détaillées', x: 'Les statistiques plus fines sont rangées ici : dépense réelle, semaines, mois, régularité, banques, ponctualité.', prep: () => { ui.hview = ''; } },
       { s: () => gH2('Statistiques'), prep: () => { ui.hview = 'stats'; }, t: 'Statistiques', x: 'Votre vraie dépense par jour sur 30 jours, sa tendance, sa régularité, l\'historique semaine par semaine et le bilan par mois.' },
-      { s: '#h-pace', t: 'À votre rythme réel', x: 'Ce qu\'il vous resterait la veille de la paie en continuant comme ces 21 derniers jours. Un bouton aligne la dépense prévue sur la réalité.' },
+      { s: '#h-pace', t: 'À votre rythme réel', x: 'Ce qu\'il vous resterait la veille de la paie en continuant comme ces derniers jours. Un bouton aligne la dépense prévue sur la réalité.' },
       { s: () => gH2('Régularité'), t: 'Régularité', x: 'Un carré par jour sur 12 semaines : vert dans le prévu (à 10 € près), rouge un dépassement, bleu une marge. Touchez un carré pour ouvrir le jour.' },
       { s: () => gH2('Ponctualité'), t: 'Ponctualité', x: 'Les prélèvements qui passent souvent plus tard ou plus tôt que prévu, avec une proposition de nouvelle date.' },
       { s: () => gH2('Méthode'), prep: () => { ui.hview = ''; }, t: 'La méthode', x: 'La formule en une phrase, et vos heures actives : réglez-les si vos journées commencent ou finissent autrement.' }] },

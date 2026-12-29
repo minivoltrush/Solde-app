@@ -13,7 +13,7 @@ function asideData() {
   const t = T(), lp = E.lastPay(S, t), from = S.banks.filter(b => !isWallet(b) && E.counted(b)).sort((a, b) => b.balance - a.balance)[0] || null; if (!from) return null;
   if (!(S.savings || []).length) return { mini: { txt: 'Ajoutez un livret pour y mettre de côté', a: 'tab', v: 'savings' } };
   if ((S.wakeNo || {})[lp]) return { mini: { txt: 'Masqué jusqu\'à la paie · Afficher', a: 'asideShow', v: lp } };
-  const sl = hSleep(3), mat = S.settings.mat != null ? S.settings.mat : sl ? E.matelas(sl.shock) : 10000, pace = realPace();
+  const sl = hSleep(3), mat = S.settings.mat != null ? S.settings.mat : sl ? E.matelas(sl.shock) : 10000, pace = realPace(PACE);
   const o = { sp: hSpread(), mat, prof: S.settings.asideP || 'equi', pace: pace ? pace.v : null, n: (S.log || []).filter(l => !l.err && l.after != null && l.i > t - 90).length };
   const A0 = E.aside(S, t, o);
   if (A0.why === 'stale') return { mini: { txt: `Soldes saisis il y a ${days(t - S.anchor)} : mettez-les à jour pour le calculer`, a: 'openUpdate', v: '' } };

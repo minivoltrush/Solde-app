@@ -536,25 +536,30 @@ def exporter(b):
 
 def reel(b):
     global errs
-    # la dépense courante depuis la paie (4.4.9.4) : la page, avec ou sans les projets, et l'export disent les chiffres refaits à la main dans test/reel.js
-    # ((opérations − variation) ÷ jours) ; elle ne touche jamais au montant prévu ; le nombre de jours est écrit partout où une dépense réelle l'est
+    # la dépense réelle sur la page du quotidien (4.4.9.5) : une phrase, le chiffre de l'accueil ; la période se choisit ici et vaut aussi pour l'accueil et Budget ; « hors projets » les ajoute
+    # d'un toucher, jamais gardé ; aucun détail du calcul ; elle ne touche jamais au montant prévu. L'export garde le calcul refait à la main dans test/reel.js
     st=subprocess.run(['node','-e',G.LJS,'{"dec":0}'],cwd=G.ROOT,capture_output=True,text=True,check=True).stdout; va=lambda n,c:None if c else errs.append('dépense réelle : '+n)
     for w in (320,360,412):
         ctx=b.new_context(viewport={'width':w,'height':760},locale='fr-FR',timezone_id='Europe/Paris',reduced_motion='reduce'); ctx.clock.set_fixed_time('2026-12-29T22:10:00+01:00'); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.set_default_timeout(3000); pg.on('pageerror',lambda e:errs.append('dépense réelle : '+str(e)))
         pg.goto(url); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",st); pg.goto(url); pg.wait_for_timeout(250)
-        dit=lambda s='main':re.sub(r'\s+',' ',pg.inner_text(s)); large=lambda n:va('%s déborde à %d'%(n,w),pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth&&![...document.querySelectorAll('.vq-v *,.dr *,.bu-r *')].some(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)})"))
-        prevu=lambda:json.loads(pg.evaluate("localStorage.getItem('solde.v2')"))['daily']
-        a0=prevu(); t=dit(); m=re.search(r'vous dépensez en vrai ([\d,]+ €) sur (\d+) j ?hors projets',t); va('l\'accueil ne dit pas le nombre de jours',bool(m)); large('l\'accueil')
-        ACT(pg,'drTrips'); pg.wait_for_timeout(80); va('avec les projets, le nombre de jours manque',re.search(r'Fêtes \d+ €, sur \d+ jours',dit())); ACT(pg,'tab','budget'); pg.wait_for_timeout(120)
-        va('la ligne de Budget ne dit pas la même chose que l\'accueil',bool(m) and 'en vrai %s sur %s j, hors projets'%m.groups() in dit()); large('Budget')
-        ACT(pg,'tab','settings'); ACT(pg,'sub','daily'); pg.wait_for_timeout(120); t=dit()
-        va('tous les jours','12,05 € par jour, sur 8 jours' in t and 'Rentrées non notées : 6,80 € déduits. Sans les déduire : 12,90 € par jour.' in t and 'Encore peu fiable' in t); va('les deux chiffres côte à côte','Tous les jours · 12,05 €' in t and 'Hors projets · 13,64 €' in t)
-        pg.click('[data-a=fold][data-v=rl-c]'); pg.wait_for_timeout(80); L=pg.locator('.vq-v .nt tbody tr'); va('le calcul n\'a pas une ligne par mise à jour',L.count()==11); va('le total du calcul',re.sub(r'\s+',' ',L.last.inner_text())=='8 jours 1 173,00 € 1 076,60 € 96,40 €'); large('le calcul')
-        pg.click('[data-a=realOwn][data-v="1"]'); pg.wait_for_timeout(80); t=dit(); va('hors projets','13,64 € par jour, sur 5 jours' in t and 'Sans les déduire : 15,00 € par jour' in t and L.count()==8); large('hors projets')
-        ACT(pg,'tab','home'); ACT(pg,'tab','settings'); ACT(pg,'sub','daily'); pg.wait_for_timeout(80); va('« hors projets » est gardé','12,05 € par jour, sur 8 jours' in dit()); va('le montant prévu a bougé',prevu()==a0 and a0['amount']==1500)
+        dit=lambda s='main':re.sub(r'\s+',' ',pg.inner_text(s)); large=lambda n:va('%s déborde à %d'%(n,w),pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth&&![...document.querySelectorAll('.rl *,.dr *,.bu-r *')].some(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)})"))
+        etat=lambda:json.loads(pg.evaluate("localStorage.getItem('solde.v2')"))
+        def accueil(): ACT(pg,'tab','home'); m=re.search(r'vous dépensez en vrai ([\d,]+ €) sur (\d+) j ?hors projets',dit()); large('l\'accueil'); return m.groups() if m else ('','')
+        def page(): ACT(pg,'tab','settings'); ACT(pg,'sub','daily')
+        def phrase(): return re.sub(r'\s*<select.*?</select>','',dit('.rl')).strip()
+        def periode(k): pg.select_option('.rl-w select',str(k)); pg.wait_for_timeout(100)
+        a0=etat()['daily']; h=accueil(); va('l\'accueil ne dit pas le nombre de jours',h[1]=='4'); ACT(pg,'drTrips'); m=re.search(r'Voyages et projets compris : ([\d,]+ €) 🎁 Fêtes \d+ €, sur (\d+) jours',dit()); va('avec les projets, à l\'accueil',bool(m)); ACT(pg,'tab','budget'); pg.wait_for_timeout(120)
+        va('la ligne de Budget ne dit pas la même chose que l\'accueil','en vrai %s sur %s j, hors projets'%h in dit()); large('Budget')
+        page(); t=phrase(); va('la page ne dit pas la même chose que l\'accueil : '+t,'Vous dépensez en vrai %s par jour'%h[0] in t and 'sur 21 jours' in t and 'hors projets' in t and '%s comptés, peu fiable'%h[1] in t); large('la page')
+        va('le détail du calcul est revenu',pg.locator('.vq-v .segs, [data-v=rl-c]').count()==0 and 'Le calcul' not in dit()); va('le bloc est trop haut',pg.locator('.rl').bounding_box()['height']<(100 if w==320 else 70))
+        pg.click('[data-a=realTrips]'); pg.wait_for_timeout(80); t=phrase(); va('avec les projets, pas le chiffre de l\'accueil : '+t,bool(m) and 'en vrai %s par jour'%m.group(1) in t and 'avec projets' in t and '%s comptés'%m.group(2) in t); large('avec projets')
+        page(); accueil(); page(); va('« avec projets » est gardé','hors projets' in phrase())
+        for k,mot in ((7,'sur 7 jours'),('pay','depuis la paie'),(30,'sur 30 jours'),(14,'sur 14 jours')):
+            periode(k); t=phrase(); va('la période %s : %s'%(k,t),mot in t and etat()['settings'].get('paceD')==k); large(mot); h2=accueil(); page(); va('l\'accueil ne suit pas la période '+str(k),h2[0] and 'en vrai %s par jour'%h2[0] in phrase() and h2[1]+(' jours' if k=='pay' else ' comptés') in phrase())
+        pg.goto(url); pg.wait_for_timeout(250); page(); va('la période n\'est pas gardée','sur 14 jours' in phrase()); periode(21); va('21 jours, sans réglage','paceD' not in etat()['settings'] and 'en vrai %s par jour'%h[0] in phrase()); va('le montant prévu a bougé',etat()['daily']==a0 and a0['amount']==1500)
         if w==360:
             ACT(pg,'exportAi'); pg.wait_for_timeout(300); md=[f for f in pg.evaluate("window.__out.files") if f[0].endswith('.md')][-1][1].replace('\u202f',' ').replace('\xa0',' ')
-            for x in ('| Dépense courante réelle depuis la paie du 2026-12-22 | 12,05 € par jour, soit 96,40 € sur 8 jours (peu fiable : moins de 14 jours) ; calcul détaillé plus bas |','| Tous les jours | 96,40 € | 8 jours | 12,05 € | 6,80 € | 12,90 € | peu fiable, moins de 14 jours |','| Hors jours de projet | 68,20 € | 5 jours | 13,64 € | 6,80 € | 15,00 € | peu fiable, moins de 14 jours |','| 2026-12-25 22 h 00 | −70,00 € | −75,20 € | 5,20 € | 1,00 | touche un jour de projet |','| 2026-12-28 12 h 00 | 9,00 € | 13,10 € | −4,10 € | 0,29 | rentrée non notée de 4,10 €, déduite |'): va('l\'export n\'a pas « %s »'%x,x in md)
+            for x in ('| Dépense courante réelle depuis la paie du 2026-12-22 | 12,05 € par jour, soit 96,40 € sur 8 jours (peu fiable : moins de 14 jours) ; calcul détaillé plus bas |','| Tous les jours | 96,40 € | 8 jours | 12,05 € | 6,80 € | 12,90 € | peu fiable, moins de 14 jours |','| Hors jours de projet | 68,20 € | 5 jours | 13,64 € | 6,80 € | 15,00 € | peu fiable, moins de 14 jours |','| 21 derniers jours, hors projets (chiffre affiché dans l\'app) | – | 4 jours | %s |'%h[0],'| 2026-12-25 22 h 00 | −70,00 € | −75,20 € | 5,20 € | 1,00 | touche un jour de projet |','| 2026-12-28 12 h 00 | 9,00 € | 13,10 € | −4,10 € | 0,29 | rentrée non notée de 4,10 €, déduite |'): va('l\'export n\'a pas « %s »'%x,x in md)
             if os.environ.get('MD'): open(os.environ['MD'],'w').write(md)
         ctx.close()
 

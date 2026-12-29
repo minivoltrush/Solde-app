@@ -95,26 +95,15 @@ function dlCycle() {
   return `<section class="bm"><div class="cy-nav"><button class="wk-arr" data-a="cycNav" data-v="-1" aria-label="${cdW('Cycle', 'Débit')} précédent" ${k <= k0 ? 'disabled' : ''}>‹</button><div class="cy-t"><b>${lab}</b><span>${cdW('du', 'achats du')} ${dm(M.m0)} au ${dm(M.m1)}</span></div><button class="wk-arr" data-a="cycNav" data-v="1" aria-label="${cdW('Cycle', 'Débit')} suivant" ${k >= CYC_MAX ? 'disabled' : ''}>›</button></div>
 ${dlRibbon(M, days)}</section>${W.html}${dlTotal(M, days, W.R)}`;
 }
-/* Depuis la paie, en vrai (hReal) : opérations passées − variation des soldes, divisé par les jours couverts. Le même calcul que celui de l'export, à
-   refaire à la main avec « Le calcul ». Tous les jours, ou hors projets d'un toucher (ui.rlO, jamais gardé) ; les rentrées non notées déduites se lisent
-   toujours, avec le montant sans elles. Ne propose jamais de changer le montant prévu : c'est le choix de l'utilisateur. Pas avec une carte à débit
-   différé, dont les achats sont notés un à un. */
-const rlDays = d => num(d, d % 1 ? 1 : 0) + '\u00a0jour' + (d >= 2 ? 's' : '');
+/* La dépense réelle, une phrase sous le montant : le chiffre de l'accueil (realPace, paceTrips). La période se choisit ici, pour l'accueil et Budget aussi
+   (settings.paceD) ; « hors projets » ajoute leur coût d'un toucher, comme sur la règle de l'accueil (ui.rlT, jamais gardé). Rien d'autre : pas de détail du
+   calcul (refusé), pas de bouton pour changer le montant prévu. Pas avec une carte à débit différé, dont les achats sont notés un à un. */
+const paceLab = w => w === 'pay' ? 'depuis la paie' : w + ' derniers jours', PACE_OK = 14;
 function dlReal() {
-  if (cdOn() || !hasLog()) return ''; const p0 = E.lastPay(S, T()), R = hReal(p0), H = v => S.settings.hidden ? '••' : fmt(v), box = x => `<section class="vq-v"><div class="pr-h">En vrai, depuis la paie du ${dm(p0)}</div>${x}</section>`;
-  if (!R) return box(`<div class="mut" style="font-size:13.5px">Pas encore une journée complète à compter depuis la paie. Ensuite, l'app montre ici ce que vous dépensez vraiment par jour.</div>`);
-  const own = R.trip && !!ui.rlO, X = own ? R.own : R.all, W = R.L.filter(x => !own || !x.trip), one = x => ({ i: x.c.l.i, h: hHm(x.c.l) });
-  const names = [...new Set(W.concat(R.L).filter(x => x.trip).flatMap(x => { const L = []; for (let i = x.c.prev.l.i; i <= x.i; i++) { const t = E.tripAt(S, i); if (t) L.push(t); } return L; }))].map(t => `${tripIco(t)}\u00a0${esc(t.name)}`).join(', ');
-  const segs = R.trip ? `<div class="segs" role="group" aria-label="Avec ou sans les jours de projet">${[[0, 'Tous les jours', R.all], [1, 'Hors projets', R.own]].map(([k, l, x]) => `<button class="seg${own === !!k ? ' on' : ''}" data-a="realOwn" data-v="${k}" aria-pressed="${own === !!k}">${l}${x ? ' · ' + H(x.v) : ''}</button>`).join('')}</div>` : '';
-  if (!X) return box(segs + `<div class="mut" style="font-size:13.5px">Pas encore un jour complet hors projets depuis la paie.</div>`);
-  const K = W.filter(x => !x.big), tot = f => K.reduce((t, x) => t + f(x), 0), z = v => v ? H(v) : '–';
-  /* ce qui s'ajoute à opérations − soldes : la part d'une dépense étalée (retirée le jour où elle est payée), et l'exceptionnel, retiré */
-  const plus = (s, x) => `${s ? `<small class="rl-x">étalé ${s > 0 ? '+' : '−'}${H(Math.abs(s))}</small>` : ''}${x ? `<small class="rl-x">except. −${H(x)}</small>` : ''}`;
-  const row = x => { const o = one(x); return [`${dm(o.i)}${o.h ? ` <small>${o.h}</small>` : ''}${x.trip ? ' ' + tripIco(E.tripAt(S, x.i) || E.tripAt(S, x.c.prev.l.i)) : ''}`, z(x.ops), z(x.real), x.big ? 'à part' : `<span class="${x.up ? 'up' : ''}">${H(x.a)}</span>${plus(x.spr, x.exc)}`]; };
-  const calc = () => `<div class="bl-sub">Opérations : ce qui est noté et passé (paie, prélèvements, épargne, achats). Soldes : leur variation. La différence, c'est ce que vous avez dépensé sans le noter.</div>${numTable(['Mise à jour', 'Opérations', 'Soldes', 'Dépensé'], W.slice().reverse().map(row), [rlDays(X.d), H(tot(x => x.ops)), H(tot(x => x.real)), H(X.sum) + plus(tot(x => x.spr), tot(x => x.exc))])}${own ? '' : `<div class="bl-sub">Le compte part du ${dm(R.from.i)}, dernière mise à jour avant la paie.</div>`}`;
-  const say = [X.up ? `Rentrées non notées : ${H(X.up)} déduits. Sans les déduire : <b>${H(X.raw)}</b> par jour.` : '', W.length > K.length ? `${W.length - K.length > 1 ? W.length - K.length + ' rentrées non notées' : 'Une rentrée non notée'} de plus de 10 € ${W.length - K.length > 1 ? 'sont mises' : 'est mise'} à part, avec ${W.length - K.length > 1 ? 'leurs' : 'ses'} heures.` : '',
-    R.trip ? own ? `Sans les mises à jour qui touchent ${names}.` : `${names} : ses jours comptent, pas les achats que vous y avez notés.` : ''].filter(Boolean);
-  return box(`${segs}<div class="rl-v"><b class="num">${H(X.v)}</b><span>par jour, sur <b>${rlDays(X.d)}</b>${X.ok ? '' : `<span class="sub">Encore peu fiable : moins de 14 jours</span>`}</span></div>${say.map(x => `<div class="rl-s">${x}</div>`).join('')}${fold('rl-c', 'Le calcul', `${H(X.sum)} ÷ ${num(X.d, X.d % 1 ? 1 : 0)}`, `du ${dm(R.from.i)} au ${dm(R.to.i)}`, calc)}`);
+  if (cdOn() || !hasLog()) return ''; const w = paceWin(), P = realPace(), X = P && paceTrips(P), all = !!X && !!ui.rlT; if (!P && w === PACE) return '';
+  const n = P && (all ? X.n : P.n), H = v => S.settings.hidden ? '••' : fmt(v).replace(',00', ''), few = P && [n < w || w === 'pay' ? `${n} ${w === 'pay' ? 'jour' : 'compté'}${n > 1 ? 's' : ''}` : '', n < PACE_OK ? 'peu fiable' : ''].filter(Boolean).join(', ');
+  return `<div class="rl"><div>${P ? `Vous dépensez en vrai <b>${H(all ? paceAll(P, X) : P.vd)}</b> par jour` : 'Pas encore assez de mises à jour sur cette période'}</div>
+<div class="rl-k"><label class="rl-w"><u>${w === 'pay' ? paceLab(w) : 'sur ' + w + ' jours'}</u><select data-ch="paceD" aria-label="Période de la dépense réelle">${PACES.map(k => `<option value="${k}"${k === w ? ' selected' : ''}>${paceLab(k)}</option>`).join('')}</select></label>${X ? `<button data-a="realTrips" aria-pressed="${all}" aria-label="Voyages et projets compris"><u>${all ? 'avec projets' : 'hors projets'}</u></button>` : P && P.trip ? '<span>hors projets</span>' : ''}${few ? `<span>${few}</span>` : ''}</div></div>`;
 }
 /* Votre vrai quotidien : la dépense de chaque jour complet des 28 derniers jours (dailyStats : jours de rentrée probable écartés), en
    points ; le trait plein, votre montant par jour ; le pointillé, l'estimation (dailyEstimate, celle de l'ajustement automatique), à
@@ -140,7 +129,7 @@ function pageDaily() {
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   useDailyEst: v => { const n = E.copy(S); n.daily.amount = Number(v); commit(n, fmt(Number(v)) + ' par jour'); },
-  realOwn: v => { ui.rlO = v === '1'; },
+  realTrips: () => { ui.rlT = !ui.rlT; },
   cycNav: v => { ui.cyc = Math.max(cycMin(), Math.min(CYC_MAX, (ui.cyc || 0) + Number(v))); },
   /* ±1 € par jour sur une semaine, au brouillon */
   envStep: v => { const [a, d] = v.split(':').map(Number), D = ui.env || (ui.env = {}), ws = S.weekDly && S.weekDly[a], base = ws && ws.a != null ? ws.a : S.daily.amount, cur = D[a] != null ? D[a] : base, x = Math.max(0, cur + d); if (x === base) delete D[a]; else D[a] = x; },
@@ -149,6 +138,7 @@ Object.assign(A, {
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {
+  paceD: el => { const k = PACES.find(x => String(x) === el.value); if (k == null) return false; if (k === PACE) delete S.settings.paceD; else S.settings.paceD = k; save(); return render(); },
   dailyAuto: (el, k) => { S.daily.auto = el.checked; if (el.checked) autoDaily(); save(); return render(); },
   dailyOn: (el, k) => { const n = E.copy(S); n.daily.on = el.checked; return commit(n, el.checked ? 'Dépenses du quotidien estimées' : 'Dépenses du quotidien ignorées'); },
   dailyAmt: (el, k) => { const n = E.copy(S); const m = parse(el.value); if (m >= 0) { n.daily.amount = m; return commit(n, plain(m) + ' € par jour'); } return false; /* valeur refusée : on redessine seulement */ }

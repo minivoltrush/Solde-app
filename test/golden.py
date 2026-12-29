@@ -381,10 +381,10 @@ const X = o.ops.map((e, k) => ({ id: 'op' + k, i: D(e[0]), amount: -c(e[1]), lab
 X.filter(e => e.i < a).forEach(e => { const k = s.log.findIndex(l => !l.err && l.after != null && l.i >= e.i); s = E.tripPut(s, e, k < 0 ? -1 : k, null); });
 for (let i = a, n = 0; i <= z; i++, n++) { s.extras.push(...X.filter(e => e.i === i)); E.ops(s, i - 1, i).forEach(p => { if (p.kind !== 'voyage' && p.amount) bal.b1 += p.amount; }); bal.b1 -= c([13, 18, 9, 16, 22.54, 30.22, 19.55, 42.99, 26.1, 12.18, 15][n % 11]); s = E.update(s, i, Object.assign({}, bal), [], [], null, i * 864e5 + 72e6); }
 s.extras.push(...X.filter(e => e.i > z)); Object.assign(s, { yrSeen: 2026 }); Object.assign(s.settings, { guide: false, tour: 1, swipe: 1 }); s.invest.wrapSeen = 99999; process.stdout.write(JSON.stringify(s));"""
-# La dépense courante depuis la paie (4.4.9.4) : le cas de test/reel.js, sa dernière mise à jour hier soir ; o : ses variantes
+# La dépense réelle par jour (4.4.9.5) : le cas de test/reel.js, sa dernière mise à jour hier soir ; o : ses variantes, per : la période choisie
 LJS = "process.env.TZ = 'Europe/Paris'; const E = require('./src/calc/engine.js'), X = require('./test/reel.js').outils(E); let S; const H = require('./src/calc/history.js')(E, () => S, () => X.D(29), { now: () => X.ts(X.D(29), 22) }); S = X.cas(Object.assign({ dec: 22 }, JSON.parse(process.argv[1]))); E.tripUsed(S, H.tripUse()); S.trips.forEach(x => { x.seen = 1; }); S.yrSeen = 2026; Object.assign(S.settings, { guide: false, tour: 1, swipe: 1 }); process.stdout.write(JSON.stringify(S));"
 def REEL(**o):
-    def f(st): st.clear(); st.update(json.loads(subprocess.check_output(['node', '-e', LJS, json.dumps(o)], cwd=ROOT, text=True)))
+    def f(st): st.clear(); st.update(json.loads(subprocess.check_output(['node', '-e', LJS, json.dumps(o)], cwd=ROOT, text=True))); st['settings'].update({'paceD': o['per']} if 'per' in o else {})
     return f
 # Dépense étalée (4.3.57), sur les données du mode test : ETAL([jour après le 8 déc., heure, dépensé]…, spr=[montant, jours, nom, combien de mises à jour avant la dernière])
 EJS = """process.env.TZ = 'Europe/Paris'; const E = require('./src/calc/engine.js'), o = JSON.parse(process.argv[1]), t = E.toDay('2026-12-08'); let s = E.demo(t); const b = s.banks.filter(E.counted)[0].id;
@@ -609,8 +609,8 @@ SCENES = [
   ('accueil-projet', MES()), ('accueil-projet-fini', MES(dict(FETE, sav=1), seen=1, **FINI)), ('semaine-projet', MES() + [('c', '[data-a=weekOpen]')]), ('reglages-quotidien-projet', MES() + SET('daily')), ('reglages-trips-projet', MES() + SET('trips')), ('historique-projet', MES() + SET('hist') + [A('histSel', '6')]),
   ('sur-mesure', [('etat', NOEL), A('openTrip', 'tn'), A('tripMode', '2')]), ('sur-mesure-voyage', [A('openTrip', 't1'), A('tripMode', '2')]), ('sur-mesure-regle', TR(dict(FETE, big='day', carry=1, we=2000, days={'20797': 3000})) + [A('tmOpen')]), ('sur-mesure-partage', TR({'life': 'share', 'big': 'day', 'real': 1, 'keep': 4000, 'sav': 1}) + [A('tmOpen')]),
   ('sur-mesure-court', TR(budget=25000) + [A('tmOpen')]), ('sur-mesure-masque', TR() + [A('tmOpen'), A('hide')]), ('feuille-voyage-op-mesure', TR() + [A('editTripOp', 'xc')]), ('feuille-voyage-op-a-part', TR() + [A('newTripOp', 'tn'), ('f', '#f-amount', '60'), ('f', '#f-label', 'Repas'), A('tripOpSp', 'day')]),
-  ('quotidien-reel', [('etat', REEL())] + SET('daily') + [A('fold', 'rl-c')]), ('quotidien-reel-hors-projets', [('etat', REEL())] + SET('daily') + [A('realOwn', '1'), A('fold', 'rl-c')]), ('quotidien-reel-tout', [('etat', REEL(etale=1, exc=1, gros=1))] + SET('daily') + [A('fold', 'rl-c')]),
-  ('quotidien-reel-masque', [('etat', REEL()), A('hide')] + SET('daily') + [A('fold', 'rl-c')]), ('quotidien-reel-budget', [('etat', REEL()), A('tab', 'budget')]), ('quotidien-reel-accueil', [('etat', REEL()), A('drTrips')]),
+  ('quotidien-reel', [('etat', REEL())] + SET('daily')), ('quotidien-reel-projets', [('etat', REEL())] + SET('daily') + [A('realTrips')]), ('quotidien-reel-paie', [('etat', REEL(etale=1, exc=1, gros=1, per='pay'))] + SET('daily')), ('quotidien-reel-paie-stats', [('etat', REEL(per='pay'))] + SET('hist') + [A('histView', 'stats')]),
+  ('quotidien-reel-masque', [('etat', REEL()), A('hide')] + SET('daily')), ('quotidien-reel-budget', [('etat', REEL()), A('tab', 'budget')]), ('quotidien-reel-accueil', [('etat', REEL()), A('drTrips')]),
   ('quotidien-propose', [('etat', HAB())] + SET('daily')), ('quotidien-selon', QS), ('quotidien-selon-accueil', QS + [A('tab', 'home')]), ('quotidien-selon-semaine', QS + [A('tab', 'home'), ('c', '[data-a=weekOpen]')]),
   ('quotidien-selon-masque', [('etat', HAB()), A('hide')] + SET('daily') + [A('wdSet', '1')]), ('quotidien-selon-peu', SET('daily') + [A('wdSet', '1')]), ('quotidien-selon-historique', QS + SET('hist')), ('quotidien-selon-stats', [('etat', HAB())] + SET('hist') + [A('histView', 'stats')]),
   ('quotidien-selon-main', QS + WDK(5, 'PageDown', 'PageDown')), ('quotidien-selon-bilan', QS + [A('ravOpen')]),
@@ -714,7 +714,7 @@ CHANGES = [
   ('netAll', SET('net') + [CH('netAll', chk=True)]), ('netAll-lever', NT('tout,insee') + SET('net') + [CH('netAll', chk=False)]), ('net-cours', SET('net') + [CH('net:cours', chk=False)]), ('net-logos', NT('logos') + SET('net') + [CH('net:logos', chk=True)]),
   ('net-claude', SET('net') + [CH('net:claude', chk=False)]), ('logos', [CH('logos', chk=True)]), ('realOn', [CH('realOn', chk=True)]), ('infl-vide', [CH('infl', val='')]), ('infl', [CH('infl', val='2,5')]), ('infl-hors', [CH('infl', val='80')]),
   ('payDay', [CH('payDay', val='28')]), ('payDay-faux', [CH('payDay', val='40')]),
-  ('dailyAuto', [CH('dailyAuto', chk=True)]), ('dailyOn', [CH('dailyOn', chk=False)]), ('dailyAmt', [CH('dailyAmt', val='15,50')]), ('saving', [CH('saving', val='20')]),
+  ('dailyAuto', [CH('dailyAuto', chk=True)]), ('dailyOn', [CH('dailyOn', chk=False)]), ('dailyAmt', [CH('dailyAmt', val='15,50')]), ('paceD', [CH('paceD', val='14')]), ('saving', [CH('saving', val='20')]),
   ('remindDay', [CH('remindDay', val='5')]), ('autoBackup', [CH('autoBackup', chk=False)]), ('hidden', [CH('hidden', chk=True)]), ('notifOn', [CH('notifOn', chk=False)]),
   ('notifTime', [CH('notifTime', val='08:30')]), ('notifTime-vide', [CH('notifTime', val='')]), ('notifLow', [CH('notifLow', val='100')]),
   ('histNote', [CH('histNote:3', val='Cadeau')]), ('histExc', [CH('histExc:3', val='12')]), ('histErr', [CH('histErr:3', chk=True)]),
