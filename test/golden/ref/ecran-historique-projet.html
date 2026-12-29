@@ -14,11 +14,6 @@
 </span>
 <h1>Historique des soldes</h1>
 </div>
-<button class="row" data-a="view" data-v="cycles">
-<span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span>
-</span>
-<span class="mut">›</span>
-</button>
 <div class="segs-wrap more-l">
 <div class="segs segs-x" id="h-segs">
 <button class="seg" data-a="histRange" data-v="3d" aria-pressed="false">3 jours</button>
@@ -30,7 +25,7 @@
 </div>
 <span class="segs-more" aria-hidden="true">›</span>
 </div>
-<section>
+<section id="h-crb">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
 <h2 style="margin:0">Réel et attendu</h2>
 <label class="u-sw">
@@ -69,98 +64,45 @@
 <div class="ms-tip">Un doigt lit un jour. <b>Appui long, puis glissez : vous mesurez.</b>
 </div>
 <div class="sub" style="margin-top:4px">Courbe : votre solde réel. Trait gris : le solde attendu d'après la saisie précédente, les opérations passées et le quotidien. Touchez un point pour ouvrir la mise à jour.</div>
-</section>
-<button class="row" data-a="view" data-v="cmp" style="min-height:56px;gap:12px">
-<span class="hd-ico" aria-hidden="true">≋</span>
-<span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, jour après jour</span>
-</span>
-<span class="mut">›</span>
-</button>
-<section>
-<h2>Bilan</h2>
-<div class="hs-grid">
-<div class="hs">
-<div class="mut" style="font-size:12px">Écart moyen</div>
-<div class="num " style="font-size:26px;margin-top:2px">3,41&nbsp;€</div>
-<div class="sub">par jour, bien calé</div>
+<div class="hx-r">
+<div class="hx-3">
+<div>
+<span>À 10 € près</span>
+<b class="num">100 %</b>
+<span class="s">des jours</span>
 </div>
-<div class="hs">
-<div class="mut" style="font-size:12px">À 10 € près</div>
-<div class="num " style="font-size:26px;margin-top:2px">100 %</div>
-<div class="sub">des jours de saisie</div>
+<div>
+<span>Écart moyen</span>
+<b class="num">3,41&nbsp;€</b>
+<span class="s">par jour</span>
 </div>
-<div class="hs">
-<div class="mut" style="font-size:12px">Précision</div>
-<div class="num " style="font-size:26px;margin-top:2px">–</div>
-<div class="sub">il faut 6 jours de saisie</div>
-</div>
-<div class="hs">
-<div class="mut" style="font-size:12px">Rythme</div>
-<div class="num " style="font-size:26px;margin-top:2px">2 / sem.</div>
-<div class="sub">série de 3 semaines</div>
+<div>
+<span>Mises à jour</span>
+<b class="num">5,6 / sem.</b>
+<span class="s">3 semaines de suite</span>
 </div>
 </div>
-<button class="row" data-a="histOdd" data-v="1" style="min-height:52px;margin-top:8px">
+<button class="row" data-a="histOdd" data-v="1" style="min-height:52px">
 <span class="grow">1 écart inhabituel<span class="sub">Bien plus grands que vos écarts habituels. Rien à justifier : jetez un œil, ou touchez « C'était normal ».</span>
 </span>
 <span class="mut">›</span>
 </button>
+</div>
 </section>
-<section>
-<h2>Par banque</h2>
-<button class="row" data-a="histBank" data-v="LCL" style="min-height:58px;gap:10px" aria-label="LCL : historique détaillé">
-<span class="grow">LCL<span class="sub">+113,00&nbsp;€ sur 3&nbsp;mois</span>
-</span>
-<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
-<path d="M0.0 15.7L17.1 25.1L34.3 26.2L51.4 27.0L68.6 3.0L85.7 9.7L102.9 10.5L120.0 10.8" fill="none" stroke="#0F7A36" stroke-width="1.8" stroke-linejoin="round">
-</path>
-<circle cx="120" cy="10.8" r="2.6" fill="#0F7A36">
-</circle>
-</svg>
-<strong style="min-width:84px;text-align:right">1 743,00&nbsp;€</strong>
-<span class="mut" aria-hidden="true">›</span>
-</button>
-<button class="row" data-a="histBank" data-v="BoursoBank" style="min-height:58px;gap:10px" aria-label="BoursoBank : historique détaillé">
-<span class="grow">BoursoBank<span class="sub">−10,00&nbsp;€ sur 3&nbsp;mois</span>
-</span>
-<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
-<path d="M0.0 3.0L17.1 12.6L34.3 12.6L51.4 12.6L68.6 27.0L85.7 27.0L102.9 27.0L120.0 27.0" fill="none" stroke="#C8261B" stroke-width="1.8" stroke-linejoin="round">
-</path>
-<circle cx="120" cy="27.0" r="2.6" fill="#C8261B">
-</circle>
-</svg>
-<strong style="min-width:84px;text-align:right">350,00&nbsp;€</strong>
-<span class="mut" aria-hidden="true">›</span>
-</button>
-</section>
-<section>
-<div style="display:flex;justify-content:space-between;align-items:center">
+<section id="h-jrn">
+<div class="hx-j">
 <span style="display:flex;align-items:center">
 <h2 style="margin:0">Journal</h2>
-<button class="ib" type="button" data-a="info" data-v="Les mises à jour sont rangées par paie : touchez une paie pour l'ouvrir ou la refermer. À droite d'une saisie, l'écart depuis la précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins, en gris sous 10 € (dans le prévu). Le total d'une paie additionne les écarts de ses saisies ; l'argent entré sans opération prévue (marqué « rentrée ») n'y compte pas. Touchez une saisie pour le détail, puis le crayon pour la modifier." aria-label="En savoir plus">i</button>
+<button class="ib" type="button" data-a="info" data-v="Les mises à jour sont rangées par paie : touchez une paie pour l'ouvrir ou la refermer. À droite d'une saisie, l'écart depuis la précédente : en rouge, un dépassement (vous avez dépensé plus que prévu), en vert, une marge (moins que prévu), en gris sous 10 € (dans le prévu). Le total d'une paie additionne les écarts de ses saisies ; l'argent entré sans opération prévue (marqué « rentrée ») n'y compte pas. Touchez une saisie pour le détail, puis le crayon pour la modifier. Dix ans sont gardés." aria-label="En savoir plus">i</button>
 </span>
-<button class="link" data-a="histCsv" style="font-size:13px">Exporter (CSV)</button>
-</div>
-<div class="hy-h">
-<span>Année</span>
-<span>10 ans gardés</span>
-</div>
-<div class="hy">
-<button class="hf on" data-a="histYear" data-v="2026" aria-pressed="true">2026</button>
-</div>
-<div class="hf-row">
-<button class="hf on" data-a="histFilter" data-v="all">Toutes</button>
-<button class="hf" data-a="histFilter" data-v="todo">Inhabituels · 1</button>
-<button class="hf" data-a="histFilter" data-v="big">Écarts de plus de 20 €</button>
-<button class="hf" data-a="histFilter" data-v="late">Opérations décalées</button>
-<button class="hf" data-a="histFilter" data-v="note">Notes et exceptions</button>
+<button class="link" data-a="histTri" aria-expanded="false" style="font-size:13px">Filtrer</button>
 </div>
 <button class="row hj open" data-a="histCyc" data-v="20784" aria-expanded="true">
 <span class="grow">
 <b>Paie du 27&nbsp;nov.</b>
 <span class="sub">en cours · 8 mises à jour</span>
 </span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−4,64&nbsp;€</span>
+<b class="hj-v ">−4,64&nbsp;€</b>
 <span class="hj-c" aria-hidden="true">⌄</span>
 </button>
 <button class="row hl-trip" data-a="openTrip" data-v="tn" style="min-height:44px">
@@ -174,9 +116,14 @@
 <strong>8</strong>
 <span>déc.</span>
 </span>
-<span class="grow">2 093,00&nbsp;€<span class="sub">12 h 00 · attendu 2 092,57&nbsp;€</span>
+<span class="grow">2 093,00&nbsp;€<span class="sub">
+<i>12 h 00 ·</i>
+<i>attendu 2 092,57&nbsp;€</i>
 </span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+0,43&nbsp;€</span>
+</span>
+<span class="hl-r">
+<b class="">+0,43&nbsp;€</b>
+</span>
 </button>
 </div>
 <div class="hl open" id="hl-6">
@@ -185,9 +132,14 @@
 <strong>7</strong>
 <span>déc.</span>
 </span>
-<span class="grow">2 099,00&nbsp;€<span class="sub">20 h 00 · attendu 2 103,00&nbsp;€</span>
+<span class="grow">2 099,00&nbsp;€<span class="sub">
+<i>20 h 00 ·</i>
+<i>attendu 2 103,00&nbsp;€</i>
 </span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−4,00&nbsp;€</span>
+</span>
+<span class="hl-r">
+<b class="">−4,00&nbsp;€</b>
+</span>
 </button>
 <div class="hl-detail">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
@@ -252,15 +204,64 @@
 <strong>6</strong>
 <span>déc.</span>
 </span>
-<span class="grow">2 118,00&nbsp;€<span class="sub">20 h 00 · attendu 2 113,93&nbsp;€</span>
+<span class="grow">2 118,00&nbsp;€<span class="sub">
+<i>20 h 00 ·</i>
+<i>attendu 2 113,93&nbsp;€</i>
 </span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+4,07&nbsp;€</span>
+</span>
+<span class="hl-r">
+<b class="">+4,07&nbsp;€</b>
+</span>
 </button>
 </div>
 <button class="row hj-more" data-a="histAll" data-v="20784">Voir les 5 autres mises à jour de ce cycle</button>
 </section>
 <section>
-<button class="row" data-a="histView" data-v="stats" style="min-height:60px;gap:12px">
+<h2>Par banque</h2>
+<button class="row" data-a="histBank" data-v="LCL" style="min-height:58px;gap:10px" aria-label="LCL : historique détaillé">
+<span class="grow">LCL<span class="sub">+113,00&nbsp;€ sur&nbsp;3&nbsp;mois</span>
+</span>
+<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
+<path d="M0.0 15.7L17.1 25.1L34.3 26.2L51.4 27.0L68.6 3.0L85.7 9.7L102.9 10.5L120.0 10.8" fill="none" stroke="#0F7A36" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<circle cx="120" cy="10.8" r="2.6" fill="#0F7A36">
+</circle>
+</svg>
+<strong style="min-width:84px;text-align:right">1 743,00&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row" data-a="histBank" data-v="BoursoBank" style="min-height:58px;gap:10px" aria-label="BoursoBank : historique détaillé">
+<span class="grow">BoursoBank<span class="sub">−10,00&nbsp;€ sur&nbsp;3&nbsp;mois</span>
+</span>
+<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
+<path d="M0.0 3.0L17.1 12.6L34.3 12.6L51.4 12.6L68.6 27.0L85.7 27.0L102.9 27.0L120.0 27.0" fill="none" stroke="#C8261B" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<circle cx="120" cy="27.0" r="2.6" fill="#C8261B">
+</circle>
+</svg>
+<strong style="min-width:84px;text-align:right">350,00&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+<section>
+<button class="row" data-a="view" data-v="cycles" style="min-height:56px;gap:12px">
+<span class="hd-ico" aria-hidden="true">
+<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 4v4h4v3h4v2.5h3M15.5 3v12">
+</path>
+</svg>
+</span>
+<span class="grow">Fins de cycle<span class="sub">Prévu contre réel, d'après vos saisies</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="row" data-a="view" data-v="cmp" style="min-height:56px;gap:12px">
+<span class="hd-ico" aria-hidden="true">≋</span>
+<span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, jour après jour</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="row" data-a="histView" data-v="stats" style="min-height:56px;gap:12px">
 <span class="hd-ico" aria-hidden="true">▦</span>
 <span class="grow">Statistiques détaillées<span class="sub">Dépense réelle, semaines, mois, régularité, semaine type, banques, ponctualité</span>
 </span>

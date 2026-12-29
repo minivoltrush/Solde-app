@@ -165,16 +165,6 @@
 </div>
 <div class="mut" style="font-size:12px">Même axe des dates, une échelle par courbe. Zone grise : à venir.</div>
 </section>
-<button class="row" data-a="bwOpen" data-v="" style="min-height:52px">
-<span class="grow">Ajouter un bien ou une dette<span class="sub">Logement, véhicule, prêts : ce qui est vraiment à vous</span>
-</span>
-<span class="mut">›</span>
-</button>
-<button class="row" data-a="lwOpen" data-v="" style="min-height:52px">
-<span class="grow">Vous louez un logement ?<span class="sub">Ce qu'il vous laisse, ses prêts et son impôt</span>
-</span>
-<span class="mut" aria-hidden="true">›</span>
-</button>
 <section>
 <div style="display:flex;justify-content:space-between;align-items:center">
 <h2 style="margin:0">Projets</h2>
@@ -196,6 +186,45 @@
 </span>
 </button>
 <div class="mut" style="font-size:12px">Chaque projet suit la somme des livrets et comptes de Bourse choisis (Bourse au dernier cours, en clair dans la barre). Un compte peut servir à plusieurs projets : il compte alors dans chacun.</div>
+</section>
+<section class="ax">
+<h2>Biens et location</h2>
+<div class="ax-g" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<button class="ax-c" data-a="bwOpen" data-v="" aria-label="Ajouter un bien ou une dette Logement, véhicule, prêts : ce qui est vraiment à vous">
+<svg viewBox="-1 0 50 45" aria-hidden="true">
+<path d="M2 43V20.5L22 3L42 20.5V43Z" fill="#EEF0FD" stroke="#2236D9" stroke-width="1.6" stroke-linejoin="round">
+</path>
+<g fill="#fff" stroke="#2236D9" stroke-width="1.2">
+<path d="M18 43V31.5a4 4 0 0 1 8 0V43Z">
+</path>
+</g>
+</svg>
+<b>Bien ou dette</b>
+<span>logement, prêt</span>
+</button>
+<button class="ax-c" data-a="lwOpen" data-v="" aria-label="Vous louez un logement ? Ce qu'il vous laisse, ses prêts et son impôt">
+<svg viewBox="-1 0 50 45" aria-hidden="true">
+<path d="M5 43V7a3 3 0 0 1 3-3H36a3 3 0 0 1 3 3V43Z" fill="#EEF0FD" stroke="#2236D9" stroke-width="1.6" stroke-linejoin="round">
+</path>
+<g fill="#fff" stroke="#2236D9" stroke-width="1.2">
+<rect x="12" y="10" width="7" height="6" rx="1.4">
+</rect>
+<rect x="25" y="10" width="7" height="6" rx="1.4">
+</rect>
+<rect x="12" y="20.5" width="7" height="6" rx="1.4">
+</rect>
+<rect x="25" y="20.5" width="7" height="6" rx="1.4">
+</rect>
+<rect x="12" y="31" width="7" height="6" rx="1.4">
+</rect>
+<rect x="25" y="31" width="7" height="6" rx="1.4">
+</rect>
+</g>
+</svg>
+<b>Location</b>
+<span>ce qu'elle laisse</span>
+</button>
+</div>
 </section>
 <section>
 <div style="display:flex;justify-content:space-between;align-items:center">

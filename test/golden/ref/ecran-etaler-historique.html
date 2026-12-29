@@ -14,11 +14,6 @@
 </span>
 <h1>Historique des soldes</h1>
 </div>
-<button class="row" data-a="view" data-v="cycles">
-<span class="grow" style="font-weight:650">Fins de cycle<span class="sub" style="font-weight:400">prévu contre réel, d'après vos saisies</span>
-</span>
-<span class="mut">›</span>
-</button>
 <div class="segs-wrap more-l">
 <div class="segs segs-x" id="h-segs">
 <button class="seg" data-a="histRange" data-v="3d" aria-pressed="false">3 jours</button>
@@ -30,7 +25,7 @@
 </div>
 <span class="segs-more" aria-hidden="true">›</span>
 </div>
-<section>
+<section id="h-crb">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
 <h2 style="margin:0">Réel et attendu</h2>
 <label class="u-sw">
@@ -72,103 +67,59 @@
 <div class="ms-tip">Un doigt lit un jour. <b>Appui long, puis glissez : vous mesurez.</b>
 </div>
 <div class="sub" style="margin-top:4px">Courbe : votre solde réel. Trait gris : le solde attendu d'après la saisie précédente, les opérations passées et le quotidien. Touchez un point pour ouvrir la mise à jour.</div>
-</section>
-<button class="row" data-a="view" data-v="cmp" style="min-height:56px;gap:12px">
-<span class="hd-ico" aria-hidden="true">≋</span>
-<span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, jour après jour</span>
-</span>
-<span class="mut">›</span>
-</button>
-<section>
-<h2>Bilan</h2>
-<div class="hs-grid">
-<div class="hs">
-<div class="mut" style="font-size:12px">Écart moyen</div>
-<div class="num " style="font-size:26px;margin-top:2px">22,18&nbsp;€</div>
-<div class="sub">par jour, bien calé</div>
+<div class="hx-r">
+<div class="hx-3">
+<div>
+<span>À 10 € près</span>
+<b class="num">28 %</b>
+<span class="s">des jours</span>
 </div>
-<div class="hs">
-<div class="mut" style="font-size:12px">À 10 € près</div>
-<div class="num " style="font-size:26px;margin-top:2px">28 %</div>
-<div class="sub">des jours de saisie</div>
+<div>
+<span>Écart moyen</span>
+<b class="num">22,18&nbsp;€</b>
+<span class="s">par jour</span>
 </div>
-<div class="hs">
-<div class="mut" style="font-size:12px">Précision</div>
-<div class="num down" style="font-size:26px;margin-top:2px">En baisse</div>
-<div class="sub">5 derniers jours contre 5 précédents</div>
-</div>
-<div class="hs">
-<div class="mut" style="font-size:12px">Rythme</div>
-<div class="num " style="font-size:26px;margin-top:2px">2,5 / sem.</div>
-<div class="sub">série de 4 semaines · pause max 11 j</div>
+<div>
+<span>Mises à jour</span>
+<b class="num">2,5 / sem.</b>
+<span class="s">4 semaines de suite</span>
 </div>
 </div>
-<button class="row" data-a="histPick" data-v="50" style="min-height:48px">
+<button class="row" data-a="histPick" data-v="50" style="min-height:52px">
 <span class="grow">Plus gros dépassement<span class="sub">le 15&nbsp;oct. à 22 h 11 · Garage : plaquettes de frein</span>
 </span>
-<strong class="down">−136,20&nbsp;€</strong>
+<span class="hl-r">
+<b class="down">−136,20&nbsp;€</b>
+</span>
 </button>
-<button class="row" data-a="histOdd" data-v="38" style="min-height:52px;margin-top:8px">
+<button class="row" data-a="histOdd" data-v="38" style="min-height:52px">
 <span class="grow">1 écart inhabituel<span class="sub">Bien plus grands que vos écarts habituels. Rien à justifier : jetez un œil, ou touchez « C'était normal ».</span>
 </span>
 <span class="mut">›</span>
 </button>
-</section>
-<section>
-<h2>Par banque</h2>
-<button class="row" data-a="histBank" data-v="Crédit Mutuel" style="min-height:58px;gap:10px" aria-label="Crédit Mutuel : historique détaillé">
-<span class="grow">Crédit Mutuel<span class="sub">−236,10&nbsp;€ sur 3&nbsp;mois</span>
+<div class="row" style="min-height:52px">
+<span class="grow">Précision<span class="sub">les 5 derniers jours de saisie contre les 5 d'avant</span>
 </span>
-<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
-<path d="M0.0 19.0L3.6 19.1L7.3 19.8L10.9 19.8L14.5 20.7L18.2 20.7L21.8 21.2L25.5 22.2L29.1 22.2L32.7 22.3L36.4 3.0L40.0 4.8L43.6 5.9L47.3 8.8L50.9 18.5L54.5 20.7L58.2 23.4L61.8 25.7L65.5 26.3L69.1 4.3L72.7 7.7L76.4 20.5L80.0 20.5L83.6 22.3L87.3 25.8L90.9 26.7L94.5 26.7L98.2 27.0L101.8 5.1L105.5 7.5L109.1 18.4L112.7 20.0L116.4 20.4L120.0 21.5" fill="none" stroke="#C8261B" stroke-width="1.8" stroke-linejoin="round">
-</path>
-<circle cx="120" cy="21.5" r="2.6" fill="#C8261B">
-</circle>
-</svg>
-<strong style="min-width:84px;text-align:right">509,00&nbsp;€</strong>
-<span class="mut" aria-hidden="true">›</span>
-</button>
-<button class="row" data-a="histBank" data-v="BoursoBank" style="min-height:58px;gap:10px" aria-label="BoursoBank : historique détaillé">
-<span class="grow">BoursoBank<span class="sub">+281,52&nbsp;€ sur 3&nbsp;mois</span>
+<span class="hl-r">
+<b class="down">en baisse</b>
 </span>
-<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
-<path d="M0.0 20.1L3.6 20.1L7.3 21.9L10.9 22.9L14.5 22.9L18.2 23.5L21.8 24.2L25.5 25.3L29.1 25.9L32.7 25.9L36.4 27.0L40.0 27.0L43.6 27.0L47.3 14.9L50.9 15.9L54.5 17.1L58.2 18.2L61.8 19.6L65.5 21.7L69.1 22.0L72.7 26.4L76.4 14.8L80.0 15.4L83.6 16.4L87.3 11.5L90.9 12.2L94.5 12.2L98.2 12.9L101.8 13.1L105.5 14.1L109.1 3.0L112.7 3.0L116.4 3.0L120.0 3.0" fill="none" stroke="#0F7A36" stroke-width="1.8" stroke-linejoin="round">
-</path>
-<circle cx="120" cy="3.0" r="2.6" fill="#0F7A36">
-</circle>
-</svg>
-<strong style="min-width:84px;text-align:right">641,01&nbsp;€</strong>
-<span class="mut" aria-hidden="true">›</span>
-</button>
+</div>
+</div>
 </section>
-<section>
-<div style="display:flex;justify-content:space-between;align-items:center">
+<section id="h-jrn">
+<div class="hx-j">
 <span style="display:flex;align-items:center">
 <h2 style="margin:0">Journal</h2>
-<button class="ib" type="button" data-a="info" data-v="Les mises à jour sont rangées par paie : touchez une paie pour l'ouvrir ou la refermer. À droite d'une saisie, l'écart depuis la précédente : un dépassement si vous avez dépensé plus que prévu, une marge si moins, en gris sous 10 € (dans le prévu). Le total d'une paie additionne les écarts de ses saisies ; l'argent entré sans opération prévue (marqué « rentrée ») n'y compte pas. Touchez une saisie pour le détail, puis le crayon pour la modifier." aria-label="En savoir plus">i</button>
+<button class="ib" type="button" data-a="info" data-v="Les mises à jour sont rangées par paie : touchez une paie pour l'ouvrir ou la refermer. À droite d'une saisie, l'écart depuis la précédente : en rouge, un dépassement (vous avez dépensé plus que prévu), en vert, une marge (moins que prévu), en gris sous 10 € (dans le prévu). Le total d'une paie additionne les écarts de ses saisies ; l'argent entré sans opération prévue (marqué « rentrée ») n'y compte pas. Touchez une saisie pour le détail, puis le crayon pour la modifier. Dix ans sont gardés." aria-label="En savoir plus">i</button>
 </span>
-<button class="link" data-a="histCsv" style="font-size:13px">Exporter (CSV)</button>
-</div>
-<div class="hy-h">
-<span>Année</span>
-<span>10 ans gardés</span>
-</div>
-<div class="hy">
-<button class="hf on" data-a="histYear" data-v="2026" aria-pressed="true">2026</button>
-</div>
-<div class="hf-row">
-<button class="hf on" data-a="histFilter" data-v="all">Toutes</button>
-<button class="hf" data-a="histFilter" data-v="todo">Inhabituels · 3</button>
-<button class="hf" data-a="histFilter" data-v="big">Écarts de plus de 20 €</button>
-<button class="hf" data-a="histFilter" data-v="late">Opérations décalées</button>
-<button class="hf" data-a="histFilter" data-v="note">Notes et exceptions</button>
+<button class="link" data-a="histTri" aria-expanded="false" style="font-size:13px">Filtrer</button>
 </div>
 <button class="row hj open" data-a="histCyc" data-v="20785" aria-expanded="true">
 <span class="grow">
 <b>Paie du 28&nbsp;nov.</b>
 <span class="sub">en cours · 6 mises à jour</span>
 </span>
-<span class="badge up">+61,88&nbsp;€</span>
+<b class="hj-v up">+61,88&nbsp;€</b>
 <span class="hj-c" aria-hidden="true">⌄</span>
 </button>
 <div class="hl open" id="hl-67">
@@ -177,9 +128,14 @@
 <strong>8</strong>
 <span>déc.</span>
 </span>
-<span class="grow">1 150,01&nbsp;€<span class="sub">14 h 00 · attendu 1 151,72&nbsp;€</span>
+<span class="grow">1 150,01&nbsp;€<span class="sub">
+<i>14 h 00 ·</i>
+<i>attendu 1 151,72&nbsp;€</i>
 </span>
-<span class="badge " style="background:#EEEFF2;color:#575A63">−1,71&nbsp;€</span>
+</span>
+<span class="hl-r">
+<b class="">−1,71&nbsp;€</b>
+</span>
 </button>
 <div class="hl-detail">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
@@ -246,24 +202,34 @@
 </div>
 <div class="hl" id="hl-66">
 <button class="row" data-a="histSel" data-v="66" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
+<span class="hl-date up">
 <strong>7</strong>
 <span>déc.</span>
 </span>
-<span class="grow">1 253,50&nbsp;€<span class="sub">20 h 40 · attendu 1 223,26&nbsp;€</span>
+<span class="grow">1 253,50&nbsp;€<span class="sub">
+<i>20 h 40 ·</i>
+<i>attendu 1 223,26&nbsp;€</i>
 </span>
-<span class="badge up" style="">+30,24&nbsp;€</span>
+</span>
+<span class="hl-r">
+<b class="up">+30,24&nbsp;€</b>
+</span>
 </button>
 </div>
 <div class="hl" id="hl-65">
 <button class="row" data-a="histSel" data-v="65" aria-expanded="false" style="min-height:58px;gap:12px">
-<span class="hl-date">
+<span class="hl-date up">
 <strong>6</strong>
 <span>déc.</span>
 </span>
-<span class="grow">1 291,50&nbsp;€<span class="sub">11 h 09 · attendu 1 278,39&nbsp;€</span>
+<span class="grow">1 291,50&nbsp;€<span class="sub">
+<i>11 h 09 ·</i>
+<i>attendu 1 278,39&nbsp;€</i>
 </span>
-<span class="badge up" style="">+13,11&nbsp;€</span>
+</span>
+<span class="hl-r">
+<b class="up">+13,11&nbsp;€</b>
+</span>
 </button>
 </div>
 <button class="row hj-more" data-a="histAll" data-v="20785">Voir les 3 autres mises à jour de ce cycle</button>
@@ -276,7 +242,7 @@
 <path d="M0.0 3.0H8.5V7.0H17.0V17.2H25.5V17.3H34.0V19.1H42.5V21.7H51.0V22.6H59.5V22.7H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
 </path>
 </svg>
-<span class="badge up">+12,37&nbsp;€</span>
+<b class="hj-v up">+12,37&nbsp;€</b>
 <span class="hj-c" aria-hidden="true">›</span>
 </button>
 <button class="row hj" data-a="histCyc" data-v="20724" aria-expanded="false">
@@ -288,7 +254,7 @@
 <path d="M0.0 3.0H8.5V4.6H17.0V5.5H25.5V6.2H34.0V15.1H42.5V17.3H51.0V19.9H59.5V22.2H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
 </path>
 </svg>
-<span class="badge down">−149,74&nbsp;€</span>
+<b class="hj-v down">−149,74&nbsp;€</b>
 <span class="hj-c" aria-hidden="true">›</span>
 </button>
 <button class="row hj" data-a="histCyc" data-v="20693" aria-expanded="false">
@@ -300,7 +266,7 @@
 <path d="M0.0 3.0H6.8V10.9H13.6V11.3H20.4V14.0H27.2V14.5H34.0V17.0H40.8V17.3H47.6V19.1H54.4V22.4H61.2V22.8H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
 </path>
 </svg>
-<span class="badge down">−81,14&nbsp;€</span>
+<b class="hj-v down">−81,14&nbsp;€</b>
 <span class="hj-c" aria-hidden="true">›</span>
 </button>
 <button class="row hj" data-a="histCyc" data-v="20662" aria-expanded="false">
@@ -312,7 +278,7 @@
 <path d="M0.0 3.0H6.2V5.6H12.4V17.5H18.5V18.9H24.7V19.2H30.9V19.7H37.1V20.5H43.3V21.3H49.5V21.5H55.6V21.5H61.8V22.8H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
 </path>
 </svg>
-<span class="badge " style="background:#EEEFF2;color:#575A63">+4,96&nbsp;€</span>
+<b class="hj-v ">+4,96&nbsp;€</b>
 <span class="hj-c" aria-hidden="true">›</span>
 </button>
 <button class="row hj" data-a="histCyc" data-v="20632" aria-expanded="false">
@@ -324,7 +290,7 @@
 <path d="M0.0 3.0H4.5V4.0H9.1V4.4H13.6V4.5H18.1V5.5H22.7V6.2H27.2V13.8H31.7V15.4H36.3V15.4H40.8V16.0H45.3V16.2H49.9V18.8H54.4V20.7H58.9V21.2H63.5V21.8H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
 </path>
 </svg>
-<span class="badge down">−67,53&nbsp;€</span>
+<b class="hj-v down">−67,53&nbsp;€</b>
 <span class="hj-c" aria-hidden="true">›</span>
 </button>
 <button class="row hj" data-a="histCyc" data-v="20601" aria-expanded="false">
@@ -336,12 +302,56 @@
 <path d="M0.0 3.0H17.0V11.1H34.0V12.7H51.0V16.9H68.0V23.0" fill="none" stroke="#0F7A36" stroke-width="1.5" stroke-linejoin="round">
 </path>
 </svg>
-<span class="badge down">−19,11&nbsp;€</span>
+<b class="hj-v down">−19,11&nbsp;€</b>
 <span class="hj-c" aria-hidden="true">›</span>
 </button>
 </section>
 <section>
-<button class="row" data-a="histView" data-v="stats" style="min-height:60px;gap:12px">
+<h2>Par banque</h2>
+<button class="row" data-a="histBank" data-v="Crédit Mutuel" style="min-height:58px;gap:10px" aria-label="Crédit Mutuel : historique détaillé">
+<span class="grow">Crédit Mutuel<span class="sub">−236,10&nbsp;€ sur&nbsp;3&nbsp;mois</span>
+</span>
+<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
+<path d="M0.0 19.0L3.6 19.1L7.3 19.8L10.9 19.8L14.5 20.7L18.2 20.7L21.8 21.2L25.5 22.2L29.1 22.2L32.7 22.3L36.4 3.0L40.0 4.8L43.6 5.9L47.3 8.8L50.9 18.5L54.5 20.7L58.2 23.4L61.8 25.7L65.5 26.3L69.1 4.3L72.7 7.7L76.4 20.5L80.0 20.5L83.6 22.3L87.3 25.8L90.9 26.7L94.5 26.7L98.2 27.0L101.8 5.1L105.5 7.5L109.1 18.4L112.7 20.0L116.4 20.4L120.0 21.5" fill="none" stroke="#C8261B" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<circle cx="120" cy="21.5" r="2.6" fill="#C8261B">
+</circle>
+</svg>
+<strong style="min-width:84px;text-align:right">509,00&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+<button class="row" data-a="histBank" data-v="BoursoBank" style="min-height:58px;gap:10px" aria-label="BoursoBank : historique détaillé">
+<span class="grow">BoursoBank<span class="sub">+281,52&nbsp;€ sur&nbsp;3&nbsp;mois</span>
+</span>
+<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
+<path d="M0.0 20.1L3.6 20.1L7.3 21.9L10.9 22.9L14.5 22.9L18.2 23.5L21.8 24.2L25.5 25.3L29.1 25.9L32.7 25.9L36.4 27.0L40.0 27.0L43.6 27.0L47.3 14.9L50.9 15.9L54.5 17.1L58.2 18.2L61.8 19.6L65.5 21.7L69.1 22.0L72.7 26.4L76.4 14.8L80.0 15.4L83.6 16.4L87.3 11.5L90.9 12.2L94.5 12.2L98.2 12.9L101.8 13.1L105.5 14.1L109.1 3.0L112.7 3.0L116.4 3.0L120.0 3.0" fill="none" stroke="#0F7A36" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<circle cx="120" cy="3.0" r="2.6" fill="#0F7A36">
+</circle>
+</svg>
+<strong style="min-width:84px;text-align:right">641,01&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+<section>
+<button class="row" data-a="view" data-v="cycles" style="min-height:56px;gap:12px">
+<span class="hd-ico" aria-hidden="true">
+<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 4v4h4v3h4v2.5h3M15.5 3v12">
+</path>
+</svg>
+</span>
+<span class="grow">Fins de cycle<span class="sub">Prévu contre réel, d'après vos saisies</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="row" data-a="view" data-v="cmp" style="min-height:56px;gap:12px">
+<span class="hd-ico" aria-hidden="true">≋</span>
+<span class="grow">Comparer les cycles<span class="sub">Ce cycle contre les précédents, jour après jour</span>
+</span>
+<span class="mut">›</span>
+</button>
+<button class="row" data-a="histView" data-v="stats" style="min-height:56px;gap:12px">
 <span class="hd-ico" aria-hidden="true">▦</span>
 <span class="grow">Statistiques détaillées<span class="sub">Dépense réelle, semaines, mois, régularité, semaine type, banques, ponctualité</span>
 </span>
