@@ -36,7 +36,7 @@ function progMark(st, t, id, how, at) {
   const x = progOcc(st, t, st.anchor, t + 400).find(o => o.id === id); if (!x || x.state === 'done') return false;
   const o = Object.assign({}, (st.over || {})[id]); delete o.ok; delete o.okT;
   if (how === 'ok') { if (x.i > t) return false; o.ok = t; if (at) o.okT = at; delete o.cancel; }
-  else if (how === 'later') { if (x.i > t) return false; o.i = t + 1; if (o.late == null) o.late = x.late != null ? x.late : x.i; delete o.cancel; }
+  else if (how === 'later') { if (x.i > t) return false; o.i = t + 1; delete o.on; if (o.late == null) o.late = x.late != null ? x.late : x.i; delete o.cancel; }
   else if (how === 'skip') o.cancel = true;
   else if (how === 'undo') delete o.cancel;
   else return false;

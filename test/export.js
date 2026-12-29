@@ -14,7 +14,7 @@ const outils = E => {
     s.monthly = [{ id: 'fo', day: 29, amount: -1250, label: 'Forfait', on: true, from: 0 }, { id: 'pg', day: 24, amount: -8000, label: 'Versement PEA', on: true, from: d('2026-12-01'), dest: 'i:pe', destFrom: d('2026-12-01') }];
     s.extras = [{ id: 'rb', i: d('2026-12-29'), amount: 420, label: 'Remboursement train' }]; s.log = [{ i: s.anchor, at: at(s.anchor, 20), after: 30000, banks: [], done: [], pass: [] }]; return s; };
   const cas = () => { let s = maj(base(), d('2026-12-23'), 20, 1000); s = maj(s, d('2026-12-26'), 20, 4000); s = move(s, d('2026-12-27'), 10, 'i:pe', 6000); s = move(s, d('2026-12-27'), 11, 's:lv', 9000); s = maj(s, d('2026-12-29'), 13, 3000); s.weekDly = { [d('2026-12-28')]: { m: 'perso', a: 1700, at: d('2026-12-28') } }; return s; };
-  return { d, maj, move, base, cas };
+  return { d, ts, maj, move, base, cas };
 };
 module.exports = function (E, eq) {
   const TZ = process.env.TZ; process.env.TZ = 'Europe/Paris';
@@ -56,10 +56,10 @@ module.exports = function (E, eq) {
     eq('virement programmé : à venir, pas encore épargné', E.savedTo(v, d('2026-12-25'), d('2026-12-26')).a, 0);
     v = maj(v, d('2026-12-28'), 20, 0); at(v, d('2026-12-28'), 21); eq('virement programmé : passé, épargné', [E.savedTo(v, d('2026-12-22'), d('2026-12-28')).a, E.cycleBook(v, d('2026-12-22'), d('2027-01-21')).moved].join(), '13000,13000');
     eq('virement programmé : son compte et son jour', say(H.hPassed(d('2026-12-22')).filter(o => o.k === 'move')), '12-27 Virement -5000 move s:lv 12-28'); }
-  /* une dépense de projet : listée, avec son projet ; une opération effacée depuis garde sa ligne, sans jour */
+  /* une dépense de projet : listée, avec son projet ; une opération effacée depuis garde sa ligne et son jour */
   { let v = base(); v.trips = [{ id: 'tr', name: 'Fête', start: d('2026-12-24'), end: d('2026-12-26'), budget: 20000 }]; v.extras.push({ id: 'ca', i: d('2026-12-25'), amount: -3300, label: 'Cadeau', trip: 'tr' });
     v = maj(maj(v, d('2026-12-23'), 20, 0), d('2026-12-29'), 20, 6000); v.monthly = v.monthly.filter(r => r.id !== 'fo'); at(v, d('2026-12-29'), 21); const L = H.hPassed(d('2026-12-22'));
-    eq('export : dépense de projet', L.filter(o => o.trip).map(o => [E.iso(o.i).slice(5), o.l, o.a, o.trip].join()).join(), '12-25,Cadeau,-3300,tr'); eq('export : opération effacée depuis', L.filter(o => o.l === 'Forfait').map(o => o.i + ' ' + o.a).join(), 'null -1250');
+    eq('export : dépense de projet', L.filter(o => o.trip).map(o => [E.iso(o.i).slice(5), o.l, o.a, o.trip].join()).join(), '12-25,Cadeau,-3300,tr'); eq('export : opération effacée depuis', L.filter(o => o.l === 'Forfait').map(o => o.i + ' ' + o.a).join(), d('2026-12-29') + ' -1250');
     eq('export : la somme, projet compris', H.hChain().filter(c => c.pass && sum(L.filter(o => o.c === c).map(o => o.a)) !== c.ops).length, 0); }
 
   /* au hasard : chaque opération est dans une liste et une seule ; solde estimé + à venir jusqu'à la veille de la paie − réservé = reste à vivre */
@@ -77,4 +77,4 @@ module.exports = function (E, eq) {
     eq('export : 150 états au hasard, au centime', bad ? bad.join(' ') : 'ok', 'ok'); }
   if (TZ === undefined) delete process.env.TZ; else process.env.TZ = TZ;
 };
-module.exports.cas = E => outils(E).cas();
+module.exports.cas = E => outils(E).cas(); module.exports.outils = outils;

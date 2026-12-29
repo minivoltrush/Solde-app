@@ -652,6 +652,7 @@ def annee(b, err, m):
 def drive(b, err):
     """Un fichier de sauvegardes venu d'ailleurs : nom, jours et contenu piégés ; puis la page Changer de situation avec des libellés piégés."""
     pg = b.new_page(viewport={'width': 412, 'height': 900}); n = 0; st = pieger(ETAT)[0]
+    st['extras'].append({'id': 'zz' + PIEGE, 'i': 20791, 'amount': -500, 'label': 'Achat noté' + PIEGE}); st['log'][4]['pass'].insert(0, {'l': 'Achat noté' + PIEGE, 'a': -500, 'k': 'exceptionnel', 'o': 'zz' + PIEGE, 'p': 20791})  # une opération dont la date réelle se corrige
     st['sit'] = {'ch': {'pay': 210000, 'vie': PIEGE}, 'add': [{'id': PIEGE, 'l': 'Parking' + PIEGE, 'a': -5000}, {'id': 'n2', 'l': PIEGE, 'a': 900}], 'cost': 90000}
     pg.add_init_script(BRIDGE.replace("const base = {", "window.__w = 0; const base = { bkState: () => JSON.stringify({ on: true, name: " + json.dumps('copies' + PIEGE) + ", where: " + json.dumps(PIEGE) + ", code: false, last: 86400000, n: 3, from: " + json.dumps(PIEGE)
       + ", err: 'acces', errAt: 0 }), bkWrite: () => { window.__w++; }, bkHasCode: () => false, bkOpen: () => st(() => window.soldeBk({ op: 'open', err: '', days: ['2026-12-01', " + json.dumps(PIEGE) + "] }), 1), bkTake: d => localStorage.getItem('piege'),"))
@@ -670,7 +671,7 @@ def drive(b, err):
         vu(nom + ' › copies', 'Quelle copie'); act('dvPick', '2026-12-01'); vu(nom + ' › remplacer', 'Remplacer' if nom == 'réglages' else '')
     pg.goto(url); pg.evaluate("([s, p]) => { localStorage.clear(); localStorage.setItem('solde.news', '999'); localStorage.setItem('piege', p); localStorage.setItem('solde.v2', s); }", [json.dumps(st), json.dumps(st)]); pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(400)
     vu('accueil, copie ancienne', 'Dernière copie'); act('dvSee'); vu('réglages, relié', 'copies'); act('dvNew'); vu('emplacement', 'Drive'); act('close'); fichier('réglages'); act('close')
-    act('sitOpen'); vu('situation', 'Parking')
+    act('sitOpen'); vu('situation', 'Parking'); act('close'); act('histEdit', '4'); vu('saisie › dates réelles', 'Date réelle des opérations'); vu('saisie › opération piégée', 'Achat noté'); pg.fill('.he-d input >> nth=0', ''); act('histEditSave'); vu('saisie › date refusée', 'choisissez un jour'); act('close'); act('sitOpen')
     for v in ['pay', 'vie', 'n2', PIEGE, '$cost']: act('sitEdit', v); vu('situation › ligne'); act('close')
     act('tab', 'settings'); act('sub', 'help'); pg.locator('#hq').fill(PIEGE); vu('aide › recherche piégée'); act('sub', 'options'); pg.locator('#fq').fill(PIEGE); vu('fonctions › recherche piégée'); act('tab', 'budget'); act('sitOpen')
     act('sitAdd', 'out'); pg.locator('#si-l').fill(PIEGE); pg.locator('#si-a').fill('12'); act('sitSave'); vu('situation › charge piégée')

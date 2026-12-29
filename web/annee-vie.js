@@ -56,7 +56,7 @@ function yearFlow(st, y, t, o) {
   const add = (side, k, x) => { if (!x.a) return; const g = G[side][k] = G[side][k] || { k, a: 0, items: {} }, id = k === 'paie' ? 'paie' : x.id, it = g.items[id] = g.items[id] || { id, label: k === 'paie' ? 'Salaire' : x.label, a: 0, n: 0, i: x.i }; g.a += x.a; it.a += x.a; it.n += x.n; };
   for (let k = 1; k < cut.length; k++) {
     const u = cut[k - 1], v = cut[k], Q = P.filter(p => p > u.i && p <= v.i), p = Q[Q.length - 1];
-    const F = E.flux(st, v.i, 'past', { abos: o.abos, span: { from: u.i + 1, to: v.i, pay: p }, payA: p == null ? null : E.payAmt(st, p), day: () => 0, delta: v.after - u.after });
+    const F = E.flux(st, v.i, 'past', { abos: o.abos, span: { from: u.i + 1, to: v.i, pay: p }, payA: p == null ? null : E.payAmt(st, p), day: () => 0, delta: v.after - u.after, win: [u, v] });
     F.src.forEach(g => { if (g.k !== 'short') g.items.forEach(x => add('src', g.k, x)); }); F.use.forEach(g => { if (g.k !== 'rest') g.items.forEach(x => add('use', g.k, x)); });
     if (Q.length > 1) { const has = E.ops(st, u.i, v.i, true).filter(q => q.kind === 'paie'); Q.slice(0, -1).forEach(q => { if (!has.some(x => Math.abs(x.i - q) <= 12)) late(q); }); }
   }
@@ -133,7 +133,7 @@ function yearDates(st, y, t, T, B, P, o) {
   const V = (o.pots || []).slice().sort((a, b) => b.paid - a.paid); V.forEach((e, n) => put(n ? 6 : 4, 'env', e.i, { l: e.name, ico: e.ico, v: e.paid }));
   (o.marks || []).forEach(m => put(2, 'mark', m.i, { l: m.l }));
   /* la plus grosse dépense et la plus grosse rentrée ponctuelles, déjà passées, si elles ne sont pas dites autrement */
-  const X = (st.extras || []).filter(e => !e.trip && !e.dest && inn(e.i) && e.i <= st.anchor && !((st.over || {})[e.id] || {}).cancel && !V.some(v => same(v.name, e.label) && Math.abs(v.i - e.i) <= 5)), out = X.filter(e => e.amount <= -10000).sort((a, b) => a.amount - b.amount)[0], into = X.filter(e => e.amount >= 10000).sort((a, b) => b.amount - a.amount)[0];
+  const X = E.ops(st, y0 - 1, Math.min(y1, st.anchor), true).filter(e => e.kind === 'exceptionnel' && !e.trip && !e.dest && !V.some(v => same(v.name, e.label) && Math.abs(v.i - e.i) <= 5)), out = X.filter(e => e.amount <= -10000).sort((a, b) => a.amount - b.amount)[0], into = X.filter(e => e.amount >= 10000).sort((a, b) => b.amount - a.amount)[0];
   if (out) put(5, 'out', out.i, { l: out.label, v: -out.amount }); if (into) put(5, 'in', into.i, { l: into.label, v: into.amount });
   /* une paie qui change pour de bon : deux cycles au moins avant, et tous ceux d'après au nouveau montant */
   if (P) { const K = P.L.filter(c => c.pay > 0), n = K.length, a = n ? K[n - 1].pay : 0; let k = n; while (k > 0 && K[k - 1].pay === a) k--; if (n - k >= 2 && k >= 2 && K[k - 1].pay === K[k - 2].pay && Math.abs(a - K[k - 1].pay) >= K[k - 1].pay * .01) put(3, 'pay', K[k].i, { v: a, was: K[k - 1].pay }); }

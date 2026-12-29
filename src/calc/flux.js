@@ -54,13 +54,15 @@ function flux(st, t, mode, opt) {
   const real = mode === 'cycle' && opt.real || null, now = Math.max(t, st.anchor), first = dayNext(st, t);
   const add = (side, k, key, label, a, i, gone, dest, late) => { const g = G[side][k] = G[side][k] || { k, a: 0, items: {} }, it = g.items[key] = g.items[key] || { id: key, label, a: 0, n: 0, i }; g.a += a; it.a += a; it.n++;
     if (!real) return; if (dest) it.dest = dest; g.g = g.g || 0; it.g = it.g || 0; if (gone) { g.g += a; it.g += a; return; } const j = Math.max(i, now); if (late) it.late = true; if (it.nx == null || j < it.nx) it.nx = j; };
-  let O = E.ops(st, from - 1, to, true, real ? now : undefined);
+  /* cycle terminé (opt.win : les deux mises à jour qui le mesurent) : ce que ces deux soldes ont vu passer entre eux, ni plus ni moins */
+  const win = opt.win, inn = (i, t) => win ? E.logAfter(win[0], { i, t }) && !E.logAfter(win[1], { i, t }) : i >= from && i <= to;
+  let O = E.ops(st, from - 1, to, true, real ? now : undefined, !!win);
   /* carte à débit différé : un achat compte le jour où il est fait, jamais le jour du débit */
   const CD = E.cardOn(st); if (CD) O = O.filter(o => o.kind !== 'carte' && o.kind !== 'retrait').concat(E.cardOps(st, from, to)); /* un retrait compte comme un achat, à son jour */
   /* les virements déjà faits entre un compte courant et l'épargne ou la Bourse (le moteur les applique aux soldes, hors ops) */
-  (st.moves || []).forEach(m => { const f = /^cc:/.test(m.from), t2 = /^cc:/.test(m.to); if (m.prog || f === t2 || m.i < from || m.i > to) return; O.push({ id: 'mv@' + m.id, i: m.i, amount: f ? -m.amount : m.amount, label: m.lab || 'Virement', kind: 'move', move: m.id }); });
+  (st.moves || []).forEach(m => { const f = /^cc:/.test(m.from), t2 = /^cc:/.test(m.to); if (m.prog || f === t2 || !inn(m.i, m.t)) return; O.push({ id: 'mv@' + m.id, i: m.i, amount: f ? -m.amount : m.amount, label: m.lab || 'Virement', kind: 'move', move: m.id }); });
   /* les sommes à recevoir, une fois arrivées (S.recv, hors ops elles aussi) */
-  (st.recv || []).forEach(r => { const g = r.got; if (g && g.i >= from && g.i <= to) O.push({ id: 'rv@' + r.id, i: g.i, amount: g.a, label: r.name, kind: 'recv' }); });
+  (st.recv || []).forEach(r => { const g = r.got; if (g && inn(g.i, g.t)) O.push({ id: 'rv@' + r.id, i: g.i, amount: g.a, label: r.name, kind: 'recv' }); });
   /* la paie qui ouvre le cycle : le moteur ne suppose pas une paie déjà passée (il part de la dernière saisie) ; on la compte, au montant
      de la liste si elle y est, sinon à celui de la paie suivante. Une paie marquée « pas encore passée » a changé de jour : c'est la même */
   if (pay != null && !O.some(o => o.kind === 'paie' && Math.abs(o.i - pay) <= 12)) { const L = (st.pay.list || []).find(p => p.i === pay), nx = E.paydays(st, to + 40).find(p => p.i > pay), a = opt.payA != null ? opt.payA : L ? L.amount : nx ? nx.amount : st.pay.salary; if (a) O.unshift({ id: 'pay@' + pay, i: pay, amount: a, label: 'Salaire', kind: 'paie' }); }
@@ -121,7 +123,7 @@ function fluxType(st, t, opt) {
    Rend la forme de flux, avec mode 'past', last (jour de la dernière saisie) et days (jours mesurés, d'une saisie à l'autre) ; null sans saisie avant la paie ou dans le cycle. */
 function fluxPast(st, start, end, opt) {
   const B = E.cycleBook(st, start, end); if (B.before == null || B.end == null) return null;
-  const F = flux(st, end, 'past', Object.assign({}, opt, { span: { from: B.beforeI + 1, to: Math.min(end, B.endI), pay: start }, payA: B.pay, day: () => 0, delta: B.end - B.before }));
+  const F = flux(st, end, 'past', Object.assign({}, opt, { span: { from: B.beforeI + 1, to: Math.min(end, B.endI), pay: start }, payA: B.pay, day: () => 0, delta: B.end - B.before, win: B.win }));
   return Object.assign(F, { from: start, to: end, days: B.endI - B.beforeI, last: B.endI });
 }
 /* le mois moyen : l'année divisée par 12, arrondie au centime ; le reste (ou ce qui manque) recalculé pour que tout tombe juste */

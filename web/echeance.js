@@ -17,8 +17,8 @@ function opPass(st, t, id, at, gap) {
   const e = opFind(st, t, id); if (!e || e.kind === 'paie') return null;
   const n = E.copy(st), o = Object.assign({}, (n.over = n.over || {})[id]), l = (n.log || [])[n.log ? n.log.length - 1 : 0];
   if (st.anchor === t && l && l.i === t && Array.isArray(l.pass) && gap != null && Math.sign(e.amount) * gap >= Math.abs(e.amount) * .7) {
-    const lab = e.label + ' ' + (e.amount / 100).toFixed(2); ['ok', 'okT', 'late', 'was'].forEach(k => delete o[k]); n.over[id] = Object.assign(o, { cancel: true, done: true });
-    l.pass = l.pass.concat({ l: e.label, a: e.amount, k: e.kind }); l.late = (l.late || []).filter(x => x !== lab); if (l.adj != null) l.adj += e.amount;
+    const lab = e.label + ' ' + (e.amount / 100).toFixed(2); ['ok', 'okT', 'late', 'was'].forEach(k => delete o[k]); n.over[id] = Object.assign(o, { cancel: true, done: true }, e.i > t ? { i: t } : null);
+    l.pass = l.pass.concat({ l: e.label, a: e.amount, k: e.kind, o: id, p: e.due != null ? e.due : e.i }); l.late = (l.late || []).filter(x => x !== lab); if (l.adj != null) l.adj += e.amount;
     if ((e.late != null ? e.late : e.i) <= t) l.done = (l.done || []).concat(e.label); else l.early = (l.early || []).concat(lab);
     return { n, how: 'seen' };
   }
@@ -40,7 +40,7 @@ function payMove(st, from, i, a) {
 function opLater(st, t, id, i) {
   const e = opFind(st, t, id); if (!e || !(i > st.anchor)) return null;
   if (e.kind === 'paie') return payMove(st, Number(id.slice(4)), i, e.amount);
-  const n = E.copy(st), o = Object.assign({}, (n.over = n.over || {})[id]); ['ok', 'okT', 'late', 'was', 'i'].forEach(k => delete o[k]);
+  const n = E.copy(st), o = Object.assign({}, (n.over = n.over || {})[id]); ['ok', 'okT', 'late', 'was', 'i', 'on'].forEach(k => delete o[k]);
   if (e.kind === 'exceptionnel') n.extras.find(x => x.id === id).i = i; else o.i = i;
   n.over[id] = o; return tidy(n, id);
 }

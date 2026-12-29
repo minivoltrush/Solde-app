@@ -40,20 +40,28 @@ ${lateNow.length ? `<div class="sub">Pas encore passées : ${esc(lateNow.join(',
 ${etHist(c)}${rvAsk(c)}${insOn() ? insBlock(c) : banks}${tr.map(t => `<div class="sub">Virement interne probable : ${money(t.v)} de ${esc(t.from)} vers ${esc(t.to)}, sans effet sur le calcul.</div>`).join('')}
 </div>`;
 }
+/* les opérations comptées par la saisie l, dont le jour réel peut se corriger (calc/passees.js) ; une dépense de projet a le sien dans son projet.
+   Leur champ est ui.form.d<rang> ; ui.form.ids garde l'ordre pris à l'ouverture */
+const heOps = l => { const ids = ui.form.ids || []; return l.pass ? hPassed(l.i).filter(o => o.c && o.c.l === l && o.id && !o.trip && o.i != null).map((o, k) => Object.assign(o, { key: 'd' + (ui.form.ids ? ids.indexOf(o.id) : k) })).filter(o => o.key !== 'd-1') : []; };
 function histEditSheet() {
-  const f = ui.form, l = (S.log || [])[f.k]; if (!l) { ui.sheet = null; return ''; }
+  const f = ui.form, l = (S.log || [])[f.k]; if (!l) { ui.sheet = null; return ''; } const O = heOps(l);
   return head('Saisie du ' + dm(l.i) + (hHm(l) ? ' à ' + hHm(l) : '')) + `<div class="mut">Solde saisi : ${money(l.after)}</div>
 ${field('Note', 'he-note', 'note', 'text', 'maxlength="80" placeholder="ex. carburant, cadeau, courses du mois"')}
 <div><div class="mut">Dont dépense exceptionnelle</div>${amountBox('he-exc', f.exc, 'data-in="form" data-v="exc" aria-label="Dépense exceptionnelle"', 'slim')}<div class="sub">Une dépense hors habitudes (cadeau, réparation…). Elle reste visible dans l'historique mais n'apprend rien à votre dépense quotidienne${aiF('daily') ? ', ni à Claude Haiku' : ''}.</div></div>
 <div><div class="mut" style="margin-bottom:6px">Cette saisie</div><div class="segs">${[['', 'Est correcte'], ['1', 'Était une erreur']].map(([v, t]) => `<button class="seg${(f.err ? '1' : '') === v ? ' on' : ''}" data-a="formSet" data-k="err" data-v="${v}" aria-pressed="${(f.err ? '1' : '') === v}">${t}</button>`).join('')}</div><div class="sub" style="margin-top:6px">Une erreur est ignorée dans les calculs ; ses opérations validées comptent à la saisie suivante.</div></div>
+${O.length ? `<div class="he-d"><div class="mut">Date réelle des opérations</div>${O.map(o => field(`<span class="grow">${esc(o.l)}<span class="sub">${signed(o.a)} · prévue le ${dm(o.p)}</span></span>`, 'he-' + o.key, o.key, 'date', `min="${E.iso(l.i - E.REAL_BACK)}" max="${E.iso(l.i)}"`)).join('')}<div class="sub" style="margin-top:6px">Le jour où l'opération a été faite, si c'était avant cette saisie. Les budgets et les totaux du cycle le suivent.</div></div>` : ''}
+${ui.error ? `<div class="warn" role="alert">${esc(ui.error)}</div>` : ''}
 <button class="btn pri end" data-a="histEditSave">Enregistrer</button>`;
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
   histMove: v => { const l = (S.log || [])[+v]; if (!l) return; const c = hChain().find(x => x.k === +v), drop = (l.banks || []).slice().sort((a, b) => (a.after - a.before) - (b.after - b.before))[0], bk = drop ? (S.banks || []).find(b => b.name === drop.name) : (S.banks || [])[0]; ui.form = Object.assign(nf(), { mode: 'hist', from: bk ? 'cc:' + bk.id : '', to: '', amount: c ? plain(Math.round(Math.abs(c.ord) / 100) * 100) : '', lab: '', hi: l.i, ht: hTs(l) - 1 }); ui.sheet = 'move'; },
   histOk: v => { const l = (S.log || [])[+v]; if (!l) return; if (l.ok) delete l.ok; else l.ok = true; save(); },
-  histEdit: v => { const l = (S.log || [])[+v]; if (!l) return; ui.form = Object.assign(nf(), { k: +v, note: l.note || '', exc: l.exc ? plain(l.exc) : '', err: !!l.err }); ui.sheet = 'histedit'; },
-  histEditSave: () => { const f = ui.form, l = (S.log || [])[f.k]; if (!l) { ui.sheet = null; return; } const n = String(f.note || '').trim().slice(0, 80), x = Math.abs(parse(String(f.exc || '').trim() || '0') || 0); if (n) l.note = n; else delete l.note; if (x > 0) l.exc = x; else delete l.exc; delete l.ex; if (f.err) l.err = true; else delete l.err; save(); ui.sheet = null; ui.hsel = f.k; ui.flash = 'Saisie modifiée'; }
+  histEdit: v => { const l = (S.log || [])[+v]; if (!l) return; ui.form = Object.assign(nf(), { k: +v, note: l.note || '', exc: l.exc ? plain(l.exc) : '', err: !!l.err }); const O = heOps(l); O.forEach(o => { ui.form[o.key] = E.iso(o.i); }); ui.form.ids = O.map(o => o.id); ui.error = ''; ui.sheet = 'histedit'; },
+  histEditSave: () => {
+    const f = ui.form; let l = (S.log || [])[f.k], st = S; if (!l) { ui.sheet = null; return; }
+    for (const o of heOps(l)) { const i = E.toDay(String(f[o.key])); if (i === o.i) continue; const s2 = E.realSet(st, o.id, i, l.i); if (!s2) { ui.error = `${o.l} : choisissez un jour entre le ${dm(l.i - E.REAL_BACK)} et le ${dm(l.i)}.`; return; } st = s2; }
+    S = st; l = S.log[f.k]; ui.error = ''; const n = String(f.note || '').trim().slice(0, 80), x = Math.abs(parse(String(f.exc || '').trim() || '0') || 0); if (n) l.note = n; else delete l.note; if (x > 0) l.exc = x; else delete l.exc; delete l.ex; if (f.err) l.err = true; else delete l.err; save(); ui.sheet = null; ui.hsel = f.k; ui.flash = 'Saisie modifiée'; }
 });
 /* changements de cet écran (data-ch) */
 Object.assign(CHG, {

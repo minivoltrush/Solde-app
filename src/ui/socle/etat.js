@@ -31,8 +31,9 @@ let hxS = null;
 const HXO = makeHistory(E, () => hxS, () => T(), { rbIsMonthly: o => rbIsMonthly(o) }), chainOf = st => { hxS = st; HXO.clear(); try { return HXO.hChain(); } finally { hxS = null; } };
 /* lire l'historique de cet autre état : f reçoit ses fonctions (HX) */
 const histOf = (st, f) => { hxS = st; HXO.clear(); try { return f(HXO); } finally { hxS = null; HXO.clear(); } };
-/* dépenses de projet d'avant la 4.3.27 : rattachées une fois à la saisie où elles sont sorties (E.tripOld) ; au chargement et à chaque import */
-const tripUp = st => { try { return st && st.banks ? E.tripOld(st, T(), chainOf) : st; } catch (e) { return st; } };
+/* dépenses de projet d'avant la 4.3.27 : rattachées une fois à la saisie où elles sont sorties (E.tripOld) ; jour réel des
+   opérations passées avant la 4.4.9.3 (E.realOld) ; au chargement et à chaque import */
+const tripUp = st => { try { if (st && st.banks) st = E.tripOld(st, T(), chainOf); } catch (e) {} try { return st && st.banks ? E.realOld(st) : st; } catch (e) { return st; } };
 /* la vraie dépense des projets (tr.use), relue dans l'historique d'un état : une copie avant de s'en servir ; S à chaque save(), par HX */
 const tripLive = st => { if (!st || !(st.trips || []).length) return st; hxS = st; HXO.clear(); try { return E.tripUsed(st, HXO.tripUse()); } catch (e) { return st; } finally { hxS = null; HXO.clear(); } };
 /* Journal des modifications de soldes bancaires : gardé à part (survit à « Annuler », hors sauvegarde) */

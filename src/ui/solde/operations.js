@@ -151,10 +151,10 @@ Object.assign(A, {
        opération pas encore passée), montrée à sa date ; la prochaine mise à jour la propose comme passée */
     const after = i <= S.anchor, id = f.mode === 'occ' || f.id ? f.id : 'x' + Date.now();
     if (/^pay@/.test(id) && !after) { const p = E.payMove(S, Number(id.slice(4)), i, sg * m); if (p) { commit(p, 'Paie attendue le ' + dmw(i)); return true; } } /* dans le calendrier : le cycle suit */
-    if (f.mode === 'occ') { n.over[id] = Object.assign({}, n.over[id], { amount: sg * m, i }); delete n.over[id].late; }
-    else if (f.id) { if (n.over[id]) { delete n.over[id].i; delete n.over[id].late; } const x = n.extras.find(x => x.id === id); delete x.pot; Object.assign(x, { i, amount: sg * m, label: f.label.trim(), dest: sg < 0 ? f.dest || '' : '' }, sg < 0 ? potSet(f.dest, f.pot) : null); }
+    if (f.mode === 'occ') { n.over[id] = Object.assign({}, n.over[id], { amount: sg * m, i }); delete n.over[id].late; delete n.over[id].on; }
+    else if (f.id) { if (n.over[id]) { ['i', 'late', 'on'].forEach(k => delete n.over[id][k]); } const x = n.extras.find(x => x.id === id); delete x.pot; Object.assign(x, { i, amount: sg * m, label: f.label.trim(), dest: sg < 0 ? f.dest || '' : '' }, sg < 0 ? potSet(f.dest, f.pot) : null); }
     else n.extras.push(Object.assign({ id, i, amount: sg * m, label: f.label.trim(), dest: sg < 0 ? f.dest || '' : '' }, sg < 0 ? potSet(f.dest, f.pot) : null));
-    if (after) n.over[id] = Object.assign({}, n.over[id], { i: S.anchor + 1, late: i });
+    if (after) n.over[id] = Object.assign({}, n.over[id], { i: S.anchor + 1, late: i, on: i });
     commit(n, f.mode === 'occ' ? 'Échéance modifiée pour ce mois' : f.id ? 'Opération modifiée' : 'Opération ajoutée'); return true;
   },
   ruleRefund: () => { ui.form.act = 'refund'; ui.form.rfI = E.iso(T()); ui.form.rpI = ''; },

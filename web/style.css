@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible,.seg:focus-visible{outline:2px solid #2
 .lab{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid #E3E4E8;font-size:13.5px;color:#575A63}
 .in{width:100%;height:36px;padding:0;border:0;border-bottom:1.2px solid #101114;border-radius:0;background:transparent;color:#101114;font:600 16px Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .lab .in{flex:0 1 190px;border:0;text-align:right}
+.he-d .lab{padding:7px 0;line-height:1.3}.he-d .lab .in{flex:0 0 138px}
 .in::placeholder{color:#A3A6AE;font-weight:500}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:40px;height:24px;border-radius:12px;margin:0;background:#C9CCD3;position:relative;cursor:pointer;transition:background .3s}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.34,1.5,.5,1)}

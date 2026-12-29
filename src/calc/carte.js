@@ -156,7 +156,7 @@ function cardStop(st, t, keep) {
 function cardPut(st, p, at) {
   const n = E.copy(st), was = n.card.ops.find(o => o.id === p.id), per = cardPer(n, p.i), k = was && !was.c && was.i === p.i && !shut(n, was.k) ? was.k : per.k;
   const o = { id: p.id || 'c' + at, i: p.i, at: was ? was.at : at, a: p.a, l: String(p.l || '').trim() }; if (p.c) { o.c = 1; if (/^retraits?$/i.test(o.l)) o.l = ''; } else o.k = k; if (p.x) o.x = 1;
-  if (p.c && p.i <= n.anchor && !cardSeenBy(n, p.i)) n.over[o.id] = { i: n.anchor + 1, late: p.i }; else if (p.c || (was && was.c)) delete n.over[o.id]; ['init', 'fix'].forEach(f => { if (was && was[f]) o[f] = 1; });
+  if (p.c && p.i <= n.anchor && !cardSeenBy(n, p.i)) n.over[o.id] = { i: n.anchor + 1, late: p.i, on: p.i }; else if (p.c || (was && was.c)) delete n.over[o.id]; ['init', 'fix'].forEach(f => { if (was && was[f]) o[f] = 1; });
   n.card.ops = was ? n.card.ops.map(q => q.id === was.id ? o : q) : n.card.ops.concat(o); return n;
 }
 const cardDrop = (st, id) => { const n = E.copy(st); if ((n.card.ops.find(o => o.id === id) || {}).c) delete n.over[id]; n.card.ops = n.card.ops.filter(o => o.id !== id); return n; };

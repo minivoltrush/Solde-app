@@ -20,10 +20,10 @@ function parts(F) {
 }
 const order = B => ORD.filter(k => B[k] && B[k].a > 0).map(k => { B[k].items.sort((x, y) => y.a - x.a || x.label.localeCompare(y.label)); return B[k]; });
 /* Le solde de la veille de la paie, tel que le dernier solde saisi avant elle le laissait prévoir : les opérations, virements et sommes reçues entre
-   les deux, le quotidien de ces jours ; tol : à ce quotidien près, et 10 €. */
-function eveBefore(st, from, K) {
-  const l = (st.log || []).filter(x => !x.err && x.after != null && x.i < from).pop(), cc = a => /^cc:/.test(a || ''), late = x => l.at > 1e11 && x.t > 1e11 ? x.t > l.at : x.i > l.i;
-  let v = K.before + sum(E.ops(st, l.i, from - 1).filter(x => x.kind !== 'voyage'), x => x.amount), tol = 1000;
+   les deux, le quotidien de ces jours ; tol : à ce quotidien près, et 10 €. Une opération vraiment faite avant la paie, mais vue par un solde d'après, y est aussi. */
+function eveBefore(st, from, K, t) {
+  const l = (st.log || []).filter(x => !x.err && x.after != null && x.i < from).pop(), cc = a => /^cc:/.test(a || ''), late = x => E.logAfter(l, x);
+  let v = K.before + sum(E.ops(st, l.i, Math.max(from - 1, t), true, 0, true).filter(x => x.kind !== 'voyage' && (x.on != null ? x.on : x.i) < from), x => x.amount), tol = 1000;
   v += sum((st.moves || []).filter(m => !m.prog && m.i < from && late(m)), m => (cc(m.to) ? m.amount : 0) - (cc(m.from) ? m.amount : 0)) + sum((st.recv || []).filter(r => r.got && r.got.i < from && late(r.got)), r => r.got.a);
   for (let i = l.i; i < from; i++) { tol += E.dailyOf(st, i); if (i > l.i) v -= E.dayCash(st, i); }
   return { v, tol };
@@ -39,7 +39,7 @@ function budget(st, t, o) {
   const src = F.src.filter(g => g.k !== 'short'), P = src.find(g => g.k === 'paie'), pi = P && P.items[0], more = src.filter(g => g.k !== 'paie').reduce((L, g) => L.concat(g.items), []).sort((x, y) => y.a - x.a);
   if (!P && E.cardOn(st)) return budgetType(st, t, o); /* aucune paie dans la période de la carte : un mois ordinaire */
   const L = order(B), tin = sum(src, g => g.a), free = tin - sum(L, b => b.a), s = E.summary(st, t), v = s.eve.v, before = v - free;
-  const E0 = K.before == null || E.cardOn(st) ? null : eveBefore(st, X.from, K); /* carte : le solde du compte ne suit pas les achats, « avant » ne se cite pas */
+  const E0 = K.before == null || E.cardOn(st) ? null : eveBefore(st, X.from, K, t); /* carte : le solde du compte ne suit pas les achats, « avant » ne se cite pas */
   return { mode: 'cycle', from: F.from, to: F.to, n: Math.max(t, F.from) - F.from + 1, days: F.days, tin, pay: P ? { a: P.a, i: X.pay != null ? X.pay : X.from, nx: pi && pi.nx != null ? pi.nx : null } : null, more: { a: sum(more, x => x.a), items: more }, B: L, free,
     eve: { v, before, ok: !!E0 && Math.abs(before - E0.v) <= E0.tol } };
 }

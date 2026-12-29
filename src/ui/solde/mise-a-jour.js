@@ -34,7 +34,7 @@ const updCalc = (f, bal) => { const on = o => Object.keys(o).filter(k => o[k]); 
 function updDraft(f) {
   const sm = sepAmt(f), passed = Object.keys(f.passed).filter(k => f.passed[k]), late = Object.keys(f.late).filter(k => f.late[k]); let st = S;
   if (sm) { const t = T(), id = 'x' + Date.now(); st = E.copy(S); st.extras = st.extras.concat({ id, i: t, amount: -sm, label: String(f.sep.label || '').trim() || 'Achat à part', dest: '' });
-    if (t <= S.anchor) { st.over = Object.assign({}, st.over, { [id]: { i: S.anchor + 1, late: t } }); passed.push(id); } }
+    if (t <= S.anchor) { st.over = Object.assign({}, st.over, { [id]: { i: S.anchor + 1, late: t, on: t } }); passed.push(id); } }
   return { st, sm, passed, late };
 }
 /* Ligne grise d'un compte, une fois son solde tapé : la variation et, si des opérations prévues sont comptées, la variation nette

@@ -505,12 +505,13 @@ def etaler(b):
 def exporter(b):
     global errs
     # l'export pour une IA (4.4.9.2) : chaque opération passée sur sa ligne, l'épargne du cycle et sa part ponctuelle, la somme réservée sans homonyme
-    st=subprocess.run(['node','-e',"process.env.TZ='Europe/Paris';const E=require('./src/calc/engine.js');process.stdout.write(JSON.stringify(require('./test/export.js').cas(E)))"],capture_output=True,text=True,check=True).stdout
-    ctx=b.new_context(viewport={'width':390,'height':844},locale='fr-FR',timezone_id='Europe/Paris',reduced_motion='reduce'); ctx.clock.set_fixed_time('2026-12-29T14:00:00+01:00'); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.set_default_timeout(3000); pg.on('pageerror',lambda e:errs.append('export: '+str(e)))
+    st=subprocess.run(['node','-e',"process.env.TZ='Europe/Paris';const E=require('./src/calc/engine.js'),X=require('./test/export.js').outils(E),d=X.d('2026-12-29');let s=X.cas();s.extras.push({id:'bi',i:d+2,amount:-700,label:'Billets',dest:''});s=X.maj(s,d,14,0,['bi']);s.extras.push({id:'pn',i:d,amount:-330,label:'Pain',dest:''});s.over.pn={i:d+1,late:d,on:d};process.stdout.write(JSON.stringify(s))"],capture_output=True,text=True,check=True).stdout
+    ctx=b.new_context(viewport={'width':390,'height':844},locale='fr-FR',timezone_id='Europe/Paris',reduced_motion='reduce'); ctx.clock.set_fixed_time('2026-12-29T15:00:00+01:00'); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.set_default_timeout(3000); pg.on('pageerror',lambda e:errs.append('export: '+str(e)))
     pg.goto(url); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",st); pg.goto(url); pg.wait_for_timeout(250); ACT(pg,'exportAi'); pg.wait_for_timeout(300)
     F=[f for f in pg.evaluate("window.__out.files") if f[0].endswith('.md')]; md=F[-1][1].replace('\u202f',' ').replace('\xa0',' ') if F else ''
     if os.environ.get('MD'): open(os.environ['MD'],'w').write(md)
-    for n,x in (('le remboursement sur sa ligne','| 2026-12-29 | Remboursement train | 4,20 € | ponctuelle | 2026-12-29 13 h 00 |'),('le forfait sur la sienne','| 2026-12-29 | Forfait | −12,50 € | récurrente | 2026-12-29 13 h 00 |'),
+    for n,x in (('le remboursement sur sa ligne','| 2026-12-29 | 2026-12-29 | Remboursement train | 4,20 € | ponctuelle | 2026-12-29 13 h 00 |'),('le forfait sur la sienne','| 2026-12-29 | 2026-12-29 | Forfait | −12,50 € | récurrente | 2026-12-29 13 h 00 |'),
+      ('la date réelle d\'une opération cochée en avance','| 2026-12-31 | 2026-12-29 | Billets | −7,00 € | ponctuelle | 2026-12-29 14 h 00 |'),('un achat noté après la mise à jour du jour','| 2026-12-29 (pas encore dans le solde saisi) | Pain | −3,30 € |'),
       ('l\'épargne du cycle, par destination','| Épargné depuis la paie du 2026-12-22 | 230,00 €, soit PEA · Courtier 80,00 € (mensuel), LEP 90,00 € (ponctuel), PEA · Courtier 60,00 € (ponctuel) |'),('sa part ponctuelle','| Dont épargne ponctuelle | 150,00 € |'),('la somme réservée','| Réservé sur les comptes courants (non viré), retiré du reste à vivre | 0,00 € |'),
       ('le montant par défaut','| Dépense quotidienne prévue, montant par défaut | 15,00 € par jour |'),('celui de la semaine','| Dépense quotidienne prévue du 2026-12-28 au 2027-01-03 | 17,00 € par jour, fixé pour cette semaine, à la place du montant par défaut |'),('de quoi est faite la semaine','7 j × 17,00 € (quotidien, fixé pour cette semaine)'),
       ('les titres seuls','| Bourse, titres | 100,00 € |'),('les espèces du PEA sur leur ligne','| Espèces, PEA (Courtier) | 18,30 € |'),('d\'où elles viennent','| PEA (Courtier) | 12,00 € saisis dans l\'app le 2026-12-21 | 140,00 € | −133,70 € | 0,00 € | 18,30 € |'),('le compte en entier','| PEA | Courtier | – | 100,00 € | 18,30 € | 118,30 € | 133,70 € | 140,00 € |')):
@@ -519,6 +520,18 @@ def exporter(b):
     if 'Mis de côté, retiré' in md: errs.append('export : « Mis de côté » dit encore deux choses')
     v=lambda l:float(re.search(r'\| '+re.escape(l)+r'[^|]*\| (−?[\d ]+,\d\d)',md).group(1).replace(' ','').replace(',','.').replace('−','-')); a,z=v('Reste à vivre par jour, à partir de demain'),v('Reste à vivre par jour, hors épargne ponctuelle')
     if abs((z-a)-150/23)>.011: errs.append('export : le par jour hors épargne ponctuelle, %s et %s'%(a,z))
+    # la date réelle se corrige dans « Modifier » la mise à jour (4.4.9.3) : jamais après elle, et les soldes ne bougent pas
+    lire=lambda:json.loads(pg.evaluate("localStorage.getItem('solde.v2')")); s0=lire(); k=len(s0['log'])-1; ACT(pg,'histEdit',str(k)); pg.wait_for_timeout(150)
+    if pg.locator('input[type=date]').count()!=1 or pg.locator('#he-d0').input_value()!='2026-12-29': errs.append('date réelle : le champ de « Billets » manque')
+    else:
+        dt=lambda v:pg.evaluate("v=>{const e=document.getElementById('he-d0');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}",v)
+        dt('2026-12-30'); ACT(pg,'histEditSave'); pg.wait_for_timeout(150)
+        if 'choisissez un jour entre' not in pg.inner_text('body') or lire()['over']!=s0['over']: errs.append('date réelle : un jour après la mise à jour est accepté')
+        dt('2026-12-27'); ACT(pg,'histEditSave'); pg.wait_for_timeout(150); s1=lire(); j=lambda s:s['over']['bi'].get('on')
+        if j(s1)!=j(s0) and (s1['banks'],s1['anchor'],s1['log'])==(s0['banks'],s0['anchor'],s0['log']): pass
+        else: errs.append('date réelle : pas enregistrée, ou les soldes ont bougé')
+        ACT(pg,'exportAi'); pg.wait_for_timeout(300); md=[f for f in pg.evaluate("window.__out.files") if f[0].endswith('.md')][-1][1].replace('\u202f',' ').replace('\xa0',' ')
+        if '| 2026-12-31 | 2026-12-27 | Billets | −7,00 € |' not in md: errs.append('date réelle : la date choisie manque dans l\'export')
     ctx.close()
 
 def semaine(b):

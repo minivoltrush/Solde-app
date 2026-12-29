@@ -135,7 +135,7 @@ function hPayIn(a, b) {
 }
 /* ce qui bouge les comptes sans être une opération à cocher : virements faits, puis sommes attendues reçues ; to : le compte d'en face */
 const hMoves = () => (S.moves || []).filter(m => !m.prog && m.t).map(m => ({ t: m.t, a: (/^cc:/.test(m.to) ? m.amount : 0) - (/^cc:/.test(m.from) ? m.amount : 0), l: m.lab || 'Virement', k: 'move', i: m.i, to: /^cc:/.test(m.from) ? m.to : m.from })).filter(x => x.a)
-  .concat((S.recv || []).filter(r => r.got && r.got.t).map(r => ({ t: r.got.t, a: r.got.a, l: r.name + ' (reçu)', k: 'recv', i: r.got.i })));
+  .concat((S.recv || []).filter(r => r.got && r.got.t).map(r => ({ t: r.got.t, a: r.got.a, l: r.name + ' (reçu)', k: 'recv', i: r.got.i, p: r.dueI != null ? r.dueI : null })));
 function hChainRaw() {
   const L = S.log || [], out = [], len = hActLen(); let prev = null, carry = [];
   const MV = hMoves(), bare = ({ t, ...x }) => x, planned = hPlanner();
@@ -160,15 +160,18 @@ function hChainRaw() {
   return out;
 }
 /* Les opérations, une par une : celles comptées par les mises à jour faites depuis le jour a, puis celles arrivées après la dernière (c : null), déjà
-   dans le solde estimé. c : la mise à jour qui l'a comptée ; ses « opérations passées » (c.ops) en sont la somme. i : le jour de l'opération, retrouvé parmi celles du moteur (même libellé, même montant, au plus près de la mise à jour ;
-   la paie, à sa nature), null si elle a été supprimée depuis. to : le compte d'en face, trip : son projet. Rend [{ i, l, a, k, to, trip, c }]. */
+   dans le solde estimé. c : la mise à jour qui l'a comptée ; ses « opérations passées » (c.ops) en sont la somme. L'opération est retrouvée parmi celles du
+   moteur : à son identifiant (pass.o) ou, avant la 4.4.9.3, au même libellé et au même montant, au plus près de la mise à jour ; la paie, à sa nature.
+   i : son jour réel (calc/passees.js), jamais après cette mise à jour ; p : le jour prévu ; null s'ils ne sont plus connus (supprimée depuis).
+   id : son identifiant si son jour peut se changer, to : le compte d'en face, trip : son projet. Rend [{ i, p, l, a, k, id, to, trip, c }]. */
 function hPassed(a) {
-  const CH = hChain(), C = CH.filter(c => c.pass && c.l.i >= a), l = hLast(), t = T(), lo = Math.min(S.anchor, ...C.map(c => c.prev.l.i)) - 40, O = E.ops(S, lo, t + 6, true).filter(o => o.amount && o.kind !== 'voyage'), seen = new Set();
-  const line = (p, o, c) => ({ i: o ? o.i : p.i != null ? p.i : null, l: p.l, a: p.a, k: p.k || (o ? o.kind : ''), to: p.to || (o && (o.dest || mvTo(o))) || '', trip: o && o.trip || '', c });
+  const CH = hChain(), C = CH.filter(c => c.pass && c.l.i >= a), l = hLast(), t = T(), lo = Math.min(S.anchor, ...C.map(c => c.prev.l.i)) - 40 - E.REAL_BACK, O = E.ops(S, lo, t + 6, true).filter(o => o.amount && o.kind !== 'voyage'), seen = new Set();
+  const cap = (i, c) => c && i != null ? Math.min(i, c.l.i) : i, due = (p, o) => p.k === 'move' && p.i != null ? p.i : p.p != null ? p.p : o ? o.due != null ? o.due : o.i : null;
+  const line = (p, o, c) => ({ i: cap(p.i != null ? p.i : o ? o.i : due(p, o), c), p: due(p, o), id: o && E.realCan(o.kind) ? o.id : '', l: p.l, a: p.a, k: p.k || (o ? o.kind : ''), to: p.to || (o && (o.dest || mvTo(o))) || '', trip: o && o.trip || '', c });
   const mvTo = o => { const m = o.move && (S.moves || []).find(x => x.id === o.move); return m ? (/^cc:/.test(m.from) ? m.to : m.from) : ''; };
-  const find = (p, j) => { if (p.i != null) return null; const o = O.filter(x => !seen.has(x.id) && x.i <= j + 5 && (p.x ? x.id === p.x : p.k === 'paie' ? x.kind === 'paie' : x.label === p.l && x.amount === p.a)).sort((x, y) => Math.abs(x.i - j) - Math.abs(y.i - j))[0]; if (o) seen.add(o.id); return o || null; };
+  const find = (p, j) => { if (p.i != null) return null; if (p.o && p.k !== 'paie') { seen.add(p.o); return O.find(x => x.id === p.o) || null; } const o = O.filter(x => !seen.has(x.id) && x.i <= j + 5 && (p.x ? x.id === p.x : p.k === 'paie' ? x.kind === 'paie' : x.label === p.l && x.amount === p.a)).sort((x, y) => Math.abs(x.i - j) - Math.abs(y.i - j))[0]; if (o) seen.add(o.id); return o || null; };
   const L = C.flatMap(c => c.pass.map(p => line(p, find(p, c.l.i), c)));
-  const N = E.ops(S, S.anchor, t, false, t).filter(o => o.amount && o.kind !== 'voyage' && (o.i < t || E.isOk(S, o.id))).map(o => line({ l: o.label, a: o.amount, k: o.kind }, o, null)).concat((l ? hMoves().filter(x => x.t > hTs(l)) : []).map(p => line(p, null, null)));
+  const N = E.ops(S, S.anchor, t, false, t).filter(o => o.amount && o.kind !== 'voyage' && (o.i < t || E.isOk(S, o.id))).map(o => { const w = (S.over || {})[o.id] || {}, z = line({ l: o.label, a: o.amount, k: o.kind === 'move' ? '' : o.kind }, o, null); return Object.assign(z, { k: o.kind, i: Math.min(o.i, w.on != null ? w.on : o.i, w.ok != null ? w.ok : o.i), id: '' }); }).concat((l ? hMoves().filter(x => x.t > hTs(l)) : []).map(p => line(p, null, null)));
   const day = o => o.i != null ? o.i : o.c ? o.c.l.i : t, at = o => o.c ? CH.indexOf(o.c) : CH.length; return L.concat(N).sort((x, y) => at(x) - at(y) || day(x) - day(y));
 }
 /* Dépense réelle hors opérations prévues et hors exceptionnel, sur l'intervalle (positive) ; d'une dépense étalée, seule la part de ses jours.

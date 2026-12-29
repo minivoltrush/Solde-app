@@ -40,11 +40,11 @@ function tripPut(st, e, k, u) {
   const n = E.copy(st), was = tripIn(st, e.id), x = n.extras.find(o => o.id === e.id); n.over = n.over || {};
   if (x) { delete x.pre; Object.assign(x, e); } else n.extras.push(Object.assign({}, e));
   unlink(n, e.id); delete n.over[e.id];
-  if (k == null) { if (e.i <= n.anchor) n.over[e.id] = { i: n.anchor + 1, late: e.i }; return n; }
+  if (k == null) { if (e.i <= n.anchor) n.over[e.id] = { i: n.anchor + 1, late: e.i, on: e.i }; return n; }
   if (k < 0) return n;
   /* passée avant sa date : plus à venir, comme une opération cochée en avance (E.update) */
-  if (e.i > n.anchor) n.over[e.id] = { cancel: true, done: true };
-  const l = n.log[k], a = Math.abs(e.amount); l.pass = l.pass.concat({ l: e.label, a: e.amount, k: 'exceptionnel', x: e.id });
+  const l = n.log[k]; if (e.i > n.anchor) n.over[e.id] = { cancel: true, done: true, i: l.i };
+  const a = Math.abs(e.amount); l.pass = l.pass.concat({ l: e.label, a: e.amount, k: 'exceptionnel', o: e.id, p: e.i, x: e.id });
   if (l.exc && was !== k && u != null && u - a < l.exc * .7) { l.exc = Math.max(0, l.exc - a); if (!l.exc) delete l.exc; }
   return n;
 }

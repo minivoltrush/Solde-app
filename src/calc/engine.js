@@ -13,7 +13,7 @@ const copy = o => JSON.parse(JSON.stringify(o));
 const mkey = i => { const p = parts(i); return p.y * 12 + p.m; };
 
 function blank(today) {
-  return { app: 'solde', v: 2, anchor: today, banks: [], monthly: [], extras: [], over: {}, tripV: 1, history: [],
+  return { app: 'solde', v: 2, anchor: today, banks: [], monthly: [], extras: [], over: {}, tripV: 1, realV: 1, history: [],
     pay: { day: 27, salary: 0, list: [] }, daily: { on: true, amount: 1300 },
     notif: { on: false, hour: 20, minute: 0, weekly: false, low: 10000, kinds: { rav: true, soon: true, low: true, cycle: true } },
     invest: { holdings: [], cache: {}, remindDay: 0 }, savings: [], saving: 0, cycles: {}, settings: { hidden: false } };
@@ -241,17 +241,21 @@ function ruleOcc(st, r, k) {
 /* les échéances dues hors des mois k0 à k1 et déplacées à un jour de ]from, to] (repoussées, toujours en retard, ou avancées) : une échéance déplacée
    garde le mois où elle était due, qui peut être loin de la période regardée. Rend [[règle, échéance]] */
 function movedOcc(st, k0, k1, from, to) {
-  const out = []; for (const id in st.over) { const o = st.over[id]; if (!o || !(o.i > from && o.i <= to)) continue; const j = id.lastIndexOf('@'), k = Number(id.slice(j + 1)), r = j > 0 && (k < k0 || k > k1) && st.monthly.find(x => x.id === id.slice(0, j)); if (r) ruleOcc(st, r, k).forEach(x => { if (x.id === id) out.push([r, x]); }); }
+  const out = [], inn = i => i > from && i <= to; for (const id in st.over) { const o = st.over[id]; if (!o || !(inn(o.i) || inn(o.on))) continue; const j = id.lastIndexOf('@'), k = Number(id.slice(j + 1)), r = j > 0 && (k < k0 || k > k1) && st.monthly.find(x => x.id === id.slice(0, j)); if (r) ruleOcc(st, r, k).forEach(x => { if (x.id === id) out.push([r, x]); }); }
   return out;
 }
 /* day : le jour regardé. Le reste d'un budget n'est pas sorti du compte : sa réserve se place ce jour-là, jamais avant ; projet terminé, elle est
    rendue. Les jours de projet passés depuis la dernière saisie sont estimés (tripEst), comme le quotidien : la réserve en est réduite d'autant. Un voyage
-   qui ne compte que ce qui est noté reste estimé dépensé, son dernier jour. */
-function ops(st, from, to, keepDone, day) {
+   qui ne compte que ce qui est noté reste estimé dépensé, son dernier jour.
+   Une opération comptée par une mise à jour est à son jour réel (over.on, calc/passees.js) ; seen : au jour où les soldes saisis l'ont vue, qui n'en
+   diffère que si elle est d'avant une mise à jour qui ne la montrait pas encore. due : le jour prévu, s'il est autre. */
+function ops(st, from, to, keepDone, day, seen) {
   const out = [], CD = api.cardOn(st), add = (id, e) => {
     const o = st.over[id] || {};
     if (o.cancel && !(keepDone && o.done)) return;
     const x = Object.assign({ id, origin: e.nominal || e.i }, e, o.i !== undefined ? { i: o.i } : null, o.amount !== undefined ? { amount: o.amount } : null, o.late !== undefined ? { late: o.late } : null);
+    if (o.on != null && (o.done || x.i <= st.anchor)) { if (seen) x.on = o.on; else x.i = o.on; }
+    if (x.i !== e.i) x.due = e.i;
     if (x.i > from && x.i <= to) out.push(x);
   };
   const k0 = mkey(from) - 1, k1 = mkey(to), one = (r, o) => { if (!(CD && r.card != null && o.nominal >= r.card)) add(o.id, o); }; /* payée avec la carte : dans son débit */
@@ -423,17 +427,21 @@ function payAmt(st, p) {
   for (const l of st.log || []) if (!l.err && l.i >= p - 3 && l.i <= p + 20) { const o = (l.pass || []).find(q => q.k === 'paie' && q.a > 0); if (o) return o.a; }
   return st.pay.salary || null;
 }
+/* x (virement, somme reçue : { i, t }) est arrivé après la mise à jour l : son solde ne le montre pas encore. À l'heure près quand on la connaît */
+const logAfter = (l, x) => l.at > 1e11 && x.t > 1e11 ? x.t > l.at : x.i > l.i;
 /* Bilan d'un cycle (start = jour de paie, end = veille de la suivante) : solde d'avant la paie (dernière saisie avant start), solde de fin
-   (dernière saisie du cycle, et son jour), virements nets vers l'épargne ou les placements dans le cycle, paie du cycle.
+   (dernière saisie du cycle, et son jour), virements nets vers l'épargne ou les placements, paie du cycle.
    Gardé = fin − avant + virés : la part de la paie (et des autres rentrées) qui n'a pas été dépensée ; rate = gardé / paie.
+   Un virement ne compte que si ces deux soldes l'encadrent : parti après la dernière saisie du cycle, il est encore dans « fin » et compte dans le
+   cycle suivant, dont il baisse le solde. D'un cycle à l'autre, rien n'est compté deux fois, rien n'est perdu.
    null pour ce qui manque (pas de saisie avant la paie, aucune dans le cycle). Centimes. */
 function cycleBook(st, start, end) {
   const L = (st.log || []).filter(l => !l.err && l.after != null), pre = L.filter(l => l.i < start).pop(), inC = L.filter(l => l.i >= start && l.i <= end), fin = inC[inC.length - 1];
-  const cc = a => /^cc:/.test(a || ''), moved = (st.moves || []).filter(m => !m.prog && m.i >= start && m.i <= end).reduce((s, m) => s + (cc(m.from) && !cc(m.to) ? m.amount : !cc(m.from) && cc(m.to) ? -m.amount : 0), 0)
-    /* versements vers l'épargne ou la Bourse et virements programmés, passés avant la dernière saisie du cycle : gardés, pas dépensés */
-    + (fin ? ops(st, start - 1, Math.min(end, fin.i), true).filter(o => o.kind === 'move' || (o.dest && o.amount < 0)).reduce((s, o) => s - o.amount, 0) : 0);
+  const cc = a => /^cc:/.test(a || ''), moved = !fin ? 0 : (st.moves || []).filter(m => !m.prog && !logAfter(fin, m) && (pre ? logAfter(pre, m) : m.i >= start)).reduce((s, m) => s + (cc(m.from) && !cc(m.to) ? m.amount : !cc(m.from) && cc(m.to) ? -m.amount : 0), 0)
+    /* versements vers l'épargne ou la Bourse et virements programmés que ces soldes ont vus passer : gardés, pas dépensés */
+    + ops(st, pre ? pre.i : start - 1, fin.i, true, 0, true).filter(o => o.kind === 'move' || (o.dest && o.amount < 0)).reduce((s, o) => s - o.amount, 0);
   const pay = payAmt(st, start), kept = pre && fin ? fin.after - pre.after + moved : null;
-  return { before: pre ? pre.after : null, beforeI: pre ? pre.i : null, end: fin ? fin.after : null, endI: fin ? fin.i : null, moved, pay, kept, rate: kept != null && pay ? kept / pay : null, n: inC.length };
+  return { before: pre ? pre.after : null, beforeI: pre ? pre.i : null, end: fin ? fin.after : null, endI: fin ? fin.i : null, moved, pay, kept, rate: kept != null && pay ? kept / pay : null, n: inC.length, win: pre && fin ? [pre, fin] : null };
 }
 /* L'argent qui dort. Ce qu'on peut réveiller : le plus bas du compte (le plus petit du plancher des derniers cycles et du point bas
    prévu d'ici la paie), moins le matelas, arrondi aux 50 € inférieurs, sans dépasser la place libre du livret visé (room) ; rien sous 100 €. */
@@ -510,7 +518,7 @@ function update(st, today, balances, lateIds, passedIds, nextPay, at) {
   const est = summary(st, today).now, list = due(st, today), lab = id => { const x = list.find(o => o.id === id); return x ? x.label + ' ' + (x.amount / 100).toFixed(2) : id; };
   const entry = { i: today, at: at || 0, est, dly: st.daily && st.daily.on ? st.daily.amount : 0, banks: n.banks.filter(counted).map(b => balances[b.id] !== undefined ? { name: b.name, before: b.balance, after: balances[b.id] } : { name: b.name, before: b.balance, after: b.balance, same: 1 }),
     done: list.filter(o => o.i <= today && !(lateIds || []).includes(o.id)).map(o => o.label), late: (lateIds || []).map(lab), early: (passedIds || []).map(lab) };
-  (passedIds || []).forEach(id => { n.over[id] = Object.assign({}, n.over[id], { cancel: true, done: true }); });
+  list.forEach(o => { const early = (passedIds || []).includes(o.id); if (early || (o.i <= today && !(lateIds || []).includes(o.id))) api.realPass(n, o, today, early, at); });
   if (nextPay && nextPay.i > today) { n.pay.list = n.pay.list.filter(p => p.i !== nextPay.i && Math.abs(p.i - nextPay.i) > 12 || p.i <= today).concat(nextPay).sort((a, b) => a.i - b.i); n.pay.salary = nextPay.amount; }
   n.banks.forEach(b => { if (balances[b.id] !== undefined) b.balance = balances[b.id]; });
   /* pas encore passée : comptée au plus tôt demain ; late garde le jour où elle était attendue (affichage seul, jamais dans le calcul) */
@@ -522,8 +530,8 @@ function update(st, today, balances, lateIds, passedIds, nextPay, at) {
   { const first = today === st.anchor ? today + 1 : today; let adj = 0;
     list.forEach(o => { const inc = o.i <= first - 1, passed = (o.i <= today && !(lateIds || []).includes(o.id)) || (passedIds || []).includes(o.id); adj += (passed ? o.amount : 0) - (inc ? o.amount : 0); });
     entry.adj = adj;
-    /* opérations passées depuis la saisie précédente, avec montant : base du calcul de saisie à saisie ; x : la dépense de projet que c'est */
-    entry.pass = list.filter(o => o.amount && ((o.i <= today && !(lateIds || []).includes(o.id)) || (passedIds || []).includes(o.id))).map(o => Object.assign({ l: o.label, a: o.amount, k: o.kind || '' }, o.trip ? { x: o.id } : {})); }
+    /* opérations passées depuis la saisie précédente, avec montant : base du calcul de saisie à saisie ; o : son identifiant, p : le jour prévu ; x : la dépense de projet que c'est */
+    entry.pass = list.filter(o => o.amount && ((o.i <= today && !(lateIds || []).includes(o.id)) || (passedIds || []).includes(o.id))).map(o => Object.assign({ l: o.label, a: o.amount, k: o.kind || '', o: o.id, p: o.due != null ? o.due : o.i }, o.trip ? { x: o.id } : {})); }
   /* paie arrivée dans cette saisie : le jour de la saisie devient sa vraie date, si la précédente date de la veille au plus (paie supposée),
      ou si elle est cochée « déjà passée » avant sa date (supposée ou confirmée) : elle clôt le cycle, la paie suivante est celle d'après */
   { const early = list.find(o => o.kind === 'paie' && o.amount && o.i > today && (passedIds || []).includes(o.id)),
@@ -697,7 +705,7 @@ function logTree(log) {
   });
   return [...G];
 }
-const api = { ahead, logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleLive, ruleStop, ruleEnd, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+const api = { ahead, logAfter, logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleLive, ruleStop, ruleEnd, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les poches (calc/poches.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
-if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./locations.js')(api), require('./voiture.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./poches.js')(api), require('./notification.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
+if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./passees.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./locations.js')(api), require('./voiture.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./poches.js')(api), require('./notification.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);
