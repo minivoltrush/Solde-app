@@ -177,7 +177,7 @@ module.exports = function (E, eq) {
   eq('p: reportée puis passée le même jour : à l\'heure', run(Spu, () => H.hPunct()).length, 0);
   Spu.log[1].early = []; eq('p: reportée', JSON.stringify(run(Spu, () => H.hPunct()).map(x => [x.l, x.late])), '[["Loyer",1]]');
   const r = run(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 22, 98000)]), () => H.hRate(H.hChain().filter(c => c.tot != null), E.toDay('2026-11-30'), E.toDay('2026-11-30')));
-  eq('r: dépense réelle par jour', JSON.stringify(r), JSON.stringify({ v: 2000, a: 2000, H: 14 }));
+  eq('r: dépense réelle par jour', JSON.stringify(r), JSON.stringify({ v: 2000, a: 2000, H: 14, n: 1 }));
   eq('r: moins d\'une journée active : rien', run(base([mk('2026-11-30', 8, 100000), mk('2026-11-30', 12, 99000)]), () => H.hRate(H.hChain().filter(c => c.tot != null), E.toDay('2026-11-30'), E.toDay('2026-11-30'))), null);
   eq('r: rythme réel (95 € sur 75 h actives)', run(Sw, () => H.realPace()).v, 1773);
   eq('r: rythme réel, trop peu de saisies', run(base(week.slice(0, 3)), () => H.realPace()), null);
@@ -204,9 +204,9 @@ module.exports = function (E, eq) {
 
   /* dépense réelle par jour : une seule règle (hRate) ; l'estimation simple la lit sur les 21 derniers jours, pas au-delà */
   { const L = [], d0 = E.toDay('2026-11-02'); let b = 200000; for (let k = 0; k <= 11; k++) { const day = E.iso(d0 + 3 * k); L.push(mk(day, 21, b)); b -= k < 4 ? 9000 : 4500; }
-    const Sl = base(L), est = run(Sl, () => H.dailyEstimate()), ref = run(Sl, () => H.hRate(H.hChain().filter(c => c.tot != null && c.H > 0 && c.l.i >= today - 21), today - 21, today));
+    const Sl = base(L), est = run(Sl, () => H.dailyEstimate()), ref = run(Sl, () => H.hRate(H.hChain().filter(c => c.tot != null && c.H > 0 && c.l.i > today - 21), today - 20, today));
     eq('q: estimation = hRate sur 21 jours', est.v, Math.max(0, Math.min(30000, Math.round(ref.v / 50) * 50)));
-    eq('q: seule la part de l\'intervalle dans la fenêtre compte (1 700 avant)', est.v, 1550); }
+    eq('q: seule la part de l\'intervalle dans la fenêtre compte (1 700 avant)', est.v, 1500); }
 
 
 
