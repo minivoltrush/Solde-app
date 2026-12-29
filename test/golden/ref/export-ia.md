@@ -1,6 +1,6 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.4.9.2.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.4.9.3.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.
@@ -84,20 +84,21 @@ Moyenne par mois (montant ÷ fréquence) : −556,26 €, salaire non compris.
 
 ### Opérations passées depuis la dernière paie (2026-11-27)
 
-| Date | Libellé | Montant | Type | Comptée à la mise à jour du |
-| --- | --- | --- | --- | --- |
-| 2026-11-30 | Forfait mobile | −12,99 € | récurrente | 2026-12-01 20 h 00 |
-| 2026-12-01 | Entretien chaudière | −110,00 € | ponctuelle | 2026-12-01 20 h 00 |
-| 2026-12-01 | Électricité | −146,00 € | récurrente | 2026-12-01 20 h 00 |
-| 2026-12-02 | Virement vers Livret A | −200,00 € | ponctuelle, virement vers Livret A · LCL | 2026-12-03 9 h 00 |
-| 2026-12-03 | Mutuelle | −21,40 € | récurrente | 2026-12-03 9 h 00 |
-| 2026-12-04 | Remboursement Léa | 480,00 € | récurrente | 2026-12-05 19 h 00 |
-| 2026-12-04 | Assurance habitation | −9,60 € | récurrente | 2026-12-05 19 h 00 |
-| 2026-12-05 | Aide au logement | 190,00 € | récurrente | 2026-12-05 19 h 00 |
-| 2026-12-05 | Loyer | −1 350,00 € | récurrente | 2026-12-05 19 h 00 |
-| 2026-12-05 | Caution (reçu) | 600,00 € | ponctuelle, somme attendue | 2026-12-05 19 h 00 |
-| 2026-12-06 | Remboursement Hugo | 480,00 € | récurrente | pas encore (déjà dans le solde estimé) |
+| Date prévue | Date réelle | Libellé | Montant | Type | Comptée à la mise à jour du |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-30 | 2026-11-30 | Forfait mobile | −12,99 € | récurrente | 2026-12-01 20 h 00 |
+| 2026-12-01 | 2026-12-01 | Entretien chaudière | −110,00 € | ponctuelle | 2026-12-01 20 h 00 |
+| 2026-12-01 | 2026-12-01 | Électricité | −146,00 € | récurrente | 2026-12-01 20 h 00 |
+| 2026-12-02 | 2026-12-02 | Virement vers Livret A | −200,00 € | ponctuelle, virement vers Livret A · LCL | 2026-12-03 9 h 00 |
+| 2026-12-03 | 2026-12-03 | Mutuelle | −21,40 € | récurrente | 2026-12-03 9 h 00 |
+| 2026-12-04 | 2026-12-04 | Remboursement Léa | 480,00 € | récurrente | 2026-12-05 19 h 00 |
+| 2026-12-04 | 2026-12-04 | Assurance habitation | −9,60 € | récurrente | 2026-12-05 19 h 00 |
+| 2026-12-05 | 2026-12-05 | Aide au logement | 190,00 € | récurrente | 2026-12-05 19 h 00 |
+| 2026-12-05 | 2026-12-05 | Loyer | −1 350,00 € | récurrente | 2026-12-05 19 h 00 |
+| – | 2026-12-05 | Caution (reçu) | 600,00 € | ponctuelle, somme attendue | 2026-12-05 19 h 00 |
+| 2026-12-05 | 2026-12-06 | Remboursement Hugo | 480,00 € | récurrente | pas encore (déjà dans le solde estimé) |
 Une ligne par opération comptée par une mise à jour des soldes depuis ce jour. Dans « Historique des mises à jour de soldes », la colonne « Opérations passées » est la somme des lignes d'une même mise à jour.
+Date réelle : la plus ancienne entre la date prévue et celle de la mise à jour qui a compté l'opération, sauf si elle a été corrigée dans l'app. Une opération dite « pas encore passée » lors d'une mise à jour est datée du lendemain de celle-ci. C'est la date réelle que suivent les budgets et les totaux du cycle.
 
 ### Opérations prévues (45 prochains jours)
 

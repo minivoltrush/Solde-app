@@ -769,7 +769,9 @@
     {
      "l": "Remboursement Hugo",
      "a": 48000,
-     "k": "mensuel"
+     "k": "mensuel",
+     "o": "m4@24323",
+     "p": 20792
     }
    ],
    "after": 268000
@@ -916,6 +918,7 @@
   "cat": ""
  },
  "tripV": 1,
+ "realV": 1,
  "caps": {
   "s:l1": 10,
   "s:l2": 9,

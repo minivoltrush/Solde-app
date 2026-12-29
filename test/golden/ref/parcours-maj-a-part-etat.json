@@ -772,12 +772,16 @@
     {
      "l": "Remboursement Hugo",
      "a": 48000,
-     "k": "mensuel"
+     "k": "mensuel",
+     "o": "m4@24323",
+     "p": 20792
     },
     {
      "l": "Cartes",
      "a": -2500,
-     "k": "exceptionnel"
+     "k": "exceptionnel",
+     "o": "x1796736600000",
+     "p": 20795
     }
    ],
    "after": 217540
@@ -924,6 +928,7 @@
   "cat": ""
  },
  "tripV": 1,
+ "realV": 1,
  "caps": {
   "s:l1": 10,
   "s:l2": 9,
