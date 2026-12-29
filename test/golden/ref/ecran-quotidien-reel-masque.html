@@ -31,139 +31,25 @@
 </div>
 </div>
 <div class="mut">Le solde estimé baisse de ce montant chaque jour entre deux mises à jour.</div>
-<section class="vq-v">
-<div class="pr-h">En vrai, depuis la paie du 30&nbsp;nov.</div>
-<div class="segs" role="group" aria-label="Avec ou sans les jours de projet">
-<button class="seg on" data-a="realOwn" data-v="0" aria-pressed="true">Tous les jours · ••</button>
-<button class="seg" data-a="realOwn" data-v="1" aria-pressed="false">Hors projets · ••</button>
-</div>
-<div class="rl-v">
-<b class="num">••</b>
-<span>par jour, sur <b>8&nbsp;jours</b>
-<span class="sub">Encore peu fiable : moins de 14 jours</span>
-</span>
-</div>
-<div class="rl-s">Rentrées non notées : •• déduits. Sans les déduire : <b>••</b> par jour.</div>
-<div class="rl-s">🎁&nbsp;Fêtes : ses jours comptent, pas les achats que vous y avez notés.</div>
-<section class="fo on">
-<button class="fo-h" data-a="fold" data-v="rl-c" aria-expanded="true">
-<span class="fo-t">Le calcul<span class="sub">du 29&nbsp;nov. au 7&nbsp;déc.</span>
-</span>
-<span class="fo-v ">•• ÷ 8</span>
-<i class="fo-c" aria-hidden="true">
-</i>
+<div class="rl">
+<div>Vous dépensez en vrai <b>••</b> par jour</div>
+<div class="rl-k">
+<label class="rl-w">
+<u>sur 21 jours</u>
+<select data-ch="paceD" aria-label="Période de la dépense réelle">
+<option value="7">7 derniers jours</option>
+<option value="14">14 derniers jours</option>
+<option value="21" selected="">21 derniers jours</option>
+<option value="30">30 derniers jours</option>
+<option value="pay">depuis la paie</option>
+</select>
+</label>
+<button data-a="realTrips" aria-pressed="false" aria-label="Voyages et projets compris">
+<u>hors projets</u>
 </button>
-<div class="fo-b">
-<div class="bl-sub">Opérations : ce qui est noté et passé (paie, prélèvements, épargne, achats). Soldes : leur variation. La différence, c'est ce que vous avez dépensé sans le noter.</div>
-<table class="nt">
-<thead>
-<tr>
-<th>Mise à jour</th>
-<th>Opérations</th>
-<th>Soldes</th>
-<th>Dépensé</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>7&nbsp;déc. <small>22 h 00</small>
-</td>
-<td>–</td>
-<td>••</td>
-<td>
-<span class="">••</span>
-</td>
-</tr>
-<tr>
-<td>7&nbsp;déc. <small>13 h 00</small>
-</td>
-<td>–</td>
-<td>••</td>
-<td>
-<span class="up">••</span>
-</td>
-</tr>
-<tr>
-<td>6&nbsp;déc. <small>22 h 00</small>
-</td>
-<td>–</td>
-<td>••</td>
-<td>
-<span class="">••</span>
-</td>
-</tr>
-<tr>
-<td>6&nbsp;déc. <small>12 h 00</small>
-</td>
-<td>••</td>
-<td>••</td>
-<td>
-<span class="up">••</span>
-</td>
-</tr>
-<tr>
-<td>5&nbsp;déc. <small>22 h 00</small>
-</td>
-<td>••</td>
-<td>••</td>
-<td>
-<span class="">••</span>
-</td>
-</tr>
-<tr>
-<td>4&nbsp;déc. <small>22 h 00</small> 🎁</td>
-<td>–</td>
-<td>••</td>
-<td>
-<span class="">••</span>
-</td>
-</tr>
-<tr>
-<td>3&nbsp;déc. <small>22 h 00</small> 🎁</td>
-<td>••</td>
-<td>••</td>
-<td>
-<span class="">••</span>
-</td>
-</tr>
-<tr>
-<td>2&nbsp;déc. <small>22 h 00</small> 🎁</td>
-<td>–</td>
-<td>••</td>
-<td>
-<span class="">••</span>
-</td>
-</tr>
-<tr>
-<td>1er&nbsp;déc. <small>22 h 00</small>
-</td>
-<td>••</td>
-<td>••</td>
-<td>
-<span class="">••</span>
-</td>
-</tr>
-<tr>
-<td>30&nbsp;nov. <small>22 h 00</small>
-</td>
-<td>••</td>
-<td>••</td>
-<td>
-<span class="">••</span>
-</td>
-</tr>
-<tr class="tot">
-<td>8&nbsp;jours</td>
-<td>••</td>
-<td>••</td>
-<td>••</td>
-</tr>
-</tbody>
-</table>
-<div class="bl-sub">Le compte part du 29&nbsp;nov., dernière mise à jour avant la paie.</div>
+<span>4 comptés, peu fiable</span>
 </div>
-</section>
-</section>
+</div>
 <div class="wd-os" role="radiogroup" aria-label="Comment répartir le montant par jour">
 <div class="wd-q">Comment le répartir</div>
 <button class="wd-o on" role="radio" aria-checked="true" data-a="wdSet" data-v="0">

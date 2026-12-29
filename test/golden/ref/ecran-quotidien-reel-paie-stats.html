@@ -1,0 +1,361 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Budget</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#575A63" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M12 8l0 4l2 2">
+</path>
+<path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5">
+</path>
+</svg>
+</span>
+<h1>Historique des soldes</h1>
+</div>
+<button class="link" data-a="histView" data-v="" style="align-self:flex-start;font-size:14px">‹ Historique des soldes</button>
+<section>
+<h2>Statistiques</h2>
+<div class="hs-grid">
+<div class="hs">
+<div class="mut" style="font-size:12px">Dépense réelle par jour</div>
+<div class="num down" style="font-size:26px;margin-top:2px">17,20&nbsp;€</div>
+<div class="sub">30 derniers jours, 4 comptés · prévu 15,00&nbsp;€ · hors projets · 2 rentrées non prévues écartées</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Tendance</div>
+<div class="num " style="font-size:26px;margin-top:2px">–</div>
+<div class="sub">il faut 2 mois de saisies</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Régularité</div>
+<div class="num " style="font-size:26px;margin-top:2px">–</div>
+<div class="sub">il faut 2 semaines</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Exceptionnels</div>
+<div class="num " style="font-size:26px;margin-top:2px">0,00&nbsp;€</div>
+<div class="sub">sur 30 jours, hors calcul</div>
+</div>
+</div>
+<div class="hs pace-card" id="h-pace" style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+<div class="mut" style="font-size:12px">À votre rythme réel</div>
+<div style="font-size:15px;line-height:1.4">En dépensant 17,21&nbsp;€ par jour comme depuis la paie (4 comptés, hors projets), il vous resterait <strong class="down">1 097,98&nbsp;€</strong> la veille de la paie du 30&nbsp;déc., soit 48,62&nbsp;€ de moins que les 1 146,60&nbsp;€ prévus.</div>
+<button class="btn" data-a="useDailyEst" data-v="1700" style="align-self:flex-start">Prévoir 17,00&nbsp;€ par jour</button>
+</div>
+<div style="margin-top:14px">
+<div class="mut" style="font-size:12.5px;margin-bottom:2px">Par mois</div>
+<div class="hm-row hm-h">
+<span>Mois</span>
+<span>Réel / jour</span>
+<span>Écarts</span>
+<span>Saisies</span>
+</div>
+<div class="hm-row">
+<span>décembre 26</span>
+<span>18,90&nbsp;€<small>sur 3 j</small>
+</span>
+<span class="up">+68,55&nbsp;€</span>
+<span>9</span>
+</div>
+<div class="hm-row">
+<span>novembre 26</span>
+<span>11,40&nbsp;€<small>sur 1 j</small>
+</span>
+<span class="">+3,60&nbsp;€</span>
+<span>1</span>
+</div>
+</div>
+<div style="margin-top:14px">
+<div class="mut" style="font-size:12.5px;margin-bottom:6px">Par semaine</div>
+<div class="hs-grid">
+<div class="hs">
+<div class="mut" style="font-size:12px">Semaines en marge</div>
+<div class="hs-v up" style="font-size:22px">0 / 1</div>
+<div class="sub">aucune en dépassement</div>
+</div>
+<div class="hs">
+<div class="mut" style="font-size:12px">Écart des 4 dernières</div>
+<div class="hs-v " style="font-size:22px">−7,19&nbsp;€</div>
+<div class="sub">dans le prévu au total</div>
+</div>
+</div>
+<div style="margin-top:10px">
+<div class="mut" style="font-size:12px;margin-bottom:4px">Vos saisies</div>
+<div class="ep-bar" role="img" aria-label="63 % dans le prévu, 0 % en dépassement, 38 % en marge" style="display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px">
+<span style="flex:5;background:rgba(15,122,54,.7)">
+</span>
+<span style="flex:0;background:rgba(200,38,27,.8)">
+</span>
+<span style="flex:3;background:rgba(34,54,217,.8)">
+</span>
+</div>
+<div class="sub" style="margin-top:4px">63 % dans le prévu · 0 % en dépassement · 38 % en marge</div>
+</div>
+<div class="hm-row hm-h" style="margin-top:8px">
+<span>Semaine</span>
+<span>Dépensé</span>
+<span>Écart</span>
+<span>Prévu</span>
+</div>
+<div class="hm-row" role="button" tabindex="0" data-a="weekOpen" data-v="20794" style="cursor:pointer">
+<span>du 7&nbsp;déc.<small>en cours</small>
+</span>
+<span>17,46&nbsp;€</span>
+<span class="">−2,46&nbsp;€<small>dans le prévu</small>
+</span>
+<span>15,00&nbsp;€</span>
+</div>
+<div class="hm-row" role="button" tabindex="0" data-a="weekOpen" data-v="20787" style="cursor:pointer">
+<span>du 30&nbsp;nov.</span>
+<span>95,39&nbsp;€</span>
+<span class="">−7,19&nbsp;€<small>dans le prévu</small>
+</span>
+<span>88,20&nbsp;€</span>
+</div>
+<div class="sub" style="margin-top:4px">Dépensé : votre quotidien réel, hors opérations prévues et dépenses exceptionnelles. Prévu : le quotidien attendu sur la partie de la semaine couverte par vos saisies.</div>
+</div>
+</section>
+<section>
+<h2>Régularité</h2>
+<div class="hc">
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+</div>
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+</div>
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+</div>
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+</div>
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+</div>
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+</div>
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+</div>
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+</div>
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+</div>
+<div class="hc-col">
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell">
+</span>
+<span class="hc-cell" style="background:#D9DBE1">
+</span>
+</div>
+<div class="hc-col">
+<button class="hc-cell" data-a="histPick" data-v="1" aria-label="30&nbsp;nov. : dans le prévu +3,60&nbsp;€" style="background:rgba(15,122,54,0.594)">
+</button>
+<button class="hc-cell" data-a="histPick" data-v="2" aria-label="1er&nbsp;déc. : dans le prévu +1,00&nbsp;€" style="background:rgba(15,122,54,0.49)">
+</button>
+<button class="hc-cell" data-a="histPick" data-v="3" aria-label="2&nbsp;déc. : marge +40,40&nbsp;€" style="background:rgba(34,54,217,1)">
+</button>
+<button class="hc-cell" data-a="histPick" data-v="4" aria-label="3&nbsp;déc. : marge +19,80&nbsp;€" style="background:rgba(34,54,217,0.6799999999999999)">
+</button>
+<button class="hc-cell" data-a="histPick" data-v="5" aria-label="4&nbsp;déc. : marge +21,60&nbsp;€" style="background:rgba(34,54,217,0.71)">
+</button>
+<button class="hc-cell" data-a="histPick" data-v="6" aria-label="5&nbsp;déc. : dans le prévu −6,30&nbsp;€" style="background:rgba(15,122,54,0.702)">
+</button>
+<button class="hc-cell" data-a="histPick" data-v="8" aria-label="6&nbsp;déc. : dans le prévu −5,49&nbsp;€" style="background:rgba(15,122,54,0.6696)">
+</button>
+</div>
+<div class="hc-col">
+<button class="hc-cell" data-a="histPick" data-v="10" aria-label="7&nbsp;déc. : dans le prévu −2,46&nbsp;€" style="background:rgba(15,122,54,0.5484)">
+</button>
+<span class="hc-cell">
+</span>
+<span class="hc-cell" style="background:transparent">
+</span>
+<span class="hc-cell" style="background:transparent">
+</span>
+<span class="hc-cell" style="background:transparent">
+</span>
+<span class="hc-cell" style="background:transparent">
+</span>
+<span class="hc-cell" style="background:transparent">
+</span>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+<span class="mut" style="font-size:11px">21&nbsp;sept.</span>
+<span style="display:flex;gap:10px;font-size:11px;color:#575A63">
+<span style="display:inline-flex;align-items:center;gap:4px">
+<span style="width:9px;height:9px;border-radius:2px;background:rgba(15,122,54,.7)">
+</span>dans le prévu</span>
+<span style="display:inline-flex;align-items:center;gap:4px">
+<span style="width:9px;height:9px;border-radius:2px;background:rgba(200,38,27,.8)">
+</span>dépassement</span>
+<span style="display:inline-flex;align-items:center;gap:4px">
+<span style="width:9px;height:9px;border-radius:2px;background:rgba(34,54,217,.8)">
+</span>marge</span>
+</span>
+</div>
+</section>
+<section>
+<h2>Par banque</h2>
+<button class="row" data-a="histBank" data-v="Banque" style="min-height:58px;gap:10px" aria-label="Banque : historique détaillé">
+<span class="grow">Banque<span class="sub">+1 076,60&nbsp;€ sur&nbsp;3&nbsp;mois</span>
+</span>
+<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true" style="display:block">
+<path d="M0.0 27.0L12.0 3.0L24.0 11.3L36.0 11.6L48.0 12.5L60.0 12.6L72.0 13.2L84.0 13.0L96.0 13.2L108.0 13.2L120.0 13.3" fill="none" stroke="#0F7A36" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<circle cx="120" cy="13.3" r="2.6" fill="#0F7A36">
+</circle>
+</svg>
+<strong style="min-width:84px;text-align:right">1 476,60&nbsp;€</strong>
+<span class="mut" aria-hidden="true">›</span>
+</button>
+</section>
+<section>
+<h2>Ponctualité des prélèvements</h2>
+<div class="mut">Aucune opération décalée pour l'instant : vos prélèvements tombent à la date prévue.</div>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(100%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="page">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>
