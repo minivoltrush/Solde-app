@@ -526,9 +526,14 @@ function dailyEstimate() {
 }
 /* Statistiques du quotidien pour l'IA : dépense hors opérations prévues des 28 derniers jours (aujourd'hui exclu), ramenée à une journée active ;
    écartés : jours couverts à moins de la moitié, jours où le solde a monté de plus de 5 € sans opération (rentrée probable). Médiane, moyenne réduite, 7 derniers jours, fourchette. */
-function dailyStats() {
+/* les jours qu'elle lit : ok, les jours complets { i, v par journée active } ; ex, ceux d'une rentrée probable */
+function dailyDays() {
   const len = hActLen(), all = ownDays(T() - 28, 28, null, true).filter(d => d.cov > 0 && !E.tripAt(S, d.i)), ok = [], ex = [];
   all.forEach(d => { if (d.cov < len / 2) return; const v = d.spent * len / d.cov; if (v < RISE) ex.push(E.iso(d.i)); else ok.push({ i: d.i, v: Math.max(0, v) }); });
+  return { ok, ex };
+}
+function dailyStats() {
+  const { ok, ex } = dailyDays();
   if (ok.length < 5) return null;
   const V = ok.map(d => d.v).sort((x, y) => x - y), med = V.length % 2 ? V[(V.length - 1) / 2] : (V[V.length / 2 - 1] + V[V.length / 2]) / 2, cut = Math.floor(V.length / 10), Tm = V.slice(cut, V.length - cut), trim = Tm.reduce((t, v) => t + v, 0) / Tm.length;
   const R7 = ok.slice(-7), rec = R7.reduce((t, d) => t + d.v, 0) / R7.length, r50 = v => Math.round(v / 50) * 50, prop = r50(0.6 * trim + 0.4 * rec);
@@ -549,7 +554,7 @@ function dailyStats() {
     }
     return Object.values(G).sort((a, b) => b.pay - a.pay);
   }
-  const api = { hOwn, ownDays, hByPay, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, dailyEstimate, dailyStats, hShare, hSprCash, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
+  const api = { hOwn, ownDays, hByPay, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, dailyEstimate, dailyDays, dailyStats, hShare, hSprCash, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
   const out = { clear: () => { memo = null; seen = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = view(getS()); plans = new Map(); return api[n].apply(null, arguments); }; });
   return out;

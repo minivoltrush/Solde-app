@@ -214,7 +214,8 @@ module.exports = function (E, eq) {
     const m = E.toDay('2026-11-30'), D = run(Sr, () => H.weekDays(m)), W = run(Sr, () => H.weekStat(m));
     eq('r: semaine, chaque jour', D.slice(0, 3).map(d => Math.round(d.spent)).join(), '1400,1400,0'); eq('r: semaine, dépensé et écart', [W.spent, W.ord].join(), '2800,0');
     { const V = [mk('2026-11-22', 22, 200000)]; let v = 200000; for (let k = 1; k < 8; k++) { v += k === 4 ? 20000 : -1600; V.push(mk(E.iso(E.toDay('2026-11-22') + k), 22, v)); }
-      const st = run(base(V), () => H.dailyStats()); eq('r: vrai quotidien, le jour caché est écarté, pas mis au prévu', st && [st.n, Math.round(st.med), st.ex.length].join(), '6,1600,1'); }
+      const st = run(base(V), () => H.dailyStats()); eq('r: vrai quotidien, le jour caché est écarté, pas mis au prévu', st && [st.n, Math.round(st.med), st.ex.length].join(), '6,1600,1');
+      const dd = run(base(V.slice(0, 5)), () => H.dailyDays()); eq('r: jours complets comptés avant les cinq nécessaires', [dd.ok.length, dd.ex.length].join(), '3,1'); }
     eq('r: paie, l\'argent entré compte', run(Object.assign(Sr, { anchor: E.toDay('2026-12-01') }), () => H.hSince(m)).sp, 1400 - 31400); }
   /* bilan d'un cycle : écart cumulé, dépense réelle par jour, semaines, plus gros dépassement */
   { const L = [mk('2026-11-23', 22, 100000)]; let v = 100000; [0, -2500, 0, 200, 0, 0, 300, -300, 0, 0].forEach((e, k) => { v += e - 1400; L.push(mk(E.iso(E.toDay('2026-11-23') + k + 1), 22, v)); });

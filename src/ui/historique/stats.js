@@ -5,7 +5,7 @@ function weeksBlock(CH) {
   const t = T(), mon = weekMon(t), W = []; for (let k = 7; k >= 0; k--) { const x = weekStat(mon - 7 * k, CH); if (x.n) W.push(x); }
   if (W.length < 2) return ''; const done = W.filter(x => x.a < mon), inM = done.filter(x => x.ord > 1000).length, inD = done.filter(x => x.ord < -1000).length, cum = done.slice(-4).reduce((s2, x) => s2 + x.ord, 0);
   const best = done.slice().sort((x, y) => y.ord - x.ord)[0], worst = done.slice().sort((x, y) => x.ord - y.ord)[0];
-  const I = CH.filter(c => c.tot != null && !c.l.rec), nP = I.filter(c => Math.abs(c.ord) <= 1000).length, nD = I.filter(c => c.ord < -1000).length, nM = I.length - nP - nD, pc = v => I.length ? Math.round(v / I.length * 100) : 0;
+  const I = CH.filter(c => c.tot != null && !c.l.rec && !hRise(c)), nP = I.filter(c => Math.abs(c.ord) <= 1000).length, nD = I.filter(c => c.ord < -1000).length, nM = I.length - nP - nD, pc = v => I.length ? Math.round(v / I.length * 100) : 0;
   const card2 = (l, v, sub, cl) => `<div class="hs"><div class="mut" style="font-size:12px">${l}</div><div class="hs-v ${cl || ''}" style="font-size:22px">${v}</div><div class="sub">${sub}</div></div>`;
   return `<div style="margin-top:14px"><div class="mut" style="font-size:12.5px;margin-bottom:6px">Par semaine</div>
 ${done.length ? `<div class="hs-grid">${card2('Semaines en marge', inM + ' / ' + done.length, inD ? inD + ' en dépassement' : 'aucune en dépassement', inM >= inD ? 'up' : 'down')}${card2('Écart des 4 dernières', signed(cum), ecartWord(cum) + ' au total', Math.abs(cum) <= 1000 ? '' : tone(cum))}${best && best.ord > 1000 ? card2('Meilleure semaine', signed(best.ord), 'du ' + dm(best.a), 'up') : ''}${worst && worst.ord < -1000 ? card2('Semaine la plus chargée', signed(worst.ord), 'du ' + dm(worst.a), 'down') : ''}</div>` : ''}
@@ -25,7 +25,7 @@ function hStatsAdv(V) {
   const mon = t - (t + 3) % 7, W = []; for (let w = 11; w >= 0; w--) { const a = mon - 7 * w, x = rate(I, a, a + 6); if (x) W.push({ t: a, v: x.v / 100, b: dly / 100 }); }
   const vals = W.map(w => w.v), mean = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0, sd = vals.length > 1 ? Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / (vals.length - 1)) : null, cv = sd != null && mean ? sd / mean : null;
   /* par mois */
-  const M = {}; I.forEach(c => { const p = E.parts(c.l.i), k = p.y * 12 + p.m, m = M[k] = M[k] || { y: p.y, m: p.m, ord: 0, exc: 0, n: 0 }; m.ord += c.ord; m.exc += c.exc || 0; if (!c.l.rec) m.n++; else m.nr = (m.nr || 0) + 1; });
+  const M = {}; I.forEach(c => { const p = E.parts(c.l.i), k = p.y * 12 + p.m, m = M[k] = M[k] || { y: p.y, m: p.m, ord: 0, exc: 0, n: 0 }; if (!hRise(c)) m.ord += c.ord; m.exc += c.exc || 0; if (!c.l.rec) m.n++; else m.nr = (m.nr || 0) + 1; });
   const months = Object.keys(M).map(Number).sort((a, b) => b - a).slice(0, 6).map(k => { const m = M[k], a = E.monthDay(m.y, m.m, 1), b = E.monthDay(m.m === 11 ? m.y + 1 : m.y, (m.m + 1) % 12, 1) - 1; return Object.assign({ r: rate(I, a, b) }, m); });
   /* projection à la paie au rythme réel */
   const s = E.summary(S, t), proj = r30 && dly && s.days > 0 ? Math.round(s.rav - (r30.v - dly) * s.days) : null;
