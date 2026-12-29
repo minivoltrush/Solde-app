@@ -133,16 +133,17 @@ function hPayIn(a, b) {
   const p0 = E.parts(a - 4), p1 = E.parts(b + 4); for (let y = p0.y, m = p0.m; y < p1.y || (y === p1.y && m <= p1.m); m === 11 ? (y++, m = 0) : m++) { const d0 = E.monthDay(y, m, P.day), dw = E.toWorkday ? E.toWorkday(d0, -1) : d0; if ((d0 > a - 4 && d0 <= b + 1) || (dw > a - 4 && dw <= b + 1)) return amt; }
   return 0;
 }
+/* ce qui bouge les comptes sans être une opération à cocher : virements faits, puis sommes attendues reçues ; to : le compte d'en face */
+const hMoves = () => (S.moves || []).filter(m => !m.prog && m.t).map(m => ({ t: m.t, a: (/^cc:/.test(m.to) ? m.amount : 0) - (/^cc:/.test(m.from) ? m.amount : 0), l: m.lab || 'Virement', k: 'move', i: m.i, to: /^cc:/.test(m.from) ? m.to : m.from })).filter(x => x.a)
+  .concat((S.recv || []).filter(r => r.got && r.got.t).map(r => ({ t: r.got.t, a: r.got.a, l: r.name + ' (reçu)', k: 'recv', i: r.got.i })));
 function hChainRaw() {
   const L = S.log || [], out = [], len = hActLen(); let prev = null, carry = [];
-  const MV = (S.moves || []).filter(m => !m.prog && m.t).map(m => ({ t: m.t, a: (/^cc:/.test(m.to) ? m.amount : 0) - (/^cc:/.test(m.from) ? m.amount : 0), l: m.lab || 'Virement', k: 'move' })).filter(x => x.a);
-  const RV = (S.recv || []).filter(r => r.got && r.got.t).map(r => ({ t: r.got.t, a: r.got.a, l: r.name + ' (reçu)' }));
-  const planned = hPlanner();
+  const MV = hMoves(), bare = ({ t, ...x }) => x, planned = hPlanner();
   L.forEach((l, n) => {
     const k = l.k0 != null ? l.k0 : n; if (l.after == null) return; const pass = carry.concat(hPass(l, n));
     if (l.err) { carry = pass; out.push({ l, k, err: true }); return; }
     if (!prev || l.cut) { out.push({ l, k, first: true }); prev = { l, k }; carry = []; return; }
-    const t0 = hTs(prev.l), t1 = hTs(l), mv = MV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'move' })); pass.push(...mv, ...RV.filter(x => x.t > t0 && x.t <= t1).map(x => ({ l: x.l, a: x.a, k: 'recv' })));
+    const t0 = hTs(prev.l), t1 = hTs(l); pass.push(...MV.filter(x => x.t > t0 && x.t <= t1).map(bare));
     let ops = pass.filter(planned).reduce((t, o) => t + o.a, 0); const SP = hWSplit(hTs(prev.l), hTs(l)), H = SP.reduce((t, x) => t + x.h, 0), G = SP.reduce((t, x) => t + x.g, 0), dd = SP.map(x => dlyDay(x.i, l)), dl = SP.map(x => lifeDay(x.i, l)), dly = dd.length && dd.every(v => v === dd[0]) ? dd[0] : (l.dly != null ? l.dly : S.daily.amount), dlyVar = dd.some(v => v !== dd[0]), real = l.after - prev.l.after; let daily = -Math.round(SP.reduce((t, x, z) => t + dl[z] * x.h, 0) / len), spr = l.rec ? 0 : hSpr(t0, t1), tot = real - ops - spr - daily;
     /* soldes reconstitués : les sorties sont des dépenses, sauf les opérations mensuelles déclarées ; les rentrées n'en sont pas */
     if (l.rec) { const P = (l.ops || []).filter(o => o.mv || o.a > 0 || rbIsMonthly(Object.assign({ d: l.i }, o))).map(o => ({ l: o.l, a: o.a, k: 'op' })), po = P.reduce((t, o) => t + o.a, 0); out.push({ l, k, prev, real, ops: po, daily: real - po, tot: 0, exc: 0, ord: 0, H, G, dly, pass: P, rec: true }); prev = { l, k }; carry = []; return; }
@@ -157,6 +158,18 @@ function hChainRaw() {
     out.push({ l, k, prev, real, ops, spr, daily, tot, exc, ord: tot + exc, H, G, dly, dlyVar, sh, nx, pass: pass.filter(planned) }); prev = { l, k }; carry = [];
   });
   return out;
+}
+/* Les opérations, une par une : celles comptées par les mises à jour faites depuis le jour a, puis celles arrivées après la dernière (c : null), déjà
+   dans le solde estimé. c : la mise à jour qui l'a comptée ; ses « opérations passées » (c.ops) en sont la somme. i : le jour de l'opération, retrouvé parmi celles du moteur (même libellé, même montant, au plus près de la mise à jour ;
+   la paie, à sa nature), null si elle a été supprimée depuis. to : le compte d'en face, trip : son projet. Rend [{ i, l, a, k, to, trip, c }]. */
+function hPassed(a) {
+  const CH = hChain(), C = CH.filter(c => c.pass && c.l.i >= a), l = hLast(), t = T(), lo = Math.min(S.anchor, ...C.map(c => c.prev.l.i)) - 40, O = E.ops(S, lo, t + 6, true).filter(o => o.amount && o.kind !== 'voyage'), seen = new Set();
+  const line = (p, o, c) => ({ i: o ? o.i : p.i != null ? p.i : null, l: p.l, a: p.a, k: p.k || (o ? o.kind : ''), to: p.to || (o && (o.dest || mvTo(o))) || '', trip: o && o.trip || '', c });
+  const mvTo = o => { const m = o.move && (S.moves || []).find(x => x.id === o.move); return m ? (/^cc:/.test(m.from) ? m.to : m.from) : ''; };
+  const find = (p, j) => { if (p.i != null) return null; const o = O.filter(x => !seen.has(x.id) && x.i <= j + 5 && (p.x ? x.id === p.x : p.k === 'paie' ? x.kind === 'paie' : x.label === p.l && x.amount === p.a)).sort((x, y) => Math.abs(x.i - j) - Math.abs(y.i - j))[0]; if (o) seen.add(o.id); return o || null; };
+  const L = C.flatMap(c => c.pass.map(p => line(p, find(p, c.l.i), c)));
+  const N = E.ops(S, S.anchor, t, false, t).filter(o => o.amount && o.kind !== 'voyage' && (o.i < t || E.isOk(S, o.id))).map(o => line({ l: o.label, a: o.amount, k: o.kind }, o, null)).concat((l ? hMoves().filter(x => x.t > hTs(l)) : []).map(p => line(p, null, null)));
+  const day = o => o.i != null ? o.i : o.c ? o.c.l.i : t, at = o => o.c ? CH.indexOf(o.c) : CH.length; return L.concat(N).sort((x, y) => at(x) - at(y) || day(x) - day(y));
 }
 /* Dépense réelle hors opérations prévues et hors exceptionnel, sur l'intervalle (positive) ; d'une dépense étalée, seule la part de ses jours.
    variation réelle = opérations + spr (hSpr) + quotidien attendu + écart. hCash : ce que le compte a vraiment payé, dépenses étalées entières. */
@@ -582,7 +595,7 @@ function dailyStats() {
   }
   /* semaines d'affilée avec une mise à jour, jusqu'à celle du jour t (ou la précédente, si celle-ci n'en a pas encore) */
   function hStreak(CH, t) { const wk = i => Math.floor((i + 3) / 7), W = new Set(CH.filter(c => !c.err && !c.l.rec).map(c => wk(c.l.i))); let n = 0, w = wk(t); if (!W.has(w)) w--; while (W.has(w)) { n++; w--; } return n; }
-  const api = { hOwn, ownDays, hByPay, hGap, hByDay, hScore, hStreak, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, dailyEstimate, dailyDays, dailyStats, hShare, hSprCash, hSprSee, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
+  const api = { hOwn, ownDays, hByPay, hGap, hByDay, hScore, hStreak, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, dailyEstimate, dailyDays, dailyStats, hShare, hSprCash, hSprSee, hPassed, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
   const out = { clear: () => { memo = null; seen = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = view(getS()); plans = new Map(); return api[n].apply(null, arguments); }; });
   return out;

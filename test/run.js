@@ -173,7 +173,7 @@ const h2={qty:0,pruCur:'EUR',orders:[{i:10,side:'buy',qty:2,price:50}]};eq('prix
 // bilan d'un cycle : avant la paie, fin, virements vers l'épargne, part de la paie gardée
 { const C=E.copy(S);C.pay.list=[{i:E.toDay('2026-10-27'),amount:150000}];
   C.log=[{i:E.toDay('2026-10-26'),after:20000},{i:E.toDay('2026-10-28'),after:165000},{i:E.toDay('2026-11-20'),after:9,err:true},{i:E.toDay('2026-11-25'),after:40000}];
-  C.moves=[{i:E.toDay('2026-11-02'),from:'cc:b1',to:'s:l1',amount:20000},{i:E.toDay('2026-11-10'),from:'s:l1',to:'cc:b1',amount:5000},{i:E.toDay('2026-11-12'),from:'cc:b1',to:'cc:b2',amount:7000},{i:E.toDay('2026-11-15'),from:'cc:b1',to:'s:l1',amount:9000,prog:true}];
+  C.moves=[{i:E.toDay('2026-11-02'),from:'cc:b1',to:'s:l1',amount:20000},{i:E.toDay('2026-11-10'),from:'s:l1',to:'cc:b1',amount:5000},{i:E.toDay('2026-11-12'),from:'cc:b1',to:'cc:b2',amount:7000},{id:'pr',i:E.toDay('2026-11-26'),from:'cc:b1',to:'s:l1',amount:9000,prog:true}];
   const B=E.cycleBook(C,E.toDay('2026-10-27'),E.toDay('2026-11-26'));
   eq('bilan : compte',JSON.stringify([B.before,B.end,E.iso(B.endI),B.moved,B.pay,B.kept,B.n]),JSON.stringify([20000,40000,'2026-11-25',15000,150000,35000,2]));
   eq('bilan : part gardée',B.rate.toFixed(4),'0.2333');
@@ -319,7 +319,7 @@ require('./previsionnel.js')(eq);
 require('./flux.js')(E, eq);
 require('./budget.js')(E, eq, require('../src/calc/history.js'));
 require('./carte.js')(E, eq); require('./recherche.js')(E, eq); require('./calcul.js')(E, eq); require('./echeance.js')(E, eq); require('./bonne-heure.js')(E, eq); require('./dates-marquantes.js')(E, eq);
-require('./programme.js')(E, eq);
+require('./programme.js')(E, eq); require('./export.js')(E, eq);
 require('./voyages.js')(E, eq);
 require('./recap-projet.js')(E, eq);
 require('./notification.js')(E, eq);

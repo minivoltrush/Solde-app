@@ -78,12 +78,16 @@ function invIn(st, t, dest) {
    Montant saisi (acc.cash, le jour cashI, à l'heure cashT) : on part de lui, avec ce qui est arrivé ou enregistré après.
    Versements déclarés (acc.dep) : tout depuis le début. Ni l'un ni l'autre : on part de zéro au premier virement ou à la première validation,
    et un achat payé avec un argent inconnu ne passe pas sous zéro. null : rien pour le suivre. FT : invIn, déjà lu jusqu'à t ou plus tard. */
-function invCash(st, t, acc, orders, FT) {
+function invCash(st, t, acc, orders, FT) { const x = invCashWhy(st, t, acc, orders, FT); return x && x.v; }
+/* Le même calcul, terme à terme : v = from + in + div + ord + more. k : 'set' (montant saisi le jour i), 'dep' (versements déclarés) ou 'none' (rien, premier
+   virement suivi le jour i) ; more : ce que des achats ont coûté de plus que l'argent connu. null comme invCash. */
+function invCashWhy(st, t, acc, orders, FT) {
   const F = FT ? FT.filter(o => o.i <= t) : invIn(st, t, 'i:' + acc.id), V = (((st.invest || {}).divs) || []).filter(d => d.acc === acc.id && d.i <= t).map(d => ({ i: d.i, a: d.a, at: d.at || 0, sure: true })), sum = L => L.reduce((x, o) => x + o.a, 0), O = orders.filter(o => o.i <= t);
-  if (acc.cash != null) { const d = acc.cashI || 0, T0 = acc.cashT || 0, after = o => o.i > d || (T0 && o.at > T0); return Math.max(0, acc.cash + sum(F.filter(after)) + sum(O.concat(V).filter(o => o.i > d || (T0 && o.i === d && o.at > T0)))); }
-  if (acc.dep) return Math.max(0, acc.dep + sum(F) + sum(O) + sum(V));
-  F.push(...V); F.sort((a, b) => a.i - b.i); const f0 = F.find(o => o.sure); if (!f0) return null;
-  return F.filter(o => o.i >= f0.i).map(o => ({ i: o.i, k: 0, a: o.a })).concat(O.filter(o => o.i >= f0.i).map(o => ({ i: o.i, k: 1, a: o.a }))).sort((a, b) => a.i - b.i || a.k - b.k).reduce((c, o) => Math.max(0, c + o.a), 0);
+  const say = (k, i, from, F, V, O, v) => { const x = { k, i, from, in: sum(F), div: sum(V), ord: sum(O) }, raw = x.from + x.in + x.div + x.ord; x.v = v != null ? v : Math.max(0, raw); x.more = x.v - raw; return x; };
+  if (acc.cash != null) { const d = acc.cashI || 0, T0 = acc.cashT || 0, late = o => o.i > d || (T0 && o.i === d && o.at > T0); return say('set', d, acc.cash, F.filter(o => o.i > d || (T0 && o.at > T0)), V.filter(late), O.filter(late)); }
+  if (acc.dep) return say('dep', null, acc.dep, F, V, O);
+  const G = F.concat(V).sort((a, b) => a.i - b.i), f0 = G.find(o => o.sure); if (!f0) return null; const from = o => o.i >= f0.i;
+  return say('none', f0.i, 0, F.filter(from), V.filter(from), O.filter(from), G.filter(from).map(o => ({ i: o.i, k: 0, a: o.a })).concat(O.filter(from).map(o => ({ i: o.i, k: 1, a: o.a }))).sort((a, b) => a.i - b.i || a.k - b.k).reduce((c, o) => Math.max(0, c + o.a), 0));
 }
 /* Argent parti des comptes courants vers un livret ou la Bourse depuis la dernière saisie, déjà compté à l'arrivée mais encore dans les soldes
    saisis (centimes, positif) : le patrimoine le retire des comptes, un virement ne crée pas d'argent. */
@@ -91,7 +95,23 @@ function sentOut(st, t) {
   const L = new Set((st.savings || []).map(a => a.id)), I = new Set(((st.invest || {}).accounts || []).map(a => 'i:' + a.id)), over = st.over || {};
   return -E.ops(st, st.anchor, t).filter(e => e.dest && e.amount < 0 && (L.has(e.dest) || (I.has(e.dest) && (!e.rule || (over[e.id] || {}).ok != null)))).reduce((x, e) => x + e.amount, 0) || 0;
 }
-return { progKind, progPlans, progOcc, progDue, progMark, progStop, progSuggest, invIn, invCash, sentOut };
+/* Ce qui est parti des comptes courants vers l'épargne ou la Bourse, du jour from au jour t, par destination : les virements, et les versements
+   comptés par une mise à jour ou validés ; un retrait compte en moins. Rend { a : le total, once : sa part ponctuelle (le reste vient des
+   versements de chaque mois), L : [{ to : adresse, a, rule : de chaque mois }], due : arrivé, pas encore validé }, en centimes. */
+function savedTo(st, from, t) {
+  const L = [], over = st.over || {}, M = {}, R = {}, cc = x => /^cc:/.test(x || ''), sum = A => A.reduce((x, o) => x + o.a, 0); let due = 0;
+  const put = (to, a, rule) => { const x = L.find(o => o.to === to && o.rule === rule); if (x) x.a += a; else L.push({ to, a, rule }); }, move = m => cc(m.from) !== cc(m.to) && put(cc(m.from) ? m.to : m.from, cc(m.from) ? m.amount : -m.amount, false);
+  (st.monthly || []).forEach(r => { R[r.id] = r; }); (st.moves || []).forEach(m => { M[m.id] = m; if (!m.prog && m.i >= from && m.i <= t) move(m); });
+  E.ops(st, from - 1, t + 5, true).forEach(o => {
+    const w = over[o.id] || {}, r = R[o.rule]; if (o.i > t && !w.done) return;
+    if (o.kind === 'move') return move(M[o.move]);
+    if (!o.dest || !(o.amount < 0) || (r && r.destFrom && o.i < r.destFrom)) return;
+    if (o.i <= t && o.i > st.anchor && w.ok == null && !w.done) { due -= o.amount; return; }
+    put(/^(s|i):|^bourse$/.test(o.dest) ? o.dest : 's:' + o.dest, -o.amount, o.kind === 'mensuel');
+  });
+  const Z = L.filter(o => o.a).sort((x, y) => y.rule - x.rule || y.a - x.a); return { a: sum(Z), once: sum(Z.filter(o => !o.rule)), L: Z, due };
+}
+return { progKind, progPlans, progOcc, progDue, progMark, progStop, progSuggest, invIn, invCash, invCashWhy, sentOut, savedTo };
 }
 if (typeof module !== 'undefined') module.exports = makeProg; else Object.assign(root.Engine, makeProg(root.Engine));
 })(this);

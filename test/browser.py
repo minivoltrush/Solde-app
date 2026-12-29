@@ -1,7 +1,7 @@
 """L'interface dans Chrome headless : premiers pas, puis chaque écran où un défaut a déjà été vu. Doit finir par « ERREURS: aucune ».
    python3 test/browser.py               tout, les parties en parallèle (indépendantes, chacune son navigateur)
    python3 test/browser.py poches aide   ces parties seulement"""
-import contextlib, io, json, os, re, sys, time, traceback
+import contextlib, io, json, os, re, subprocess, sys, time, traceback
 from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
 sys.path.insert(0,'test'); import golden as G
@@ -502,6 +502,25 @@ def etaler(b):
         q=sum(int(x.split()[0]) for x in pg.locator('.lg-g .grow').all_inner_texts()); va('journal : %d versions annoncées, %d montrées'%(q,pg.locator('.lg-t .mut').count()),q==pg.locator('.lg-t .mut').count()>=180); errs+=['journal déplié %d : %s'%(w,x) for x in pg.evaluate(DEB)]
     print('étaler, alertes, à la main, journal : trois largeurs'); ctx.close()
 
+def exporter(b):
+    global errs
+    # l'export pour une IA (4.4.9.2) : chaque opération passée sur sa ligne, l'épargne du cycle et sa part ponctuelle, la somme réservée sans homonyme
+    st=subprocess.run(['node','-e',"process.env.TZ='Europe/Paris';const E=require('./src/calc/engine.js');process.stdout.write(JSON.stringify(require('./test/export.js').cas(E)))"],capture_output=True,text=True,check=True).stdout
+    ctx=b.new_context(viewport={'width':390,'height':844},locale='fr-FR',timezone_id='Europe/Paris',reduced_motion='reduce'); ctx.clock.set_fixed_time('2026-12-29T14:00:00+01:00'); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.set_default_timeout(3000); pg.on('pageerror',lambda e:errs.append('export: '+str(e)))
+    pg.goto(url); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",st); pg.goto(url); pg.wait_for_timeout(250); ACT(pg,'exportAi'); pg.wait_for_timeout(300)
+    F=[f for f in pg.evaluate("window.__out.files") if f[0].endswith('.md')]; md=F[-1][1].replace('\u202f',' ').replace('\xa0',' ') if F else ''
+    if os.environ.get('MD'): open(os.environ['MD'],'w').write(md)
+    for n,x in (('le remboursement sur sa ligne','| 2026-12-29 | Remboursement train | 4,20 € | ponctuelle | 2026-12-29 13 h 00 |'),('le forfait sur la sienne','| 2026-12-29 | Forfait | −12,50 € | récurrente | 2026-12-29 13 h 00 |'),
+      ('l\'épargne du cycle, par destination','| Épargné depuis la paie du 2026-12-22 | 230,00 €, soit PEA · Courtier 80,00 € (mensuel), LEP 90,00 € (ponctuel), PEA · Courtier 60,00 € (ponctuel) |'),('sa part ponctuelle','| Dont épargne ponctuelle | 150,00 € |'),('la somme réservée','| Réservé sur les comptes courants (non viré), retiré du reste à vivre | 0,00 € |'),
+      ('le montant par défaut','| Dépense quotidienne prévue, montant par défaut | 15,00 € par jour |'),('celui de la semaine','| Dépense quotidienne prévue du 2026-12-28 au 2027-01-03 | 17,00 € par jour, fixé pour cette semaine, à la place du montant par défaut |'),('de quoi est faite la semaine','7 j × 17,00 € (quotidien, fixé pour cette semaine)'),
+      ('les titres seuls','| Bourse, titres | 100,00 € |'),('les espèces du PEA sur leur ligne','| Espèces, PEA (Courtier) | 18,30 € |'),('d\'où elles viennent','| PEA (Courtier) | 12,00 € saisis dans l\'app le 2026-12-21 | 140,00 € | −133,70 € | 0,00 € | 18,30 € |'),('le compte en entier','| PEA | Courtier | – | 100,00 € | 18,30 € | 118,30 € | 133,70 € | 140,00 € |')):
+        if x not in md: errs.append('export : '+n+' manque')
+    if 'Versements nets' in md: errs.append('export : les ordres dits « Versements nets »')
+    if 'Mis de côté, retiré' in md: errs.append('export : « Mis de côté » dit encore deux choses')
+    v=lambda l:float(re.search(r'\| '+re.escape(l)+r'[^|]*\| (−?[\d ]+,\d\d)',md).group(1).replace(' ','').replace(',','.').replace('−','-')); a,z=v('Reste à vivre par jour, à partir de demain'),v('Reste à vivre par jour, hors épargne ponctuelle')
+    if abs((z-a)-150/23)>.011: errs.append('export : le par jour hors épargne ponctuelle, %s et %s'%(a,z))
+    ctx.close()
+
 def semaine(b):
     global errs
     # le budget de la semaine (4.4.0.1) : ce que l'accueil et le widget annoncent (demain, chaque jour de la semaine, minuit) est ce que l'app affiche le moment
@@ -565,7 +584,7 @@ def aide(b):
         act('navBack'); va('le retour perd la recherche',pg.input_value('#hq')=='annulée puis rendue' and pg.locator('#hq-r mark').count()>0); pg.click('[data-a=hqClear]'); va('« × » ne vide pas',pg.input_value('#hq')=='' and pg.evaluate("document.activeElement.id")=='hq' and 'Toute l\'aide' in pg.inner_text('#hq-r'))
         ctx.close()
 
-PARTIES=[depart,decouverte,decouverte360,decouverte412,acces,play,blocs,poches,objectif,premiere,raccourcis,coupees,modeles,mesure,selon,recap,annee,etaler,semaine,aide]; LONGUES=['decouverte','recap','premiere','aide','etaler','annee','depart']
+PARTIES=[depart,decouverte,decouverte360,decouverte412,acces,play,blocs,poches,objectif,premiere,raccourcis,coupees,modeles,mesure,selon,recap,annee,etaler,exporter,semaine,aide]; LONGUES=['decouverte','recap','premiere','aide','etaler','annee','depart']
 def partie(n):
     errs.clear(); dit=io.StringIO(); t=time.time()
     with contextlib.redirect_stdout(dit), sync_playwright() as p:

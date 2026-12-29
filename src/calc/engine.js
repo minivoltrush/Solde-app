@@ -430,8 +430,8 @@ function payAmt(st, p) {
 function cycleBook(st, start, end) {
   const L = (st.log || []).filter(l => !l.err && l.after != null), pre = L.filter(l => l.i < start).pop(), inC = L.filter(l => l.i >= start && l.i <= end), fin = inC[inC.length - 1];
   const cc = a => /^cc:/.test(a || ''), moved = (st.moves || []).filter(m => !m.prog && m.i >= start && m.i <= end).reduce((s, m) => s + (cc(m.from) && !cc(m.to) ? m.amount : !cc(m.from) && cc(m.to) ? -m.amount : 0), 0)
-    /* versements programmés vers l'épargne ou la Bourse, passés avant la dernière saisie du cycle : gardés, pas dépensés */
-    + (fin ? ops(st, start - 1, Math.min(end, fin.i), true).filter(o => o.kind === 'mensuel' && o.dest && o.amount < 0).reduce((s, o) => s - o.amount, 0) : 0);
+    /* versements vers l'épargne ou la Bourse et virements programmés, passés avant la dernière saisie du cycle : gardés, pas dépensés */
+    + (fin ? ops(st, start - 1, Math.min(end, fin.i), true).filter(o => o.kind === 'move' || (o.dest && o.amount < 0)).reduce((s, o) => s - o.amount, 0) : 0);
   const pay = payAmt(st, start), kept = pre && fin ? fin.after - pre.after + moved : null;
   return { before: pre ? pre.after : null, beforeI: pre ? pre.i : null, end: fin ? fin.after : null, endI: fin ? fin.i : null, moved, pay, kept, rate: kept != null && pay ? kept / pay : null, n: inC.length };
 }
@@ -500,6 +500,9 @@ const isOk = (st, id) => ((st.over || {})[id] || {}).ok != null;
 const tripOpens = (st, e) => e.kind !== 'voyage' || (st.trips || []).some(tr => tr.id === e.trip && tr.start === e.i);
 /* la réserve d'un voyage ou d'un projet n'est pas une opération : elle ne « passe » jamais, on ne la demande pas */
 function due(st, today) { return ops(st, st.anchor, today + 5, false, today).filter(e => e.kind !== 'voyage'); }
+/* Ce qui est encore à venir pendant n jours, aujourd'hui compris : le solde estimé (summary, nowOk) ne le compte pas encore. Avec lui, moins la somme
+   réservée, il donne le reste à vivre au centime. */
+const ahead = (st, today, n) => ops(st, Math.max(st.anchor, today - 1), today + n, false, today).filter(e => e.amount && !isOk(st, e.id));
 /* passedIds : opérations futures déjà débitées ; lateIds : attendues pas encore passées ; nextPay : {i, amount} */
 function update(st, today, balances, lateIds, passedIds, nextPay, at) {
   const n = normPay(copy(st));
@@ -694,7 +697,7 @@ function logTree(log) {
   });
   return [...G];
 }
-const api = { logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleLive, ruleStop, ruleEnd, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
+const api = { ahead, logTree, safeIn, keepLog, squeezeLog, keepOlder, easter: easterOf, isOk, payOfMonth, segs, ruleActive, ruleLive, ruleStop, ruleEnd, ruleResume, ruleShape, shapeNext, amtLog, amtAt, amtSet, counted, relPct, weekMax, cycleProg, ravSteps, ravMix, tripReserve, tripKept, tripAdv, tripLife, tripStay, tripReal, tripBig, tripPer, tripPre, tripEarly, tripPlans, tripPlan, tripNet, tripRun, tripEst, updGap, tripBuy, tripSeen, tripOpens, updDue, verNewer, newsSince, lastPay, payEtat, payOn, cycleCurves, curveGap, curveSeries, payAmt, cycleBook, wakeAmount, matelas, monthlySpend, replyGroups, fromReply, tripAt, ruleOcc, movedOcc, wdOf, wdSplit, wdShare, wdAt, dailyAvg, dailyOf, dayMean, weekMon, tripRest, mkey, workday, toWorkday, holidays, KINDS, cycleEnd, normPay, toDay, iso, parts, monthDay, cents, copy, blank, total, paydays, ops, project, summary, due, update, plan, fromLegacy };
 /* l'épargne (calc/epargne.js), la Bourse (calc/bourse.js), les poches (calc/poches.js) et les autres complètent E : sous Node ici, dans la page par leur propre <script> */
 if (typeof module !== 'undefined') module.exports = Object.assign(api, require('./carte.js')(api), require('./epargne.js')(api), require('./synchro.js')(api), require('./bourse.js'), require('./abonnements.js')(api), require('./flux.js')(api), require('./budget.js')(api), require('./situation.js')(api), require('./programme.js')(api), require('./voyages.js')(api), require('./recap-projet.js')(api), require('./ordre.js')(api), require('./cible.js')(api), require('./ligne.js')(api), require('./biens.js')(api), require('./locations.js')(api), require('./voiture.js')(api), require('./selon-le-jour.js')(api), require('./etaler.js')(api), require('./poches.js')(api), require('./notification.js')(api), require('./fiscal.js')(api), require('./bourse-semaine.js')(api), require('./recherche.js')(api), require('./calcul.js')(), require('./echeance.js')(api), require('./bonne-heure.js')(api), require('./dates-marquantes.js'), require('./mosaique.js'), require('./annee.js')(api), require('./annee-vie.js')(api), require('./age.js')(api), require('./xray.js')(), require('./rapport.js'), require('./chute.js'), require('./reprise.js')(api), require('./demo.js')(api)); else root.Engine = api;
 })(this);

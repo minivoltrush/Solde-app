@@ -54,6 +54,7 @@ const acctCashC = a => !a || a.env === 'Assurance vie' ? null : E.invCash(S, T()
 function acctCash(a) { const c = acctCashC(a); return c != null && c >= 50 ? c / 100 : 0; }
 const cashOfEnv = (e, b) => acctCash((S.invest.accounts || []).find(a => a.env === e && (a.bank || '') === (b || '')));
 const cashAll = () => (S.invest.accounts || []).reduce((t, a) => t + acctCash(a), 0);
+/* les ordres d'un compte, achats moins ventes, frais compris (en euros) : ce qu'il a fallu d'argent, pas ce qui a été versé (invFlow, patrimoine/virements.js) */
 const netDep = accId => S.invest.holdings.filter(h => h.acc === accId).reduce((t, h) => t + (h.orders || []).reduce((x, o) => x + (o.side === 'buy' ? o.qty * o.price + (o.fees || 0) : -(o.qty * o.price - (o.fees || 0))) * ordK(h, o), 0), 0);
 /* actions de cet écran (data-a) */
 Object.assign(A, {
