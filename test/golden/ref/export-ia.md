@@ -1,13 +1,13 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.4.9.1.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.4.9.2.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.
 - Dates au format AAAA-MM-JJ.
 - Cours Yahoo Finance, parfois différés ; « cours lu à » donne l'heure de lecture.
 - Soldes bancaires saisis à la main, dernière saisie le 2026-12-05. Les montants marqués « estimé » ou « projection » sont calculés par l'app à partir de cette saisie.
-- Reste à vivre = solde estimé + toutes les opérations prévues jusqu'à la veille de la paie, hors dépense quotidienne, − mis de côté. Reste à vivre par jour = reste à vivre ÷ jours restants hors voyage.
+- Reste à vivre = solde estimé + toutes les opérations prévues jusqu'à la veille de la paie, hors dépense quotidienne, − somme réservée sur les comptes courants. Reste à vivre par jour = reste à vivre ÷ jours restants hors voyage.
 
 ## Patrimoine
 
@@ -20,7 +20,7 @@ Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.4.9.1.
 | LEP (BoursoBank) | 5 850,00 € | 21,8 % |
 | Livret boosté (BoursoBank) | 3 000,00 € | 11,2 % |
 | PEL (LCL) | 1 840,00 € | 6,9 % |
-| Bourse | 3 914,50 € | 14,6 % |
+| Bourse, titres | 3 914,50 € | 14,6 % |
 | Collection | 1 250,00 € | 4,7 % |
 
 ## Budget jusqu'à la prochaine paie
@@ -31,18 +31,24 @@ Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.4.9.1.
 | Reste à vivre jusqu'à la paie (projection) | 1 870,53 € |
 | Prochaine paie | 2026-12-22, dans 14 j |
 | Reste à vivre par jour, aujourd'hui compris | 187,05 € |
-| Dépense quotidienne prévue | 14,00 € par jour |
+| Dépense quotidienne prévue, montant par défaut | 14,00 € par jour |
+| Dépense quotidienne prévue du 2026-12-07 au 2026-12-13 | 15,00 € par jour, fixé pour cette semaine, à la place du montant par défaut |
 | Montant de la prochaine paie | 1 520,00 € |
 | Point bas prévu avant la paie | 1 774,53 € le 2026-12-20 |
 | Passage sous zéro prévu avant la paie | non |
-| Mis de côté, retiré du reste à vivre | 50,00 € |
+| Réservé sur les comptes courants (non viré), retiré du reste à vivre | 50,00 € |
+| Épargné depuis la paie du 2026-11-27 | 200,00 €, soit Livret A · LCL 200,00 € (ponctuel) |
+| Dont épargne ponctuelle | 200,00 € |
+| Reste à vivre par jour, hors épargne ponctuelle | 207,05 € |
+« Épargné depuis la paie » : virements et versements vers l'épargne ou la Bourse, retraits déduits. Cet argent a quitté les comptes courants : il est déjà déduit du reste à vivre. « Hors épargne ponctuelle » : ce que serait le reste à vivre par jour sans les virements ponctuels.
+Un montant propre à une semaine remplace le montant par défaut pour ses sept jours, partout : point bas, passage sous zéro, budget de la semaine, historique. Le reste à vivre ne retire pas la dépense quotidienne à venir.
 
 ### Semaine en cours (2026-12-07 au 2026-12-13)
 
 | Indicateur | Valeur |
 | --- | --- |
 | Budget de la semaine | 105,00 € |
-| Dont | 7 j × 15,00 € (quotidien) |
+| Dont | 7 j × 15,00 € (quotidien, fixé pour cette semaine) |
 | Dépensé, d'après les saisies | 0,00 € |
 | Prévu sur la même période | 0,00 € |
 | Écart (prévu − dépensé) | 0,00 € |
@@ -75,6 +81,23 @@ Soldes saisis le 2026-12-05.
 | 23 | Assurance auto | −48,30 € | chaque mois |
 | 30 | Forfait mobile | −12,99 € | chaque mois |
 Moyenne par mois (montant ÷ fréquence) : −556,26 €, salaire non compris.
+
+### Opérations passées depuis la dernière paie (2026-11-27)
+
+| Date | Libellé | Montant | Type | Comptée à la mise à jour du |
+| --- | --- | --- | --- | --- |
+| 2026-11-30 | Forfait mobile | −12,99 € | récurrente | 2026-12-01 20 h 00 |
+| 2026-12-01 | Entretien chaudière | −110,00 € | ponctuelle | 2026-12-01 20 h 00 |
+| 2026-12-01 | Électricité | −146,00 € | récurrente | 2026-12-01 20 h 00 |
+| 2026-12-02 | Virement vers Livret A | −200,00 € | ponctuelle, virement vers Livret A · LCL | 2026-12-03 9 h 00 |
+| 2026-12-03 | Mutuelle | −21,40 € | récurrente | 2026-12-03 9 h 00 |
+| 2026-12-04 | Remboursement Léa | 480,00 € | récurrente | 2026-12-05 19 h 00 |
+| 2026-12-04 | Assurance habitation | −9,60 € | récurrente | 2026-12-05 19 h 00 |
+| 2026-12-05 | Aide au logement | 190,00 € | récurrente | 2026-12-05 19 h 00 |
+| 2026-12-05 | Loyer | −1 350,00 € | récurrente | 2026-12-05 19 h 00 |
+| 2026-12-05 | Caution (reçu) | 600,00 € | ponctuelle, somme attendue | 2026-12-05 19 h 00 |
+| 2026-12-06 | Remboursement Hugo | 480,00 € | récurrente | pas encore (déjà dans le solde estimé) |
+Une ligne par opération comptée par une mise à jour des soldes depuis ce jour. Dans « Historique des mises à jour de soldes », la colonne « Opérations passées » est la somme des lignes d'une même mise à jour.
 
 ### Opérations prévues (45 prochains jours)
 
@@ -136,6 +159,7 @@ Vie courante : dépenses non notées de ces jours, tirées des soldes saisis (es
 | 2026-12-03 9 h 00 | 1 746,00 € | −25,00 € | −221,40 € | −20,04 € | 216,44 € | Courses de la semaine |
 | 2026-12-03 21 h 00 | 1 728,00 € | −18,00 € | 0,00 € | −14,14 € | −3,86 € |  |
 | 2026-12-05 19 h 00 | 2 270,00 € | 542,00 € | −89,60 € | −30,64 € | 662,24 € (dont 40,00 € exceptionnel) |  |
+Opérations passées : le net ; le détail depuis la dernière paie est dans « Opérations passées depuis la dernière paie ».
 Écart = variation réelle − opérations passées − quotidien prévu au prorata des heures actives ; négatif : dépassement (plus dépensé que prévu), positif : marge.
 Bilan du jour : une période à cheval sur deux jours est partagée au prorata des heures si les deux jours ont plusieurs saisies. Sinon, ou si le solde a monté sans opération prévue (rentrée probable), elle reste en entier sur le jour de la saisie qui la clôt.
 
@@ -167,10 +191,11 @@ Inflation sur un an : 1,1 % (Insee, octobre 2026).
 
 ### Comptes
 
-| Compte | Banque | Ouvert le | Versements nets | Valeur |
-| --- | --- | --- | --- | --- |
-| PEA | BoursoBank | – | 2 410,60 € | 2 849,60 € |
-| Compte-titres | BoursoBank | – | 874,92 € | 1 064,90 € |
+| Compte | Banque | Ouvert le | Titres | Espèces | Valeur | Achats moins ventes, frais compris | Virements reçus |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| PEA | BoursoBank | – | 2 849,60 € | 0,00 € | 2 849,60 € | 2 410,60 € | 0,00 € |
+| Compte-titres | BoursoBank | – | 1 064,90 € | 0,00 € | 1 064,90 € | 874,92 € | 0,00 € |
+Achats moins ventes : le total des ordres, pas l'argent versé. Virements reçus : ceux enregistrés dans l'app.
 
 ### Lignes détenues
 
