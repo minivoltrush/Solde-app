@@ -1563,6 +1563,9 @@ html.oled .ra-r::-webkit-slider-thumb{background:#101114;box-shadow:none}
 .et-b{display:flex;gap:4px;align-items:flex-end}.et-b span{flex:1 1 0;min-width:0;max-width:34px;font-size:11px;color:#8A8D96;text-align:center}.et-b .now{color:#101114;font-weight:700}
 .et-b em{position:relative;display:block;height:60px;margin-bottom:4px}.et-b em i{position:absolute;left:0;right:0;bottom:0;border-radius:4px}.et-b .b{border:1.5px solid #D9DBE1;background:#FDFDFC;box-sizing:border-box}.et-b .c{background:#AEB6F2}.et-b .o{background:repeating-linear-gradient(45deg,#FBE3E1 0 3px,#C8261B 3px 4.5px)}
 .et-s{margin-top:8px;font-size:14px;line-height:1.4;color:#3C3F47}.et-s b{color:#101114}.et-s .down{color:#C8261B}
+/* où en est une dépense étalée (feuille etvu) */
+.etv-t{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.etv-t b{font-size:44px;line-height:1}.etv-t strong{font-size:14px;white-space:nowrap}.etv-b .pd-bar{height:76px}.etv-o{background:#DADEFA}.etv-b .etv-o{border-radius:4px}.wb-co.etv-s{background:#2236D9}
+.etv-x,.etv-l{display:flex;justify-content:space-between;font-size:12px;color:#8A8D96}.etv-l{justify-content:flex-start;flex-wrap:wrap;gap:2px 14px;margin-top:8px;color:#575A63}.et-s b.up{color:#0F7A36}.hx-3 b.down{color:#C8261B}.etv-m{min-height:44px;padding:0 18px;font-size:14px}
 .wb-co.w{background:none;border:1.5px dashed #8E99EC;box-sizing:border-box}
 .et-o{position:relative;display:inline-flex;align-items:center;overflow:hidden}.et-o input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}.et-o input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}.et-o:focus-within{outline:2px solid #2236D9;outline-offset:2px}
 .et-w{display:flex;align-items:center;gap:14px;min-height:44px;margin-top:6px;font-size:13px;line-height:1.4;color:#575A63}.et-w span{flex:1}.et-w .link{flex:none;min-height:44px;font-size:13px}

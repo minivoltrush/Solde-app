@@ -66,11 +66,11 @@ const hWSum = (t0, t1) => hWSplit(t0, t1).reduce((t, x) => t + x.g, 0);
 /* La dépense d'un intervalle entre deux saisies (hSpend), jour par jour : la seule répartition de l'app (semaine, projets, rythme, cartes de jour). Toute
    dépense est donc comptée, sur un jour et un seul. Ce que l'app sait reste sur son jour : la part d'une dépense étalée, au centime ; le reste suit les
    heures actives (hWSplit). Deux saisies dans la même nuit : le jour qui s'achève (hEve). [{ i, h, g, a : dépensé, r : ce que les dépenses étalées y
-   ajoutent, moins ce qui y a été payé (leur somme fait c.spr) }] */
+   ajoutent, moins ce qui y a été payé (leur somme fait c.spr), s : leur part, comprise dans a }] */
 function hDays(c) {
   const t0 = hTs(c.prev.l), t1 = hTs(c.l), L = hWSplit(t0, t1), P = c.rec || !E.sprOn(S) ? {} : hSprDays(t0, t1); if (!L.length) L.push({ i: hEve(c), h: 0, g: 1 });
-  let own = hSpend(c), G = 0; for (const i in P) own -= P[i].a; L.forEach(x => { G += x.g; }); L.forEach(x => { const p = P[x.i]; x.a = own * x.g / G + (p ? p.a : 0); x.r = p ? p.a - p.p : 0; delete P[x.i]; });
-  for (const i in P) L.push({ i: Number(i), h: 0, g: 0, a: P[i].a, r: P[i].a - P[i].p }); return L;
+  let own = hSpend(c), G = 0; for (const i in P) own -= P[i].a; L.forEach(x => { G += x.g; }); L.forEach(x => { const p = P[x.i]; x.a = own * x.g / G + (p ? p.a : 0); x.r = p ? p.a - p.p : 0; x.s = p ? p.a : 0; delete P[x.i]; });
+  for (const i in P) L.push({ i: Number(i), h: 0, g: 0, a: P[i].a, r: P[i].a - P[i].p, s: P[i].a }); return L;
 }
 /* le même intervalle, pour un budget (semaine, projet) : une rentrée probable (hRise) n'est pas une dépense négative, elle cache la vraie dépense, qui vaut
    alors le prévu ; sinon un remboursement gonflerait d'autant ce qui est « à dépenser cette semaine » */
@@ -209,6 +209,16 @@ function weekParts(a) {
   return out;
 }
 const weekSet = a => (S.weekDly || {})[a] || null;
+/* Où en est la dépense étalée x (E.sprDays), au jour du budget. L, ses jours : a, sa part ; o, celle des autres dépenses étalées ; cr, le montant du jour ;
+   h, ses heures couvertes par des saisies ; w, ce qui y a été dépensé à côté (une rentrée probable le cache : le prévu). k : jours commencés ; got et
+   left : ce qu'ils ont pris, ce que les suivants prendront, leur somme fait le montant ; day : ce que le budget laisse à côté, en moyenne, de chaque
+   jour encore ouvert, négatif si la dépense le dépasse, null une fois finie ; sp et pr : dépensé à côté, et prévu pour les mêmes heures. */
+function hSprSee(x, CH) {
+  CH = CH || hChain(); const t = Math.max(pkDay(), Math.min(x.i, T())), len = hActLen(), L = E.sprDays(S, x).map(d => Object.assign(d, { cr: dayBud(d.i, CH), h: 0, w: 0 })), by = new Map(L.map(d => [d.i, d])), free = d => d.cr - d.a - d.o;
+  CH.forEach(c => { if (c.tot == null || !c.prev || hTs(c.l) <= dayTs(x.i)) return; hLived(c).forEach(z => { const d = by.get(z.i); if (!d) return; d.h += z.h; d.w += z.s == null ? Math.max(0, free(d)) * z.h / len : z.a - z.s; }); });
+  const B = L.filter(d => d.i <= t), N = L.filter(d => d.i >= t), K = L.filter(d => d.h > 0), sum = (M, f) => M.reduce((s, d) => s + f(d), 0), got = sum(B, d => d.a);
+  return { L, t, k: B.length, got, left: x.a - got, day: N.length ? Math.round(sum(N, free) / N.length) : null, seen: K.length ? K[K.length - 1].i : null, sp: Math.round(sum(K, d => d.w)), pr: Math.round(sum(K, d => Math.max(0, free(d)) * Math.min(1, d.h / len))) };
+}
 /* dépense du quotidien de chaque jour d'une semaine (hLived ; cash : hDays, ce que le solde a vraiment fait, rentrées probables comprises) ; cov : ses heures couvertes par des saisies. Un jour de projet qui compte la
    vraie dépense : celle du projet (tr.use), au centime, pour que la semaine et la page du projet disent le même chiffre */
 function weekDays(a, len, CH, cash) {
@@ -572,7 +582,7 @@ function dailyStats() {
   }
   /* semaines d'affilée avec une mise à jour, jusqu'à celle du jour t (ou la précédente, si celle-ci n'en a pas encore) */
   function hStreak(CH, t) { const wk = i => Math.floor((i + 3) / 7), W = new Set(CH.filter(c => !c.err && !c.l.rec).map(c => wk(c.l.i))); let n = 0, w = wk(t); if (!W.has(w)) w--; while (W.has(w)) { n++; w--; } return n; }
-  const api = { hOwn, ownDays, hByPay, hGap, hByDay, hScore, hStreak, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, dailyEstimate, dailyDays, dailyStats, hShare, hSprCash, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
+  const api = { hOwn, ownDays, hByPay, hGap, hByDay, hScore, hStreak, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, dailyEstimate, dailyDays, dailyStats, hShare, hSprCash, hSprSee, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
   const out = { clear: () => { memo = null; seen = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = view(getS()); plans = new Map(); return api[n].apply(null, arguments); }; });
   return out;

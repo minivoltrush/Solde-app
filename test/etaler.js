@@ -54,6 +54,20 @@ module.exports = function (E, eq) {
   eq('étaler : variation réelle = opérations + courses + quotidien + écart', ch(S7).filter(c => c.tot != null && c.real !== c.ops + (c.spr || 0) + c.daily + c.tot).length, 0);
   eq('étaler : sur toute la durée, rien n\'est ajouté ni retiré', ch(S7).reduce((t, c) => t + (c.spr || 0), 0), 0);
   eq('étaler : la vraie dépense reste lisible', ch(S7).filter(c => c.tot != null).slice(1).map(H.hCash).join(), '9000,800,800,800,800,800,800');
+  /* où elle en est (hSprSee) : ce qu'elle a pris, ce qui reste, et les autres dépenses, dont l'écart au prévu est celui de l'historique */
+  { const see = (s, t, h, k) => run(s, t, h, () => H.hSprSee(S.spr[k || 0])), f = (s, t, h) => { const V = see(s, t, h); return [V.k, V.got, V.left, V.day, V.sp, V.pr].join(); };
+    const jusque = n => put(go(base(), L7.slice(0, n)), D1, 22, 8400, 7);
+    eq('où elle en est : le premier soir', f(jusque(1), D1, 22), '1,1200,7200,800,600,800'); eq('où elle en est : le troisième soir', f(jusque(3), D1 + 2, 22), '3,3600,4800,800,2200,2400');
+    eq('où elle en est : avant les heures actives, le jour n\'est pas commencé', [f(jusque(3), D1 + 3, 6), f(jusque(3), D1 + 3, 9)].join(' '), '3,3600,4800,800,2200,2400 4,4800,3600,800,2200,2400');
+    eq('où elle en est : finie', f(S7, D1 + 9, 22), '7,8400,0,,5400,5600'); eq('où elle en est : elle a pris et prendra, au centime', [2, 5, 9, 14].filter(n => { const V = see(put(go(base(), L7.slice(0, 4)), D1, 22, 10001, n), D1 + 3, 22); return V.got + V.left !== 10001 || V.L.length !== n; }).length, 0);
+    /* une dépense débitée deux jours plus tard, des saisies à toute heure, une autre dépense étalée, une semaine à un autre montant : même écart que l'historique */
+    const ecart = (s, t, h) => { const V = see(s, t, h), z = V.L[V.L.length - 1].i, C = ch(s, t, h).filter(c => c.tot != null && c.prev && c.l.i >= D1); return Math.abs(V.pr - V.sp - C.reduce((x, c) => x + c.ord, 0)) <= C.length && z >= t; };
+    const tard = put(go(base(), [[D1, 22, 1500], [D1 + 1, 22, 1000], [D1 + 2, 22, 9300], [D1 + 3, 22, 700]]), D1, 22, 8400, 7, ts(D1 + 2, 22)), heures = put(go(base(), [[D1, 18, 8900], [D1 + 1, 11, 700], [D1 + 2, 9, 1000], [D1 + 4, 20, 2600]]), D1, 18, 8400, 7);
+    eq('où elle en est : même écart que l\'historique', [ecart(S7, D1 + 6, 22), ecart(tard, D1 + 3, 22), ecart(heures, D1 + 4, 20), ecart(put(S7, D1, 22, 500, 7), D1 + 6, 22)].join(), 'true,true,true,true');
+    eq('où elle en est : l\'autre dépense étalée laisse moins', see(put(jusque(3), D1, 22, 2100, 7), D1 + 2, 22).day, 500); eq('où elle en est : plus chère que le budget', see(put(go(base(), L7.slice(0, 1)), D1, 22, 8400, 3), D1, 22).day, -800);
+    /* un remboursement ne rend pas les autres dépenses négatives ; un projet saute ses jours */
+    { const V = see(put(go(base(), [[D1, 22, 9000], [D1 + 1, 22, -30000]]), D1, 22, 8400, 7), D1 + 1, 22); eq('où elle en est : une rentrée inattendue compte le prévu', [V.sp, V.pr].join(), '1400,1600'); }
+    { const s = jusque(1); s.trips = [{ id: 'v', name: 'Week-end', start: D1 + 1, end: D1 + 3, budget: 20000 }]; const V = see(s, D1 + 4, 22); eq('où elle en est : les jours d\'un projet sautés', [V.k, V.got, V.L.map(x => x.i - D1).join('.')].join(), '2,2400,0.4.5.6.7.8.9'); } }
   eq('étaler : option coupée, l\'historique d\'avant', J(ch(off(S7))), J(ch(raw)));
   /* saisies à d'autres heures : les parts suivent les heures actives, leur total reste juste */
   { const s = put(go(base(), [[D1, 18, 8900], [D1 + 1, 11, 700], [D1 + 2, 9, 1000], [D1 + 9, 20, 9000]]), D1, 18, 8400, 7), C = ch(s, D1 + 9, 20).filter(c => c.spr);

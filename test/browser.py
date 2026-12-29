@@ -462,7 +462,12 @@ def etaler(b):
         pg.click('.et-q'); errs+=['étaler, feuille %d : %s'%(w,x) for x in pg.evaluate(DEB)]
         for n in (2,14,7): pg.evaluate("n=>{const e=document.getElementById('et-r');e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}",n); va('%d barres pour %d jours'%(pg.locator('.et-b span').count(),n),pg.locator('.et-b span').count()==n)
         pg.fill('#et-a','500'); va('un montant impossible s\'enregistre',pg.is_disabled('#et-ok')); pg.fill('#et-a','84'); pg.click('#et-ok'); pg.wait_for_timeout(200)
-        va('le reste à vivre a bougé',pg.inner_text('#c-rav')==rav); va('la ligne reste après l\'étalement',pg.locator('.et-q').count()==0); act('weekOpen','20794'); errs+=['étaler, semaine %d : %s'%(w,x) for x in pg.evaluate(DEB)]; act('close'); act('goHist'); act('histPick','67'); errs+=['étaler, historique %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+        va('le reste à vivre a bougé',pg.inner_text('#c-rav')==rav); va('la ligne reste après l\'étalement',pg.locator('.et-q').count()==0); act('weekOpen','20794'); errs+=['étaler, semaine %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+        # la toucher montre où elle en est ; « Modifier » ouvre la feuille, qui y revient une fois enregistrée (4.4.9.1)
+        vu=lambda: pg.inner_text('.sheet').replace('\xa0',' ').replace('\u202f',' '); pg.click('.sheet [data-a=etVu]'); pg.wait_for_timeout(120); va('où elle en est : '+vu()[:120],'comptés sur 84 €' in vu() and 'jour 1 sur 7' in vu() and pg.locator('.etv-b .pd-d').count()==7); errs+=['étaler, où elle en est %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+        q=pg.locator('.etv-m').bounding_box(); va('« Modifier » passe sous l\'écran ou est trop petit',q['height']>=44 and q['y']+q['height']<=760); pg.click('.etv-m'); va('« Modifier » n\'ouvre pas la feuille',pg.input_value('#et-a')=='84' and pg.locator('[data-a=etDel]').count()==1); pg.fill('#et-a','70'); pg.click('#et-ok'); pg.wait_for_timeout(150)
+        va('la modification ne revient pas à la vue','comptés sur 70 €' in vu()); va('le reste à vivre a bougé en modifiant',pg.inner_text('#c-rav')==rav); act('close')
+        va('« Annuler » perdu après une modification',pg.locator('[data-a=undo]').count()==1); act('undo'); va('« Annuler » ne rend pas le montant',json.loads(pg.evaluate("localStorage.getItem('solde.v2')"))['spr'][0]['a']==8400); act('goHist'); act('histPick','67'); errs+=['étaler, historique %d : %s'%(w,x) for x in pg.evaluate(DEB)]
         for haut,bas in [(0,560),(640,560),(900,250),(602,598),(0,20),(1500,0)]:
             pose(lambda st:st['invest']['holdings'][0].update(below=bas,above=haut)); act('tab','invest'); act('openDetail','0')
             for r in ('1mo','6mo','1y','5y'):

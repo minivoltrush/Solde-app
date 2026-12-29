@@ -8,7 +8,9 @@
    À la main (m), sans mise à jour choisie : l'app trouve celle qui l'a vue partir (etFree, E.sprPick) ; si aucune ne la montre encore, la dépense attend
    dans S.sprW [{ id, i, a, n, l, t : l'instant où elle a été notée }], sans effet sur aucun calcul, et la première mise à jour qui la montre l'étale
    d'elle-même (etSettle, appelée par commit). Elle peut aussi être prévue. no : « pas encore partie » (vrai) ou « déjà partie » (faux), si l'app s'est trompée.
-   Dépend de : E.sprDays, sprGuess (calc/etaler.js), hChain, hCash, hSprTo, hActSplit, blE (solde/bilan.js), amountBox, head.
+   Toucher une dépense étalée montre d'abord où elle en est (ui.sheet = 'etvu', ui.etv : son id) : ses jours, ce qu'elle a déjà pris, ce qui reste à
+   dépenser à côté ; « Modifier » ouvre la feuille ci-dessus, qui y revient une fois enregistrée (ui.form.vu).
+   Dépend de : hSprSee (calc/history.js), E.sprDays, sprGuess (calc/etaler.js), hChain, hCash, hSprTo, hActSplit, blE (solde/bilan.js), amountBox, head.
    Règles : jamais plus, en tout, que ce que la mise à jour a coûté ; les soldes et le reste à vivre ne bougent pas ; le nom est libre et facultatif. */
 const etOn = () => E.sprOk(S) && !!S.daily && !!S.daily.on, etDur = n => n === 7 ? '1 semaine' : n === 14 ? '2 semaines' : n + ' jours', etName = x => x.l || 'Dépense';
 /* les dépenses déjà étalées, vues par la mise à jour c, et ce qu'il y reste à étaler (sans la dépense id) */
@@ -68,10 +70,10 @@ function etAsk() {
   const c = hChain().filter(z => !z.err && !z.rec).pop(); if (!etCan(c) || c.sh || etOf(c).length || c.l.i < t - 2 || c.ord > -1500) return '';
   return `<button class="et-q" data-a="etOpen" data-v="${c.k}"><span>${blE(-c.ord)} de plus que prévu${c.l.i === t ? '' : c.l.i === t - 1 ? ' hier' : ' le ' + dm(c.l.i)}</span><b>Étaler</b></button>`;
 }
-/* une dépense étalée, en ligne : elle s'ouvre tant que sa mise à jour est là */
+/* une dépense étalée, en ligne : elle s'ouvre sur ce qu'elle devient */
 function etRow(x) {
-  const D = E.sprDays(S, x), z = D.length ? D[D.length - 1].i : x.i, c = hChain().find(y => etOf(y).includes(x)), t = c ? 'button' : 'div';
-  return `<${t}${c ? ` data-a="etOpen" data-v="${c.k}" data-k="${esc(x.id)}"` : ''} class="row" style="min-height:52px;gap:10px"><i class="wb-co" aria-hidden="true"></i><span class="grow">${esc(etName(x))}, le ${dm(x.i)}<span class="sub">${blE(x.a / x.n)} par jour, ${z < T() ? 'finie le' : 'jusqu\'au'} ${dm(z)}</span></span><strong>${money(x.a)}</strong>${c ? '<span class="mut" aria-hidden="true">›</span>' : ''}</${t}>`;
+  const D = E.sprDays(S, x), z = D.length ? D[D.length - 1].i : x.i, t = T();
+  return `<button data-a="etVu" data-v="${esc(x.id)}" class="row" style="min-height:52px;gap:10px"><i class="wb-co" aria-hidden="true"></i><span class="grow">${esc(etName(x))}, le ${dm(x.i)}<span class="sub">${blE(x.a / x.n)} par jour, ${z < t ? 'finie le' : 'jusqu\'au'} ${dm(z)}</span></span><strong>${money(x.a)}</strong><span class="mut" aria-hidden="true">›</span></button>`;
 }
 /* la feuille de la semaine du lundi a : les dépenses qui y comptent, et de quoi en étaler une (cette semaine : à la main ; une autre : d'une de ses mises à jour) */
 function etWeek(a) {
@@ -84,6 +86,27 @@ function etLine(c, line) {
   if (!c.spr) return ''; const L = etOf(c); return line(L.length > 1 ? 'Dépenses étalées' : 'Dépense étalée', c.spr, L.length ? L.map(x => `${money(x.a)} payés, sur ${etDur(x.n)}`).join(' · ') : 'la part de ces jours, déjà payée');
 }
 const etHist = c => { const L = etOf(c); return (L.length ? `<div>${L.map(etRow).join('')}</div>` : '') + (etCan(c) ? `<button class="link et-n1" data-a="etOpen" data-v="${c.k}">Étaler une dépense</button>` : ''); };
+/* ---------- Où elle en est ---------- */
+/* un jour, une barre, comme dans la feuille de la semaine (pkDays) : la case est son montant ; en bleu, les autres dépenses, en bleu clair sa part (pâle : celle
+   d'une autre dépense étalée), en rouge ce qui dépasse, en pointillés les jours à venir */
+function etVuBars(V) {
+  const hid = S.settings.hidden, n = V.L.length, mx = Math.max(1, ...V.L.map(d => Math.max(d.cr, Math.max(0, d.w) + d.a + d.o))), px = v => (v / mx * 74).toFixed(1) + 'px', L = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  return `<div class="pd etv-b" style="grid-template-columns:repeat(${n},minmax(0,1fr))" role="img" aria-label="Chaque jour : sa part, et les autres dépenses">${V.L.map(d => { const w = Math.max(0, d.w), P = [['pd-c', d.a], ['etv-o', d.o], ['pd-s', w]]; let y = 0;
+    const bars = P.map(([c, v]) => { const h = Math.min(v, Math.max(0, d.cr - y)), b = y; y += v; return h > 30 ? `<i class="${c}" style="bottom:${px(b)};height:${px(h)}"></i>` : ''; }).join(''), ov = y - d.cr;
+    return `<div class="pd-d${d.i === V.t ? ' now' : ''}"><span class="pd-bar"><i class="pd-b${d.i > V.t ? ' fut' : ''}" style="height:${px(d.cr)}"></i>${bars}${ov > 50 ? `<i class="pd-o" style="bottom:${px(d.cr)};height:${px(ov)}"></i>` : ''}</span>${n <= 9 ? `<span class="pd-v">${d.h > 0 ? hid ? '••' : Math.round(w / 100) + ' €' : d.i <= V.t ? '—' : ''}</span>` : ''}<span class="pd-l">${L[E.parts(d.i).wd]}</span></div>`; }).join('')}</div>`;
+}
+function etVuSheet() {
+  const x = E.sprOn(S) && S.spr.find(y => y.id === ui.etv); if (!x) { ui.sheet = null; return ''; } const V = hSprSee(x), n = V.L.length; if (!n) { ui.sheet = null; return ''; }
+  const z = V.L[n - 1].i, end = z < V.t, H = v => money(Math.round(v)).replace(',00', ''), c = hChain().find(y => etOf(y).includes(x)), e = V.pr - V.sp, word = ecartWord(e), others = S.spr.filter(y => y.id !== x.id && V.L.some(d => d.o > 0 && E.sprDays(S, y).some(q => q.i === d.i))), gap = z - V.L[0].i + 1 > n;
+  const st = (t, v, s, bad) => `<div><span>${t}</span><b class="num${bad ? ' down' : ''}">${v}</b><span class="s">${s}</span></div>`;
+  const say = !end && V.day < 0 ? `Sa part dépasse à elle seule votre budget du jour.${x.n < E.SPR_MAX ? ' Comptée sur plus longtemps, elle y tiendrait mieux.' : ''}` : V.seen == null ? 'La prochaine mise à jour dira où en sont vos autres dépenses.' : `Vos autres dépenses : ${word === 'dans le prévu' ? '<b>dans le prévu</b>' : `<b class="${e < 0 ? 'down' : 'up'}">${H(Math.abs(e))} ${e < 0 ? 'de plus que prévu' : 'de marge'}</b>`}${end ? ' sur ces jours-là' : ', à votre dernière mise à jour'}.`;
+  return head(`${esc(etName(x))} <span class="beta">BETA</span>`) + `<div class="mut">${money(x.a)} payés le ${dmw(x.i)}, comptés sur ${etDur(x.n)}.</div>
+<div class="etv-t"><span><b class="num">${H(V.got)}</b> <span class="mut">comptés sur ${H(x.a)}</span></span><strong>${end ? 'finie le ' + dm(z) : V.k ? `jour ${V.k} sur ${n}` : 'à partir du ' + dm(V.L[0].i)}</strong></div>
+<div>${etVuBars(V)}<div class="etv-x"><span>${dm(V.L[0].i)}</span><span>${dm(z)}</span></div><div class="etv-l"><span><i class="wb-co" aria-hidden="true"></i>sa part</span>${others.length ? `<span><i class="wb-co etv-o" aria-hidden="true"></i>étalé aussi : ${others.map(y => esc(etName(y))).join(', ')}</span>` : ''}<span><i class="wb-co etv-s" aria-hidden="true"></i>autres dépenses</span></div></div>
+<div class="hx-3">${st('Sa part', H(x.a / x.n), 'par jour')}${end ? st('Il restait', H(V.L.reduce((s, d) => s + Math.max(0, d.cr - d.a - d.o), 0)), 'sur ces ' + n + ' jours') : st('Il vous reste', V.day < 0 ? '−' + H(-V.day) : H(V.day), V.day < 0 ? 'par jour : plus que votre budget' : `par jour, jusqu'au ${dm(z)}`, V.day < 0)}${st('Autres dépenses', V.seen == null ? '–' : H(V.sp), V.seen == null ? 'pas encore de saisie' : end && V.seen === z ? 'd\'après vos saisies' : `sur ${H(V.pr)} prévus à ce jour`)}</div>
+<div class="et-s">${say}${gap ? ' Les jours d\'un voyage ou d\'un projet sont sautés.' : ''}</div>
+<div class="lvp-ft"><span></span>${c ? `<button class="btn etv-m" data-a="etOpen" data-v="${c.k}" data-k="${esc(x.id)}">Modifier</button>` : '<button class="link" data-a="etDel">Ne plus étaler</button>'}</div>`;
+}
 /* ---------- La feuille ---------- */
 const etC = () => { if (!ui.form.m) return hChain().find(c => c.k === ui.form.k); const F = etFree(); return F.on ? F.c : null; }, etX = () => { const f = ui.form, a = parse(String(f.a || '').trim() || '0'); return { id: f.id || 'new', i: f.i, a: a > 0 ? a : 0, n: f.n, at: 0 }; };
 /* un jour, une barre : la case est son montant, le bleu clair sa part de la dépense, le rouge ce qui dépasse */
@@ -123,7 +146,8 @@ function etLive(el) {
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {
-  etOpen: (v, el) => { const k = Number(v), c = hChain().find(z => z.k === k), id = el && el.dataset.k, x = id && etOf(c).find(y => y.id === id); if (!x && !etCan(c)) return; const i = x ? x.i : etDays(c).pop(), a = x ? x.a : etGuess(c, i, E.SPR_DEF); ui.form = Object.assign(nf(), { k, id: x ? x.id : '', a: a ? plain(a).replace(/,00$/, '') : '', n: x ? x.n : E.SPR_DEF, i, l: x ? x.l || '' : '' }); ui.sheet = 'etal'; ui.flash = ''; },
+  etOpen: (v, el) => { const k = Number(v), c = hChain().find(z => z.k === k), id = el && el.dataset.k, x = id && etOf(c).find(y => y.id === id); if (!x && !etCan(c)) return; const i = x ? x.i : etDays(c).pop(), a = x ? x.a : etGuess(c, i, E.SPR_DEF); ui.form = Object.assign(nf(), { k, id: x ? x.id : '', a: a ? plain(a).replace(/,00$/, '') : '', n: x ? x.n : E.SPR_DEF, i, l: x ? x.l || '' : '', vu: !!x }); ui.sheet = 'etal'; ui.flash = ''; },
+  etVu: v => { ui.etv = v; ui.form = Object.assign(nf(), { id: v }); ui.sheet = 'etvu'; ui.flash = ''; },
   /* à la main : un montant déjà tapé dans la feuille du « + » suit ; sinon, celui d'une mise à jour récente qui dépasse */
   etNew: (v, el) => {
     if (!etNewOk()) return; const id = el && el.dataset.k, w = id && (S.sprW || []).find(x => x.id === id), op = ui.sheet === 'op' && ui.form ? ui.form : {}, D = [T(), T() - 1, T() - 2], typed = parse(String(op.amount || '').trim() || '0') > 0;
@@ -135,7 +159,7 @@ Object.assign(A, {
   etSave: () => {
     if (!etOk()) return; const f = ui.form, x = etX(), n = E.copy(S), l = String(f.l || '').trim().slice(0, 40), c = etC(), y = { id: f.id || 'c' + Date.now(), i: x.i, a: x.a, n: x.n }; if (l) y.l = l; n.sprW = (n.sprW || []).filter(z => z.id !== y.id);
     if (!c) { y.t = f.no || !f.t ? Date.now() : f.t; n.sprW.push(y); commit(n, `${blE(x.a)} à étaler${x.i === T() + 1 ? ', prévus demain' : x.i > T() ? ', prévus le ' + dm(x.i) : ', en attente de votre prochaine mise à jour'}`); return true; } if (!n.sprW.length) delete n.sprW; y.at = hTs(c.l);
-    n.spr = (n.spr || []).filter(z => z.id !== y.id && z.i > T() - 3660).concat(y).sort((p, q) => p.i - q.i); commit(n, `${blE(x.a)} étalés sur ${etDur(x.n)}`); return true;
+    n.spr = (n.spr || []).filter(z => z.id !== y.id && z.i > T() - 3660).concat(y).sort((p, q) => p.i - q.i); commit(n, `${blE(x.a)} étalés sur ${etDur(x.n)}`); if (f.vu) { const m = ui.flash; A.etVu(y.id); ui.flash = m; render(); } return true; /* le message, et « Annuler », attendent sous la vue */
   },
   etDel: () => { const n = E.copy(S), w = !!ui.form.m; n.sprW = (n.sprW || []).filter(y => y.id !== ui.form.id); if (!n.sprW.length) delete n.sprW; n.spr = (n.spr || []).filter(y => y.id !== ui.form.id); commit(n, w ? 'Cette dépense ne sera pas étalée' : 'Dépense comptée en une fois'); return true; }
 });
