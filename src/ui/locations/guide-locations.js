@@ -112,7 +112,7 @@ function lwHi() {
 }
 const lwHas = W => `<h1>Un prêt à rembourser ?</h1><p class="mut">Aucun n'est noté pour ${esc(bdName(bdGood(W.gid)))}.</p><div class="bw-rs">${lwCard('has', 'y', W.has === 'y', 'Oui', 'montant, taux, durée : tout est dans votre offre')}${lwCard('has', 'n', W.has !== 'y', 'Non', 'payé comptant, ou déjà remboursé')}</div>`;
 function lwWhich(W) {
-  const g = W.gid ? bdGood(W.gid) : null; return `<h1>Quel logement louez-vous ?</h1><div class="bw-rs">${lwHomes().map(x => lwCard('gid', x.id, W.gid === x.id, esc(bdName(x)), `${blE(x.v)} en ${bdMY(x.i)}, ${lwLoans(x.id).length ? 'prêt déjà noté' : 'sans prêt noté'}`)).join('')}${lwCard('gid', '', W.gid === '', 'Un autre logement', 'pas encore dans l\'app')}</div>
+  const g = W.gid ? bdGood(W.gid) : null; return `<h1>Quel logement louez-vous\u00a0?</h1><div class="bw-rs">${lwHomes().map(x => lwCard('gid', x.id, W.gid === x.id, esc(bdName(x)), `${blE(x.v)} en ${bdMY(x.i)}, ${lwLoans(x.id).length ? 'prêt déjà noté' : 'sans prêt noté'}`)).join('')}${lwCard('gid', '', W.gid === '', 'Un autre logement', 'pas encore dans l\'app')}</div>
 ${g && !lwLoans(g.id).length ? `<div class="bw-q"><span>Un prêt à rembourser ?</span>${lwSeg('has', W.has, [['y', 'Oui'], ['n', 'Non']], 'Un prêt à rembourser')}</div>` : ''}`;
 }
 /* le rendement des loyers seuls, pendant la saisie */

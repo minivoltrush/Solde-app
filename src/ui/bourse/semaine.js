@@ -106,7 +106,7 @@ ${fxOn ? `<div class="wr-facts wr-in" style="--d:500ms"><div>Effet du change : $
   F.push([`${wrPc(w.ytd)} depuis le 1er janvier`, (w.span >= 8 ? (w.dist > -0.05 ? 'Au plus haut sur un an' : `À ${num(-w.dist, 1)} % du plus haut sur un an`) + ' · ' : '') + 'hors versements']);
   C.push({ th: 'dark', html: `<div class="wr-k wr-in">Avec du recul</div><div class="wr-h wr-in" style="--d:60ms">Vos 52 dernières semaines.</div>
 <div class="wr-grid" role="img" aria-label="Chaque case est une semaine, de la plus ancienne à celle-ci">${W.map((x, j) => `<i class="${!x.has ? 'no' : x.pct >= 0 ? 'up' : 'dn'}${j === W.length - 1 ? ' cur' : ''}" style="--a:${x.has ? (0.25 + 0.75 * Math.abs(x.pct) / mx).toFixed(2) : 1};--d:${100 + j * 14}ms"></i>`).join('')}</div>
-<div class="wr-note">Une case par semaine, la dernière est celle-ci. Vert : hausse, rouge : baisse.</div>
+<div class="wr-note">Une case par semaine, la dernière est celle-ci. Vert\u00a0: hausse, rouge\u00a0: baisse.</div>
 <div class="wr-facts wr-in" style="--d:500ms">${F.slice(0, 4).map(([a, b]) => `<div>${a}${b ? `<span>${b}</span>` : ''}</div>`).join('')}</div>` });
   /* 6. vos gestes */
   const G = w.orders.map(o => [`${o.side === 'buy' ? 'Achat' : 'Vente'} : ${num(o.qty, o.qty % 1 ? 3 : 0)} ${wrName(o)}`, `${WR_D[Math.min(4, o.i - w.mon)] || dm(o.i)} · ${hid ? '•••• €' : fmt(Math.round(o.eur * 100))}`]);

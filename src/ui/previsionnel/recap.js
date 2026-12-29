@@ -29,9 +29,9 @@ let vgNow = null; /* ce que la page montre, gardé pour la lecture au doigt et l
 const vgCut = v => { const [a, b] = fmt(Math.abs(v)).replace(/\s?€$/, '').split(','); return [(v < 0 ? '−' : '') + a, `,${b} €`]; };
 const vgNum = (v, ap) => { if (S.settings.hidden) return '••••'; const [a, b] = vgCut(v); return `${ap ? '<small class="a">≈</small>' : ''}${a}<small>${b}</small>`; };
 const vgPanel = (a, n, v) => `<div class="vg-a">${a}</div><div class="num" id="vg-n">${n}</div><div class="vg-v">${v}</div>`;
-/* ce que le total dit du budget ; des jours manquent encore : aucun verdict */
+/* ce que le total dit du budget, au centime : le même reste que l'accueil et le virement proposé (tripLeft) ; des jours manquent encore : aucun verdict */
 function vgSay() {
-  const { tr, C } = vgNow, g = C.gap, B = blE(tr.budget), abs = blE(Math.abs(g)), end = C.done && !C.miss;
+  const { tr, C } = vgNow, g = C.gap, B = trE(tr.budget), abs = trE(Math.abs(g)), end = C.done && !C.miss;
   return Math.abs(g) < 100 && end ? `Tout juste votre budget de ${B}` : g < 0 ? `<b>${abs}</b> au-dessus de votre budget de ${B}` : end ? `<b>${abs}</b> sous votre budget de ${B}` : `Il reste <b>${abs}</b> sur ${B}`;
 }
 const vgVerdict = () => `<span class="vg-w${vgNow.C.gap < 0 ? ' ko' : ''}">${vgSay()}</span>`;
@@ -133,7 +133,7 @@ function vgPeers(tr, C) {
 }
 /* sous le bandeau : ce qu'il reste à faire, des soldes à mettre à jour ou un reste à mettre de côté */
 function vgTodo(tr, C, t) {
-  if (C.miss) return `<div class="vg-do"><span>Vos soldes datent du ${vgD(S.anchor)} : mettez-les à jour pour finir ce récap.</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>`;
+  if (C.miss) return `<div class="vg-do"><span>Vos soldes datent du ${vgD(S.anchor)}\u00a0: mettez-les à jour pour finir ce récap.</span><button class="btn pri" data-a="openUpdate">Mettre à jour</button></div>`;
   const put = tripLeft(tr, E.tripRun(S, tr, t), t), best = put ? bestLivret(put) : null;
   return best ? `<div class="vg-do"><button class="btn pri" data-a="tripSweep" data-v="${put}">Mettre ${trE(put)} sur ${esc(addrName('s:' + best.id))}</button><button class="link" data-a="tripSweepNo">Non merci</button></div>` : '';
 }

@@ -190,7 +190,7 @@ function yrOpen(y) {
 /* douze mois en petit : l'année sans livret ni Bourse */
 const yrCal = (y, t, cls) => { const m = E.parts(t).y > y ? 11 : E.parts(t).m; return `<svg class="${cls}" viewBox="0 0 120 100" aria-hidden="true">${MOIS_L.map((_, k) => `<rect x="${k % 4 * 30 + 3}" y="${Math.floor(k / 4) * 33 + 3}" width="24" height="27" rx="5" fill="${k <= m ? '#2236D9' : '#E3E4E8'}" fill-opacity="${k <= m ? (.4 + k * .05).toFixed(2) : 1}"/>`).join('')}</svg>`; };
 /* ce que le récap raconte, en une ligne */
-const yrSub = y => (S.trips || []).some(x => E.parts(x.start).y === y) ? 'Voyages et projets, paies, quotidien : le récap en cartes' : 'Paies, quotidien, patrimoine : le récap en cartes';
+const yrSub = y => (S.trips || []).some(x => E.parts(x.start).y === y) ? 'Voyages et projets, paies, quotidien\u00a0: le récap en cartes' : 'Paies, quotidien, patrimoine : le récap en cartes';
 /* la carte de Patrimoine et d'Épargne, en décembre et en janvier */
 function yrCard() {
   const t = T(); if (!S || !yrOn() || !E.yearFresh(t)) return '';

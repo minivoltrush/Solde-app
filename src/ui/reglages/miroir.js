@@ -84,7 +84,7 @@ function pagePC() {
   return `<section class="mir-card">${mirPic(st)}<div class="mir-st st-${st}"><span class="mir-dot" aria-hidden="true"></span>${MIR_W[st]}</div><div class="mut">${say}</div>${code}<div class="mir-btns">${btn}</div></section>
 ${s.in ? '<button class="row" data-a="mirTake"><span class="grow" style="font-weight:650">Données reçues du PC<span class="sub" style="font-weight:400">À regarder avant de remplacer les vôtres.</span></span><span class="mut">›</span></button>' : ''}
 ${s.paired && st !== 'pair' ? setSw('Lien actif', 'mirror', s.on, 'Coupé, le téléphone ne répond plus au PC ; l\'appairage est gardé.') : ''}
-<div class="mut">Le téléphone ne répond que quand Solde est ouverte et déverrouillée. Données chiffrées, réseau local seulement. Le PC peut aussi vous envoyer ses données : elles ne remplacent les vôtres que si vous acceptez.</div>`;
+<div class="mut">Le téléphone ne répond que quand Solde est ouverte et déverrouillée. Données chiffrées, réseau local seulement. Le PC peut aussi vous envoyer ses données\u00a0: elles ne remplacent les vôtres que si vous acceptez.</div>`;
 }
 /* la page ouverte : l'état relu chaque seconde, redessiné quand il change ; le décompte de l'appairage à jour.
    Quitter la page arrête un appairage en cours. */

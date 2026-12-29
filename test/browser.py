@@ -389,6 +389,10 @@ def recap(b):
     G2=pg.evaluate('__G'); I=[pg.evaluate(LIT,x[1]) for x in G2]; print('récap, GIF :',' ; '.join('%s %d Ko, %d images, %s, %d s'%(x[0],len(x[1])*3//4096,i[0],i[1],i[2]) for x,i in zip(G2,I)))
     va('le GIF '+str(I),len(I)==2 and G2[0][1]!=G2[1][1] and all(x[0]=='solde-lisbonne.gif' and len(x[1])<2e6 and i[0]>90 and i[1]=='540x720' and 10<=i[2]<=20 and i[3] and i[4]>=5 for x,i in zip(G2,I)))
     pg.click('.vg-sh'); pg.wait_for_selector('#vp-c[width]'); pg.click('#vp-b'); pg.wait_for_timeout(80); pg.click('.sheet [data-a=close]'); pg.wait_for_timeout(2500); va('feuille fermée, le GIF part quand même',pg.evaluate('__G.length')==2 and pg.locator('.sheet').count()==0); ctx.close()
+    # il reste 8,60 € du budget : la même somme, au centime, sur l'accueil, le récap, le bouton et le virement (4.4.8.3)
+    ctx=b.new_context(viewport={'width':320,'height':640},has_touch=True,is_mobile=True,locale='fr-FR',timezone_id='Europe/Paris',reduced_motion='reduce'); ctx.clock.set_fixed_time(G.NOW); pg=ctx.new_page(); pg.set_default_timeout(5000); pg.on('pageerror',lambda e:errs.append('récap: '+str(e)))
+    s=json.loads(G.STATE); G.MESURE(dict(G.FETE,sav=1),seen=1,**dict(G.FINI,budget=27460))(s); lance(s); A=pg.locator('[data-a=openTrip][data-v=tn]').first.inner_text(); act('openTrip','tn'); pg.wait_for_timeout(150); B,C=txt('.vg-w'),txt('.vg-do .btn.pri'); pg.click('.vg-do .btn.pri'); pg.wait_for_timeout(150); D=pg.evaluate("()=>[...document.querySelectorAll('.sheet input')].map(e=>e.value)")
+    print('récap, reste :',' | '.join([A.replace('\n',' '),B,C,' '.join(D)])); va('le reste n\'est pas au centime partout : '+str([A,B,C,D]),all('8,60' in x for x in (A,B,C)) and '274,60' in B and '8,60' in D); ctx.close()
 
 def annee(b):
     global errs
@@ -460,6 +464,9 @@ def etaler(b):
         va('le montant et le nom ne suivent pas',(pg.input_value('#et-a'),pg.input_value('[data-in=etal][data-v=l]'))==('84','Courses')); errs+=['étaler à la main, feuille %d : %s'%(w,x) for x in pg.evaluate(DEB)]; pg.locator('#et-ok').scroll_into_view_if_needed(); q=pg.locator('#et-ok').bounding_box(); va('le bouton passe sous l\'écran',q['y']+q['height']<=760)
         va('les jours proposés',pg.locator('.et-d .hf').all_inner_texts()==['Hier','Aujourd\'hui','Demain','Autre jour'])
         pg.click('#et-ok'); pg.wait_for_timeout(150); va('la dépense n\'attend pas',len(etat().get('sprW',[]))==1 and not etat().get('spr')); va('le reste à vivre bouge en l\'attendant',pg.inner_text('#c-rav')==rav); va('l\'accueil ne le dit pas','84 € à étaler' in pg.inner_text('.et-q').replace('\xa0',' ')); errs+=['étaler à la main, accueil %d : %s'%(w,x) for x in pg.evaluate(DEB)]
+        # « Mettre à jour » la rappelle, sans rien à cocher, puis dit si le solde tapé la montre ; ce qui est annoncé est ce qui se fait (4.4.8.3)
+        act('openUpdate'); u=lambda: pg.inner_text('#upd-et').replace('\xa0',' '); m0=u(); errs+=['étaler, mise à jour %d : %s'%(w,x) for x in pg.evaluate(DEB)]; i0=pg.locator('.sheet input[id^=u-]').first; i0.fill(('%.2f'%((b0-1000)/100)).replace('.',',')); m1=u(); i0.fill(('%.2f'%((b0-10500)/100)).replace('.',',')); m2=u(); i0.fill(''); m3=u(); act('close')
+        va('la feuille de mise à jour ne le dit pas : '+str([m0,m1,m2,m3]),'Courses, 84' in m0 and 'Rien à cocher' in m0 and 'Pas encore visible' in m1 and 'étalé sur 1 semaine dès' in m2 and m3==m0)
         maj(b0-1000); va('étalée par une mise à jour qui ne la montre pas',len(etat().get('sprW',[]))==1 and not etat().get('spr'))
         pg.click('.et-q'); pg.fill('#et-a','90'); pg.click('#et-ok'); pg.wait_for_timeout(150); va('la correction n\'est pas gardée',etat()['sprW'][0]['a']==9000)
         ctx.clock.set_fixed_time(G.NOW+__import__('datetime').timedelta(hours=1)); maj(b0-1000-9500); s1=etat(); va('la mise à jour qui la montre ne l\'étale pas','sprW' not in s1 and [(x['a'],x['l'],x['at']) for x in s1.get('spr',[])]==[(9000,'Courses',s1['log'][-1]['at'])]); va('le message ne le dit pas','90 € étalés' in pg.inner_text('body').replace('\xa0',' '))

@@ -9,7 +9,7 @@ const VP = { W: 360, H: 480, P: 18, Y: 254 }, VP_G = { W: 324, w: 133, x: 191, y
 const vpPart = o => { const ref = o.tr.budget > 0 ? o.tr.budget : Math.max(1, o.C.spent), r = v => Math.round(Math.abs(v) / ref * 100), f = v => { const x = Math.abs(v) / ref * 100; return (x >= 9.95 ? String(r(v)) : x.toFixed(1).replace('.', ',').replace(',0', '')) + ' %'; }; return { pc: true, r, b: f, t: f }; };
 /* ce que dit la pastille, sans « votre » : le film se regarde aussi chez les autres */
 function vpSay(X, s) {
-  const U = X.U, { C } = X.o, g = C.gap, end = C.done && !C.miss; if (!U.pc) return s.fin ? vgSay().replace('votre budget', 'le budget').replace('de le budget', 'du budget') : s.v < 0 ? `<b>${U.b(-s.v)}</b> au-dessus du budget` : `Il reste <b>${U.b(s.v)}</b> sur ${U.b(X.o.tr.budget)}`;
+  const U = X.U, { C } = X.o, g = C.gap, end = C.done && !C.miss; if (!U.pc) return s.fin ? vgSay().replace('votre budget', 'le budget').replace('de le budget', 'du budget') : s.v < 0 ? `<b>${U.t(-s.v)}</b> au-dessus du budget` : `Il reste <b>${U.t(s.v)}</b> sur ${U.t(X.o.tr.budget)}`;
   const r = 100 - U.r(s.n), v = `<b>${Math.abs(r)} %</b>`; return s.fin && end && !r ? 'Tout juste le budget' : r < 0 ? v + ' au-dessus du budget' : s.fin && end ? v + ' sous le budget' : `Il reste ${v} du budget`; /* fait 100 avec le nombre d'à côté */
 }
 

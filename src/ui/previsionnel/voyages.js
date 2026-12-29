@@ -37,7 +37,7 @@ function tripBand(tr, R, t) {
   return R.left < 0 ? box('Dépassement aujourd\'hui', '−' + money(-R.left), `${say}${!own && R.per != null ? `. Les jours suivants : ${trE(R.per)} chacun` : ''}. ${pause}`) : box('Encore aujourd\'hui', money(R.left), `${say}${!own && R.per != null ? `, puis ${trE(R.per)} par jour` : ''}. ${pause}`);
 }
 /* projet terminé et tout vérifié par une saisie : ce qui n'a pas servi, à l'euro, à proposer à l'épargne (réglage sav), 0 sinon */
-const tripLeft = (tr, R, t) => { const A = E.tripAdv(tr), v = Math.floor(R.rest / 100) * 100; return A && A.sav && !tr.swept && t > tr.end && t <= tr.end + 60 && S.anchor >= tr.end && v >= 500 ? v : 0; };
+const tripLeft = (tr, R, t) => { const A = E.tripAdv(tr), v = Math.round(R.rest); return A && A.sav && !tr.swept && t > tr.end && t <= tr.end + 60 && S.anchor >= tr.end && v >= 500 ? v : 0; };
 function tripView() {
   const tr = tripOf(ui.tripId); if (!tr) { ui.view = null; return home(); } if (T() > tr.end || ui.view === 'trecap') return vgView(tr); /* terminé : son récap (recap.js) */
   const t = T(), A = E.tripAdv(tr), R = E.tripRun(S, tr, t), hab = R.life === 'hab', ex = S.extras.filter(e => e.trip === tr.id).sort((a, b) => b.i - a.i), len = tr.end - tr.start + 1, soon = t < tr.start, parts = fmt(R.rest).split(','), nm = f => esc(trName(S, tr, f));

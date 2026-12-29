@@ -59,7 +59,7 @@ function budWhich(B) {
 }
 function budget() {
   const B = budData(), type = B.mode === 'type', top = tabTop('Budget', true);
-  const head = !B.tin ? `<p class="bu-p">Indiquez votre paie et ce qui revient chaque mois : loyer, abonnements, remboursements. Cette page vous dira ce que devient chaque paie, et ce qui en reste libre.</p><div class="bu-ac"><button class="btn pri" data-a="sub" data-v="pay">Votre paie</button><button class="btn" data-a="newRule">Ajouter une échéance</button></div>`
+  const head = !B.tin ? `<p class="bu-p">Indiquez votre paie et ce qui revient chaque mois\u00a0: loyer, abonnements, remboursements. Cette page vous dira ce que devient chaque paie, et ce qui en reste libre.</p><div class="bu-ac"><button class="btn pri" data-a="sub" data-v="pay">Votre paie</button><button class="btn" data-a="newRule">Ajouter une échéance</button></div>`
     : `<div class="mut bu-w">${budWhich(B)}</div><div class="bu-k">${B.free < 0 ? 'Il manque' : 'Libre'} ${type ? 'chaque mois' : cdW('sur cette paie', 'sur cette période')}</div><div class="num bu-n${B.free < 0 ? ' down' : ''}">${budBig(B.free)}</div>${budBands(B)}<div class="mut bu-f">${type ? 'Chaque échéance est ramenée au mois. ' + cdW('Après votre prochaine paie, cette page suivra ce qui est parti et ce qui doit encore partir.', 'Aucune paie ne tombe dans la période de la carte.') : budHome(B)}</div>`;
   return `<main class="page bu">${top}${head}<div class="bu-rs">${budRows(B)}</div>${budTiles(B)}${budShort()}</main>`;
 }

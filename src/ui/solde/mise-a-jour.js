@@ -42,10 +42,13 @@ function updDraft(f) {
    Même calcul que l'historique : E.update sur l'état que la saisie produirait, puis son historique, chainOf (opérations passées,
    virements, rentrées, salaire reconnu). Les opérations n'ont pas de compte : elles sont retirées du compte saisi qui a le plus bougé,
    comme dans l'inspection ; la somme des lignes est la variation réelle moins les opérations passées. */
-function updOps(f, bal) {
+function updNext(f, bal) {
   const d = updDraft(f), t = T(), m = f.np ? parse(f.np.amount) : NaN, i = f.np && f.np.date ? E.toDay(f.np.date) : NaN;
   const np = f.np && updPay(f, E.due(S, t), t) && m >= 0 && i > t ? { i, amount: m } : null;
-  const C = chainOf(E.update(d.st, t, bal, d.late, d.passed, np, Date.now())), c = C[C.length - 1];
+  return chainOf(E.update(d.st, t, bal, d.late, d.passed, np, Date.now()));
+}
+function updOps(f, bal) {
+  const C = updNext(f, bal), c = C[C.length - 1];
   return c && c.prev && !c.first && !c.err && !c.gap && !c.rec ? c.ops : 0;
 }
 /* par compte saisi : d (nouveau solde − avant) et, sur le compte qui a le plus bougé, hp (d − opérations passées) */
@@ -69,7 +72,9 @@ function updAuto(f) {
 }
 /* sous une dépense de projet : le projet, le jour d'achat, et où elle en est */
 const updBuySub = (e, f, on) => { const tr = tripOf(e.trip); return `${tripIco(tr)} ${esc(tr ? tr.name : 'projet')}, ${dm(e.late != null ? e.late : e.i)} · ${on ? (f.hand || {})[e.id] ? 'déjà sur le compte' : '<span class="tr-s">vu dans votre solde</span>' : 'pas encore sur le compte'}`; };
-const updLines = () => { if (ui.sheet !== 'update') return; const f = ui.form; updAuto(f).forEach(e => { const on = e.i <= T() ? !f.late[e.id] : !!f.passed[e.id], c = document.getElementById('uo-' + e.id), s = document.getElementById('us-' + e.id); if (c) c.checked = on; if (s) s.innerHTML = updBuySub(e, f, on); }); const D = updDiff(ui.form); S.banks.forEach(b => { const el = document.getElementById('d-' + b.id); if (el) el.innerHTML = updDiffHTML(D[b.id]); }); };
+/* une dépense à étaler qui attend (etaler.js) : son rappel, et si les soldes tapés la montrent */
+const updEt = f => { if (cdOn() || !etWaits().length) return ''; const B = updBal(f); return etUpd(B.error ? null : updNext(f, B.bal)); };
+const updLines = () => { if (ui.sheet !== 'update') return; const f = ui.form; updAuto(f).forEach(e => { const on = e.i <= T() ? !f.late[e.id] : !!f.passed[e.id], c = document.getElementById('uo-' + e.id), s = document.getElementById('us-' + e.id); if (c) c.checked = on; if (s) s.innerHTML = updBuySub(e, f, on); }); const D = updDiff(ui.form); S.banks.forEach(b => { const el = document.getElementById('d-' + b.id); if (el) el.innerHTML = updDiffHTML(D[b.id]); }); const et = document.getElementById('upd-et'); if (et) et.innerHTML = updEt(ui.form); };
 function updChkHTML(c) {
   return `<div class="upd-chk" role="alert"><strong>Ce solde est-il le bon ?</strong>${c.B.map(b => `<div>${esc(b.n)} : <b>${money(b.now)}</b>, avant ${money(b.was)}.</div>`).join('')}<div class="mut">L'app attendait environ ${money(c.exp)} en tout ; avec ${c.B.length > 1 ? 'ces soldes' : 'ce solde'}, ${money(c.typed)} : ${money(Math.abs(c.gap))} de ${c.gap < 0 ? 'moins' : 'plus'}. Une faute de frappe resterait dans l'historique.</div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="btn" data-a="updFix">Corriger</button><button class="btn pri" data-a="updOk">Oui, c'est bien ça</button></div></div>`;
@@ -91,7 +96,7 @@ function updateSheet() {
   const np = (pay ? `<strong style="font-size:15px;margin-top:6px">Prochaine paie</strong><div class="mut">Même montant par défaut. Corrigez si besoin.</div>${amountBox('np-amt', f.np.amount, 'data-in="np" data-v="amount" aria-label="Montant de la prochaine paie"', 'plus slim', '+')}<label class="lab" for="np-date">Date<input id="np-date" class="in" type="date" min="${E.iso(t + 1)}" value="${esc(f.np.date)}" data-in="np" data-v="date"></label>` : '');
   const end = no => (f.error ? `<div class="warn">${esc(f.error)}</div>` : '') + (f.chk ? updChkHTML(f.chk) : `<div class="upd-end">${no ? '<span></span>' : sepHTML(f)}<button class="btn pri end" data-a="saveUpdate">Enregistrer</button></div>`);
   if (CD) return head('Mettre à jour') + (f.cap ? capHTML(f) : `<div class="mut">${list.length ? 'Cochez ce qui est passé, puis enregistrez. Aucun solde à saisir.' : 'Aucune opération prévue à cocher.'}</div>`) + ops + np + `<strong style="font-size:15px;margin-top:6px">Vérifier le solde, si vous voulez</strong><div class="mut">Tapez celui de votre banque pour le comparer. Vide : l'app garde le sien.</div>` + bals + end(true);
-  return head('Mettre à jour') + (f.cap ? capHTML(f) : `<div class="mut">Les soldes affichés par vos banques maintenant.</div>`) + bals + ops + np + end();
+  return head('Mettre à jour') + (f.cap ? capHTML(f) : `<div class="mut">Les soldes affichés par vos banques maintenant.</div>`) + bals + `<div id="upd-et" aria-live="polite">${updEt(f)}</div>` + ops + np + end();
 }
 /* actions de cet écran (data-a) */
 Object.assign(A, {

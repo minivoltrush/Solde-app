@@ -1,6 +1,6 @@
 /* Solde · étaler une dépense sur le budget (BETA, option settings.etale, coupée d'office ; calcul : calc/etaler.js, liste S.spr).
    Des courses, un plein, un coiffeur se paient un jour et servent plusieurs : chaque jour en compte une part, de 2 jours à 2 semaines, une semaine
-   d'office. Discret : rien sur la feuille de mise à jour, qui reste rapide (et une saisie vient aussi de la notification ou de la tuile). Après une
+   d'office. Discret : la feuille de mise à jour reste rapide, sans rien à cocher ; elle rappelle seulement, sous les soldes, une dépense qui attend (etUpd). Après une
    saisie qui dépasse, une ligne sous le budget de la semaine de l'accueil (etAsk), là où le dépassement se voit ; elle part avec la saisie suivante
    ou au bout de deux jours. Sinon, à la main : une ligne au bas de la feuille du « + » (etPlus), la feuille de la semaine (etWeek), le détail d'une mise à
    jour (etHist).
@@ -29,7 +29,7 @@ function etWhen() {
   return `<div class="et-d" role="group" aria-label="Jour de la dépense">${D.map(([i, l]) => `<button class="hf${f.i === i ? ' on' : ''}" data-a="etDay" data-v="${i}" aria-pressed="${f.i === i}">${l}</button>`).join('')}<label class="hf et-o${o ? ' on' : ''}">${o ? dm(f.i) : 'Autre jour'}<input type="date" value="${E.iso(f.i)}" min="${E.iso(t - E.SPR_MAX + 1)}" max="${E.iso(t + ET_AHEAD)}" data-ch="etJour" aria-label="Un autre jour"></label></div>`;
 }
 /* la mise à jour, faite à l'instant from ou après, qui a vu partir la dépense x */
-function etSeen(x, from) { const C = hChain().filter(c => etSee(c) && hTs(c.l) >= (from || 0)), k = E.sprPick(x, C.map(c => ({ i: c.l.i, i0: c.prev.l.i, room: etRoom(c), ord: c.ord }))); return k < 0 ? null : C[k]; }
+function etSeen(x, from, H, used) { const C = (H || hChain()).filter(c => etSee(c) && hTs(c.l) >= (from || 0)), k = E.sprPick(x, C.map(c => ({ i: c.l.i, i0: c.prev.l.i, room: etRoom(c) - ((used || {})[c.k] || 0), ord: c.ord }))); return k < 0 ? null : C[k]; }
 /* la feuille : c, la mise à jour trouvée ; on, si elle est retenue. Une dépense du jour que la mise à jour ne trahit par aucun dépassement est sans doute trop récente pour y être. */
 function etFree() {
   const f = ui.form, x = etX(); if (!x.a) return { c: null, on: false }; const c = etSeen(x, f.no === false ? 0 : f.t), on = !!c && (f.no == null ? !(x.i === T() && c.ord > -x.a / 2) : !f.no);
@@ -39,22 +39,32 @@ const etHope = x => { const L = (S.log || []).filter(l => !l.err); return E.sprH
 /* le montant proposé pour un jour : celui d'une mise à jour qui le couvre et dépasse */
 function etDayGuess(i) { const c = hChain().filter(z => etCan(z) && !z.sh && z.ord <= -500 && !etOf(z).length && etDays(z).includes(i)).sort((p, q) => p.ord - q.ord)[0], a = c ? etGuess(c, i, E.SPR_DEF) : 0; return a ? plain(a).replace(/,00$/, '') : ''; }
 const etWaits = () => etOn() ? (S.sprW || []).filter(x => x.i > T() - E.SPR_MAX && x.i <= T() + ET_AHEAD && x.a > 0 && x.n >= E.SPR_MIN && x.n <= E.SPR_MAX) : [];
+/* parmi les dépenses qui attendent, celles qu'une mise à jour de l'historique C montre : [[x, c]] ; une même mise à jour ne sert pas deux fois le même argent.
+   Une seule règle pour l'enregistrement (etSettle) et pour ce que la feuille de mise à jour annonce avant (etUpd). */
+function etMatch(C) {
+  const used = {}, out = []; etWaits().forEach(x => { const c = etSeen(x, x.t, C, used); if (c) { used[c.k] = (used[c.k] || 0) + x.a; out.push([x, c]); } }); return out;
+}
 /* à chaque enregistrement : ce qui attendait et qu'une mise à jour montre enfin est étalé ; ce qui n'est jamais venu s'efface au bout de deux semaines. Rend ce qu'il faut en dire. */
 function etSettle() {
-  if (!S || !etOn() || !(S.sprW || []).length) return ''; const said = [], W = etWaits().filter(x => {
-    const c = etSeen(x, x.t); if (!c) return true; const y = { id: x.id, i: x.i, a: x.a, n: x.n, at: hTs(c.l) }; if (x.l) y.l = x.l;
+  if (!S || !etOn() || !(S.sprW || []).length) return ''; const said = [], M = new Map(etMatch(hChain())), W = etWaits().filter(x => {
+    const c = M.get(x); if (!c) return true; const y = { id: x.id, i: x.i, a: x.a, n: x.n, at: hTs(c.l) }; if (x.l) y.l = x.l;
     S.spr = (S.spr || []).concat(y).sort((p, q) => p.i - q.i); said.push(`${blE(x.a)} étalés sur ${etDur(x.n)}`); return false; });
   if (W.length) S.sprW = W; else delete S.sprW; return said.length > 1 ? said.length + ' dépenses étalées' : said[0] || '';
 }
 /* une dépense qui attend, en ligne */
 const etWait = x => `<button data-a="etNew" data-k="${esc(x.id)}" class="row" style="min-height:52px;gap:10px"><i class="wb-co w" aria-hidden="true"></i><span class="grow">${esc(etName(x))}, le ${dm(x.i)}<span class="sub">${x.i > T() ? 'à venir, à la mise à jour qui la montrera' : etHope(x) ? 'à la prochaine mise à jour qui la montrera' : 'pas vue sur vos soldes : à corriger'}</span></span><strong>${money(x.a)}</strong><span class="mut" aria-hidden="true">›</span></button>`;
+/* dans la feuille de mise à jour, sous les soldes : ce qui attend d'être étalé, sans rien à cocher ; C : l'historique que donneraient les soldes tapés, null sans solde */
+function etUpd(C) {
+  const W = etWaits().filter(x => x.i <= T()); if (!W.length) return ''; const M = C ? new Map(etMatch(C)) : null;
+  return W.map(x => { const ok = M && M.has(x); return `<div class="et-up${ok ? ' ok' : ''}"><i class="wb-co${ok ? '' : ' w'}" aria-hidden="true"></i><span class="grow"><b>${esc(etName(x))}, ${money(x.a)}, à étaler</b><small>${!M ? `Rien à cocher pour cet achat : tapez votre solde. S'il le montre, il sera étalé sur ${etDur(x.n)}.` : ok ? `Vu dans ce solde : étalé sur ${etDur(x.n)} dès l'enregistrement.` : 'Pas encore visible dans ce solde : il reste en attente.'}</small></span></div>`; }).join('');
+}
 /* au bas de la feuille du « + » : une ligne parmi les autres cas */
 const etPlus = () => etNewOk() ? '<button class="row" data-a="etNew" style="min-height:48px"><span class="grow">Une dépense à étaler ?<span class="sub">Courses, plein… : payée un jour, comptée sur plusieurs</span></span><span class="mut">›</span></button>' : '';
 /* sous le budget de la semaine : une dépense qui attend sa mise à jour, sinon la dernière mise à jour si elle dépasse d'au moins 15 € */
 function etAsk() {
   if (!etOn()) return ''; const t = T(), W = etWaits().filter(x => x.i <= t + 1), w = W[0]; /* prévue plus tard : dans la feuille de la semaine seulement */
   if (W.length > 1) return `<button class="et-q" data-a="weekOpen" data-v="${E.weekMon(t)}"><span>${W.length} dépenses à étaler à la prochaine mise à jour</span><b>Voir</b></button>`;
-  if (w) return `<button class="et-q" data-a="etNew" data-k="${esc(w.id)}"><span>${blE(w.a)} à étaler${w.i > t ? ', prévus demain' : etHope(w) ? ' à la prochaine mise à jour' : ', pas vus sur vos soldes'}</span><b>${etHope(w) ? 'Modifier' : 'Corriger'}</b></button>`;
+  if (w) return `<button class="et-q" data-a="etNew" data-k="${esc(w.id)}"><span>${blE(w.a)} à étaler${w.i > t ? ', prévus demain' : etHope(w) ? ', en attente' : ', pas vus sur vos soldes'}${etHope(w) ? `<small>${w.i > t ? 'Après l\'achat, mettez' : 'Mettez'} vos soldes à jour, rien à cocher</small>` : ''}</span><b>${etHope(w) ? 'Modifier' : 'Corriger'}</b></button>`;
   const c = hChain().filter(z => !z.err && !z.rec).pop(); if (!etCan(c) || c.sh || etOf(c).length || c.l.i < t - 2 || c.ord > -1500) return '';
   return `<button class="et-q" data-a="etOpen" data-v="${c.k}"><span>${blE(-c.ord)} de plus que prévu${c.l.i === t ? '' : c.l.i === t - 1 ? ' hier' : ' le ' + dm(c.l.i)}</span><b>Étaler</b></button>`;
 }
@@ -89,7 +99,7 @@ function etBody() {
 function etWhy(x) {
   if (!ui.form.m || !x.a) return ''; const { c, on } = etFree(), w = (t, v, l) => `<div class="et-w"><span>${t}</span>${l ? `<button class="link" data-a="etGone" data-v="${v}">${l}</button>` : ''}</div>`;
   if (on) return w(`Vue dans votre mise à jour ${c.l.i === T() ? 'd\'aujourd\'hui' : c.l.i === T() - 1 ? 'd\'hier' : 'du ' + dm(c.l.i)}${hHm(c.l) ? ', ' + hHm(c.l) : ''}.`, '', 'Pas encore partie ?');
-  if (etHope(x)) return w((x.i > T() ? 'Elle' : 'Vos soldes ne la montrent pas encore : elle') + ' sera étalée d\'elle-même à la mise à jour qui la montrera.', '1', c ? 'Déjà partie ?' : '');
+  if (etHope(x)) return w((x.i > T() ? 'Elle' : 'Vos soldes ne la montrent pas encore : elle') + ' sera étalée à la mise à jour qui la montrera. Rien à cocher ce jour-là : tapez juste votre solde.', '1', c ? 'Déjà partie ?' : '');
   return w(`<span class="warn-t">Aucune mise à jour ne montre ${money(x.a)} de dépenses après ce jour-là.</span>`);
 }
 const etOk = () => { const x = etX(), c = etC(); if (ui.form.m) return x.a >= 100 && (!!c || etHope(x)); return !!c && x.a >= 100 && x.a <= etRoom(c, ui.form.id) + 50; };
@@ -124,7 +134,7 @@ Object.assign(A, {
   etDay: v => etPick(Number(v)),
   etSave: () => {
     if (!etOk()) return; const f = ui.form, x = etX(), n = E.copy(S), l = String(f.l || '').trim().slice(0, 40), c = etC(), y = { id: f.id || 'c' + Date.now(), i: x.i, a: x.a, n: x.n }; if (l) y.l = l; n.sprW = (n.sprW || []).filter(z => z.id !== y.id);
-    if (!c) { y.t = f.no || !f.t ? Date.now() : f.t; n.sprW.push(y); commit(n, `${blE(x.a)} à étaler${x.i === T() + 1 ? ', prévus demain' : x.i > T() ? ', prévus le ' + dm(x.i) : ' à la prochaine mise à jour'}`); return true; } if (!n.sprW.length) delete n.sprW; y.at = hTs(c.l);
+    if (!c) { y.t = f.no || !f.t ? Date.now() : f.t; n.sprW.push(y); commit(n, `${blE(x.a)} à étaler${x.i === T() + 1 ? ', prévus demain' : x.i > T() ? ', prévus le ' + dm(x.i) : ', en attente de votre prochaine mise à jour'}`); return true; } if (!n.sprW.length) delete n.sprW; y.at = hTs(c.l);
     n.spr = (n.spr || []).filter(z => z.id !== y.id && z.i > T() - 3660).concat(y).sort((p, q) => p.i - q.i); commit(n, `${blE(x.a)} étalés sur ${etDur(x.n)}`); return true;
   },
   etDel: () => { const n = E.copy(S), w = !!ui.form.m; n.sprW = (n.sprW || []).filter(y => y.id !== ui.form.id); if (!n.sprW.length) delete n.sprW; n.spr = (n.spr || []).filter(y => y.id !== ui.form.id); commit(n, w ? 'Cette dépense ne sera pas étalée' : 'Dépense comptée en une fois'); return true; }

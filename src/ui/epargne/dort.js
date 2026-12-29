@@ -73,7 +73,7 @@ function dortView() {
   else wk = `<p class="bl-s">${b('Rien à réveiller')} : votre compte descend jusqu'au matelas.</p>${fl < D.mat ? `<div class="bl-sub">${blDot(`Il lui manque ${blE(D.mat - fl)} pour couvrir un imprévu comme le plus gros de ces derniers cycles. Pour remonter de l'argent d'un livret, faites-le le ${dm(E.qOut(D.t))} : un retrait pèse sur toute sa quinzaine, et le 1er ou le 16 il ne coûte rien de plus`)}</div>` : ''}`;
   /* 4. le matelas */
   const matS = `<div class="dt-mat"><button class="wk-pm" data-a="dortMat" data-v="-5000" aria-label="Matelas : 50 € de moins" ${D.mat <= 0 ? 'disabled' : ''}>−</button><span class="num">${blE(D.mat)}</span><button class="wk-pm" data-a="dortMat" data-v="5000" aria-label="Matelas : 50 € de plus">+</button></div>
-<p class="bl-s">${D.sl.shock >= 1000 ? `${blDot(`Votre plus gros imprévu ces derniers cycles : ${b(blE(D.sl.shock) + ' de plus')} que prévu, au cycle du ${dm(D.sl.shockStart)}`)} Le matelas conseillé le couvre, arrondi aux 50 € supérieurs.` : 'Pas d\'imprévu notable ces derniers cycles : 100 € suffisent.'}</p>
+<p class="bl-s">${D.sl.shock >= 1000 ? `${blDot(`Votre plus gros imprévu ces derniers cycles\u00a0: ${b(blE(D.sl.shock) + ' de plus')} que prévu, au cycle du ${dm(D.sl.shockStart)}`)} Le matelas conseillé le couvre, arrondi aux 50 € supérieurs.` : 'Pas d\'imprévu notable ces derniers cycles\u00a0: 100 € suffisent.'}</p>
 ${D.manual ? `<div class="bl-sub">Choisi par vous. Conseil : ${blE(D.auto)}. <button class="link" data-a="dortMat" data-v="auto" style="font-size:13px">Revenir au conseil</button></div>` : '<div class="bl-sub">Le conseil suit vos prochains cycles de lui-même ; − et + fixent le vôtre.</div>'}`;
   /* 5. la réserve de sécurité, en mois de dépenses */
   let res;
