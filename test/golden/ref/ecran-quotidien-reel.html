@@ -1,0 +1,628 @@
+<div id="app">
+<main class="page">
+<button class="link" data-a="navBack" style="align-self:flex-start">‹ Budget</button>
+<div style="display:flex;align-items:center;gap:12px;margin-top:-12px">
+<span class="ico big" style="background:#0F7A36" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M0 0h24v24H0z" fill="none">
+</path>
+<path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0">
+</path>
+<path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0">
+</path>
+<path d="M17 17h-11v-14h-2">
+</path>
+<path d="M6 5l14 1l-1 7h-13">
+</path>
+</svg>
+</span>
+<h1>Dépenses du quotidien</h1>
+</div>
+<label class="row">
+<span class="grow">Les estimer chaque jour<span class="sub">Courses, repas, sorties, sans les saisir une à une.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="dailyOn" checked="">
+</label>
+<div>
+<div class="mut">Par jour</div>
+<div class="amount slim">
+<input id="dailyAmt" class="big" inputmode="decimal" autocomplete="off" placeholder="0,00" value="15,00" data-ch="dailyAmt" aria-label="Montant par jour">
+<span class="num" style="font-size:24px">€</span>
+</div>
+</div>
+<div class="mut">Le solde estimé baisse de ce montant chaque jour entre deux mises à jour.</div>
+<section class="vq-v">
+<div class="pr-h">En vrai, depuis la paie du 30&nbsp;nov.</div>
+<div class="segs" role="group" aria-label="Avec ou sans les jours de projet">
+<button class="seg on" data-a="realOwn" data-v="0" aria-pressed="true">Tous les jours · 12,05&nbsp;€</button>
+<button class="seg" data-a="realOwn" data-v="1" aria-pressed="false">Hors projets · 13,64&nbsp;€</button>
+</div>
+<div class="rl-v">
+<b class="num">12,05&nbsp;€</b>
+<span>par jour, sur <b>8&nbsp;jours</b>
+<span class="sub">Encore peu fiable : moins de 14 jours</span>
+</span>
+</div>
+<div class="rl-s">Rentrées non notées : 6,80&nbsp;€ déduits. Sans les déduire : <b>12,90&nbsp;€</b> par jour.</div>
+<div class="rl-s">🎁&nbsp;Fêtes : ses jours comptent, pas les achats que vous y avez notés.</div>
+<section class="fo on">
+<button class="fo-h" data-a="fold" data-v="rl-c" aria-expanded="true">
+<span class="fo-t">Le calcul<span class="sub">du 29&nbsp;nov. au 7&nbsp;déc.</span>
+</span>
+<span class="fo-v ">96,40&nbsp;€ ÷ 8</span>
+<i class="fo-c" aria-hidden="true">
+</i>
+</button>
+<div class="fo-b">
+<div class="bl-sub">Opérations : ce qui est noté et passé (paie, prélèvements, épargne, achats). Soldes : leur variation. La différence, c'est ce que vous avez dépensé sans le noter.</div>
+<table class="nt">
+<thead>
+<tr>
+<th>Mise à jour</th>
+<th>Opérations</th>
+<th>Soldes</th>
+<th>Dépensé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7&nbsp;déc. <small>22 h 00</small>
+</td>
+<td>–</td>
+<td>−12,10&nbsp;€</td>
+<td>
+<span class="">12,10&nbsp;€</span>
+</td>
+</tr>
+<tr>
+<td>7&nbsp;déc. <small>13 h 00</small>
+</td>
+<td>–</td>
+<td>2,70&nbsp;€</td>
+<td>
+<span class="up">−2,70&nbsp;€</span>
+</td>
+</tr>
+<tr>
+<td>6&nbsp;déc. <small>22 h 00</small>
+</td>
+<td>–</td>
+<td>−16,20&nbsp;€</td>
+<td>
+<span class="">16,20&nbsp;€</span>
+</td>
+</tr>
+<tr>
+<td>6&nbsp;déc. <small>12 h 00</small>
+</td>
+<td>9,00&nbsp;€</td>
+<td>13,10&nbsp;€</td>
+<td>
+<span class="up">−4,10&nbsp;€</span>
+</td>
+</tr>
+<tr>
+<td>5&nbsp;déc. <small>22 h 00</small>
+</td>
+<td>−26,00&nbsp;€</td>
+<td>−47,30&nbsp;€</td>
+<td>
+<span class="">21,30&nbsp;€</span>
+</td>
+</tr>
+<tr>
+<td>4&nbsp;déc. <small>22 h 00</small> 🎁</td>
+<td>–</td>
+<td>−3,40&nbsp;€</td>
+<td>
+<span class="">3,40&nbsp;€</span>
+</td>
+</tr>
+<tr>
+<td>3&nbsp;déc. <small>22 h 00</small> 🎁</td>
+<td>−70,00&nbsp;€</td>
+<td>−75,20&nbsp;€</td>
+<td>
+<span class="">5,20&nbsp;€</span>
+</td>
+</tr>
+<tr>
+<td>2&nbsp;déc. <small>22 h 00</small> 🎁</td>
+<td>–</td>
+<td>−19,60&nbsp;€</td>
+<td>
+<span class="">19,60&nbsp;€</span>
+</td>
+</tr>
+<tr>
+<td>1er&nbsp;déc. <small>22 h 00</small>
+</td>
+<td>−640,00&nbsp;€</td>
+<td>−654,00&nbsp;€</td>
+<td>
+<span class="">14,00&nbsp;€</span>
+</td>
+</tr>
+<tr>
+<td>30&nbsp;nov. <small>22 h 00</small>
+</td>
+<td>1 900,00&nbsp;€</td>
+<td>1 888,60&nbsp;€</td>
+<td>
+<span class="">11,40&nbsp;€</span>
+</td>
+</tr>
+<tr class="tot">
+<td>8&nbsp;jours</td>
+<td>1 173,00&nbsp;€</td>
+<td>1 076,60&nbsp;€</td>
+<td>96,40&nbsp;€</td>
+</tr>
+</tbody>
+</table>
+<div class="bl-sub">Le compte part du 29&nbsp;nov., dernière mise à jour avant la paie.</div>
+</div>
+</section>
+</section>
+<div class="wd-os" role="radiogroup" aria-label="Comment répartir le montant par jour">
+<div class="wd-q">Comment le répartir</div>
+<button class="wd-o on" role="radio" aria-checked="true" data-a="wdSet" data-v="0">
+<svg class="wd-i eq" width="44" height="30" aria-hidden="true">
+<rect x="0.0" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="6.3" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="12.6" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="18.9" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="25.2" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="31.5" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+<rect x="37.8" y="15.0" width="4.6" height="15.0" rx="1.4">
+</rect>
+</svg>
+<span class="grow">
+<span class="wd-ot">Pareil chaque jour</span>
+<span class="sub">15&nbsp;€ du lundi au dimanche</span>
+</span>
+<i class="wd-r" aria-hidden="true">
+</i>
+</button>
+<button class="wd-o" role="radio" aria-checked="false" data-a="wdSet" data-v="1">
+<svg class="wd-i dw" width="44" height="30" aria-hidden="true">
+<rect x="0.0" y="21.0" width="4.6" height="9.0" rx="1.4">
+</rect>
+<rect x="6.3" y="18.0" width="4.6" height="12.0" rx="1.4">
+</rect>
+<rect x="12.6" y="18.0" width="4.6" height="12.0" rx="1.4">
+</rect>
+<rect x="18.9" y="16.5" width="4.6" height="13.5" rx="1.4">
+</rect>
+<rect x="25.2" y="9.0" width="4.6" height="21.0" rx="1.4">
+</rect>
+<rect x="31.5" y="0.0" width="4.6" height="30.0" rx="1.4">
+</rect>
+<rect x="37.8" y="16.5" width="4.6" height="13.5" rx="1.4">
+</rect>
+</svg>
+<span class="grow">
+<span class="wd-ot">Selon le jour</span>
+<span class="sub">Le week-end plus que la semaine, par exemple</span>
+</span>
+<i class="wd-r" aria-hidden="true">
+</i>
+</button>
+</div>
+<div class="mut wd-m">Après un mois de mises à jour, l'app dira si un jour coûte plus que les autres.</div>
+<section class="bm">
+<div class="cy-nav">
+<button class="wk-arr" data-a="cycNav" data-v="-1" aria-label="Cycle précédent">‹</button>
+<div class="cy-t">
+<b>Cycle en cours</b>
+<span>du 30&nbsp;nov. au 29&nbsp;déc.</span>
+</div>
+<button class="wk-arr" data-a="cycNav" data-v="1" aria-label="Cycle suivant">›</button>
+</div>
+<div id="ru-pn" class="ru-pn">
+<span class="mut">Glissez sur les jours ; touchez pour ouvrir la semaine.</span>
+</div>
+<div class="scrub" data-sc="ru" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
+<div class="ru" role="group" aria-label="Le quotidien, jour par jour">
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="30&nbsp;nov. : 11,40&nbsp;€ dépensés sur 15,00&nbsp;€">
+<i class="ru-b" style="height:31.0px">
+</i>
+<i class="ru-s" style="height:23.5px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="1er&nbsp;déc. : 14,00&nbsp;€ dépensés sur 15,00&nbsp;€">
+<i class="ru-b" style="height:31.0px">
+</i>
+<i class="ru-s" style="height:28.9px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="2&nbsp;déc. : 19,60&nbsp;€ dépensés sur 19,60&nbsp;€">
+<i class="ru-b" style="height:40.5px">
+</i>
+<i class="ru-s" style="height:40.5px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="3&nbsp;déc. : 5,20&nbsp;€ dépensés sur 5,20&nbsp;€">
+<i class="ru-b" style="height:10.7px">
+</i>
+<i class="ru-s" style="height:10.7px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="4&nbsp;déc. : 3,40&nbsp;€ dépensés sur 3,40&nbsp;€">
+<i class="ru-b" style="height:7.0px">
+</i>
+<i class="ru-s" style="height:7.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="5&nbsp;déc. : 21,30&nbsp;€ dépensés sur 15,00&nbsp;€">
+<i class="ru-b" style="height:31.0px">
+</i>
+<i class="ru-s" style="height:31.0px">
+</i>
+<i class="ru-o" style="bottom:31.0px;height:13.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20787" aria-label="6&nbsp;déc. : 20,49&nbsp;€ dépensés sur 15,00&nbsp;€">
+<i class="ru-b" style="height:31.0px">
+</i>
+<i class="ru-s" style="height:31.0px">
+</i>
+<i class="ru-o" style="bottom:31.0px;height:11.3px">
+</i>
+</button>
+<button class="ru-d mon" data-a="weekOpen" data-v="20794" aria-label="7&nbsp;déc. : 17,46&nbsp;€ dépensés sur 15,00&nbsp;€">
+<i class="ru-b" style="height:31.0px">
+</i>
+<i class="ru-s" style="height:31.0px">
+</i>
+<i class="ru-o" style="bottom:31.0px;height:5.1px">
+</i>
+</button>
+<button class="ru-d now" data-a="weekOpen" data-v="20794" aria-label="8&nbsp;déc. : 0,00&nbsp;€ dépensés sur 15,00&nbsp;€">
+<i class="ru-b" style="height:31.0px">
+</i>
+<i class="ru-u" style="bottom:0.0px;height:14.4px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="9&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="10&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="11&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="12&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20794" aria-label="13&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d mon" data-a="weekOpen" data-v="20801" aria-label="14&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="15&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="16&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="17&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="18&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="19&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20801" aria-label="20&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d mon" data-a="weekOpen" data-v="20808" aria-label="21&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20808" aria-label="22&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20808" aria-label="23&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20808" aria-label="24&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20808" aria-label="25&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20808" aria-label="26&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20808" aria-label="27&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d mon" data-a="weekOpen" data-v="20815" aria-label="28&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d" data-a="weekOpen" data-v="20815" aria-label="29&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<span class="ru-pay" aria-hidden="true">
+</span>
+<button class="ru-d nx" data-a="weekOpen" data-v="20815" aria-label="30&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d nx" data-a="weekOpen" data-v="20815" aria-label="31&nbsp;déc. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d nx" data-a="weekOpen" data-v="20815" aria-label="1er&nbsp;janv. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d nx" data-a="weekOpen" data-v="20815" aria-label="2&nbsp;janv. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+<button class="ru-d nx" data-a="weekOpen" data-v="20815" aria-label="3&nbsp;janv. : à venir, 15,00&nbsp;€">
+<i class="ru-b fut" style="height:31.0px">
+</i>
+</button>
+</div>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+</div>
+<div class="ru-x">
+<span>30&nbsp;nov.</span>
+<span class="ru-t" style="left:23.5%">auj.</span>
+<span>paie 30&nbsp;déc.</span>
+</div>
+<div class="pr-leg">
+<span>
+<i class="bm-lb">
+</i>montant du jour</span>
+<span>
+<i class="bu">
+</i>dépensé</span>
+<span>
+<i class="mi">
+</i>au-delà</span>
+<span>
+<i class="wb-k">
+</i>à confirmer</span>
+</div>
+</section>
+<section class="ev-s">
+<div class="pr-h">Semaine par semaine</div>
+<div class="mut" style="font-size:13px">Grossissez une semaine (fêtes, vacances) : l'effet se lit avant d'appliquer.</div>
+<div class="ev-list">
+<div class="ev past">
+<div class="ev-l">
+<span>30&nbsp;nov. – 6&nbsp;déc. · 🎁</span>
+<span class="sub">95,39&nbsp;€ dépensés</span>
+<span class="ev-bar">
+<span class="ev-box" style="width:84.0%">
+<i style="width:100.0%">
+</i>
+</span>
+<span class="ev-ov" style="left:84.0%;width:6.8%">
+</span>
+</span>
+</div>
+<b class="num ev-v">88,20&nbsp;€</b>
+<span class="ev-st">
+<span class="up">✓ tenue</span>
+</span>
+</div>
+<div class="ev">
+<div class="ev-l">
+<span>7&nbsp;déc. – 13&nbsp;déc.</span>
+<span class="sub">15,00&nbsp;€ par jour · 17,46&nbsp;€ dépensés</span>
+<span class="ev-bar">
+<span class="ev-box" style="width:100.0%">
+<i style="width:16.6%">
+</i>
+</span>
+</span>
+</div>
+<b class="num ev-v">105,00&nbsp;€</b>
+<span class="ev-pm">
+<button class="wk-pm" data-a="envStep" data-v="20794:-100" aria-label="Moins 1 € par jour">−</button>
+<button class="wk-pm" data-a="envStep" data-v="20794:100" aria-label="Plus 1 € par jour">+</button>
+</span>
+</div>
+<div class="ev">
+<div class="ev-l">
+<span>14&nbsp;déc. – 20&nbsp;déc.</span>
+<span class="sub">15,00&nbsp;€ par jour, 7 jours</span>
+<span class="ev-bar">
+<span class="ev-box fut" style="width:100.0%">
+</span>
+</span>
+</div>
+<b class="num ev-v">105,00&nbsp;€</b>
+<span class="ev-pm">
+<button class="wk-pm" data-a="envStep" data-v="20801:-100" aria-label="Moins 1 € par jour">−</button>
+<button class="wk-pm" data-a="envStep" data-v="20801:100" aria-label="Plus 1 € par jour">+</button>
+</span>
+</div>
+<div class="ev">
+<div class="ev-l">
+<span>21&nbsp;déc. – 27&nbsp;déc.</span>
+<span class="sub">15,00&nbsp;€ par jour, 7 jours</span>
+<span class="ev-bar">
+<span class="ev-box fut" style="width:100.0%">
+</span>
+</span>
+</div>
+<b class="num ev-v">105,00&nbsp;€</b>
+<span class="ev-pm">
+<button class="wk-pm" data-a="envStep" data-v="20808:-100" aria-label="Moins 1 € par jour">−</button>
+<button class="wk-pm" data-a="envStep" data-v="20808:100" aria-label="Plus 1 € par jour">+</button>
+</span>
+</div>
+<div class="ev">
+<div class="ev-l">
+<span>28&nbsp;déc. – 29&nbsp;déc.</span>
+<span class="sub">15,00&nbsp;€ par jour, 2 jours</span>
+<span class="ev-bar">
+<span class="ev-box fut" style="width:28.6%">
+</span>
+</span>
+</div>
+<b class="num ev-v">30,00&nbsp;€</b>
+<span class="ev-pm">
+<button class="wk-pm" data-a="envStep" data-v="20815:-100" aria-label="Moins 1 € par jour">−</button>
+<button class="wk-pm" data-a="envStep" data-v="20815:100" aria-label="Plus 1 € par jour">+</button>
+</span>
+</div>
+</div>
+<div class="ev-r">
+<span>Libre en plus du quotidien</span>
+<b class="num">1 149,06&nbsp;€</b>
+</div>
+</section>
+<section class="tt">
+<div class="pr-h">Total du cycle</div>
+<div class="tt-bar" aria-hidden="true">
+<i class="sp" style="width:26.1%">
+</i>
+<i class="un" style="width:1.6%">
+</i>
+</div>
+<div class="bm-k">
+<div>
+<span class="bm-kl">Prévu</span>
+<b class="num">433,20&nbsp;€</b>
+<span class="bm-ks">dont 🎁 28,20&nbsp;€</span>
+</div>
+<div>
+<span class="bm-kl">Dépensé</span>
+<b class="num">112,85&nbsp;€</b>
+<span class="bm-ks">
+<i class="wb-k">
+</i>6,96&nbsp;€ à confirmer</span>
+</div>
+<div>
+<span class="bm-kl">Reste</span>
+<b class="num">320,35&nbsp;€</b>
+<span class="bm-ks">pas encore dépensé</span>
+</div>
+</div>
+<div class="tt-l">1 semaine tenue sur 1</div>
+<div class="bm-r">
+<span>Effet sur le reste à vivre</span>
+<b class="num down">−1,61&nbsp;€</b>
+</div>
+</section>
+<section class="vq-v">
+<div class="pr-h">Votre vrai quotidien · 28 jours, 5 comptés</div>
+<div class="scrub" data-sc="vq" style="position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none">
+<div class="vq-c" style="height:112px" role="img" aria-label="Dépense de chaque jour complet, face à votre montant">
+<i class="vq-amt" style="top:42.0px">
+</i>
+<i class="vq-pt" style="left:73.21%;top:57.3px">
+</i>
+<i class="vq-pt" style="left:76.79%;top:46.2px">
+</i>
+<i class="vq-pt hi" style="left:91.07%;top:15.1px">
+</i>
+<i class="vq-pt" style="left:94.64%;top:54.4px">
+</i>
+<i class="vq-pt" style="left:98.21%;top:65.9px">
+</i>
+</div>
+<i class="sc-line" style="position:absolute;top:0;bottom:0;width:1.5px;background:#101114;display:none;pointer-events:none">
+</i>
+<i class="sc-dot" style="position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #2236D9;display:none;pointer-events:none;transform:translate(-50%,-50%)">
+</i>
+<div class="sc-tip" style="position:absolute;top:-6px;display:none;pointer-events:none;background:#101114;color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;white-space:nowrap;transform:translate(-50%,-100%);z-index:2">
+</div>
+</div>
+<div class="ru-x">
+<span>10&nbsp;nov.</span>
+<span>hier</span>
+</div>
+<div class="vq-leg">
+<span>
+<i class="amt">
+</i>votre montant, 15,00&nbsp;€</span>
+<span>
+<i class="pt">
+</i>un jour complet</span>
+</div>
+<div class="bm-k">
+<div>
+<span class="bm-kl">Médiane</span>
+<b class="num">12,10&nbsp;€</b>
+</div>
+<div>
+<span class="bm-kl">7 derniers</span>
+<b class="num up">13,64&nbsp;€</b>
+</div>
+<div>
+<span class="bm-kl">Au-dessus</span>
+<b class="num">1/5</b>
+</div>
+</div>
+</section>
+<label class="row">
+<span class="grow">Ajuster automatiquement<span class="sub">Claude Haiku analyse vos mises à jour de soldes des dernières semaines et écarte les dépenses exceptionnelles.</span>
+</span>
+<input class="sw" type="checkbox" role="switch" data-ch="dailyAuto">
+</label>
+<div class="ai-card">
+<div style="display:flex;align-items:center;gap:8px">
+<span class="ai-tag">
+<svg class="ai-mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+<path fill="currentColor" d="M12 2.5c.7 4.9 2.6 6.8 7.5 7.5-4.9.7-6.8 2.6-7.5 7.5-.7-4.9-2.6-6.8-7.5-7.5 4.9-.7 6.8-2.6 7.5-7.5z">
+</path>
+<path fill="currentColor" d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" opacity=".55">
+</path>
+</svg>Claude Haiku</span>
+<span class="grow">
+</span>
+<button class="link" data-a="aiDaily" style="font-size:13px">Recalculer</button>
+</div>
+<div class="mut">Pas encore d'estimation.</div>
+</div>
+</main>
+<nav class="tabs" aria-label="Navigation">
+<div class="bar glass">
+<div class="pill" style="transform:translateX(100%)">
+</div>
+<button class="tab" data-a="tab" data-v="home" aria-current="false">Solde</button>
+<button class="tab" data-a="tab" data-v="budget" aria-current="page">Budget</button>
+<button class="tab" data-a="tab" data-v="savings" aria-current="false">Épargne</button>
+<button class="tab" data-a="tab" data-v="invest" aria-current="false">Bourse</button>
+</div>
+</nav>
+</div>

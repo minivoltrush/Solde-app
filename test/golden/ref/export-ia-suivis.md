@@ -1,6 +1,6 @@
 # Solde · export pour analyse
 
-Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.4.9.3.
+Exporté le 08/12/2026 à 14:30 depuis l'app Solde 4.4.9.4.
 
 ## Conventions
 - Montants en euros, format français (espace des milliers, virgule décimale). Les lignes hors euro sont converties au taux BCE.
@@ -81,6 +81,7 @@ Prix : 24 000,00 €. Gardée 37 mois, puis revendue 13 700,00 € (estim
 | Reste à vivre par jour, aujourd'hui compris | 148,15 € |
 | Dépense quotidienne prévue, montant par défaut | 14,00 € par jour |
 | Dépense quotidienne prévue du 2026-12-07 au 2026-12-13 | 15,00 € par jour, fixé pour cette semaine, à la place du montant par défaut |
+| Dépense courante réelle depuis la paie du 2026-11-27 | pas encore une journée couverte par les mises à jour |
 | Montant de la prochaine paie | 1 520,00 € |
 | Point bas prévu avant la paie | 1 385,53 € le 2026-12-20 |
 | Passage sous zéro prévu avant la paie | non |
