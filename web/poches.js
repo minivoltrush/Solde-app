@@ -78,6 +78,14 @@ function potList(st, t) {
   const V = new Map(); (st.savings || []).forEach(a => { if ((st.pots || []).some(p => p.sav === a.id && !p.done)) potRun(st, a, t).L.forEach(x => V.set(x.p, x.v)); });
   return (st.pots || []).filter(p => !p.done).map(p => ({ p, acc: potAcc(st, p), v: V.get(p) || 0, full: V.get(p) >= p.a }));
 }
+/* Les mêmes, rangées pour une liste : les pleines d'abord, puis la plus avancée ; sans livret, elles n'y sont pas. ready : le jour où la somme y sera, comme
+   potSee, en ne lisant chaque livret qu'une fois. [{ p, acc, v, miss, full, ready }] */
+function potRank(st, t) {
+  const out = []; (st.savings || []).forEach(a => { if ((st.pots || []).some(p => p.sav === a.id && !p.done)) potRun(st, a, t + FAR).L.forEach(({ p, flows }) => {
+    if (p.done) return; const was = flows.filter(f => f.i <= t).pop(), v = was ? was.v : 0, full = v >= p.a, n = full ? null : flows.find(f => f.i > t && f.v >= p.a);
+    out.push({ p, acc: a, v, miss: Math.max(0, p.a - v), full, ready: n ? n.i : null }); }); });
+  return out.sort((x, y) => y.full - x.full || y.v / y.p.a - x.v / x.p.a);
+}
 /* les poches qu'un mouvement finit de remplir dans ]from, to] : [{ p, i, k : la sorte de mouvement }], par jour */
 function potFull(st, from, to) {
   const out = []; (st.savings || []).forEach(a => { if ((st.pots || []).some(p => p.sav === a.id && !p.done)) potRun(st, a, to).L.forEach(x => { if (x.p.done) return; const k = x.flows.findIndex(f => f.v >= x.p.a && f.i > from), was = x.flows.filter(f => f.i <= from).pop(); if (k >= 0 && !(was && was.v >= x.p.a)) out.push({ p: x.p, i: x.flows[k].i, k: x.flows[k].k }); }); });
@@ -166,7 +174,7 @@ function potSafe(st, t) {
   }
   arr(st.monthly).forEach(r => { if (r.pots === undefined) return; const L = arr(r.pots).filter(x => day(x.i) && typeof x.p === 'string'); if (L.length) r.pots = L; else delete r.pots; }); return st;
 }
-return { potCan, potFind, potAcc, potAt, potLast, potAtSet, potRules, potRun, potIn, potSee, potList, potFull, potRestOps, potNamed, potPut, potBuy, potDrop, potHome, potHost, potBought, potSafe };
+return { potCan, potFind, potAcc, potAt, potLast, potAtSet, potRules, potRun, potIn, potSee, potList, potRank, potFull, potRestOps, potNamed, potPut, potBuy, potDrop, potHome, potHost, potBought, potSafe };
 }
 if (typeof module !== 'undefined') module.exports = makePots; else Object.assign(root.Engine, makePots(root.Engine));
 })(this);

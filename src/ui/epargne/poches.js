@@ -35,6 +35,13 @@ function potLine(a, list) {
   if (!potOn() || !(S.pots || []).some(p => p.sav === a.id && !p.done)) return ''; const L = potRow(a, list).sort((x, y) => (y.v > 0) - (x.v > 0)); if (!L.length) return '';
   return `<span class="lvp-l">${L.slice(0, 3).map(({ p, v }) => `<span class="lvp-g"><i style="width:${(v / p.a * 100).toFixed(1)}%"></i><b>${potIco(p)} ${blE(v)}</b></span>`).join('')}${L.length > 3 ? `<span class="lvp-m">+${L.length - 3}</span>` : ''}</span>`;
 }
+/* dans la liste des projets (projets.js) : les mêmes poches, en plus léger : un anneau autour de l'émoji à la place de la grande barre ; quatre, puis « Voir » */
+const potRing = (p, f) => { const c = 2 * Math.PI * 16; return `<span class="wl-i" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/>${f > 0 ? `<circle class="on" cx="18" cy="18" r="16" stroke-dasharray="${(Math.min(1, f) * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/>` : ''}</svg><b>${potIco(p)}</b></span>`; };
+function potWishes() {
+  const L = potOn() ? E.potRank(S, T()) : [], cut = L.length > 5 && !ui.potW; if (!L.length) return '';
+  const row = ({ p, acc, v, miss, full, ready }) => `<button class="row wl-r${full ? ' ok' : ''}" data-a="potOpen" data-v="${esc(p.id)}">${potRing(p, v / p.a)}<span class="grow">${esc(p.name)}<span class="sub">${full ? '<b>la somme est là</b>' : ready != null ? 'atteint le ' + potD(ready) : 'il manque ' + potE(miss)} · ${esc(potLab(acc))}</span></span><span class="wl-v"><b>${potE(v)}</b> / ${potE(p.a)}</span></button>`;
+  return `<div class="wl"><div class="wl-h"><h3>Achats et envies</h3><span>gardés dans vos livrets</span></div>${(cut ? L.slice(0, 4) : L).map(row).join('')}${L.length > 5 ? `<button class="link" data-a="potAllW" aria-expanded="${!cut}">${cut ? 'Voir les ' + L.length : 'Voir moins'}</button>` : ''}</div>`;
+}
 /* des poches sans livret (il a été supprimé, ou n'existe pas encore) : elles prendront le prochain ajouté (E.potHost) */
 function potLost() {
   const n = potOn() ? (S.pots || []).filter(p => !p.done && !E.potAcc(S, p)).length : 0;
@@ -201,6 +208,7 @@ const potNewId = () => { const b = 'k' + Date.now().toString(36); let k = 0; whi
 /* « id:nombre » : un id importé peut contenir deux points */
 const potCut = v => { const j = v.lastIndexOf(':'); return [v.slice(0, j), Number(v.slice(j + 1))]; };
 Object.assign(A, {
+  potAllW: () => { ui.potW = !ui.potW; },
   potOpen: v => { if (!E.potFind(S, v)) return; ui.pot = v; ui.potAll = ''; ui.sheet = 'pot'; ui.flash = ''; },
   potMore: v => { ui.potAll = ui.potAll === v ? '' : v; },
   /* depuis Budget ou l'Aide : le livret qui a des poches, sinon la première à créer ; la feuille s'ouvre sur place, la fermer ramène où l'on était */

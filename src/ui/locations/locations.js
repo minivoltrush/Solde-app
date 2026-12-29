@@ -58,10 +58,10 @@ function locView() {
   ui.loc = ''; return loHome(N);
 }
 /* ---------- ce que les autres pages en montrent ---------- */
-/* Épargne, au-dessus des biens : les locations, ou de quoi commencer */
-function loEntry() {
-  if (!loOn()) return ''; if (!E.rentals(S).length) return `<button class="row" data-a="lwOpen" data-v="" style="min-height:52px"><span class="grow">Vous louez un logement ?<span class="sub">Ce qu'il vous laisse, ses prêts et son impôt</span></span><span class="mut" aria-hidden="true">›</span></button>`;
-  const N = loNow(), n = N.A.length; return `<button class="row lo-en" data-a="locOpen" data-v=""><span class="grow">Vos locations<span class="sub">${n ? `${n} logement${n > 1 ? 's' : ''}, ${loE(N.tot.rent)} de loyers` : 'aucune en ce moment'}</span></span>${n ? `<span class="lo-er"><strong class="${tone(N.tot.left)}">${loS(N.tot.left)}</strong><span class="sub">par mois</span></span>` : ''}<span class="mut" aria-hidden="true">›</span></button>`;
+/* Épargne : sa carte sous les projets (epargne/cartes.js) */
+function loCard() {
+  if (!loOn()) return null; if (!E.rentals(S).length) return { a: 'lwOpen', v: '', sil: 'apt', n: 'location', t: 'Location', s: 'ce qu\'elle laisse', lt: 'Vous louez un logement ?', ls: 'Ce qu\'il vous laisse, ses prêts et son impôt' };
+  const N = loNow(), n = N.A.length, s = n > 1 ? 's' : ''; return { a: 'locOpen', v: '', sil: 'apt', on: true, n: 'location' + s, t: 'Location' + s, s: n ? 'par mois, tout payé' : 'aucune en ce moment', lt: n > 1 ? 'Vos locations' : 'Votre location', ls: n ? `${n} logement${s}, ${loE(N.tot.rent)} de loyers` : 'aucune en ce moment', big: n ? loS(N.tot.left) : '', down: n > 0 && N.tot.left < 0 };
 }
 /* la page d'un bien : loué, ou pas encore */
 function loGoodLine(g) {

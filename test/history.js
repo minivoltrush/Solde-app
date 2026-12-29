@@ -33,6 +33,13 @@ module.exports = function (E, eq) {
     eq('h: journal, cumul des écarts sans la rentrée', J.map(g => [g.m, g.sum].join()).join(' · '), '2,-20800 · 2,1200');
     eq('h: journal, soldes dans l\'ordre', J.map(g => g.v.join()).join(' · '), '95000,80000,70000 · 120000,119000,100000,98600,90000'); }
   eq('h: journal vide', run(base([]), () => H.hByPay(H.hChain())).length, 0);
+  /* les chiffres d'une période : par jour, sans l'exceptionnel ; rythme depuis la première mise à jour */
+  { const s = base([mk('2026-11-20', 22, 100000), mk('2026-11-21', 22, 98100), mk('2026-11-22', 12, 97400), mk('2026-11-22', 22, 93700), mk('2026-11-30', 22, 80000, { exc: 2500 }), mk('2026-12-01', 22, 88600)]), g = f => run(s, () => f(H.hChain())), t = E.toDay('2026-12-01');
+    eq('h: chiffres, jours et écarts', g(CH => (X => [X.n, X.abs, Math.round(X.avg), X.near.toFixed(2), X.pause, X.trend].join())(H.hScore(CH, 0, t))), g(CH => (D => [D.length, D.reduce((a, d) => a + Math.abs(d.ord), 0) / D.length, Math.round(D.reduce((a, d) => a + d.ord, 0) / D.length), (D.filter(d => Math.abs(d.ord) <= 1000).length / D.length).toFixed(2), 8, null].join())(H.hByDay(CH))));
+    eq('h: chiffres, écart d\'un jour à deux saisies', g(CH => H.hByDay(CH).map(d => [E.iso(d.i).slice(5), d.v, d.ord, d.n].join()).join(' ')), '11-21,-500,-500,1 11-22,-3000,-3000,2 11-30,-2500,0,1');
+    eq('h: chiffres, rythme sur 12 jours', g(CH => H.hScore(CH, 0, t).week.toFixed(2)), (6 / (12 / 7)).toFixed(2));
+    eq('h: chiffres, rien sur la période', g(CH => (X => [X.n, X.abs, X.near, X.week].join())(H.hScore(CH, t + 1, t))), '0,,,');
+    eq('h: série de semaines', g(CH => [H.hStreak(CH, t), H.hStreak(CH, t + 7), H.hStreak(CH, t + 14)].join()), '1,1,0'); }
   /* salaire arrivé sans être coché : reconnu à 4 jours près du jour de paie */
   const P = log => { const s = base(log); s.pay = { day: 1, salary: 150000, list: [] }; return s; };
   c = last(P([mk('2026-11-30', 22, 100000), mk('2026-12-02', 8, 248600)]));

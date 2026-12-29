@@ -578,7 +578,12 @@ def voitures(b, err, m):
     faux = dict(c, id='c2', occ=PIEGE, km=PIEGE, pl=PIEGE, H=PIEGE, res=X('n', 'v'), sg=X('k', 'id'), k={'cash': PIEGE, 'cr': {'ap': PIEGE, 'r': 5, 'n': 48, 'avg': PIEGE}, 'loa': dict(W, a=28900, n=37), 'lld': PIEGE, PIEGE: PIEGE})
     st['car']['C'] = [dict(c, id='cA' + PIEGE, sg={'k': PIEGE, 'id': 'lA'}), faux, dict(c, id='c3', v=PIEGE), dict(c, id='c4', k=PIEGE), dict(c, id=PIEGE, k={'loa': dict(W, a=PIEGE, n=PIEGE), 'cash': True}, res=PIEGE), PIEGE, {}, None]
     st['car']['L'] = [dict(l, id='lA' + PIEGE, rule=PIEGE, k0=PIEGE, v=PIEGE, res=PIEGE, occ=PIEGE, odo=[PIEGE, X('i', 'k'), {'i': 20600, 'k': PIEGE}, {'i': 20700, 'k': 21000}], **W), dict(l, id='l2', out=dict(X('p', 'g'), i=20700, how='buy')), dict(l, id='l3', out=PIEGE, odo=PIEGE), dict(l, id='l4', kind=PIEGE), dict(l, id='l5', i=PIEGE), dict(l, id='l6', i=9e14), PIEGE, {}, None]
-    if m == 1: charge('voiture, sauvegarde fabriquée', st); tour(' (sauvegarde fabriquée)', st); act('tab', 'home'); vu('accueil (sauvegarde fabriquée)', 'Reste à vivre'); st['car'] = PIEGE; charge('voiture, illisible', st); act('tab', 'savings'); vu('épargne (illisible)', 'Une voiture à payer'); pg.close(); return n
+    if m == 1: charge('voiture, sauvegarde fabriquée', st); tour(' (sauvegarde fabriquée)', st); act('tab', 'home'); vu('accueil (sauvegarde fabriquée)', 'Reste à vivre'); st['car'] = PIEGE; charge('voiture, illisible', st); act('tab', 'savings'); vu('épargne (illisible)', 'louer ou acheter')
+    # sa carte, seule sous les projets, écrit le nom de la voiture : du texte, rien d'autre
+    if m == 1:
+        st = etat('lie'); st['settings'].update(car=True, loc=False, biens=False); st['car']['C'] = []; st['car']['L'] = [dict(st['car']['L'][0], name='Citadine' + PIEGE)]; charge('voiture, carte seule', st); act('tab', 'savings'); vu('épargne, carte de la voiture')
+        if 'Citadine<' not in pg.evaluate("() => (document.querySelector('.ax-1') || {}).textContent || ''"): err.append('voiture : le nom piégé n\'est pas écrit tel quel dans sa carte')
+        pg.close(); return n
     st.update(app='solde', v=2); OU[0] = 'voiture, import'; pg.goto(url); pg.evaluate("() => { localStorage.clear(); localStorage.setItem('solde.news', '999'); }"); pg.goto(url); pg.wait_for_timeout(200)
     pg.locator('input[type=file]').first.set_input_files({'name': 'sauvegarde.json', 'mimeType': 'application/json', 'buffer': json.dumps(st).encode()}); pg.wait_for_timeout(300); act('confirmImport'); pg.wait_for_timeout(300); vu('import › accueil', 'Reste à vivre')
     lus = pg.evaluate("() => JSON.parse(localStorage.getItem('solde.v2'))"); tour(' (import)', lus); pg.close(); return n

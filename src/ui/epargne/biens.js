@@ -33,14 +33,15 @@ function bdLoanRow({ l, x }) {
   const p = x.amt ? x.due / x.amt * 100 : 0;
   return bdRow('l', l.id, bdLName(l), x.done ? 'remboursé' : x.free ? `${blE(x.back)} rendus sur ${blE(x.amt)}` : `jusqu'en ${bdMY(x.end)}`, x.done ? 0 : -x.due, x.done ? 'fini' : 'à rendre', `<span class="bd-bar left"><i style="width:${p.toFixed(1)}%"></i></span>`);
 }
+/* rien encore : une carte sous les projets (cartes.js) */
+const bdCard = () => bdOn() && !bdHas() ? { a: 'bwOpen', v: '', sil: 'house', n: 'biens', t: 'Bien ou dette', s: 'logement, prêt', lt: 'Ajouter un bien ou une dette', ls: 'Logement, véhicule, prêts : ce qui est vraiment à vous' } : null;
 function bdSection() {
-  if (!bdOn()) return '';
-  if (!bdHas()) return `<button class="row" data-a="bwOpen" data-v="" style="min-height:52px"><span class="grow">Ajouter un bien ou une dette<span class="sub">Logement, véhicule, prêts : ce qui est vraiment à vous</span></span><span class="mut">›</span></button>${loEntry()}`;
+  if (!bdHas()) return '';
   const D = bdNow();
   return `<section class="bd-sec"><div class="bd-h"><span class="num">Biens et dettes</span><span class="sub"><b class="${D.net < 0 ? 'down' : ''}">${blE(D.net)}</b> ${D.net < 0 ? 'au total' : 'à vous'}</span></div>
-${loHas() ? loEntry() : ''}${D.goods.map(bdGoodRow).join('')}${D.loans.map(bdLoanRow).join('')}
+${D.goods.map(bdGoodRow).join('')}${D.loans.map(bdLoanRow).join('')}
 <button class="btn bd-add" data-a="bwOpen" data-v="">Ajouter un bien ou une dette</button>
-<div class="bd-lg"><span><i></i>à vous</span><span><i class="due"></i>encore dû</span></div>${loHas() ? '' : loEntry()}</section>`;
+<div class="bd-lg"><span><i></i>à vous</span><span><i class="due"></i>encore dû</span></div></section>`;
 }
 /* ---------- la page d'un bien ---------- */
 const lerp = (A2, d) => { if (!A2.length) return 0; if (d <= A2[0][0]) return A2[0][1]; for (let k = 1; k < A2.length; k++) if (d <= A2[k][0]) { const [a, u] = A2[k - 1], [b, v] = A2[k]; return u + (v - u) * (d - a) / Math.max(1, b - a); } return A2[A2.length - 1][1]; };

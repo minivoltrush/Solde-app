@@ -58,12 +58,12 @@ ${L.length ? `<section><div class="dt-k">En location</div>${L.map(caLeaseRow).jo
 /* la vue entière */
 function carView() { const v = ui.car || '', x = v && caX(v.slice(2)); if (x) return x.k ? caCmp(x) : caLease(x); ui.car = ''; return caHome(); }
 /* ---------- ce que les autres pages en montrent ---------- */
-/* Épargne, sous les biens : la voiture, ou de quoi commencer */
-function caEntry() {
-  if (!caOn()) return ''; if (!caHas()) return '<button class="row" data-a="cgOpen" data-v="" style="min-height:52px"><span class="grow">Une voiture à payer ou à louer ?<span class="sub">LOA, LLD, crédit, comptant : ce que chacun coûte</span></span><span class="mut" aria-hidden="true">›</span></button>';
+/* Épargne : sa carte sous les projets (epargne/cartes.js) */
+function caCard() {
+  if (!caOn()) return null; if (!caHas()) return { a: 'cgOpen', v: '', sil: 'car', n: 'voiture', t: 'Voiture', s: 'louer ou acheter', lt: 'Une voiture à payer ou à louer ?', ls: 'LOA, LLD, crédit, comptant : ce que chacun coûte' };
   const t = T(), L = caRun(), X = L.map(l => E.leaseAt(S, l, t)), C = caC().filter(x => !caSg(x)), due = X.reduce((s, x) => s + x.due, 0), one = L.length + C.length === 1 ? (L[0] ? 'l:' + L[0].id : 'c:' + C[0].id) : '', nc = C.length ? `${C.length} comparaison${C.length > 1 ? 's' : ''}` : '';
-  const sub = L.length ? (L.length > 1 ? `${L.length} locations` : `${esc(caName(L[0]))}, ${X[0].over ? 'contrat fini' : 'jusqu\'en ' + bdMY(X[0].end)}`) + (nc ? ', ' + nc : '') : nc || 'rien en cours';
-  return `<button class="row lo-en" data-a="carOpen" data-v="${esc(one)}"><span class="grow">Voiture<span class="sub">${sub}</span></span>${due ? `<span class="lo-er"><strong>${blE(due)}</strong><span class="sub">encore à payer</span></span>` : ''}<span class="mut" aria-hidden="true">›</span></button>`;
+  const ls = L.length ? (L.length > 1 ? `${L.length} locations` : `${esc(caName(L[0]))}, ${X[0].over ? 'contrat fini' : 'jusqu\'en ' + bdMY(X[0].end)}`) + (nc ? ', ' + nc : '') : nc || 'rien en cours';
+  return { a: 'carOpen', v: one, sil: 'car', on: true, n: 'voiture', t: 'Voiture', s: due ? 'encore à payer' : L.length ? L.length > 1 ? 'contrats finis' : 'contrat fini' : nc || 'rien en cours', lt: 'Voiture', ls, big: due ? blE(due) : '' };
 }
 /* Budget › Fonctionnalités : la voiture louée, à mi-chemin de la fin de son contrat ; sinon les façons comparées, la moins chère en bleu ; rien encore : en pointillés */
 function raCar() {

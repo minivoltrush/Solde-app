@@ -554,7 +554,25 @@ function dailyStats() {
     }
     return Object.values(G).sort((a, b) => b.pay - a.pay);
   }
-  const api = { hOwn, ownDays, hByPay, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, dailyEstimate, dailyDays, dailyStats, hShare, hSprCash, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
+  /* un écart qui se compare au prévu : mesuré, ni en erreur, ni reconstitué, ni une rentrée probable (hRise) */
+  const hGap = c => !c.err && !c.l.rec && c.tot != null && !hRise(c);
+  /* par jour de mise à jour, la somme de ses écarts : v (la même que le journal), ord (sans l'exceptionnel), n mises à jour, k la dernière */
+  function hByDay(L) {
+    const D = {}; L.filter(hGap).forEach(c => { const d = D[c.l.i] || (D[c.l.i] = { i: c.l.i, v: 0, ord: 0, n: 0, k: c.k }); d.v += c.tot; d.ord += c.ord; d.n++; d.k = c.k; });
+    return Object.values(D).sort((a, b) => a.i - b.i);
+  }
+  /* Vos mises à jour du jour from au jour t, en chiffres ; les écarts sont comptés par jour, sans l'exceptionnel. n : jours mesurés ; abs : l'écart
+     moyen, sans son signe ; avg : avec ; near : part des jours à 10 € près (0 à 1) ; trend : l'écart moyen des 5 derniers jours moins celui des 5
+     d'avant ; week : mises à jour par semaine (jours reconstitués à part), depuis la première si elle est plus récente que from ; pause : la plus longue. */
+  function hScore(CH, from, t) {
+    const V = CH.filter(c => !c.err && !c.l.rec), O = hByDay(V).filter(d => d.i >= from).map(d => d.ord), avg = L => L.length ? L.reduce((a, v) => a + v, 0) / L.length : null, A = O.map(Math.abs);
+    const U = [...new Set(V.map(c => c.l.i))].filter(i => i >= from), l5 = A.slice(-5), p5 = A.slice(-10, -5), span = U.length ? t - Math.max(from, V[0].l.i) + 1 : 0;
+    return { n: O.length, abs: avg(A), avg: avg(O), near: A.length ? A.filter(v => v <= 1000).length / A.length : null, trend: l5.length >= 3 && p5.length >= 3 ? avg(l5) - avg(p5) : null,
+      week: span ? V.filter(c => c.l.i >= from).length / Math.max(1, span / 7) : null, pause: U.reduce((m, i, k) => k ? Math.max(m, i - U[k - 1]) : m, 0) };
+  }
+  /* semaines d'affilée avec une mise à jour, jusqu'à celle du jour t (ou la précédente, si celle-ci n'en a pas encore) */
+  function hStreak(CH, t) { const wk = i => Math.floor((i + 3) / 7), W = new Set(CH.filter(c => !c.err && !c.l.rec).map(c => wk(c.l.i))); let n = 0, w = wk(t); if (!W.has(w)) w--; while (W.has(w)) { n++; w--; } return n; }
+  const api = { hOwn, ownDays, hByPay, hGap, hByDay, hScore, hStreak, hOp, hActW, hActLen, hTs, hActSplit, hActHours, hPlanned, tripDly, tripUse, hPass, dlyDay, lifeDay, hPayIn, hChain, hSpend, hDays, dayTs, ecartWord, weekStat, weekMon, weekBudget, weekParts, weekSet, weekDays, pkCred, pkOpen, pkDay, pocket, pkUnk, pkRav, ravWk, pkWeeks, pkSpan, pkCycle, pkStreak, hTransfers, hOdd, hPunct, hRate, realPace, paceTrips, dailyEstimate, dailyDays, dailyStats, hShare, hSprCash, hSprTo, hCash, hRise, hWeekType, hRows, hAlt, hWdTry, hWSplit, hGhost, hSpread, hCone, hCycleStats, hSleep, hSince, hBetween, hBefore };
   const out = { clear: () => { memo = null; seen = null; } };
   Object.keys(api).forEach(n => { out[n] = function () { S = view(getS()); plans = new Map(); return api[n].apply(null, arguments); }; });
   return out;

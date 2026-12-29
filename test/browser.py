@@ -159,8 +159,20 @@ def poches(b):
     ctx=b.new_context(viewport={'width':320,'height':640},has_touch=True,locale='fr-FR',timezone_id='Europe/Paris'); ctx.clock.set_fixed_time(G.NOW); ctx.add_init_script(G.MOCK); pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append('poches: '+str(e))); act=lambda a,v='':ACT(pg,a,v)
     def pose(f): st=json.loads(G.STATE); f(st); pg.goto(url); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('solde.news','999');localStorage.setItem('solde.v2',s)}",json.dumps(st)); pg.goto(url); pg.wait_for_timeout(350)
     dit=lambda x: errs.append('poches : '+x); tape=lambda q,v: (pg.fill(q,v),pg.wait_for_timeout(40))
-    large=lambda n:(lambda w:dit('%s déborde (%d px)'%(n,w)) if w>320 else None)(pg.evaluate("()=>Math.max(document.documentElement.scrollWidth,...[...document.querySelectorAll('.sheet *, .lvp-l *, .wi-al2 *')].filter(e=>!e.closest('svg')&&!e.closest('.hy,.lvp-s,.rv-chips,.segs-x')).map(e=>Math.ceil(e.getBoundingClientRect().right)))"))
+    large=lambda n:(lambda w:dit('%s déborde (%d px)'%(n,w)) if w>320 else None)(pg.evaluate("()=>Math.max(document.documentElement.scrollWidth,...[...document.querySelectorAll('.sheet *, .lvp-l *, .wl *, .ax *, .wi-al2 *')].filter(e=>!e.closest('svg')&&!e.closest('.hy,.lvp-s,.rv-chips,.segs-x')).map(e=>Math.ceil(e.getBoundingClientRect().right)))"))
     lu=lambda: pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('solde.v2')),t=Engine.toDay('2026-12-08');return {rav:Engine.summary(s,t).rav,sav:s.savings.map(a=>Engine.savingAt(a,t,Engine.savingOps(s,a,t))),p:Object.fromEntries((s.pots||[]).map(p=>[p.name,Engine.potIn(s,p.id,t)]))}}")
+    # sous les projets (4.4.9) : quatre, puis toutes ; l'une ouvre sa fiche ; l'option coupée, plus rien
+    n=lambda: pg.locator('.wl-r').count(); pose(G.SEPT); act('tab','savings'); large('Achats et envies'); L=[n()]; pg.click('[data-a=potAllW]'); large('toutes'); L+=[n()]; pg.click('[data-a=potAllW]'); L+=[n()]; pg.click('.wl-r'); L+=[pg.locator('.sheet .lvp-top').count()]; act('close'); pose(lambda s:(G.SEPT(s),s['settings'].update(envies=False))); act('tab','savings'); L+=[n()]
+    if L!=[4,8,4,1,0]: dit('sous les projets : '+str(L))
+    # après eux, les cartes bien, location et voiture : une par option allumée, chacune ouvre son guide
+    m=lambda: pg.evaluate("()=>{const a=[...document.querySelectorAll('.ax-c')],p=document.querySelector('.wl');return [a.length,a.every(e=>e.scrollWidth<=e.clientWidth+1&&p.getBoundingClientRect().bottom<=e.getBoundingClientRect().top)]}"); C=[]
+    for o in [{},{'loc':True},{'loc':True,'car':True},{'biens':False,'car':True},{'biens':False}]: pose(lambda s:(G.TROIS(s),s['settings'].update(o))); act('tab','savings'); large('cartes '+str(o)); C+=[m()]
+    if C!=[[1,True],[2,True],[3,True],[1,True],[0,True]]: dit('les cartes sous les projets : '+str(C))
+    pose(lambda s:(G.TROIS(s),s['settings'].update(loc=True,car=True)))
+    for a in ['bwOpen','lwOpen','cgOpen']:
+        act('tab','savings'); pg.click('.ax-c[data-a=%s]'%a); pg.wait_for_timeout(150)
+        if not pg.locator('.bw .bw-h').is_visible(): dit('la carte %s n\'ouvre rien'%a)
+        pg.goto(url); pg.wait_for_timeout(300)
     pose(G.TROIS); r0=lu(); act('tab','savings'); large('Épargne')
     if pg.evaluate("()=>[...document.querySelectorAll('.lvp-l')].some(e=>e.getBoundingClientRect().height>40)"): dit('la ligne d\'un livret passe sur deux lignes')
     for n,L in [('livret',[('openSaving','0')]),('poche',[('potOpen','k1')]),('poche achetée',[('potOpen','k0')]),('poche corrigée',[('potEdit','k4')]),('achat',[('potBuy','k1')]),('versement',[('potPay','k4')]),('projet',[('close',''),('projEdit','0')])]:
@@ -325,6 +337,10 @@ def mesure(b):
     geste(.2,.6,leve=False); va('un doigt ne lit plus un jour',txt('.sc-tip')!='' and not txt('.ms-t')); T('touchEnd'); pg.wait_for_timeout(1400)
     y0=pg.evaluate('scrollY'); bx(); y0=pg.evaluate('scrollY'); geste(.4,.4,dy=-90); pg.wait_for_timeout(300); va('la page ne défile plus depuis la courbe',pg.evaluate('scrollY')>y0+30)
     bx(); y0=pg.evaluate('scrollY'); geste(.1,.9,attente=520,leve=False,dy=-60); va('pas de bulle : '+txt('.ms-u'),'en ' in txt('.ms-u')); va('la page défile pendant la mesure',abs(pg.evaluate('scrollY')-y0)<2); T('touchEnd'); pg.wait_for_timeout(200)
+    # un seul graphe dans la page, avant le journal (4.4.9) ; « Filtrer » s'ouvre, trie, et « Tout voir » remet tout
+    act('close'); act('msClear'); va('un seul graphe, en haut',pg.evaluate("()=>[document.querySelectorAll('main .scrub').length,document.querySelector('[data-sc=hist]').getBoundingClientRect().top<document.querySelector('#h-jrn').getBoundingClientRect().top].join()")=='1,true')
+    tri=lambda: (pg.inner_text('[data-a=histTri]'),pg.locator('#h-jrn .hf').count()); L=[tri()]; pg.click('[data-a=histTri]'); L+=[tri()]; act('histFilter','note'); L+=[tri()]; pg.click('[data-a=histTri]'); L+=[tri()]; va('filtrer : '+str(L),[x[0] for x in L]==['Filtrer','Fermer','Tout voir','Filtrer'] and [x[1]>0 for x in L]==[False,True,True,False])
+    act('sub','hist'); bx(); geste(.1,.9,attente=520)
     # la feuille : le départ, chaque ligne et la fin s'additionnent au centime
     act('msAll'); L=[float(v.split('|')[0].replace(' ','').replace('\u202f','').replace('\xa0','').replace('€','').replace('−','-').replace('+','').replace(',','.')) for v in pg.evaluate("()=>[...document.querySelectorAll('.ms-r')].map(e=>e.lastElementChild.textContent)")]
     print('mesure :', txt('.sheet strong').split('|')[0], ',', len(L)-2, 'lignes,', L[0], '->', L[-1]); va('la cascade ne tombe pas juste '+str(L),len(L)>3 and abs(sum(L[:-1])-L[-1])<.005)
